@@ -615,3 +615,5 @@ Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `des
 Cùng ngày bạn đồng ý cả hai đề xuất của seo, Q32 và Q33: mã xác minh Naver là biến môi trường của web, ở mục "Công cụ tìm kiếm ngoài Google" của mục SEO; robots.txt không chặn bot nào, kể cả bot AI, ở mục "Chung cho mọi trang của web".
 
 Cùng ngày, ở plan, bạn chọn đặt version của api trong URL, `/api/v1/` (ADR-0006). Story Khung của admin ghi thêm quyết định về đường dẫn của đăng nhập và tài khoản; NFR10 và NFR14 ghi theo ADR-0006. Không AC nào đổi.
+
+Ngày 2026-12-06, ở plan, bạn bỏ gói `@fontsource-variable/zalando-sans`: admin tự host ba file woff2 của Zalando Sans trong `src/`, kèm `OFL.txt`. Dòng "Font của admin" của Tech Stack ghi theo. Không AC hay NFR nào đổi.
