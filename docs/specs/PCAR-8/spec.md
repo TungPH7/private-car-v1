@@ -356,10 +356,258 @@ test('AC14 redirects / to /en and keeps the query', async ({ page }) => {
 - Bản chứa nền móng lên Production qua cổng ⑤ và smoke test pass, với cờ lập chỉ mục tắt cho tới ngày ra mắt.
 - Web và admin không còn trang, route hay lời gọi API mẫu nào của template.
 
+## SEO
+
+Phần của seo, cho các màn hình của web, app duy nhất có `seo: true`: USR-HOME01 và USR-ERR01. Các màn hình của admin không có ở đây, vì admin không bao giờ được lập chỉ mục (AC35).
+
+Chuỗi trong các bảng dưới đây là bản cuối: fe-dev đặt nguyên văn vào `apps/web/messages/en.json` và `vi.json`, lưu tiếng Việt ở dạng Unicode NFC. Bản ko, zh, ja, fr dịch từ bản en, theo story Sáu ngôn ngữ, và dùng từ khóa ở mục "Từ khóa cho bản ko, zh, ja, fr". Số lượt tìm kiếm của mọi từ khóa là "chưa có số liệu": Epic chưa có số của Google Keyword Planner hay Search Console.
+
+### Chung cho mọi trang của web
+
+- **Title:** template `%s · <tên thương hiệu>`, tên lấy từ cấu hình (AC30). Với "Lantern Drivers" (15 ký tự), phần `%s` dài tối đa 42 ký tự để cả title không quá 60. Từ khóa đứng đầu, thương hiệu đứng cuối.
+- **`lang`, hreflang và `og:locale`**, lấy từ danh sách ngôn ngữ duy nhất của web:
+
+  | Tiền tố | `<html lang>` và `hreflang` | `og:locale` |
+  |---|---|---|
+  | `/en` | `en` | `en_US` |
+  | `/vi` | `vi` | `vi_VN` |
+  | `/ko` | `ko` | `ko_KR` |
+  | `/zh` | `zh-Hans` | `zh_CN` |
+  | `/ja` | `ja` | `ja_JP` |
+  | `/fr` | `fr` | `fr_FR` |
+
+  - Tiếng Trung dùng `zh-Hans` (Google nhận mã chữ viết ISO 15924), không dùng `zh` trơn: khi thêm tiếng Trung phồn thể, không phải đổi mã của các trang đã lập chỉ mục. Tiền tố URL vẫn là `/zh`.
+  - Không thêm mã vùng (như `en-US`): mỗi ngôn ngữ nhắm mọi nước.
+  - Mỗi trang được lập chỉ mục liệt kê chính nó, 5 bản còn lại và `x-default` trỏ bản `/en` (AC32). Sitemap ghi cùng bộ đó.
+  - Mỗi dòng của bộ chọn ngôn ngữ (USR-HOME01.5) là thẻ `a` có `hreflang` và `lang` theo bảng này.
+- **Canonical:** URL tuyệt đối của chính trang, dựng từ URL công khai của môi trường đọc lúc chạy (NFR15), không có `/` cuối (`/en`, không `/en/`) và không có query: `gclid`, `utm_*` không vào canonical.
+- **`/`:** chuyển tới `/en` bằng mã 308 (vĩnh viễn) và giữ query (AC14). Quyết định là không đoán ngôn ngữ, nên chuyển vĩnh viễn gom tín hiệu về `/en`. `/` không có trong sitemap hay hreflang.
+- **robots.txt**, khi cờ lập chỉ mục bật: một nhóm `User-agent: *` cho crawl mọi đường dẫn của web, không chặn riêng bot nào (Q33), và dòng `Sitemap:` với URL tuyệt đối của sitemap. Khi cờ tắt, như AC34.
+- **sitemap.xml:** chỉ các trang trả 200 và được lập chỉ mục; ở Epic này là 6 bản của trang chủ. Mỗi `<url>` có `xhtml:link` tới 6 bản và `x-default`. Gỡ `/about` và `/products` của template. Không ghi `lastmod` cho tới khi trang có mốc sửa nội dung thật; `changefreq` và `priority` bỏ được, vì Google không dùng.
+- **Open Graph và Twitter card** của trang được lập chỉ mục:
+  - `og:type` `website`; `og:site_name` là tên thương hiệu; `og:title` là phần `%s` của title, không kèm thương hiệu; `og:description` là meta description; `og:url` là canonical; `og:locale` theo bảng trên, và `og:locale:alternate` là 5 ngôn ngữ còn lại;
+  - `og:image` PNG 1200 × 630 theo từng ngôn ngữ, kèm `og:image:alt`; `twitter:card` `summary_large_image` (AC32);
+  - nội dung ảnh: nền dải màu trời và biển như ảnh giữ chỗ của hero, wordmark, H1 của ngôn ngữ đó, chip "Da Nang · Hoi An · Hue" của ngôn ngữ đó. Không có số đánh giá hay số chuyến, và không còn chữ kỹ thuật của ảnh mẫu template;
+  - tên thương hiệu trong ảnh lấy từ cấu hình như title (AC30), nên ảnh không đóng cứng lúc build với tên mặc định;
+  - ảnh của `/ko`, `/zh`, `/ja` dùng font Noto của ngôn ngữ đó, để không ký tự nào thành ô vuông (AC16);
+  - Epic trang chủ (F02) thay nền bằng ảnh thật.
+- **JSON-LD:**
+  - mỗi trang một thẻ `<script type="application/ld+json">` duy nhất, chứa một `@graph`; mỗi thực thể có `@id` tuyệt đối, cố định, để trỏ nhau;
+  - giá trị chỉ lấy từ thứ trang hiện hay cấu hình có; thoát ký tự `<` khi nhúng (NFR11);
+  - hai thẻ JSON-LD riêng hiện có của layout (Organization, WebSite) gộp vào graph này.
+- **Core Web Vitals:** yêu cầu của mọi trang web, đo ở phân vị 75 trên dữ liệu thật sau ra mắt: LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. Check chặn trong CI vẫn là AC39 và AC40, chặt hơn và đo trong lab; Lighthouse không đo được INP thật.
+- **Tên địa danh:** chuỗi dùng tên mà khách du lịch tìm (Hoi An, Quang Binh, Phong Nha…), dù sau đợt sáp nhập tỉnh năm 2025 Hội An thuộc thành phố Đà Nẵng và Quảng Bình thuộc tỉnh Quảng Trị.
+
+### USR-HOME01 · Trang chủ (`/{locale}`)
+
+- **Intent:** mua hay đặt dịch vụ. Trang đứng đầu là trang sản phẩm của các nền tảng bán lại, có giá "từ", gói theo giờ và nút đặt.
+- **Cluster:** pillar của chủ đề "xe riêng có tài xế ở miền Trung". Các trang vệ tinh, khi có, gồm:
+  - tuyến (F03) và tour trong ngày (F04);
+  - đội xe và tài xế (F06), đánh giá (F07);
+  - bài Travel guide (F08), link về trang tuyến hay tour của nó.
+
+  Trang chủ link tới từng trang vệ tinh khi trang đó có (AC6).
+- **Keywords:**
+  - en: primary `private car with driver Central Vietnam` (chưa có số liệu); secondary `private driver Central Vietnam`, `car hire with driver Da Nang Hoi An Hue`, `4 or 7 seat car with driver`.
+  - vi: primary `thuê xe riêng có tài xế miền Trung` (chưa có số liệu); secondary `thuê xe có tài xế Đà Nẵng Hội An Huế`, `thuê xe 4 chỗ 7 chỗ có tài xế`.
+- **Không tranh từ khóa:** web chưa có trang nào khác của Lantern Drivers; các trang mẫu của template bị gỡ (AC5). Các từ khóa sau giữ cho trang của Epic sau. Trang chủ không đặt chúng vào title hay H1, chỉ link tới trang đó, với chữ link khác nhau:
+
+  | Từ khóa | Trang giữ nó | Epic |
+  |---|---|---|
+  | `Da Nang to Hoi An private car` | Tuyến Đà Nẵng → Hội An | F03 |
+  | `Hue to Hoi An private car` (qua đèo Hải Vân) | Tuyến Huế → Hội An | F03 |
+  | `Da Nang airport transfer` | Đón và tiễn sân bay Đà Nẵng | F03 |
+  | `Da Nang private car with driver` (theo giờ, theo ngày) | Thuê xe theo ngày | F04 |
+  | `private driver` kèm tên tài xế hay ngôn ngữ nói | Tài xế | F06 |
+
+- **Ranking pages:** tìm ngày 2026-12-05 bằng tiếng Anh, tiếng Việt, tiếng Hàn và tiếng Pháp.
+  - Đứng đầu là trang sản phẩm của Klook, Trip.com, KKday, Headout, Expedia, Daytrip, cùng Waug và Interpark ở kết quả tiếng Hàn. Title theo một mẫu, như "Da Nang Private Car with Driver – Da Nang City, Hoi An and Hue" hay "Hoi An Car Rental With Driver - Hoi An, Hue and Da Nang".
+  - Các trang đó có: giá "từ", gói 4, 8 hay 12 giờ, cái gì đã gồm (xăng, phí cầu đường, đỗ xe), ngôn ngữ của tài xế (Anh, Trung, Hàn), giờ chờ miễn phí ở sân bay, hủy miễn phí, đánh giá.
+  - Các trang đó thiếu: ai vận hành và ai lái (đều là nền tảng bán lại); app chat của từng thị trường; tài xế là ai.
+  - Ở Epic này trang chủ chỉ có hero và footer, không có giá, nên chưa khớp dạng trang đang đứng đầu. Epic trang chủ (F02) và tuyến (F03) cần thêm giá "từ" theo tuyến, cái gì đã gồm, và link tới trang tuyến.
+- **Slug:** `/en`, `/vi`, `/ko`, `/zh`, `/ja`, `/fr`.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Thuê xe riêng có tài xế ở miền Trung | Private car with driver in Central Vietnam |
+| Title đầy đủ | Thuê xe riêng có tài xế ở miền Trung · Lantern Drivers (54 ký tự) | Private car with driver in Central Vietnam · Lantern Drivers (60 ký tự) |
+| Meta description | Thuê xe riêng có tài xế miền Trung: Đà Nẵng, Hội An, Huế. Đón tiễn sân bay, đèo Hải Vân, tour trong ngày, xe 4, 7 chỗ, giá cố định theo xe. Nhắn tin để đặt xe. (159 ký tự) | Private car with driver in Central Vietnam: Da Nang, Hoi An, Hue. Airport transfers, Hai Van Pass, day trips, fixed price per car. Chat with us to book. (152 ký tự) |
+| Chip USR-HOME01.9 | Đà Nẵng · Hội An · Huế | Da Nang · Hoi An · Hue |
+| H1 USR-HOME01.10 (cụm nhấn in đậm) | Thuê xe riêng có tài xế khắp **miền Trung** | Private car with driver across **Central Vietnam** |
+| Đoạn mở đầu USR-HOME01.11 | Đón tiễn sân bay, qua đèo Hải Vân và tour trong ngày bằng xe 4 hoặc 7 chỗ, giá cố định theo xe và dừng ở bất cứ đâu bạn muốn. | Airport transfers, the Hai Van Pass and day trips in a 4- or 7-seat car, with a fixed price per car and stops wherever you like. |
+| Nút USR-HOME01.6 (chữ, và aria-label dưới 900px) | Chat với chúng tôi | Chat with us |
+| Nút USR-HOME01.7 | Mở menu | Open menu |
+| Nút đóng của menu mobile | Đóng menu | Close menu |
+| Footer USR-HOME01.14 | Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình. | Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh. |
+| Nút gọi điện của USR-HOME01.15 | Gọi điện | Call |
+| Alt USR-HOME01.12 | Không có: ảnh giữ chỗ chỉ để trang trí, `aria-hidden` | Không có, như bản vi |
+| Alt ảnh chia sẻ (`og:image:alt`) | Lantern Drivers: thuê xe riêng có tài xế khắp miền Trung | Lantern Drivers: private car with driver across Central Vietnam |
+
+- **Ghi chú về chuỗi:**
+  - Tên các app chat (WhatsApp, KakaoTalk, LINE, Zalo, Messenger) là tên riêng, giữ nguyên ở mọi ngôn ngữ.
+  - "Lantern Drivers" trong alt của ảnh chia sẻ là tên thương hiệu từ cấu hình.
+  - Đoạn mở đầu của bản en thêm "in a 4- or 7-seat car" vào câu của `design.md`, để trang nói rõ loại xe, một từ khóa phụ.
+- **Outline:**
+  - Trang có một H1, là USR-HOME01.10. H1 chứa primary của từng bản, với chữ "khắp" trước "miền Trung" ở bản vi và "across" thay "in" ở bản en, cho tự nhiên; title giữ primary nguyên cụm.
+  - Đoạn mở đầu ngay dưới H1 nói ba loại chuyến, loại xe và giá theo xe: từ khóa nằm trong 100 chữ đầu.
+  - Footer nhắc lại vùng phục vụ.
+  - Ở Epic này trang không có H2: các section của trang chủ được thiết kế sau buổi brainstorm của F02, và seo viết H2 cùng chuỗi của chúng ở Epic đó.
+- **Information gain:** ở Epic này chưa có, vì trang chỉ có hero và footer. Khi có trang chủ đầy đủ (F02) và các trang tuyến, Lantern Drivers có những thứ các trang đứng đầu không có:
+  - nhà xe tự vận hành, nói rõ ai lái, với tài xế thật (F06);
+  - đặt xe qua app chat của từng thị trường: KakaoTalk, LINE, WeChat;
+  - nội dung viết cho từng ngôn ngữ, không chỉ là bản dịch của trang sản phẩm;
+  - đánh giá Google thật lấy tự động (F07).
+- **E-E-A-T:**
+  - Ở Epic này: tên thương hiệu ở header và footer; kênh liên hệ thật, và kênh chưa có giá trị thì ẩn (AC31); không số giả nào.
+  - Trước ngày ra mắt:
+    - trang Giới thiệu nói ai vận hành dịch vụ, và Liên hệ có địa chỉ, số điện thoại trùng với hồ sơ Google Business (F09);
+    - tài xế có ảnh và ngôn ngữ nói được (F06);
+    - đánh giá Google thật (F07);
+    - chính sách hủy và cách thanh toán (F09).
+- **Internal links:** ở Epic này chỉ có:
+  - wordmark → `/{locale}`;
+  - sáu dòng của bộ chọn ngôn ngữ → `/en`, `/vi`, `/ko`, `/zh`, `/ja`, `/fr`, chữ link là tên của chính ngôn ngữ đó;
+  - menu và footer chưa có link nào (AC6).
+
+  Khi các trang vệ tinh có, trang chủ link tới chúng bằng chữ link khác nhau, như "Da Nang to Hoi An by private car" và "airport pickup in Da Nang"; seo viết chữ link ở SPEC của Epic đó.
+- **Technical:**
+  - JSON-LD: một `@graph` gồm Organization, WebSite và WebPage, theo mẫu dưới đây.
+  - Canonical là chính nó; hreflang của 6 ngôn ngữ và `x-default` → `/en`; `lang` theo bảng ở mục chung; có trong sitemap; `index, follow` khi cờ lập chỉ mục bật, `noindex` khi cờ tắt (AC34).
+  - Ảnh chia sẻ theo mục chung.
+
+  Mẫu `@graph` của bản `/en`. `{origin}` là URL công khai của môi trường, đọc lúc chạy. Bản `/vi` chỉ khác ở WebPage: `@id` và `url` là `{origin}/vi`, `name` và `description` là title và meta description của bản vi, `inLanguage` là `vi`.
+
+  ```json
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "{origin}/#organization",
+        "name": "Lantern Drivers",
+        "url": "{origin}/",
+        "telephone": "+84…"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{origin}/#website",
+        "name": "Lantern Drivers",
+        "url": "{origin}/",
+        "inLanguage": ["en", "vi", "ko", "zh-Hans", "ja", "fr"],
+        "publisher": { "@id": "{origin}/#organization" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "{origin}/en#webpage",
+        "url": "{origin}/en",
+        "name": "Private car with driver in Central Vietnam",
+        "description": "Private car with driver in Central Vietnam: Da Nang, Hoi An, Hue. Airport transfers, Hai Van Pass, day trips, fixed price per car. Chat with us to book.",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "{origin}/#website" },
+        "about": { "@id": "{origin}/#organization" }
+      }
+    ]
+  }
+  ```
+
+  - `name` của Organization và WebSite là tên thương hiệu từ cấu hình (AC30).
+  - `telephone` chỉ có khi kênh gọi điện có giá trị trong cấu hình (AC31), dạng E.164.
+  - WebSite có `url` là `{origin}/`, gốc của tên miền. Google chỉ nhận tên site ở cấp tên miền, và theo `/` chuyển tới `/en` để đọc graph.
+  - Chưa có `logo`: wordmark là chữ, và `/icon.svg` của template không phải logo của Lantern Drivers. Thêm `logo` khi có ảnh logo thật, vuông, tối thiểu 112 px.
+  - Chưa có `sameAs`: thêm link hồ sơ Google Business và mạng xã hội khi chúng có thật và trang hiện chúng.
+  - Không bao giờ có `aggregateRating` hay `review` trên Organization: Google không hiện sao cho đánh giá mà doanh nghiệp tự đăng về chính mình, kể cả khi số là thật ở F07.
+  - Khi F09 có địa chỉ thật, Organization có thể thành một loại LocalBusiness có địa chỉ. seo xét ở Epic đó.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. LCP của trang là H1 (NFR4), nên H1 phải nằm trong HTML từ server, không chờ JS hay font.
+- **Cờ lập chỉ mục:** ở nội dung của Epic này (hero và footer), trang chủ mỏng. Khi bạn quyết bật cờ trên tên miền chính thức (Ask first), nên bật khi trang chủ đã có các section của F02 và đã có trang tuyến của F03.
+
+### USR-ERR01 · Không tìm thấy trang (404) (`/{locale}/*`)
+
+- **Intent:** không có: trang không được lập chỉ mục.
+- **Technical:**
+  - Mã HTTP 404 trong response thật, không chỉ trên trình duyệt (AC5, AC15).
+    - Tài liệu của Next.js ghi: với Cache Components, `notFound()` chạy sau khi shell đã gửi thì response vẫn là 200, chỉ kèm thẻ `noindex`, và Google có thể coi đó là "soft 404".
+    - Vì vậy URL có tiền tố không hỗ trợ (`/de`) và đường dẫn không có trang phải ra 404 trước khi stream bắt đầu, như kiểm ở Proxy. sa chốt cách làm trong plan.
+  - Có `<meta name="robots" content="noindex">`.
+  - Không canonical, không hreflang, không có trong sitemap, không có WebPage trong JSON-LD.
+  - `lang` theo ngôn ngữ của URL; URL như `/de` dùng `en`.
+  - Trang lỗi khi render hỏng (`error.tsx`, mã 500) cũng như vậy.
+- **Internal links:** wordmark và nút "Back to home" → `/{locale}` (với `/de` là `/en`); footer như USR-HOME01.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Không tìm thấy trang | Page not found |
+| Nhãn USR-ERR01.2 | Lỗi 404 | Error 404 |
+| H1 USR-ERR01.3 | Không tìm thấy trang | Page not found |
+| Mô tả USR-ERR01.4 | Trang bạn mở không tồn tại hoặc đã được chuyển đi. | The page you opened does not exist or has moved. |
+| Nút USR-ERR01.5 | Về trang chủ | Back to home |
+| Title của trang lỗi 500 | Đã có lỗi | Something went wrong |
+| H1 của trang lỗi 500 | Đã có lỗi | Something went wrong |
+| Mô tả của trang lỗi 500 | Vui lòng thử lại sau giây lát. | Please try again in a moment. |
+| Nút của trang lỗi 500 | Thử lại | Try again |
+
+Trang lỗi không cần meta description, vì không được lập chỉ mục. Các chuỗi này thay `NotFound` và `Error` của template ("404 — Page not found", và lời nhắc về backend demo).
+
+### Từ khóa cho bản ko, zh, ja, fr
+
+Người dịch dùng primary dưới đây trong title, H1 và meta description của trang chủ, thay cho việc dịch sát từng chữ của bản en. Mọi số lượt tìm là "chưa có số liệu".
+
+- Kết quả tìm tiếng Hàn và tiếng Pháp đã xem ngày 2026-12-05: các trang đứng đầu viết "기사 포함 렌트카", "단독 차량" và "voiture privée avec chauffeur".
+- Bản zh và ja chưa kiểm kết quả tìm. Người bản ngữ soát khi có điều kiện, như story Sáu ngôn ngữ.
+
+| Ngôn ngữ | Primary | Secondary |
+|---|---|---|
+| ko | `베트남 중부 기사 포함 차량` | `다낭 기사 포함 렌트카`, `호이안 후에 단독 차량` |
+| zh | `越南中部包车` | `岘港包车`, `会安 顺化 包车司机` |
+| ja | `ベトナム中部 運転手付き専用車` | `ダナン 専用車 チャーター`, `ホイアン フエ 専用車` |
+| fr | `voiture privée avec chauffeur au centre du Vietnam` | `chauffeur privé Da Nang`, `voiture avec chauffeur Hoi An Hué` |
+
+Độ dài:
+- Title và meta description của bản fr theo cùng giới hạn của bản en: title tối đa 60 ký tự, meta description 150 đến 160.
+- Chữ Hàn, Trung, Nhật rộng gần gấp đôi chữ Latin, mà Google cắt theo bề rộng: title khoảng 30 ký tự và meta description khoảng 80 ký tự, kể cả tên thương hiệu.
+
+### Công cụ tìm kiếm ngoài Google
+
+Đánh giá theo quyết định của story Nền SEO. MVP vẫn tập trung Google; các việc dưới đây không cần code ngoài một thẻ meta.
+
+| Công cụ | Thị trường | Đánh giá | Đề xuất |
+|---|---|---|---|
+| Naver | Hàn | Naver chiếm khoảng 63% lượt tìm ở Hàn năm 2025 theo InternetTrend, Google khoảng 30%. StatCounter, đo theo lượt dẫn tới site, lại cho Google đứng đầu. Khách Hàn lên kế hoạch du lịch nhiều trên Naver | Ngày ra mắt: đăng ký site ở Naver Search Advisor, xác minh bằng thẻ meta `naver-site-verification` (Q32), gửi sitemap. robots.txt đã cho bot Yeti của Naver crawl, vì không chặn bot nào. Viết bài trên Naver Blog là việc marketing, ngoài website |
+| Baidu | Trung (đại lục) | Google bị chặn ở Trung Quốc đại lục. Theo các nguồn tư vấn, site đặt ngoài Trung Quốc vẫn có thể lên Baidu mà không cần giấy phép ICP, nhưng Baidu crawl chậm và hiếm, và trang tải chậm với khách ở đại lục | Ngoài MVP: không làm gì riêng; robots.txt vẫn cho Baiduspider crawl. Xét lại khi số lượt liên hệ từ khách Trung đủ lớn |
+| Bing | Mọi thị trường | Khoảng 3% ở Hàn; kết quả của Bing còn dùng cho DuckDuckGo và một số trợ lý AI | Ngày ra mắt: thêm site vào Bing Webmaster Tools bằng cách nhập từ Google Search Console, không cần code |
+| Yahoo! Japan | Nhật | Dùng kết quả của Google, theo hiểu biết chung (chưa kiểm lại) | Không làm gì riêng: SEO cho Google áp cho cả Yahoo! Japan |
+
+Google Search Console xác minh tên miền bằng bản ghi DNS, không cần code. Hồ sơ Google Business, dạng doanh nghiệp có vùng phục vụ, quyết định vị trí trên Google Maps cho các từ khóa như `Da Nang airport transfer`. Hồ sơ đó cần trước F07, và tên, số điện thoại trên hồ sơ phải trùng với cấu hình thương hiệu.
+
+### Dữ liệu nhập ngoài code
+
+Ở Epic này chỉ có cấu hình thương hiệu, đổi bằng migration hay seed. Hướng dẫn cho người nhập, để đưa vào hướng dẫn dùng:
+
+- **Tên thương hiệu:** nên dài tối đa 15 ký tự (giới hạn kỹ thuật là 60, NFR11). Tên đứng cuối mọi title, nên tên dài hơn làm Google cắt title, dù từ khóa đứng đầu vẫn còn.
+- **Tên, số điện thoại:** viết giống hệt nhau ở cấu hình, hồ sơ Google Business và mọi nơi khác có tên doanh nghiệp.
+
+### Kiểm
+
+Thêm vào E2E của AC32 đến AC35, đọc trên HTML của response, không đọc DOM sau khi hydrate:
+
+1. `/en` có title "Private car with driver in Central Vietnam · Lantern Drivers"; `/vi` có "Thuê xe riêng có tài xế ở miền Trung · Lantern Drivers"; meta description đúng nguyên văn bảng trên.
+2. Mỗi trang chủ có đúng một `h1`, với chữ của bảng trên.
+3. `/zh` có `<html lang="zh-Hans">`, và mọi trang chủ có `hreflang="zh-Hans"` trỏ `/zh`. `og:locale` theo bảng của mục chung.
+4. `/` trả 308 tới `/en`, giữ query.
+5. Mỗi trang chủ có đúng một `application/ld+json`, có `@graph` với Organization, WebSite và WebPage. Mọi `@id` được trỏ tới đều có trong graph. `inLanguage` của WebPage bằng `lang` của trang. Graph không có `aggregateRating`, và không có `logo` trỏ `/icon.svg`.
+6. `og:image` trả ảnh PNG 1200 × 630 ở cả 6 ngôn ngữ, ảnh không có chữ kỹ thuật của template, và có `og:image:alt`.
+7. `/en/khong-co` và `/de` trả mã 404 trong response, có `noindex`, không có canonical hay hreflang.
+8. `sitemap.xml` có đúng 6 URL trang chủ, không có `/about` hay `/products`.
+
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
+Q1–Q31 đã có câu trả lời; còn mở Q32 và Q33 của seo, ở cuối mục này. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
 
 Cùng ngày bạn đồng ý cả bốn đề xuất của sa, Q28–Q31: cách nhận ra máy yếu ở NFR8 và story Kính Liquid Glass; biến môi trường mới do bạn khai trong `deploy.yaml` ở NFR15; Consent Mode v2 cho khách EU ở NFR21 và story Đo lượt liên hệ; mức sao lưu ở NFR23.
 
 Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
+
+Câu hỏi mới của seo, từ mục SEO:
+
+Q32. Mã xác minh Naver Search Advisor: thẻ meta `naver-site-verification` cần một giá trị riêng cho tên miền chính thức. Đề xuất: giá trị là một biến môi trường của web, đọc lúc chạy (NFR15), chỉ đặt trên Production vào ngày ra mắt; không có giá trị thì web không in thẻ đó. Bạn khai tên biến trong `deploy.yaml` như các biến mới khác; sa đặt tên biến trong plan. Google Search Console xác minh bằng DNS và Bing nhập từ Search Console, nên không cần thêm biến nào cho hai công cụ đó.
+
+Q33. Bot AI trong robots.txt: SPEC chưa nói cách xử lý các bot AI, gồm bot của công cụ tìm kiếm AI và bot thu dữ liệu để huấn luyện mô hình (như GPTBot, Google-Extended, CCBot). Đề xuất: không chặn bot nào, để trang được trích dẫn trong câu trả lời của AI và đến được nhiều khách nhất. Cách khác: chặn các bot huấn luyện, vẫn cho bot tìm kiếm crawl. `Google-Extended` không ảnh hưởng tới Google Search.
