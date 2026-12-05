@@ -4,7 +4,7 @@
 
 Phụ lục nghiệp vụ của SPEC PCAR-8, cho cả sản phẩm: vấn đề và mục tiêu kinh doanh, người dùng, Product Scope, nghiên cứu ngành, Feature Breakdown, Business Flow, phạm vi MVP và user story của cả sản phẩm. Bạn duyệt file này cùng `spec.md` ở cổng ①. Các Epic MVP sau link tới đây; acceptance criteria của mỗi tính năng nằm trong SPEC của Epic làm tính năng đó, không nằm ở đây. Lộ trình các Epic MVP là của sa, trong plan của PCAR-8 ở cổng ②.
 
-Lantern Drivers (tên tạm, tên miền `lanterndrivers.com`) là dịch vụ thuê xe riêng 4 và 7 chỗ có tài xế cho khách du lịch nước ngoài ở miền Trung (Đà Nẵng, Hội An, Huế, Quảng Trị, Quảng Bình), do bạn vận hành, ra mắt năm 2027. Website là bản nâng cấp của `hue-car-tours` (huecartours.com), bản bạn làm cho một khách hàng và đã có khách đặt thật.
+Lantern Drivers (`lanterndrivers`) là tên tạm: tên miền chưa mua, và khi bạn chốt thương hiệu, một Task riêng đổi tên. Đó là dịch vụ thuê xe riêng 4 và 7 chỗ có tài xế cho khách du lịch nước ngoài ở miền Trung (Đà Nẵng, Hội An, Huế, Quảng Trị, Quảng Bình), do bạn vận hành, ra mắt năm 2027. Website là bản nâng cấp của `hue-car-tours` (huecartours.com), bản bạn làm cho một khách hàng và đã có khách đặt thật.
 
 ## Business Problems
 
@@ -52,7 +52,7 @@ Các phần của sản phẩm:
 
 ## Industry and Competitor Research
 
-**Cách làm và giới hạn.** Phần này dựa trên hai nguồn: nghiên cứu đối thủ của hue-car-tours (`business-docs/seo/research.md`, ngoài repo), và hiểu biết chung về các nền tảng đặt xe và tour lớn. Phiên viết SPEC này không có trình duyệt, nên chưa mở lại từng site để kiểm: mỗi dòng bên dưới là điều cần kiểm, chưa phải số liệu đo (xem Q25 của SPEC).
+**Cách làm và giới hạn.** Phần này dựa trên hai nguồn: nghiên cứu đối thủ của hue-car-tours (`business-docs/seo/research.md`, ngoài repo), và hiểu biết chung về các nền tảng đặt xe và tour lớn. Phiên viết SPEC này không có trình duyệt, nên chưa mở lại từng site để kiểm: mỗi dòng bên dưới là điều cần kiểm, chưa phải số liệu đo. Bạn quyết (2026-12-05): seo kiểm lại các trang đứng đầu khi viết mục SEO của SPEC; chỉ làm một phiên có trình duyệt cùng bạn khi cần số liệu cụ thể của từng site.
 
 | Nhóm | Ví dụ | Điểm đáng học | Nguồn |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Mức sàn là những gì hue-car-tours đang có (đọc từ code và tài li
 ### F09 Trang giới thiệu, liên hệ, trợ giúp và pháp lý
 
 - **Mức sàn:** trang giới thiệu; trang liên hệ có bản đồ.
-- **Thêm:** các trang ở footer của USR-HOME01: How booking works, FAQ, Cancellation, Privacy, Terms. Privacy phải có trước khi bật GA4 trên Production, vì điều khoản của Google Analytics đòi website công bố việc dùng nó (xem Q15 của SPEC).
+- **Thêm:** các trang ở footer của USR-HOME01: How booking works, FAQ, Cancellation, Privacy, Terms. Privacy phải có trước khi bật GA4 trên Production, vì điều khoản của Google Analytics đòi website công bố việc dùng nó: PCAR-8 làm xong code GA4 và test bằng mã thử, mã thật của Production chỉ đặt khi trang Privacy đã lên.
 - **Admin:** nội dung các trang này.
 - **MVP:** MVP.
 
@@ -157,12 +157,12 @@ Mức sàn là những gì hue-car-tours đang có (đọc từ code và tài li
 ### F11 Đo lường và quảng cáo
 
 - **Mức sàn:** GA4, Google Ads nhận chuyển đổi `generate_lead`, Google Search Console.
-- **Thêm:** đo theo kênh và vị trí bấm; so tự nhiên với Ads cho mục tiêu G2. Công cụ tìm kiếm ngoài Google (Naver, Baidu) do seo đánh giá (Q5 của SPEC).
+- **Thêm:** đo theo kênh và vị trí bấm; so tự nhiên với Ads cho mục tiêu G2. MVP tập trung Google; công cụ tìm kiếm khác (Naver, Baidu) do seo đánh giá trong mục SEO của SPEC.
 - **MVP:** MVP, phần nền ở PCAR-8.
 
 ### F12 Bản riêng cho nhà xe khác
 
-- **Thêm:** dựng một bản riêng (tên, logo, màu, kênh liên hệ, tên miền) mà không sửa code; System Design của PCAR-8 tả cách dựng. Mua license `cirrel` trước khi bán (Q8 của SPEC).
+- **Thêm:** dựng một bản riêng (tên, logo, màu, kênh liên hệ, tên miền) mà không sửa code; System Design của PCAR-8 tả cách dựng. Mua license `cirrel` trước khi bán web cho nhà xe khác, vì admin đi kèm bản bán, và gói trích xuất cũng khuyên mua khi dùng giao diện cho sản phẩm thật.
 - **MVP:** sau MVP. Trong MVP chỉ giữ điều kiện: không viết cứng thương hiệu.
 
 **Phụ thuộc giữa các tính năng**, cho lộ trình của sa: F01 trước mọi tính năng; mỗi tính năng có phần admin của nó trong cùng Epic, trên khung F10 của PCAR-8; F05 cần F03 và F04 cho tin nhắn soạn sẵn từ thẻ tuyến và tour; F02 cần buổi brainstorm các section; F07 cần Google duyệt quyền API của hồ sơ doanh nghiệp.
@@ -203,10 +203,10 @@ MVP để ra mắt năm 2027 gồm F01 tới F11. F12 (bản riêng cho nhà xe 
 
 Để sau MVP, hoặc chờ quyết định ở Epic của nó:
 
-- Hẹn giờ cho theme dịp lễ, và các theme ngoài Mặc định và Giáng sinh (Q6 của SPEC).
-- Bẻ cong nền qua kính Liquid Glass trên Chromium (Q13 của SPEC).
+- Hẹn giờ cho theme dịp lễ, và các theme ngoài Mặc định và Giáng sinh, như Tết Nguyên đán và Quốc khánh 2/9: mỗi theme một item nhỏ sau khi bạn thiết kế xong.
+- Bẻ cong nền qua kính Liquid Glass trên Chromium: xét ở Epic trang chủ.
 - Thêm ngôn ngữ thứ 7 trở đi.
-- Công cụ tìm kiếm ngoài Google (Q5 của SPEC).
+- Công cụ tìm kiếm ngoài Google, theo đánh giá của seo.
 
 Các điểm Epic sau tự quyết, không cần quyết ở cổng ① này: hiện giá bằng USD bên cạnh VND không; khách gửi số hiệu chuyến bay ở đâu; ghế trẻ em; cách đặt cọc.
 
