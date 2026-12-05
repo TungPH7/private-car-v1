@@ -172,6 +172,7 @@ Mức sàn là những gì hue-car-tours đang có (đọc từ code và tài li
 **Khách: từ lúc tìm trên Google tới lúc chốt chuyến qua app chat.**
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 flowchart TD
   A[Khách tìm trên Google bằng ngôn ngữ của mình] --> B{Kết quả}
   B -->|Tự nhiên| C[Trang đích: tuyến, tour, bài blog hay trang chủ]
@@ -189,6 +190,7 @@ flowchart TD
 **Bạn: sửa nội dung trên admin tới lúc web cập nhật mà không build lại.**
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 flowchart LR
   A[Bạn sửa nội dung hay chọn theme trên admin] --> B[api lưu vào Postgres]
   B --> C[api báo web làm mới các trang liên quan]

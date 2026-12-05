@@ -4,7 +4,7 @@
 
 ## Overview
 
-Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design system của web và admin, tạo lược đồ của Epic và cho web đọc cấu hình lúc chạy. Phase 2 dựng khung web (6 ngôn ngữ, cấu hình thương hiệu từ api, header, sáng/tối, menu mobile, hero, 404), nền SEO, và khung admin. Phase 3 bật hai check chặn của CI, Lighthouse và độ mượt, trên trang đã có đủ head SEO. Phase 4, đã nằm dưới hai check đó, làm webhook làm mới, theme dịp lễ, kính và đo lượt liên hệ, là những phần dễ làm tụt tốc độ nhất. Kiến trúc của cả sản phẩm, môi trường, sao lưu, giám sát và Technology Stack ở [system-design.md](system-design.md); lộ trình các Epic MVP ở mục MVP Roadmap dưới đây.
+Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design system của web và admin, tạo lược đồ của Epic, chuyển đăng nhập của api sang `/api/v1/` và cho web đọc cấu hình lúc chạy. Phase 2 dựng khung web (6 ngôn ngữ, cấu hình thương hiệu từ api, header, sáng/tối, menu mobile, hero, 404), nền SEO, và khung admin. Phase 3 bật hai check chặn của CI, Lighthouse và độ mượt, trên trang đã có đủ head SEO. Phase 4, đã nằm dưới hai check đó, làm webhook làm mới, theme dịp lễ, kính và đo lượt liên hệ, là những phần dễ làm tụt tốc độ nhất. Kiến trúc của cả sản phẩm, môi trường, sao lưu, giám sát và Technology Stack ở [system-design.md](system-design.md); lộ trình các Epic MVP ở mục MVP Roadmap dưới đây.
 
 ## Architecture Decisions
 
@@ -31,7 +31,7 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
   - Next-intl: `localeDetection: false`, `localeCookie: false`, `alternateLinks: false`.
   - `[locale]/[...rest]/page.tsx` gọi `notFound()`.
   - Danh sách ngôn ngữ duy nhất ở `src/config/i18n.ts`: mã URL, thẻ BCP 47 (`zh` → `zh-Hans`), `og:locale`, tên tự gọi, font.
-- **Theme** (ADR-0003). `<html>` có `data-mode` (next-themes, `attribute="data-mode"`, `enableSystem`) và `data-holiday` (server render từ `getSiteSettings()`). Admin đặt `data-mode` từ store theme có sẵn và `data-holiday` từ `GET /api/site-settings`. `tokens.css` của mỗi app có bốn khối cho bốn tổ hợp.
+- **Theme** (ADR-0003). `<html>` có `data-mode` (next-themes, `attribute="data-mode"`, `enableSystem`) và `data-holiday` (server render từ `getSiteSettings()`). Admin đặt `data-mode` từ store theme có sẵn và `data-holiday` từ `GET /api/v1/site-settings`. `tokens.css` của mỗi app có bốn khối cho bốn tổ hợp.
 - **Font** (NFR4).
   - Zalando Sans variable qua `next/font/google`:
     - `subsets: ['latin']` nên chỉ file latin được preload;
@@ -68,6 +68,14 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
 - **Package của api.**
   - `com.tungph7.learnpostgres.feature.site` gồm `controller`, `service`, `repository` (JDBC như bảng tham chiếu của V20) và `dto`.
   - `com.tungph7.learnpostgres.infrastructure.web` giữ client gọi webhook của web.
+- **Version của api trong URL** (ADR-0006).
+  - Mọi endpoint của api nằm dưới `/api/v1/`, viết thẳng trong `@RequestMapping` của controller. Chưa bật `spring.mvc.apiversion` khi mới có một bản. `/robots.txt` của api, `/actuator/**` và Route Handler `/api/revalidate` của web không có version.
+  - `SecurityConfig`: matcher của endpoint PCAR-8 và của đăng nhập đứng trước matcher `/api/**`, vì matcher đó còn mở cho các feature mẫu. Đặt sau nó thì `PUT /api/v1/site-settings/holiday-theme` mở cho mọi người.
+  - Đăng nhập và tài khoản của PCAR-4 đổi theo kiểu mở rộng rồi thu hẹp, nên admin đăng nhập được ở mọi thời điểm, kể cả giữa hai lần merge và sau một lần rollback:
+    - Task 4 cho api nhận cả đường dẫn mới và đường dẫn cũ;
+    - Task 6 đổi admin sang đường dẫn mới;
+    - Epic "Gỡ feature mẫu của api, bước 1" của lộ trình gỡ đường dẫn cũ (mục MVP Roadmap).
+  - Admin giữ `VITE_API_URL` là `/api`; mỗi đường dẫn trong `src/lib/api/endpoints.ts` bắt đầu bằng `/v1/`. Web gọi `${API_URL}/api/v1/...`.
 - **Kiểu dữ liệu giữa api và client.** Repo không có gói kiểu dùng chung giữa Java và TypeScript.
   - Api giữ record Java; integration test của api kiểm JSON đúng hình của API Contract.
   - Web và admin kiểm response bằng schema zod viết theo API Contract, coi đó là dữ liệu chưa tin. Lệch hình thì test của bên đó đỏ.
@@ -81,7 +89,7 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
 | `app.holiday_themes` | `code VARCHAR(32) PK` (CHECK `^[a-z][a-z0-9-]*$`), `theme_group VARCHAR(16)` (CHECK `YEAR_ROUND`, `HOLIDAY`), `position SMALLINT UNIQUE`. Seed `('default','YEAR_ROUND',1)`, `('christmas','HOLIDAY',2)` |
 | `app.site_settings` | `id SMALLINT PK DEFAULT 1 CHECK (id = 1)`; `brand_name VARCHAR(60) NOT NULL` (CHECK không trống); `holiday_theme_code VARCHAR(32) NOT NULL REFERENCES app.holiday_themes`; `holiday_theme_changed_at TIMESTAMPTZ NOT NULL DEFAULT now()`; `whatsapp_number`, `zalo_number`, `phone_number VARCHAR(15) NULL` (CHECK `^[1-9][0-9]{6,14}$`); `messenger_id`, `kakaotalk_id`, `line_id VARCHAR(64) NULL` (CHECK `^[A-Za-z0-9._-]+$`); `updated_at`, `updated_by`, `version`. Seed một dòng `(1, 'Lantern Drivers', 'default')`, không kênh nào |
 | `app.holiday_theme_changes` | `id UUID PK DEFAULT app.gen_uuid_v7()`, `changed_by UUID NOT NULL REFERENCES app.users`, `changed_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `from_code`, `to_code VARCHAR(32) NOT NULL REFERENCES app.holiday_themes`; index `(changed_at DESC)` |
-| `app.permissions` | Dòng `('holiday-theme:update', 'holiday-theme', 'PUT', '/api/site-settings/holiday-theme', 'Đổi theme dịp lễ')` |
+| `app.permissions` | Dòng `('holiday-theme:update', 'holiday-theme', 'PUT', '/api/v1/site-settings/holiday-theme', 'Đổi theme dịp lễ')` |
 | `app.role_permissions` | Dòng `('ADMIN', 'holiday-theme:update')` |
 | `app._app_migration_log` | Một dòng ghi chú, như V20 |
 
@@ -94,7 +102,7 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
   - bản trước chạy trên lược đồ mới không biết tới các bảng đó;
   - sau một lần rollback, các bảng nằm yên, và token mới có thêm authority `holiday-theme:update` mà bản cũ không dùng.
 
-  Epic này không có bước contract. Xóa bảng của feature mẫu là Epic "Gỡ feature mẫu của api" trong lộ trình: bản release R1 gỡ code và endpoint, bản R2 sau đó mới có migration xóa bảng.
+  Lược đồ của Epic này không có bước contract; đường dẫn cũ của đăng nhập có bước thu hẹp riêng (ADR-0006). Xóa bảng của feature mẫu là Epic "Gỡ feature mẫu của api" trong lộ trình: bản release R1 gỡ code và endpoint, bản R2 sau đó mới có migration xóa bảng.
 
 ### Environment Variables
 
@@ -102,16 +110,16 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
 
 | Biến | App | Development / Staging / Production | `project.yaml` (máy dev, E2E) | Item |
 |---|---|---|---|---|
-| `SITE_URL` | web | `https://private-car-v1-dev.ao.t2g.io.vn`, `https://private-car-v1-staging.ao.t2g.io.vn`, `https://private-car-v1.ao.t2g.io.vn` | `http://localhost:3000`, thay `NEXT_PUBLIC_SITE_URL` | Task 6 |
-| `NEXT_PUBLIC_SITE_URL` | web | Bỏ | Bỏ, thay bằng `SITE_URL` | Task 6 |
-| `AUTH_SECRET` | web | Bỏ khỏi `deploy.yaml` và file secrets | Không có | Task 4 |
-| `SITE_INDEXING` | web | Không đặt ở cả ba tới ngày ra mắt; chỉ đúng `true` mới bật | `true` | Story 15 |
-| `NAVER_SITE_VERIFICATION` | web | Chỉ Production, ngày ra mắt | Không có | Story 14 |
-| `REVALIDATE_SECRET` | web, api | Chuỗi ngẫu nhiên ≥ 32 byte, một giá trị cho cả web và api của một môi trường | Một giá trị chỉ dùng ở máy, ≥ 32 ký tự, ở cả `apps.web.env` và `apps.api.env` | Story 24 |
-| `APP_WEB_REVALIDATE_URL` | api | `http://web:3000/api/revalidate` (alias mạng của deployer, như `api:3001` mà Caddyfile của admin dùng) | `http://localhost:3000/api/revalidate` | Story 24 |
-| `GA4_MEASUREMENT_ID` | web | Trống ở Development và Staging; Production chỉ khi trang Privacy (F09) đã lên | `G-TEST000000` | Story 27 |
-| `GOOGLE_ADS_ID` | web | Như `GA4_MEASUREMENT_ID` | `AW-000000000` | Story 27 |
-| `WEB_PUBLIC_URL` | admin | URL công khai của web cùng môi trường, như `SITE_URL` | `http://localhost:3000` | Task 18 |
+| `SITE_URL` | web | `https://private-car-v1-dev.ao.t2g.io.vn`, `https://private-car-v1-staging.ao.t2g.io.vn`, `https://private-car-v1.ao.t2g.io.vn` | `http://localhost:3000`, thay `NEXT_PUBLIC_SITE_URL` | Task 7 |
+| `NEXT_PUBLIC_SITE_URL` | web | Bỏ | Bỏ, thay bằng `SITE_URL` | Task 7 |
+| `AUTH_SECRET` | web | Bỏ khỏi `deploy.yaml` và file secrets | Không có | Task 5 |
+| `SITE_INDEXING` | web | Không đặt ở cả ba tới ngày ra mắt; chỉ đúng `true` mới bật | `true` | Story 16 |
+| `NAVER_SITE_VERIFICATION` | web | Chỉ Production, ngày ra mắt | Không có | Story 15 |
+| `REVALIDATE_SECRET` | web, api | Chuỗi ngẫu nhiên ≥ 32 byte, một giá trị cho cả web và api của một môi trường | Một giá trị chỉ dùng ở máy, ≥ 32 ký tự, ở cả `apps.web.env` và `apps.api.env` | Story 25 |
+| `APP_WEB_REVALIDATE_URL` | api | `http://web:3000/api/revalidate` (alias mạng của deployer, như `api:3001` mà Caddyfile của admin dùng) | `http://localhost:3000/api/revalidate` | Story 25 |
+| `GA4_MEASUREMENT_ID` | web | Trống ở Development và Staging; Production chỉ khi trang Privacy (F09) đã lên | `G-TEST000000` | Story 28 |
+| `GOOGLE_ADS_ID` | web | Như `GA4_MEASUREMENT_ID` | `AW-000000000` | Story 28 |
+| `WEB_PUBLIC_URL` | admin | URL công khai của web cùng môi trường, như `SITE_URL` | `http://localhost:3000` | Task 19 |
 | `SPRING_PROFILES_ACTIVE` | api | Đã có ở `deploy.yaml`. Giá trị `dev`, `staging`, `prod`; nếu Development đang dùng profile khác, bạn đổi thành `dev` | Không có: api chạy profile `dev` khi biến không đặt (`application.yml`) | Task 3 |
 
 - **Biến thiếu hay sai định dạng:**
@@ -136,7 +144,7 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
 Hai script của web, chạy ở máy bằng `node .ai-orchestrator/scripts/run.mjs web perf:lighthouse` và `… web perf:smoothness` sau `… web build`, và trong CI.
 
 - **Server đo:** bản build standalone của web, chép `.next/static` và `public` vào cạnh nó như `apps/web/Dockerfile`, chạy bằng `node .next/standalone/apps/web/server.js` với `SITE_URL`, `SITE_INDEXING=true` và mã GA4, Google Ads giả.
-  - `API_URL` trỏ tới `scripts/perf/stub-api.mjs`, một server Node nhỏ trả `GET /api/site-settings` theo API Contract, với đủ 6 kênh. Trang được đo có đủ nút như thật, và job CI không cần Postgres.
+  - `API_URL` trỏ tới `scripts/perf/stub-api.mjs`, một server Node nhỏ trả `GET /api/v1/site-settings` theo API Contract, với đủ 6 kênh. Trang được đo có đủ nút như thật, và job CI không cần Postgres.
 - **Lighthouse** (NFR1, AC39, AC41): `apps/web/lighthouserc.cjs` và `lighthouserc.desktop.cjs`.
   - Trang `/en` và `/ja`, 3 lần mỗi preset.
   - Điểm và chỉ số assert với `aggregationMethod: 'median-run'`.
@@ -149,17 +157,17 @@ Hai script của web, chạy ở máy bằng `node .ai-orchestrator/scripts/run.
   - Từ trace, script đếm khung hình trễ hay bị bỏ, khoảng cách lớn nhất giữa hai khung hình (khựng > 100 ms) và khung hình dài nhất (giật > 50 ms).
   - 3 lần, lần nào cũng phải đạt. Trace không có sự kiện khung hình nào thì check fail, không pass im lặng.
   - Trace ghi vào `.perf-traces/`.
-- **CI** (Task 23): một job `perf` trong `.github/workflows/ci.project.yml` build web, chạy hai script và đưa `.lighthouseci/`, `.perf-traces/` lên làm artifact. Merge-gate chỉ merge khi mọi check xanh, nên PR có check đỏ không merge được (AC39).
+- **CI** (Task 24): một job `perf` trong `.github/workflows/ci.project.yml` build web, chạy hai script và đưa `.lighthouseci/`, `.perf-traces/` lên làm artifact. Merge-gate chỉ merge khi mọi check xanh, nên PR có check đỏ không merge được (AC39).
 
 ## API Contract
 
-Lỗi của api là `application/problem+json` như mọi endpoint có sẵn: `{ type, title, status, detail, instance, code, correlationId }`, với `code` của `ErrorCode`. Thời điểm là chuỗi ISO-8601 UTC.
+Mọi endpoint của api có tiền tố `/api/v1/` (ADR-0006). Lỗi của api là `application/problem+json` như mọi endpoint có sẵn: `{ type, title, status, detail, instance, code, correlationId }`, với `code` của `ErrorCode`. Thời điểm là chuỗi ISO-8601 UTC.
 
 ### Cài đặt site: `apps/api/src/main/java/com/tungph7/learnpostgres/feature/site/controller/SiteSettingsController.java`, `apps/web/src/lib/site-settings/get-site-settings.ts`, `apps/admin/src/features/site-settings/api/get-site-settings.ts`
 
-Story 8 làm endpoint, Story 25 thêm theme vào cách web và admin dùng nó.
+Story 9 làm endpoint, Story 26 thêm theme vào cách web và admin dùng nó.
 
-`GET /api/site-settings`: công khai, không cần token (NFR10).
+`GET /api/v1/site-settings`: công khai, không cần token (NFR10).
 
 ```ts
 type ContactChannel = 'whatsapp' | 'zalo' | 'messenger' | 'kakaotalk' | 'line' | 'phone';
@@ -181,9 +189,9 @@ interface SiteSettingsResponse {
 
 ### Theme dịp lễ: `apps/api/src/main/java/com/tungph7/learnpostgres/feature/site/controller/HolidayThemeController.java`, `apps/admin/src/features/holiday-theme/api/holiday-themes.ts`
 
-Story 25.
+Story 26.
 
-`GET /api/holiday-themes`: công khai.
+`GET /api/v1/holiday-themes`: công khai.
 
 ```ts
 interface HolidayThemeResponse {
@@ -195,7 +203,7 @@ interface HolidayThemeResponse {
 // 200: HolidayThemeResponse[] theo position
 ```
 
-`PUT /api/site-settings/holiday-theme`: quyền `holiday-theme:update`, token như ADR-0001 (`Authorization: Bearer` hay `X-Access-Token`).
+`PUT /api/v1/site-settings/holiday-theme`: quyền `holiday-theme:update`, token như ADR-0001 (`Authorization: Bearer` hay `X-Access-Token`).
 
 ```ts
 interface UpdateHolidayThemeRequest { code: string }        // @NotBlank, tối đa 32 ký tự
@@ -218,7 +226,7 @@ interface HolidayThemeSelectionResponse {
 
 ### Webhook làm mới của web: `apps/web/src/app/api/revalidate/route.ts`, `apps/api/src/main/java/com/tungph7/learnpostgres/infrastructure/web/WebRevalidationClient.java`
 
-Story 24. Api gọi web, qua mạng nội bộ.
+Story 25. Api gọi web, qua mạng nội bộ.
 
 `POST {APP_WEB_REVALIDATE_URL}`, header `Authorization: Bearer <REVALIDATE_SECRET>`, `Content-Type: application/json`.
 
@@ -243,9 +251,24 @@ interface RevalidateError { error: { code: 'UNAUTHORIZED' | 'INVALID_TAGS' | 'NO
 
 ### Cấu hình lúc chạy của admin: `apps/admin/Caddyfile`, `apps/admin/src/config/runtime-config.ts`
 
-Task 18. Không qua api.
+Task 19. Không qua api.
 
 `GET /runtime-config.json` do Caddy trả từ biến môi trường của container: `{ "webUrl": string }`. Thiếu `WEB_PUBLIC_URL` thì `webUrl` rỗng, và admin ẩn nút "Xem trên web". `vite dev` trả cùng file từ middleware của dev server, với `WEB_PUBLIC_URL` hay `http://localhost:3000`.
+
+### Đường dẫn của đăng nhập và tài khoản: `apps/api/src/main/java/com/tungph7/learnpostgres/feature/auth/controller/AuthController.java`, `CurrentUserController.java`, `apps/admin/src/lib/api/endpoints.ts`
+
+Task 4 làm api, Task 6 làm admin (ADR-0006). Request, response, quyền và lỗi giữ nguyên như ADR-0001; chỉ đường dẫn đổi.
+
+| Đường dẫn mới, từ Task 4 | Đường dẫn cũ, api còn nhận tới Epic "Gỡ feature mẫu của api, bước 1" |
+|---|---|
+| `POST /api/v1/auth/tokens` | `POST /api/auth/tokens` |
+| `POST /api/v1/auth/revocations` | `POST /api/auth/revocations` |
+| `GET`, `PUT /api/v1/users/me` | `GET`, `PUT /api/users/me` |
+| `PUT /api/v1/users/me/password` | `PUT /api/users/me/password` |
+
+- Hai đường dẫn của một dòng gọi cùng một method của controller, nên trả y nhau.
+- `SecurityConfig` mở `POST` của token và thu hồi, đòi đăng nhập cho tài khoản, ở cả hai đường dẫn, trước matcher `/api/**`.
+- Admin: `tokens: '/v1/auth/tokens'`, `revocations: '/v1/auth/revocations'`, `me: '/v1/users/me'` trong `API_ENDPOINTS`, nối sau `env.apiUrl` (`/api`).
 
 ## Task List
 
@@ -259,56 +282,60 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
   - Design System của `design.md`, app admin: `src/styles/tokens.css` (4 tổ hợp, tường và quầng màu), `src/styles/global.css`, `src/styles/components.css` (`.side`, `.nav-item`, `.top`, `.card`, `.btn`, `.icon-btn`, `.switch`, `.pill`, `.ptile`, `.input`, `.seg`), vân nhiễu tự tạo, `src/main.tsx` (font). Viết `docs/design-system/admin.md`. Thư viện mới `@fontsource-variable/zalando-sans`.
 - [ ] Task 3: Lược đồ của Epic: theme dịp lễ, cài đặt site và quyền đổi theme · be-dev · level heavy: migration chạy trên DB của Production, gán quyền mới cho ADMIN, và CHECK của kênh liên hệ là lớp chặn link độc đầu tiên (NFR11)
   - NFR9, NFR11, NFR17–NFR19 theo mục Database Changes: `V21__create_site_settings_and_holiday_themes.sql`, `db/seed/dev/R__seed_dev_contact_channels.sql`, `application-dev.yml`. Test: migration chạy trên DB trống và trên DB ở V20; mỗi CHECK từ chối giá trị sai.
-- [ ] Task 4: Gỡ trang mẫu, đăng nhập và demo của template khỏi web · fe-dev · level standard · seo: USR-HOME01
+- [ ] Task 4: Đường dẫn `/api/v1/` cho đăng nhập và tài khoản của api · be-dev · level heavy: đổi matcher của đăng nhập và tài khoản trong `SecurityConfig`; đặt sai thứ tự thì `/api/v1/users/me` rơi vào matcher `/api/**` đang mở
+  - ADR-0006, bước mở rộng; API Contract "Đường dẫn của đăng nhập và tài khoản". `AuthController` và `CurrentUserController` (mỗi `@RequestMapping` có đường dẫn mới và đường dẫn cũ), `SecurityConfig` (matcher của cả hai, trước `/api/**`), `OpenApiConfig` (chú thích). `AuthIntegrationTest` chạy trên đường dẫn mới, cộng một test cho mỗi đường dẫn cũ còn trả như trước. Sửa quy ước `apps/api/docs/coding-conventions/v1/06-api-design.md` theo ADR-0006: Quick reference, API-001, API-008 và các ví dụ dùng `/api/v1/`.
+- [ ] Task 5: Gỡ trang mẫu, đăng nhập và demo của template khỏi web · fe-dev · level standard · seo: USR-HOME01
   - AC5 (phần route không còn), NFR12 (gỡ `/api/revalidate` mẫu), NFR20; sitemap bỏ `/about`, `/products` (mục SEO). Xóa `features/auth`, `features/product`, `features/caching-demo`, `features/error-demo`, `lib/auth`, các trang `about`, `account`, `caching`, `error-demo`, `forbidden`, `login`, `products`, route `api/auth`, `api/products`, `api/revalidate`, E2E `auth.spec.ts`, `products.spec.ts`. Sửa `layout.tsx` (bỏ `AuthStatus`), `src/config/env/server.ts` (bỏ `AUTH_SECRET`), `sitemap.ts`.
-- [ ] Task 5: Gỡ trang mẫu của template khỏi admin · fe-dev · level standard
-  - AC10 (phần gỡ). Xóa `features/product`, các route `about`, `profile`, `home`, `products`, `admin`; sửa `src/app/routes.tsx`, `src/config/paths.ts`; `/` chuyển tới `/settings/holiday-theme`, một trang tạm chỉ có H1 "Theme dịp lễ", cho tới Story 19 và Story 25. Xóa `product.json` của locales và E2E `product-crud.spec.ts`.
-- [ ] Task 6: Web đọc cấu hình môi trường lúc chạy · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Task 6: Gỡ trang mẫu của template khỏi admin · fe-dev · level standard
+  - AC10 (phần gỡ). Xóa `features/product`, các route `about`, `profile`, `home`, `products`, `admin`; sửa `src/app/routes.tsx`, `src/config/paths.ts`; `/` chuyển tới `/settings/holiday-theme`, một trang tạm chỉ có H1 "Theme dịp lễ", cho tới Story 20 và Story 26. Xóa `product.json` của locales và E2E `product-crud.spec.ts`.
+  - ADR-0006, bước đổi client: `src/lib/api/endpoints.ts` bỏ `products`, `product`, và đổi `tokens`, `revocations`, `me` sang `/v1/...` (API Contract "Đường dẫn của đăng nhập và tài khoản"); sửa E2E `api-proxy.spec.ts`.
+- [ ] Task 7: Web đọc cấu hình môi trường lúc chạy · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - NFR15, ADR-0002; canonical dựng từ URL công khai đọc lúc chạy (mục SEO). `src/config/env/server.ts` (thêm `SITE_URL`, `SITE_INDEXING`, `GA4_MEASUREMENT_ID`, `GOOGLE_ADS_ID`, `REVALIDATE_SECRET`, `NAVER_SITE_VERIFICATION`), `src/config/env/client.ts` (bỏ `NEXT_PUBLIC_SITE_URL`), `src/lib/seo/site-url.ts` (đọc lúc request), `layout.tsx` (`instant = false`, `connection()`, bỏ `generateStaticParams`), `next.config.ts` (`htmlLimitedBots`), `.env.example`. Bạn thay `NEXT_PUBLIC_SITE_URL` bằng `SITE_URL` ở `project.yaml` trước khi item này build, và ở `deploy.yaml` trước khi nó lên Development.
 
-Task 1, Task 2 và Task 3 build cùng lúc (ba lane: web, admin, api). Task 4 chờ Task 1, Task 6 chờ Task 4, vì cả ba sửa `layout.tsx`. Task 5 chờ Task 2.
+Task 1, Task 2, Task 3 và Task 4 build cùng lúc (bốn lane: web, admin và hai lane api, vì Task 3 và Task 4 không sửa chung file). Task 5 chờ Task 1, Task 7 chờ Task 5, vì cả ba sửa `layout.tsx`. Task 6 chờ Task 2 và Task 4: admin chỉ đổi sang đường dẫn mới khi api đã nhận nó.
 
 ### Checkpoint: Design system và dọn nền
 
 - [ ] `lint`, `typecheck`, `test:coverage`, `build` xanh ở cả ba app.
 - [ ] Web và admin không còn trang, route hay lời gọi API mẫu nào; `/en` dùng token và font mới.
 - [ ] V21 chạy trên Development; seed kênh thử có ở Development, không có ở Staging.
+- [ ] Trên Development, admin đăng nhập qua `/api/v1/auth/tokens`, và `/api/auth/tokens` vẫn trả như trước.
 - [ ] Web trên Development có canonical trỏ host của Development, không trỏ Production.
 
 ### Phase 2: Khung web, nền SEO và khung admin
 
-- [ ] Story 7: Sáu ngôn ngữ và định tuyến của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Story 8: Sáu ngôn ngữ và định tuyến của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC12–AC16; USR-HOME01.5, USR-ERR01 (`lang`). `src/config/i18n.ts` (danh sách duy nhất), `src/i18n/routing.ts`, `src/proxy.ts`, `src/components/language-switcher.tsx` và CSS module, `layout.tsx` (font CJK theo ngôn ngữ); `messages/{ko,zh,ja,fr}.json`.
-- [ ] Story 8: Thương hiệu và kênh liên hệ từ api (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-HOME01, USR-ERR01
-  - AC25, AC30 (giá trị từ cấu hình; giới hạn 30 giây ở Story 24), AC31; USR-HOME01.14, USR-HOME01.15, USR-HOME01.19. API Contract "Cài đặt site".
+- [ ] Story 9: Thương hiệu và kênh liên hệ từ api (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-HOME01, USR-ERR01
+  - AC25, AC30 (giá trị từ cấu hình; giới hạn 30 giây ở Story 25), AC31; USR-HOME01.14, USR-HOME01.15, USR-HOME01.19. API Contract "Cài đặt site".
   - BE: `feature/site` gồm `SiteSettingsController`, `SiteSettingsService`, `SiteSettingsRepository`, `SiteSettingsResponse`; `SecurityConfig` (GET mở).
-  - FE: `src/lib/site-settings/get-site-settings.ts` (fetch, schema zod, cache, bản tốt cuối cùng), `src/lib/site-settings/contact-links.ts`, `src/config/site-defaults.ts`, `features/site/components/contact-link.tsx` (link của một kênh, dùng lại ở header, menu mobile, footer; Story 27 thêm sự kiện vào đây), footer `features/site/components/site-footer.tsx` và CSS module (khối thương hiệu, nút app chat, dòng bản quyền).
-- [ ] Story 9: Header của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
-  - AC4, AC6; USR-HOME01.1–USR-HOME01.6 (không menu chính [3]). `features/site/components/site-header.tsx` và CSS module, `layout.tsx`. Bộ chọn ngôn ngữ của Story 7 vào header; nút "Chat with us" chỉ hiện khi WhatsApp có giá trị.
-- [ ] Story 10: Sáng và tối của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+  - FE: `src/lib/site-settings/get-site-settings.ts` (fetch, schema zod, cache, bản tốt cuối cùng), `src/lib/site-settings/contact-links.ts`, `src/config/site-defaults.ts`, `features/site/components/contact-link.tsx` (link của một kênh, dùng lại ở header, menu mobile, footer; Story 28 thêm sự kiện vào đây), footer `features/site/components/site-footer.tsx` và CSS module (khối thương hiệu, nút app chat, dòng bản quyền).
+- [ ] Story 10: Header của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+  - AC4, AC6; USR-HOME01.1–USR-HOME01.6 (không menu chính [3]). `features/site/components/site-header.tsx` và CSS module, `layout.tsx`. Bộ chọn ngôn ngữ của Story 8 vào header; nút "Chat with us" chỉ hiện khi WhatsApp có giá trị.
+- [ ] Story 11: Sáng và tối của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC18, AC19; USR-HOME01.4, USR-HOME01.20. `src/components/theme-provider.tsx` (`attribute="data-mode"`), `src/components/theme-switcher.tsx` (`ld-seg`), `src/components/theme-toggle.tsx`, header và footer.
-- [ ] Story 11: Menu mobile của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Story 12: Menu mobile của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC3, AC6; USR-HOME01.7. `features/site/components/mobile-menu.tsx` và CSS module (`<dialog>`), header.
-- [ ] Story 12: Hero của trang chủ · fe-dev · level standard · seo: USR-HOME01
+- [ ] Story 13: Hero của trang chủ · fe-dev · level standard · seo: USR-HOME01
   - AC1, AC2, AC7, AC17; USR-HOME01.9–USR-HOME01.12. `[locale]/page.tsx`, `features/site/components/home-hero.tsx` và CSS module; chuỗi của hero ở 6 file `messages`. Chuỗi en và vi lấy nguyên văn mục SEO của SPEC.
-- [ ] Story 13: Trang 404 và trang lỗi của web · fe-dev · level standard · seo: USR-ERR01
+- [ ] Story 14: Trang 404 và trang lỗi của web · fe-dev · level standard · seo: USR-ERR01
   - AC5, AC15; USR-ERR01. `[locale]/[...rest]/page.tsx`, `[locale]/not-found.tsx`, `[locale]/error.tsx`, `app/global-error.tsx`, CSS module. Mã 404 hay 500 trong response, `noindex`.
-- [ ] Story 14: Thẻ head SEO và JSON-LD của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Story 15: Thẻ head SEO và JSON-LD của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC32 (trừ ảnh chia sẻ); mục SEO của SPEC: title, meta description, canonical, hreflang với `x-default`, Open Graph, Twitter card, `@graph` Organization, WebSite, WebPage, thoát `<` (NFR11), thẻ `naver-site-verification` khi có biến. `src/lib/seo/metadata.ts`, `src/lib/seo/alternates.ts`, `src/lib/seo/structured-data.ts`, `src/components/seo/json-ld.tsx`, `layout.tsx` và `page.tsx` (`generateMetadata`).
-- [ ] Story 15: robots.txt, sitemap.xml và cờ lập chỉ mục · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Story 16: robots.txt, sitemap.xml và cờ lập chỉ mục · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC33, AC34. `src/app/robots.ts`, `src/app/sitemap.ts`, `src/lib/seo/metadata.ts` (`noindex` khi cờ tắt).
-- [ ] Story 16: Ảnh chia sẻ theo ngôn ngữ · fe-dev · level standard · seo: USR-HOME01
+- [ ] Story 17: Ảnh chia sẻ theo ngôn ngữ · fe-dev · level standard · seo: USR-HOME01
   - AC32 (`og:image`, `og:image:alt`); mục "Open Graph và Twitter card" của SEO. `[locale]/opengraph-image.tsx`, `src/lib/seo/og-fonts.ts`.
-- [ ] Task 17: Host của api chặn crawler · be-dev · level light: một header và một robots.txt tĩnh, không có logic nghiệp vụ
-  - AC35 (phần api). Header `X-Robots-Tag: noindex, nofollow` trên mọi response của api; `GET /robots.txt` mở, trả `User-agent: *` và `Disallow: /`. `SecurityConfig`, một controller.
-- [ ] Task 18: Header bảo mật, robots và cấu hình lúc chạy của admin · fe-dev · level heavy: CSP và header bảo mật của admin, nơi giữ token đổi theme (NFR13)
+- [ ] Task 18: Host của api chặn crawler · be-dev · level light: một header và một robots.txt tĩnh, không có logic nghiệp vụ
+  - AC35 (phần api). Header `X-Robots-Tag: noindex, nofollow` trên mọi response của api; `GET /robots.txt` mở, ở gốc và không có version (ADR-0006), trả `User-agent: *` và `Disallow: /`. `SecurityConfig`, một controller.
+- [ ] Task 19: Header bảo mật, robots và cấu hình lúc chạy của admin · fe-dev · level heavy: CSP và header bảo mật của admin, nơi giữ token đổi theme (NFR13)
   - NFR13, AC35 (phần admin), AC11 (URL của web). `apps/admin/Caddyfile`, `src/config/runtime-config.ts`, `vite.config.ts` (middleware của dev server). Kiểm image của admin chạy ở máy (`docker build`, `docker run`) không có lỗi CSP trong console.
-- [ ] Story 19: Khung của admin · fe-dev · level standard
-  - AC8, AC9, AC11, AC20; ADM-SET01.1, ADM-SET01.2, ADM-SET01.6–ADM-SET01.12, ADM-SET01.18–ADM-SET01.20. `src/app/layouts/root-layout.tsx`, `src/components/shell/sidebar.tsx`, `src/components/shell/top-bar.tsx`, `src/components/shell/account-menu.tsx`, `src/components/shell/shell.module.css`. Wordmark đọc `brandName` của `GET /api/site-settings` (Story 8).
-- [ ] Story 20: Trang đăng nhập và trang lỗi của admin · fe-dev · level standard
+- [ ] Story 20: Khung của admin · fe-dev · level standard
+  - AC8, AC9, AC11, AC20; ADM-SET01.1, ADM-SET01.2, ADM-SET01.6–ADM-SET01.12, ADM-SET01.18–ADM-SET01.20. `src/app/layouts/root-layout.tsx`, `src/components/shell/sidebar.tsx`, `src/components/shell/top-bar.tsx`, `src/components/shell/account-menu.tsx`, `src/components/shell/shell.module.css`. Wordmark đọc `brandName` của `GET /api/v1/site-settings` (Story 9).
+- [ ] Story 21: Trang đăng nhập và trang lỗi của admin · fe-dev · level standard
   - AC10; ADM-AUTH01, ADM-ERR01, ADM-ERR02. `src/app/routes/login/login-route.tsx`, `src/features/auth/components/login-form.tsx`, `src/app/routes/not-found/not-found-route.tsx`, `src/app/routes/access-denied/access-denied-route.tsx`, `src/components/feedback/error-fallback.tsx`.
 
-Ở web, Story 7 → Story 8 (FE) → Story 9 → Story 10 → Story 11 → Story 12 → Story 14 → Story 15, mỗi item chờ item trước vì cùng sửa header, footer hay `layout.tsx`. Story 13 build cùng lúc với Story 10, sau Story 9. Story 16 build cùng lúc với Story 15, sau Story 14. BE của Story 8 và Task 17 build cùng lúc ngay khi Task 3 xong. Ở admin, Task 18 build cùng lúc với lane web; Story 19 chờ Task 5, Task 18 và BE của Story 8; Story 20 chờ Story 19.
+Ở web, Story 8 → Story 9 (FE) → Story 10 → Story 11 → Story 12 → Story 13 → Story 15 → Story 16, mỗi item chờ item trước vì cùng sửa header, footer hay `layout.tsx`. Story 14 build cùng lúc với Story 11, sau Story 10. Story 17 build cùng lúc với Story 16, sau Story 15. BE của Story 9 và Task 18 build cùng lúc ngay khi Task 3 và Task 4 xong (Task 4 cũng sửa `SecurityConfig`). Ở admin, Task 19 build cùng lúc với lane web; Story 20 chờ Task 6, Task 19 và BE của Story 9; Story 21 chờ Story 20.
 
 ### Checkpoint: Khung web, nền SEO và khung admin
 
@@ -318,14 +345,14 @@ Task 1, Task 2 và Task 3 build cùng lúc (ba lane: web, admin, api). Task 4 ch
 
 ### Phase 3: Check tốc độ và độ mượt trong CI
 
-- [ ] Task 21: Script đo Lighthouse của web · fe-dev · level standard
+- [ ] Task 22: Script đo Lighthouse của web · fe-dev · level standard
   - AC39, AC41 (báo cáo); NFR1, mục "Measuring speed and smoothness". `apps/web/lighthouserc.cjs`, `apps/web/lighthouserc.desktop.cjs`, `apps/web/scripts/perf/stub-api.mjs`, `apps/web/scripts/perf/serve.mjs` (chạy server standalone với biến đo), `package.json` (script `perf:lighthouse`). Thư viện mới `@lhci/cli`.
-- [ ] Task 22: Script đo độ mượt của web · fe-dev · level standard
+- [ ] Task 23: Script đo độ mượt của web · fe-dev · level standard
   - AC40, AC41 (trace); NFR2. `apps/web/scripts/perf/smoothness.mjs`, `apps/web/scripts/perf/trace-frames.mjs`, `package.json` (script `perf:smoothness`). Unit test của `trace-frames` trên trace mẫu: một trace đạt, một trace có khựng, một trace không có khung hình nào.
-- [ ] Task 23: Check Lighthouse và độ mượt trong CI · devops · level standard
+- [ ] Task 24: Check Lighthouse và độ mượt trong CI · devops · level standard
   - AC39–AC41. Job `perf` trong `.github/workflows/ci.project.yml`: build web, chạy `perf:lighthouse` và `perf:smoothness`, đưa báo cáo và trace lên artifact, fail và nêu chỉ số tụt. Bỏ job `none`.
 
-Task 21 và Task 22 build cùng lúc, hai lane fe-dev. Task 23 chờ cả hai.
+Task 22 và Task 23 build cùng lúc, hai lane fe-dev. Task 24 chờ cả hai.
 
 ### Checkpoint: Check tốc độ và độ mượt
 
@@ -334,25 +361,25 @@ Task 21 và Task 22 build cùng lúc, hai lane fe-dev. Task 23 chờ cả hai.
 
 ### Phase 4: Webhook, theme dịp lễ, kính và đo lượt liên hệ
 
-- [ ] Story 24: Web làm mới theme và cấu hình khi api đổi (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: secret chung và endpoint trên host công khai xóa cache của web (NFR12) · effort xhigh: so secret sai cách hay thử lại không giới hạn là lỗ hổng hay làm nghẽn api
+- [ ] Story 25: Web làm mới theme và cấu hình khi api đổi (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: secret chung và endpoint trên host công khai xóa cache của web (NFR12) · effort xhigh: so secret sai cách hay thử lại không giới hạn là lỗ hổng hay làm nghẽn api
   - AC30 (trong 30 giây), NFR5, NFR12. API Contract "Webhook làm mới của web".
   - BE: `infrastructure/web/WebRevalidationClient.java`, `WebRevalidationProperties.java`, gọi lúc `ApplicationReadyEvent`.
   - FE: `src/app/api/revalidate/route.ts`, `src/lib/site-settings/revalidation.ts` (danh sách tag, so secret).
-- [ ] Story 25: Theme dịp lễ (Sub-task BE, FE web, FE admin) · be-dev, fe-dev (Sub-task) · level heavy: API ghi có quyền mới (AC26) · seo: USR-HOME01, USR-ERR01
+- [ ] Story 26: Theme dịp lễ (Sub-task BE, FE web, FE admin) · be-dev, fe-dev (Sub-task) · level heavy: API ghi có quyền mới (AC26) · seo: USR-HOME01, USR-ERR01
   - AC21–AC27; ADM-SET01.13–ADM-SET01.17, USR-HOME01.12 (tuyết). API Contract "Theme dịp lễ".
-  - BE: `HolidayThemeController`, `HolidayThemeService`, `HolidayThemeRepository`, DTO, `SecurityConfig` (quyền `holiday-theme:update`), sự kiện sau commit gọi `WebRevalidationClient`.
+  - BE: `HolidayThemeController`, `HolidayThemeService`, `HolidayThemeRepository`, DTO, `SecurityConfig` (quyền `holiday-theme:update`, matcher trước `/api/**`), sự kiện sau commit gọi `WebRevalidationClient`.
   - FE web: `data-holiday` ở `layout.tsx`, tuyết trong CSS module của hero, đứng yên khi giảm chuyển động.
   - FE admin: `src/app/routes/settings/holiday-theme-route.tsx`, `src/features/holiday-theme/components/holiday-theme-picker.tsx`, `src/features/holiday-theme/components/theme-card.tsx`, `src/features/holiday-theme/api/holiday-themes.ts`, CSS module; E2E qua hai app `e2e/holiday-theme.spec.ts`; axe ở admin (thư viện mới với admin, `@axe-core/playwright`).
-- [ ] Story 26: Kính Liquid Glass của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+- [ ] Story 27: Kính Liquid Glass của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
   - AC28, AC29; NFR7, NFR8. `src/components/solid-surface-script.tsx` (script nội tuyến), `src/styles/components.css` (`ld-solid`, `@supports`, media query), `layout.tsx`.
-- [ ] Story 27: Đo lượt liên hệ với GA4 và Google Ads · fe-dev · level heavy: mở CSP của web cho Google và đặt Consent Mode cho khách EU (NFR13, NFR21) · effort xhigh: sai là gửi dữ liệu của khách EU trái chính sách của Google, hay làm tụt TBT dưới ngưỡng của AC39 · seo: USR-HOME01, USR-ERR01
+- [ ] Story 28: Đo lượt liên hệ với GA4 và Google Ads · fe-dev · level heavy: mở CSP của web cho Google và đặt Consent Mode cho khách EU (NFR13, NFR21) · effort xhigh: sai là gửi dữ liệu của khách EU trái chính sách của Google, hay làm tụt TBT dưới ngưỡng của AC39 · seo: USR-HOME01, USR-ERR01
   - AC36–AC38; NFR20, NFR21. `src/lib/analytics/gtag-loader.tsx`, `src/lib/analytics/lead.ts`, `src/config/security-headers.ts`, `features/site/components/contact-link.tsx` (link kênh gửi `generate_lead` với `lead_location` header, mobile_menu, footer), `layout.tsx`.
 
-BE của Story 24 rồi BE của Story 25, cùng package. Ở web: Story 24 (FE) → Story 25 (FE web) → Story 26 → Story 27, vì cùng sửa `layout.tsx`. FE admin của Story 25 build cùng lúc với lane web, sau BE của Story 25.
+BE của Story 25 rồi BE của Story 26, cùng package. Ở web: Story 25 (FE) → Story 26 (FE web) → Story 27 → Story 28, vì cùng sửa `layout.tsx`. FE admin của Story 26 build cùng lúc với lane web, sau BE của Story 26.
 
 ### Checkpoint: Hoàn tất
 
-- [ ] E2E của AC1–AC41 pass; hai check `project / perf` xanh trên PR của Story 27.
+- [ ] E2E của AC1–AC41 pass; hai check `project / perf` xanh trên PR của Story 28.
 - [ ] Trên Development: đổi sang Giáng sinh ở admin thì web đổi trong 30 giây, ở sáng và tối; về Mặc định cũng vậy.
 - [ ] Bạn đã khai mọi biến của mục Environment Variables ở `deploy.yaml` và file secrets.
 - [ ] Bản chứa nền móng sẵn sàng cho release lên Production qua cổng ⑤, với cờ lập chỉ mục tắt.
@@ -364,7 +391,7 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 | # | Epic hay việc | Tính năng | Cần trước | Ghi chú |
 |---|---|---|---|---|
 | 1 | Nền móng (PCAR-8) | F01, phần nền của F10, F11 | Không | Epic này |
-| 2 | Gỡ feature mẫu của api, bước 1 | Không, là dọn nền | 1 | Gỡ code và endpoint `/api/v1/**` của catalog, order, payment, coupon, customer, inventory, dashboard, search, admin mẫu. Đóng điều kiện đầu của NFR14. Bảng giữ nguyên |
+| 2 | Gỡ feature mẫu của api, bước 1 | Không, là dọn nền | 1 | Gỡ code và endpoint của các feature mẫu: `/api/products`, và `/api/v1/...` của catalog, order, payment, coupon, customer, inventory, dashboard, search, admin mẫu. Gỡ đường dẫn cũ không version của đăng nhập và tài khoản (`/api/auth/**`, `/api/users/me/**`), bước thu hẹp của ADR-0006. Đóng điều kiện đầu của NFR14. Bảng giữ nguyên |
 | 3 | Sao lưu và khôi phục DB của Production | Không, là vận hành | 1 | NFR23; phải xong trước khi Epic 5 lên Production. Ops Task của devops, cộng một lần thử khôi phục |
 | 4 | Gỡ feature mẫu của api, bước 2 | Không | 2 đã lên Production | Migration xóa bảng của feature mẫu, ở bản release sau bản của Epic 2 (NFR18) |
 | 5 | Tuyến và giá | F03, admin Tuyến xe | 1, 3 | Tạo `app.locales` và bảng bản dịch đầu tiên (ADR-0005); trang đích cho từ khóa tuyến chính (G1); thanh tìm chuyến của hero |
@@ -384,20 +411,21 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 ## New Libraries
 
 - npm @fontsource-variable/zalando-sans@5.3.0: font của admin (OFL-1.1). Vite không có `next/font`; gói này đưa file woff2 của Zalando Sans variable vào bundle để tự host, có phiên bản rõ. Không gói nào của admin có font này. Cài ở Task 2.
-- npm @lhci/cli@0.16.1: devDependency của web (Apache-2.0), chạy Lighthouse 13.6.0 nhiều lần, chọn lần trung vị và assert từng chỉ số (NFR1). Playwright và các gói hiện có không chạy Lighthouse. Cài ở Task 21.
-- npm @axe-core/playwright@4.12.1: devDependency của admin (MPL-2.0), chạy axe trên trang Theme dịp lễ (AC27). Web đã dùng đúng bản này, nên lockfile đã có nó. Cài ở Story 25.
+- npm @lhci/cli@0.16.1: devDependency của web (Apache-2.0), chạy Lighthouse 13.6.0 nhiều lần, chọn lần trung vị và assert từng chỉ số (NFR1). Playwright và các gói hiện có không chạy Lighthouse. Cài ở Task 22.
+- npm @axe-core/playwright@4.12.1: devDependency của admin (MPL-2.0), chạy axe trên trang Theme dịp lễ (AC27). Web đã dùng đúng bản này, nên lockfile đã có nó. Cài ở Story 26.
 
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Ngưỡng mobile rất chặt (FCP ≤ 0,9 s, TBT ≤ 80 ms, Performance ≥ 99), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Không đạt được với cấu hình mặc định của Next thì cách tiếp theo (như CSS nội tuyến, còn experimental) hay đổi ngưỡng là việc bạn quyết (Ask first) |
-| `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 27 đo bằng `perf:lighthouse` trước khi mở PR; vượt ngưỡng thì loader chờ tương tác đầu tiên hay 5 giây sau `load` (mục GA4 và Google Ads của Architecture Decisions) |
+| `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 28 đo bằng `perf:lighthouse` trước khi mở PR; vượt ngưỡng thì loader chờ tương tác đầu tiên hay 5 giây sau `load` (mục GA4 và Google Ads của Architecture Decisions) |
 | Mã GA4 và Google Ads giả làm Google trả lỗi, console có lỗi và Best Practices dưới 100 | Medium | Chặn URL gửi số liệu bằng `blockedUrlPatterns`, rồi tới property GA4 thử (mục Measuring speed and smoothness) |
 | Runner `ubuntu-latest` không có GPU, blur vẽ bằng CPU, check độ mượt dao động | Medium | Đây là điều kiện chặn của NFR2; devops ghi mỗi lần chạy lại xanh trên cùng commit; đổi runner là việc bạn quyết |
 | Cấu trúc trace của Chrome đổi giữa các bản | Medium | `trace-frames.mjs` có test trên trace mẫu; trace không có sự kiện khung hình thì fail rõ, không pass im lặng |
+| Matcher của một endpoint ghi dưới `/api/v1/` đặt sau matcher `/api/**` đang mở, nên endpoint đó không cần token | High | Architecture Decisions ghi thứ tự; integration test 401, 403 của Task 4 và của AC26; Task 4 và Story 26 ở level heavy |
 | Webhook không tới web (alias sai, secret lệch) | Medium | Api log ERROR khi hết lượt; cache tự hết sau 15 phút; checkpoint Phase 4 kiểm 30 giây trên Development |
-| CSP của admin chặn một phần của bundle, và chỉ lộ ra trong container | Medium | Task 18 chạy image của admin ở máy; QA trên Development đọc console |
+| CSP của admin chặn một phần của bundle, và chỉ lộ ra trong container | Medium | Task 19 chạy image của admin ở máy; QA trên Development đọc console |
 | Google Fonts không trả font cho ảnh chia sẻ | Low | Trả 503 không cache, crawler hỏi lại; font đã tải nằm trong cache tới khi web khởi động lại |
 | Cache trong bộ nhớ không dùng chung khi chạy nhiều bản web | Low | Mỗi môi trường một container web; nhiều bản là một ADR mới với cache handler dùng chung (ADR-0002) |
 | Next 16.4 khác kiến thức sẵn có của agent | Medium | Dev đọc `node_modules/next/dist/docs/` trước khi viết code, như `apps/web/AGENTS.md` |
@@ -409,3 +437,5 @@ Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý cả ba đề xu�
 - cách tải `gtag.js` khi TBT vượt ngưỡng: mục GA4 và Google Ads của Architecture Decisions;
 - cách đo khi Google trả lỗi cho mã giả của CI: mục Measuring speed and smoothness;
 - profile của api ở từng môi trường: mục Database Changes và dòng `SPRING_PROFILES_ACTIVE` của Environment Variables.
+
+Cùng ngày, bạn chọn đặt version của api trong URL, `/api/v1/`, thay luật API-008 của quy ước api: ADR-0006, Task 4, và mục "Version của api trong URL" của Architecture Decisions.

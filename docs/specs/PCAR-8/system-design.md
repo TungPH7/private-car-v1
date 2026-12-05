@@ -7,6 +7,7 @@ System Architecture và System Design của cả sản phẩm, cho PCAR-8 và m�
 ## System Architecture
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 flowchart LR
   subgraph Client["Trình duyệt"]
     G[Khách]
@@ -33,7 +34,7 @@ flowchart LR
   C --> A
   C --> P
   A -->|/api/*| P
-  W -->|"GET /api/site-settings<br/>mạng nội bộ, timeout 2 s"| P
+  W -->|"GET /api/v1/site-settings<br/>mạng nội bộ, timeout 2 s"| P
   P -->|"POST /api/revalidate<br/>secret chung"| W
   P --> D
   P -.->|F07| GBP
@@ -57,6 +58,7 @@ flowchart LR
 ### Khách từ Google tới lúc bấm app chat
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 sequenceDiagram
   participant K as Khách
   participant Gg as Google
@@ -73,12 +75,13 @@ sequenceDiagram
   K->>GA: tải gtag.js, Consent Mode theo vùng (NFR21), page_view
   K->>App: bấm kênh: mở wa.me, zalo.me… ngay
   K-)GA: generate_lead {lead_source, lead_location}, không chờ
-  Note over W,P: Cache hết hạn (15 phút) hay bị làm mới thì<br/>request kế tiếp gọi GET /api/site-settings
+  Note over W,P: Cache hết hạn (15 phút) hay bị làm mới thì<br/>request kế tiếp gọi GET /api/v1/site-settings
 ```
 
 ### Bạn đổi nội dung trên admin tới lúc web cập nhật
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 sequenceDiagram
   participant O as Bạn
   participant A as admin
@@ -86,14 +89,14 @@ sequenceDiagram
   participant D as Postgres
   participant W as web
   O->>A: chọn Giáng sinh, bấm Áp dụng
-  A->>P: PUT /api/site-settings/holiday-theme (Bearer hay X-Access-Token)
+  A->>P: PUT /api/v1/site-settings/holiday-theme (Bearer hay X-Access-Token)
   P->>D: cập nhật theme đang dùng, ghi lịch sử (một transaction)
   P-->>A: 200 {code, changedAt} trong ≤ 500 ms (NFR5)
   A->>A: data-holiday="christmas", "Đã lưu lúc 10:42"
   P-)W: sau commit: POST /api/revalidate {tags:["holiday-theme"]}
-  Note over P,W: lỗi thì thử lại tối đa 3 lần trong 30 giây,<br/>hết lượt thì log ERROR; cache tự hết sau 15 phút
+  Note over P,W: lỗi thì thử lại tối đa 3 lần trong 30 giây,<br/>hết lượt thì log ERROR, cache tự hết sau 15 phút
   W->>W: revalidateTag("holiday-theme", {expire: 0})
-  Note over W: request kế tiếp gọi GET /api/site-settings,<br/>trang hiện theme Giáng sinh (AC22)
+  Note over W: request kế tiếp gọi GET /api/v1/site-settings,<br/>trang hiện theme Giáng sinh (AC22)
 ```
 
 Mọi Epic sau có nội dung sửa trên admin đi theo cùng luồng: api ghi rồi gọi webhook với tag của dữ liệu đó; web thêm tag vào danh sách cho phép.
@@ -124,6 +127,7 @@ Mọi Epic sau có nội dung sửa trên admin đi theo cùng luồng: api ghi 
 ### PCAR-8
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 erDiagram
   holiday_themes ||--o{ site_settings : "đang dùng"
   holiday_themes ||--o{ holiday_theme_changes : "từ, tới"
@@ -165,6 +169,7 @@ erDiagram
 Theo ADR-0005: bảng gốc cho phần không dịch; bảng `<thực thể>_translations` khóa `(id, locale)`, có `slug`, `UNIQUE (locale, slug)`, các cột chữ, `seo_title`, `seo_description`, `status` `DRAFT` hay `PUBLISHED`; bảng tham chiếu `app.locales`. Trang chỉ có ở ngôn ngữ có bản dịch `PUBLISHED`. Slug theo ngôn ngữ, segment URL theo ADR-0004.
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 erDiagram
   locales ||--o{ route_translations : ""
   routes ||--o{ route_translations : ""
@@ -198,20 +203,21 @@ Một theme là: một dòng `holiday_themes` (migration chỉ thêm), một kh�
 
 ## API Design
 
-Chung cho mọi endpoint: tiền tố `/api/`, danh từ số nhiều, kebab-case (API-001); lỗi là `application/problem+json` (API-005); endpoint cần đăng nhập nhận access token của ADR-0001 và kiểm quyền theo method và path trong `SecurityConfig`. Hợp đồng chi tiết của PCAR-8 ở mục API Contract của [plan.md](plan.md).
+Chung cho mọi endpoint: tiền tố `/api/v1/` (ADR-0006), danh từ số nhiều, kebab-case (API-001); lỗi là `application/problem+json` (API-005); endpoint cần đăng nhập nhận access token của ADR-0001 và kiểm quyền theo method và path trong `SecurityConfig`. Hợp đồng chi tiết của PCAR-8 ở mục API Contract của [plan.md](plan.md).
 
 | Loại | Endpoint | Người gọi | Epic |
 |---|---|---|---|
-| Công khai | `GET /api/site-settings` | web (server, mạng nội bộ), admin | PCAR-8 |
-| Công khai | `GET /api/holiday-themes` | admin | PCAR-8 |
-| Có đăng nhập | `PUT /api/site-settings/holiday-theme` (quyền `holiday-theme:update`) | admin | PCAR-8 |
-| Có đăng nhập | `POST /api/auth/tokens`, `POST /api/auth/revocations`, `/api/users/me` | admin | PCAR-4 |
+| Công khai | `GET /api/v1/site-settings` | web (server, mạng nội bộ), admin | PCAR-8 |
+| Công khai | `GET /api/v1/holiday-themes` | admin | PCAR-8 |
+| Có đăng nhập | `PUT /api/v1/site-settings/holiday-theme` (quyền `holiday-theme:update`) | admin | PCAR-8 |
+| Có đăng nhập | `POST /api/v1/auth/tokens`, `POST /api/v1/auth/revocations`, `/api/v1/users/me` | admin | PCAR-4; đường dẫn có `v1` từ PCAR-8 |
 | Webhook của web | `POST {web}/api/revalidate` (secret chung) | api | PCAR-8 |
-| Công khai, theo ngôn ngữ | `GET /api/routes?locale=ko`, `GET /api/routes/by-slug/{slug}?locale=ko` (ví dụ) | web | F03 trở đi |
-| Có đăng nhập | `GET/POST/PUT/DELETE /api/admin/...` của từng thực thể, đủ 6 bản dịch | admin | F03 trở đi |
+| Công khai, theo ngôn ngữ | `GET /api/v1/routes?locale=ko`, `GET /api/v1/routes/by-slug/{slug}?locale=ko` (ví dụ) | web | F03 trở đi |
+| Có đăng nhập | `GET/POST/PUT/DELETE /api/v1/admin/...` của từng thực thể, đủ 6 bản dịch | admin | F03 trở đi |
 
 - API công khai chỉ trả trường công khai và nội dung `PUBLISHED`. Chưa có giới hạn số request: web gọi qua mạng nội bộ và cache kết quả. Khi một endpoint công khai bị trình duyệt gọi trực tiếp (như bảng đặt xe ở F05), Epic đó thêm giới hạn số request.
-- `/api/v1/**` của các feature mẫu (catalog, order, payment, coupon…) còn mở. Epic "Gỡ feature mẫu của api" ở lộ trình xóa chúng, nên cũng đóng điều kiện đầu của NFR14.
+- Endpoint của các feature mẫu (`/api/products`, và catalog, order, payment, coupon… dưới `/api/v1/`) còn mở qua matcher `/api/**` của `SecurityConfig`. Matcher của mọi endpoint của sản phẩm đứng trước matcher đó (ADR-0006). Epic "Gỡ feature mẫu của api" ở lộ trình xóa các feature mẫu và đường dẫn cũ không version của đăng nhập, nên cũng đóng điều kiện đầu của NFR14.
+- Đổi một endpoint theo cách làm hỏng client thì thêm `/api/v2/...` cạnh bản `v1` (ADR-0006). `/robots.txt`, `/actuator/**` của api và `/api/revalidate` của web không có version.
 
 ## Media Pipeline
 
@@ -300,3 +306,4 @@ F12, sau MVP. Mỗi nhà xe một bản riêng, không multi-tenant:
 - [ADR-0003](../../adr/0003-css-tokens-and-themes.md): CSS thuần với token, CSS Modules, hai thuộc tính theme.
 - [ADR-0004](../../adr/0004-url-and-locale-structure.md): mọi trang có tiền tố ngôn ngữ, `/` chuyển 308 tới `/en`.
 - [ADR-0005](../../adr/0005-multilingual-content-model.md): nội dung 6 ngôn ngữ ở bảng bản dịch, slug theo ngôn ngữ.
+- [ADR-0006](../../adr/0006-api-version-in-url.md): version của api nằm trong URL, mọi endpoint dưới `/api/v1/`.

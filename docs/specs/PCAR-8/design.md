@@ -22,6 +22,7 @@ Nguồn thiết kế: Claude Design "Lantern Drivers – Màn hình nền" (USR-
 ## Flow
 
 ```mermaid
+%%{init: {"themeVariables": {"lineColor": "#8b95a7", "signalColor": "#8b95a7", "actorLineColor": "#8b95a7"}}}%%
 flowchart LR
   USR-HOME01[USR-HOME01 Trang chủ] -->|"[5] Chọn ngôn ngữ"| USR-HOME01
   USR-ERR01[USR-ERR01 Không tìm thấy trang] -->|"[5] Back to home"| USR-HOME01

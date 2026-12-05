@@ -29,7 +29,7 @@ Route `[locale]` của web render lúc request, chặn tới khi có đủ `<hea
 
 - Layout `[locale]` đặt `export const instant = false` và gọi `await connection()` trước khi đọc biến môi trường. Không route nào của `[locale]` prerender lúc build. `robots.ts`, `sitemap.ts` và `opengraph-image.tsx` cũng gọi `connection()`.
 - Biến môi trường của server đọc qua `src/config/env/server.ts` lúc chạy. `NEXT_PUBLIC_SITE_URL` bị thay bằng `SITE_URL`. Không biến `NEXT_PUBLIC_*` nào khác giữa các môi trường.
-- `getSiteSettings()` là hàm `'use cache'` có tag `brand` và `holiday-theme`. Nó gọi `GET /api/site-settings` với timeout 2 giây, kiểm dữ liệu bằng zod, rồi giữ bản tốt cuối cùng trong bộ nhớ của tiến trình:
+- `getSiteSettings()` là hàm `'use cache'` có tag `brand` và `holiday-theme`. Nó gọi `GET /api/v1/site-settings` (ADR-0006) với timeout 2 giây, kiểm dữ liệu bằng zod, rồi giữ bản tốt cuối cùng trong bộ nhớ của tiến trình:
   - gọi được: `cacheLife` làm mới sau 900 giây;
   - lỗi: trả bản tốt cuối cùng, hay giá trị mặc định của `src/config/site-defaults.ts` khi chưa có bản nào, với `cacheLife` 60 giây.
 - Api gọi `POST /api/revalidate` của web sau mỗi lần đổi, và mỗi lần khởi động. Web gọi `revalidateTag(tag, { expire: 0 })`, nên request kế tiếp lấy giá trị mới.
