@@ -1,6 +1,6 @@
 # Spec: Lantern Drivers: yêu cầu kinh doanh, phạm vi MVP và nền móng dự án
 
-> **Epic:** PCAR-8 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-8 · **Status:** Draft
+> **Epic:** PCAR-8 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-8 · **Status:** Approved 2026-12-05
 
 ## Objective
 
