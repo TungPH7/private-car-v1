@@ -382,7 +382,8 @@ Chuỗi trong các bảng dưới đây là bản cuối: fe-dev đặt nguyên 
   - Mỗi dòng của bộ chọn ngôn ngữ (USR-HOME01.5) là thẻ `a` có `hreflang` và `lang` theo bảng này.
 - **Canonical:** URL tuyệt đối của chính trang, dựng từ URL công khai của môi trường đọc lúc chạy (NFR15), không có `/` cuối (`/en`, không `/en/`) và không có query: `gclid`, `utm_*` không vào canonical.
 - **`/`:** chuyển tới `/en` bằng mã 308 (vĩnh viễn) và giữ query (AC14). Quyết định là không đoán ngôn ngữ, nên chuyển vĩnh viễn gom tín hiệu về `/en`. `/` không có trong sitemap hay hreflang.
-- **robots.txt**, khi cờ lập chỉ mục bật: một nhóm `User-agent: *` cho crawl mọi đường dẫn của web, không chặn riêng bot nào (Q33), và dòng `Sitemap:` với URL tuyệt đối của sitemap. Khi cờ tắt, như AC34.
+- **robots.txt**, khi cờ lập chỉ mục bật: một nhóm `User-agent: *` cho crawl mọi đường dẫn của web, và dòng `Sitemap:` với URL tuyệt đối của sitemap. Khi cờ tắt, như AC34.
+  - Quyết định (bạn đồng ý ngày 2026-12-05, Q33): không chặn riêng bot nào, kể cả bot AI. Cả bot của công cụ tìm kiếm AI lẫn bot thu dữ liệu để huấn luyện mô hình (như GPTBot, Google-Extended, CCBot) đều được crawl, để trang được trích dẫn trong câu trả lời của AI và đến được nhiều khách nhất. robots.txt không có nhóm riêng cho bot nào.
 - **sitemap.xml:** chỉ các trang trả 200 và được lập chỉ mục; ở Epic này là 6 bản của trang chủ. Mỗi `<url>` có `xhtml:link` tới 6 bản và `x-default`. Gỡ `/about` và `/products` của template. Không ghi `lastmod` cho tới khi trang có mốc sửa nội dung thật; `changefreq` và `priority` bỏ được, vì Google không dùng.
 - **Open Graph và Twitter card** của trang được lập chỉ mục:
   - `og:type` `website`; `og:site_name` là tên thương hiệu; `og:title` là phần `%s` của title, không kèm thương hiệu; `og:description` là meta description; `og:url` là canonical; `og:locale` theo bảng trên, và `og:locale:alternate` là 5 ngôn ngữ còn lại;
@@ -571,12 +572,14 @@ Người dịch dùng primary dưới đây trong title, H1 và meta description
 
 | Công cụ | Thị trường | Đánh giá | Đề xuất |
 |---|---|---|---|
-| Naver | Hàn | Naver chiếm khoảng 63% lượt tìm ở Hàn năm 2025 theo InternetTrend, Google khoảng 30%. StatCounter, đo theo lượt dẫn tới site, lại cho Google đứng đầu. Khách Hàn lên kế hoạch du lịch nhiều trên Naver | Ngày ra mắt: đăng ký site ở Naver Search Advisor, xác minh bằng thẻ meta `naver-site-verification` (Q32), gửi sitemap. robots.txt đã cho bot Yeti của Naver crawl, vì không chặn bot nào. Viết bài trên Naver Blog là việc marketing, ngoài website |
+| Naver | Hàn | Naver chiếm khoảng 63% lượt tìm ở Hàn năm 2025 theo InternetTrend, Google khoảng 30%. StatCounter, đo theo lượt dẫn tới site, lại cho Google đứng đầu. Khách Hàn lên kế hoạch du lịch nhiều trên Naver | Ngày ra mắt: đăng ký site ở Naver Search Advisor, xác minh bằng thẻ meta `naver-site-verification`, gửi sitemap. robots.txt đã cho bot Yeti của Naver crawl, vì không chặn bot nào. Viết bài trên Naver Blog là việc marketing, ngoài website |
 | Baidu | Trung (đại lục) | Google bị chặn ở Trung Quốc đại lục. Theo các nguồn tư vấn, site đặt ngoài Trung Quốc vẫn có thể lên Baidu mà không cần giấy phép ICP, nhưng Baidu crawl chậm và hiếm, và trang tải chậm với khách ở đại lục | Ngoài MVP: không làm gì riêng; robots.txt vẫn cho Baiduspider crawl. Xét lại khi số lượt liên hệ từ khách Trung đủ lớn |
 | Bing | Mọi thị trường | Khoảng 3% ở Hàn; kết quả của Bing còn dùng cho DuckDuckGo và một số trợ lý AI | Ngày ra mắt: thêm site vào Bing Webmaster Tools bằng cách nhập từ Google Search Console, không cần code |
 | Yahoo! Japan | Nhật | Dùng kết quả của Google, theo hiểu biết chung (chưa kiểm lại) | Không làm gì riêng: SEO cho Google áp cho cả Yahoo! Japan |
 
-Google Search Console xác minh tên miền bằng bản ghi DNS, không cần code. Hồ sơ Google Business, dạng doanh nghiệp có vùng phục vụ, quyết định vị trí trên Google Maps cho các từ khóa như `Da Nang airport transfer`. Hồ sơ đó cần trước F07, và tên, số điện thoại trên hồ sơ phải trùng với cấu hình thương hiệu.
+Quyết định (bạn đồng ý ngày 2026-12-05, Q32): mã xác minh Naver là một biến môi trường của web, đọc lúc chạy (NFR15), chỉ đặt trên Production vào ngày ra mắt. Khi biến không có giá trị, web không in thẻ `naver-site-verification`. sa đặt tên biến trong plan và đánh dấu item cần nó; bạn khai tên biến trong `deploy.yaml` như các biến mới khác.
+
+Google Search Console xác minh tên miền bằng bản ghi DNS, không cần code. Bing nhập site từ Search Console, nên hai công cụ đó không cần biến nào. Hồ sơ Google Business, dạng doanh nghiệp có vùng phục vụ, quyết định vị trí trên Google Maps cho các từ khóa như `Da Nang airport transfer`. Hồ sơ đó cần trước F07, và tên, số điện thoại trên hồ sơ phải trùng với cấu hình thương hiệu.
 
 ### Dữ liệu nhập ngoài code
 
@@ -600,14 +603,10 @@ Thêm vào E2E của AC32 đến AC35, đọc trên HTML của response, không 
 
 ## Open Questions
 
-Q1–Q31 đã có câu trả lời; còn mở Q32 và Q33 của seo, ở cuối mục này. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
+Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
 
 Cùng ngày bạn đồng ý cả bốn đề xuất của sa, Q28–Q31: cách nhận ra máy yếu ở NFR8 và story Kính Liquid Glass; biến môi trường mới do bạn khai trong `deploy.yaml` ở NFR15; Consent Mode v2 cho khách EU ở NFR21 và story Đo lượt liên hệ; mức sao lưu ở NFR23.
 
 Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
 
-Câu hỏi mới của seo, từ mục SEO:
-
-Q32. Mã xác minh Naver Search Advisor: thẻ meta `naver-site-verification` cần một giá trị riêng cho tên miền chính thức. Đề xuất: giá trị là một biến môi trường của web, đọc lúc chạy (NFR15), chỉ đặt trên Production vào ngày ra mắt; không có giá trị thì web không in thẻ đó. Bạn khai tên biến trong `deploy.yaml` như các biến mới khác; sa đặt tên biến trong plan. Google Search Console xác minh bằng DNS và Bing nhập từ Search Console, nên không cần thêm biến nào cho hai công cụ đó.
-
-Q33. Bot AI trong robots.txt: SPEC chưa nói cách xử lý các bot AI, gồm bot của công cụ tìm kiếm AI và bot thu dữ liệu để huấn luyện mô hình (như GPTBot, Google-Extended, CCBot). Đề xuất: không chặn bot nào, để trang được trích dẫn trong câu trả lời của AI và đến được nhiều khách nhất. Cách khác: chặn các bot huấn luyện, vẫn cho bot tìm kiếm crawl. `Google-Extended` không ảnh hưởng tới Google Search.
+Cùng ngày bạn đồng ý cả hai đề xuất của seo, Q32 và Q33: mã xác minh Naver là biến môi trường của web, ở mục "Công cụ tìm kiếm ngoài Google" của mục SEO; robots.txt không chặn bot nào, kể cả bot AI, ở mục "Chung cho mọi trang của web".
