@@ -186,9 +186,118 @@ Tiêu chí:
 - AC40: Given một PR, When CI đo độ mượt khi cuộn các trang đo trên Chrome thật, 3 lần (mobile: cuộn chạm, CPU chậm 4 lần, 4G, 390×844; desktop: cuộn chuột, Wi-Fi, 1440×900), Then check fail khi chưa đủ 100% khung hình đúng hạn 16,7 ms, hoặc có một lần khựng trên 100 ms hay giật trên 50 ms.
 - AC41: Given các trang đo đạt mọi ngưỡng, When CI chạy, Then hai check xanh, và báo cáo Lighthouse cùng trace độ mượt được giữ làm artifact của lần chạy.
 
+### Non-functional requirements
+
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và item trỏ tới. Check chặn trong CI vẫn là AC39–AC41; các yêu cầu dưới đây là điều kiện để đạt chúng, và để nền móng an toàn khi lên Production. Plan và `system-design.md` (cổng ②) nói cách làm.
+
+#### Performance
+
+- NFR1. **Cách đo Lighthouse (AC39).** Lighthouse 13 qua Lighthouse CI, throttling mô phỏng như PageSpeed Insights, preset mobile (Moto G Power, 4G chậm) và desktop, trên bản build production (`next build` rồi `next start`) với cờ lập chỉ mục bật. Mỗi trang đo chạy 3 lần cho mỗi preset: điểm và chỉ số so với lần chạy trung vị; các audit chỉ có đạt hay không (Crawling & Indexing, Content best practices, Accessibility) phải đạt ở cả 3 lần. CI đặt mã GA4 và Google Ads giả, đúng định dạng nhưng không thuộc property nào, để đo cả chi phí của script Google (AC38) mà không gửi số liệu vào đâu.
+- NFR2. **Cách đo độ mượt (AC40).** Playwright điều khiển Google Chrome bản ổn định (không phải Chromium của Playwright) qua Chrome DevTools Protocol: ở mobile giả lập CPU chậm 4 lần và mạng 4G, cuộn bằng cử chỉ chạm tổng hợp; ở desktop cuộn bằng bánh xe chuột; cuộn từ đầu tới cuối trang, ghi trace của Chrome, rồi đếm từ trace số khung hình trễ, số lần khựng và giật. Chạy 3 lần, lần nào cũng phải đạt. Runner là `ubuntu-latest` của GitHub, không có GPU, nên blur được vẽ bằng CPU: đó là điều kiện xấu nhất, và là điều kiện chặn. Khi check fail rồi chạy lại xanh trên cùng commit, devops ghi lại lần đó; nếu lặp lại, đổi runner là việc bạn quyết.
+- NFR3. **Trang không chờ api.** Khách mở một trang của web thì web không gọi api: HTML lấy từ cache của web, còn theme dịp lễ và cấu hình thương hiệu nằm trong cache có tag và được làm mới theo NFR5. HTML ra khỏi server trong ≤ 200 ms ở p95, đo tại container, không tính mạng.
+- NFR4. **Ngân sách của trang.** Đây là mốc để dev tự kiểm trước khi CI đo; check chặn vẫn là AC39.
+  - Trên `/en`, JS tải trước sự kiện `load` ≤ 150 KB và CSS ≤ 30 KB, tính sau khi nén. Chỉ một file font được preload: phần latin của Zalando Sans.
+  - Trên `/ko`, `/zh`, `/ja`, font Noto tải theo `unicode-range`, không preload.
+  - Đổi từ font dự phòng sang font thật không làm xê dịch bố cục (CLS 0): dùng font dự phòng có số đo khớp, hoặc `font-display: optional`; plan chọn cách cho từng font.
+  - Màn hình đầu không có ảnh ở Epic này (ảnh giữ chỗ là dải màu CSS), nên LCP là H1.
+  - Header, footer, bộ chọn ngôn ngữ và sáng/tối là HTML render ở server; JS phía khách chỉ cho phần cần bấm.
+- NFR5. **Độ tươi của theme và cấu hình (AC22, AC23, AC30).**
+  - API lưu theme trả về trong ≤ 500 ms ở p95, không chờ web.
+  - Ngay sau khi lưu xong, api gọi webhook làm mới của web; lỗi thì thử lại, tối đa 3 lần trong vòng 30 giây. Hết lượt thì api ghi log mức ERROR, và cache của web tự hết hạn sau tối đa 15 phút làm lưới đỡ.
+  - Mỗi lần khởi động, sau migration, api cũng gọi webhook đó, nên cấu hình đổi bằng migration hiện trên web trong ≤ 30 giây sau khi api sẵn sàng.
+  - Sau khi web khởi động lại hay deploy, web hiện giá trị đang lưu trong ≤ 30 giây. Web không bao giờ phục vụ giá trị lấy lúc build, vì lúc build không có api.
+- NFR6. **Khi api lỗi (AC25).** Web gọi api với timeout 2 giây, không thử lại trong lúc dựng trang. Lỗi thì web giữ giá trị cuối cùng đã lấy được: giá trị đó không hết hạn vì lỗi. Chưa lấy được lần nào thì web dùng giá trị mặc định: theme Mặc định, tên thương hiệu mặc định, không kênh liên hệ nào. Các giá trị mặc định nằm ở một file cấu hình của web. Web chỉ giữ giá trị mặc định ≤ 60 giây rồi hỏi lại api, để khi api có lại thì trang hiện giá trị thật mà không ai phải làm gì.
+- NFR7. **Chuyển động và kính.** Chỉ animate `transform` và `opacity`, không animate thuộc tính làm tính lại bố cục. Tuyết của theme Giáng sinh là một lớp CSS chạy trên compositor, đứng yên khi máy giảm chuyển động (AC24). Kính chỉ ở các bề mặt mà story Kính Liquid Glass cho phép, và không bề mặt kính nào dính khi cuộn (USR-HOME01.1).
+- NFR8. **Nhận ra máy yếu** (story Kính Liquid Glass; chờ bạn duyệt ở Q28).
+  - Một script nội tuyến trong `<head>`, chạy trước khung hình đầu và nhỏ hơn 1 KB, đặt class `ld-solid` trên `<html>` khi có một trong các dấu hiệu sau:
+    - máy bật giảm độ trong suốt hay giảm chuyển động;
+    - `navigator.deviceMemory` ≤ 2, chỉ Chromium báo giá trị này, chủ yếu trên Android giá rẻ;
+    - `navigator.hardwareConcurrency` ≤ 2.
+  - Trình duyệt không hỗ trợ `backdrop-filter` cũng dùng nền đặc, qua `@supports` của CSS.
+  - Không đoán theo user agent. Không đo FPS lúc chạy: kết quả đổi giữa các lần xem, và giao diện sẽ đổi giữa chừng.
+  - `ld-solid` chỉ đổi nền và filter, không đổi kích thước hay vị trí (CLS 0).
+  - Máy của CI không có dấu hiệu nào, nên CI đo bản có kính, là bản nặng nhất.
+
+#### Security
+
+- NFR9. **API đổi theme.** Chỉ nhận access token của ADR-0001 có quyền mới `holiday-theme:update`. Quyền này thêm bằng migration và gán cho vai trò `ADMIN`. Thiếu hay sai token là 401, thiếu quyền là 403, đều trả problem+json như các endpoint khác (AC26). Mã theme phải là một theme có trong danh mục theme, không nhận chuỗi tự do. Mỗi lần đổi ghi một dòng lịch sử: tài khoản, thời điểm, theme cũ, theme mới.
+- NFR10. **API đọc công khai.** Theme đang dùng và cấu hình thương hiệu đọc bằng `GET`, không cần token, và chỉ trả trường công khai. Ở Epic này cấu hình thương hiệu không có API ghi: đổi bằng migration hay seed.
+- NFR11. **Kênh liên hệ an toàn khi thành link.**
+  - DB kiểm định dạng của từng giá trị bằng CHECK:
+    - số điện thoại chỉ gồm chữ số, theo E.164;
+    - ID chỉ gồm chữ, số, `.`, `_`, `-`;
+    - tên thương hiệu dài tối đa 60 ký tự.
+  - Web dựng link theo mẫu cố định của từng kênh: `https://wa.me/<số>`, `tel:+<số>`, `https://zalo.me/<số>`, `https://m.me/<id>`; link của LINE và KakaoTalk nằm trên host của chính app.
+  - Web không bao giờ lấy nguyên một URL từ cấu hình. Kênh có giá trị sai định dạng thì bị bỏ, như kênh trống (AC31).
+  - Khi nhúng JSON-LD vào `<script>`, web thoát ký tự `<`.
+- NFR12. **Webhook làm mới của web.** Webhook chỉ nhận `POST` có secret chung dài ít nhất 32 byte, so sánh trong thời gian hằng. Nó chỉ làm mới các tag trong danh sách cho phép, là theme dịp lễ và cấu hình thương hiệu. Sai secret thì trả 401, tag lạ thì trả 400. Secret nằm trong file secrets của môi trường, như `APP_AUTH_JWT_SECRET`. Route `/api/revalidate` mẫu, hiện mở cho mọi người, bị gỡ cùng các trang mẫu.
+- NFR13. **Header bảo mật.**
+  - Web giữ CSP tĩnh hiện có, chỉ thêm đúng các host mà Google Tag cần cho GA4 và Google Ads theo hướng dẫn CSP của Google, không wildcard nào rộng hơn.
+  - Admin hiện không gửi header bảo mật nào. Caddyfile của admin thêm: CSP `default-src 'self'` (cùng các nguồn mà bundle cần), `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, và `X-Robots-Tag: noindex` của AC35. Lý do: token của admin nằm ở localStorage (ADR-0001), nên chặn XSS là chặn đường chiếm quyền đổi theme.
+- NFR14. **Basic auth và đăng nhập admin.** Epic này không đổi basic auth của VPS ở host nào. Trước khi bỏ basic auth của host admin hay api trên Production, phải làm đủ các việc ở Consequences của ADR-0001: đóng `/api/v1/**` bằng quyền, và giới hạn số lần đăng nhập sai. ADM-AUTH01 đã có chỗ cho thông báo 429.
+- NFR15. **Cấu hình theo môi trường đọc lúc chạy.**
+  - Deployer dựng một image cho mọi môi trường. Vì vậy URL công khai của web, cờ lập chỉ mục, mã GA4 và Google Ads, URL và secret của webhook đều là biến môi trường của server, đọc lúc chạy.
+  - Không dùng `NEXT_PUBLIC_*` hay `VITE_*` cho giá trị khác nhau giữa các môi trường. `NEXT_PUBLIC_SITE_URL` hiện được ghi vào lúc build, mặc định là host Production. Epic này sửa điều đó, vì nếu không thì canonical, sitemap và hreflang của Development trỏ sang Production.
+  - Cờ lập chỉ mục thiếu hay có giá trị lạ thì coi là tắt.
+  - Biến mới phải khai trong `.ai-orchestrator/deploy.yaml` (Q29).
+- NFR16. **Thư viện.** Thư viện mới chỉ vào qua New Libraries của plan, ở bản chính xác. `pnpm audit --audit-level high` không báo gì.
+
+#### Data and retention
+
+- NFR17. **Dữ liệu mới**, ở schema `app` của Postgres, bằng migration Flyway tiếp sau V20:
+  - danh mục theme (`default`, `christmas`);
+  - theme đang dùng, một dòng;
+  - lịch sử đổi theme;
+  - cấu hình thương hiệu: tên thương hiệu và giá trị của từng kênh liên hệ;
+  - quyền `holiday-theme:update`.
+
+  Tên và mô tả của theme là chuỗi giao diện của admin (vi, en), không nằm trong DB. Thêm một theme dịp lễ là một migration thêm dòng, cùng token và chuỗi. Plan chốt lược đồ.
+- NFR18. **Migration chỉ thêm.** Epic này chỉ tạo bảng, thêm dòng và thêm quyền; không đổi hay xóa cột, bảng nào có sẵn. Nhờ vậy bản trước vẫn chạy được trên schema mới, trong lúc deployer chuyển bản và sau một lần rollback. Bảng của các feature mẫu (catalog, order, payment, coupon…) giữ nguyên. Việc xóa chúng là một Epic trong lộ trình: code thôi dùng bảng ở một bản release, rồi migration xóa bảng ở bản release sau.
+- NFR19. **Giá trị theo môi trường.** Development có giá trị thử cho mọi kênh liên hệ, bằng seed chỉ chạy trên Development. Staging và Production để trống mọi kênh tới khi bạn cho giá trị (AC31).
+- NFR20. **Không dữ liệu cá nhân của khách.**
+  - Web không có tài khoản, form hay cookie của chính nó. Vì `/` luôn chuyển tới `/en`, web tắt việc nhận diện ngôn ngữ và cookie ngôn ngữ của next-intl.
+  - Lựa chọn sáng/tối nằm ở localStorage của trình duyệt.
+  - Sự kiện `generate_lead` chỉ mang `lead_source` và `lead_location`: không có số điện thoại, tên hay nội dung tin nhắn.
+  - Khi tạo property GA4 thật, bạn đặt thời hạn giữ dữ liệu sự kiện là 14 tháng, mức cao nhất của bản miễn phí, để so được mục tiêu G2 trong 6–12 tháng sau ra mắt.
+- NFR21. **Thời hạn lưu giữ.**
+  - Lịch sử đổi theme giữ vô thời hạn: vài chục dòng mỗi năm, chỉ có id của tài khoản quản trị.
+  - Log của ứng dụng không chứa token, mật khẩu, secret hay body của request, và ghi correlation id có sẵn của api.
+  - Log có địa chỉ IP của khách, như log truy cập của Caddy, giữ ≤ 30 ngày.
+- NFR22. **Sao lưu** (Q31).
+  - Database của Production sao lưu mỗi ngày và giữ 30 ngày, có một bản nằm ngoài VPS.
+  - RPO ≤ 24 giờ, RTO ≤ 4 giờ; thử khôi phục một lần trước ngày ra mắt.
+  - Cần có trước khi Epic đầu tiên có nội dung nhập trên admin lên Production. Ở Epic này, dữ liệu của Production dựng lại được từ migration.
+
+#### Compatibility and accessibility
+
+- NFR23. **Trình duyệt.** Đủ chức năng và giao diện trên 2 bản chính mới nhất của Chrome, Edge, Firefox, Safari macOS và Safari iOS; Playwright kiểm bằng Chromium, Firefox và WebKit, như AC7. Trên bản cũ hơn, khách vẫn đọc được nội dung và bấm được kênh liên hệ: kính thành nền đặc (NFR8), và trang đọc được khi chưa có JS vì HTML render ở server.
+- NFR24. **Accessibility.** Web và admin đạt WCAG 2.2 mức AA:
+  - tương phản đủ (AC27, AC28);
+  - vùng bấm tối thiểu 44 px trên mobile;
+  - dùng được bằng bàn phím, có vòng focus thấy rõ;
+  - menu và ngăn kéo giữ focus bên trong.
+
+  axe không báo lỗi nào trên các trang của Epic.
+
 ## Tech Stack
 
-Giữ nền ba app như README và các `package.json`, `pom.xml`: web Next.js 16.4 (next-intl 4.13, next-themes 0.4), admin React 19.2 + Vite 8 (i18next 26), api Spring Boot 4 + Java 21 + Postgres. Epic này chỉ bàn phần thêm vào: GSAP và ScrollTrigger, Three.js và WebGL, thư viện style, thư viện UI component không xung đột với hai design system, và công cụ đo Lighthouse và độ mượt trong CI. sa chốt lựa chọn, phiên bản và lý do ở đây, trong Technology Stack của `system-design.md` và ADR; mỗi thư viện vào New Libraries của plan, và chỉ được cài ở item dùng nó: GSAP và Three.js chờ Epic trang chủ.
+Giữ nền ba app như README và các `package.json`, `pom.xml`: web Next.js 16.4 (next-intl 4.13, next-themes 0.4), admin React 19.2 + Vite 8 (i18next 26), api Spring Boot 4.0 + Java 21 + Postgres 17, E2E Playwright 1.61. Epic này thêm hay đổi:
+
+| Phần | Chọn | Phiên bản | Cài ở | Lý do |
+|---|---|---|---|---|
+| Font của web | Zalando Sans (variable) và Noto Sans KR, JP, SC (400, 700) qua `next/font/google`, tự host lúc build | Của Next 16.4.6, không thêm gói | Task design system của web | Thay Inter của template. Không có request tới Google lúc chạy, CSP `font-src 'self'` giữ nguyên, Next tự tính font dự phòng có số đo khớp (NFR4). Font Noto chỉ tải trên trang ko, zh, ja |
+| Font của admin | `@fontsource-variable/zalando-sans` | 5.3.0, OFL-1.1 | Task design system của admin | Vite không có `next/font`. Gói này đưa file woff2 vào bundle của admin để tự host, có phiên bản rõ |
+| Style | CSS thuần: token là custom property ở `tokens.css` của từng app, CSS Modules cho component, `@layer` để xếp thứ tự | Có sẵn trong Next và Vite | Không cài gì | Không có JS lúc chạy, không thêm công cụ build. Design system đã cho giá trị chính xác và tên class `ld-*`; Tailwind sẽ thêm một hệ tên thứ hai cho cùng các token |
+| UI component | Không dùng thư viện ở Epic này. Phần tử HTML gốc: `<dialog>` cho menu mobile và ngăn kéo, `popover` hay nút disclosure cho danh sách ngôn ngữ, input radio thật cho thẻ theme, `role="switch"` cho công tắc | Không có | Không cài gì | Mọi widget của Epic có sẵn trong HTML ở cả ba engine, gồm cả giữ focus và phím Esc. Mỗi KB JS trên web phải trả bằng TBT (AC39). Khi admin cần widget phức tạp ở F10 (combobox, chọn ngày, bảng), đề xuất React Aria Components (1.23.0 lúc viết, Apache-2.0): thư viện không kèm style nên không đụng giao diện `cirrel`. Epic đó quyết ở New Libraries của nó |
+| Animation | GSAP và ScrollTrigger | `gsap` 3.15.1, giấy phép Standard "no charge" | Epic trang chủ (F02); không cài ở Epic này | Từ bản 3.13, mọi plugin của GSAP, gồm ScrollTrigger, miễn phí cho site thương mại. Tải sau LCP bằng import động, chỉ ở trang dùng nó. Đọc lại điều khoản giấy phép khi cài |
+| 3D | Three.js dùng trực tiếp, không qua React Three Fiber | `three` và `@types/three` 0.187.0, MIT | Epic trang chủ (F02) | Một cảnh hero không cần reconciler của React, nên ít JS hơn. Epic F02 xét lại |
+| Đo Lighthouse | Lighthouse CI (`@lhci/cli`) | 0.16.1, Apache-2.0, chạy Lighthouse 13.6.0 | Item check tốc độ của Epic này, devDependency của web | Cùng bản chính Lighthouse 13 với PageSpeed Insights, nơi ngưỡng được chép. Có sẵn chạy nhiều lần, chọn lần trung vị và assert từng chỉ số (NFR1) |
+| Đo độ mượt | Playwright điều khiển Google Chrome bản ổn định qua CDP, bằng một script của web | Playwright 1.61.1 đã có, không thêm gói | Item check độ mượt của Epic này | Trace của Chrome đủ để đếm khung hình trễ, khựng và giật (NFR2). Nếu plan cần một bộ đọc trace có sẵn, bộ đó vào New Libraries |
+| Accessibility trong E2E | `@axe-core/playwright` | 4.12.1, như web đang dùng | Thêm vào admin ở item cần nó | AC27 chạy axe trên admin |
+| GA4 và Google Ads | `gtag.js` tải từ Google lúc chạy, bằng loader của web, sau sự kiện `load` | Không có gói npm | Item đo lượt liên hệ | Component `GoogleAnalytics` của `@next/third-parties` tải script sau khi hydrate, có thể trước `load`, trái AC38 |
+| Báo web làm mới từ api | `RestClient` và `RetryTemplate` có sẵn của Spring Framework 7 | Theo Spring Boot 4.0.10 | Item theme dịp lễ | Không thêm thư viện cho một lời gọi có thử lại (NFR5) |
+
+Thư viện nào chưa có trong `dependencies.approved` của `.ai-orchestrator/project.yaml` thì vào New Libraries của plan ở cổng ②, và chỉ được cài ở item dùng nó. Technology Stack của `system-design.md` lặp lại bảng này cho cả sản phẩm. Lựa chọn khó đảo ngược, như cách style và cách web đọc cấu hình theo môi trường, có ADR viết cùng plan.
 
 ## Commands
 
@@ -243,6 +352,13 @@ test('AC14 redirects / to /en and keeps the query', async ({ page }) => {
 
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
+Câu hỏi của sa về yêu cầu phi chức năng, đánh số tiếp sau Q27:
+
+- Q28. Nhận ra máy yếu như thế nào để dùng nền đặc thay kính? Đề xuất: theo NFR8, tức là khi máy bật giảm độ trong suốt hay giảm chuyển động, có `deviceMemory` ≤ 2 hay `hardwareConcurrency` ≤ 2, hoặc trình duyệt không hỗ trợ `backdrop-filter`. Không đoán theo user agent và không đo FPS lúc chạy. iPhone không báo `deviceMemory`, nên iPhone luôn có kính.
+- Q29. Biến môi trường mới khai ở đâu? Đề xuất: bạn tự thêm. Các biến đó là URL công khai của web, cờ lập chỉ mục, mã GA4 và Google Ads, URL và secret của webhook (NFR12, NFR15). Chúng phải được khai trong `.ai-orchestrator/deploy.yaml`, đường dẫn mà không agent nào được sửa. Plan liệt kê tên chính xác của từng biến và đánh dấu item cần chúng. Trước khi item đó lên Development, bạn thêm tên biến vào `deploy.yaml` và giá trị vào `/etc/ao/secrets/private-car-v1/<môi trường>.env` của cả ba môi trường. Sau bản gỡ đăng nhập của web, `AUTH_SECRET` của web không còn cần, và bạn bỏ nó cùng lúc.
+- Q30. Xử lý chính sách đồng ý của người dùng EU của Google ra sao, khi không có hộp hỏi đồng ý cookie? Đề xuất: loader của GA4 và Google Ads ở Epic này đặt Consent Mode v2 mặc định "denied" (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`) cho khách ở EEA, Anh và Thụy Sĩ, và "granted" ở nơi khác. Hệ quả: với khách Pháp và khách EU khác, Google chỉ nhận ping không cookie và ước lượng số liệu, nên số lượt liên hệ của họ trên GA4 và Google Ads là số ước lượng. Bạn xác nhận lại điểm này cùng trang Privacy của F09, trước khi đặt mã thật trên Production.
+- Q31. Mức sao lưu nào cho database của Production? Đề xuất: theo NFR22, tức là sao lưu mỗi ngày, giữ 30 ngày, có một bản ngoài VPS, RPO ≤ 24 giờ, RTO ≤ 4 giờ, thử khôi phục trước ngày ra mắt. Cần có trước khi Epic đầu tiên có nội dung nhập trên admin lên Production. Nơi lưu bản ngoài VPS và chi phí của nó do `system-design.md` đề xuất ở cổng ②.
+
+Câu hỏi của ba và ux đã trả lời hết: ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
 
 Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
