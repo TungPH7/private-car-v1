@@ -114,7 +114,7 @@ Quyết định:
 
 - Hiệu ứng bẻ cong nền của `vitrea` chỉ chạy trên Chromium; Safari, mọi trình duyệt trên iPhone và Firefox chỉ có blur. Vì vậy kính phải đẹp với blur và viền sáng thôi. Bẻ cong nền chỉ là phần thêm trên Chromium, không làm ở Epic này, và được xét ở Epic trang chủ.
 - Kính chỉ ở vài bề mặt nhỏ: header, nút, thẻ nổi, vì blur tốn GPU khi cuộn.
-- Máy bật giảm độ trong suốt hay giảm chuyển động thì dùng nền đặc; sa đề xuất cách nhận ra máy yếu để máy yếu cũng dùng nền đặc.
+- Máy bật giảm độ trong suốt hay giảm chuyển động thì dùng nền đặc. Máy yếu cũng dùng nền đặc, và được nhận ra theo NFR8: `deviceMemory` ≤ 2, `hardwareConcurrency` ≤ 2, hay trình duyệt không hỗ trợ `backdrop-filter`. Không đoán theo user agent, không đo FPS lúc chạy (đồng ý ngày 2026-12-05, Q28).
 - Tương phản của chữ được kiểm ở sáng, tối và theme dịp lễ (AC27).
 
 Tiêu chí:
@@ -161,7 +161,7 @@ Là chủ dịch vụ, tôi muốn đo lượt liên hệ theo kênh và theo ng
 Quyết định:
 
 - Epic này không làm trang Privacy. Code GA4 và Google Ads làm xong và test bằng mã thử; mã thật của Production chỉ đặt khi trang Privacy của F09 đã lên, trước ngày ra mắt, vì điều khoản của Google Analytics đòi website có chính sách quyền riêng tư nói việc dùng GA.
-- Hộp hỏi đồng ý cookie nằm ngoài phạm vi, theo quyết định ở intake. Google có chính sách riêng về đồng ý của người dùng EU khi chạy Google Ads cho khách ở EU, như khách Pháp: sa xem lại điểm này trước khi đặt mã thật của Google Ads trên Production.
+- Hộp hỏi đồng ý cookie nằm ngoài phạm vi, theo quyết định ở intake. Để theo chính sách đồng ý của người dùng EU của Google khi không có hộp hỏi, loader của GA4 và Google Ads đặt Consent Mode v2 mặc định "denied" cho khách ở EEA, Anh và Thụy Sĩ, và "granted" ở nơi khác (NFR21; đồng ý ngày 2026-12-05, Q30). Số lượt liên hệ của khách EU, như khách Pháp, trên GA4 và Google Ads vì vậy là số ước lượng. Bạn xác nhận lại điểm này cùng trang Privacy của F09, trước khi đặt mã thật trên Production.
 
 Tiêu chí:
 
@@ -208,7 +208,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
   - Sau khi web khởi động lại hay deploy, web hiện giá trị đang lưu trong ≤ 30 giây. Web không bao giờ phục vụ giá trị lấy lúc build, vì lúc build không có api.
 - NFR6. **Khi api lỗi (AC25).** Web gọi api với timeout 2 giây, không thử lại trong lúc dựng trang. Lỗi thì web giữ giá trị cuối cùng đã lấy được: giá trị đó không hết hạn vì lỗi. Chưa lấy được lần nào thì web dùng giá trị mặc định: theme Mặc định, tên thương hiệu mặc định, không kênh liên hệ nào. Các giá trị mặc định nằm ở một file cấu hình của web. Web chỉ giữ giá trị mặc định ≤ 60 giây rồi hỏi lại api, để khi api có lại thì trang hiện giá trị thật mà không ai phải làm gì.
 - NFR7. **Chuyển động và kính.** Chỉ animate `transform` và `opacity`, không animate thuộc tính làm tính lại bố cục. Tuyết của theme Giáng sinh là một lớp CSS chạy trên compositor, đứng yên khi máy giảm chuyển động (AC24). Kính chỉ ở các bề mặt mà story Kính Liquid Glass cho phép, và không bề mặt kính nào dính khi cuộn (USR-HOME01.1).
-- NFR8. **Nhận ra máy yếu** (story Kính Liquid Glass; chờ bạn duyệt ở Q28).
+- NFR8. **Nhận ra máy yếu** (story Kính Liquid Glass; bạn đồng ý ngày 2026-12-05, Q28).
   - Một script nội tuyến trong `<head>`, chạy trước khung hình đầu và nhỏ hơn 1 KB, đặt class `ld-solid` trên `<html>` khi có một trong các dấu hiệu sau:
     - máy bật giảm độ trong suốt hay giảm chuyển động;
     - `navigator.deviceMemory` ≤ 2, chỉ Chromium báo giá trị này, chủ yếu trên Android giá rẻ;
@@ -239,7 +239,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
   - Deployer dựng một image cho mọi môi trường. Vì vậy URL công khai của web, cờ lập chỉ mục, mã GA4 và Google Ads, URL và secret của webhook đều là biến môi trường của server, đọc lúc chạy.
   - Không dùng `NEXT_PUBLIC_*` hay `VITE_*` cho giá trị khác nhau giữa các môi trường. `NEXT_PUBLIC_SITE_URL` hiện được ghi vào lúc build, mặc định là host Production. Epic này sửa điều đó, vì nếu không thì canonical, sitemap và hreflang của Development trỏ sang Production.
   - Cờ lập chỉ mục thiếu hay có giá trị lạ thì coi là tắt.
-  - Biến mới phải khai trong `.ai-orchestrator/deploy.yaml` (Q29).
+  - Biến mới phải khai trong `.ai-orchestrator/deploy.yaml`, đường dẫn không agent nào được sửa, nên bạn tự thêm (đồng ý ngày 2026-12-05, Q29). Plan liệt kê tên chính xác của từng biến và đánh dấu item cần nó. Trước khi item đó lên Development, bạn thêm tên biến vào `deploy.yaml` và giá trị vào `/etc/ao/secrets/private-car-v1/<môi trường>.env` của cả ba môi trường. Sau bản gỡ đăng nhập của web, `AUTH_SECRET` của web không còn cần, và bạn bỏ nó cùng lúc.
 - NFR16. **Thư viện.** Thư viện mới chỉ vào qua New Libraries của plan, ở bản chính xác. `pnpm audit --audit-level high` không báo gì.
 
 #### Data and retention
@@ -259,19 +259,25 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
   - Lựa chọn sáng/tối nằm ở localStorage của trình duyệt.
   - Sự kiện `generate_lead` chỉ mang `lead_source` và `lead_location`: không có số điện thoại, tên hay nội dung tin nhắn.
   - Khi tạo property GA4 thật, bạn đặt thời hạn giữ dữ liệu sự kiện là 14 tháng, mức cao nhất của bản miễn phí, để so được mục tiêu G2 trong 6–12 tháng sau ra mắt.
-- NFR21. **Thời hạn lưu giữ.**
+- NFR21. **Đồng ý của người dùng EU** (story Đo lượt liên hệ; bạn đồng ý ngày 2026-12-05, Q30).
+  - Trước mọi lệnh khác của `gtag`, loader đặt Consent Mode v2 mặc định "denied" cho `ad_storage`, `ad_user_data`, `ad_personalization` và `analytics_storage`, với tham số `region` là các nước EEA, Anh (`GB`) và Thụy Sĩ (`CH`); ở các nơi khác, mặc định là "granted".
+  - Không có hộp hỏi đồng ý, nên với khách ở các nước đó, trạng thái "denied" giữ suốt phiên: Google chỉ nhận ping không cookie, và GA4, Google Ads ước lượng số liệu.
+  - Sự kiện `generate_lead` vẫn gửi với mọi khách, như AC36.
+  - Bạn xác nhận lại điểm này cùng trang Privacy của F09, trước khi đặt mã thật trên Production.
+- NFR22. **Thời hạn lưu giữ.**
   - Lịch sử đổi theme giữ vô thời hạn: vài chục dòng mỗi năm, chỉ có id của tài khoản quản trị.
   - Log của ứng dụng không chứa token, mật khẩu, secret hay body của request, và ghi correlation id có sẵn của api.
   - Log có địa chỉ IP của khách, như log truy cập của Caddy, giữ ≤ 30 ngày.
-- NFR22. **Sao lưu** (Q31).
+- NFR23. **Sao lưu** (bạn đồng ý ngày 2026-12-05, Q31).
   - Database của Production sao lưu mỗi ngày và giữ 30 ngày, có một bản nằm ngoài VPS.
   - RPO ≤ 24 giờ, RTO ≤ 4 giờ; thử khôi phục một lần trước ngày ra mắt.
   - Cần có trước khi Epic đầu tiên có nội dung nhập trên admin lên Production. Ở Epic này, dữ liệu của Production dựng lại được từ migration.
+  - `system-design.md` đề xuất nơi lưu bản ngoài VPS và chi phí của nó ở cổng ②.
 
 #### Compatibility and accessibility
 
-- NFR23. **Trình duyệt.** Đủ chức năng và giao diện trên 2 bản chính mới nhất của Chrome, Edge, Firefox, Safari macOS và Safari iOS; Playwright kiểm bằng Chromium, Firefox và WebKit, như AC7. Trên bản cũ hơn, khách vẫn đọc được nội dung và bấm được kênh liên hệ: kính thành nền đặc (NFR8), và trang đọc được khi chưa có JS vì HTML render ở server.
-- NFR24. **Accessibility.** Web và admin đạt WCAG 2.2 mức AA:
+- NFR24. **Trình duyệt.** Đủ chức năng và giao diện trên 2 bản chính mới nhất của Chrome, Edge, Firefox, Safari macOS và Safari iOS; Playwright kiểm bằng Chromium, Firefox và WebKit, như AC7. Trên bản cũ hơn, khách vẫn đọc được nội dung và bấm được kênh liên hệ: kính thành nền đặc (NFR8), và trang đọc được khi chưa có JS vì HTML render ở server.
+- NFR25. **Accessibility.** Web và admin đạt WCAG 2.2 mức AA:
   - tương phản đủ (AC27, AC28);
   - vùng bấm tối thiểu 44 px trên mobile;
   - dùng được bằng bàn phím, có vòng focus thấy rõ;
@@ -352,13 +358,8 @@ test('AC14 redirects / to /en and keeps the query', async ({ page }) => {
 
 ## Open Questions
 
-Câu hỏi của sa về yêu cầu phi chức năng, đánh số tiếp sau Q27:
+Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
 
-- Q28. Nhận ra máy yếu như thế nào để dùng nền đặc thay kính? Đề xuất: theo NFR8, tức là khi máy bật giảm độ trong suốt hay giảm chuyển động, có `deviceMemory` ≤ 2 hay `hardwareConcurrency` ≤ 2, hoặc trình duyệt không hỗ trợ `backdrop-filter`. Không đoán theo user agent và không đo FPS lúc chạy. iPhone không báo `deviceMemory`, nên iPhone luôn có kính.
-- Q29. Biến môi trường mới khai ở đâu? Đề xuất: bạn tự thêm. Các biến đó là URL công khai của web, cờ lập chỉ mục, mã GA4 và Google Ads, URL và secret của webhook (NFR12, NFR15). Chúng phải được khai trong `.ai-orchestrator/deploy.yaml`, đường dẫn mà không agent nào được sửa. Plan liệt kê tên chính xác của từng biến và đánh dấu item cần chúng. Trước khi item đó lên Development, bạn thêm tên biến vào `deploy.yaml` và giá trị vào `/etc/ao/secrets/private-car-v1/<môi trường>.env` của cả ba môi trường. Sau bản gỡ đăng nhập của web, `AUTH_SECRET` của web không còn cần, và bạn bỏ nó cùng lúc.
-- Q30. Xử lý chính sách đồng ý của người dùng EU của Google ra sao, khi không có hộp hỏi đồng ý cookie? Đề xuất: loader của GA4 và Google Ads ở Epic này đặt Consent Mode v2 mặc định "denied" (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`) cho khách ở EEA, Anh và Thụy Sĩ, và "granted" ở nơi khác. Hệ quả: với khách Pháp và khách EU khác, Google chỉ nhận ping không cookie và ước lượng số liệu, nên số lượt liên hệ của họ trên GA4 và Google Ads là số ước lượng. Bạn xác nhận lại điểm này cùng trang Privacy của F09, trước khi đặt mã thật trên Production.
-- Q31. Mức sao lưu nào cho database của Production? Đề xuất: theo NFR22, tức là sao lưu mỗi ngày, giữ 30 ngày, có một bản ngoài VPS, RPO ≤ 24 giờ, RTO ≤ 4 giờ, thử khôi phục trước ngày ra mắt. Cần có trước khi Epic đầu tiên có nội dung nhập trên admin lên Production. Nơi lưu bản ngoài VPS và chi phí của nó do `system-design.md` đề xuất ở cổng ②.
-
-Câu hỏi của ba và ux đã trả lời hết: ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
+Cùng ngày bạn đồng ý cả bốn đề xuất của sa, Q28–Q31: cách nhận ra máy yếu ở NFR8 và story Kính Liquid Glass; biến môi trường mới do bạn khai trong `deploy.yaml` ở NFR15; Consent Mode v2 cho khách EU ở NFR21 và story Đo lượt liên hệ; mức sao lưu ở NFR23.
 
 Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
