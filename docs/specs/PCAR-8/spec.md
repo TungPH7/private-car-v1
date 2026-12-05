@@ -27,6 +27,7 @@ Là khách, tôi muốn trang Lantern Drivers có header, hero và footer gọn 
 Quyết định:
 
 - Header, menu mobile và footer chỉ link tới trang đã có, để không có link chết làm hỏng audit SEO. Mục của trang chưa làm hiện cùng Epic làm trang đó.
+- Vì mọi mục của menu chính (Routes, Day trips, Fleet, Reviews, Travel guide) chưa có trang, ở Epic này header desktop không có menu chính và menu mobile không có link: menu chính hiện cùng Epic làm trang đầu tiên của nó (Q2 của `design.md`).
 - Chip đánh giá ở góc hero ("4.9 on Google", "1,200+ trips driven") là số mẫu: chưa hiện ở Epic này, và hiện ở Epic đánh giá Google (F07) với số thật. Không bao giờ hiện số giả.
 - Thanh tìm chuyến kính trên hero (From, To, Pickup, Guests, See prices) cần dữ liệu tuyến, nên làm ở Epic tuyến và giá (F03).
 - "Chat with us" mở WhatsApp, kênh chính. Footer có các kênh mở được bằng link: WhatsApp, Zalo, Messenger, KakaoTalk, LINE, gọi điện. WeChat (cần mã QR hay ID), bảng chọn kênh và tin nhắn soạn sẵn làm ở Epic đặt xe qua app chat (F05).
@@ -35,8 +36,8 @@ Quyết định:
 Tiêu chí:
 
 - AC1: Given điện thoại rộng 390 px, When mở `/en`, Then thấy header (wordmark chữ "Lantern Drivers", nút "Open menu", nút "Chat with us"), hero cao bằng màn hình có một H1, đoạn mô tả và ảnh giữ chỗ, rồi footer, theo USR-HOME01 bản mobile; chip đánh giá và thanh tìm chuyến của thiết kế chưa có ở Epic này.
-- AC2: Given desktop rộng 1440 px, When mở `/en`, Then header có menu chính, bộ chọn ngôn ngữ, bộ chọn sáng/tối và nút "Chat with us"; hero tràn màn hình, nội dung nằm trong cột 1200 px; rồi footer, theo USR-HOME01 bản desktop.
-- AC3: Given điện thoại, When bấm "Open menu", Then menu mở với các link, bộ chọn ngôn ngữ và bộ chọn sáng/tối; When bấm nút đóng hoặc phím Esc, Then menu đóng và focus về lại nút "Open menu".
+- AC2: Given desktop rộng 1440 px, When mở `/en`, Then header có wordmark, nút sáng/tối, bộ chọn ngôn ngữ và nút "Chat with us", chưa có menu chính (AC6); hero tràn màn hình, nội dung nằm trong cột 1200 px; rồi footer, theo USR-HOME01 bản desktop.
+- AC3: Given điện thoại, When bấm "Open menu", Then menu mở với bộ chọn ngôn ngữ, bộ chọn sáng/tối và nút "Chat with us", chưa có link nào (AC6); When bấm nút đóng hoặc phím Esc, Then menu đóng và focus về lại nút "Open menu".
 - AC4: Given WhatsApp có giá trị trong cấu hình, When bấm "Chat with us" ở header, Then WhatsApp mở; khi WhatsApp chưa có giá trị, nút "Chat with us" không hiện (AC31).
 - AC5: Given các trang mẫu của template (`/en/products`, `/en/login`, `/en/account`, `/en/caching`, `/en/error-demo`, `/en/forbidden`, `/en/about`), When mở, Then nhận trang 404 của Lantern Drivers: mã HTTP 404, có header, footer và link về trang chủ, ở ngôn ngữ của URL.
 - AC6: Given header, menu mobile và footer, When trang render, Then mọi link nội bộ trỏ tới trang đã có và trả mã 200; mục của trang chưa làm (Routes, Day trips, Fleet, Reviews, Travel guide, Our drivers, How booking works, FAQ, Contact, Cancellation, Privacy, Terms, Popular routes) chưa hiện.
@@ -49,14 +50,14 @@ Là chủ dịch vụ, tôi muốn admin mang giao diện và khung của Lanter
 Quyết định:
 
 - Admin giữ tiếng Việt (mặc định) và tiếng Anh như hiện có, vì chỉ bạn dùng; 6 ngôn ngữ áp cho web và cho nội dung nhập trên admin.
-- Gỡ trang sản phẩm mẫu của template khỏi admin. Ở api giữ nguyên các feature mẫu (catalog, order, payment, coupon…) và phần đăng nhập admin; sa đưa việc gỡ feature mẫu, có migration xóa bảng, vào lộ trình.
+- Gỡ khỏi admin các trang mẫu của template: trang sản phẩm mẫu, `/about`, `/profile` và trang chủ mẫu. `/` của admin chuyển tới Theme dịp lễ (`/settings/holiday-theme`) (Q9 của `design.md`). Ở api giữ nguyên các feature mẫu (catalog, order, payment, coupon…) và phần đăng nhập admin; sa đưa việc gỡ feature mẫu, có migration xóa bảng, vào lộ trình.
 - Đăng nhập admin giữ cả hai lớp: basic auth của VPS phía trước, và đăng nhập bằng token của api (PCAR-4). API đổi theme cần token của admin (AC26). Dòng "Đăng nhập qua VPS" ở khối tài khoản của ADM-SET01 không đúng với cách này: ux sửa dòng chữ đó trong `design.md`.
 
 Tiêu chí:
 
-- AC8: Given chủ dịch vụ đã đăng nhập admin trên desktop 1440 px, When mở admin, Then thấy khung của ADM-SET01: sidebar (wordmark "Lantern Drivers", dòng "Quản trị nội dung", nhóm Nội dung và Cài đặt, nút "Giao diện tối", khối tài khoản), thanh trên có tiêu đề trang, và vào thẳng trang Theme dịp lễ, trang duy nhất của Epic này.
+- AC8: Given chủ dịch vụ đã đăng nhập admin trên desktop 1440 px, When mở `/` của admin, Then chuyển tới trang Theme dịp lễ (`/settings/holiday-theme`), trang duy nhất của Epic này, trong khung của ADM-SET01: sidebar có wordmark "Lantern Drivers", dòng "Quản trị nội dung", chỉ nhóm Cài đặt (nhãn nhóm Nội dung ẩn cho tới khi có mục đầu tiên, AC10), công tắc "Giao diện tối" và khối tài khoản; thanh trên có lời chào theo giờ của máy ("Chào buổi sáng", "Chào buổi chiều", "Chào buổi tối") và, sau khi lưu, dòng trạng thái lưu (AC22); tiêu đề trang "Theme dịp lễ" là H1 ngay dưới thanh trên.
 - AC9: Given điện thoại 390 px, When mở admin, Then khung theo ADM-SET01 bản mobile; bấm "Mở menu" thì sidebar mở, bấm phím Esc thì đóng.
-- AC10: Given sidebar, When render, Then chỉ có mục của trang đã có; các trang sản phẩm mẫu của template không còn, đường dẫn cũ của chúng ra trang Không tìm thấy của admin.
+- AC10: Given sidebar, When render, Then chỉ có mục của trang đã có; các trang mẫu của template (sản phẩm mẫu, `/about`, `/profile`, trang chủ mẫu) không còn, và đường dẫn cũ của chúng, như `/products`, `/admin`, `/about`, `/profile`, ra trang Không tìm thấy của admin.
 - AC11: Given admin, When bấm "Xem trên web", Then trang chủ web của cùng môi trường mở ở tab mới.
 
 ### Story: Sáu ngôn ngữ trên web
@@ -243,3 +244,5 @@ test('AC14 redirects / to /en and keeps the query', async ({ page }) => {
 ## Open Questions
 
 Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q27; với tên miền, bạn thêm là chưa mua và dùng tạm tên `lanterndrivers`, một Task đổi tên khi chốt thương hiệu; với kênh liên hệ, bạn chưa có số và ID thật. Các quyết định đã ghi vào story liên quan và vào product.md.
+
+Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
