@@ -50,8 +50,11 @@ Là chủ dịch vụ, tôi muốn admin mang giao diện và khung của Lanter
 Quyết định:
 
 - Admin giữ tiếng Việt (mặc định) và tiếng Anh như hiện có, vì chỉ bạn dùng; 6 ngôn ngữ áp cho web và cho nội dung nhập trên admin.
-- Gỡ khỏi admin các trang mẫu của template: trang sản phẩm mẫu, `/about`, `/profile` và trang chủ mẫu. `/` của admin chuyển tới Theme dịp lễ (`/settings/holiday-theme`) (Q9 của `design.md`). Ở api giữ nguyên các feature mẫu (catalog, order, payment, coupon…) và phần đăng nhập admin; sa đưa việc gỡ feature mẫu, có migration xóa bảng, vào lộ trình.
+- Gỡ khỏi admin các trang mẫu của template: trang sản phẩm mẫu, `/about`, `/profile` và trang chủ mẫu. `/` của admin chuyển tới Theme dịp lễ (`/settings/holiday-theme`) (Q9 của `design.md`). Ở api giữ nguyên các feature mẫu (catalog, order, payment, coupon…) và phần đăng nhập admin, chỉ đổi đường dẫn của đăng nhập như quyết định dưới đây; sa đưa việc gỡ feature mẫu, có migration xóa bảng, vào lộ trình.
 - Đăng nhập admin giữ cả hai lớp: basic auth của VPS phía trước, và đăng nhập bằng token của api (PCAR-4). API đổi theme cần token của admin (AC26). Dòng "Đăng nhập qua VPS" ở khối tài khoản của ADM-SET01 không đúng với cách này: ux sửa dòng chữ đó trong `design.md`.
+- Mọi endpoint của api nằm dưới `/api/v1/`, gồm các endpoint mới của Epic này (bạn chọn ngày 2026-12-05; ADR-0006 của plan). Đăng nhập và tài khoản của PCAR-4 (`/api/auth/...`, `/api/users/me`) giữ nguyên request, response và quyền, chỉ đổi đường dẫn, theo kiểu mở rộng rồi thu hẹp để admin không lúc nào mất đăng nhập, kể cả sau một lần rollback:
+  - ở Epic này, api nhận cả đường dẫn mới (`/api/v1/auth/...`, `/api/v1/users/me`) và đường dẫn cũ, rồi admin đổi sang đường dẫn mới;
+  - Epic "Gỡ feature mẫu của api, bước 1" của lộ trình gỡ đường dẫn cũ, cùng các feature mẫu.
 
 Tiêu chí:
 
@@ -221,7 +224,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
 #### Security
 
 - NFR9. **API đổi theme.** Chỉ nhận access token của ADR-0001 có quyền mới `holiday-theme:update`. Quyền này thêm bằng migration và gán cho vai trò `ADMIN`. Thiếu hay sai token là 401, thiếu quyền là 403, đều trả problem+json như các endpoint khác (AC26). Mã theme phải là một theme có trong danh mục theme, không nhận chuỗi tự do. Mỗi lần đổi ghi một dòng lịch sử: tài khoản, thời điểm, theme cũ, theme mới.
-- NFR10. **API đọc công khai.** Theme đang dùng và cấu hình thương hiệu đọc bằng `GET`, không cần token, và chỉ trả trường công khai. Ở Epic này cấu hình thương hiệu không có API ghi: đổi bằng migration hay seed.
+- NFR10. **API đọc công khai.** Theme đang dùng và cấu hình thương hiệu đọc bằng `GET` dưới `/api/v1/` (ADR-0006), không cần token, và chỉ trả trường công khai. Ở Epic này cấu hình thương hiệu không có API ghi: đổi bằng migration hay seed.
 - NFR11. **Kênh liên hệ an toàn khi thành link.**
   - DB kiểm định dạng của từng giá trị bằng CHECK:
     - số điện thoại chỉ gồm chữ số, theo E.164;
@@ -234,7 +237,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
 - NFR13. **Header bảo mật.**
   - Web giữ CSP tĩnh hiện có, chỉ thêm đúng các host mà Google Tag cần cho GA4 và Google Ads theo hướng dẫn CSP của Google, không wildcard nào rộng hơn.
   - Admin hiện không gửi header bảo mật nào. Caddyfile của admin thêm: CSP `default-src 'self'` (cùng các nguồn mà bundle cần), `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, và `X-Robots-Tag: noindex` của AC35. Lý do: token của admin nằm ở localStorage (ADR-0001), nên chặn XSS là chặn đường chiếm quyền đổi theme.
-- NFR14. **Basic auth và đăng nhập admin.** Epic này không đổi basic auth của VPS ở host nào. Trước khi bỏ basic auth của host admin hay api trên Production, phải làm đủ các việc ở Consequences của ADR-0001: đóng `/api/v1/**` bằng quyền, và giới hạn số lần đăng nhập sai. ADM-AUTH01 đã có chỗ cho thông báo 429.
+- NFR14. **Basic auth và đăng nhập admin.** Epic này không đổi basic auth của VPS ở host nào. Trước khi bỏ basic auth của host admin hay api trên Production, phải làm đủ các việc ở Consequences của ADR-0001: đóng `/api/v1/**` bằng quyền, và giới hạn số lần đăng nhập sai. Từ ADR-0006, việc đóng `/api/v1/**` chỉ nói tới các endpoint của feature mẫu; endpoint công khai của sản phẩm, như `GET /api/v1/site-settings`, vẫn mở (NFR10). ADM-AUTH01 đã có chỗ cho thông báo 429.
 - NFR15. **Cấu hình theo môi trường đọc lúc chạy.**
   - Deployer dựng một image cho mọi môi trường. Vì vậy URL công khai của web, cờ lập chỉ mục, mã GA4 và Google Ads, URL và secret của webhook đều là biến môi trường của server, đọc lúc chạy.
   - Không dùng `NEXT_PUBLIC_*` hay `VITE_*` cho giá trị khác nhau giữa các môi trường. `NEXT_PUBLIC_SITE_URL` hiện được ghi vào lúc build, mặc định là host Production. Epic này sửa điều đó, vì nếu không thì canonical, sitemap và hreflang của Development trỏ sang Production.
@@ -610,3 +613,5 @@ Cùng ngày bạn đồng ý cả bốn đề xuất của sa, Q28–Q31: cách 
 Cùng ngày bạn đồng ý mọi đề xuất của các câu hỏi trong `design.md`. Theo câu trả lời cho Q2, Q3, Q4 và Q9 của `design.md`, AC2, AC3, AC8 và AC10 đã sửa cho khớp thiết kế, giữ nguyên số, và quyết định của story Khung site của web và Khung của admin ghi thêm các điểm đó.
 
 Cùng ngày bạn đồng ý cả hai đề xuất của seo, Q32 và Q33: mã xác minh Naver là biến môi trường của web, ở mục "Công cụ tìm kiếm ngoài Google" của mục SEO; robots.txt không chặn bot nào, kể cả bot AI, ở mục "Chung cho mọi trang của web".
+
+Cùng ngày, ở plan, bạn chọn đặt version của api trong URL, `/api/v1/` (ADR-0006). Story Khung của admin ghi thêm quyết định về đường dẫn của đăng nhập và tài khoản; NFR10 và NFR14 ghi theo ADR-0006. Không AC nào đổi.
