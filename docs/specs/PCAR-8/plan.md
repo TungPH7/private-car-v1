@@ -40,7 +40,11 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
   - Noto Sans KR, JP, SC 400 và 700:
     - `preload: false`, `display: 'optional'`, để đổi font không làm xê dịch bố cục;
     - chỉ gắn class của font vào `<html>` ở trang `ko`, `zh`, `ja`.
-  - Admin dùng `@fontsource-variable/zalando-sans`.
+  - Admin tự host Zalando Sans variable, không qua gói npm:
+    - ba file woff2 của Google Fonts, latin, latin-ext và vietnamese, ở `apps/admin/src/assets/fonts/zalando-sans/`, kèm `OFL.txt` của font;
+    - nguồn: CSS2 API `https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@400..800` (file bản `v3`, khoảng 38, 19 và 9 KB) và `ofl/zalandosans/OFL.txt` của repo `google/fonts`. Giữ nguyên file như Google phát hành, không tự cắt subset hay sửa: "Zalando" là Reserved Font Name của OFL, nên bản tự sửa không được mang tên đó;
+    - ba `@font-face` trong `src/styles/global.css` chép `unicode-range` mà CSS2 API trả, với `font-weight: 400 800`, `font-display: swap` và `url()` tương đối. Vite băm tên file và đưa vào `dist/assets/`, nên trình duyệt không gọi Google, và CSP `default-src 'self'` của Task 19 không cần host nào cho font;
+    - `docs/design-system/admin.md` ghi URL nguồn, bản `v3` và ngày lấy file, thay cho phiên bản của gói. Đổi bản font là chép lại cả bốn file.
 - **Máy yếu và kính** (NFR8). Một script nội tuyến < 1 KB trong `<head>` đặt `ld-solid` trên `<html>`. CSS của kính có `@supports not (backdrop-filter: blur(1px))` và `@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)` cho nền đặc.
 - **Kênh liên hệ** (NFR11). Web dựng link theo mẫu cố định trong `src/lib/site-settings/contact-links.ts`:
 
@@ -279,7 +283,7 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
 - [ ] Task 1: Design system của web · fe-dev · level standard
   - Design System của `design.md`, app web: `src/styles/tokens.css` (4 tổ hợp `data-mode`, `data-holiday`), `src/styles/base.css` (`@layer`, reset, kiểu chữ), `src/styles/components.css` (`ld-btn`, `ld-iconbtn`, `ld-chip`, `ld-wordmark`, `ld-glass*`, `ld-menu`, `ld-seg`, `ld-chat`), `src/config/fonts.ts`, `layout.tsx`. Viết `docs/design-system/web.md`. Thay Inter của template.
 - [ ] Task 2: Design system của admin · fe-dev · level standard
-  - Design System của `design.md`, app admin: `src/styles/tokens.css` (4 tổ hợp, tường và quầng màu), `src/styles/global.css`, `src/styles/components.css` (`.side`, `.nav-item`, `.top`, `.card`, `.btn`, `.icon-btn`, `.switch`, `.pill`, `.ptile`, `.input`, `.seg`), vân nhiễu tự tạo, `src/main.tsx` (font). Viết `docs/design-system/admin.md`. Thư viện mới `@fontsource-variable/zalando-sans`.
+  - Design System của `design.md`, app admin: `src/styles/tokens.css` (4 tổ hợp, tường và quầng màu), `src/styles/global.css` (ba `@font-face` của Zalando Sans), `src/styles/components.css` (`.side`, `.nav-item`, `.top`, `.card`, `.btn`, `.icon-btn`, `.switch`, `.pill`, `.ptile`, `.input`, `.seg`), vân nhiễu tự tạo. Font tự host ở `src/assets/fonts/zalando-sans/`: ba file woff2 (latin, latin-ext, vietnamese) và `OFL.txt`, theo mục Font của Architecture Decisions. Viết `docs/design-system/admin.md`, gồm nguồn và bản của font.
 - [ ] Task 3: Lược đồ của Epic: theme dịp lễ, cài đặt site và quyền đổi theme · be-dev · level heavy: migration chạy trên DB của Production, gán quyền mới cho ADMIN, và CHECK của kênh liên hệ là lớp chặn link độc đầu tiên (NFR11)
   - NFR9, NFR11, NFR17–NFR19 theo mục Database Changes: `V21__create_site_settings_and_holiday_themes.sql`, `db/seed/dev/R__seed_dev_contact_channels.sql`, `application-dev.yml`. Test: migration chạy trên DB trống và trên DB ở V20; mỗi CHECK từ chối giá trị sai.
 - [ ] Task 4: Đường dẫn `/api/v1/` cho đăng nhập và tài khoản của api · be-dev · level heavy: đổi matcher của đăng nhập và tài khoản trong `SecurityConfig`; đặt sai thứ tự thì `/api/v1/users/me` rơi vào matcher `/api/**` đang mở
@@ -410,7 +414,6 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 ## New Libraries
 
-- npm @fontsource-variable/zalando-sans@5.3.0: font của admin (OFL-1.1). Vite không có `next/font`; gói này đưa file woff2 của Zalando Sans variable vào bundle để tự host, có phiên bản rõ. Không gói nào của admin có font này. Cài ở Task 2.
 - npm @lhci/cli@0.16.1: devDependency của web (Apache-2.0), chạy Lighthouse 13.6.0 nhiều lần, chọn lần trung vị và assert từng chỉ số (NFR1). Playwright và các gói hiện có không chạy Lighthouse. Cài ở Task 22.
 - npm @axe-core/playwright@4.12.1: devDependency của admin (MPL-2.0), chạy axe trên trang Theme dịp lễ (AC27). Web đã dùng đúng bản này, nên lockfile đã có nó. Cài ở Story 26.
 
@@ -439,3 +442,5 @@ Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý cả ba đề xu�
 - profile của api ở từng môi trường: mục Database Changes và dòng `SPRING_PROFILES_ACTIVE` của Environment Variables.
 
 Cùng ngày, bạn chọn đặt version của api trong URL, `/api/v1/`, thay luật API-008 của quy ước api: ADR-0006, Task 4, và mục "Version của api trong URL" của Architecture Decisions.
+
+Ngày 2026-12-06, bạn bỏ `@fontsource-variable/zalando-sans`: admin tự host ba file woff2 của Zalando Sans trong `src/`, kèm `OFL.txt`. Mục Font của Architecture Decisions, Task 2, và dòng font của admin trong Tech Stack của SPEC và của [system-design.md](system-design.md).

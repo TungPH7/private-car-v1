@@ -283,7 +283,7 @@ F12, sau MVP. Mỗi nhà xe một bản riêng, không multi-tenant:
 | Sáng/tối của web | next-themes | 0.4.6 | Có |
 | Font của web | Zalando Sans, Noto Sans KR, JP, SC qua `next/font/google`, tự host lúc build | Theo Next 16.4.6 | PCAR-8 |
 | Admin | React, Vite, React Router, TanStack Query, i18next | 19.2.7, 8, 7.18.6, 5.101.0, 26.3.1 | Có |
-| Font của admin | `@fontsource-variable/zalando-sans` | 5.3.0 | PCAR-8 |
+| Font của admin | Zalando Sans, ba file woff2 tự host trong `src/` của admin, kèm `OFL.txt` | Bản `v3` của Google Fonts | PCAR-8 |
 | Style | CSS thuần, token custom property, CSS Modules, `@layer` (ADR-0003) | Không gói | PCAR-8 |
 | UI component | HTML gốc ở PCAR-8; React Aria Components đề xuất cho widget phức tạp của admin | 1.23.0 lúc viết | F10 quyết |
 | Animation | GSAP, ScrollTrigger | 3.15.1 | F02 |
