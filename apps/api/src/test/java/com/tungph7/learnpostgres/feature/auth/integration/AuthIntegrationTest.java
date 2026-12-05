@@ -87,7 +87,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
             .transform(json::readTree);
 
     mockMvc
-        .perform(get("/api/users/me").header("Authorization", "Bearer " + access(pair)))
+        .perform(get("/api/v1/users/me").header("Authorization", "Bearer " + access(pair)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(admin.getId().toString()))
         .andExpect(jsonPath("$.email").value(EMAIL))
@@ -132,7 +132,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            get("/api/users/me")
+            get("/api/v1/users/me")
                 .header("Authorization", "Basic dXNlcjpwYXNz")
                 .header("X-Access-Token", access(pair)))
         .andExpect(status().isOk())
@@ -142,8 +142,32 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
   @Test
   void the_profile_needs_a_token() throws Exception {
     mockMvc
-        .perform(get("/api/users/me"))
+        .perform(get("/api/v1/users/me"))
         .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+  }
+
+  @Test
+  void a_profile_update_needs_a_token() throws Exception {
+    mockMvc
+        .perform(
+            put("/api/v1/users/me")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"A\"}"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+  }
+
+  @Test
+  void a_password_change_needs_a_token() throws Exception {
+    // Matcher /api/** còn mở: đặt matcher của tài khoản sau nó thì đây không còn là 401.
+    mockMvc
+        .perform(
+            put("/api/v1/users/me/password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"nope\",\"newPassword\":\"long enough\"}"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
         .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
   }
 
@@ -166,7 +190,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
             .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
             .getTokenValue();
     mockMvc
-        .perform(get("/api/users/me").header("Authorization", "Bearer " + forged))
+        .perform(get("/api/v1/users/me").header("Authorization", "Bearer " + forged))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
   }
@@ -200,7 +224,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            post("/api/auth/revocations")
+            post("/api/v1/auth/revocations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("refreshToken", refresh(pair)))))
         .andExpect(status().isNoContent());
@@ -213,7 +237,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
   void revoking_an_unknown_token_is_204_too() throws Exception {
     mockMvc
         .perform(
-            post("/api/auth/revocations")
+            post("/api/v1/auth/revocations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"refreshToken\":\"unknown\"}"))
         .andExpect(status().isNoContent());
@@ -227,7 +251,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            put("/api/users/me")
+            put("/api/v1/users/me")
                 .header("Authorization", "Bearer " + access(pair))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
@@ -245,7 +269,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            put("/api/users/me")
+            put("/api/v1/users/me")
                 .header("Authorization", "Bearer " + access(pair))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"A\",\"avatar\":\"javascript:alert(1)\"}"))
@@ -259,7 +283,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            put("/api/users/me/password")
+            put("/api/v1/users/me/password")
                 .header("Authorization", "Bearer " + access(pair))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
@@ -281,12 +305,108 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
     mockMvc
         .perform(
-            put("/api/users/me/password")
+            put("/api/v1/users/me/password")
                 .header("Authorization", "Bearer " + access(pair))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"currentPassword\":\"nope\",\"newPassword\":\"long enough\"}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("AUTH_WRONG_PASSWORD"));
+  }
+
+  // ---- đường dẫn cũ, không version (ADR-0006, bước mở rộng) ---------
+  // Admin trước Task đổi sang /api/v1/, và sau một lần rollback, còn gọi các đường dẫn này.
+
+  @Test
+  void the_legacy_token_path_still_signs_in() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/auth/tokens")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsString(
+                        Map.of("grantType", "password", "email", EMAIL, "password", PASSWORD))))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", containsString("no-store")))
+        .andExpect(jsonPath("$.tokenType").value("Bearer"))
+        .andExpect(jsonPath("$.accessToken").isString())
+        .andExpect(jsonPath("$.refreshToken").isString());
+  }
+
+  @Test
+  void the_legacy_revocation_path_still_signs_out() throws Exception {
+    JsonNode pair = login();
+
+    mockMvc
+        .perform(
+            post("/api/auth/revocations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("refreshToken", refresh(pair)))))
+        .andExpect(status().isNoContent());
+
+    tokens(Map.of("grantType", "refresh_token", "refreshToken", refresh(pair)))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void the_legacy_profile_path_still_reads_the_profile() throws Exception {
+    JsonNode pair = login();
+
+    mockMvc
+        .perform(get("/api/users/me").header("Authorization", "Bearer " + access(pair)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(admin.getId().toString()))
+        .andExpect(jsonPath("$.email").value(EMAIL));
+  }
+
+  @Test
+  void the_legacy_profile_path_still_needs_a_token() throws Exception {
+    mockMvc
+        .perform(get("/api/users/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+  }
+
+  @Test
+  void the_legacy_profile_path_still_updates_the_profile() throws Exception {
+    JsonNode pair = login();
+
+    mockMvc
+        .perform(
+            put("/api/users/me")
+                .header("Authorization", "Bearer " + access(pair))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Quản trị cũ\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Quản trị cũ"));
+  }
+
+  @Test
+  void the_legacy_password_path_still_changes_the_password() throws Exception {
+    JsonNode pair = login();
+
+    mockMvc
+        .perform(
+            put("/api/users/me/password")
+                .header("Authorization", "Bearer " + access(pair))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsString(
+                        Map.of("currentPassword", PASSWORD, "newPassword", "a brand new one"))))
+        .andExpect(status().isNoContent());
+
+    tokens(Map.of("grantType", "password", "email", EMAIL, "password", "a brand new one"))
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  void the_legacy_password_path_still_needs_a_token() throws Exception {
+    mockMvc
+        .perform(
+            put("/api/users/me/password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"nope\",\"newPassword\":\"long enough\"}"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
   }
 
   // ---- OpenAPI -----------------------------------------------------
@@ -303,14 +423,18 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.paths['/api/products'].post.security[0].bearerAuth").exists())
         .andExpect(jsonPath("$.paths['/api/products'].post.security[1].accessToken").exists())
         .andExpect(jsonPath("$.paths['/api/products'].get.security").doesNotExist())
-        .andExpect(jsonPath("$.paths['/api/users/me'].get.security[0].bearerAuth").exists());
+        .andExpect(jsonPath("$.paths['/api/v1/users/me'].get.security[0].bearerAuth").exists())
+        .andExpect(
+            jsonPath("$.paths['/api/v1/users/me/password'].put.security[1].accessToken").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/auth/tokens'].post").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/auth/revocations'].post").exists());
   }
 
   // ---- helpers -----------------------------------------------------
 
   private ResultActions tokens(Map<String, String> body) throws Exception {
     return mockMvc.perform(
-        post("/api/auth/tokens")
+        post("/api/v1/auth/tokens")
             .contentType(MediaType.APPLICATION_JSON)
             .content(json.writeValueAsString(body)));
   }

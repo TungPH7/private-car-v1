@@ -26,6 +26,18 @@ public class SecurityConfig {
   static final String PRODUCT_UPDATE = "product:update";
   static final String PRODUCT_DELETE = "product:delete";
 
+  /**
+   * Đăng nhập và tài khoản: đường dẫn /api/v1/ cùng đường dẫn cũ không version, tới Epic "Gỡ
+   * feature mẫu của api, bước 1" (ADR-0006, bước mở rộng).
+   */
+  static final String[] TOKEN_PATHS = {
+    "/api/v1/auth/tokens", "/api/v1/auth/revocations", "/api/auth/tokens", "/api/auth/revocations"
+  };
+
+  static final String[] CURRENT_USER_PATHS = {
+    "/api/v1/users/me", "/api/v1/users/me/**", "/api/users/me", "/api/users/me/**"
+  };
+
   @Bean
   public SecurityFilterChain securityFilterChain(
       HttpSecurity http,
@@ -80,11 +92,12 @@ public class SecurityConfig {
                     .permitAll()
 
                     // === Đăng nhập, làm mới, đăng xuất ===
-                    .requestMatchers(HttpMethod.POST, "/api/auth/tokens", "/api/auth/revocations")
+                    // Hai nhóm này phải đứng trước matcher /api/** còn mở ở dưới.
+                    .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
                     .permitAll()
 
                     // === Tài khoản đang đăng nhập ===
-                    .requestMatchers("/api/users/me", "/api/users/me/**")
+                    .requestMatchers(CURRENT_USER_PATHS)
                     .authenticated()
 
                     // === Sản phẩm: đọc mở cho mọi người, ghi theo quyền ===

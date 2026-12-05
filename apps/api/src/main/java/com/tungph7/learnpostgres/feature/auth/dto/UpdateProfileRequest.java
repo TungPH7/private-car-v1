@@ -8,7 +8,9 @@ import org.hibernate.validator.constraints.URL;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** Body của {@code PUT /api/users/me}: thay ba trường hồ sơ. Email và vai trò không đổi ở đây. */
+/**
+ * Body của {@code PUT /api/v1/users/me}: thay ba trường hồ sơ. Email và vai trò không đổi ở đây.
+ */
 public record UpdateProfileRequest(
     @NotBlank @Size(max = 120) @Schema(example = "Quản trị") String name,
     @Pattern(

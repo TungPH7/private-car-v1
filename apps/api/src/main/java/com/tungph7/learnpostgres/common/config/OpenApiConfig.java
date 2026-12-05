@@ -29,7 +29,7 @@ public class OpenApiConfig {
         // No servers: springdoc gives the origin of each request, so "Try it out" of Swagger UI
         // calls the API it was read from, on this machine, on the port of a lane, or on the host
         // of an environment behind Caddy (server.forward-headers-strategy: native).
-        // Hai cách gửi cùng một access token (POST /api/auth/tokens), mỗi endpoint cần đăng nhập
+        // Hai cách gửi cùng một access token (POST /api/v1/auth/tokens), mỗi endpoint cần đăng nhập
         // nhận cái nào cũng được. Trên Development và Staging, Authorization đang chở basic auth
         // của môi trường: dùng accessToken (docs/adr/0001-api-authentication.md).
         .components(
