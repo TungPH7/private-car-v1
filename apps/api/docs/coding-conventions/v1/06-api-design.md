@@ -1,6 +1,6 @@
 # 06 — API Design
 
-> **Status:** Active &nbsp;|&nbsp; **Version:** v1.0.0 &nbsp;|&nbsp; **Last updated:** 2026-05-21
+> **Status:** Active &nbsp;|&nbsp; **Version:** v1.1.0 &nbsp;|&nbsp; **Last updated:** 2026-12-06
 
 REST API conventions: URL, HTTP semantics, error format (RFC 9457), versioning, pagination.
 
@@ -8,13 +8,13 @@ REST API conventions: URL, HTTP semantics, error format (RFC 9457), versioning, 
 
 |    Aspect    |                    Convention                     |
 |--------------|---------------------------------------------------|
-| URL prefix   | `/api/...`                                        |
-| URL noun     | Plural, kebab-case: `/api/order-items`            |
+| URL prefix   | `/api/v1/...`                                     |
+| URL noun     | Plural, kebab-case: `/api/v1/order-items`         |
 | Verb in URL  | ❌ Forbidden (use HTTP method)                     |
 | Status code  | Strict HTTP semantics                             |
 | Error format | RFC 9457 `application/problem+json`               |
 | Pagination   | Spring `Pageable` + wrap thành `PagedResponse<T>` |
-| Versioning   | Header `X-API-Version` (Spring Boot 4 native)     |
+| Versioning   | Trong URL: `/api/v1/`, `/api/v2/` (ADR-0006)      |
 | OpenAPI      | springdoc-openapi 3.1                             |
 | Auth         | JWT Bearer (stateless)                            |
 
@@ -24,14 +24,14 @@ REST API conventions: URL, HTTP semantics, error format (RFC 9457), versioning, 
 
 |   ID    |  Severity   |                                 Rule                                  |
 |---------|-------------|-----------------------------------------------------------------------|
-| API-001 | 🔴 MUST     | URL prefix `/api/`, noun **plural**, kebab-case                       |
+| API-001 | 🔴 MUST     | URL prefix `/api/v1/`, noun **plural**, kebab-case                    |
 | API-002 | 🔴 MUST NOT | Verb trong URL (`/getProduct`, `/createOrder`)                        |
 | API-003 | 🔴 MUST     | Status code đúng semantics (xem bảng dưới)                            |
 | API-004 | 🔴 MUST     | POST tạo resource trả `201 Created` + `Location` header               |
 | API-005 | 🔴 MUST     | Error response dùng RFC 9457 `application/problem+json`               |
 | API-006 | 🔴 MUST     | DTO request có `@Valid` validation                                    |
 | API-007 | 🟡 SHOULD   | `Page<T>` wrap thành `PagedResponse<T>` (không leak Spring)           |
-| API-008 | 🟡 SHOULD   | API versioning header `X-API-Version` khi có ≥ 2 version              |
+| API-008 | 🔴 MUST     | Version trong URL `/api/v<N>/`; `v2` chỉ cho endpoint đổi phá client  |
 | API-009 | 🔴 MUST     | OpenAPI annotation cho endpoint public (`@Operation`, `@ApiResponse`) |
 | API-010 | 🟡 SHOULD   | Idempotency-Key cho POST tạo resource critical (payment, transfer)    |
 | API-011 | 🟢 MAY      | HATEOAS — chỉ adopt full hoặc skip, không half                        |
@@ -43,31 +43,32 @@ REST API conventions: URL, HTTP semantics, error format (RFC 9457), versioning, 
 
 ## API-001 — URL convention
 
-> 🔴 MUST — `/api/` prefix, noun plural, kebab-case multi-word.
+> 🔴 MUST — `/api/v1/` prefix (API-008), noun plural, kebab-case multi-word.
 
 ✅ Right:
 
 ```
-GET    /api/products
-GET    /api/products/{id}
-POST   /api/products
-PUT    /api/products/{id}
-PATCH  /api/products/{id}/price
-DELETE /api/products/{id}
+GET    /api/v1/products
+GET    /api/v1/products/{id}
+POST   /api/v1/products
+PUT    /api/v1/products/{id}
+PATCH  /api/v1/products/{id}/price
+DELETE /api/v1/products/{id}
 
-GET    /api/orders/{orderId}/items         # Nested resource
-POST   /api/orders/{id}/cancel             # Action (state transition)
-GET    /api/order-items                    # kebab-case multi-word
+GET    /api/v1/orders/{orderId}/items      # Nested resource
+POST   /api/v1/orders/{id}/cancel          # Action (state transition)
+GET    /api/v1/order-items                 # kebab-case multi-word
 ```
 
 ❌ Wrong:
 
 ```
-GET  /api/product                          # ❌ singular
-GET  /api/orderItems                       # ❌ camelCase
-GET  /api/get_product                      # ❌ snake_case
-GET  /api/getProductById/{id}              # ❌ verb in URL
-POST /api/createOrder                      # ❌ verb in URL
+GET  /api/v1/product                       # ❌ singular
+GET  /api/v1/orderItems                    # ❌ camelCase
+GET  /api/v1/get_product                   # ❌ snake_case
+GET  /api/v1/getProductById/{id}           # ❌ verb in URL
+POST /api/v1/createOrder                   # ❌ verb in URL
+GET  /api/products                         # ❌ thiếu version (API-008)
 ```
 
 ---
@@ -76,9 +77,9 @@ POST /api/createOrder                      # ❌ verb in URL
 
 > 🔴 MUST NOT — URL chứa verb. Action thuộc HTTP method.
 
-✅ Right: `POST /api/orders/{id}/cancel` (action sub-resource OK khi state transition)
+✅ Right: `POST /api/v1/orders/{id}/cancel` (action sub-resource OK khi state transition)
 
-❌ Wrong: `POST /api/orders/cancel/{id}`, `GET /api/getOrder/{id}`
+❌ Wrong: `POST /api/v1/orders/cancel/{id}`, `GET /api/v1/getOrder/{id}`
 
 ---
 
@@ -114,7 +115,7 @@ POST /api/createOrder                      # ❌ verb in URL
 public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest req) {
     ProductResponse created = service.create(req);
     return ResponseEntity
-        .created(URI.create("/api/products/" + created.id()))
+        .created(URI.create("/api/v1/products/" + created.id()))
         .body(created);
 }
 ```
@@ -142,7 +143,7 @@ Schema chuẩn:
   "title": "Not Found",
   "status": 404,
   "detail": "Product with id 7a3e... not found",
-  "instance": "/api/products/7a3e...",
+  "instance": "/api/v1/products/7a3e...",
   "errorCode": "RESOURCE_NOT_FOUND",
   "timestamp": "2026-05-21T10:30:00Z",
   "traceId": "abc123def456"
@@ -233,44 +234,33 @@ public Page<ProductResponse> list(Pageable pageable) {  // ❌ leak Hibernate fi
 **Query param convention**:
 
 ```
-GET /api/products?page=0&size=20&sort=createdAt,desc&sort=name,asc
+GET /api/v1/products?page=0&size=20&sort=createdAt,desc&sort=name,asc
 ```
 
 ---
 
-## API-008 — Versioning header
+## API-008 — Version trong URL
 
-> 🟡 SHOULD — Khi có ≥ 2 version, header strategy.
-
-```yaml
-# application.yml
-spring:
-  mvc:
-    apiversion:
-      enabled: true
-      use:
-        header: X-API-Version
-      default: "1.0"
-```
-
-Controller:
+> 🔴 MUST — Mọi endpoint HTTP nằm dưới `/api/v1/`, version viết thẳng trong `@RequestMapping` của controller. Lý do: [ADR-0006](../../../../../docs/adr/0006-api-version-in-url.md).
 
 ```java
-@GetMapping(value = "/products", version = "1.0")
-public List<ProductResponseV1> listV1() { ... }
-
-@GetMapping(value = "/products", version = "2.0+")
-public List<ProductResponseV2> listV2() { ... }
+@RestController
+@RequestMapping("/api/v1/products")
+public class ProductController { ... }
 ```
 
-Client:
+- Version là một số nguyên. Chỉ tăng khi endpoint đổi theo cách làm hỏng client đang có: bỏ trường, đổi kiểu hay ý nghĩa của trường, đổi mã lỗi. Thêm trường hay thêm endpoint thì vẫn ở `v1`.
+- Khi một endpoint cần bản thứ hai: thêm `/api/v2/<tài nguyên>` cạnh bản `v1`, chỉ cho endpoint đổi; bản `v1` trả `Deprecation` và `Sunset` (API-014) tới khi không còn client gọi nó.
+- Chưa bật `spring.mvc.apiversion` khi mới có một bản. Nếu nhiều endpoint cùng có `v2`, có thể bật version theo đoạn path (`PathApiVersionResolver`) trong một ADR mới.
+- Không version: `/actuator/**`, `/v3/api-docs/**`, `/swagger-ui/**`, `/error`, `/robots.txt`.
+- `SecurityConfig`: matcher của endpoint cần đăng nhập hay quyền dưới `/api/v1/` đứng trước matcher `/api/**` còn mở cho feature mẫu; integration test 401, 403 bắt lỗi thứ tự.
 
-```http
-GET /api/products HTTP/1.1
-X-API-Version: 2.0
+❌ Wrong:
+
 ```
-
-**Khi cần URL path versioning** (public API B2C): `/api/v1/products`, `/api/v2/products`. Document trong ADR lý do.
+GET /api/products                          # ❌ thiếu version
+GET /api/products  X-API-Version: 2.0      # ❌ version trong header
+```
 
 ---
 
@@ -282,7 +272,7 @@ X-API-Version: 2.0
 
 ```java
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/v1/products")
 @Tag(name = "Products", description = "Product catalog operations")
 public class ProductController {
 
@@ -306,7 +296,7 @@ Project có `ProblemDetailOpenApiCustomizer` đăng ký ProblemDetail schema glo
 > 🟡 SHOULD — POST critical (payment, transfer, order) hỗ trợ `Idempotency-Key` header.
 
 ```http
-POST /api/orders
+POST /api/v1/orders
 Idempotency-Key: 7a3e9b2c-...
 ```
 

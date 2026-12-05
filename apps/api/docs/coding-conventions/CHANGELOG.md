@@ -9,6 +9,16 @@ Convention version theo SemVer-like:
 
 ---
 
+## [v1.1.0] — 2026-12-06
+
+### Changed
+- `06-api-design.md`: API-008 đổi từ header `X-API-Version` sang version trong URL, mọi endpoint dưới `/api/v1/`; API-001, Quick reference và các ví dụ dùng `/api/v1/`.
+
+### Source
+- Decision: [ADR-0006](../../../../docs/adr/0006-api-version-in-url.md) của dự án (PCAR-12).
+
+---
+
 ## [v1.0.0] — 2026-05-21
 
 ### Added
