@@ -1,0 +1,42 @@
+# Mã màn hình
+
+Mỗi màn hình có một mã trong cả dự án, `<APP>-<AREA><NN>` như `USR-HOME01`; một khối của màn hình là `USR-HOME01.4`. Mã không đổi sau khi SPEC được duyệt; màn hình bị gỡ thì ghi `bỏ`, và mã đó không bao giờ dùng lại. Mã mới lấy bằng `node .ai-orchestrator/scripts/design-inbox.mjs codes --prefix <APP> --area <AREA>`.
+
+Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn duyệt ở cổng ①. Một vùng dùng chung cho web và admin: trang tuyến của web là `USR-ROUT01`, trang quản lý tuyến của admin là `ADM-ROUT01`.
+
+## Apps
+
+| Prefix | App |
+|---|---|
+| USR | web |
+| ADM | admin |
+| API | api |
+
+## Areas
+
+| Area | Meaning |
+|---|---|
+| HOME | Trang chủ của web (F02) |
+| ROUT | Tuyến và giá (F03) |
+| TRIP | Tour trong ngày (F04) |
+| BOOK | Đặt xe qua app chat (F05) |
+| FLT | Đội xe và tài xế (F06) |
+| REV | Đánh giá Google (F07) |
+| BLOG | Blog, Travel guide (F08) |
+| INFO | Giới thiệu, liên hệ, trợ giúp và pháp lý (F09) |
+| DASH | Tổng quan của admin (F10) |
+| MED | Ảnh và video của admin (F10) |
+| SET | Cài đặt của admin: trang chủ, theme dịp lễ, thương hiệu, kênh liên hệ, ngôn ngữ (F10) |
+| AUTH | Đăng nhập |
+| ERR | Trang lỗi: không tìm thấy, không có quyền |
+
+## Screens
+
+| Code | Name | App | Route | Epic | State |
+|---|---|---|---|---|---|
+| USR-HOME01 | Trang chủ | web | `/{locale}` | PCAR-8 | dùng |
+| ADM-SET01 | Theme dịp lễ | admin | `/settings/holiday-theme` | PCAR-8 | dùng |
+| USR-ERR01 | Không tìm thấy trang (404) | web | `/{locale}/*` | PCAR-8 | dùng |
+| ADM-AUTH01 | Đăng nhập | admin | `/login` | PCAR-8 | dùng |
+| ADM-ERR01 | Không tìm thấy trang | admin | `*` | PCAR-8 | dùng |
+| ADM-ERR02 | Không có quyền | admin | `/access-denied` | PCAR-8 | dùng |
