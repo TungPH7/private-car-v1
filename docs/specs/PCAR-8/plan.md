@@ -58,6 +58,7 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
   - Loader là client component, chỉ render khi server có mã. Sau sự kiện `load` và `requestIdleCallback`, nó:
     - đặt `gtag('consent', 'default', …)` "denied" cho các nước EEA, `GB`, `CH`, và "granted" ở nơi khác;
     - rồi chèn `gtag.js`.
+  - Nếu `perf:lighthouse` cho thấy `gtag.js` làm TBT ở mobile vượt 80 ms (AC39) dù đã chờ `load` và lúc trình duyệt rảnh, loader tải `gtag.js` ở tương tác đầu tiên (chạm, cuộn, phím) hay 5 giây sau `load`, cái nào đến trước (bạn đồng ý ngày 2026-12-05). Bấm kênh liên hệ là một tương tác, nên `generate_lead` không mất. `page_view` của khách rời trang trong 5 giây đầu mà không chạm gì thì mất, nên số phiên trên GA4 thấp hơn thật một chút.
   - `generate_lead` đi qua `track()` của `src/lib/analytics`. Link kênh mở ngay; sự kiện vào `dataLayer` và gửi bằng beacon.
   - CSP thêm đúng các host của hướng dẫn CSP của Google cho GA4 và Google Ads.
 - **Ảnh chia sẻ.** `[locale]/opengraph-image.tsx` dựng PNG 1200 × 630 lúc request bằng `ImageResponse`, tên thương hiệu từ `getSiteSettings()`.
@@ -88,7 +89,7 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
   - WhatsApp, Zalo và gọi điện: `15555550100`, `15555550101`, `15555550102` (dải 555-01xx dành cho phim ảnh);
   - Messenger, KakaoTalk, LINE: `lanterndrivers.test`.
 
-  Staging và Production không có location đó, nên mọi kênh trống (AC31).
+  Staging và Production không có location đó, nên mọi kênh trống (AC31). Seed chạy trên Development vì file secrets của Development đặt `SPRING_PROFILES_ACTIVE=dev`, của Staging `staging`, của Production `prod` (bạn đồng ý ngày 2026-12-05; dòng `SPRING_PROFILES_ACTIVE` ở mục Environment Variables).
 - **Tương thích với bản trước** (NFR18). V21 chỉ tạo bảng và thêm dòng:
   - bản trước chạy trên lược đồ mới không biết tới các bảng đó;
   - sau một lần rollback, các bảng nằm yên, và token mới có thêm authority `holiday-theme:update` mà bản cũ không dùng.
@@ -111,6 +112,7 @@ Một migration chỉ thêm, `apps/api/src/main/resources/db/migration/V21__crea
 | `GA4_MEASUREMENT_ID` | web | Trống ở Development và Staging; Production chỉ khi trang Privacy (F09) đã lên | `G-TEST000000` | Story 27 |
 | `GOOGLE_ADS_ID` | web | Như `GA4_MEASUREMENT_ID` | `AW-000000000` | Story 27 |
 | `WEB_PUBLIC_URL` | admin | URL công khai của web cùng môi trường, như `SITE_URL` | `http://localhost:3000` | Task 18 |
+| `SPRING_PROFILES_ACTIVE` | api | Đã có ở `deploy.yaml`. Giá trị `dev`, `staging`, `prod`; nếu Development đang dùng profile khác, bạn đổi thành `dev` | Không có: api chạy profile `dev` khi biến không đặt (`application.yml`) | Task 3 |
 
 - **Biến thiếu hay sai định dạng:**
   - `SITE_URL` thiếu: web không khởi động, deployer thấy ngay qua smoke test;
@@ -139,6 +141,7 @@ Hai script của web, chạy ở máy bằng `node .ai-orchestrator/scripts/run.
   - Trang `/en` và `/ja`, 3 lần mỗi preset.
   - Điểm và chỉ số assert với `aggregationMethod: 'median-run'`.
   - Audit chỉ có đạt hay không assert với `aggregationMethod: 'pessimistic'`, phải đạt ở cả 3 lần: Crawling & Indexing, Content best practices, Accessibility.
+  - Nếu Google trả lỗi cho mã giả (NFR1), làm console có lỗi hay Best Practices dưới 100, lần đo chặn các URL gửi số liệu (`/g/collect`, `googleads.g.doubleclick.net`) bằng `blockedUrlPatterns` của Lighthouse mà vẫn tải `gtag.js`. Nếu vẫn còn lỗi, bạn tạo một property GA4 thử, không ai xem, và CI dùng mã của nó: mã đo không phải secret (bạn đồng ý ngày 2026-12-05).
   - Báo cáo ghi vào `.lighthouseci/`.
 - **Độ mượt** (NFR2, AC40): `scripts/perf/smoothness.mjs` và `scripts/perf/trace-frames.mjs`.
   - Playwright mở Google Chrome bản ổn định (`channel: 'chrome'`). Mobile: CDP `Emulation.setCPUThrottlingRate` 4, 4G, 390 × 844, cuộn chạm bằng `Input.synthesizeScrollGesture`. Desktop: cuộn bánh xe, Wi-Fi, 1440 × 900.
@@ -389,8 +392,8 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Ngưỡng mobile rất chặt (FCP ≤ 0,9 s, TBT ≤ 80 ms, Performance ≥ 99), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Không đạt được với cấu hình mặc định của Next thì cách tiếp theo (như CSS nội tuyến, còn experimental) hay đổi ngưỡng là việc bạn quyết (Ask first) |
-| `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 27 đo bằng `perf:lighthouse` trước khi mở PR; cách dự phòng ở Q1 |
-| Mã GA4 và Google Ads giả làm Google trả lỗi, console có lỗi và Best Practices dưới 100 | Medium | Cách dự phòng ở Q2 |
+| `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 27 đo bằng `perf:lighthouse` trước khi mở PR; vượt ngưỡng thì loader chờ tương tác đầu tiên hay 5 giây sau `load` (mục GA4 và Google Ads của Architecture Decisions) |
+| Mã GA4 và Google Ads giả làm Google trả lỗi, console có lỗi và Best Practices dưới 100 | Medium | Chặn URL gửi số liệu bằng `blockedUrlPatterns`, rồi tới property GA4 thử (mục Measuring speed and smoothness) |
 | Runner `ubuntu-latest` không có GPU, blur vẽ bằng CPU, check độ mượt dao động | Medium | Đây là điều kiện chặn của NFR2; devops ghi mỗi lần chạy lại xanh trên cùng commit; đổi runner là việc bạn quyết |
 | Cấu trúc trace của Chrome đổi giữa các bản | Medium | `trace-frames.mjs` có test trên trace mẫu; trace không có sự kiện khung hình thì fail rõ, không pass im lặng |
 | Webhook không tới web (alias sai, secret lệch) | Medium | Api log ERROR khi hết lượt; cache tự hết sau 15 phút; checkpoint Phase 4 kiểm 30 giây trên Development |
@@ -401,6 +404,8 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 ## Open Questions
 
-- Q1. Nếu `gtag.js` làm TBT ở mobile vượt 80 ms (AC39) dù đã tải sau `load` và khi trình duyệt rảnh, Story 27 làm thế nào? Đề xuất: loader tải `gtag.js` ở tương tác đầu tiên (chạm, cuộn, phím) hay 5 giây sau `load`, cái nào đến trước. Bấm kênh liên hệ là một tương tác, nên `generate_lead` không mất; `page_view` của khách rời trang trong 5 giây đầu mà không chạm gì thì mất, nên số phiên trên GA4 thấp hơn thật một chút.
-- Q2. Nếu Google trả lỗi cho mã giả của CI (NFR1), làm Best Practices dưới 100, Task 21 làm thế nào? Đề xuất: lần đo của Lighthouse chặn các URL gửi số liệu (`/g/collect`, `googleads.g.doubleclick.net`) bằng `blockedUrlPatterns` mà vẫn tải `gtag.js`; nếu vẫn còn lỗi, bạn tạo một property GA4 thử, không ai xem, để CI dùng mã của nó (mã đo không phải secret).
-- Q3. Development chạy api với `SPRING_PROFILES_ACTIVE=dev` không? Seed kênh liên hệ thử (NFR19) chỉ chạy ở profile `dev`. Đề xuất: file secrets của Development đặt `dev`, Staging `staging`, Production `prod`; nếu Development đang dùng profile khác, bạn đổi thành `dev` trước khi Task 3 lên Development.
+Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý cả ba đề xuất, và các quyết định đã ghi vào chỗ của chúng:
+
+- cách tải `gtag.js` khi TBT vượt ngưỡng: mục GA4 và Google Ads của Architecture Decisions;
+- cách đo khi Google trả lỗi cho mã giả của CI: mục Measuring speed and smoothness;
+- profile của api ở từng môi trường: mục Database Changes và dòng `SPRING_PROFILES_ACTIVE` của Environment Variables.

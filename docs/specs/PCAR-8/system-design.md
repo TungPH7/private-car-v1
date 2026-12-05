@@ -238,6 +238,7 @@ Chung cho mọi endpoint: tiền tố `/api/`, danh từ số nhiều, kebab-cas
 | Staging | `release/*` | `private-car-v1-staging` / `-admin-staging` / `-api-staging` | Mọi host | Tắt | Trống tới khi bạn cho giá trị |
 | Production | `main` | `private-car-v1` / `-admin` / `-api`; tên miền chính thức khi bạn mua | Admin và api tới khi đủ NFR14 | Tắt tới ngày ra mắt (Ask first) | Trống tới khi bạn cho giá trị |
 
+- **Profile của api:** `SPRING_PROFILES_ACTIVE` trong file secrets là `dev` ở Development, `staging` ở Staging, `prod` ở Production (bạn đồng ý ngày 2026-12-05).
 - **Tên miền:** `lanterndrivers.com` chưa mua và là tên tạm. Khi bạn chốt, một Task (lộ trình) đổi `SITE_URL`, `WEB_PUBLIC_URL`, tên thương hiệu và host của Caddy, không sửa code. Google Search Console xác minh tên miền bằng DNS.
 - **Biến môi trường:** đọc lúc chạy (NFR15), khai trong `.ai-orchestrator/deploy.yaml` và `/etc/ao/secrets/private-car-v1/<môi trường>.env`. Danh sách ở mục Environment Variables của plan.
 - **Sao lưu** (NFR23), cần trước khi Epic đầu tiên có nội dung nhập trên admin lên Production:
