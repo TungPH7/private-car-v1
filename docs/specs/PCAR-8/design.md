@@ -41,7 +41,7 @@ flowchart LR
 
 Prototype: [design/USR-HOME01.html](design/USR-HOME01.html), trang không script của artboard: màu, cỡ chữ, khoảng cách và bố cục trong đó là giá trị chính xác. Bản mobile là cùng trang ở 390 px; artboard mobile chỉ khác chiều cao hero (844 px thay 900 px, trên site là 100svh).
 
-Ở Epic này trang có thanh trên, hero và footer. Các khối sau của thiết kế chưa hiện: menu chính [3], chip đánh giá [8], thanh tìm chuyến [13], ba cột link của footer [16] đến [18], link Privacy và Terms [21], và nút WeChat của [15]. Thiết kế chưa vẽ menu mobile khi mở và menu ngôn ngữ khi mở: mô tả của chúng nằm ở `states` của [7] và [5].
+Ở Epic này trang có thanh trên, hero và footer. Các khối sau của thiết kế chưa hiện: menu chính [3], chip đánh giá [8], thanh tìm chuyến [13], ba cột link của footer [16] đến [18], link Privacy và Terms [21], và nút WeChat của [15]. Thiết kế chưa vẽ menu mobile khi mở và danh sách ngôn ngữ khi mở: fe-dev dựng chúng theo mô tả ở `states` của [7] và [5], bằng component của design system, không vẽ thêm trong Claude Design.
 
 ```yaml
 screen: USR-HOME01
@@ -57,7 +57,8 @@ blocks:
       dưới 900px), các phần cách nhau 24px (16px ở 900–1199px, 4px dưới 900px). Desktop: nằm trong hero, cách
       trên 16px, hai mép theo cột 1200px. Mobile: cách trên và hai bên 8px. Chứa [2] đến [7].
     behavior: >-
-      Nằm yên ở đầu trang, không dính khi cuộn (Q11). Từ 900px có [3] và [4]; dưới 900px ẩn [3], [4] và mũi tên
+      Nằm yên ở đầu trang, không dính khi cuộn, để kính không phải blur lại mỗi khung hình khi cuộn (AC40); Epic
+      trang chủ xét lại khi trang dài hơn. Từ 900px có [3] và [4]; dưới 900px ẩn [3], [4] và mũi tên
       của [5], nút [6] chỉ còn icon, và hiện [7].
     a11y: >-
       Thẻ header là landmark banner. Khi máy bật giảm độ trong suốt, giảm chuyển động, hay là máy yếu (class
@@ -80,7 +81,7 @@ blocks:
       aria-current="page". Chỉ có từ 900px.
     states:
       Epic này: >-
-        Ẩn cả vùng, vì chưa mục nào có trang (AC6, Q2). Mỗi link hiện cùng Epic làm trang đó.
+        Ẩn cả vùng, vì chưa mục nào có trang (AC6). Mỗi link hiện cùng Epic làm trang đó.
     a11y: Thẻ nav có aria-label "Main", viết theo ngôn ngữ trang.
     ac: [AC2, AC6]
   4:
@@ -105,7 +106,7 @@ blocks:
       query. Phím Esc, bấm ra ngoài hay chọn xong thì danh sách đóng, focus về nút.
     states:
       open: >-
-        Thiết kế chưa vẽ (Q8). Danh sách ld-menu trên kính dày ld-glass-thick, rộng tối thiểu 232px, padding 8px,
+        Thiết kế chưa vẽ; dựng theo mô tả này. Danh sách ld-menu trên kính dày ld-glass-thick, rộng tối thiểu 232px, padding 8px,
         bo radius-lg, bóng shadow-lg. Sáu dòng 15px/24px theo thứ tự English EN, Tiếng Việt VI, 한국어 KO,
         简体中文 ZH, 日本語 JA, Français FR: tên của chính ngôn ngữ đó bên trái, mã 12px 700 màu ink-faint bên
         phải. Dòng đang xem màu blue-text 600, có icon dấu tick 18px; rê chuột thì nền bg-alt.
@@ -140,10 +141,11 @@ blocks:
       Mở menu mobile. Nút đóng hay phím Esc thì đóng menu, focus về lại nút này.
     states:
       open: >-
-        Thiết kế chưa vẽ (Q8). Tấm ld-glass-thick bo radius-lg, cách trên và hai bên 8px như thanh trên, phủ lớp
-        scrim lên trang và khóa cuộn trang. Trên cùng là wordmark và nút đóng "Close menu" (icon X, tròn 40px).
-        Rồi link của menu chính (chưa có ở Epic này, Q2); nhãn "Language" kiểu eyebrow và sáu ngôn ngữ như danh
-        sách của [5]; nhãn "Theme" và bộ chọn sáng/tối như [20]; cuối cùng nút "Chat with us" rộng hết tấm
+        Thiết kế chưa vẽ; dựng theo mô tả này. Tấm ld-glass-thick bo radius-lg, cách trên và hai bên 8px như thanh
+        trên, phủ lớp scrim lên trang và khóa cuộn trang. Trên cùng là wordmark và nút đóng "Close menu" (icon X,
+        tròn 40px). Ở Epic này menu không có link, vì menu chính chưa có mục nào (AC6); link của menu chính hiện ở
+        đây cùng Epic làm trang đó. Rồi nhãn "Language" kiểu eyebrow và sáu ngôn ngữ như danh sách của [5]; nhãn
+        "Theme" và bộ chọn sáng/tối như [20]; cuối cùng nút "Chat with us" rộng hết tấm
         (ld-btn--primary ld-btn--block, cao 56px), mở WhatsApp và gửi generate_lead với lead_location
         mobile_menu. Mở và đóng trong dur-base với ease-out; giảm chuyển động thì hiện ngay.
     a11y: >-
@@ -216,8 +218,9 @@ blocks:
     type: list
     content: >-
       ld-chat--sm: nút viên thuốc cao 36px, nền surface, viền line, chữ 14px 600, chấm màu 22px của từng app.
-      Ở Epic này có WhatsApp, KakaoTalk, LINE, Zalo, Messenger và Call, theo thứ tự đó. WeChat làm ở Epic đặt
-      xe qua app chat (F05), vì cần mã QR hay ID.
+      Ở Epic này có WhatsApp, KakaoTalk, LINE, Zalo, Messenger và Call, theo thứ tự đó, với chấm màu và icon nét
+      như thiết kế. WeChat, và logo chính thức của từng app thay cho chấm màu, làm ở Epic đặt xe qua app chat
+      (F05), cùng bảng chọn kênh.
     behavior: >-
       Mỗi nút mở kênh theo giá trị trong cấu hình (WhatsApp qua wa.me, Zalo qua zalo.me, Messenger qua m.me, LINE
       và KakaoTalk qua link của tài khoản, Call qua tel), và gửi generate_lead với lead_source là kênh (whatsapp,
@@ -273,6 +276,8 @@ blocks:
 ### USR-ERR01 · Không tìm thấy trang (404)
 
 Trả mã HTTP 404, ở ngôn ngữ của URL; URL có tiền tố không hỗ trợ, như `/de`, hiện bằng tiếng Anh. Cũng là trang của các route mẫu đã gỡ (`/en/products`, `/en/login`…). Khối nội dung nằm trong cột 1200px, căn trái như chữ của hero, cách thanh trên và cách footer 80px trên desktop, 48px trên mobile. Nhãn cách H1 12px, H1 cách mô tả 16px, mô tả cách nút 24px.
+
+Trang lỗi khi render hỏng (`error.tsx`) dùng cùng bố cục, không có mã màn hình riêng: trả mã HTTP 500, không có nhãn [2], H1 "Something went wrong", mô tả "Please try again in a moment.", và nút chính "Try again" thay [5], gọi lại render. Chuỗi có ở 6 ngôn ngữ.
 
 ```text
 USR-ERR01 · Không tìm thấy trang (404) · desktop 1440 px
@@ -354,9 +359,9 @@ blocks:
 ![ADM-SET01 · Theme dịp lễ · desktop 1440 px](design/ADM-SET01-desktop.png)
 ![ADM-SET01 · Theme dịp lễ · mobile 390 px](design/ADM-SET01-mobile.png)
 
-Prototype: [design/ADM-SET01.html](design/ADM-SET01.html), trang không script của artboard; bản mobile là cùng trang ở 390 px. Vân grain của kính trỏ tới một ảnh của Claude Design nên không hiện trong prototype (Q13).
+Prototype: [design/ADM-SET01.html](design/ADM-SET01.html), trang không script của artboard; bản mobile là cùng trang ở 390 px. Vân grain của kính trỏ tới một ảnh của Claude Design, nên không hiện trong prototype và không dùng: fe-dev tự tạo vân nhiễu nhỏ (PNG 128px hay SVG feTurbulence), vì SPEC cấm dùng texture gốc của cirrel; không có vân thì kính vẫn dùng được.
 
-Trang duy nhất của admin ở Epic này: `/` của admin chuyển thẳng tới đây. Ở Epic này khung admin chỉ có wordmark, mục "Theme dịp lễ" của nhóm Cài đặt, công tắc "Giao diện tối" và khối tài khoản; ô tìm kiếm [4], nút thu gọn [3], nhóm Nội dung [5], các mục khác của nhóm Cài đặt và thanh tab mobile [21] chưa hiện. Số đánh số theo thứ tự đọc của bản desktop; [19] và [20] chỉ có trên mobile.
+Trang duy nhất của admin ở Epic này: `/` của admin chuyển thẳng tới đây. Các trang mẫu khác của template (`/about`, `/profile` và trang chủ mẫu) cũng gỡ, cùng các trang sản phẩm mẫu. Ở Epic này khung admin chỉ có wordmark, mục "Theme dịp lễ" của nhóm Cài đặt, công tắc "Giao diện tối" và khối tài khoản; ô tìm kiếm [4], nút thu gọn [3], nhóm Nội dung [5], các mục khác của nhóm Cài đặt và thanh tab mobile [21] chưa hiện. Số đánh số theo thứ tự đọc của bản desktop; [19] và [20] chỉ có trên mobile.
 
 ```yaml
 screen: ADM-SET01
@@ -386,13 +391,14 @@ blocks:
     type: button
     content: Nút tròn 32px cạnh wordmark, thu sidebar thành rail; chỉ có từ 1280px.
     states:
-      Epic này: Không hiện (Q5).
+      Epic này: >-
+        Không hiện; làm cùng Epic cần nó. Rail ở 761–1279px vẫn theo design system, không cần nút này.
   4:
     name: Ô "Tìm kiếm ⌘K"
     type: button
     content: Viên thuốc cao 40px nền card-2, icon kính lúp, chữ "Tìm kiếm" 13.5px màu muted, phím tắt ⌘K.
     states:
-      Epic này: Không hiện, vì chưa có tính năng tìm (Q5).
+      Epic này: Không hiện, vì chưa có tính năng tìm; làm cùng Epic cần nó.
   5:
     name: Nhóm "Nội dung" (Tổng quan, Tuyến xe, Tour trong ngày, Đội xe, Bài viết, Đánh giá, Ảnh và video)
     type: nav group
@@ -402,7 +408,8 @@ blocks:
       việc cần làm, không phải tổng số mục.
     states:
       Epic này: >-
-        Không có mục nào, vì chưa trang nào có. Đề xuất ẩn cả nhãn nhóm cho tới khi có mục đầu tiên (Q3).
+        Không có mục nào, vì chưa trang nào có; ẩn cả nhãn nhóm cho tới khi có mục đầu tiên. Sidebar ở Epic này
+        chỉ có nhóm Cài đặt.
     ac: [AC8, AC10]
   6:
     name: Nhóm "Cài đặt"
@@ -435,23 +442,26 @@ blocks:
       khoản quản trị" 13.5px, dòng nhỏ là email đang đăng nhập, thay dòng "Đăng nhập qua VPS" của thiết kế vì
       admin đăng nhập bằng token của api; cuối khối là icon mũi tên lên xuống.
     behavior: >-
-      Bấm thì mở menu nhỏ phía trên khối, gồm "Ngôn ngữ" với Tiếng Việt và English, rồi "Đăng xuất" về ADM-AUTH01
-      (Q7).
+      Bấm thì mở menu nhỏ phía trên khối, kiểu kính glass-hi bo r-md: "Ngôn ngữ" với Tiếng Việt và English (đổi
+      ngay và lưu), rồi "Đăng xuất" về ADM-AUTH01. Đây là chỗ đổi ngôn ngữ và đăng xuất duy nhất của admin.
     a11y: aria-haspopup, aria-expanded; phím Esc đóng menu và focus về khối.
     ac: [AC8]
   9:
     name: Lời chào "Chào buổi sáng"
     type: text
     content: >-
-      Ở thanh trên từ 761px, 20px 600, letter-spacing -0.015em (17px ở 761–999px). Theo giờ của máy: "Chào buổi
-      sáng" trước 11:00, "Chào buổi chiều" từ 11:00 đến 17:59, "Chào buổi tối" từ 18:00 (Q4).
+      Ở thanh trên từ 761px, 20px 600, letter-spacing -0.015em (17px ở 761–999px). Thanh trên có lời chào và
+      dòng trạng thái lưu; tên trang là H1 [12] ngay dưới. Theo giờ của máy: "Chào buổi sáng" trước 11:00, "Chào
+      buổi chiều" từ 11:00 đến 17:59, "Chào buổi tối" từ 18:00; bản tiếng Anh "Good morning", "Good afternoon",
+      "Good evening".
     ac: [AC8]
   10:
     name: Dòng trạng thái lưu "Đã lưu lúc 10:42 · web cập nhật sau vài giây"
     type: status
     content: >-
       Dưới lời chào, 12.5px 500 màu muted, cắt bằng dấu ba chấm khi dài; trước chữ là chấm good 8px có quầng
-      thở 2s. Chỉ hiện sau khi lưu; giờ là giờ lưu xong, dạng HH:mm. Dưới 761px, xem Q6.
+      thở 2s. Chỉ hiện sau khi lưu; giờ là giờ lưu xong, dạng HH:mm. Dưới 761px thanh trên không có dòng này:
+      nó hiện ngay dưới nút [16], ở chỗ của ghi chú [17].
     a11y: >-
       role="status" để trình đọc màn hình đọc khi lưu xong; khi giảm chuyển động, chấm không thở.
     ac: [AC22, AC23]
@@ -517,7 +527,7 @@ blocks:
       không đổi: Khi lựa chọn trùng theme đang dùng, nút mờ và không lưu (aria-disabled="true").
       đang lưu: Chữ "Đang lưu…", nút bị khóa.
       lỗi: >-
-        Thiết kế chưa có (Q6). Dưới nút, chữ bad trên nền bad-soft, có icon: "Chưa lưu được theme. Kiểm tra mạng
+        Thiết kế chưa có; dựng theo mô tả này. Dưới nút, chữ bad trên nền bad-soft, có icon: "Chưa lưu được theme. Kiểm tra mạng
         rồi bấm Áp dụng lần nữa."; api trả 401 thì về ADM-AUTH01, đăng nhập xong quay lại trang này; api trả 403
         thì "Tài khoản này không có quyền đổi theme.". Theme đang dùng giữ nguyên.
     ac: [AC22, AC23, AC26]
@@ -525,7 +535,8 @@ blocks:
     name: Ghi chú "Web đổi theme sau vài giây, không cần build lại."
     type: text
     content: >-
-      Icon thông tin 17px và chữ 12.5px màu muted, cách nút [16] 16px; dưới 761px xuống dòng dưới nút.
+      Icon thông tin 17px và chữ 12.5px màu muted, cách nút [16] 16px; dưới 761px xuống dòng dưới nút, và sau
+      khi lưu thì dòng trạng thái [10] thay chỗ nó.
     ac: [AC22]
   18:
     name: Nền tường và quầng màu
@@ -555,7 +566,8 @@ blocks:
     type: nav
     content: Thanh kính viên thuốc ở đáy màn hình dưới 761px, năm ô cao 54px.
     states:
-      Epic này: Không hiện, vì các trang của nó chưa có (Q5).
+      Epic này: >-
+        Không hiện, vì các trang của nó chưa có. Trên mobile sidebar mở bằng [19].
     ac: [AC10]
 ```
 
@@ -644,6 +656,8 @@ blocks:
 ### ADM-ERR01 · Không tìm thấy trang
 
 Hiện với mọi đường dẫn admin không có trang, gồm đường dẫn cũ của các trang mẫu đã gỡ (`/products`, `/products/:productId`, `/admin`, `/admin/products/:productId/edit`, `/about`, `/profile`). Chưa đăng nhập thì về ADM-AUTH01 trước. Nằm trong khung admin; trên mobile, khung như ADM-SET01 bản mobile. Bố cục chữ như tiêu đề trang ADM-SET01.12.
+
+Trang lỗi khi render hỏng (ErrorBoundary của admin) dùng cùng bố cục, không có mã màn hình riêng: H1 "Đã có lỗi", mô tả "Thử lại sau ít giây.", và nút chính "Thử lại" thay [6], gọi lại render.
 
 ```text
 ADM-ERR01 · Không tìm thấy trang · desktop 1440 px
@@ -766,7 +780,7 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 | Màu | accent / accent-text / accent-tint | Mặc định sáng #ff7a1a / #c2410c / #fff3e8, tối #ff8a3d / #ffa766 / #3a2416; Giáng sinh sáng #e0263a / #b91c1c / #feecec, tối #ff5c6c / #ff9aa5 / #3b1519. Gạch chân chữ nhấn, ngôi sao; không đặt chữ lên accent | mới |
 | Màu | glass / glass-sheen / glass-thick / rim-low | Sáng #ffffff80 / #ffffff73 / #ffffffe6 / #ffffff73; tối #121c2eb8 / #ffffff14 / #121c2eeb / #ffffff12. Kính của thanh trên, menu mở | mới |
 | Màu | scrim | #0e1a2b59 (tối #00000080), lớp mờ sau menu mobile | mới |
-| Màu | chấm app chat | WhatsApp #25d366, KakaoTalk #fee500 (icon #191919), LINE #06c755, Zalo #0068ff, Messenger #0084ff, Call màu blue | mới |
+| Màu | chấm app chat | WhatsApp #25d366, KakaoTalk #fee500 (icon #191919), LINE #06c755, Zalo #0068ff, Messenger #0084ff, Call màu blue; logo chính thức thay chấm ở Epic F05 | mới |
 | Font | font-sans | Zalando Sans variable 400–800 (latin, latin-ext, vietnamese, mỗi file khoảng 65 KB), SIL OFL 1.1; dùng 400, 600, 700, 800; trang en, vi, fr | mới |
 | Font | font-sans-ko / font-sans-ja / font-sans-zh | Zalando Sans cho chữ Latin và số, rồi Noto Sans KR / JP / SC 400 và 700, chỉ tải trên trang của ngôn ngữ đó; letter-spacing 0, đậm tối đa 700, line-height nội dung 1.75 | mới |
 | Font | display / display-sm | 56/60 800 -0.025em; 36/40 800 -0.02em dưới 900px. H1 của hero | mới |
@@ -810,7 +824,7 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 | Khoảng cách | gap, padding card | 18px giữa các card (12px dưới 761px); padding card 18px 20px 20px | mới |
 | Bo góc | r-sm / r-md / r-lg / r-xl / r-pill | 12 / 16 / 26 / 30 / 99 px | mới |
 | Bóng | glow / shadow / shadow-lg | Viền trong sáng (inset 0 0 0 1px #ffffff59, inset 0 1px 0 #fffffff2…); 0 1px 1px #0f1e3c0a, 0 18px 40px -22px #0f1e3c61; 0 2px 6px #0f1e3c14, 0 40px 80px -28px #0f1e3c73 | mới |
-| Kính | blur, grain | blur(30px) saturate(200%), tối saturate(150%) brightness(.5); vân grain 128px soft-light (Q13) | mới |
+| Kính | blur, grain | blur(30px) saturate(200%), tối saturate(150%) brightness(.5); vân nhiễu 128px soft-light, fe-dev tự tạo thay grain.png của design system | mới |
 | Bố cục | side-w / side-rail / max | 256 / 84 / 1480 px | mới |
 | Điểm ngắt | 761, 1280 px | Dưới 761px: thanh trên mobile, sidebar thành ngăn kéo; 761–1279px: rail; từ 1280px: sidebar đầy đủ | mới |
 | Chuyển động | ease | cubic-bezier(.22, 1, .36, 1); giảm chuyển động thì thời lượng gần 0 | mới |
@@ -826,28 +840,6 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 
 ## Open Questions
 
-Q1. Tiền tố và vùng của mã màn hình, ở `docs/design-system/screens.md`: USR cho web, ADM cho admin, API cho api; vùng HOME, ROUT, TRIP, BOOK, FLT, REV, BLOG, INFO, DASH, MED, SET, AUTH, ERR, dùng chung cho web và admin. Đề xuất: duyệt như đã ghi.
+Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý mọi đề xuất của Q1–Q13, và các quyết định đã ghi vào chỗ của chúng: tiền tố và vùng của mã màn hình ở `docs/design-system/screens.md`; menu chính và menu mobile của web ở USR-HOME01.3 và USR-HOME01.7; danh sách ngôn ngữ ở USR-HOME01.5; thanh trên không dính khi cuộn ở USR-HOME01.1; chấm màu của app chat ở USR-HOME01.15; nhóm Nội dung, lời chào của thanh trên, ô tìm kiếm, nút thu gọn, thanh tab, trạng thái lưu, lỗi khi lưu và khối tài khoản ở các khối của ADM-SET01; trang mẫu gỡ khỏi admin và vân của kính ở phần mở đầu của ADM-SET01; trang lỗi khi render hỏng ở USR-ERR01 và ADM-ERR01.
 
-Q2. Menu chính của web ở Epic này rỗng: AC2 ghi thanh trên desktop có "menu chính", AC3 ghi menu mobile có "các link", nhưng AC6 ẩn mọi mục của trang chưa làm, và mọi mục của thiết kế (Routes, Day trips, Fleet, Reviews, Travel guide) đều chưa có trang. Đề xuất: ẩn vùng menu chính (USR-HOME01.3) và phần link của menu mobile ở Epic này; menu mobile chỉ có ngôn ngữ, sáng/tối và "Chat with us". Bạn đồng ý thì ux nhờ ba sửa AC2 và AC3 cho khớp.
-
-Q3. Nhóm "Nội dung" của sidebar admin (ADM-SET01.5): AC8 ghi sidebar có nhóm Nội dung và Cài đặt, nhưng AC10 chỉ cho mục của trang đã có, nên nhóm Nội dung không còn mục nào. Đề xuất: ẩn cả nhãn nhóm cho tới khi có mục đầu tiên, và nhờ ba sửa AC8.
-
-Q4. Thanh trên của admin trên desktop: thiết kế đặt lời chào "Chào buổi sáng" và dòng trạng thái lưu ở thanh trên, còn tên trang là H1 ngay dưới (ADM-SET01.12); AC8 ghi "thanh trên có tiêu đề trang". Đề xuất: giữ thiết kế, nhờ ba sửa AC8 thành "thanh trên có lời chào, rồi tiêu đề trang"; lời chào theo giờ máy, sáng trước 11:00, chiều từ 11:00 đến 17:59, tối từ 18:00, và bản tiếng Anh "Good morning", "Good afternoon", "Good evening".
-
-Q5. Phần của khung admin chưa có tính năng: ô "Tìm kiếm ⌘K" (ADM-SET01.4), nút "Thu gọn" (ADM-SET01.3) và thanh tab ở đáy mobile (ADM-SET01.21). Đề xuất: không làm ở Epic này; rail ở 761–1279px vẫn theo design system, và trên mobile sidebar mở bằng "Mở menu" (AC9).
-
-Q6. Trạng thái lưu trên mobile và lỗi khi lưu: bản mobile ẩn dòng "Đã lưu lúc…" (ADM-SET01.10), và thiết kế không có trạng thái lỗi. Đề xuất: dưới 761px dòng trạng thái hiện ngay dưới nút "Áp dụng", chỗ của ghi chú ADM-SET01.17; chữ lỗi như ở ADM-SET01.16.
-
-Q7. Khối tài khoản (ADM-SET01.8): SPEC giao ux sửa dòng "Đăng nhập qua VPS". Đề xuất: dòng nhỏ là email đang đăng nhập; bấm khối thì mở menu có "Ngôn ngữ" (Tiếng Việt, English) và "Đăng xuất", vì thiết kế chưa có chỗ đổi ngôn ngữ của admin và chỗ đăng xuất.
-
-Q8. Menu mobile và danh sách ngôn ngữ của web chưa có trong thiết kế (USR-HOME01.7 và USR-HOME01.5). Đề xuất: fe-dev dựng theo mô tả ở hai khối đó, bằng ld-glass-thick, ld-menu và ld-seg của design system; không cần vẽ thêm trong Claude Design trước cổng ①.
-
-Q9. Bốn màn hình không có trong Claude Design, ux vẽ ASCII theo design system: USR-ERR01, ADM-AUTH01, ADM-ERR01, ADM-ERR02. Đề xuất: duyệt bố cục và chữ như đã ghi. Theo Success Criteria của SPEC, các trang mẫu khác của admin (`/about`, `/profile` và trang chủ mẫu) cũng gỡ, và `/` của admin chuyển tới ADM-SET01.
-
-Q10. Trang lỗi khi render hỏng (`error.tsx` của web, ErrorBoundary của admin) chưa có thiết kế. Đề xuất: dùng bố cục của USR-ERR01 và ADM-ERR01, với chữ "Something went wrong" và nút "Try again" ở web, "Đã có lỗi" và nút "Thử lại" ở admin; không thêm mã màn hình.
-
-Q11. Thanh trên của web khi cuộn: thiết kế chưa nói. Đề xuất: ở Epic này thanh trên nằm yên ở đầu trang, không dính khi cuộn, để kính không phải blur lại mỗi khung hình khi cuộn (AC40); Epic trang chủ xét lại khi trang dài hơn.
-
-Q12. Logo của app chat ở footer (USR-HOME01.15): README của design system ghi thay chấm màu bằng logo chính thức của từng app khi dựng thật. Đề xuất: Epic này giữ chấm màu và icon nét như thiết kế; logo chính thức làm ở Epic đặt xe qua app chat (F05), cùng bảng chọn kênh.
-
-Q13. Vân grain của kính admin: CSS của design system trỏ tới ảnh grain.png không có trong inbox, và SPEC cấm dùng texture gốc của cirrel. Đề xuất: fe-dev tự tạo vân nhiễu nhỏ (PNG 128px hay SVG feTurbulence) thay cho ảnh đó; không có vân thì kính vẫn dùng được.
+Các câu trả lời cho Q2, Q3 và Q4 đổi AC2, AC3 và AC8 của spec.md, và câu trả lời cho Q9 thêm vào quyết định của story Khung của admin: ux đã nhờ ba sửa spec.md bằng comment trên PCAR-8.

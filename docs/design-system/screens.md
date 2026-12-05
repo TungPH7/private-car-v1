@@ -2,7 +2,7 @@
 
 Mỗi màn hình có một mã trong cả dự án, `<APP>-<AREA><NN>` như `USR-HOME01`; một khối của màn hình là `USR-HOME01.4`. Mã không đổi sau khi SPEC được duyệt; màn hình bị gỡ thì ghi `bỏ`, và mã đó không bao giờ dùng lại. Mã mới lấy bằng `node .ai-orchestrator/scripts/design-inbox.mjs codes --prefix <APP> --area <AREA>`.
 
-Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn duyệt ở cổng ①. Một vùng dùng chung cho web và admin: trang tuyến của web là `USR-ROUT01`, trang quản lý tuyến của admin là `ADM-ROUT01`.
+Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn đồng ý ngày 2026-12-05. Một vùng dùng chung cho web và admin: trang tuyến của web là `USR-ROUT01`, trang quản lý tuyến của admin là `ADM-ROUT01`.
 
 ## Apps
 
