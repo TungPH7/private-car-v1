@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { RootLayout } from '@/app/layouts/root-layout';
 import { NotFoundRoute } from '@/app/routes/not-found/not-found-route';
 import { RootRouteError, RouteError } from '@/app/routes/route-error';
+import { RouteLoading } from '@/app/routes/route-loading';
 import { type PageTitleHandle } from '@/components/shell/use-page-title';
 import { paths } from '@/config/paths';
 import { ProtectedRoute } from '@/features/auth/components/protected-route';
@@ -18,7 +19,8 @@ const ACCESS_DENIED_HANDLE: PageTitleHandle = { titleKey: 'errors.accessDenied.t
 //   sends a visitor who is not signed in to sign in. Every page of the frame is behind it, Not found included
 //   (ADM-ERR01: sign in first).
 // - RouteError, inside the frame, keeps the frame around a page that failed; RootRouteError takes what fails outside.
-// - Secondary routes use `lazy` so each one lands in its own JS chunk.
+// - Secondary routes use `lazy` so each one lands in its own JS chunk; on the first paint, RouteLoading stands in
+//   for one until its chunk is there, inside the frame when the route is in it.
 // - `/` has no page of its own: it replaces itself with the Holiday theme page (ADM-SET01). A <Navigate> rather than a
 //   loader redirect, so the frame paints at once: a route with a loader and no element blanks the first paint.
 // - A page outside the navigation names itself for the top bar of the mobile layout through its `handle`.
@@ -28,6 +30,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         path: paths.login.path,
+        HydrateFallback: RouteLoading,
         lazy: async () => {
           const { LoginRoute } = await import('@/app/routes/login/login-route');
           return { Component: LoginRoute };
@@ -45,6 +48,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <Navigate to={paths.holidayTheme.getHref()} replace /> },
                   {
                     path: paths.holidayTheme.path,
+                    HydrateFallback: RouteLoading,
                     lazy: async () => {
                       const { HolidayThemeRoute } =
                         await import('@/app/routes/settings/holiday-theme-route');
@@ -54,6 +58,7 @@ export const routes: RouteObject[] = [
                   {
                     path: paths.accessDenied.path,
                     handle: ACCESS_DENIED_HANDLE,
+                    HydrateFallback: RouteLoading,
                     lazy: async () => {
                       const { AccessDeniedRoute } =
                         await import('@/app/routes/access-denied/access-denied-route');

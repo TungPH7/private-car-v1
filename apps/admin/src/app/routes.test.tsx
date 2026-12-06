@@ -63,6 +63,21 @@ describe('routes of the admin', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it.each(['/login', '/settings/holiday-theme', '/access-denied'])(
+    'paints %s at once, with no warning, while the chunk of its page loads',
+    async (path) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      signedIn();
+
+      renderAt(path);
+
+      // Something stands in the place of the page from the first paint: never an empty page.
+      expect(screen.getAllByRole('status').some((status) => status.textContent !== '')).toBe(true);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
   it('asks a visitor who is not signed in to sign in before the Holiday theme page', async () => {
     const { router } = renderAt('/settings/holiday-theme');
 
