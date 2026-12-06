@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from 'node:child_process';
+import { cpSync, existsSync } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 
@@ -82,10 +83,19 @@ function webEnv(): NodeJS.ProcessEnv {
   };
 }
 
-/** Builds the web in `webDir` with `next build`, which keeps the `.next/dev` of the running dev server. */
-export function buildWeb(webDir: string): Promise<void> {
+/**
+ * Builds the web in `webDir` with `next build`, which keeps the `.next/dev` of the running dev server, then copies
+ * `.next/static` and `public` next to the standalone server, as the Dockerfile does: the standalone output leaves them
+ * out, and without them the page has no CSS.
+ */
+export async function buildWeb(webDir: string): Promise<void> {
   const next = join(webDir, 'node_modules', 'next', 'dist', 'bin', 'next');
-  return run(process.execPath, [next, 'build'], webDir, { ...webEnv(), NODE_ENV: 'production' });
+  await run(process.execPath, [next, 'build'], webDir, { ...webEnv(), NODE_ENV: 'production' });
+  const standalone = join(webDir, '.next', 'standalone', 'apps', 'web');
+  cpSync(join(webDir, '.next', 'static'), join(standalone, '.next', 'static'), { recursive: true });
+  if (existsSync(join(webDir, 'public'))) {
+    cpSync(join(webDir, 'public'), join(standalone, 'public'), { recursive: true });
+  }
 }
 
 /** Starts the standalone server of the build, and resolves once it answers. */

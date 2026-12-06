@@ -1,0 +1,115 @@
+import { expect, test } from '@playwright/test';
+
+// The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
+// the WhatsApp of the configuration and does not show when WhatsApp has no value (AC4, AC31); every internal link of
+// the header and the footer answers 200, and no item of a page not made yet shows (AC6). These tests read the api the
+// web reads, so they hold whatever its channels are; the cases with and without WhatsApp on chosen values run on a stub
+// api, in site-settings.spec.ts.
+
+const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
+const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
+const USER = process.env.E2E_HTTP_USER;
+const PASSWORD = process.env.E2E_HTTP_PASSWORD;
+// The basic auth of the api host of an environment, sent to that host only.
+const API_HEADERS: Record<string, string> =
+  process.env.E2E_API_URL && USER && PASSWORD
+    ? { authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` }
+    : {};
+
+/** The items of pages that do not exist yet in this Epic (AC6). */
+const PAGES_NOT_MADE = [
+  'Routes',
+  'Day trips',
+  'Fleet',
+  'Reviews',
+  'Travel guide',
+  'Our drivers',
+  'How booking works',
+  'FAQ',
+  'Contact',
+  'Cancellation',
+  'Privacy',
+  'Terms',
+  'Popular routes',
+];
+
+interface Settings {
+  contactChannels: { whatsapp?: string };
+}
+
+test.describe('AC4 Chat with us in the header', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  test('AC4 Chat with us follows the WhatsApp value of the api', async ({ page, request }) => {
+    const settings = (await (
+      await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
+    ).json()) as Settings;
+    const whatsapp = settings.contactChannels.whatsapp;
+    // The web may ask before the api is up, and then shows its defaults for 60 seconds at most (NFR6).
+    await expect
+      .poll(
+        async () => {
+          await page.goto('/en');
+          return page
+            .getByRole('banner')
+            .getByRole('link', { name: 'Chat with us' })
+            .getAttribute('href', { timeout: 1_000 })
+            .catch(() => null);
+        },
+        { timeout: 90_000, intervals: [5_000] },
+      )
+      .toBe(whatsapp ? `https://wa.me/${whatsapp}` : null);
+
+    const banner = page.getByRole('banner');
+    if (!whatsapp) {
+      await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
+      expect(await banner.innerHTML()).not.toContain('wa.me');
+      return;
+    }
+
+    // WhatsApp opens in a new tab; its page is stubbed, so the test does not leave the machine.
+    await page
+      .context()
+      .route('https://wa.me/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }),
+      );
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      banner.getByRole('link', { name: 'Chat with us' }).click(),
+    ]);
+    expect(popup.url()).toBe(`https://wa.me/${whatsapp}`);
+  });
+});
+
+test.describe('AC6 links of the header and the footer', () => {
+  test('AC6 every internal link of the header and the footer answers 200', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/en');
+
+    // The rows of the language list are links too, in the HTML even while the list is closed.
+    const hrefs = await page
+      .locator('header a[href], footer a[href]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    const internal = [...new Set(hrefs.filter((href) => href.startsWith('/')))];
+
+    expect(internal.length).toBeGreaterThan(0);
+    for (const href of internal) {
+      const response = await request.get(href, { maxRedirects: 0 });
+      expect(response.status(), href).toBe(200);
+    }
+  });
+
+  test('AC6 the header and the footer show no item of a page not made yet', async ({ page }) => {
+    await page.goto('/en');
+
+    await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0);
+    for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
+      for (const item of PAGES_NOT_MADE) {
+        await expect(region.getByRole('link', { name: item, exact: true })).toHaveCount(0);
+        await expect(region.getByText(item, { exact: true })).toHaveCount(0);
+      }
+    }
+  });
+});

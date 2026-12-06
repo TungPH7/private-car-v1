@@ -5,7 +5,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { buildWeb, startStubApi, startWeb, type StubApi, STUB_WEB_URL } from './support/stub-site';
 
-// The brand and the contact channels of the web come from the configuration of the api (Story PCAR-17 of PCAR-8):
+// The brand and the contact channels of the web come from the configuration of the api (Story PCAR-17 of PCAR-8),
+// "Chat with us" of the header too (PCAR-20, AC4):
 // the footer (USR-HOME01.14, .15, .19), the <title>, Open Graph and JSON-LD show the values of the api (AC30); a channel
 // with no value, or a malformed one, has no link anywhere (AC31, NFR11); and the page answers 200 when the api does not
 // answer, with the last values it read or the defaults of the web (AC25, NFR6). Tags and metadata are read on the HTML
@@ -192,6 +193,15 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
     for (const prefix of Object.values(LINK_PREFIXES)) expect(html).not.toContain(prefix);
   });
 
+  test('AC4 the header has no Chat with us when WhatsApp has no value', async ({ page }) => {
+    await page.goto(`${STUB_WEB_URL}/en`);
+
+    const banner = page.getByRole('banner');
+    await expect(banner.locator('.ld-wordmark')).toHaveText('Lantern Drivers');
+    await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
+    expect(await banner.innerHTML()).not.toContain('wa.me');
+  });
+
   test('AC31 once the api answers, only its well-formed channels with a value show, within 60 seconds', async ({
     page,
   }) => {
@@ -229,6 +239,34 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
       expect(html, channel).not.toContain(LINK_PREFIXES[channel]);
     }
     expect(html).not.toContain('evil.example');
+  });
+
+  test('AC4 Chat with us in the header opens the WhatsApp of the api, in a new tab', async ({
+    page,
+  }) => {
+    await page.goto(`${STUB_WEB_URL}/en`);
+    // The page of WhatsApp is stubbed, so the test does not leave the machine.
+    await page
+      .context()
+      .route('https://wa.me/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }),
+      );
+
+    const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+    await expect(chat).toHaveText('Chat with us');
+    const [popup] = await Promise.all([page.waitForEvent('popup'), chat.click()]);
+    expect(popup.url()).toBe('https://wa.me/15555550100');
+  });
+
+  test('AC4 Chat with us keeps its icon only at 390 px, with the same name', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${STUB_WEB_URL}/en`);
+
+    const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+    await expect(chat).toBeVisible();
+    await expect(chat.getByText('Chat with us')).toBeHidden();
+    const box = await chat.boundingBox();
+    expect(box?.width).toBe(box?.height);
   });
 
   test('AC25 the page answers 200 with the last values it read when the api stops answering', async ({

@@ -140,7 +140,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | eyebrow | `--text-eyebrow` 13px | `--leading-eyebrow` 18px | `--tracking-eyebrow` .08em | 700 | Nhãn viết hoa như "Error 404" |
 | caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
-| wordmark | `--text-wordmark` 20px, `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
+| wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 
 ### Spacing and layout
 
@@ -325,7 +325,11 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 </ul>
 ```
 
-Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`.
+Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`. `ContactLink` nhận thêm `className`, `ariaLabel` và nội dung riêng, để nút "Chat with us" của header và menu mobile cũng mở kênh qua nó (PCAR-20): một chỗ duy nhất mở kênh, nơi sự kiện liên hệ được gắn sau này.
+
+### Header
+
+`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Menu chính, nút sáng/tối và nút mở menu vào header cùng item của chúng.
 
 ### Footer
 
@@ -335,7 +339,7 @@ Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) d�
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-header`, `ld-hero--full`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, hero và trang 404 (các Story của Phase 2, PCAR-8). `ld-footer` đã có ở CSS module của footer (mục Footer).
+- `ld-hero--full`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của hero và trang 404 (các Story của Phase 2, PCAR-8). `ld-footer` và `ld-header` đã có ở CSS module của footer và header (mục Footer, Header).
 - Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

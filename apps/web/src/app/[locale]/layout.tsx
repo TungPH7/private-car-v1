@@ -7,14 +7,15 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
 import { JsonLd } from '~/components/seo/json-ld';
-import { LanguageSwitcher } from '~/components/language-switcher';
 import { ThemeProvider } from '~/components/theme-provider';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
+import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
+import { findChatWithUsLink } from '~/features/site/model/site';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
@@ -90,7 +91,7 @@ export async function generateMetadata({
  * - validate locale bằng `isLocale` (next-intl 4.13 chưa export `hasLocale`) → notFound;
  * - `setRequestLocale` cho RSC đọc locale khi RENDER TĨNH (gọi ở MỌI layout+page tĩnh);
  * - `NextIntlClientProvider` (v4 tự kế thừa locale+messages từ getRequestConfig) → client
- *   component (LanguageSwitcher) dùng `useTranslations`/`useLocale` được.
+ *   component (LanguageSwitcher of the header) dùng `useTranslations`/`useLocale` được.
  */
 export default async function LocaleLayout({
   children,
@@ -134,7 +135,12 @@ export default async function LocaleLayout({
             ngoài NextIntlClientProvider để ThemeSwitcher có CẢ theme + i18n context. */}
         <ThemeProvider>
           <NextIntlClientProvider>
-            <LanguageSwitcher />
+            {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
+                value (AC4). The theme switcher below moves into the header and the footer with its own item. */}
+            <SiteHeader
+              brandName={settings.brandName}
+              chatLink={findChatWithUsLink(contactLinks)}
+            />
             <ThemeSwitcher />
             {children}
             {/* app → feature: composition root ghép feature `site`. */}
