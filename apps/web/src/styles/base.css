@@ -1,0 +1,78 @@
+/* Reset and base type of the "Lantern Drivers Web" design system (ADR-0003). Every value comes from tokens.css; the
+   catalogue is docs/design-system/web.md. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Korean, Japanese and Chinese: Zalando Sans for Latin letters and digits, then the font of the language. The
+     selectors match a whole page (<html lang="ko">) as well as one element in another language, such as the name of
+     a language in the language menu. */
+  :where(:lang(ko)) {
+    font-family: var(--font-sans-ko);
+    word-break: keep-all;
+  }
+
+  :where(:lang(ja)) {
+    font-family: var(--font-sans-ja);
+    line-break: strict;
+  }
+
+  :where(:lang(zh)) {
+    font-family: var(--font-sans-zh);
+    line-break: strict;
+  }
+
+  /* No negative letter spacing, 700 at most and taller lines in these languages. Components read the tokens, so they
+     follow without rules of their own. */
+  :where(:lang(ko), :lang(ja), :lang(zh)) {
+    --weight-extrabold: var(--weight-bold);
+    --tracking-display: 0;
+    --tracking-display-sm: 0;
+    --tracking-h2: 0;
+    --tracking-h2-sm: 0;
+    --tracking-eyebrow: 0.02em;
+    --leading-lead: 1.75;
+    --leading-body: 1.75;
+    --leading-body-sm: 1.75;
+  }
+}

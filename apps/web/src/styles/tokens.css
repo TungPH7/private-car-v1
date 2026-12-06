@@ -1,133 +1,242 @@
-/* Design tokens — nguồn-sự-thật DUY NHẤT cho ngôn ngữ thị giác, khai bằng CSS custom
-   properties (seam kiến trúc S4). Lớp theming này ĐỘC LẬP với mọi styling engine: ở
-   Phase 1.2 mỗi UI adapter (Tailwind v4 `@theme inline`, Antd `ConfigProvider`…) sẽ TRỎ
-   vào CHÍNH những biến này → đổi brand/theme = đổi GIÁ TRỊ ở đây, KHÔNG đụng component.
+/* Tokens of the "Lantern Drivers Web" design system: the one place for colours, type, spacing, radii, shadows, blur,
+   sizes and timing (ADR-0003). Values come from the Design System section of docs/specs/PCAR-8/design.md; the catalogue
+   and how to use each token is docs/design-system/web.md.
 
-   Hai tầng (đồng thuận design-token 2026):
-     1. PRIMITIVE — palette/scale THÔ, vô-ngữ-nghĩa; KHÔNG bao giờ đổi theo theme.
-     2. SEMANTIC — Ý ĐỊNH ("background", "primary", "danger") trỏ về primitive; đây là
-        tầng DUY NHẤT lật giữa light/dark.
-   Dark mode vì thế chỉ re-map semantic trong `.dark`; primitive bất biến, component
-   không phải sửa. Màu dùng OKLCH (đều-cảm-nhận; là format shadcn/Tailwind v4 dùng 2026).
+   Two independent attributes on <html> give four combinations:
+   - data-mode="light|dark", set by next-themes (src/components/theme-provider.tsx) before the first paint;
+   - data-holiday="default|christmas", rendered by the server from the site settings.
+   The holiday theme keeps the brand blue and changes only the accent group.
 
-   ⚠️ KHÔNG khai `color-scheme` ở đây: next-themes (folder 22) tự đặt `color-scheme`
-   (inline style trên <html>) theo theme đã-resolve (prop `enableColorScheme` mặc định
-   true) → MỘT chủ-sở-hữu duy nhất, tránh hai nơi quản (khác guide React SPA sibling: nó
-   không có next-themes nên phải tự set color-scheme trong tokens). */
+   next-themes owns color-scheme (enableColorScheme), so this file does not declare it. */
 
-:root {
-  /* ---------- Primitive (palette thô; KHÔNG dùng trực tiếp trong component) ---------- */
-  --slate-0: oklch(1 0 0);
-  --slate-50: oklch(0.985 0.002 247);
-  --slate-100: oklch(0.967 0.003 247);
-  --slate-200: oklch(0.922 0.006 247);
-  --slate-300: oklch(0.86 0.01 247);
-  --slate-400: oklch(0.704 0.02 256);
-  --slate-500: oklch(0.554 0.02 257);
-  --slate-600: oklch(0.446 0.02 257);
-  --slate-700: oklch(0.372 0.02 257);
-  --slate-800: oklch(0.279 0.02 256);
-  --slate-900: oklch(0.208 0.02 256);
-  --slate-950: oklch(0.129 0.02 256);
+@layer reset, tokens, base, components, utilities;
 
-  --blue-500: oklch(0.623 0.19 259);
-  --blue-600: oklch(0.546 0.2 262);
-  --red-500: oklch(0.637 0.21 25);
-  --red-600: oklch(0.577 0.22 27);
-  --green-500: oklch(0.7 0.16 152);
-  --green-600: oklch(0.627 0.17 150);
-  --amber-500: oklch(0.79 0.16 85);
-  --sky-500: oklch(0.685 0.15 233);
+@layer tokens {
+  /* ---------- Light mode, default holiday theme ---------- */
+  :root {
+    /* Surfaces and lines */
+    --bg: #f4f8fc;
+    --bg-alt: #eaf1f9;
+    --surface: #ffffff;
+    --line: #dce6f2;
 
-  /* ---------- Token không-màu (scale) ---------- */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+    /* Text */
+    --ink: #0e1a2b;
+    --ink-muted: #4a5a70;
+    --ink-faint: #5b6b82;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
+    /* Brand blue */
+    --blue: #0066e6;
+    --blue-hover: #0055c4;
+    --on-blue: #ffffff;
+    --blue-text: #0066e6;
+    --blue-strong: #0055c4;
+    --blue-tint: #e6f0ff;
+    --blue-bright: #0070f8;
 
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.125rem;
+    /* Accent: underline of the highlighted words, stars. Never put text on --accent. */
+    --accent: #ff7a1a;
+    --accent-text: #c2410c;
+    --accent-tint: #fff3e8;
 
-  --shadow-md: 0 1px 3px 0 oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1);
+    /* Glass */
+    --glass: #ffffff80;
+    --glass-sheen: #ffffff73;
+    --glass-thick: #ffffffe6;
+    --rim-low: #ffffff73;
+    --scrim: #0e1a2b59;
 
-  /* ---------- Semantic — LIGHT (tầng lật) ---------- */
-  --background: var(--slate-0);
-  --foreground: var(--slate-900);
-  --surface: var(--slate-0);
-  --surface-foreground: var(--slate-900);
-  --muted: var(--slate-100);
-  --muted-foreground: var(--slate-500);
-  --border: var(--slate-200);
-  --ring: var(--blue-500);
+    /* Chat apps: the dot of each app until its official logo (Epic F05) */
+    --chat-whatsapp: #25d366;
+    --chat-kakaotalk: #fee500;
+    --chat-kakaotalk-ink: #191919;
+    --chat-line: #06c755;
+    --chat-zalo: #0068ff;
+    --chat-messenger: #0084ff;
+    --chat-phone: var(--blue);
+    --chat-dot-ink: #ffffff;
 
-  --primary: var(--blue-600);
-  --primary-foreground: var(--slate-0);
-  --secondary: var(--slate-100);
-  --secondary-foreground: var(--slate-900);
+    /* Fonts. next/font sets --font-zalando-sans and --font-noto-sans-* (src/config/fonts.ts); the fallbacks keep a
+       valid stack when a variable is not set, as on a page that does not load the Noto font of a language. */
+    --font-sans:
+      var(--font-zalando-sans, 'Zalando Sans'), system-ui, -apple-system, 'Segoe UI', Roboto,
+      'Helvetica Neue', Arial, sans-serif;
+    --font-sans-ko:
+      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'),
+      'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --font-sans-ja:
+      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-jp, 'Noto Sans JP'),
+      'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+    --font-sans-zh:
+      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-sc, 'Noto Sans SC'),
+      'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  --danger: var(--red-600);
-  --danger-foreground: var(--slate-0);
-  --success: var(--green-500);
-  --success-foreground: var(--slate-950);
-  --warning: var(--amber-500);
-  --warning-foreground: var(--slate-950);
-  --info: var(--sky-500);
-  --info-foreground: var(--slate-950);
-}
+    /* Font weights. Korean, Japanese and Chinese stop at 700 (base.css). */
+    --weight-regular: 400;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --weight-extrabold: 800;
 
-/* ---------- Semantic — DARK (chỉ re-map semantic; primitive y nguyên) ---------- */
-.dark {
-  --background: var(--slate-950);
-  --foreground: var(--slate-50);
-  --surface: var(--slate-900);
-  --surface-foreground: var(--slate-50);
-  --muted: var(--slate-800);
-  --muted-foreground: var(--slate-400);
-  --border: var(--slate-800);
-  --ring: var(--blue-500);
+    /* Type scale: size / line height / letter spacing of each text style */
+    --text-display: 3.5rem;
+    --leading-display: 3.75rem;
+    --tracking-display: -0.025em;
+    --text-display-sm: 2.25rem;
+    --leading-display-sm: 2.5rem;
+    --tracking-display-sm: -0.02em;
+    --text-h2: 2rem;
+    --leading-h2: 2.375rem;
+    --tracking-h2: -0.02em;
+    --text-h2-sm: 1.625rem;
+    --leading-h2-sm: 2rem;
+    --tracking-h2-sm: -0.015em;
+    --text-lead: 1.125rem;
+    --leading-lead: 1.8125rem;
+    --text-body: 1rem;
+    --leading-body: 1.625rem;
+    --text-body-sm: 0.875rem;
+    --leading-body-sm: 1.375rem;
+    --text-label: 0.9375rem;
+    --leading-label: 1.25rem;
+    --text-eyebrow: 0.8125rem;
+    --leading-eyebrow: 1.125rem;
+    --tracking-eyebrow: 0.08em;
+    --text-caption: 0.8125rem;
+    --leading-caption: 1.125rem;
+    --text-code: 0.75rem;
+    --tracking-code: 0.04em;
+    --text-wordmark: 1.25rem;
+    --text-wordmark-lg: 2.5rem;
+    --tracking-wordmark: -0.03em;
 
-  --primary: var(--blue-500);
-  --primary-foreground: var(--slate-950);
-  --secondary: var(--slate-800);
-  --secondary-foreground: var(--slate-50);
+    /* Spacing: 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 px */
+    --space-1: 0.25rem;
+    --space-1-5: 0.375rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    /* Page margin: 16px below 600px, 24px from 600px, 32px from 900px */
+    --gutter: var(--space-4);
+    --content-max: 75rem;
 
-  --danger: var(--red-500);
-  --danger-foreground: var(--slate-50);
-  --success: var(--green-500);
-  --success-foreground: var(--slate-950);
-  --warning: var(--amber-500);
-  --warning-foreground: var(--slate-950);
-  --info: var(--sky-500);
-  --info-foreground: var(--slate-950);
-}
+    /* Radii */
+    --radius-xs: 6px;
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+    --radius-full: 9999px;
 
-/* ---------- Brand / white-label (seam S4 — trục ĐỘC LẬP với light/dark) ----------
-   Đây là PATTERN sẵn-sàng, CHƯA bật switcher runtime (quyết định folder 22: làm token +
-   tài liệu, HOÃN brand-switcher tới khi có brand THẬT — đúng kỷ luật "đừng lắp seam sớm"
-   như đã hoãn pino/MUI/SafeHtml). Khi nhận bàn giao UI/UX một brand mới: thêm MỘT block
-   như dưới (override CHỈ semantic) rồi gắn `data-theme="<brand>"` lên <html>. 0 dòng
-   component đổi. Brand × dark cùng tồn tại vì cả hai chỉ là re-map semantic → ghép được.
-   Demo tĩnh (đổi tay / A-B test) — KHÔNG có nút đổi brand ở Phase 1.1. */
-[data-theme='acme'] {
-  --primary: var(--green-600);
-  --primary-foreground: var(--slate-0);
-  --ring: var(--green-600);
-}
-[data-theme='acme'].dark {
-  --primary: var(--green-500);
-  --primary-foreground: var(--slate-950);
-  --ring: var(--green-500);
-}
+    /* Shadows */
+    --shadow-sm: 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40;
+    --shadow-lg: 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52;
+    --shadow-blue: 0 10px 22px -12px #0066e6;
+    --glass-edge: inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73;
+    /* A 2px gap in the page colour, then a 2px ring in the brand blue */
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue);
 
-/* Áp nền/chữ nền tảng TỪ tầng token → đổi theme là CẢ APP repaint mà không đụng component
-   (điểm cốt lõi của seam S4). Styling per-component thật đến ở Phase 1.2 (adapter). */
-body {
-  background-color: var(--background);
-  color: var(--foreground);
+    /* Blur of the glass, with its saturation */
+    --blur-glass: 18px;
+    --blur-thick: 24px;
+    --glass-saturate: 160%;
+
+    /* Sizes */
+    --control-sm: 2.5rem;
+    --control-md: 2.875rem;
+    --control-lg: 3.5rem;
+    --header-h: 3.875rem;
+    --tap-min: 2.75rem;
+    --chip-h: 2.125rem;
+    --seg-btn: 2.125rem;
+    --seg-gap: 2px;
+    --seg-pad: 3px;
+    --chat-h-sm: 2.25rem;
+    --chat-dot: 1.375rem;
+    --menu-min-w: 14.5rem;
+    --icon-xs: 0.8125rem;
+    --icon-sm: 1rem;
+    --icon-md: 1.125rem;
+    --icon-lg: 1.25rem;
+    --press-scale: 0.97;
+    --disabled-opacity: 0.45;
+
+    /* Motion */
+    --dur-fast: 120ms;
+    --dur-base: 220ms;
+    --dur-enter: 600ms;
+    --dur-slow: 900ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-back: cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  /* ---------- Dark mode, default holiday theme ---------- */
+  :root[data-mode='dark'] {
+    --bg: #0b1220;
+    --bg-alt: #0f1828;
+    --surface: #121c2e;
+    --line: #25334b;
+
+    --ink: #eef3fa;
+    --ink-muted: #b4c0d3;
+    --ink-faint: #8a97ad;
+
+    --blue-hover: #0a5fd0;
+    --blue-text: #6aaeff;
+    --blue-strong: #8cc0ff;
+    --blue-tint: #15294a;
+    --blue-bright: #4d9cff;
+
+    --accent: #ff8a3d;
+    --accent-text: #ffa766;
+    --accent-tint: #3a2416;
+
+    --glass: #121c2eb8;
+    --glass-sheen: #ffffff14;
+    --glass-thick: #121c2eeb;
+    --rim-low: #ffffff12;
+    --scrim: #00000080;
+  }
+
+  /* ---------- Light mode, Christmas ---------- */
+  :root[data-holiday='christmas'] {
+    --accent: #e0263a;
+    --accent-text: #b91c1c;
+    --accent-tint: #feecec;
+  }
+
+  /* ---------- Dark mode, Christmas ---------- */
+  :root[data-holiday='christmas'][data-mode='dark'] {
+    --accent: #ff5c6c;
+    --accent-text: #ff9aa5;
+    --accent-tint: #3b1519;
+  }
+
+  @media (min-width: 600px) {
+    :root {
+      --gutter: var(--space-6);
+    }
+  }
+
+  @media (min-width: 900px) {
+    :root {
+      --gutter: var(--space-8);
+    }
+  }
+
+  /* Reduced motion: every duration goes to zero, so components need no media query of their own. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-fast: 0ms;
+      --dur-base: 0ms;
+      --dur-enter: 0ms;
+      --dur-slow: 0ms;
+    }
+  }
 }
