@@ -34,6 +34,13 @@ Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
 
 `color-scheme` do next-themes đặt, nên `tokens.css` không khai.
 
+Cấu hình next-themes nằm ở một chỗ, `apps/web/src/components/theme-provider.tsx`, với tên lựa chọn, thuộc tính và khóa localStorage ở `apps/web/src/config/theme.ts` (PCAR-21). Lựa chọn của khách (`light`, `dark`, `system`) nằm ở localStorage khóa `theme`, không cookie (NFR20). Script chặn của next-themes đứng đầu `<body>`, trước mọi nội dung, nên `data-mode` có trước khung hình đầu (AC18). Hai control dùng nó:
+
+- `ThemeToggle` (`theme-toggle.tsx`, USR-HOME01.4): nút `ld-iconbtn ld-iconbtn--ghost` của header, chuyển giữa Light và Dark theo theme đang hiện. Icon đổi bằng CSS theo `data-mode` (`theme-toggle.module.css`: mặt trăng khi sáng, mặt trời khi tối), nên đúng từ khung hình đầu; `aria-label` "Switch to dark mode" hay "Switch to light mode" (chuỗi `Theme.switchToDark`, `Theme.switchToLight`) theo theme từ lúc hydrate.
+- `ThemeSwitcher` (`theme-switcher.tsx`, USR-HOME01.20): `ld-seg` với Light, Dark, Same as device (chuỗi `Theme.light`, `Theme.dark`, `Theme.system`, nhãn nhóm `Theme.label`). Nút của lựa chọn đã lưu có `aria-pressed="true"` từ lúc hydrate; HTML của server không nhấn nút nào, vì server không biết lựa chọn.
+
+Icon mặt trời, mặt trăng và màn hình ở `theme-icons.tsx`.
+
 ## Fonts
 
 | Font | Cách tải | Dùng ở |
@@ -307,7 +314,7 @@ Component `apps/web/src/components/language-switcher.tsx`, hành vi ở `use-lan
 
 ### Segmented control: `ld-seg`
 
-Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`.
+Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`. Vùng bấm của mỗi nút nới ra `--tap-min` theo chiều cao (NFR25), không theo chiều ngang: các nút chỉ cách nhau `--seg-gap`, nới ngang thì vùng bấm lấn sang nút bên cạnh.
 
 ```html
 <div class="ld-seg" role="group" aria-label="Theme">
@@ -329,11 +336,11 @@ Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) d�
 
 ### Header
 
-`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Menu chính, nút sáng/tối và nút mở menu vào header cùng item của chúng.
+`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: nút sáng/tối `ThemeToggle` (chỉ từ 900px, PCAR-21), bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Menu chính và nút mở menu vào header cùng item của chúng.
 
 ### Footer
 
-`apps/web/src/features/site/components/site-footer.tsx` và `site-footer.module.css` (USR-HOME01.14, .15, .19; PCAR-19): nền `--surface`, viền trên `--line`, chữ `--text-label` màu `--ink-muted`; cột thương hiệu có `Wordmark`, câu mô tả rộng tối đa 20rem, rồi `ld-chat ld-chat--sm`. Hàng dưới có viền trên, chữ `--text-caption` màu `--ink-faint`, dòng bản quyền "© năm tên thương hiệu". Dưới 900px đệm nhỏ lại như thiết kế. Ba cột link, bộ chọn sáng/tối và link pháp lý vào footer cùng item của chúng.
+`apps/web/src/features/site/components/site-footer.tsx` và `site-footer.module.css` (USR-HOME01.14, .15, .19; PCAR-19): nền `--surface`, viền trên `--line`, chữ `--text-label` màu `--ink-muted`; cột thương hiệu có `Wordmark`, câu mô tả rộng tối đa 20rem, rồi `ld-chat ld-chat--sm`. Hàng dưới có viền trên, chữ `--text-caption` màu `--ink-faint`, dòng bản quyền "© năm tên thương hiệu" ở đầu này và bộ chọn sáng/tối `ThemeSwitcher` ở đầu kia (PCAR-21). Dưới 900px đệm nhỏ lại như thiết kế. Ba cột link và link pháp lý vào footer cùng item của chúng.
 
 ## Not yet in the design system
 
