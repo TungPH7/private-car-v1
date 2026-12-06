@@ -281,6 +281,8 @@ Tên thương hiệu bằng chữ, lấy từ cấu hình, không viết cứng:
 <a class="ld-wordmark" href="/en">Lantern <span class="ld-wordmark__accent">Drivers</span></a>
 ```
 
+Component `apps/web/src/features/site/components/wordmark.tsx` (PCAR-19): nhận `brandName` của cấu hình (`getSiteSettings()`), tách chữ cuối bằng `splitWordmark` của `features/site/model/site.ts`, link tới `/{locale}`. Header, menu mobile và footer dùng chung nó.
+
 ### Menu: `ld-menu`
 
 Danh sách trên `ld-glass-thick`, rộng tối thiểu `--menu-min-w`, bo `--radius-lg`.
@@ -323,11 +325,17 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 </ul>
 ```
 
+Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`.
+
+### Footer
+
+`apps/web/src/features/site/components/site-footer.tsx` và `site-footer.module.css` (USR-HOME01.14, .15, .19; PCAR-19): nền `--surface`, viền trên `--line`, chữ `--text-label` màu `--ink-muted`; cột thương hiệu có `Wordmark`, câu mô tả rộng tối đa 20rem, rồi `ld-chat ld-chat--sm`. Hàng dưới có viền trên, chữ `--text-caption` màu `--ink-faint`, dòng bản quyền "© năm tên thương hiệu". Dưới 900px đệm nhỏ lại như thiết kế. Ba cột link, bộ chọn sáng/tối và link pháp lý vào footer cùng item của chúng.
+
 ## Not yet in the design system
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-header`, `ld-hero--full`, `ld-footer`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, hero, footer và trang 404 (các Story của Phase 2, PCAR-8).
+- `ld-header`, `ld-hero--full`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, hero và trang 404 (các Story của Phase 2, PCAR-8). `ld-footer` đã có ở CSS module của footer (mục Footer).
 - Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).
