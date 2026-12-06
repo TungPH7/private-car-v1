@@ -294,6 +294,15 @@ Danh sách trên `ld-glass-thick`, rộng tối thiểu `--menu-min-w`, bo `--ra
 </ul>
 ```
 
+### Language switcher: `ld-lang`
+
+Component `apps/web/src/components/language-switcher.tsx`, hành vi ở `use-language-switcher.ts`, bố cục ở `language-switcher.module.css` (USR-HOME01.5, PCAR-16). Ngôn ngữ, thẻ BCP 47 và tên tự gọi lấy từ `apps/web/src/config/i18n.ts`.
+
+- Nút trong suốt cao `--control-sm`: quả địa cầu `--icon-sm`, mã ngôn ngữ đang xem 14px 600, mũi tên xuống (ẩn dưới 900px); vùng bấm nới ra `--tap-min`. Mẫu disclosure: `aria-expanded`, `aria-controls`, `aria-label` "Language: English" theo ngôn ngữ trang.
+- Danh sách là `ld-menu` trên `ld-glass-thick`, mở ngay dưới nút, canh theo mép cuối của nút. Danh sách luôn có trong HTML của server, với `hidden` khi đóng, để crawler đi theo các link.
+- Mỗi dòng là `ld-menu__item`, một thẻ `a` có `hreflang` và `lang` là thẻ BCP 47 của ngôn ngữ đó (`zh-Hans`), nên tên tiếng Hàn, Nhật, Trung dùng chồng font của máy qua `:lang()`. Dòng đang xem có `aria-current="true"` và dấu tick `--icon-md`.
+- Chọn một dòng thì trình duyệt tải hẳn trang ở ngôn ngữ đó, kèm query của trang (đọc lúc mở danh sách): không điều hướng phía client, để `data-mode` của next-themes không chớp. Esc, bấm ra ngoài, chọn xong hay focus rời khỏi thì danh sách đóng; Esc đưa focus về nút.
+
 ### Segmented control: `ld-seg`
 
 Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`.
@@ -318,7 +327,7 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-header`, `ld-lang`, `ld-hero--full`, `ld-footer`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, bộ chọn ngôn ngữ, hero, footer và trang 404 (các Story của Phase 2, PCAR-8).
+- `ld-header`, `ld-hero--full`, `ld-footer`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, hero, footer và trang 404 (các Story của Phase 2, PCAR-8).
 - Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

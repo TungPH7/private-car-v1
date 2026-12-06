@@ -14,12 +14,26 @@ vi.mock('~/i18n/navigation', () => ({
 }));
 
 describe('localizedPathnames', () => {
-  test('maps every locale to a prefixed path', () => {
-    expect(localizedPathnames('/products')).toEqual({ en: '/en/products', vi: '/vi/products' });
+  test('maps the hreflang of every language, its BCP 47 tag, to its prefixed path', () => {
+    expect(localizedPathnames('/products')).toEqual({
+      en: '/en/products',
+      vi: '/vi/products',
+      ko: '/ko/products',
+      'zh-Hans': '/zh/products',
+      ja: '/ja/products',
+      fr: '/fr/products',
+    });
   });
 
   test('home href → bare locale prefix', () => {
-    expect(localizedPathnames('/')).toEqual({ en: '/en', vi: '/vi' });
+    expect(localizedPathnames('/')).toEqual({
+      en: '/en',
+      vi: '/vi',
+      ko: '/ko',
+      'zh-Hans': '/zh',
+      ja: '/ja',
+      fr: '/fr',
+    });
   });
 });
 
@@ -27,7 +41,15 @@ describe('localizedAlternates', () => {
   test('canonical = current locale; languages include x-default = default locale', () => {
     expect(localizedAlternates('vi', '/products')).toEqual({
       canonical: '/vi/products',
-      languages: { en: '/en/products', vi: '/vi/products', 'x-default': '/en/products' },
+      languages: {
+        en: '/en/products',
+        vi: '/vi/products',
+        ko: '/ko/products',
+        'zh-Hans': '/zh/products',
+        ja: '/ja/products',
+        fr: '/fr/products',
+        'x-default': '/en/products',
+      },
     });
   });
 

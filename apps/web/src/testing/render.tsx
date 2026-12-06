@@ -8,12 +8,20 @@ import { defaultLocale, type Locale } from '~/config/i18n';
 import { StoreProvider } from '~/stores/store-provider';
 
 import enMessages from '../../messages/en.json';
+import frMessages from '../../messages/fr.json';
+import jaMessages from '../../messages/ja.json';
+import koMessages from '../../messages/ko.json';
 import viMessages from '../../messages/vi.json';
+import zhMessages from '../../messages/zh.json';
 
 // Messages thật theo locale → test render đúng chuỗi đã dịch (không stub giả).
 const messagesByLocale: Record<Locale, typeof enMessages> = {
   en: enMessages,
   vi: viMessages,
+  ko: koMessages,
+  zh: zhMessages,
+  ja: jaMessages,
+  fr: frMessages,
 };
 
 // SEAM tăng trưởng cho mọi test component. Provider toàn app thêm Ở ĐÂY (Redux/Query/

@@ -30,7 +30,7 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
     - đường dẫn có ngôn ngữ thì đi tiếp.
   - Next-intl: `localeDetection: false`, `localeCookie: false`, `alternateLinks: false`.
   - `[locale]/[...rest]/page.tsx` gọi `notFound()`.
-  - Danh sách ngôn ngữ duy nhất ở `src/config/i18n.ts`: mã URL, thẻ BCP 47 (`zh` → `zh-Hans`), `og:locale`, tên tự gọi, font.
+  - Danh sách ngôn ngữ duy nhất ở `src/config/i18n.ts`: mã URL, thẻ BCP 47 (`zh` → `zh-Hans`), `og:locale`, tên tự gọi.
 - **Theme** (ADR-0003). `<html>` có `data-mode` (next-themes, `attribute="data-mode"`, `enableSystem`) và `data-holiday` (server render từ `getSiteSettings()`). Admin đặt `data-mode` từ store theme có sẵn và `data-holiday` từ `GET /api/v1/site-settings`. `tokens.css` của mỗi app có bốn khối cho bốn tổ hợp.
 - **Font** (NFR4).
   - Zalando Sans variable qua `next/font/google`:

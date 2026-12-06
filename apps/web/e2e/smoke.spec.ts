@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 // shell/client (home/i18n) nên ổn định mà không cần mock API.
 test.describe('smoke: server render, i18n', () => {
   test('trang chủ render ở SERVER + redirect locale', async ({ page }) => {
-    // `/` → proxy (next-intl middleware) phát hiện locale (Playwright locale 'en-US' → 'en') → 307 → `/en`.
+    // `/` → the proxy answers 308 to `/en`, never guessing the language (AC14, PCAR-16).
     await page.goto('/');
     await expect(page).toHaveURL(/\/en$/);
 
@@ -21,10 +21,10 @@ test.describe('smoke: server render, i18n', () => {
 
   test('đổi ngôn ngữ runtime en → vi (full-reload, folder 22)', async ({ page }) => {
     await page.goto('/en');
-    // LanguageSwitcher = <nav aria-label="Language"> gồm nút EN (đang active, disabled) + VI. Đổi locale
-    // = FULL RELOAD cố ý (window.location.replace) chống chớp trắng theme (folder 22) → Playwright thấy
-    // như một navigation bình thường.
-    await page.getByRole('button', { name: 'VI' }).click();
+    // The language switcher (USR-HOME01.5) opens a list of links; a row loads the page in its language in full, on
+    // purpose, against a white flash of the theme (folder 22), so Playwright sees a plain navigation.
+    await page.getByRole('button', { name: 'Language: English' }).click();
+    await page.getByRole('link', { name: /Tiếng Việt/ }).click();
     await expect(page).toHaveURL(/\/vi$/);
     // Chuỗi đã dịch + interpolation ICU cho locale MỚI → i18n chạy đúng ở server sau khi đổi ngôn ngữ.
     await expect(page.getByText('Ngôn ngữ hiện tại (từ URL): vi')).toBeVisible();

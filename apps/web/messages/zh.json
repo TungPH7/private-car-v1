@@ -1,0 +1,45 @@
+{
+  "Home": {
+    "metaTitle": "服务器优先的企业级基础",
+    "metaDescription": "探索生产级 Next.js 16 起步项目：App Router、React Server Components、BFF 数据访问、i18n、身份验证和 SEO，逐步构建。",
+    "heroAlt": "tungph7 codebase 横幅 — Next.js 16 服务器优先基础",
+    "tagline": "阶段 1.1 — 服务器优先的核心基础（与 UI 无关）。",
+    "currentLanguage": "当前语言（来自 URL）：{locale}",
+    "localesSupported": "{count, plural, other {支持 # 种语言}}",
+    "environmentLabel": "环境："
+  },
+  "Seo": {
+    "siteDescription": "基于 Next.js 16 从零构建的服务器优先企业级基础 — App Router、React Server Components、类型安全的 i18n 和与 UI 无关的核心。",
+    "ogImageTagline": "服务器优先的企业级基础",
+    "home": "首页"
+  },
+  "NotFound": {
+    "title": "404 — 找不到页面",
+    "description": "您查找的页面不存在或已被移动。"
+  },
+  "Error": {
+    "title": "出错了",
+    "description": "无法完成该请求。如果您连续多次刷新，演示后端可能正在限制请求频率，请稍候再试。",
+    "retry": "重试"
+  },
+  "Validation": {
+    "too_short": "请至少输入 2 个字符。",
+    "too_long": "该值过长。",
+    "required": "此字段为必填项。",
+    "invalid_email": "请输入有效的电子邮件地址。",
+    "invalid_phone": "请输入 9–15 个字符的电话号码（或留空）。",
+    "invalid_url": "请输入有效的 URL（或留空）。",
+    "password_too_short": "密码至少需要 8 个字符。",
+    "password_mismatch": "两次输入的密码不一致。"
+  },
+  "LanguageSwitcher": {
+    "label": "语言",
+    "buttonLabel": "语言：{language}"
+  },
+  "Theme": {
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  }
+}

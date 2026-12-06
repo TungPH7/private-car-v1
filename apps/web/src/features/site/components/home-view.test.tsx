@@ -17,7 +17,7 @@ test('render chuỗi đã dịch tiếng Anh (mặc định) + plural "languages
     screen.getByText('Phase 1.1 — Server-first core foundation (UI-agnostic).'),
   ).toBeInTheDocument();
   expect(screen.getByText('Current language (from URL): en')).toBeInTheDocument();
-  expect(screen.getByText('2 languages supported')).toBeInTheDocument(); // count=2 → 'other'
+  expect(screen.getByText('6 languages supported')).toBeInTheDocument(); // count=6 → 'other'
 });
 
 test('đổi sang tiếng Việt khi provider locale=vi', () => {
@@ -26,5 +26,5 @@ test('đổi sang tiếng Việt khi provider locale=vi', () => {
     screen.getByText('Phase 1.1 — Nền tảng lõi server-first (không phụ thuộc UI).'),
   ).toBeInTheDocument();
   expect(screen.getByText('Ngôn ngữ hiện tại (từ URL): vi')).toBeInTheDocument();
-  expect(screen.getByText('Hỗ trợ 2 ngôn ngữ')).toBeInTheDocument();
+  expect(screen.getByText('Hỗ trợ 6 ngôn ngữ')).toBeInTheDocument();
 });

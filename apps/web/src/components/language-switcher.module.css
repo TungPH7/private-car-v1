@@ -1,0 +1,87 @@
+/* USR-HOME01.5: the language switcher, ld-lang of the design system "Lantern Drivers Web". The list is ld-menu on
+   ld-glass-thick (components.css); this module holds the button and where the list opens. */
+
+.root {
+  position: relative;
+  display: inline-block;
+}
+
+/* A transparent 40px button: globe, code of the language, chevron. Its touch area grows to --tap-min. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
+  translate: -50% -50%;
+}
+
+.button:hover {
+  color: var(--blue-text);
+}
+
+.button:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.button svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.chevron {
+  display: inline-grid;
+}
+
+/* Right under the button, above the content that follows: on the end of the button, as in the header, or on its start
+   when the screen has no room on the left (use-language-switcher.ts). */
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  z-index: 1;
+}
+
+.list[data-align='end'] {
+  inset-inline-end: 0;
+}
+
+.list[data-align='start'] {
+  inset-inline-start: 0;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+/* The tick of the current language, then its code. */
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 899px) {
+  .chevron {
+    display: none;
+  }
+}
