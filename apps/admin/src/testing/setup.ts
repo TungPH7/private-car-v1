@@ -39,6 +39,20 @@ class ResizeObserverStub {
 }
 vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 
+// jsdom has <dialog> but neither showModal() nor close() (the navigation drawer, ADM-SET01.19). The stub keeps what
+// the drawer relies on: open reflects the state, and close() fires "close" as the browser does, also after Esc. Focus
+// trapping and the Esc key itself are the browser's; the E2E of AC9 checks them in Chromium.
+if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.open) return;
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+}
+
 // MSW: mock the network for the whole suite; fail loudly on any unhandled request
 // so a missing handler is obvious instead of a silent hang.
 beforeAll(() => {

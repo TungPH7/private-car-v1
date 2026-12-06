@@ -12,4 +12,6 @@ export const handlers = [
   ),
   http.post('*/v1/auth/revocations', () => new HttpResponse(null, { status: 204 })),
   http.get('*/v1/site-settings', () => HttpResponse.json(SITE_SETTINGS)),
+  // Not the API: Caddy, or the dev server, answers it (src/config/runtime-config.ts).
+  http.get('*/runtime-config.json', () => HttpResponse.json({ webUrl: 'http://localhost:3000' })),
 ];

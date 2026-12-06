@@ -244,6 +244,11 @@ describe('components.css', () => {
     '.ptile',
     '.input',
     '.seg',
+    '.shell',
+    '.page-head',
+    '.drawer',
+    '.account',
+    '.menu',
   ])('styles %s', (selector) => {
     const escaped = selector.replace('.', '\\.');
     expect(stripComments(componentsCss)).toMatch(new RegExp(`${escaped}(?![\\w-])[^{]*\\{`));

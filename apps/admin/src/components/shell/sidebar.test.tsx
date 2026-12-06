@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import { renderWithProviders, screen, within } from '@/testing/render';
+import { testI18n } from '@/testing/test-i18n';
+
+import { Sidebar } from './sidebar';
+
+const HOLIDAY_THEME = '/settings/holiday-theme';
+
+function renderSidebar(account: React.ReactNode = null) {
+  return renderWithProviders(<Sidebar brandName="Lantern Drivers" account={account} />, {
+    route: HOLIDAY_THEME,
+  });
+}
+
+describe('Sidebar', () => {
+  it('is the admin navigation, with the wordmark and its tagline leading to / (ADM-SET01.1, .2)', () => {
+    renderSidebar();
+
+    const sidebar = screen.getByRole('complementary', { name: 'Admin navigation' });
+    const wordmark = within(sidebar).getByRole('link', { name: /Lantern Drivers/ });
+    expect(wordmark).toHaveAttribute('href', '/');
+    expect(wordmark).toHaveTextContent('Content admin');
+  });
+
+  it('shows the brand name it is given', () => {
+    renderWithProviders(<Sidebar brandName="Lantern Drivers Hội An" account={null} />);
+
+    expect(screen.getByRole('link', { name: /Lantern Drivers Hội An/ })).toBeInTheDocument();
+  });
+
+  it('has only the Settings group, its Holiday theme item marked as the page in view (AC8, AC10)', () => {
+    renderSidebar();
+
+    const navigation = screen.getByRole('navigation');
+    expect(
+      within(navigation)
+        .getAllByRole('group')
+        .map((group) => group.textContent),
+    ).toEqual(['SettingsHoliday theme']);
+    expect(within(navigation).getByRole('group', { name: 'Settings' })).toBeInTheDocument();
+    expect(within(navigation).queryByText('Content')).not.toBeInTheDocument();
+    expect(within(navigation).getByRole('link', { name: 'Holiday theme' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('speaks the language of the admin', async () => {
+    await testI18n.changeLanguage('vi');
+    renderSidebar();
+
+    expect(screen.getByRole('complementary', { name: 'Điều hướng quản trị' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Quản trị nội dung/ })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Cài đặt' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Giao diện tối' })).toBeInTheDocument();
+  });
+
+  it('switches to dark mode and keeps the choice (ADM-SET01.7, AC20)', async () => {
+    const { user, store } = renderSidebar();
+    const darkMode = screen.getByRole('switch', { name: 'Dark mode' });
+    expect(darkMode).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(darkMode);
+
+    expect(darkMode).toHaveAttribute('aria-checked', 'true');
+    expect(store.getState().theme.theme).toBe('dark');
+  });
+
+  it('holds the account block it is given, at its foot', () => {
+    renderSidebar(<button type="button">Account block</button>);
+
+    expect(
+      within(screen.getByRole('complementary')).getByRole('button', { name: 'Account block' }),
+    ).toBeInTheDocument();
+  });
+});

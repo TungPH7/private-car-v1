@@ -68,6 +68,9 @@
     --seg-thumb: #fff;
     --seg-thumb-shadow: 0 2px 6px #0f1e3c24;
     --ptile-sheen: radial-gradient(120% 90% at 30% 20%, #ffffffb3, #fff0 60%);
+    --avatar-bg: #d6e8ff;
+    --avatar-ink: #0b1220;
+    --scrim: #0e1a2b59;
 
     /* ---------- The glowing orbs behind the glass (ADM-SET01.18): blue, orange, teal, green, white ---------- */
     --orb-1: radial-gradient(circle at 32% 28%, #b9dcff 0%, #3b93ff 34%, #0a5ad6 68%, #06378f 100%);
@@ -170,6 +173,7 @@
     --seg-thumb: #fff3;
     --seg-thumb-shadow: none;
     --ptile-sheen: radial-gradient(120% 90% at 30% 20%, #ffffff14, #fff0 60%);
+    --scrim: #00000080;
 
     --orb-1: radial-gradient(circle at 32% 28%, #6fb2ff 0%, #1471f0 34%, #0a3f9e 68%, #041d52 100%);
     --orb-2: radial-gradient(circle at 30% 28%, #ffd98a 0%, #e8932a 42%, #a2520c 80%, #5a2c05 100%);

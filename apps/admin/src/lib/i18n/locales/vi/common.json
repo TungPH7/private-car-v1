@@ -1,14 +1,10 @@
 {
-  "app": {
-    "title": "tungph7 codebase"
-  },
   "nav": {
-    "holidayTheme": "Theme dịp lễ",
-    "login": "Đăng nhập",
-    "logout": "Đăng xuất"
+    "holidayTheme": "Theme dịp lễ"
   },
   "holidayTheme": {
-    "title": "Theme dịp lễ"
+    "title": "Theme dịp lễ",
+    "description": "Chọn giao diện theo dịp lễ cho cả web và admin. Sáng hay tối vẫn do từng người xem chọn; theme dịp lễ áp lên cả hai."
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -16,10 +12,26 @@
   "state": {
     "loading": "Đang tải…"
   },
-  "sidebar": {
-    "open": "Mở thanh bên",
-    "close": "Đóng thanh bên",
-    "content": "Nội dung thanh bên (demo client-state)."
-  },
-  "greeting": "Xin chào, {{name}}"
+  "shell": {
+    "brandTagline": "Quản trị nội dung",
+    "navigation": "Điều hướng quản trị",
+    "groups": {
+      "content": "Nội dung",
+      "settings": "Cài đặt"
+    },
+    "darkMode": "Giao diện tối",
+    "greeting": {
+      "morning": "Chào buổi sáng",
+      "afternoon": "Chào buổi chiều",
+      "evening": "Chào buổi tối"
+    },
+    "savedAt": "Đã lưu lúc {{time}} · web cập nhật sau vài giây",
+    "viewOnWeb": "Xem trên web (mở tab mới)",
+    "openMenu": "Mở menu",
+    "account": {
+      "title": "Tài khoản quản trị",
+      "language": "Ngôn ngữ",
+      "signOut": "Đăng xuất"
+    }
+  }
 }

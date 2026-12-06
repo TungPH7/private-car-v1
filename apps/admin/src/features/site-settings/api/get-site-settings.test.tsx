@@ -22,7 +22,7 @@ function wrapperWith(queryClient = createTestQueryClient()) {
   };
 }
 
-function answerSiteSettings(body: unknown, status = 200) {
+function answerSiteSettings(body: Record<string, unknown>, status = 200) {
   server.use(http.get('*/v1/site-settings', () => HttpResponse.json(body, { status })));
 }
 

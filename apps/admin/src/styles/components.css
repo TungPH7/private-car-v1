@@ -941,6 +941,286 @@
     box-shadow: var(--seg-thumb-shadow);
   }
 
+  /* ---------- Frame of the admin: .shell (ADM-SET01) — the column right of the sidebar, top bar then page ---------- */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100dvh;
+    margin-left: calc(var(--side-w) + 32px);
+  }
+
+  .shell__content {
+    flex: 1;
+    width: 100%;
+    max-width: var(--max);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 4px 28px 48px 0;
+  }
+
+  /* "Open menu" of the top bar (ADM-SET01.19), on the mobile layout only. */
+  .top__menu {
+    display: none;
+  }
+
+  @media (min-width: 761px) and (max-width: 1279px) {
+    .shell {
+      margin-left: calc(var(--side-rail) + 32px);
+    }
+  }
+
+  @media (max-width: 999px) {
+    .shell__content {
+      padding: 4px 18px 40px 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .shell {
+      margin-left: 0;
+    }
+
+    .shell__content {
+      padding: 0 14px calc(40px + env(safe-area-inset-bottom));
+    }
+
+    /* .icon-btn is a grid that centres its icon. */
+    .top__menu {
+      display: grid;
+    }
+  }
+
+  /* ---------- Page header .page-head (ADM-SET01.12): the one H1 of the page and its description ---------- */
+  .page-head {
+    margin: 10px 0 20px;
+  }
+
+  .page-head__title {
+    font-size: clamp(1.75rem, 2.6vw, 2.375rem); /* 28px to 38px */
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  .page-head__desc {
+    max-width: 70ch;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: var(--fs-base);
+  }
+
+  @media (max-width: 760px) {
+    .page-head {
+      margin: 6px 0 16px;
+    }
+  }
+
+  /* ---------- Drawer .drawer (ADM-SET01.19): the sidebar in a modal <dialog> from the left, over a dimmed page ---------- */
+  .drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(calc(var(--side-w) + 32px), 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .drawer::backdrop {
+    background: var(--scrim);
+  }
+
+  /* The .side of the drawer sits in the flow of the dialog, shown although .side hides below 761px. */
+  .drawer .side {
+    position: relative;
+    inset: auto;
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drawer[open] .side {
+    animation: drawer-in var(--dur-base) var(--ease);
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* ---------- Account block .account (ADM-SET01.8) at the foot of .side, and its .menu above it ---------- */
+  .account {
+    position: relative;
+  }
+
+  .account__button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 12px 6px 6px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--card-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .account__button:hover {
+    background: var(--card);
+  }
+
+  .account__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--avatar-bg);
+    color: var(--avatar-ink);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+
+  .account__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .account__title,
+  .account__email {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account__title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  .account__email {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+
+  .account__icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+  }
+
+  /* A menu on glass-hi, here the one of the account block: it opens above the block. */
+  .menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    width: 100%;
+    min-width: 220px;
+    padding: 6px;
+    border-radius: var(--r-md);
+    background-color: var(--glass-hi);
+    box-shadow: var(--glow), var(--shadow-lg);
+  }
+
+  .menu__label {
+    display: block;
+    padding: 6px 10px 4px;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .menu__item:hover,
+  .menu__item:focus-visible {
+    background: var(--card-2);
+    color: var(--ink);
+  }
+
+  .menu__item[aria-checked='true'] {
+    color: var(--accent-text);
+  }
+
+  .menu__item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .menu__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+  }
+
+  .menu__check {
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+  }
+
+  .menu__separator {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--line);
+  }
+
+  /* The rail: the avatar alone. The text leaves the screen and stays the accessible name of the block. */
+  @media (min-width: 761px) and (max-width: 1279px) {
+    .account__button {
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .account__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .account__icon {
+      display: none;
+    }
+  }
+
   /* ---------- Fallbacks, last so they win over the surfaces above ---------- */
 
   /* A solid surface where the glass cannot blur, or where the device asks for less transparency. */
