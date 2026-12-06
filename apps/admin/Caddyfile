@@ -21,6 +21,42 @@
 
 :5173 {
 	encode gzip
+
+	# Every response but those of the api, which sends its own headers, X-Robots-Tag included (PCAR-28): setting them
+	# here too would send each of them twice. The token of the admin sits in localStorage (ADR-0001), so stopping XSS
+	# is stopping a stranger from changing the theme of the site (NFR13 of PCAR-8, PCAR-29).
+	# - CSP: the bundle of Vite loads its scripts, styles, fonts and the glass grain from this origin, and calls the api
+	#   on /api of this origin. data: in img-src is the empty favicon of index.html. React sets inline styles through
+	#   the DOM, which style-src does not govern, so it needs no 'unsafe-inline'.
+	# - frame-ancestors 'none': no page may put the admin in a frame (clickjacking).
+	# - Referrer-Policy no-referrer: a link from the admin, such as "View on web", tells the other site nothing of it.
+	# - X-Robots-Tag: no crawler indexes the admin, even one that ignores robots.txt (AC35).
+	@site not path /api/*
+	header @site {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	# No crawler may read the admin (AC35).
+	handle /robots.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "User-agent: *
+Disallow: /
+" 200
+	}
+
+	# Configuration read at runtime, so one image serves every environment (NFR15, API Contract "Cấu hình lúc chạy của
+	# admin" of the plan of PCAR-8): the URL of the web of the same environment, for the "View on web" button (AC11). A
+	# missing WEB_PUBLIC_URL gives an empty webUrl, and the admin hides the button. Caddy writes the variable in when it
+	# reads this file, at the start of the container. No cache: a new value shows at the next load of the admin.
+	handle /runtime-config.json {
+		header Content-Type "application/json; charset=utf-8"
+		header Cache-Control no-store
+		respond `{"webUrl":"{$WEB_PUBLIC_URL}"}` 200
+	}
+
 	handle /api/* {
 		reverse_proxy {$API_UPSTREAM:api:3001}
 	}
