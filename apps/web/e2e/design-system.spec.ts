@@ -20,11 +20,38 @@ test.describe('design system of the web', () => {
   });
 
   test('preloads one font file only, the latin file of Zalando Sans', async ({ page }) => {
-    await page.goto('/en');
+    const response = await page.goto('/en');
 
-    const preloads = page.locator('link[rel="preload"][as="font"]');
-    await expect(preloads).toHaveCount(1);
-    await expect(preloads).toHaveAttribute('type', 'font/woff2');
+    // Next sends the preload of next/font in the Link header of the response, and may also put it in the document.
+    const header = (await response?.headerValue('link')) ?? '';
+    const fromHeader = header
+      .split(/,\s*(?=<)/)
+      .filter((entry) => /rel=["']?preload/.test(entry) && /as=["']?font/.test(entry))
+      .map((entry) => /<([^>]+)>/.exec(entry)?.[1] ?? '');
+    const fromDocument = await page
+      .locator('link[rel="preload"][as="font"]')
+      .evaluateAll((links) =>
+        links.map((link) => new URL(link.getAttribute('href') ?? '', location.href).pathname),
+      );
+    const preloaded = [
+      ...new Set([
+        ...fromHeader.map((href) => new URL(href, page.url()).pathname),
+        ...fromDocument,
+      ]),
+    ];
+
+    expect(preloaded).toHaveLength(1);
+    expect(preloaded[0]).toMatch(/\.woff2$/);
+
+    // The preloaded file is the one the text of the page is drawn with, not a Noto font.
+    const used = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return performance
+        .getEntriesByType('resource')
+        .map((entry) => new URL(entry.name).pathname)
+        .filter((path) => path.endsWith('.woff2'));
+    });
+    expect(used).toContain(preloaded[0]);
   });
 
   test('paints the page with the tokens of the design system in both modes', async ({ page }) => {

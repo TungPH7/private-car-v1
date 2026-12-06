@@ -9,7 +9,8 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. |
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung. |
-| `apps/web/src/config/fonts.ts` | Zalando Sans và Noto Sans KR, JP, SC qua `next/font/google`. |
+| `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
+| `apps/web/src/config/fonts-cjk.ts` | Noto Sans KR, JP, SC qua `next/font/google`, chỉ cho trang tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
 | `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA, token chưa khai, mã màu ngoài `tokens.css`, và danh mục này. |
 
@@ -38,10 +39,15 @@ Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
 
 | Font | Cách tải | Dùng ở |
 |---|---|---|
-| Zalando Sans variable (SIL OFL 1.1) | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`; Next tính font dự phòng có số đo khớp. Chỉ file latin được preload; latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
-| Noto Sans KR, JP, SC (400, 700) | `next/font/google`, `preload: false`, `display: 'optional'` | Trang `ko`, `ja`, `zh`: trang đó gắn class của font lên `<html>`; biến `--font-noto-sans-kr`, `--font-noto-sans-jp`, `--font-noto-sans-sc` |
+| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'swap'`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
+| Noto Sans KR, JP, SC (400, 700) | `fonts-cjk.ts`: `next/font/google`, `preload: false`, `display: 'optional'` | Trang `ko`, `ja`, `zh`: trang đó gắn class của font lên `<html>`; biến `--font-noto-sans-kr`, `--font-noto-sans-jp`, `--font-noto-sans-sc` |
 
 Next tải file font lúc build và phục vụ từ chính origin của web, nên trình duyệt không gọi Google và CSP giữ `font-src 'self'`. Khi biến của một font chưa có, chồng font rơi về tên font rồi font của máy, như tên tiếng Hàn trong danh sách ngôn ngữ của trang `/en`.
+
+Hai điều cần biết:
+
+- **Chỉ nạp `fonts-cjk.ts` ở trang cần nó.** next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó. CSS của mỗi font Noto, khoảng 120 lát `unicode-range` cho mỗi cỡ đậm, nặng khoảng 60 KB sau nén; nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4. Vì vậy `fonts.ts` chỉ có Zalando Sans, và chưa trang nào nạp `fonts-cjk.ts`.
+- **Next chưa tính được font dự phòng cho Zalando Sans.** Build báo `Failed to find font override values for font Zalando Sans`: bảng số đo font của Next chưa có font này, nên không có font dự phòng có số đo khớp, và lúc `swap` chữ có thể xê dịch. Cách xử lý (đổi sang `display: 'optional'`, hay tự khai font dự phòng với `size-adjust`) chờ sa quyết, trên PCAR-9.
 
 `base.css` chọn chồng font theo `lang`: `:lang(ko)` dùng `--font-sans-ko`, `:lang(ja)` dùng `--font-sans-ja`, `:lang(zh)` dùng `--font-sans-zh`, cho cả trang lẫn một phần tử mang `lang` khác trang. Ở ba ngôn ngữ đó, `base.css` đặt lại token: letter-spacing của tiêu đề về 0, `--weight-extrabold` thành 700, dòng nội dung cao 1.75, eyebrow cách chữ .02em.
 

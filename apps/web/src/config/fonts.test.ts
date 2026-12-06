@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 // next/font is a build-time transform of Next (SWC), which Vitest does not run: the stub hands back the options each
-// font was declared with, so the tests read the contract of fonts.ts with the font loader (NFR4 of PCAR-8).
+// font was declared with, so the tests read the contract of the font modules with the font loader (NFR4 of PCAR-8).
 vi.mock('next/font/google', () => {
   const loader = (family: string) => (options: Record<string, unknown>) => ({
     className: `font-${family}`,
@@ -21,7 +21,9 @@ vi.mock('next/font/google', () => {
   };
 });
 
-const { zalandoSans, notoSansKr, notoSansJp, notoSansSc } = await import('~/config/fonts');
+const fonts = await import('~/config/fonts');
+const { notoSansKr, notoSansJp, notoSansSc } = await import('~/config/fonts-cjk');
+const { zalandoSans } = fonts;
 
 type StubFont = { variable: string; options: Record<string, unknown> };
 const optionsOf = (font: unknown) => (font as StubFont).options;
@@ -31,7 +33,7 @@ const tokensCss = readFileSync(
   'utf8',
 );
 
-describe('fonts of the web', () => {
+describe('fonts of every page', () => {
   it('preloads only the latin file of Zalando Sans and swaps it in when it arrives', () => {
     expect(optionsOf(zalandoSans)).toMatchObject({ subsets: ['latin'], display: 'swap' });
     expect(optionsOf(zalandoSans)).not.toHaveProperty('preload', false);
@@ -41,6 +43,12 @@ describe('fonts of the web', () => {
     expect(optionsOf(zalandoSans)).not.toHaveProperty('weight');
   });
 
+  it('holds no font of Korean, Japanese or Chinese, whose CSS would ship with every page that imports it', () => {
+    expect(Object.keys(fonts)).toEqual(['zalandoSans']);
+  });
+});
+
+describe('fonts of the pages in Korean, Japanese and Chinese', () => {
   it.each([
     ['Noto Sans KR', notoSansKr],
     ['Noto Sans JP', notoSansJp],
@@ -52,13 +60,15 @@ describe('fonts of the web', () => {
       display: 'optional',
     });
   });
+});
 
+describe('CSS variables of the fonts', () => {
   it.each([
     ['Zalando Sans', zalandoSans, '--font-zalando-sans'],
     ['Noto Sans KR', notoSansKr, '--font-noto-sans-kr'],
     ['Noto Sans JP', notoSansJp, '--font-noto-sans-jp'],
     ['Noto Sans SC', notoSansSc, '--font-noto-sans-sc'],
-  ])('exposes %s as the CSS variable that tokens.css reads', (_family, font, variable) => {
+  ])('exposes %s as the variable that tokens.css reads', (_family, font, variable) => {
     expect(font.variable).toBe(variable);
     expect(tokensCss).toContain(`var(${variable},`);
   });
