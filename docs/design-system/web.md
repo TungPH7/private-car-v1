@@ -205,7 +205,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--tap-min` | 44px | Vùng bấm tối thiểu của control nhỏ hơn |
 | `--chip-h` | 34px | `ld-chip` |
 | `--seg-btn` | 34px | Nút của `ld-seg` |
-| `--seg-gap` | 2px | Khe giữa các nút của `ld-seg` |
+| `--seg-gap` | 2px | Khe giữa các nút của `ld-seg` (dưới 900px nới thành `--tap-min` − `--seg-btn`) |
 | `--seg-pad` | 3px | Đệm của khung `ld-seg` |
 | `--chat-h-sm` | 36px | `ld-chat--sm` |
 | `--chat-dot` | 22px | Chấm của app chat |
@@ -314,7 +314,7 @@ Component `apps/web/src/components/language-switcher.tsx`, hành vi ở `use-lan
 
 ### Segmented control: `ld-seg`
 
-Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`. Vùng bấm của mỗi nút nới ra `--tap-min` theo chiều cao (NFR25), không theo chiều ngang: các nút chỉ cách nhau `--seg-gap`, nới ngang thì vùng bấm lấn sang nút bên cạnh.
+Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`. Vùng bấm của mỗi nút (`::before`) nới ra `--tap-min` (NFR25). Từ 900px trở lên chỉ nới theo chiều cao, như thiết kế: các nút cách nhau `--seg-gap`, nới ngang thì vùng bấm lấn sang nút bên cạnh. Dưới 900px vùng bấm rộng `--tap-min` theo cả hai chiều, giữa nút, và khe giữa các nút nới thành `--tap-min` − `--seg-btn` (10px), nên mỗi nút có vùng bấm 44 × 44px chạm sát vùng của nút bên cạnh mà không chồng lên; nút vẫn tròn `--seg-btn`, khung rộng thêm 16px. E2E `NFR25 …` của `apps/web/e2e/theme.spec.ts` đo ba vùng bấm ở 390px.
 
 ```html
 <div class="ld-seg" role="group" aria-label="Theme">
