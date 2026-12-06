@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { LanguageSwitcher } from '~/components/language-switcher';
+import { ThemeToggle } from '~/components/theme-toggle';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
@@ -15,11 +16,11 @@ interface SiteHeaderProps {
 }
 
 /**
- * The header of the web (USR-HOME01.1): the wordmark [2], the language switcher [5] and "Chat with us" [6], on a pill
- * of glass at the top of the page that does not stick when the page scrolls (NFR7). A server component, so the bar is
- * in the HTML of the server (NFR4); the language switcher is the only client island in it. The main menu [3] has no
- * item with a page in this Epic, so it does not show (AC6); the theme button [4] and the menu button [7] come with
- * their own items, at the start and the end of the group on the right.
+ * The header of the web (USR-HOME01.1): the wordmark [2], the theme button [4], the language switcher [5] and "Chat
+ * with us" [6], on a pill of glass at the top of the page that does not stick when the page scrolls (NFR7). A server
+ * component, so the bar is in the HTML of the server (NFR4); the theme button and the language switcher are its client
+ * islands. The main menu [3] has no item with a page in this Epic, so it does not show (AC6); the menu button [7] comes
+ * with its own item, at the end of the group on the right.
  */
 export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
   const t = useTranslations('Header');
@@ -29,6 +30,8 @@ export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
       <header className={`ld-glass ${styles.header}`}>
         <Wordmark brandName={brandName} />
         <div className={styles.end}>
+          {/* USR-HOME01.4: from 900px only; under it, the theme switch of the footer and the mobile menu. */}
+          <ThemeToggle className={styles.theme} />
           <LanguageSwitcher />
           {/* USR-HOME01.6: no button at all when WhatsApp has no value, so there is never a dead link (AC4, AC31).
               Under 900px it keeps its icon only, and its aria-label gives it the same name. */}

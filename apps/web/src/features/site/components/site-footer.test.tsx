@@ -48,6 +48,17 @@ describe('<SiteFooter />', () => {
     expect(screen.getByText('© 2027 Hoi An Cars')).toBeInTheDocument();
   });
 
+  it('AC19 holds the theme switch in its bottom row, after the copyright line', () => {
+    renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
+
+    const themeSwitch = within(screen.getByRole('contentinfo')).getByRole('group', {
+      name: 'Theme',
+    });
+    const copyright = screen.getByText('© 2027 Lantern Drivers');
+    expect(themeSwitch.parentElement).toBe(copyright.parentElement);
+    expect(copyright.compareDocumentPosition(themeSwitch)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('lists a button for each channel, in the order of the design, with its link', () => {
     renderWithProviders(
       <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,

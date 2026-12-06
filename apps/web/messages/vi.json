@@ -44,7 +44,9 @@
     "label": "Giao diện",
     "light": "Sáng",
     "dark": "Tối",
-    "system": "Hệ thống"
+    "system": "Theo thiết bị",
+    "switchToDark": "Chuyển sang giao diện tối",
+    "switchToLight": "Chuyển sang giao diện sáng"
   },
   "Header": {
     "chat": "Chat với chúng tôi"

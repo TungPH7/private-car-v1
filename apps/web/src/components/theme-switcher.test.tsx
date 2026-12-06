@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, screen } from '~/testing/render';
 
-// next-themes cần ThemeProvider + localStorage/matchMedia (môi trường client thật) → mock
-// `useTheme` để unit-test LOGIC switcher (hành vi đổi theme thật cover ở Lớp 3 browser).
-// `vi.hoisted` để `setTheme` sẵn khi factory mock chạy; `currentTheme` đổi được giữa các test.
+// The theme switch of the web (USR-HOME01.20 of PCAR-8): Light, Dark and Same as device in an ld-seg. next-themes needs
+// localStorage and matchMedia of a real browser, so `useTheme` is stubbed here; theme-provider.test.tsx runs the real
+// library, and e2e/theme.spec.ts the whole page (AC18, AC19).
 const { setTheme } = vi.hoisted(() => ({ setTheme: vi.fn() }));
 let currentTheme: string | undefined = 'system';
 vi.mock('next-themes', () => ({
@@ -13,36 +13,70 @@ vi.mock('next-themes', () => ({
 
 import { ThemeSwitcher } from './theme-switcher';
 
-describe('ThemeSwitcher', () => {
+describe('<ThemeSwitcher />', () => {
   beforeEach(() => {
     setTheme.mockClear();
     currentTheme = 'system';
   });
 
-  test('render đủ 3 nút theme, dịch nhãn (en)', () => {
-    renderWithProviders(<ThemeSwitcher />, { locale: 'en' });
-    expect(screen.getByRole('button', { name: 'Light' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Dark' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'System' })).toBeInTheDocument();
+  it('is a group named "Theme", drawn as the segmented control of the design system', () => {
+    renderWithProviders(<ThemeSwitcher />);
+
+    const group = screen.getByRole('group', { name: 'Theme' });
+    expect(group).toHaveClass('ld-seg');
   });
 
-  test('sau hydrate, nút theme hiện tại có aria-pressed=true', async () => {
-    renderWithProviders(<ThemeSwitcher />, { locale: 'en' });
-    // useHydrated (useSyncExternalStore) trả true trong jsdom → 'System' (currentTheme) active.
-    expect(
-      await screen.findByRole('button', { name: 'System', pressed: true }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Light', pressed: false })).toBeInTheDocument();
+  it('offers Light, Dark and Same as device, in that order, as icon buttons', () => {
+    renderWithProviders(<ThemeSwitcher />);
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Light',
+      'Dark',
+      'Same as device',
+    ]);
+    for (const button of buttons) {
+      expect(button).toHaveClass('ld-seg__btn');
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    }
   });
 
-  test('bấm nút → setTheme(value tương ứng)', async () => {
-    const { user } = renderWithProviders(<ThemeSwitcher />, { locale: 'en' });
-    await user.click(screen.getByRole('button', { name: 'Dark' }));
-    expect(setTheme).toHaveBeenCalledWith('dark');
+  it('AC19 marks the stored choice as pressed, Same as device by default', () => {
+    renderWithProviders(<ThemeSwitcher />);
+
+    expect(screen.getByRole('button', { name: 'Same as device', pressed: true })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Light', pressed: false })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Dark', pressed: false })).toBeVisible();
   });
 
-  test('nhãn group dịch theo locale (vi)', () => {
+  it('AC19 marks Dark as pressed when the visitor chose Dark', () => {
+    currentTheme = 'dark';
+    renderWithProviders(<ThemeSwitcher />);
+
+    expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Same as device', pressed: false })).toBeVisible();
+  });
+
+  it.each([
+    ['Light', 'light'],
+    ['Dark', 'dark'],
+    ['Same as device', 'system'],
+  ])('AC19 stores %s when the visitor picks it', async (name, value) => {
+    const { user } = renderWithProviders(<ThemeSwitcher />);
+
+    await user.click(screen.getByRole('button', { name }));
+
+    expect(setTheme).toHaveBeenCalledWith(value);
+  });
+
+  it('names the group and the buttons in the language of the page', () => {
     renderWithProviders(<ThemeSwitcher />, { locale: 'vi' });
-    expect(screen.getByRole('group', { name: 'Giao diện' })).toBeInTheDocument();
+
+    const group = screen.getByRole('group', { name: 'Giao diện' });
+    expect(group).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sáng' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Tối' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Theo thiết bị' })).toBeVisible();
   });
 });

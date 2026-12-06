@@ -37,6 +37,16 @@ describe('<SiteHeader />', () => {
     ).toBeInTheDocument();
   });
 
+  it('AC19 holds the theme button first in the group on the right, before the language switcher', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+
+    const buttons = within(screen.getByRole('banner')).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Switch to dark mode',
+      'Language: English',
+    ]);
+  });
+
   it('AC4 links "Chat with us" to WhatsApp, in a new tab', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
