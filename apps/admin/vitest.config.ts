@@ -18,7 +18,9 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./src/testing/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    css: false,
+    // CSS is off for components, but the stylesheets of the design system load as text (?raw) for the integrity test
+    // of src/styles/design-system.test.ts.
+    css: { include: [/\/src\/styles\/[\w-]+\.css/] },
     clearMocks: true,
     restoreMocks: true,
     // env.ts validates VITE_API_URL at import → provide one for the test run so
