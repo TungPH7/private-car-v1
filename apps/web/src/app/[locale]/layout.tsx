@@ -10,7 +10,7 @@ import { LanguageSwitcher } from '~/components/language-switcher';
 import { ThemeProvider } from '~/components/theme-provider';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
-import { sans } from '~/config/fonts';
+import { zalandoSans } from '~/config/fonts';
 import { defaultLocale, isLocale, type Locale, locales } from '~/config/i18n';
 import { AuthStatus } from '~/features/auth/components/auth-status';
 import { SiteFooter } from '~/features/site/components/site-footer';
@@ -19,7 +19,11 @@ import { siteUrl } from '~/lib/seo/site-url';
 import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { siteConfig } from '~/lib/site-config';
 
+// The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. globals.css holds only the
+// styles of the template's sample pages until PCAR-13 removes them.
 import '~/styles/tokens.css';
+import '~/styles/base.css';
+import '~/styles/components.css';
 import '~/app/globals.css';
 
 // Map locale app → cặp og:locale (định dạng OG `ll_CC`). Đủ cho 2 locale; thêm locale → thêm dòng.
@@ -84,7 +88,7 @@ export default async function LocaleLayout({
   const copyrightYear = await getCopyrightYear();
 
   return (
-    <html lang={locale} className={sans.variable} suppressHydrationWarning>
+    <html lang={locale} className={zalandoSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
         {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite. Constant, language-neutral
             → an toàn ở static shell dưới cacheComponents (không đọc request-time, giống WebVitals). */}

@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 
 import { captureError } from '~/lib/monitoring/capture-error';
 
+import '~/styles/tokens.css';
+import '~/styles/base.css';
 import '~/app/globals.css';
 
 /**
