@@ -167,7 +167,10 @@ export default tseslint.config(
   //     dựng + đã `.replace(/</g,'\\u003c')` chặn `</script>` (xem json-ld.tsx).
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/components/seo/json-ld.tsx'],
+    // The theme script of the first frame (PCAR-21) is the second exception: an inline script in the <head> of every
+    // response, the error document of the 404 page included, built from constants only, with `<` escaped
+    // (theme-script.ts), as the script of next-themes is.
+    ignores: ['src/components/seo/json-ld.tsx', 'src/components/theme-first-frame.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',

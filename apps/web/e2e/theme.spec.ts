@@ -27,6 +27,68 @@ async function watchFirstContent(page: Page) {
   });
 }
 
+/** What the browser was about to paint in one frame: the mode, the colour scheme of the root, and the content. */
+type PaintedFrame = {
+  mode: string | null;
+  colorScheme: string;
+  hasHeader: boolean;
+  background: string;
+};
+
+/**
+ * Records, in every animation frame until the page shows its header, the state the browser paints in that frame. A
+ * `requestAnimationFrame` callback runs right before the frame is painted, so a frame with no `data-mode`, or with a
+ * light colour scheme on a dark page, is a frame the visitor saw: a blank white canvas or the content in the light
+ * theme. The 404 page needs this: Next sends it as an error document with an empty body, which the browser fills in
+ * with a client render, so a check at the moment the header enters the DOM would miss the frames before it.
+ */
+async function watchPaintedFrames(page: Page) {
+  await page.addInitScript(() => {
+    const record = window as unknown as { __paintedFrames?: PaintedFrame[] };
+    const frames: PaintedFrame[] = [];
+    record.__paintedFrames = frames;
+    const MAX_FRAMES = 1_000;
+    const tick = () => {
+      const root = document.documentElement;
+      const hasHeader = document.querySelector('header') !== null;
+      frames.push({
+        mode: root.getAttribute('data-mode'),
+        colorScheme: getComputedStyle(root).colorScheme,
+        hasHeader,
+        background: document.body ? getComputedStyle(document.body).backgroundColor : '',
+      });
+      if (!hasHeader && frames.length < MAX_FRAMES) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/** The frames recorded by watchPaintedFrames, once the page has painted its header. */
+async function paintedFrames(page: Page): Promise<PaintedFrame[]> {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __paintedFrames?: PaintedFrame[] }).__paintedFrames?.some(
+            (frame) => frame.hasHeader,
+          ) ?? false,
+      ),
+    )
+    .toBe(true);
+  return page.evaluate(
+    () => (window as unknown as { __paintedFrames?: PaintedFrame[] }).__paintedFrames ?? [],
+  );
+}
+
+/** Every frame painted the mode, from the first, and the first frame with content painted its background. */
+function expectEveryFrameIn(frames: PaintedFrame[], mode: 'light' | 'dark', background: string) {
+  expect(frames.length).toBeGreaterThan(0);
+  expect(frames.map((frame) => `${frame.mode} ${frame.colorScheme}`)).toEqual(
+    frames.map(() => `${mode} ${mode}`),
+  );
+  expect(frames.find((frame) => frame.hasHeader)?.background).toBe(background);
+}
+
 /** The mode recorded by watchFirstContent; undefined until the header of the new page is in the DOM. */
 const modeAtFirstContent = (page: Page) =>
   page.evaluate(
@@ -93,6 +155,68 @@ test.describe('AC18 the theme of the device, from the first frame', () => {
   });
 });
 
+// The 404 page (USR-ERR01): Next answers it with an error document, `<html id="__next_error__">` with an empty body and
+// none of the HTML of the layout, which the browser then renders from the data of the page. It must still paint the
+// right theme from its first frame, the blank one before that render included (QA of PCAR-21).
+test.describe('AC18 the theme of the 404 page, from the first frame', () => {
+  test.describe('on a dark device', () => {
+    test.use({ colorScheme: 'dark' });
+
+    test('AC18 paints the 404 page dark from the first frame when the visitor has chosen nothing', async ({
+      page,
+    }) => {
+      await watchPaintedFrames(page);
+      const response = await page.goto('/vi/khong-co');
+
+      expect(response?.status()).toBe(404);
+      expectEveryFrameIn(await paintedFrames(page), 'dark', DARK_BACKGROUND);
+      await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+      expect(await bodyBackground(page)).toBe(DARK_BACKGROUND);
+    });
+
+    test('AC18 paints the 404 page light from the first frame when the visitor chose Light', async ({
+      page,
+    }) => {
+      await openPage(page, '/en');
+      await themeSwitch(page).getByRole('button', { name: 'Light' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+
+      await watchPaintedFrames(page);
+      await page.goto('/en/khong-co');
+
+      expectEveryFrameIn(await paintedFrames(page), 'light', LIGHT_BACKGROUND);
+      await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+    });
+  });
+
+  test.describe('on a light device', () => {
+    test.use({ colorScheme: 'light' });
+
+    test('AC18 paints the 404 page light from the first frame when the visitor has chosen nothing', async ({
+      page,
+    }) => {
+      await watchPaintedFrames(page);
+      await page.goto('/en/khong-co');
+
+      expectEveryFrameIn(await paintedFrames(page), 'light', LIGHT_BACKGROUND);
+    });
+
+    test('AC18 paints the 404 page dark from the first frame when the visitor chose Dark', async ({
+      page,
+    }) => {
+      await openPage(page, '/en');
+      await themeSwitch(page).getByRole('button', { name: 'Dark' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+
+      await watchPaintedFrames(page);
+      await page.goto('/vi/khong-co');
+
+      expectEveryFrameIn(await paintedFrames(page), 'dark', DARK_BACKGROUND);
+      await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+    });
+  });
+});
+
 test.describe('AC19 the choice of the visitor stays', () => {
   test.describe('on a light device', () => {
     test.use({ colorScheme: 'light' });
@@ -123,9 +247,10 @@ test.describe('AC19 the choice of the visitor stays', () => {
         themeSwitch(page, 'Giao diện').getByRole('button', { name: 'Tối' }),
       ).toHaveAttribute('aria-pressed', 'true');
 
-      // Another page: the 404 page keeps the choice. Its first frame is not checked here: Next still answers it with
-      // its error shell, which the browser renders with no HTML of the server, until PCAR-24 renders it in the layout.
+      // Another page: the 404 page keeps the choice from its first frame (its own tests are under AC18 above).
+      await watchPaintedFrames(page);
       await page.goto('/vi/khong-co');
+      expectEveryFrameIn(await paintedFrames(page), 'dark', DARK_BACKGROUND);
       await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
       expect(await bodyBackground(page)).toBe(DARK_BACKGROUND);
     });
