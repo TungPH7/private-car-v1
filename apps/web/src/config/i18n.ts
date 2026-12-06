@@ -37,3 +37,13 @@ export const localeSettings: Readonly<Record<Locale, LocaleSettings>> = {
 export function isLocale(value: string): value is Locale {
   return (locales as readonly string[]).includes(value);
 }
+
+/**
+ * The language of a path from its first segment, or the default language for an unsupported prefix such as `/de`,
+ * which the proxy renders in English (AC15). For a page that renders outside the provider of next-intl, such as
+ * `app/global-error.tsx`.
+ */
+export function localeOfPathname(pathname: string): Locale {
+  const firstSegment = pathname.split('/')[1] ?? '';
+  return isLocale(firstSegment) ? firstSegment : defaultLocale;
+}
