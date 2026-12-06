@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, vi } from 'vitest';
 
 import sitemap from '~/app/sitemap';
@@ -9,11 +10,14 @@ vi.mock('~/i18n/navigation', () => ({
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
 
+// connection() needs the request scope of a Next server: here every call is a request.
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
+
 // The sitemap of the web lists only the pages that answer 200 and are indexed (SEO section of the SPEC of PCAR-8): the
 // sample pages of the template are gone (PCAR-13), so the home page is the one page left.
 describe('sitemap', () => {
-  test('lists the home page with its language versions', () => {
-    const entries = sitemap();
+  test('lists the home page with its language versions', async () => {
+    const entries = await sitemap();
 
     expect(entries.map((entry) => entry.url)).toEqual(['https://site.example.test/en']);
     expect(entries[0]?.alternates?.languages).toEqual({
@@ -22,8 +26,8 @@ describe('sitemap', () => {
     });
   });
 
-  test('has no sample page of the template', () => {
-    const urls = sitemap().flatMap((entry) => [
+  test('has no sample page of the template', async () => {
+    const urls = (await sitemap()).flatMap((entry) => [
       entry.url,
       ...Object.values(entry.alternates?.languages ?? {}).filter((url) => url !== undefined),
     ]);

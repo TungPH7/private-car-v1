@@ -116,9 +116,10 @@ Vì lý do bảo mật, các file cấu hình **không** được lưu trong rep
 dự án (ngang hàng với `package.json`), tạo file tên `.env.development` với **đúng** nội dung sau:
 
 ```env
-API_URL=https://ecom-nest.t2g.io.vn
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-AUTH_SECRET=dev-only-not-a-real-secret-change-me-0123456789
+API_URL=http://localhost:3001
+SITE_URL=http://localhost:3000
+SITE_INDEXING=true
+REVALIDATE_SECRET=dev-only-not-a-real-secret-0123456789abcdef
 ```
 
 Tạo thêm file `.env.production` (chỉ cần khi chạy bản production ở [mục 6](#6-chạy-bản-production-tại-máy)) —
@@ -204,8 +205,14 @@ lập tức** kèm thông báo rõ, thay vì lỗi mơ hồ lúc chạy.
 | Biến                   | Phạm vi    | Ý nghĩa                                                                                        |
 | ---------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | `API_URL`              | **server** | URL backend cho DAL. Không lộ ra trình duyệt → nơi đặt URL nội bộ.                             |
-| `NEXT_PUBLIC_SITE_URL` | public     | Origin công khai của chính site (không có `/` cuối) — nguồn cho canonical/hreflang/sitemap/OG. Mặc định là origin của Production. |
-| `AUTH_SECRET`          | **server** | Khoá niêm phong (mã hoá JWE) cookie phiên đăng nhập. **Tối thiểu 32 ký tự.**                   |
+| `SITE_URL`             | **server** | **Bắt buộc.** URL công khai của site ở môi trường này — nguồn cho canonical/hreflang/sitemap/robots/OG. Đọc lúc server chạy, không ghi vào bản build (NFR15). Thiếu thì server không khởi động. |
+| `SITE_INDEXING`        | **server** | Cờ lập chỉ mục: chỉ đúng `true` mới bật.                                                       |
+| `GA4_MEASUREMENT_ID`   | **server** | Mã GA4 (`G-…`). Sai định dạng thì coi như không có, log WARN lúc khởi động.                    |
+| `GOOGLE_ADS_ID`        | **server** | Mã Google Ads (`AW-…`). Như `GA4_MEASUREMENT_ID`.                                              |
+| `REVALIDATE_SECRET`    | **server** | Secret của webhook làm mới, ≥ 32 byte, cùng giá trị với api. Thiếu hay ngắn thì log ERROR lúc khởi động. |
+| `NAVER_SITE_VERIFICATION` | **server** | Mã xác minh Naver, chỉ ở Production.                                                       |
+
+Web không dùng biến `NEXT_PUBLIC_*` nào: Next ghi chúng vào lúc build, mà deployer dựng một image cho mọi môi trường.
 
 **Next.js nạp file nào?**
 

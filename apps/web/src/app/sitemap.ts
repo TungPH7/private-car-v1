@@ -1,4 +1,5 @@
 import { type MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
 import { defaultLocale } from '~/config/i18n';
 import { getPathname } from '~/i18n/navigation';
@@ -14,7 +15,7 @@ import { absoluteUrl } from '~/lib/seo/site-url';
  * mọi locale (Next emit `<xhtml:link rel="alternate" hreflang>` — chuẩn sitemap i18n của Google).
  * URL phải TUYỆT ĐỐI (sitemap KHÔNG qua metadataBase) → ghép qua `absoluteUrl`.
  *
- * Bỏ `lastModified` để sitemap giữ TĨNH (cached) — thêm khi trang có mốc "cập nhật" thật.
+ * Bỏ `lastModified` — thêm khi trang có mốc "cập nhật" thật.
  */
 type RouteEntry = {
   href: string;
@@ -24,7 +25,9 @@ type RouteEntry = {
 
 const INDEXABLE_ROUTES: RouteEntry[] = [{ href: '/', changeFrequency: 'weekly', priority: 1 }];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Request time, after connection(): the URLs come from the SITE_URL of the running server (NFR15, ADR-0002).
+  await connection();
   return INDEXABLE_ROUTES.map(({ href, changeFrequency, priority }) => {
     const languages = Object.fromEntries(
       Object.entries(localizedPathnames(href)).map(([locale, path]) => [locale, absoluteUrl(path)]),

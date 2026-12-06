@@ -80,7 +80,7 @@
 ## 3.7 Env & route — `[MUST]`
 
 - Biến môi trường: **UPPER_SNAKE_CASE** — `API_URL`, `AUTH_SECRET`.
-- Biến lộ ra client **bắt buộc** tiền tố `NEXT_PUBLIC_` — `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`.
+- Biến lộ ra client **bắt buộc** tiền tố `NEXT_PUBLIC_` — `NEXT_PUBLIC_API_URL`. Giá trị khác nhau giữa các môi trường không dùng `NEXT_PUBLIC_` (Next ghi vào bản build): dùng biến server như `SITE_URL`.
 - Route path: chữ thường, kebab-case, danh từ số nhiều cho collection — `/products`, `/account/edit`, `/api/auth/refresh`.
 
 ## 3.8 Git — `[MUST]`

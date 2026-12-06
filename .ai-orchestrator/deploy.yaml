@@ -6,13 +6,17 @@ apps:
     port: 3000
     health: /en
     public: true
-    # From /etc/ao/secrets/private-car-v1/<environment>.env: the server checks both when it starts.
-    env: [ API_URL, AUTH_SECRET ]
+    # From /etc/ao/secrets/private-car-v1/<environment>.env: the server checks both when it starts, and does not start
+    # without SITE_URL, the public URL of the site.
+    env: [ API_URL, SITE_URL ]
   admin:
     dockerfile: apps/admin/Dockerfile
     port: 5173
     health: /
     public: true
+    # From /etc/ao/secrets/private-car-v1/<environment>.env: the URL of the web, which /runtime-config.json gives the
+    # admin (PCAR-29).
+    env: [ WEB_PUBLIC_URL ]
   api:
     dockerfile: apps/api/Dockerfile
     context: apps/api
@@ -20,7 +24,8 @@ apps:
     health: /actuator/health
     public: true
     memory: 768m
-    start_timeout: 180
+    # The api takes 130 to 170 s to start on the 2 CPUs of the VPS: 180 failed the deploy of 993f212.
+    start_timeout: 300
     # From /etc/ao/secrets/private-car-v1/<environment>.env: the profile of the environment, the app user of its
     # database (docs/vps-setup.md, section 14 of the kit), the key that signs the access tokens, so they outlive a
     # restart, and the first admin account, created at start when its email has no account (docs/adr/0001).

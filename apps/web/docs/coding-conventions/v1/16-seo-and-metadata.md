@@ -20,14 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 ## 16.2 `metadataBase` & title — `[MUST]`
 
-- Root layout khai `metadataBase: new URL(siteUrl)` → mọi field URL trong `Metadata` (canonical, hreflang, og) khai **tương đối**, Next tự ghép tuyệt đối.
+- Root layout khai `metadataBase: new URL(getSiteUrl())` → mọi field URL trong `Metadata` (canonical, hreflang, og) khai **tương đối**, Next tự ghép tuyệt đối.
 - ⚠️ `metadataBase` **không** áp cho `sitemap.ts` / `robots.ts` / JSON-LD → những chỗ đó dùng `absoluteUrl()` từ `~/lib/seo/site-url.ts`.
 - Title template ở root layout:
   ```ts
   title: { default: siteName, template: `%s · ${siteName}` }
   ```
   Trang con chỉ đặt title **ngắn, đã dịch**.
-- `NEXT_PUBLIC_SITE_URL` = origin công khai của site (khác `NEXT_PUBLIC_API_URL` của backend).
+- `SITE_URL` (biến server, đọc lúc chạy qua `getSiteUrl()`) = origin công khai của site ở môi trường đang chạy (khác `API_URL` của backend). Không dùng `NEXT_PUBLIC_SITE_URL`: Next ghi nó vào bản build (NFR15, ADR-0002).
 
 ## 16.3 Canonical & hreflang — `[MUST]` cho mọi trang public
 

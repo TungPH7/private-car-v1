@@ -6,7 +6,7 @@ import {
   type WithContext,
 } from 'schema-dts';
 
-import { absoluteUrl, siteUrl } from '~/lib/seo/site-url';
+import { absoluteUrl, getSiteUrl } from '~/lib/seo/site-url';
 import { siteConfig } from '~/lib/site-config';
 
 // schema-dts (types CHÍNH THỐNG của Google cho schema.org) cho autocomplete + bắt sai @type/field
@@ -24,7 +24,7 @@ export function organizationLd(): WithContext<Organization> {
     '@context': CONTEXT,
     '@type': 'Organization',
     name: siteConfig.name,
-    url: siteUrl,
+    url: getSiteUrl(),
     logo: absoluteUrl('/icon.svg'),
   };
 }
@@ -35,7 +35,7 @@ export function webSiteLd(): WithContext<WebSite> {
     '@context': CONTEXT,
     '@type': 'WebSite',
     name: siteConfig.name,
-    url: siteUrl,
+    url: getSiteUrl(),
   };
 }
 

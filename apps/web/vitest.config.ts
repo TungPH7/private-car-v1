@@ -28,8 +28,9 @@ export default defineConfig({
     // lẫn fail. (Vitest KHÔNG tự nạp `.env.*` như Next → phải khai ở đây.)
     env: {
       API_URL: 'https://api.example.test',
-      // Origin site cho test SEO (sitemap/robots/metadata helper đọc clientEnv.NEXT_PUBLIC_SITE_URL).
-      NEXT_PUBLIC_SITE_URL: 'https://site.example.test',
+      // The public URL of the site for the SEO tests: sitemap, robots and the metadata helpers read the server variable
+      // SITE_URL (NFR15 of PCAR-8).
+      SITE_URL: 'https://site.example.test',
     },
     // globals:false (mặc định) -> test import { test, expect } from 'vitest' tường
     // minh (khớp ví dụ chính thức Next) -> không cần khai types toàn cục.

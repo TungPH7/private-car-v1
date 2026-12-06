@@ -52,6 +52,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'picsum.photos' }],
   },
 
+  // Metadata never streams: by default Next 16 streams it to the end of `<body>` for every browser but the bots it
+  // knows to read HTML only. Matching every user agent keeps the title, canonical, hreflang and Open Graph tags in the
+  // `<head>` of the response, for Naver and Baidu too (ADR-0002, SEO section of the SPEC of PCAR-8). The pages of
+  // `[locale]` block until their `<head>` is ready anyway, so this costs nothing.
+  htmlLimitedBots: /.*/,
+
   // Hạ số worker build khi RAM thấp (chỉ khi NEXT_BUILD_LOW_MEM=1) — xem ghi chú trên.
   ...(lowMemBuild ? { experimental: { cpus: 1 } } : {}),
 
