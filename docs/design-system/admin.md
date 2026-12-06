@@ -13,6 +13,8 @@ Giao diện kính kiểu `cirrel` của app admin, dựng ở PCAR-10 theo mục
 | `apps/admin/src/assets/textures/glass-grain.png` | Vân nhiễu của kính, PNG 128 px tự tạo bằng `apps/admin/scripts/generate-glass-grain.mjs` |
 | `apps/admin/src/components/backdrop/backdrop.tsx` | Nền tường và năm quầng màu (ADM-SET01.18), gắn một lần ở `AppProvider` |
 | `apps/admin/src/components/theme/document-theme.tsx` | Ghi `data-mode` lên `<html>` theo store theme, gắn một lần ở `AppProvider` |
+| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `chevronsUpDown`, `externalLink`, `logOut`, `menu`, `moon`, `sparkles`. Cỡ do class của chỗ dùng đặt |
+| `apps/admin/src/components/shell/` | Khung của admin (PCAR-30): `sidebar.tsx`, `dark-mode-switch.tsx`, `account-menu.tsx`, `top-bar.tsx`, `nav-drawer.tsx`, `page-header.tsx`; `shell-nav.ts` là danh sách nhóm và mục của sidebar. `src/app/layouts/root-layout.tsx` ráp chúng |
 
 `main.tsx` import `global.css`, rồi `tokens.css`, rồi `components.css`. Một màn hình dùng class của `components.css` cho phần chung và CSS module của nó cho phần riêng; mọi màu, cỡ chữ, bo góc và bóng lấy từ token, không viết mã hex hay giá trị của prototype. Test `apps/admin/src/styles/design-system.test.ts` kiểm: mọi `var(--…)` đều được khai ở `tokens.css`, `components.css` và `global.css` không có mã màu, bốn khối theme có đủ, theme dịp lễ chỉ đổi quầng màu, và ba `@font-face` trỏ tới file có thật.
 
@@ -22,7 +24,7 @@ Hai thuộc tính độc lập trên `<html>` (ADR-0003):
 
 | Thuộc tính | Giá trị | Ai đặt |
 |---|---|---|
-| `data-mode` | `light`, `dark` | `DocumentTheme`, theo store theme có sẵn (`light`, `dark`, hay `system` theo `prefers-color-scheme` của máy, đổi ngay khi máy đổi). Công tắc "Giao diện tối" (ADM-SET01.7) đổi store |
+| `data-mode` | `light`, `dark` | `DocumentTheme`, theo store theme có sẵn (`light`, `dark`, hay `system` theo `prefers-color-scheme` của máy, đổi ngay khi máy đổi). Công tắc "Giao diện tối" (ADM-SET01.7, `DarkModeSwitch`) đổi sang chế độ ngược với chế độ đang thấy và lưu vào store, nên giữ khi tải lại |
 | `data-holiday` | `default`, `christmas` | `index.html` đặt `default`; Story Theme dịp lễ đặt theo `GET /api/v1/site-settings` |
 
 | Khối của `tokens.css` | Tổ hợp |
@@ -78,6 +80,8 @@ Cột "Tối" để trống khi bản tối giữ giá trị của bản sáng.
 | `--seg-bg` | `#78829624` | `#ffffff14` | Khung của `.seg` |
 | `--seg-thumb`, `--seg-thumb-shadow` | `#fff`; `0 2px 6px #0f1e3c24` | `#fff3`; không bóng | Nút đang chọn của `.seg` |
 | `--ptile-sheen` | quầng `#ffffffb3` ở 30% 20% | quầng `#ffffff14` | Ánh sáng trên ảnh xem trước của `.ptile` |
+| `--avatar-bg`, `--avatar-ink` | `#d6e8ff`, `#0b1220` | | Avatar chữ cái của `.account` (`h1` và `mono-ink` của prototype ADM-SET01) |
+| `--scrim` | `#0e1a2b59` | `#00000080` | Lớp mờ sau ngăn kéo `.drawer` (giá trị `scrim` của design system web) |
 
 (*) Giá trị tối mà design.md chưa ghi; fe-dev chọn ở PCAR-10 cho đủ tương phản trên nền tối. ux xem lại khi có thiết kế bản tối.
 
@@ -142,11 +146,11 @@ Cỡ chữ là `rem`, nên theo cỡ chữ mà người dùng đặt cho trình 
 |---|---|---|
 | `.glass` | Bất kỳ khối nào cần kính | Nền `--glass`, vân, blur, `--glow`, viền gradient 1px ở `::after` |
 | `.backdrop`, `.backdrop__orb--1` … `--5` | `<Backdrop />`, đã gắn ở `AppProvider` | Cố định, `z-index: -1`, `aria-hidden`; quầng nhỏ hơn dưới 761px |
-| `.side` | `<aside class="side" aria-label="Điều hướng quản trị">` chứa `.side__head` (`a.side__brand` > `.side__brand-name`, `.side__brand-tagline`), `nav.side__nav`, `.side__foot` | Kính `--glass-hi`, cố định cách mép 16px, rộng `--side-w`. 761–1279px thành rail `--side-rail`: ẩn wordmark, chữ mục và nhãn chỉ ẩn khỏi mắt (giữ tên truy cập), nhãn nhóm thành vạch, số đếm thành chấm. Dưới 761px ẩn; ngăn kéo (ADM-SET01.19) do Story Khung của admin làm |
+| `.side` | `<aside class="side" aria-label="Điều hướng quản trị">` chứa `.side__head` (`a.side__brand` > `.side__brand-name`, `.side__brand-tagline`), `nav.side__nav`, `.side__foot` | Kính `--glass-hi`, cố định cách mép 16px, rộng `--side-w`. 761–1279px thành rail `--side-rail`: ẩn wordmark, chữ mục và nhãn chỉ ẩn khỏi mắt (giữ tên truy cập), nhãn nhóm thành vạch, số đếm thành chấm. Dưới 761px ẩn; khi đó `.drawer` hiện nó |
 | `.side__setting` | Hàng ở `.side__foot`: `.side__setting-icon`, `.side__setting-label`, rồi `.switch` | Cao 40px. Ở rail chỉ còn `.switch` |
 | `.nav-group`, `.nav-label` | Nhóm mục và nhãn nhóm (11px, viết hoa) | |
 | `.nav-item` | `<a class="nav-item">` > `svg.nav-item__icon`, `span.nav-item__text`, `span.nav-item__count` | Cao 37px. `:hover` nền `--card-2`; `aria-current="page"` nền `--accent-grad`, chữ và icon trắng, bóng `--accent-glow` |
-| `.top` | `<header class="top">` > `.top__inner` > `.top__greeting` (`.top__hello`, `.top__status`), `.top__title`, `.top__tools` | Dính trên cùng, cao tối thiểu 64px. 761–999px lời chào 17px. Dưới 761px cao 48px, ẩn lời chào, hiện `.top__title` |
+| `.top` | `<header class="top">` > `.top__inner` > `button.top__menu`, `.top__title`, `.top__greeting` (`.top__hello`, `p.top__status[role=status]`), `.top__tools` | Dính trên cùng, cao tối thiểu 64px. 761–999px lời chào 17px. Dưới 761px cao 48px, ẩn lời chào, hiện `.top__title` |
 | `.status-dot` | `<span class="status-dot">` đầu `.top__status` | Chấm `--good` 8px, quầng thở 2s; đứng yên khi giảm chuyển động |
 | `.card` | `<section class="card" aria-labelledby>` > `.card__head` (`h2.card__title`, `p.card__desc`) | Kính, bo `--r-lg`, padding 18 20 20; dưới 761px padding 16, bo 24px |
 | `.btn` | `<button class="btn">` hay `<a>`, icon `svg.btn__icon` | Cao 40px. `--primary` nền `--accent-grad`, rê chuột `--accent-hi`; `--sm` cao 32px. `:disabled` hay `aria-disabled="true"` mờ 45%, không đổi khi rê chuột |
@@ -156,6 +160,11 @@ Cỡ chữ là `rem`, nên theo cỡ chữ mà người dùng đặt cho trình 
 | `.ptile` | `<label class="ptile">` > `input.visually-hidden[type=radio]`, `.ptile__art`, `.ptile__body` (`.ptile__eyebrow`, `.ptile__name`, `.ptile__desc`), `.ptile__foot` (pill, `.ptile__check` > `svg.ptile__check-icon`); các thẻ trong `role="radiogroup"` | `--current` viền 2px `--accent` (theme đang dùng, đổi sau khi lưu); radio được chọn thì vòng chọn nền accent có dấu tick; focus bằng phím thì viền 2px cách thẻ 2px. `.ptile__art` cao 150px (110px dưới 761px); màu ảnh xem trước do CSS module của trang đặt |
 | `.input` | `<input class="input">` | Cao 42px, bo `--r-field`. `:focus` viền 1.5px accent và quầng `--accent-soft` 4px; `aria-invalid="true"` viền `--bad`. Ở chế độ forced colors có outline |
 | `.seg` | `<div class="seg">` > `button.seg__option[aria-pressed]` | Khung viên thuốc; nút cao 30px, nút `aria-pressed="true"` nền `--seg-thumb` |
+| `.shell` | `<div class="shell">` > `header.top`, `main.shell__content`; đứng cạnh `.side` | Cột bên phải sidebar: cách sidebar 32px (rail: 84 + 32px, dưới 761px: 0), nội dung rộng tối đa `--max` |
+| `.page-head` | `<div class="page-head">` > `h1.page-head__title`, `p.page-head__desc` (`PageHeader`) | H1 của trang (ADM-SET01.12), `clamp(28px, 2.6vw, 38px)` 600; mô tả rộng tối đa 70ch |
+| `.drawer` | `<dialog class="drawer">` mở bằng `showModal()`, chứa một `.side` (`NavDrawer`) | Ngăn kéo từ trái dưới 761px (ADM-SET01.19), lớp mờ `--scrim`; trượt vào trong `--dur-base` |
+| `.account` | `<div class="account">` > `.menu` khi mở, `button.account__button` > `.account__avatar`, `.account__text` (`.account__title`, `.account__email`), `svg.account__icon` | Khối tài khoản (ADM-SET01.8). Ở rail chỉ còn avatar, chữ ẩn khỏi mắt và giữ tên truy cập |
+| `.menu` | `<div class="menu glass" role="menu">` > `.menu__label`, `button.menu__item[role=menuitem|menuitemradio]` (`svg.menu__icon`, `svg.menu__check`), `.menu__separator` | Menu nổi trên khối. Nền `--glass-solid` trên `--bg`, không phải `--glass-hi` như design.md: trong kính của `.side`, blur của menu không xuyên qua sidebar nên chữ phía dưới lộ ra. `aria-checked="true"` chữ `--accent-text` |
 | `.visually-hidden` | Ở `global.css`, `@layer utilities` | Ẩn khỏi mắt, giữ cho trình đọc màn hình và bàn phím |
 
 Kính thành nền đặc `--glass-solid` khi trình duyệt không có `backdrop-filter` (`@supports not`) hay máy bật giảm độ trong suốt (`prefers-reduced-transparency: reduce`). Khi máy bật giảm chuyển động, mọi transition và animation kết thúc ngay.

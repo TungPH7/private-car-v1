@@ -64,6 +64,9 @@ for (const path of OLD_PATHS) {
 test('AC10 leaves no link to a sample page in the navigation', async ({ page }) => {
   await page.goto('/login');
 
-  const links = page.getByRole('navigation', { name: 'Primary' }).getByRole('link');
-  await expect(links).toHaveText(['Holiday theme', 'Login']);
+  const links = page
+    .getByRole('complementary', { name: 'Admin navigation' })
+    .getByRole('navigation')
+    .getByRole('link');
+  await expect(links).toHaveText(['Holiday theme']);
 });

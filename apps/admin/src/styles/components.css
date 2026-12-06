@@ -1125,7 +1125,9 @@
     color: var(--muted);
   }
 
-  /* A menu on glass-hi, here the one of the account block: it opens above the block. */
+  /* A menu, here the one of the account block: it opens above the block. Inside the glass of .side its own blur cannot
+     reach past the sidebar (a backdrop root), so the items of the sidebar would show through glass-hi: it takes the
+     solid glass, laid on the opaque page colour. */
   .menu {
     position: absolute;
     bottom: calc(100% + 8px);
@@ -1135,7 +1137,7 @@
     min-width: 220px;
     padding: 6px;
     border-radius: var(--r-md);
-    background-color: var(--glass-hi);
+    background: linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
     box-shadow: var(--glow), var(--shadow-lg);
   }
 
