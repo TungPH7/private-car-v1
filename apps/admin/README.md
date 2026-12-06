@@ -138,13 +138,9 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm build
 
 | Route | Nội dung | Yêu cầu |
 |---|---|---|
-| `/` | Trang chủ — hiển thị `VITE_API_URL` đang dùng | — |
-| `/products` | Danh sách sản phẩm; ô Search lưu **trên URL** (nuqs) | — |
-| `/products/:id` | Chi tiết; nút Edit/Delete chỉ hiện khi **đủ quyền** | — |
-| `/about` | Trang tĩnh (route lazy-load) | — |
-| `/login` | `POST /auth/login` → lưu token → `GET /profile` | tài khoản của backend |
-| `/profile` | Thông tin user | đã đăng nhập |
-| `/admin`, `/admin/products/:id/edit` | Khu vực quản trị | đăng nhập + có module `role` |
+| `/` | Chuyển thẳng tới `/settings/holiday-theme` | — |
+| `/settings/holiday-theme` | Theme dịp lễ (ADM-SET01); hiện là trang tạm chỉ có tiêu đề | đã đăng nhập |
+| `/login` | `POST /api/v1/auth/tokens` → lưu token → `GET /api/v1/users/me` | tài khoản của backend |
 | `/access-denied`, `*` (404) | Trang chặn quyền / không tìm thấy | — |
 
 Trên thanh header (chạy được **không cần đăng nhập**, tốt để nghiệm thu nhanh):
@@ -152,7 +148,7 @@ Trên thanh header (chạy được **không cần đăng nhập**, tốt để 
 - **Language** `en ⇄ vi` — đổi ngôn ngữ **ngay lập tức**, không reload, và **nhớ lựa chọn** sau khi tắt trình duyệt.
 - **Theme / Sidebar toggle** — chứng minh luồng client state (Redux) chạy đúng. *Chưa đổi màu sắc* vì theming thuộc Phase 1.2.
 
-> **📌 Lưu ý trung thực về trang `/products`:** backend demo hiện trả về payload có shape **khác** với model `Product` của repo → trang sẽ hiện `Failed to load products: Response did not match the expected schema`. Đây **đúng là hành vi mong đợi** của nguyên tắc *validate-at-boundary* (Zod chặn dữ liệu sai shape ngay tại biên thay vì để app vỡ ở chỗ khác). Feature Product là **khuôn mẫu**, không phải tích hợp thật với backend đó; E2E test chạy trên API mock nên vẫn xanh. Muốn thấy trang chạy với dữ liệu thật: sửa `src/features/product/model/product.ts` cho khớp contract backend của bạn.
+Các trang mẫu của template (`/products`, `/about`, `/profile`, `/admin` và trang chủ mẫu) đã gỡ ở PCAR-14; đường dẫn cũ của chúng ra trang Không tìm thấy.
 
 ---
 
@@ -163,7 +159,7 @@ src/
 ├── app/          # composition root: routes, layouts, providers, bootstrap
 │   ├── layouts/  #   app shell (nav + <Outlet/>)
 │   └── routes/   #   route mỏng — chỉ ghép component của feature
-├── features/     # feature dọc, tự chứa (auth, product)
+├── features/     # feature dọc, tự chứa (auth)
 │   └── <x>/      #   api/ · components/ · hooks/ · model/
 ├── components/   # UI dùng chung (form, feedback, i18n, security, virtual)
 ├── lib/          # hạ tầng: api, auth, i18n, logger, monitoring, react-query…
@@ -237,7 +233,6 @@ CI không có file `.env` (bị gitignore) nên **inject `VITE_API_URL`** qua re
 | `cp : The term 'cp' is not recognized` (Windows) | PowerShell dùng `Copy-Item .env.example .env.development` |
 | `Port 5173 is in use` | `pnpm dev --port 5174` hoặc tắt tiến trình đang chiếm cổng |
 | Lỗi lạ lúc `pnpm install` / `tsc` | Sai version Node → `node -v` phải là `v24.17.0` (dùng nvm/fnm: `nvm use`) |
-| `/products` báo `Response did not match the expected schema` | **Đúng như mong đợi** — xem ghi chú ở [§5](#5-trong-app-có-gì-để-xem) |
 | `pnpm e2e` báo không tìm thấy browser | `pnpm exec playwright install chromium` |
 | `pnpm preview` ra trang trắng | Cần `.env.production` **trước khi** `pnpm build` (env bake lúc build) |
 | Commit bị chặn | pre-commit/commitlint đang bắt lỗi — đọc log, sửa, hoặc `pnpm lint:fix` |

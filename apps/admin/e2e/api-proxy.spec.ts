@@ -9,7 +9,8 @@ import { adminAccount } from './support/admin-account';
 // environment, behind the TLS of the VPS too, with no origin listed for it. The request fixture sends
 // no Origin of its own: each test sends the one a browser on the admin sends.
 
-const SIGN_IN = '/api/auth/tokens';
+// Sign-in under the version of the API (docs/adr/0006-api-version-in-url.md).
+const SIGN_IN = '/api/v1/auth/tokens';
 
 test.describe('the /api proxy of the admin', () => {
   test('passes a request with the Origin of the admin to the API, which answers a wrong sign-in with 401', async ({

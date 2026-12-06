@@ -24,7 +24,7 @@ describe('Can (element-level RBAC)', () => {
 
   it('shows children when the profile grants the permission', async () => {
     // GET /users/me of an ADMIN of the API: product:delete is DELETE /api/products/{id}.
-    server.use(http.get('*/users/me', () => HttpResponse.json(ADMIN_PROFILE)));
+    server.use(http.get('*/v1/users/me', () => HttpResponse.json(ADMIN_PROFILE)));
     setTokens({ accessToken: 'a', refreshToken: 'r' }); // before render → profile enabled
 
     renderWithProviders(

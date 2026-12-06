@@ -22,21 +22,23 @@ export function RootLayout() {
   // Client/UI state via domain-hook facades (no react-redux import here).
   const { theme, toggle: toggleTheme } = useTheme();
   const { isOpen: sidebarOpen, toggle: toggleSidebar } = useSidebar();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
 
   return (
     <NuqsAdapter>
       <div className="app-shell">
         <header>
-          <h1>{t('app.title')}</h1>
+          {/* The name of the app, not the title of a page: each page has its own H1. */}
+          <p>{t('app.title')}</p>
           <nav aria-label="Primary">
-            <NavLink to={paths.home.getHref()} end>
-              {t('nav.home')}
-            </NavLink>{' '}
-            <NavLink to={paths.products.getHref()}>{t('nav.products')}</NavLink>{' '}
-            <NavLink to={paths.about.getHref()}>{t('nav.about')}</NavLink>{' '}
+            <NavLink to={paths.holidayTheme.getHref()}>{t('nav.holidayTheme')}</NavLink>{' '}
             {isAuthenticated && user ? (
-              <NavLink to={paths.profile.getHref()}>{user.email}</NavLink>
+              <>
+                <span>{user.email}</span>{' '}
+                <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}>
+                  {t('nav.logout')}
+                </button>
+              </>
             ) : (
               <NavLink to={paths.login.getHref()}>{t('nav.login')}</NavLink>
             )}
@@ -68,9 +70,9 @@ export function RootLayout() {
         ) : null}
 
         <main>
-          {/* Suspense covers lazy route chunks AND lazy i18n namespaces (e.g. the
-              `product` namespace) so loading a namespace shows the fallback in the
-              content area only — the shell (nav, switcher) stays put. */}
+          {/* Suspense covers lazy route chunks AND lazy i18n namespaces, so loading
+              one shows the fallback in the content area only — the shell (nav,
+              switcher) stays put. */}
           <Suspense fallback={<p role="status">{t('state.loading')}</p>}>
             <Outlet />
           </Suspense>

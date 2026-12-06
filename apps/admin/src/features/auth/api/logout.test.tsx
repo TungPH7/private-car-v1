@@ -25,7 +25,7 @@ describe('logout', () => {
     setTokens({ accessToken: 'access', refreshToken: 'refresh-to-revoke' });
     let body: unknown = null;
     server.use(
-      http.post('*/auth/revocations', async ({ request }) => {
+      http.post('*/v1/auth/revocations', async ({ request }) => {
         body = await request.json();
         return new HttpResponse(null, { status: 204 });
       }),
@@ -38,7 +38,7 @@ describe('logout', () => {
 
   it('clears the tokens even when the API fails', async () => {
     setTokens({ accessToken: 'access', refreshToken: 'refresh' });
-    server.use(http.post('*/auth/revocations', () => new HttpResponse(null, { status: 503 })));
+    server.use(http.post('*/v1/auth/revocations', () => new HttpResponse(null, { status: 503 })));
     const { result } = renderHook(() => useLogout(), { wrapper });
 
     act(() => {

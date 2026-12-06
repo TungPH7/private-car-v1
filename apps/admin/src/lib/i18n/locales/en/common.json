@@ -3,11 +3,12 @@
     "title": "tungph7 codebase"
   },
   "nav": {
-    "home": "Home",
-    "products": "Products",
-    "about": "About",
+    "holidayTheme": "Holiday theme",
     "login": "Login",
-    "profile": "Profile"
+    "logout": "Sign out"
+  },
+  "holidayTheme": {
+    "title": "Holiday theme"
   },
   "language": {
     "label": "Language"
