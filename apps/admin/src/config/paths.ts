@@ -9,25 +9,14 @@
  * - `getHref` — builds a concrete URL for navigation/links (params are typed).
  */
 export const paths = {
+  /** The root of the admin, which sends the user on to the Holiday theme page. */
   home: {
     path: '/',
     getHref: () => '/',
   },
-  products: {
-    path: '/products',
-    getHref: () => '/products',
-  },
-  productDetail: {
-    path: '/products/:productId',
-    getHref: (productId: string) => `/products/${productId}`,
-  },
-  productEdit: {
-    path: '/admin/products/:productId/edit',
-    getHref: (productId: string) => `/admin/products/${productId}/edit`,
-  },
-  about: {
-    path: '/about',
-    getHref: () => '/about',
+  holidayTheme: {
+    path: '/settings/holiday-theme',
+    getHref: () => '/settings/holiday-theme',
   },
   login: {
     path: '/login',
@@ -36,14 +25,6 @@ export const paths = {
   accessDenied: {
     path: '/access-denied',
     getHref: () => '/access-denied',
-  },
-  profile: {
-    path: '/profile',
-    getHref: () => '/profile',
-  },
-  admin: {
-    path: '/admin',
-    getHref: () => '/admin',
   },
   /** Catch-all (404). Must stay last in the route table. */
   notFound: {

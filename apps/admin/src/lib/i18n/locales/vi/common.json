@@ -3,11 +3,12 @@
     "title": "tungph7 codebase"
   },
   "nav": {
-    "home": "Trang chủ",
-    "products": "Sản phẩm",
-    "about": "Giới thiệu",
+    "holidayTheme": "Theme dịp lễ",
     "login": "Đăng nhập",
-    "profile": "Hồ sơ"
+    "logout": "Đăng xuất"
+  },
+  "holidayTheme": {
+    "title": "Theme dịp lễ"
   },
   "language": {
     "label": "Ngôn ngữ"

@@ -81,8 +81,3 @@ export function adminAccount(
     NO_LOCAL_ADMIN,
   );
 }
-
-/** A short id unique to one run, so parallel runs and lanes never meet each other's products. */
-export function runId(): string {
-  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-}
