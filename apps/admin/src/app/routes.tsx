@@ -1,4 +1,4 @@
-import { redirect, type RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { RootLayout } from '@/app/layouts/root-layout';
 import { NotFoundRoute } from '@/app/routes/not-found/not-found-route';
@@ -13,14 +13,15 @@ import { ProtectedRoute } from '@/features/auth/components/protected-route';
 // - Secondary routes use `lazy` so each one lands in its own JS chunk. Auth guards
 //   are eager (small) and compose as nested pathless layout routes:
 //   ProtectedRoute (auth) → page.
-// - `/` has no page of its own: its loader sends the user on to the Holiday theme
-//   page (ADM-SET01), before anything renders.
+// - `/` has no page of its own: it replaces itself with the Holiday theme page
+//   (ADM-SET01). A <Navigate> rather than a loader redirect, so the shell paints at
+//   once: a route with a loader and no element blanks the first paint.
 export const routes: RouteObject[] = [
   {
     Component: RootLayout,
     ErrorBoundary: RouteError,
     children: [
-      { index: true, loader: () => redirect(paths.holidayTheme.getHref()) },
+      { index: true, element: <Navigate to={paths.holidayTheme.getHref()} replace /> },
       // --- Public auth routes ---
       {
         path: paths.login.path,

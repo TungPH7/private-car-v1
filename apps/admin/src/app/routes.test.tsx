@@ -1,5 +1,5 @@
 import { createMemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/app/routes';
 import { clearTokens, setTokens } from '@/lib/auth/token-storage';
@@ -28,6 +28,15 @@ describe('routes of the admin', () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/settings/holiday-theme');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('renders the shell at / at once, so the first paint is never empty', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    renderAt('/');
+
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('asks a visitor who is not signed in to sign in before the Holiday theme page', async () => {
