@@ -14,12 +14,16 @@
     "home": "Accueil"
   },
   "NotFound": {
-    "title": "404 — Page introuvable",
-    "description": "La page que vous cherchez n’existe pas ou a été déplacée."
+    "title": "Page introuvable",
+    "label": "Erreur 404",
+    "heading": "Page introuvable",
+    "description": "La page que vous avez ouverte n’existe pas ou a été déplacée.",
+    "backHome": "Retour à l’accueil"
   },
   "Error": {
     "title": "Une erreur s’est produite",
-    "description": "Impossible de terminer la requête. Si vous avez actualisé plusieurs fois de suite, le backend de démonstration limite peut-être vos requêtes : patientez un instant, puis réessayez.",
+    "heading": "Une erreur s’est produite",
+    "description": "Veuillez réessayer dans un instant.",
     "retry": "Réessayer"
   },
   "Validation": {
