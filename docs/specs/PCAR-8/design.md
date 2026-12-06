@@ -783,7 +783,7 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 | Màu | scrim | #0e1a2b59 (tối #00000080), lớp mờ sau menu mobile | mới |
 | Màu | chấm app chat | WhatsApp #25d366, KakaoTalk #fee500 (icon #191919), LINE #06c755, Zalo #0068ff, Messenger #0084ff, Call màu blue; logo chính thức thay chấm ở Epic F05 | mới |
 | Font | font-sans | Zalando Sans variable 400–800 (latin, latin-ext, vietnamese, mỗi file khoảng 65 KB), SIL OFL 1.1; dùng 400, 600, 700, 800; trang en, vi, fr | mới |
-| Font | font-sans-ko / font-sans-ja / font-sans-zh | Zalando Sans cho chữ Latin và số, rồi Noto Sans KR / JP / SC 400 và 700, chỉ tải trên trang của ngôn ngữ đó; letter-spacing 0, đậm tối đa 700, line-height nội dung 1.75 | mới |
+| Font | font-sans-ko / font-sans-ja / font-sans-zh | Zalando Sans cho chữ Latin và số, rồi font CJK của máy; letter-spacing 0, đậm tối đa 700, line-height nội dung 1.75 | mới |
 | Font | display / display-sm | 56/60 800 -0.025em; 36/40 800 -0.02em dưới 900px. H1 của hero | mới |
 | Font | h2 / h2-sm | 32/38 800 -0.02em; 26/32 800 dưới 600px. H1 của USR-ERR01 | mới |
 | Font | lead / body / body-sm | 18/29, 16/26, 14/22, cùng 400 | mới |

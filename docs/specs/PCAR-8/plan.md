@@ -36,10 +36,18 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
   - Zalando Sans variable qua `next/font/google`:
     - `subsets: ['latin']` nên chỉ file latin được preload;
     - latin-ext và vietnamese vẫn tải theo `unicode-range`;
-    - `display: 'swap'` với font dự phòng có số đo khớp, Next tự tính.
-  - Noto Sans KR, JP, SC 400 và 700:
-    - `preload: false`, `display: 'optional'`, để đổi font không làm xê dịch bố cục;
-    - chỉ gắn class của font vào `<html>` ở trang `ko`, `zh`, `ja`.
+    - `display: 'swap'` với font dự phòng có số đo khớp, khai tay trong `base.css`, vì Next 16.4.6 không có số đo của Zalando Sans: face `'Zalando Sans Fallback'` trên `local('Arial')`, và `fonts.ts` tắt `adjustFontFallback`. Bốn giá trị và cách tính ở `docs/design-system/web.md`;
+    - Lighthouse thấy CLS lớn hơn 0 vì đổi font thì đổi sang `display: 'optional'`.
+  - Chữ Hàn, Nhật, Trung dùng font của máy; web không tải file font CJK nào (AC16, bạn chọn ngày 2026-12-06):
+    - lý do: next/font đưa CSS của mọi font một module khai vào CSS của mọi trang nạp module đó, và CSS của mỗi font Noto khoảng 60 KB sau nén. Nạp ở layout thì vượt ngân sách CSS của NFR4; nạp riêng ở trang của ngôn ngữ đó thì `/ja` chặn render thêm khoảng 30 KB CSS, rủi ro cho FCP ≤ 0,9 s của AC39;
+    - chồng font ở `tokens.css`, mỗi chồng mở đầu bằng `var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback'` cho chữ Latin và số:
+      - `--font-sans-ko`: `'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif`;
+      - `--font-sans-ja`: `'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif`;
+      - `--font-sans-zh`: `'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif`;
+    - iOS và macOS có Apple SD Gothic Neo, Hiragino, PingFang; Windows có Malgun Gothic, Yu Gothic, Meiryo, Microsoft YaHei; Android có Noto Sans CJK;
+    - `base.css` chọn chồng theo `:lang()`, như Task 1 đã làm; không trang nào gắn class font theo ngôn ngữ;
+    - kiểm AC16: E2E đọc `font-family` tính ra ở `/ko`, `/zh`, `/ja`, `/en`, và thấy trang không tải file font nào ngoài Zalando Sans. Runner Linux có thể thiếu font CJK, nên E2E không chụp ảnh để tìm ô vuông; QA xem bằng mắt trên trình duyệt có font CJK của hệ điều hành;
+    - ảnh chia sẻ vẫn dùng font Noto, tải ở server (mục Ảnh chia sẻ).
   - Admin tự host Zalando Sans variable, không qua gói npm:
     - ba file woff2 của Google Fonts, latin, latin-ext và vietnamese, ở `apps/admin/src/assets/fonts/zalando-sans/`, kèm `OFL.txt` của font;
     - nguồn: CSS2 API `https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@400..800` (file bản `v3`, khoảng 38, 19 và 9 KB) và `ofl/zalandosans/OFL.txt` của repo `google/fonts`. Giữ nguyên file như Google phát hành, không tự cắt subset hay sửa: "Zalando" là Reserved Font Name của OFL, nên bản tự sửa không được mang tên đó;
@@ -281,7 +289,7 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
 ### Phase 1: Design system và dọn nền
 
 - [ ] Task 1: Design system của web · fe-dev · level standard
-  - Design System của `design.md`, app web: `src/styles/tokens.css` (4 tổ hợp `data-mode`, `data-holiday`), `src/styles/base.css` (`@layer`, reset, kiểu chữ), `src/styles/components.css` (`ld-btn`, `ld-iconbtn`, `ld-chip`, `ld-wordmark`, `ld-glass*`, `ld-menu`, `ld-seg`, `ld-chat`), `src/config/fonts.ts`, `layout.tsx`. Viết `docs/design-system/web.md`. Thay Inter của template.
+  - Design System của `design.md`, app web: `src/styles/tokens.css` (4 tổ hợp `data-mode`, `data-holiday`; chồng font theo mục Font của Architecture Decisions), `src/styles/base.css` (`@layer`, reset, kiểu chữ, font dự phòng của Zalando Sans), `src/styles/components.css` (`ld-btn`, `ld-iconbtn`, `ld-chip`, `ld-wordmark`, `ld-glass*`, `ld-menu`, `ld-seg`, `ld-chat`), `src/config/fonts.ts`, `layout.tsx`. Viết `docs/design-system/web.md`. Thay Inter của template.
 - [ ] Task 2: Design system của admin · fe-dev · level standard
   - Design System của `design.md`, app admin: `src/styles/tokens.css` (4 tổ hợp, tường và quầng màu), `src/styles/global.css` (ba `@font-face` của Zalando Sans), `src/styles/components.css` (`.side`, `.nav-item`, `.top`, `.card`, `.btn`, `.icon-btn`, `.switch`, `.pill`, `.ptile`, `.input`, `.seg`), vân nhiễu tự tạo. Font tự host ở `src/assets/fonts/zalando-sans/`: ba file woff2 (latin, latin-ext, vietnamese) và `OFL.txt`, theo mục Font của Architecture Decisions. Viết `docs/design-system/admin.md`, gồm nguồn và bản của font.
 - [ ] Task 3: Lược đồ của Epic: theme dịp lễ, cài đặt site và quyền đổi theme · be-dev · level heavy: migration chạy trên DB của Production, gán quyền mới cho ADMIN, và CHECK của kênh liên hệ là lớp chặn link độc đầu tiên (NFR11)
@@ -309,7 +317,7 @@ Task 1, Task 2, Task 3 và Task 4 build cùng lúc (bốn lane: web, admin và h
 ### Phase 2: Khung web, nền SEO và khung admin
 
 - [ ] Story 8: Sáu ngôn ngữ và định tuyến của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
-  - AC12–AC16; USR-HOME01.5, USR-ERR01 (`lang`). `src/config/i18n.ts` (danh sách duy nhất), `src/i18n/routing.ts`, `src/proxy.ts`, `src/components/language-switcher.tsx` và CSS module, `layout.tsx` (font CJK theo ngôn ngữ); `messages/{ko,zh,ja,fr}.json`.
+  - AC12–AC16; USR-HOME01.5, USR-ERR01 (`lang`). `src/config/i18n.ts` (danh sách duy nhất), `src/i18n/routing.ts`, `src/proxy.ts`, `src/components/language-switcher.tsx` và CSS module, `layout.tsx` (`lang` theo thẻ BCP 47 của `i18n.ts`); `messages/{ko,zh,ja,fr}.json`. Không tải font CJK nào (mục Font của Architecture Decisions).
 - [ ] Story 9: Thương hiệu và kênh liên hệ từ api (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-HOME01, USR-ERR01
   - AC25, AC30 (giá trị từ cấu hình; giới hạn 30 giây ở Story 25), AC31; USR-HOME01.14, USR-HOME01.15, USR-HOME01.19. API Contract "Cài đặt site".
   - BE: `feature/site` gồm `SiteSettingsController`, `SiteSettingsService`, `SiteSettingsRepository`, `SiteSettingsResponse`; `SecurityConfig` (GET mở).
@@ -429,6 +437,7 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 | Matcher của một endpoint ghi dưới `/api/v1/` đặt sau matcher `/api/**` đang mở, nên endpoint đó không cần token | High | Architecture Decisions ghi thứ tự; integration test 401, 403 của Task 4 và của AC26; Task 4 và Story 26 ở level heavy |
 | Webhook không tới web (alias sai, secret lệch) | Medium | Api log ERROR khi hết lượt; cache tự hết sau 15 phút; checkpoint Phase 4 kiểm 30 giây trên Development |
 | CSP của admin chặn một phần của bundle, và chỉ lộ ra trong container | Medium | Task 19 chạy image của admin ở máy; QA trên Development đọc console |
+| Chữ Hàn, Nhật, Trung dùng font của máy, nên trông khác nhau giữa các hệ điều hành, và máy không có font CJK nào hiện ô vuông | Low | Chồng font có font sẵn của iOS, macOS, Windows và Android, kết thúc bằng Noto Sans CJK; ảnh chia sẻ vẫn dùng Noto, vẽ ở server. Cần Noto trên trang thì đó là quyết định mới về ngân sách CSS (mục Font của Architecture Decisions) |
 | Google Fonts không trả font cho ảnh chia sẻ | Low | Trả 503 không cache, crawler hỏi lại; font đã tải nằm trong cache tới khi web khởi động lại |
 | Cache trong bộ nhớ không dùng chung khi chạy nhiều bản web | Low | Mỗi môi trường một container web; nhiều bản là một ADR mới với cache handler dùng chung (ADR-0002) |
 | Next 16.4 khác kiến thức sẵn có của agent | Medium | Dev đọc `node_modules/next/dist/docs/` trước khi viết code, như `apps/web/AGENTS.md` |
@@ -444,3 +453,5 @@ Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý cả ba đề xu�
 Cùng ngày, bạn chọn đặt version của api trong URL, `/api/v1/`, thay luật API-008 của quy ước api: ADR-0006, Task 4, và mục "Version của api trong URL" của Architecture Decisions.
 
 Ngày 2026-12-06, bạn bỏ `@fontsource-variable/zalando-sans`: admin tự host ba file woff2 của Zalando Sans trong `src/`, kèm `OFL.txt`. Mục Font của Architecture Decisions, Task 2, và dòng font của admin trong Tech Stack của SPEC và của [system-design.md](system-design.md).
+
+Cùng ngày, ở PR của Task 1 (PCAR-9), bạn chọn để chữ Hàn, Nhật, Trung dùng font của máy, không tải font Noto nào (AC16 đổi theo). Font dự phòng của Zalando Sans được khai tay, vì Next 16.4.6 không tự tính được. Ghi ở: mục Font của Architecture Decisions, Task 1, Story 8 và Risks and Mitigations của plan; AC16, NFR4 và dòng "Font của web" của Tech Stack trong SPEC; dòng font của web trong [system-design.md](system-design.md); dòng font-sans-ko / -ja / -zh của [design.md](design.md).
