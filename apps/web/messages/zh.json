@@ -41,5 +41,11 @@
     "light": "浅色",
     "dark": "深色",
     "system": "跟随系统"
+  },
+  "Footer": {
+    "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。"
+  },
+  "ContactChannel": {
+    "phone": "致电"
   }
 }

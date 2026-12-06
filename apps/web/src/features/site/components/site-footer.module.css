@@ -1,0 +1,49 @@
+/* The footer of the web (USR-HOME01.14, USR-HOME01.19), `ld-footer` of the design of PCAR-8. In this Epic it has the
+   brand block only, so no grid of columns yet. */
+.footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+}
+
+.inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-8) var(--space-10);
+}
+
+/* "rộng tối đa 320px" of USR-HOME01.14, in rem so that it follows the font size the visitor picks. */
+.description {
+  max-width: 20rem;
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-8);
+  border-top: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.copyright {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  .inner {
+    padding: var(--space-12) var(--space-4) var(--space-8);
+  }
+
+  .bottom {
+    padding: var(--space-5) var(--space-4);
+  }
+}

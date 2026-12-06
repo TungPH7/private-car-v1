@@ -1,22 +1,28 @@
 /**
- * Model của feature `site` — tầng THẤP NHẤT trong một feature.
- *
- * Quy ước `model/`: chỉ chứa **type/schema + logic THUẦN** (no React, no UI, no I/O).
- * Vì sao tách ra: hàm thuần là nơi **dễ test nhất** và **bug hay nằm** → đẩy logic
- * xuống đây, giữ component "mỏng" (chiến lược test server-first, folder 05).
+ * Pure logic of the `site` feature: no React, no I/O, so it is tested without rendering.
  */
-
-export type SiteIdentity = {
-  /** Tên thương hiệu hiển thị cho người dùng. */
-  name: string;
-};
 
 /**
- * Tạo dòng bản quyền cho footer.
- *
- * HÀM THUẦN: cùng input → cùng output, không I/O, không phụ thuộc React →
- * **unit-test trực tiếp** (không cần render, không cần MSW).
+ * The copyright line of the footer (USR-HOME01.19): the sign, the year, then the brand name of the configuration
+ * (AC30). It has no word to translate, so it is the same in every language.
  */
-export function buildCopyrightNotice(identity: SiteIdentity, year: number): string {
-  return `© ${year} ${identity.name}. All rights reserved.`;
+export function buildCopyrightNotice(brandName: string, year: number): string {
+  return `© ${year} ${brandName}`;
+}
+
+/** The two parts of the wordmark: the words before the last one, and the last word, in the accent colour. */
+export interface WordmarkParts {
+  /** Every word but the last, with the space before the last word; empty for a name of one word. */
+  readonly lead: string;
+  readonly accent: string;
+}
+
+/**
+ * Splits the brand name of the configuration for the wordmark `ld-wordmark` of the design system: its last word takes
+ * `ld-wordmark__accent`, so the wordmark follows any brand name with no change of code.
+ */
+export function splitWordmark(brandName: string): WordmarkParts {
+  const words = brandName.trim().split(/\s+/);
+  const accent = words.pop() ?? '';
+  return { lead: words.length > 0 ? `${words.join(' ')} ` : '', accent };
 }
