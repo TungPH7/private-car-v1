@@ -3,55 +3,47 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
+import { useBrandName } from '~/features/site/components/brand-name';
+import { ErrorView } from '~/features/site/components/error-view';
 import { captureError } from '~/lib/monitoring/capture-error';
+import { formatPageTitle } from '~/lib/seo/page-title';
 
 /**
- * Error Boundary cho segment `[locale]` (fix folder 12: render-error làm SẬP app).
+ * The page of a render error under `[locale]`, in the layout of USR-ERR01 of PCAR-8 with no label: "Something went
+ * wrong", "Please try again in a moment." and "Try again", in the language of the URL, between the header and the
+ * footer of the layout. A render error before the first byte answers HTTP 500 (ADR-0002).
  *
- * VÌ SAO cần file này: route `/products` fetch data qua DAL (`getProducts`). Khi backend trả lỗi
- * (vd **429** do rate-limit khi bấm "Refresh products" liên tục) → `request()` ném `ApiError` LÚC
- * RENDER. Không có Error Boundary nào trong `app/` ⇒ lỗi render leo tới root ⇒ **sập cả trang**
- * (overlay dev / trang lỗi prod). Next bọc CHILDREN của segment trong React Error Boundary này nên
- * lỗi được BẮT tại đây → hiện UI dự phòng thay vì sập.
+ * SEO section of the SPEC: no canonical or hreflang, and noindex. Next writes noindex and the title of the layout into
+ * the `<head>` of a 500 response; the title and the noindex here, which React puts in `<head>`, hold once the page has
+ * rendered in the browser, where the head of the failed page would replace them.
  *
- * Đặc thù `error.tsx` (Next.js App Router):
- *  - **BẮT BUỘC `'use client'`** — Error Boundary chạy ở client.
- *  - Bắt lỗi của page + các segment CON, NHƯNG **không** bắt lỗi của chính `[locale]/layout.tsx`
- *    (lỗi trong layout phải do boundary của segment CHA bắt → đó là việc của `app/global-error.tsx`).
- *    Vì vậy nó render BÊN TRONG `[locale]/layout` → vẫn còn `LanguageSwitcher`/`SiteFooter` +
- *    `NextIntlClientProvider`, nên `useTranslations` đọc đúng locale (i18n forward sẵn xuống client).
- *  - ⭐ **`unstable_retry()` (Next 16.2)** thay `reset()`: re-FETCH + render lại boundary. Hợp với
- *    lỗi data transient như **429** (cửa sổ rate-limit ~60s qua → fetch lại là khỏi). `reset()` (cũ)
- *    chỉ render lại KHÔNG đảm bảo fetch lại. (`unstable_` = API có thể đổi; docs Next hiện khuyên dùng
- *    nó cho mọi recovery.)
- *  - ⚠️ **Production:** Next che `error.message` (chỉ còn `error.digest`) để KHÔNG rò nội bộ ra
- *    client; message/stack thật chỉ log ở SERVER. ⇒ KHÔNG branch theo `error.status`/message ở đây.
- *    (Phân loại lỗi theo taxonomy domain làm ở SERVER qua `normalizeError` — folder 17.)
+ * It does not catch an error of `[locale]/layout.tsx` itself: that one reaches `app/global-error.tsx`. In production
+ * the error of a server component arrives with its digest only, which `captureError` reports so that it matches the
+ * full record `onRequestError` wrote on the server (instrumentation.ts).
  */
-export default function LocaleError({
-  error,
-  unstable_retry,
-}: {
-  error: Error & { digest?: string };
-  unstable_retry: () => void;
-}) {
+export default function LocaleError({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations('Error');
+  const brandName = useBrandName();
 
   useEffect(() => {
-    // Báo lỗi qua seam observability (folder 18) thay cho `console.error` trần. Phía CLIENT, prod
-    // che message (chỉ còn digest) → `captureError` chuẩn hoá + log digest để khớp với bản ghi ĐẦY
-    // ĐỦ mà `onRequestError` đã ghi phía SERVER (instrumentation.ts). captureError nuốt-an-toàn
-    // (fire-and-forget) nên không làm hỏng UI dự phòng. Xem doc 02 (double-capture là CỐ Ý).
-    captureError(error, { source: 'react-error-boundary', digest: error.digest });
+    const digest = error instanceof Error && 'digest' in error ? error.digest : undefined;
+    captureError(error, { source: 'react-error-boundary', digest });
   }, [error]);
 
   return (
-    <main role="alert">
-      <h1>{t('title')}</h1>
-      <p>{t('description')}</p>
-      <button type="button" onClick={() => unstable_retry()}>
-        {t('retry')}
-      </button>
-    </main>
+    <>
+      <title>{formatPageTitle(t('title'), brandName)}</title>
+      <meta name="robots" content="noindex" />
+      <ErrorView
+        heading={t('heading')}
+        description={t('description')}
+        action={
+          // retry() fetches the segment again and renders it: right for a passing failure of the data.
+          <button type="button" className="ld-btn ld-btn--primary" onClick={() => retry()}>
+            {t('retry')}
+          </button>
+        }
+      />
+    </>
   );
 }

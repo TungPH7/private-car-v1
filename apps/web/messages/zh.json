@@ -14,12 +14,16 @@
     "home": "首页"
   },
   "NotFound": {
-    "title": "404 — 找不到页面",
-    "description": "您查找的页面不存在或已被移动。"
+    "title": "找不到页面",
+    "label": "错误 404",
+    "heading": "找不到页面",
+    "description": "您打开的页面不存在或已移动。",
+    "backHome": "返回首页"
   },
   "Error": {
     "title": "出错了",
-    "description": "无法完成该请求。如果您连续多次刷新，演示后端可能正在限制请求频率，请稍候再试。",
+    "heading": "出错了",
+    "description": "请稍后再试。",
     "retry": "重试"
   },
   "Validation": {

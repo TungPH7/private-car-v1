@@ -23,6 +23,17 @@
   border-radius: var(--radius-full);
 }
 
+/* USR-ERR01.1: on a page with no image or gradient behind the bar, such as the 404 page, the bar is solid: surface,
+   a line and shadow-sm in place of the glass, which the design system puts on an image or a gradient only. Such a
+   page marks its main with data-header="solid" (error-view.tsx). */
+:global(body:has(main[data-header='solid'])) .header {
+  border-color: var(--line);
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--shadow-sm);
+}
+
 /* The theme button, the language switcher and "Chat with us", on the right. */
 .end {
   display: flex;

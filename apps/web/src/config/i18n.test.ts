@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
 
-import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, localeOfPathname, localeSettings, locales } from '~/config/i18n';
 
 // The one list of languages of the web (ADR-0004): route, sitemap, hreflang, og:locale and the language switcher all
 // read it. Values from the SEO section of the SPEC of PCAR-8 and USR-HOME01.5 of its design.md.
@@ -66,5 +66,18 @@ describe('isLocale', () => {
     expect(isLocale('de')).toBe(false);
     expect(isLocale('EN')).toBe(false);
     expect(isLocale('zh-Hans')).toBe(false);
+  });
+});
+
+describe('localeOfPathname', () => {
+  test('reads the language of a path from its first segment', () => {
+    expect(localeOfPathname('/vi/khong-co')).toBe('vi');
+    expect(localeOfPathname('/zh')).toBe('zh');
+  });
+
+  test('falls back to en for an unsupported prefix such as /de, or no prefix (AC15)', () => {
+    expect(localeOfPathname('/de')).toBe('en');
+    expect(localeOfPathname('/')).toBe('en');
+    expect(localeOfPathname('')).toBe('en');
   });
 });

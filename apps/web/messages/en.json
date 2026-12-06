@@ -14,12 +14,16 @@
     "home": "Home"
   },
   "NotFound": {
-    "title": "404 — Page not found",
-    "description": "The page you are looking for doesn't exist or has been moved."
+    "title": "Page not found",
+    "label": "Error 404",
+    "heading": "Page not found",
+    "description": "The page you opened does not exist or has moved.",
+    "backHome": "Back to home"
   },
   "Error": {
     "title": "Something went wrong",
-    "description": "We couldn't complete that request. If you refreshed several times in a row, the demo backend may be rate-limiting you — please wait a moment and try again.",
+    "heading": "Something went wrong",
+    "description": "Please try again in a moment.",
     "retry": "Try again"
   },
   "Validation": {
