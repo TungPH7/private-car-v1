@@ -44,7 +44,9 @@
     "label": "テーマ",
     "light": "ライト",
     "dark": "ダーク",
-    "system": "システム"
+    "system": "デバイスに合わせる",
+    "switchToDark": "ダークモードに切り替える",
+    "switchToLight": "ライトモードに切り替える"
   },
   "Header": {
     "chat": "チャットで相談"

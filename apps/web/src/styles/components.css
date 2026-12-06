@@ -310,6 +310,7 @@
   }
 
   .ld-seg__btn {
+    position: relative;
     display: inline-grid;
     place-items: center;
     width: var(--seg-btn);
@@ -328,6 +329,32 @@
   .ld-seg__btn svg {
     width: var(--icon-md);
     height: var(--icon-md);
+  }
+
+  /* The touch area grows to --tap-min in height (NFR25). On desktop not in width: the buttons sit --seg-gap apart, as
+     the design draws them, and a wider area would take the edge of the next button. */
+  .ld-seg__btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, var(--tap-min));
+    translate: 0 -50%;
+  }
+
+  /* Under 900px the touch area is --tap-min wide too, centred on the button, and the gap grows to what the buttons
+     lack of --tap-min, so neighbouring areas touch without overlapping (NFR25). The buttons keep their size. */
+  @media (max-width: 899px) {
+    .ld-seg {
+      gap: max(var(--seg-gap), var(--tap-min) - var(--seg-btn));
+    }
+
+    .ld-seg__btn::before {
+      left: 50%;
+      width: max(100%, var(--tap-min));
+      translate: -50% -50%;
+    }
   }
 
   .ld-seg__btn[aria-pressed='true'] {

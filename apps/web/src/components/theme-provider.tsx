@@ -4,6 +4,8 @@ import { type ReactNode } from 'react';
 
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 
+import { DEFAULT_THEME_CHOICE, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '~/config/theme';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DEV-ONLY — nuốt cảnh báo FALSE-POSITIVE của React 19: "Encountered a script tag
 // while rendering React component". next-themes chèn <script> anti-FOUC; React 19
@@ -37,35 +39,26 @@ if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
 }
 
 /**
- * Seam điều khiển theme (S4) — MỘT chỗ DUY NHẤT cấu hình next-themes cho toàn app.
+ * The light and dark theme of the web (ADR-0003, AC18, AC19 of PCAR-8), the one place that sets up next-themes.
  *
- * Vì sao next-themes (KHÔNG cookie, KHÔNG tự xây) — để GIỮ PPR dưới cacheComponents:
- *  - Theme được giải HOÀN TOÀN phía client (localStorage + blocking script next-themes
- *    chèn vào <head>) → server KHÔNG đọc request-time. Cách "có vẻ server-first hơn" là
- *    đọc cookie ở root layout để set <html data-theme> lại VỠ static shell TOÀN APP
- *    (đúng bài học folder 17: "Uncached data outside <Suspense> tại layout") → giết PPR
- *    mọi route. Nghịch lý: localStorage-client lại là lựa chọn đúng cho kiến trúc PPR.
- *  - `attribute="data-mode"` (ADR-0003) → `data-mode="light|dark"` on <html>, which the
- *    four theme blocks of `src/styles/tokens.css` read together with `data-holiday`. An
- *    attribute of its own leaves the class of next/font on <html> alone. The script sets
- *    it BEFORE hydration → <html> differs → `suppressHydrationWarning` covers it.
- *  - Anti-FOUC: blocking script chạy ĐỒNG BỘ trước paint (next-themes lo, đọc localStorage
- *    + resolve `system` qua matchMedia). `disableTransitionOnChange` tắt CSS transition
- *    lúc đổi để không "nháy" màu. `enableColorScheme` (mặc định) → next-themes set
- *    `color-scheme` cho control gốc (scrollbar/input) khớp theme — nên tokens.css KHÔNG
- *    khai color-scheme (1 chủ-sở-hữu).
- *  - Inline script của next-themes hợp CSP folder 19 (`script-src 'self' 'unsafe-inline'`,
- *    no-nonce để giữ PPR) — KHÔNG cần truyền `nonce`.
- *
- * Là Client Component ở gần root NHƯNG KHÔNG đọc request-time / KHÔNG `Math.random()`
- * (khác provider Redux folder 14) → an toàn ở static shell. (Verify: `next build` mọi
- * route vẫn `◐` sau khi mount provider này.)
+ * - `attribute="data-mode"` puts `data-mode="light|dark"` on `<html>`, which the four theme blocks of tokens.css read
+ *   with `data-holiday`. An attribute of its own leaves the class of next/font on `<html>` alone.
+ * - `defaultTheme="system"` and `enableSystem`: a visitor who has chosen nothing gets the theme of the device, and
+ *   follows it when it changes.
+ * - The choice lives in localStorage, never in a cookie (NFR20), so the server reads nothing of the request for it.
+ * - First frame (AC18): next-themes renders a small blocking script at the start of `<body>`, before any content, that
+ *   reads localStorage and `prefers-color-scheme` and sets `data-mode` and `color-scheme` before the first paint. It
+ *   changes `<html>` before hydration, which `suppressHydrationWarning` on `<html>` covers. tokens.css declares no
+ *   `color-scheme`: next-themes owns it.
+ * - `disableTransitionOnChange` turns CSS transitions off while the theme changes, so the colours do not fade one by one.
+ * - The inline script fits the CSP of the web (`script-src 'self' 'unsafe-inline'`), with no nonce.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
-      attribute="data-mode"
-      defaultTheme="system"
+      attribute={THEME_ATTRIBUTE}
+      storageKey={THEME_STORAGE_KEY}
+      defaultTheme={DEFAULT_THEME_CHOICE}
       enableSystem
       disableTransitionOnChange
     >
