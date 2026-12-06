@@ -12,7 +12,7 @@ import { ThemeProvider } from '~/components/theme-provider';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
-import { defaultLocale, isLocale, type Locale } from '~/config/i18n';
+import { defaultLocale, isLocale, type Locale, locales } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { getSiteUrl } from '~/lib/seo/site-url';
@@ -34,11 +34,20 @@ const OG_LOCALES: Record<Locale, { current: string; alternate: string[] }> = {
 
 /**
  * Every route of `[locale]` renders at request time (ADR-0002): the public URL, and later the indexing flag and the
- * brand, are read when the server runs, never written into the build (NFR15). No `generateStaticParams`, so `next
- * build` lists no static page of `[locale]`, on purpose. `instant = false` lets this layout block on `connection()`
- * with no `<Suspense>` around it, so `<head>` is complete and `notFound()` answers a real 404 before the first byte.
+ * brand, are read when the server runs, never written into the build (NFR15). `instant = false` lets this layout block
+ * on `connection()` with no `<Suspense>` around it, so `<head>` is complete and `notFound()` answers a real 404 before
+ * the first byte, and `next build` prerenders no page of `[locale]`, on purpose.
  */
 export const instant = false;
+
+/**
+ * The locales, for the build only. Next 16.4 with Cache Components refuses to build a root layout whose root param has
+ * no value here ("A required root parameter (locale) was not provided in generateStaticParams"), so the function stays,
+ * although ADR-0002 meant to drop it. It prerenders nothing: `connection()` below stops every prerender of `[locale]`.
+ */
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 /**
  * Metadata GỐC (folder 21) — Next merge NÔNG từ gốc xuống nên đây là mặc định cho MỌI trang con:
