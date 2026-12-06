@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCopyrightNotice, splitWordmark } from '~/features/site/model/site';
+import {
+  buildCopyrightNotice,
+  findChatWithUsLink,
+  splitWordmark,
+} from '~/features/site/model/site';
+import { buildContactLinks } from '~/lib/site-settings/contact-links';
 
 describe('buildCopyrightNotice', () => {
   it('writes the sign, the year, then the brand name of the configuration (USR-HOME01.19)', () => {
@@ -26,5 +31,23 @@ describe('splitWordmark', () => {
 
   it('ignores the spaces around the brand name and between its words', () => {
     expect(splitWordmark('  Lantern   Drivers ')).toEqual({ lead: 'Lantern ', accent: 'Drivers' });
+  });
+});
+
+describe('findChatWithUsLink', () => {
+  it('AC4 gives the WhatsApp link, the main channel, for "Chat with us"', () => {
+    const links = buildContactLinks({ zalo: '15555550101', whatsapp: '15555550100' });
+
+    expect(findChatWithUsLink(links)).toEqual({
+      channel: 'whatsapp',
+      href: 'https://wa.me/15555550100',
+      external: true,
+    });
+  });
+
+  it('AC4 gives nothing when WhatsApp has no value, even when other channels have one', () => {
+    const links = buildContactLinks({ zalo: '15555550101', phone: '15555550102' });
+
+    expect(findChatWithUsLink(links)).toBeUndefined();
   });
 });

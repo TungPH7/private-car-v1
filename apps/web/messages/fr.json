@@ -42,6 +42,9 @@
     "dark": "Sombre",
     "system": "Système"
   },
+  "Header": {
+    "chat": "Discuter avec nous"
+  },
   "Footer": {
     "description": "Voitures privées avec chauffeurs locaux à Da Nang, Hoi An, Hué, Quang Tri et Quang Binh."
   },

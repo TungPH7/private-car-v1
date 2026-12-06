@@ -1,3 +1,5 @@
+import { type ContactLink } from '~/lib/site-settings/contact-links';
+
 /**
  * Pure logic of the `site` feature: no React, no I/O, so it is tested without rendering.
  */
@@ -25,4 +27,12 @@ export function splitWordmark(brandName: string): WordmarkParts {
   const words = brandName.trim().split(/\s+/);
   const accent = words.pop() ?? '';
   return { lead: words.length > 0 ? `${words.join(' ')} ` : '', accent };
+}
+
+/**
+ * The link of "Chat with us" in the header and the mobile menu (USR-HOME01.6): WhatsApp, the main channel, when it has
+ * a well-formed value; otherwise nothing, and the button does not show (AC4, AC31).
+ */
+export function findChatWithUsLink(links: readonly ContactLink[]): ContactLink | undefined {
+  return links.find((link) => link.channel === 'whatsapp');
 }

@@ -1,0 +1,61 @@
+/* The header of the web (USR-HOME01.1), `ld-header` of the design of PCAR-8: a pill of glass, ld-glass of
+   components.css, at the top of the page. It stays where it is when the page scrolls, so the glass never blurs again
+   on each frame of a scroll (AC40). */
+
+/* Where the bar sits: 16px from the top, its two edges on the 1200px column of the hero's text, which starts 32px
+   inside the column, less the 24px padding of the bar; 8px from the top and the sides under 900px. */
+.bar {
+  --column-x: max(var(--space-6), calc((100% - var(--content-max)) / 2 + var(--space-8)));
+
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) calc(var(--column-x) - var(--space-6)) 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--header-h);
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border-radius: var(--radius-full);
+}
+
+/* The theme button, the language switcher and "Chat with us", on the right. */
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .header {
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 899px) {
+  .bar {
+    padding: var(--space-2) var(--space-2) 0;
+  }
+
+  .header {
+    gap: var(--space-1);
+    padding-left: var(--space-4);
+  }
+
+  .header :global(.ld-wordmark) {
+    font-size: var(--text-wordmark-sm);
+  }
+
+  /* "Chat with us" keeps its icon only: a round button of --control-sm. */
+  .chat {
+    width: var(--control-sm);
+    padding: 0;
+  }
+
+  .chatText {
+    display: none;
+  }
+}

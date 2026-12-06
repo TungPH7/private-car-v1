@@ -1,0 +1,49 @@
+import { useTranslations } from 'next-intl';
+
+import { LanguageSwitcher } from '~/components/language-switcher';
+import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { Wordmark } from '~/features/site/components/wordmark';
+import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
+
+import styles from './site-header.module.css';
+
+interface SiteHeaderProps {
+  /** The brand name of the configuration (AC30). */
+  brandName: string;
+  /** The link of "Chat with us", WhatsApp, when it has a well-formed value (AC4, AC31). */
+  chatLink?: ContactLinkModel | undefined;
+}
+
+/**
+ * The header of the web (USR-HOME01.1): the wordmark [2], the language switcher [5] and "Chat with us" [6], on a pill
+ * of glass at the top of the page that does not stick when the page scrolls (NFR7). A server component, so the bar is
+ * in the HTML of the server (NFR4); the language switcher is the only client island in it. The main menu [3] has no
+ * item with a page in this Epic, so it does not show (AC6); the theme button [4] and the menu button [7] come with
+ * their own items, at the start and the end of the group on the right.
+ */
+export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
+  const t = useTranslations('Header');
+
+  return (
+    <div className={styles.bar}>
+      <header className={`ld-glass ${styles.header}`}>
+        <Wordmark brandName={brandName} />
+        <div className={styles.end}>
+          <LanguageSwitcher />
+          {/* USR-HOME01.6: no button at all when WhatsApp has no value, so there is never a dead link (AC4, AC31).
+              Under 900px it keeps its icon only, and its aria-label gives it the same name. */}
+          {chatLink ? (
+            <ContactLink
+              link={chatLink}
+              className={`ld-btn ld-btn--primary ld-btn--sm ${styles.chat}`}
+              ariaLabel={t('chat')}
+            >
+              <ContactIcon />
+              <span className={styles.chatText}>{t('chat')}</span>
+            </ContactLink>
+          ) : null}
+        </div>
+      </header>
+    </div>
+  );
+}
