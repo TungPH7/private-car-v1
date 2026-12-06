@@ -49,7 +49,10 @@
     "switchToLight": "ライトモードに切り替える"
   },
   "Header": {
-    "chat": "チャットで相談"
+    "chat": "チャットで相談",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "menu": "メニュー"
   },
   "Footer": {
     "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。"

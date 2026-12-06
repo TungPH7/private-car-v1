@@ -1,0 +1,223 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { MobileMenu } from '~/features/site/components/mobile-menu';
+import { buildContactLinks } from '~/lib/site-settings/contact-links';
+import { renderWithProviders, screen, within } from '~/testing/render';
+
+// The mobile menu of the web (USR-HOME01.7 of PCAR-8, AC3, AC6): "Open menu" opens a modal dialog named "Menu" with the
+// wordmark, "Close menu", the six languages, the theme switch and "Chat with us"; no link of a page not made yet. The
+// close button and Escape close it and give the focus back to "Open menu"; Tab stays in it.
+//
+// jsdom has <dialog> but neither showModal() nor close(): a fake of the two, faithful to what the page needs (the open
+// attribute, and the close event), stands in for them. e2e/mobile-menu.spec.ts runs the real dialog of Chrome.
+vi.mock('~/i18n/navigation', () => ({
+  usePathname: () => '/',
+  getPathname: ({ href, locale }: { href: string; locale: string }) =>
+    href === '/' ? `/${locale}` : `/${locale}${href}`,
+}));
+vi.mock('next-themes', () => ({
+  useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
+}));
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
+const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
+
+async function openMenu(locale: 'en' | 'vi' = 'en', withChat = true) {
+  const rendered = renderWithProviders(
+    <MobileMenu brandName="Lantern Drivers" chatLink={withChat ? whatsappLink : undefined} />,
+    { locale },
+  );
+  await rendered.user.click(
+    screen.getByRole('button', { name: locale === 'vi' ? 'Mở menu' : 'Open menu' }),
+  );
+  return {
+    ...rendered,
+    dialog: screen.getByRole('dialog', { name: locale === 'vi' ? 'Menu của trang' : 'Menu' }),
+  };
+}
+
+describe('<MobileMenu />', () => {
+  it('AC3 has an "Open menu" button, closed, that controls the menu', () => {
+    renderWithProviders(<MobileMenu brandName="Lantern Drivers" chatLink={whatsappLink} />);
+
+    const opener = screen.getByRole('button', { name: 'Open menu' });
+    expect(opener).toHaveAttribute('aria-expanded', 'false');
+    expect(opener).toHaveAttribute('type', 'button');
+    expect(opener).toHaveClass('ld-iconbtn');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.getElementById(opener.getAttribute('aria-controls') ?? '')?.tagName).toBe(
+      'DIALOG',
+    );
+  });
+
+  it('AC3 opens a modal dialog named "Menu" on the thick glass, and moves the focus to "Close menu"', async () => {
+    const { dialog } = await openMenu();
+
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveClass('ld-glass-thick');
+    expect(screen.getByRole('button', { name: 'Open menu', hidden: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(dialog).getByRole('button', { name: 'Close menu' })).toHaveFocus();
+  });
+
+  it('AC3 holds the wordmark, linked to the home page of the language', async () => {
+    const { dialog } = await openMenu('vi');
+
+    expect(within(dialog).getByRole('link', { name: 'Lantern Drivers' })).toHaveAttribute(
+      'href',
+      '/vi',
+    );
+  });
+
+  it('AC3 holds the six languages, each a link with its hreflang and lang, the current one marked', async () => {
+    const { dialog } = await openMenu();
+
+    const list = within(dialog).getByRole('list', { name: 'Language' });
+    const rows = within(list).getAllByRole('link');
+    expect(rows.map((row) => row.getAttribute('href'))).toEqual([
+      '/en',
+      '/vi',
+      '/ko',
+      '/zh',
+      '/ja',
+      '/fr',
+    ]);
+    expect(rows.map((row) => row.getAttribute('hreflang'))).toEqual([
+      'en',
+      'vi',
+      'ko',
+      'zh-Hans',
+      'ja',
+      'fr',
+    ]);
+    expect(rows.map((row) => row.getAttribute('lang'))).toEqual([
+      'en',
+      'vi',
+      'ko',
+      'zh-Hans',
+      'ja',
+      'fr',
+    ]);
+    expect(within(list).getByRole('link', { name: /English/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+  });
+
+  it('AC3 keeps the query of the page on the rows of the languages, so gclid and utm_* survive', async () => {
+    window.history.replaceState(null, '', '/en?gclid=abc&utm_source=x');
+    try {
+      const { dialog } = await openMenu();
+
+      expect(within(dialog).getByRole('link', { name: /Tiếng Việt/ })).toHaveAttribute(
+        'href',
+        '/vi?gclid=abc&utm_source=x',
+      );
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('AC3 holds the theme switch: Light, Dark and Same as device', async () => {
+    const { dialog } = await openMenu();
+
+    const group = within(dialog).getByRole('group', { name: 'Theme' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Light', 'Dark', 'Same as device']);
+  });
+
+  it('AC3 holds "Chat with us", a full-width primary button to WhatsApp, in a new tab', async () => {
+    const { dialog } = await openMenu();
+
+    const chat = within(dialog).getByRole('link', { name: 'Chat with us' });
+    expect(chat).toHaveAttribute('href', 'https://wa.me/15555550100');
+    expect(chat).toHaveAttribute('target', '_blank');
+    expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(chat).toHaveClass('ld-btn', 'ld-btn--primary', 'ld-btn--lg', 'ld-btn--block');
+  });
+
+  it('AC3 has no "Chat with us" when WhatsApp has no value', async () => {
+    const { dialog } = await openMenu('en', false);
+
+    expect(within(dialog).queryByRole('link', { name: 'Chat with us' })).not.toBeInTheDocument();
+    expect(dialog.innerHTML).not.toContain('wa.me');
+  });
+
+  it('AC3 names its buttons and the dialog in the language of the page', async () => {
+    const { dialog } = await openMenu('vi');
+
+    expect(within(dialog).getByRole('button', { name: 'Đóng menu' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Chat với chúng tôi' })).toBeInTheDocument();
+  });
+
+  it('AC3 closes with "Close menu" and gives the focus back to "Open menu"', async () => {
+    const { user, dialog } = await openMenu();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close menu' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const opener = screen.getByRole('button', { name: 'Open menu' });
+    expect(opener).toHaveAttribute('aria-expanded', 'false');
+    expect(opener).toHaveFocus();
+  });
+
+  it('AC3 closes with Escape and gives the focus back to "Open menu"', async () => {
+    const { user } = await openMenu();
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus();
+  });
+
+  it('AC3 keeps Tab inside the menu: from the last control to the first, and back with Shift+Tab', async () => {
+    const { user, dialog } = await openMenu();
+    const wordmark = within(dialog).getByRole('link', { name: 'Lantern Drivers' });
+    const chat = within(dialog).getByRole('link', { name: 'Chat with us' });
+
+    chat.focus();
+    await user.tab();
+    expect(wordmark).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(chat).toHaveFocus();
+  });
+
+  it('AC3 lets Tab move on between the controls inside the menu', async () => {
+    const { user, dialog } = await openMenu();
+
+    await user.tab();
+
+    expect(within(dialog).getByRole('link', { name: /English/ })).toHaveFocus();
+  });
+
+  it('AC6 links only to the home pages of the six languages and WhatsApp: no page not made yet', async () => {
+    const { dialog } = await openMenu();
+
+    const hrefs = within(dialog)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+    expect(hrefs.sort()).toEqual(
+      ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'].sort(),
+    );
+    expect(within(dialog).queryByRole('navigation')).not.toBeInTheDocument();
+    for (const item of ['Routes', 'Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
+      expect(dialog).not.toHaveTextContent(item);
+    }
+  });
+});

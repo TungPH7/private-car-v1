@@ -2,21 +2,18 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
-import { getPathname, usePathname } from '~/i18n/navigation';
+import { LanguageList } from '~/components/language-list';
+import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
 
 import styles from './language-switcher.module.css';
 import { useLanguageSwitcher } from './use-language-switcher';
 
-// USR-HOME01.5: the language switcher. Each row is a link with the hreflang and lang of its language, in the HTML the
-// server sends even while the list is closed, so crawlers follow it and screen readers read each name in its language
-// (AC12, AC13). The names of Korean, Japanese and Chinese show in the fonts of the device, through the :lang() of
-// base.css: no CJK font file (AC16).
+// USR-HOME01.5: the language switcher, a disclosure button over the list of the six languages. The rows are in the HTML
+// the server sends even while the list is closed, so crawlers follow them (AC12, AC13); LanguageList draws them.
 export function LanguageSwitcher() {
   const t = useTranslations('LanguageSwitcher');
   const activeLocale = useLocale();
   const current = isLocale(activeLocale) ? activeLocale : defaultLocale;
-  const pathname = usePathname();
   const {
     open,
     search,
@@ -48,37 +45,15 @@ export function LanguageSwitcher() {
           <ChevronIcon />
         </span>
       </button>
-      <ul
+      <LanguageList
         ref={listRef}
         id={listId}
+        search={search}
         className={`ld-menu ld-glass-thick ${styles.list}`}
         data-align={align}
         hidden={!open}
-      >
-        {locales.map((locale) => {
-          const { languageTag, nativeName } = localeSettings[locale];
-          const href = `${getPathname({ href: pathname, locale })}${search}`;
-          const isCurrent = locale === current;
-          return (
-            <li key={locale}>
-              <a
-                className="ld-menu__item"
-                href={href}
-                hrefLang={languageTag}
-                lang={languageTag}
-                aria-current={isCurrent ? 'true' : undefined}
-                onClick={close}
-              >
-                {nativeName}
-                <span className={styles.end}>
-                  {isCurrent ? <CheckIcon /> : null}
-                  <span className="ld-menu__code">{locale.toUpperCase()}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+        onSelect={close}
+      />
     </div>
   );
 }
@@ -112,22 +87,6 @@ function ChevronIcon() {
       aria-hidden="true"
     >
       <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
     </svg>
   );
 }

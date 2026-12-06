@@ -290,6 +290,13 @@
     color: var(--blue-text);
   }
 
+  /* The end of a row: the tick of the current item, then its code */
+  .ld-menu__end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   /* The language code stays in Zalando Sans, whatever the language of its row */
   .ld-menu__code {
     color: var(--ink-faint);

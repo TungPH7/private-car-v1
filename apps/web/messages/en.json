@@ -49,7 +49,10 @@
     "switchToLight": "Switch to light mode"
   },
   "Header": {
-    "chat": "Chat with us"
+    "chat": "Chat with us",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu"
   },
   "Footer": {
     "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh."

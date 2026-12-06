@@ -295,17 +295,18 @@ Component `apps/web/src/features/site/components/wordmark.tsx` (PCAR-19): nhận
 Danh sách trên `ld-glass-thick`, rộng tối thiểu `--menu-min-w`, bo `--radius-lg`.
 
 - `ld-menu__item`: một dòng, 15px; rê chuột nền `--bg-alt`; dòng đang chọn có `aria-current="true"`, chữ `--blue-text` 600 và icon dấu tick `--icon-md`.
+- `ld-menu__end`: đầu bên phải của dòng, dấu tick rồi mã, cách nhau `--space-2`.
 - `ld-menu__code`: mã bên phải (EN, KO…), luôn bằng Zalando Sans 12px 700 màu `--ink-faint`.
 
 ```html
 <ul class="ld-menu ld-glass-thick" id="language-menu">
-  <li><a class="ld-menu__item" href="/ko" hreflang="ko" lang="ko">한국어 <span class="ld-menu__code">KO</span></a></li>
+  <li><a class="ld-menu__item" href="/ko" hreflang="ko" lang="ko">한국어 <span class="ld-menu__end"><span class="ld-menu__code">KO</span></span></a></li>
 </ul>
 ```
 
 ### Language switcher: `ld-lang`
 
-Component `apps/web/src/components/language-switcher.tsx`, hành vi ở `use-language-switcher.ts`, bố cục ở `language-switcher.module.css` (USR-HOME01.5, PCAR-16). Ngôn ngữ, thẻ BCP 47 và tên tự gọi lấy từ `apps/web/src/config/i18n.ts`.
+Component `apps/web/src/components/language-switcher.tsx`, hành vi ở `use-language-switcher.ts`, bố cục ở `language-switcher.module.css` (USR-HOME01.5, PCAR-16). Sáu dòng là `LanguageList` (`apps/web/src/components/language-list.tsx`), dùng chung với menu mobile (PCAR-22). Ngôn ngữ, thẻ BCP 47 và tên tự gọi lấy từ `apps/web/src/config/i18n.ts`.
 
 - Nút trong suốt cao `--control-sm`: quả địa cầu `--icon-sm`, mã ngôn ngữ đang xem 14px 600, mũi tên xuống (ẩn dưới 900px); vùng bấm nới ra `--tap-min`. Mẫu disclosure: `aria-expanded`, `aria-controls`, `aria-label` "Language: English" theo ngôn ngữ trang.
 - Danh sách là `ld-menu` trên `ld-glass-thick`, mở ngay dưới nút, canh theo mép cuối của nút. Danh sách luôn có trong HTML của server, với `hidden` khi đóng, để crawler đi theo các link.
@@ -336,7 +337,16 @@ Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) d�
 
 ### Header
 
-`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: nút sáng/tối `ThemeToggle` (chỉ từ 900px, PCAR-21), bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Menu chính và nút mở menu vào header cùng item của chúng.
+`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: nút sáng/tối `ThemeToggle` (chỉ từ 900px, PCAR-21), bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Dưới 900px nút "Open menu" của menu mobile đứng cuối nhóm bên phải (mục Mobile menu). Menu chính vào header cùng item của nó.
+
+### Mobile menu
+
+`apps/web/src/features/site/components/mobile-menu.tsx`, hành vi ở `use-mobile-menu.ts`, bố cục ở `mobile-menu.module.css` (USR-HOME01.7; PCAR-22). Thiết kế chỉ vẽ nút; tấm menu dựng theo `states` của khối [7].
+
+- Nút "Open menu" (chuỗi `Header.openMenu`): `ld-iconbtn ld-iconbtn--ghost`, icon ba gạch, chỉ có dưới 900px; `aria-expanded`, `aria-controls`.
+- Tấm menu là `<dialog>` gốc mở bằng `showModal()`: `ld-glass-thick` bo `--radius-lg`, cách trên và hai bên `--space-2` như thanh trên, cao tối đa bằng màn hình rồi cuộn bên trong. Lớp mờ là `::backdrop` màu `--scrim`; trang phía sau không cuộn. Tên "Menu" (chuỗi `Header.menu`), `aria-modal="true"`.
+- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-faint` và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
+- Mở thì focus vào "Close menu"; Tab và Shift+Tab quay vòng trong tấm; "Close menu" hay Esc đóng tấm và đưa focus về "Open menu". Mở và đóng trong `--dur-base` với `--ease-out` (mờ dần và trượt `--space-2`); giảm chuyển động thì hiện ngay.
 
 ### Footer
 
