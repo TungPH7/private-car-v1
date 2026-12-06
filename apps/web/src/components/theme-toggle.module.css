@@ -1,0 +1,14 @@
+/* The icon of the theme button (USR-HOME01.4): the moon while the page is light, the sun while it is dark. It reads
+   data-mode, which the script of next-themes sets on <html> before the first frame, so the icon is right from that
+   frame, before React runs. */
+.sun {
+  display: none;
+}
+
+:global(:root[data-mode='dark']) .moon {
+  display: none;
+}
+
+:global(:root[data-mode='dark']) .sun {
+  display: block;
+}

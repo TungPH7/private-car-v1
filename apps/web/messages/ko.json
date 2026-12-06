@@ -40,7 +40,9 @@
     "label": "테마",
     "light": "라이트",
     "dark": "다크",
-    "system": "시스템"
+    "system": "기기 설정과 동일",
+    "switchToDark": "다크 모드로 전환",
+    "switchToLight": "라이트 모드로 전환"
   },
   "Header": {
     "chat": "채팅 상담"

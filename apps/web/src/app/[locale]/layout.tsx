@@ -8,7 +8,6 @@ import { connection } from 'next/server';
 
 import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeProvider } from '~/components/theme-provider';
-import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
@@ -130,18 +129,17 @@ export default async function LocaleLayout({
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
             Analytics. Không đọc dữ liệu request-time → an toàn ở static shell dưới cacheComponents. */}
         <WebVitals />
-        {/* ThemeProvider (next-themes, folder 22) bọc NGOÀI: client provider KHÔNG đọc
-            request-time / KHÔNG Math.random → an toàn static shell (giữ PPR `◐`). Đặt
-            ngoài NextIntlClientProvider để ThemeSwitcher có CẢ theme + i18n context. */}
+        {/* The light and dark theme (AC18, AC19): next-themes, whose blocking script comes first in <body>, before any
+            content, so data-mode is set before the first paint. Outside NextIntlClientProvider, so the theme controls of
+            the header and the footer have both contexts. */}
         <ThemeProvider>
           <NextIntlClientProvider>
             {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
-                value (AC4). The theme switcher below moves into the header and the footer with its own item. */}
+                value (AC4), and the theme button from 900px (AC19). */}
             <SiteHeader
               brandName={settings.brandName}
               chatLink={findChatWithUsLink(contactLinks)}
             />
-            <ThemeSwitcher />
             {children}
             {/* app → feature: composition root ghép feature `site`. */}
             <SiteFooter

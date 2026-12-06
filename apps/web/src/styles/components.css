@@ -310,6 +310,7 @@
   }
 
   .ld-seg__btn {
+    position: relative;
     display: inline-grid;
     place-items: center;
     width: var(--seg-btn);
@@ -328,6 +329,18 @@
   .ld-seg__btn svg {
     width: var(--icon-md);
     height: var(--icon-md);
+  }
+
+  /* The touch area grows to --tap-min in height (NFR25). Not in width: the buttons sit 2px apart, and a wider area
+     would take the edge of the next button. */
+  .ld-seg__btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: max(100%, var(--tap-min));
+    translate: 0 -50%;
   }
 
   .ld-seg__btn[aria-pressed='true'] {

@@ -60,4 +60,9 @@
   .chatText {
     display: none;
   }
+
+  /* The theme button [4] shows from 900px only. */
+  .theme {
+    display: none;
+  }
 }
