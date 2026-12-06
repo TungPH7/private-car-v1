@@ -1,0 +1,196 @@
+/* Design tokens of "Lantern Drivers Admin" (the cirrel glass look), the one place that holds a colour, a size of type,
+   a radius or a shadow of the admin. Values from the Design System of docs/specs/PCAR-8/design.md; the list, with what
+   each token is for, is docs/design-system/admin.md.
+
+   Four blocks, one per combination of the two attributes on <html> (ADR-0003):
+   - :root                                         light, default holiday theme;
+   - :root[data-mode='dark']                       dark;
+   - :root[data-holiday='christmas']               Christmas, light;
+   - :root[data-holiday='christmas'][data-mode='dark']  Christmas, dark.
+   A holiday theme keeps the blue accent and changes only the glowing orbs behind the glass, so its blocks hold orbs
+   only. A new holiday theme is one more pair of blocks. */
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* ---------- Surfaces: the wall and the glass on it ---------- */
+    --bg: #e7ecf3;
+    --wall: linear-gradient(140deg, #dce8f8 0%, #edf2f9 45%, #e2f1ee 100%);
+    --glass: #ffffff70;
+    --glass-hi: #ffffff80;
+    --glass-solid: #f8fafdd6;
+    --card: #ffffff80;
+    --card-2: #ffffff57;
+    --card-3: #0f192d14;
+    --card-sheen: linear-gradient(#ffffff6b, #ffffff14 22%, #0000 45%);
+    --input-bg: var(--card);
+
+    /* ---------- Text ---------- */
+    --ink: #0b1220;
+    --ink-2: #283142;
+    --muted: #3f4757;
+
+    /* ---------- Accent: plain text never sits on the flat accent, only on --accent-grad ---------- */
+    --accent: #007aff;
+    --accent-hi: #0068d9;
+    --accent-text: #005ec4;
+    --accent-soft: #007aff1c;
+    --accent-glow: #007aff59;
+    --accent-ink: #fff;
+    --accent-rim: #ffffff59;
+    --accent-count-bg: #00143c47;
+    --accent-grad: linear-gradient(180deg, #066cdf, #0056c2);
+
+    /* ---------- Lines and the edges of the glass ---------- */
+    --line: #0f192d14;
+    --line-2: #0f192d26;
+    --edge: #fffffff2;
+    --edge-2: #ffffff40;
+    --rim: #0f192d1a;
+
+    /* ---------- Status ---------- */
+    --good: #18753a;
+    --good-soft: #34c75929;
+    --bad: #c4261c;
+    --bad-soft: #ff3b301f;
+    --warn: #975400;
+    --warn-soft: #ff95002b;
+    --info: #005ec4;
+    --info-soft: #007aff1c;
+    --on: #34c759;
+
+    /* ---------- Controls ---------- */
+    --switch-off: #78829647;
+    --knob: #fff;
+    --knob-shadow: 0 2px 6px #00000038, 0 0 0 0.5px #0000000a;
+    --seg-bg: #78829624;
+    --seg-thumb: #fff;
+    --seg-thumb-shadow: 0 2px 6px #0f1e3c24;
+    --ptile-sheen: radial-gradient(120% 90% at 30% 20%, #ffffffb3, #fff0 60%);
+
+    /* ---------- The glowing orbs behind the glass (ADM-SET01.18): blue, orange, teal, green, white ---------- */
+    --orb-1: radial-gradient(circle at 32% 28%, #b9dcff 0%, #3b93ff 34%, #0a5ad6 68%, #06378f 100%);
+    --orb-2: radial-gradient(circle at 30% 28%, #fff1cf 0%, #ffbf4d 40%, #f2861d 78%, #c2580b 100%);
+    --orb-3: radial-gradient(circle at 34% 30%, #dcfbff 0%, #5fd6ec 38%, #129cb6 76%, #0a6b86 100%);
+    --orb-4: radial-gradient(circle at 34% 30%, #e1fff0 0%, #6fe3ae 42%, #1fae79 80%, #127a55 100%);
+    --orb-5: radial-gradient(circle at 30% 26%, #fff 0%, #eef4fb 30%, #c9d6e6 70%, #9fb2c9 100%);
+    --orb-2-opacity: 1;
+    --orb-shadow: 0 40px 80px -30px #0a285a59;
+
+    /* ---------- Glass: blur and grain. The grain is made for this app (scripts/generate-glass-grain.mjs) ---------- */
+    --blur: blur(30px) saturate(200%);
+    --grain: url('../assets/textures/glass-grain.png');
+    --glow:
+      inset 0 0 0 1px #ffffff59, inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff40,
+      inset 0 18px 30px -24px #ffffffe6;
+    --shadow: 0 1px 1px #0f1e3c0a, 0 18px 40px -22px #0f1e3c61;
+    --shadow-lg: 0 2px 6px #0f1e3c14, 0 40px 80px -28px #0f1e3c73;
+
+    /* ---------- Type: Zalando Sans, body 500, buttons and labels 600 ---------- */
+    --font-sans: 'Zalando Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fs-2xs: 0.6875rem; /* 11px */
+    --fs-xs: 0.75rem; /* 12px */
+    --fs-sm: 0.78125rem; /* 12.5px */
+    --fs-md: 0.84375rem; /* 13.5px */
+    --fs-base: 0.875rem; /* 14px */
+    --fs-lg: 0.9375rem; /* 15px */
+    --fs-xl: 1.0625rem; /* 17px */
+    --fs-2xl: 1.25rem; /* 20px */
+    --fs-3xl: 1.375rem; /* 22px */
+    --fs-4xl: 1.625rem; /* 26px */
+    --fs-display: 2.125rem; /* 34px */
+
+    /* ---------- Space, radius, layout ---------- */
+    --gap: 18px;
+    --r-sm: 12px;
+    --r-md: 16px;
+    --r-lg: 26px;
+    --r-xl: 30px;
+    --r-pill: 99px;
+    --r-field: 14px;
+    --side-w: 256px;
+    --side-rail: 84px;
+    --max: 1480px;
+
+    /* ---------- Motion: near zero when the device asks for reduced motion (global.css) ---------- */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-base: 300ms;
+  }
+
+  /* Below 761px the cards sit closer. */
+  @media (max-width: 760px) {
+    :root {
+      --gap: 12px;
+    }
+  }
+
+  :root[data-mode='dark'] {
+    color-scheme: dark;
+
+    --bg: #04070d;
+    --wall: linear-gradient(140deg, #050b17 0%, #04070d 55%, #03100f 100%);
+    --glass: #0e121b80;
+    --glass-hi: #1216218f;
+    --glass-solid: #161a22e0;
+    --card: #ffffff14;
+    --card-2: #ffffff0d;
+    --card-3: #ffffff1a;
+    --card-sheen: linear-gradient(#ffffff12, #0000 40%);
+    --input-bg: #00000038;
+
+    --ink: #f2f5fa;
+    --ink-2: #ced5e1;
+    --muted: #b6bfcd;
+
+    --accent: #0a84ff;
+    --accent-hi: #0a6fe0;
+    --accent-text: #6cb4ff;
+    --accent-soft: #0a84ff2e;
+    --accent-glow: #0a84ff59;
+    --accent-grad: linear-gradient(180deg, #0d6ad6, #0056c2);
+
+    --line: #ffffff14;
+    --line-2: #ffffff26;
+    --edge: #ffffff38;
+    --edge-2: #ffffff12;
+    --rim: #ffffff1a;
+
+    --good: #4fdc78;
+    --good-soft: #30d15826;
+    --bad: #ff6f66;
+    --bad-soft: #ff696126;
+    --warn: #ffb340;
+    --warn-soft: #ff9f0a2b;
+    --info: #6cb4ff;
+    --info-soft: #0a84ff2e;
+    --on: #30d158;
+
+    --seg-bg: #ffffff14;
+    --seg-thumb: #fff3;
+    --seg-thumb-shadow: none;
+    --ptile-sheen: radial-gradient(120% 90% at 30% 20%, #ffffff14, #fff0 60%);
+
+    --orb-1: radial-gradient(circle at 32% 28%, #6fb2ff 0%, #1471f0 34%, #0a3f9e 68%, #041d52 100%);
+    --orb-2: radial-gradient(circle at 30% 28%, #ffd98a 0%, #e8932a 42%, #a2520c 80%, #5a2c05 100%);
+    --orb-3: radial-gradient(circle at 34% 30%, #9cefff 0%, #23b3cf 40%, #0b6d86 78%, #04384a 100%);
+    --orb-4: radial-gradient(circle at 34% 30%, #a6f5cf 0%, #2fbf85 42%, #137a55 80%, #073d2b 100%);
+    --orb-5: radial-gradient(circle at 30% 26%, #e6edf7 0%, #93a3b9 35%, #4b5a70 75%, #222b38 100%);
+    --orb-2-opacity: 0.8;
+
+    --blur: blur(30px) saturate(150%) brightness(0.5);
+  }
+
+  /* Christmas: red, white and pine-green orbs take the place of the three blue ones. */
+  :root[data-holiday='christmas'] {
+    --orb-1: radial-gradient(circle at 32% 28%, #ffd0d6 0%, #f0475a 34%, #c4162c 68%, #7a0b18 100%);
+    --orb-3: radial-gradient(circle at 34% 30%, #fff 0%, #f3f7fc 38%, #d5e0ec 76%, #a9bbd0 100%);
+    --orb-4: radial-gradient(circle at 34% 30%, #e1fff0 0%, #4fc98c 42%, #15834d 80%, #0b4d2c 100%);
+  }
+
+  :root[data-holiday='christmas'][data-mode='dark'] {
+    --orb-1: radial-gradient(circle at 32% 28%, #ff8a96 0%, #d4263b 34%, #8a0f1f 68%, #3d050c 100%);
+    --orb-3: radial-gradient(circle at 34% 30%, #f4f7fb 0%, #b8c6d8 38%, #6c7d93 76%, #2c3646 100%);
+    --orb-4: radial-gradient(circle at 34% 30%, #a6f5cf 0%, #2fae6f 42%, #12693f 80%, #06321d 100%);
+  }
+}

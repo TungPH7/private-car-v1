@@ -1,0 +1,967 @@
+@layer components {
+  /* Components of "Lantern Drivers Admin", written for this app from the values of the Design System of
+     docs/specs/PCAR-8/design.md. Every colour, shadow and radius is a token of tokens.css; the markup each class
+     expects, and its states, are in docs/design-system/admin.md. Breakpoints: below 761px mobile, 761–1279px rail,
+     from 1280px the full sidebar. */
+
+  /* ---------- Glass: .glass, and the surfaces made of it (.card, .side) ---------- */
+  .glass,
+  .card,
+  .side {
+    position: relative;
+    background-color: var(--glass);
+    background-image: var(--grain);
+    background-blend-mode: soft-light;
+    background-size: 128px;
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glow), var(--shadow);
+  }
+
+  /* A 1px hairline whose light runs from the top left: a gradient on the padding box, the content box cut out of
+     it by the mask (the mask colour only sets its alpha). */
+  .glass::after,
+  .card::after,
+  .side::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      140deg,
+      var(--edge) 0%,
+      var(--edge-2) 32%,
+      transparent 52%,
+      var(--edge-2) 74%,
+      color-mix(in oklab, var(--edge) 70%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+
+  /* ---------- Backdrop (ADM-SET01.18): the wall and five orbs behind every glass surface ---------- */
+  /* z-index -1: above the canvas, which takes the --bg of body, and below all content, positioned or not. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--wall);
+  }
+
+  .backdrop__orb {
+    position: absolute;
+    border-radius: 50%;
+    box-shadow: var(--orb-shadow);
+  }
+
+  .backdrop__orb--1 {
+    top: 36%;
+    left: -150px;
+    width: 540px;
+    height: 540px;
+    background: var(--orb-1);
+  }
+
+  .backdrop__orb--2 {
+    top: -70px;
+    right: 7%;
+    width: 300px;
+    height: 300px;
+    background: var(--orb-2);
+    opacity: var(--orb-2-opacity);
+  }
+
+  .backdrop__orb--3 {
+    right: -120px;
+    bottom: -140px;
+    width: 460px;
+    height: 460px;
+    background: var(--orb-3);
+  }
+
+  .backdrop__orb--4 {
+    bottom: 7%;
+    left: 46%;
+    width: 200px;
+    height: 200px;
+    background: var(--orb-4);
+  }
+
+  .backdrop__orb--5 {
+    top: 54%;
+    left: 60%;
+    width: 150px;
+    height: 150px;
+    background: var(--orb-5);
+  }
+
+  @media (max-width: 760px) {
+    .backdrop__orb--1 {
+      top: 40%;
+      left: -120px;
+      width: 320px;
+      height: 320px;
+    }
+
+    .backdrop__orb--2 {
+      top: auto;
+      right: -70px;
+      bottom: 34%;
+      width: 180px;
+      height: 180px;
+    }
+
+    .backdrop__orb--3 {
+      right: -110px;
+      bottom: -60px;
+      width: 280px;
+      height: 280px;
+    }
+
+    .backdrop__orb--4 {
+      bottom: 14%;
+      left: 20%;
+      width: 120px;
+      height: 120px;
+    }
+
+    .backdrop__orb--5 {
+      top: 72%;
+      left: 64%;
+      width: 90px;
+      height: 90px;
+    }
+  }
+
+  /* ---------- Sidebar .side (ADM-SET01.1): 256px of glass-hi, a rail of 84px at 761–1279px ---------- */
+  .side {
+    position: fixed;
+    top: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: var(--side-w);
+    padding: 14px 14px 12px;
+    border-radius: var(--r-xl);
+    background-color: var(--glass-hi);
+  }
+
+  .side__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px 0 4px;
+  }
+
+  .side__brand {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: var(--r-sm);
+  }
+
+  .side__brand-name {
+    display: block;
+    font-size: 1.3125rem; /* 21px */
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .side__brand-tagline {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .side__nav {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 -4px;
+    padding: 0 4px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  .side__foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* A row of the foot, such as "Giao diện tối" with its .switch. */
+  .side__setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 6px 0 12px;
+    color: var(--ink-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  .side__setting-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+  }
+
+  .side__setting-label {
+    flex: 1;
+  }
+
+  /* ---------- Navigation .nav-group, .nav-label, .nav-item ---------- */
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-label {
+    padding: 6px 12px 3px;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 37px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    color: var(--ink-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-item__icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+  }
+
+  .nav-item__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The number of things to do, not the number of items. */
+  .nav-item__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-item:hover {
+    background: var(--card-2);
+    color: var(--ink);
+  }
+
+  .nav-item[aria-current='page'] {
+    background: var(--accent-grad);
+    color: var(--accent-ink);
+    box-shadow: 0 8px 14px -6px var(--accent-glow);
+  }
+
+  .nav-item[aria-current='page'] .nav-item__icon {
+    color: inherit;
+  }
+
+  .nav-item[aria-current='page'] .nav-item__count {
+    background: var(--accent-count-bg);
+    color: var(--accent-ink);
+  }
+
+  /* The rail: icons only. Text leaves the screen but keeps the accessible name of each item. */
+  @media (min-width: 761px) and (max-width: 1279px) {
+    .side {
+      width: var(--side-rail);
+      padding: 16px 12px 14px;
+    }
+
+    .side__head {
+      flex-direction: column;
+      gap: 10px;
+      padding: 0;
+    }
+
+    /* The wordmark has no mark to show on the rail, and a link out of sight must not take the focus. */
+    .side__brand {
+      display: none;
+    }
+
+    .nav-item__text,
+    .side__setting-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .nav-label {
+      height: 1px;
+      margin: 6px 14px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--line-2);
+      font-size: 0;
+    }
+
+    .nav-item {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .nav-item__count {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      width: 8px;
+      min-width: 0;
+      height: 8px;
+      padding: 0;
+      background: var(--accent);
+      font-size: 0;
+      box-shadow: 0 0 0 2px var(--glass-hi);
+    }
+
+    .side__setting {
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      height: auto;
+      padding: 0;
+    }
+
+    .side__setting-icon {
+      display: none;
+    }
+  }
+
+  /* Below 761px the sidebar leaves the page; the drawer of ADM-SET01.19 opens it. */
+  @media (max-width: 760px) {
+    .side {
+      display: none;
+    }
+  }
+
+  /* ---------- Top bar .top (ADM-SET01.9–11, 19, 20) ---------- */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 16px 28px 0 0;
+  }
+
+  .top__inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: var(--max);
+    min-height: 64px;
+    margin: 0 auto;
+  }
+
+  .top__greeting {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .top__hello {
+    display: block;
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .top__status {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The good dot before a saved status, breathing every 2s (still under reduced motion, global.css). */
+  .status-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--good);
+    vertical-align: middle;
+  }
+
+  .status-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--good);
+    opacity: 0.25;
+    animation: status-dot-breathe 2s ease-in-out infinite;
+  }
+
+  @keyframes status-dot-breathe {
+    0%,
+    100% {
+      opacity: 0.1;
+    }
+
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  /* The page title in the bar, on mobile only, in place of the greeting. */
+  .top__title {
+    display: none;
+  }
+
+  .top__tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 999px) {
+    .top {
+      padding-right: 18px;
+    }
+
+    .top__hello {
+      font-size: var(--fs-xl);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .top {
+      padding: calc(10px + env(safe-area-inset-top)) 14px 6px;
+    }
+
+    .top__inner {
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .top__greeting {
+      display: none;
+    }
+
+    .top__title {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  /* ---------- Card .card (ADM-SET01.13): glass, light from the top, a gradient hairline ---------- */
+  .card {
+    min-width: 0;
+    padding: 18px 20px 20px;
+    border-radius: var(--r-lg);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--card-sheen);
+  }
+
+  .card > * {
+    position: relative;
+  }
+
+  .card__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    margin-bottom: 14px;
+  }
+
+  .card__title {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  .card__desc {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 760px) {
+    .card {
+      padding: 16px;
+      border-radius: 24px;
+    }
+
+    .card__head {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* ---------- Button .btn (ADM-SET01.16): 40px pill, --primary on the accent gradient, --sm 32px ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--card);
+    color: var(--ink);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow:
+      inset 0 0 0 1px var(--line-2),
+      inset 0 1px 0 color-mix(in oklab, var(--edge) 50%, transparent);
+  }
+
+  .btn__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .btn:not(:disabled, [aria-disabled='true']):hover {
+    background: var(--glass-hi);
+  }
+
+  .btn--primary {
+    background: var(--accent-grad);
+    color: var(--accent-ink);
+    box-shadow:
+      inset 0 1px 0 var(--accent-rim),
+      0 10px 22px -10px var(--accent-glow);
+  }
+
+  .btn--primary:not(:disabled, [aria-disabled='true']):hover {
+    background: var(--accent-hi);
+  }
+
+  .btn--sm {
+    height: 32px;
+    padding: 0 14px;
+    font-size: var(--fs-sm);
+  }
+
+  .btn--sm .btn__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Nothing to do yet (aria-disabled keeps the button focusable) or saving. */
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Icon button .icon-btn (ADM-SET01.11, 19): 42px round glass, --flat without glass, --sm 34px ---------- */
+  .icon-btn {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--glass);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow:
+      inset 0 1px 0 var(--edge),
+      inset 0 0 0 1px var(--rim),
+      var(--shadow);
+  }
+
+  .icon-btn__icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-btn:hover {
+    background: var(--glass-hi);
+  }
+
+  .icon-btn--flat {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .icon-btn--flat:hover {
+    background: var(--card-2);
+  }
+
+  .icon-btn--sm {
+    width: 34px;
+    height: 34px;
+  }
+
+  @media (max-width: 760px) {
+    .icon-btn:not(.icon-btn--sm) {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  /* ---------- Switch .switch (ADM-SET01.7): a button with role="switch", 46 × 28px, knob 24px ---------- */
+  .switch {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--switch-off);
+    cursor: pointer;
+  }
+
+  .switch__knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--knob);
+    box-shadow: var(--knob-shadow);
+    transition: transform var(--dur-base) var(--ease);
+  }
+
+  .switch[aria-checked='true'] {
+    background: var(--on);
+  }
+
+  .switch[aria-checked='true'] .switch__knob {
+    transform: translateX(18px);
+  }
+
+  /* ---------- Pill .pill: 24px, a 6px dot of its colour; --good, --warn, --info, --accent ---------- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--r-pill);
+    background: var(--card-3);
+    color: var(--ink-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  .pill--good {
+    background: var(--good-soft);
+    color: var(--good);
+  }
+
+  .pill--warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .pill--info {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+
+  .pill--accent {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  /* ---------- Radio card .ptile (ADM-SET01.14, 15): a <label> around a real, visually hidden radio ---------- */
+  .ptile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: pointer;
+  }
+
+  /* The one in use: a 2px accent ring. It moves only after a save, not on a new choice. */
+  .ptile--current {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .ptile:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* The preview: the screen's CSS module paints it; this gives it its frame and the light from the top left. */
+  .ptile__art {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background-color: var(--card-3);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .ptile__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--ptile-sheen);
+  }
+
+  .ptile__body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 6px 4px;
+  }
+
+  .ptile__eyebrow {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+
+  .ptile__name {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .ptile__desc {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .ptile__foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 6px 6px 2px;
+  }
+
+  /* The 20px choice ring at the end of the foot: an accent disc with a white tick once its radio is checked. */
+  .ptile__check {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+  }
+
+  .ptile__check-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+  }
+
+  .ptile:has(input:checked) .ptile__check {
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  .ptile:has(input:checked) .ptile__check-icon {
+    opacity: 1;
+  }
+
+  @media (max-width: 760px) {
+    .ptile__art {
+      height: 110px;
+    }
+  }
+
+  /* ---------- Input .input: 42px, radius 14px; focus ring of accent, aria-invalid in bad ---------- */
+  .input {
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: var(--r-field);
+    background: var(--input-bg);
+    color: var(--ink);
+    font: 500 var(--fs-base) var(--font-sans);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .input::placeholder {
+    color: var(--muted);
+  }
+
+  .input:focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1.5px var(--accent),
+      0 0 0 4px var(--accent-soft);
+  }
+
+  .input[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1.5px var(--bad);
+  }
+
+  .input[aria-invalid='true']:focus {
+    box-shadow:
+      inset 0 0 0 1.5px var(--bad),
+      0 0 0 4px var(--bad-soft);
+  }
+
+  /* Forced colours drop box shadows: keep a visible focus there. */
+  @media (forced-colors: active) {
+    .input:focus {
+      outline: 2px solid;
+    }
+  }
+
+  /* ---------- Segmented .seg: buttons of 30px with aria-pressed in a pill ---------- */
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--r-pill);
+    background: var(--seg-bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .seg__option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .seg__option[aria-pressed='true'] {
+    background: var(--seg-thumb);
+    color: var(--ink);
+    box-shadow: var(--seg-thumb-shadow);
+  }
+
+  /* ---------- Fallbacks, last so they win over the surfaces above ---------- */
+
+  /* A solid surface where the glass cannot blur, or where the device asks for less transparency. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass,
+    .card,
+    .side,
+    .icon-btn:not(.icon-btn--flat) {
+      background-color: var(--glass-solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .card,
+    .side,
+    .icon-btn:not(.icon-btn--flat) {
+      background-color: var(--glass-solid);
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

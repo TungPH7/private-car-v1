@@ -1,0 +1,183 @@
+# Design system của admin: Lantern Drivers Admin
+
+Giao diện kính kiểu `cirrel` của app admin, dựng ở PCAR-10 theo mục Design System của [design.md của PCAR-8](../specs/PCAR-8/design.md) và [ADR-0003](../adr/0003-css-tokens-and-themes.md). CSS thuần, không thư viện UI, không gói npm nào.
+
+## Files
+
+| File | Nội dung |
+|---|---|
+| `apps/admin/src/styles/global.css` | Thứ tự `@layer reset, tokens, base, components, utilities`; ba `@font-face` của Zalando Sans; reset; chữ của `body`; `:focus-visible`; giảm chuyển động; class tiện ích `.visually-hidden` |
+| `apps/admin/src/styles/tokens.css` | Mọi token, trong `@layer tokens`, bốn khối cho bốn tổ hợp theme |
+| `apps/admin/src/styles/components.css` | Các class component, trong `@layer components` |
+| `apps/admin/src/assets/fonts/zalando-sans/` | Ba file woff2 của Zalando Sans và `OFL.txt` |
+| `apps/admin/src/assets/textures/glass-grain.png` | Vân nhiễu của kính, PNG 128 px tự tạo bằng `apps/admin/scripts/generate-glass-grain.mjs` |
+| `apps/admin/src/components/backdrop/backdrop.tsx` | Nền tường và năm quầng màu (ADM-SET01.18), gắn một lần ở `AppProvider` |
+| `apps/admin/src/components/theme/document-theme.tsx` | Ghi `data-mode` lên `<html>` theo store theme, gắn một lần ở `AppProvider` |
+
+`main.tsx` import `global.css`, rồi `tokens.css`, rồi `components.css`. Một màn hình dùng class của `components.css` cho phần chung và CSS module của nó cho phần riêng; mọi màu, cỡ chữ, bo góc và bóng lấy từ token, không viết mã hex hay giá trị của prototype. Test `apps/admin/src/styles/design-system.test.ts` kiểm: mọi `var(--…)` đều được khai ở `tokens.css`, `components.css` và `global.css` không có mã màu, bốn khối theme có đủ, theme dịp lễ chỉ đổi quầng màu, và ba `@font-face` trỏ tới file có thật.
+
+## Themes
+
+Hai thuộc tính độc lập trên `<html>` (ADR-0003):
+
+| Thuộc tính | Giá trị | Ai đặt |
+|---|---|---|
+| `data-mode` | `light`, `dark` | `DocumentTheme`, theo store theme có sẵn (`light`, `dark`, hay `system` theo `prefers-color-scheme` của máy, đổi ngay khi máy đổi). Công tắc "Giao diện tối" (ADM-SET01.7) đổi store |
+| `data-holiday` | `default`, `christmas` | `index.html` đặt `default`; Story Theme dịp lễ đặt theo `GET /api/v1/site-settings` |
+
+| Khối của `tokens.css` | Tổ hợp |
+|---|---|
+| `:root` | Sáng, Mặc định |
+| `:root[data-mode='dark']` | Tối, Mặc định |
+| `:root[data-holiday='christmas']` | Giáng sinh sáng |
+| `:root[data-holiday='christmas'][data-mode='dark']` | Giáng sinh tối |
+
+Theme dịp lễ giữ màu nhấn xanh, chỉ đổi `--orb-1`, `--orb-3`, `--orb-4`: quầng đỏ, trắng và xanh lá thông thay ba quầng xanh. Thêm một theme dịp lễ là thêm một cặp khối `[data-holiday='<mã>']` và `[data-holiday='<mã>'][data-mode='dark']`.
+
+## Tokens
+
+Cột "Tối" để trống khi bản tối giữ giá trị của bản sáng.
+
+### Màu và bề mặt
+
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `--bg` | `#e7ecf3` | `#04070d` | Nền của `body` |
+| `--wall` | dải 140deg `#dce8f8`, `#edf2f9`, `#e2f1ee` | dải 140deg `#050b17`, `#04070d`, `#03100f` | Tường của `.backdrop` |
+| `--glass` | `#ffffff70` | `#0e121b80` | Kính của `.card`, `.glass`, `.icon-btn` |
+| `--glass-hi` | `#ffffff80` | `#1216218f` | Kính của `.side`, `.icon-btn` khi rê chuột |
+| `--glass-solid` | `#f8fafdd6` | `#161a22e0` | Nền đặc khi không có `backdrop-filter` hay khi giảm độ trong suốt |
+| `--card` | `#ffffff80` | `#ffffff14` | Nền `.btn`, `.ptile`, vòng chọn |
+| `--card-2` | `#ffffff57` | `#ffffff0d` | Rê chuột của `.nav-item`, `.icon-btn--flat` |
+| `--card-3` | `#0f192d14` | `#ffffff1a` | Nền `.pill` thường, khung ảnh `.ptile__art` |
+| `--card-sheen` | dải `#ffffff6b`, `#ffffff14` 22%, trong suốt 45% | dải `#ffffff12`, trong suốt 40% | Ánh sáng phía trên của `.card` |
+| `--input-bg` | `var(--card)` | `#00000038` | Nền `.input` |
+| `--ink` | `#0b1220` | `#f2f5fa` | Chữ chính |
+| `--ink-2` | `#283142` | `#ced5e1` | Chữ của mục menu, pill |
+| `--muted` | `#3f4757` | `#b6bfcd` | Chữ phụ, icon, nhãn nhóm |
+| `--accent` | `#007aff` | `#0a84ff` | Viền theme đang dùng, vòng chọn, focus. Không đặt chữ thường lên accent phẳng |
+| `--accent-hi` | `#0068d9` | `#0a6fe0` (*) | Rê chuột của `.btn--primary` |
+| `--accent-text` | `#005ec4` | `#6cb4ff` | Chữ màu nhấn, link, số đếm |
+| `--accent-soft` | `#007aff1c` | `#0a84ff2e` | Nền số đếm, quầng focus của `.input` |
+| `--accent-glow` | `#007aff59` | `#0a84ff59` (*) | Bóng của mục đang xem và `.btn--primary` |
+| `--accent-grad` | dải 180deg `#066cdf` sang `#0056c2` | dải 180deg `#0d6ad6` sang `#0056c2` | Nền `.btn--primary`, mục đang xem |
+| `--accent-ink` | `#fff` | | Chữ trên `--accent-grad` |
+| `--accent-rim` | `#ffffff59` | | Viền sáng phía trên của `.btn--primary` |
+| `--accent-count-bg` | `#00143c47` | | Nền số đếm trong mục đang xem |
+| `--line` | `#0f192d14` | `#ffffff14` | Viền mảnh, vạch chia |
+| `--line-2` | `#0f192d26` | `#ffffff26` | Viền của `.btn`, `.input`, vòng chọn |
+| `--edge`, `--edge-2` | `#fffffff2`, `#ffffff40` | `#ffffff38`, `#ffffff12` (*) | Viền gradient 1px của kính |
+| `--rim` | `#0f192d1a` | `#ffffff1a` (*) | Viền trong của `.icon-btn` |
+| `--good`, `--good-soft` | `#18753a`, `#34c75929` | `#4fdc78`, `#30d15826` | Pill "Đang dùng", chấm trạng thái lưu |
+| `--bad`, `--bad-soft` | `#c4261c`, `#ff3b301f` | `#ff6f66`, `#ff696126` | Lỗi của `.input`, thông báo lỗi |
+| `--warn`, `--warn-soft` | `#975400`, `#ff95002b` | `#ffb340`, `#ff9f0a2b` (*) | `.pill--warn` |
+| `--info`, `--info-soft` | `#005ec4`, `#007aff1c` | `#6cb4ff`, `#0a84ff2e` (*) | `.pill--info` |
+| `--on` | `#34c759` | `#30d158` | `.switch` khi bật |
+| `--switch-off` | `#78829647` | | `.switch` khi tắt |
+| `--knob`, `--knob-shadow` | `#fff`; `0 2px 6px #00000038, 0 0 0 .5px #0000000a` | | Núm của `.switch` |
+| `--seg-bg` | `#78829624` | `#ffffff14` | Khung của `.seg` |
+| `--seg-thumb`, `--seg-thumb-shadow` | `#fff`; `0 2px 6px #0f1e3c24` | `#fff3`; không bóng | Nút đang chọn của `.seg` |
+| `--ptile-sheen` | quầng `#ffffffb3` ở 30% 20% | quầng `#ffffff14` | Ánh sáng trên ảnh xem trước của `.ptile` |
+
+(*) Giá trị tối mà design.md chưa ghi; fe-dev chọn ở PCAR-10 cho đủ tương phản trên nền tối. ux xem lại khi có thiết kế bản tối.
+
+### Quầng màu (ADM-SET01.18)
+
+| Token | Mặc định sáng | Mặc định tối | Giáng sinh sáng | Giáng sinh tối |
+|---|---|---|---|---|
+| `--orb-1` | xanh dương | xanh dương tối | đỏ `#f0475a`, `#c4162c` | đỏ tối `#d4263b`, `#8a0f1f` |
+| `--orb-2` | cam | cam tối, mờ 80% (`--orb-2-opacity`) | như Mặc định | như Mặc định |
+| `--orb-3` | xanh ngọc | xanh ngọc tối | trắng | trắng tối |
+| `--orb-4` | xanh lá | xanh lá tối | xanh lá thông `#4fc98c`, `#15834d` | xanh lá thông tối `#2fae6f`, `#12693f` |
+| `--orb-5` | trắng | xám xanh | như Mặc định | như Mặc định |
+
+Mỗi quầng là một `radial-gradient` bốn điểm màu, giá trị đầy đủ ở `tokens.css`. `--orb-shadow` là bóng chung, `0 40px 80px -30px #0a285a59`.
+
+### Kính
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--blur` | `blur(30px) saturate(200%)`; tối `blur(30px) saturate(150%) brightness(.5)` | `backdrop-filter` của kính |
+| `--grain` | `url('../assets/textures/glass-grain.png')` | Vân nhiễu 128 px, hòa bằng `soft-light` |
+| `--glow` | `inset 0 0 0 1px #ffffff59, inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff40, inset 0 18px 30px -24px #ffffffe6` | Viền trong sáng của kính |
+| `--shadow` | `0 1px 1px #0f1e3c0a, 0 18px 40px -22px #0f1e3c61` | Bóng của kính |
+| `--shadow-lg` | `0 2px 6px #0f1e3c14, 0 40px 80px -28px #0f1e3c73` | Bóng của lớp nổi (menu, ngăn kéo) |
+
+Vân nhiễu: `generate-glass-grain.mjs` sinh PNG 128 × 128 từ nhiễu có seed cố định (cùng file ở mọi lần chạy), chấm trắng và đen mờ tối đa 13% trên nền trong suốt, 16 màu, 7 KB. Không dùng `grain.png` hay texture gốc của `cirrel`. Đổi vân: sửa hằng số trong script, chạy `node scripts/generate-glass-grain.mjs` trong `apps/admin`, commit cả script và ảnh.
+
+### Chữ
+
+| Token | Giá trị |
+|---|---|
+| `--font-sans` | `'Zalando Sans', system-ui, -apple-system, 'Segoe UI', sans-serif`. Thân chữ 500, nút và nhãn 600 |
+| `--fs-2xs` | 11px (0.6875rem): nhãn nhóm, số đếm, dòng dưới wordmark |
+| `--fs-xs` | 12px: pill, nhãn nhỏ của `.ptile` |
+| `--fs-sm` | 12.5px: mô tả, trạng thái lưu, `.seg`, `.btn--sm` |
+| `--fs-md` | 13.5px: mục menu, `.btn` |
+| `--fs-base` | 14px: thân chữ, `.input` |
+| `--fs-lg` | 15px: tiêu đề `.card`, tên `.ptile` |
+| `--fs-xl` | 17px: tên trang trên thanh trên mobile, lời chào ở 761–999px |
+| `--fs-2xl` | 20px: lời chào |
+| `--fs-3xl`, `--fs-4xl`, `--fs-display` | 22px, 26px, 34px: số lớn của các trang sau |
+
+Cỡ chữ là `rem`, nên theo cỡ chữ mà người dùng đặt cho trình duyệt. H1 của trang là `clamp(28px, 2.6vw, 38px)` 600, ở CSS module của trang.
+
+### Khoảng cách, bo góc, bố cục, chuyển động
+
+| Token | Giá trị |
+|---|---|
+| `--gap` | 18px giữa các card; 12px dưới 761px |
+| `--r-sm`, `--r-md`, `--r-lg`, `--r-xl`, `--r-pill` | 12, 16, 26, 30, 99px |
+| `--r-field` | 14px, bo của `.input` |
+| `--side-w`, `--side-rail` | 256px, 84px |
+| `--max` | 1480px, bề rộng tối đa của nội dung |
+| `--ease` | `cubic-bezier(.22, 1, .36, 1)` |
+| `--dur-base` | 300ms, trượt của núm `.switch` |
+
+Điểm ngắt: dưới 761px là mobile (thanh trên mobile, sidebar thành ngăn kéo); 761–1279px là rail; từ 1280px là sidebar đầy đủ. Custom property không dùng được trong `@media`, nên các số này viết thẳng trong media query.
+
+## Components
+
+| Class | Markup | Trạng thái |
+|---|---|---|
+| `.glass` | Bất kỳ khối nào cần kính | Nền `--glass`, vân, blur, `--glow`, viền gradient 1px ở `::after` |
+| `.backdrop`, `.backdrop__orb--1` … `--5` | `<Backdrop />`, đã gắn ở `AppProvider` | Cố định, `z-index: -1`, `aria-hidden`; quầng nhỏ hơn dưới 761px |
+| `.side` | `<aside class="side" aria-label="Điều hướng quản trị">` chứa `.side__head` (`a.side__brand` > `.side__brand-name`, `.side__brand-tagline`), `nav.side__nav`, `.side__foot` | Kính `--glass-hi`, cố định cách mép 16px, rộng `--side-w`. 761–1279px thành rail `--side-rail`: ẩn wordmark, chữ mục và nhãn chỉ ẩn khỏi mắt (giữ tên truy cập), nhãn nhóm thành vạch, số đếm thành chấm. Dưới 761px ẩn; ngăn kéo (ADM-SET01.19) do Story Khung của admin làm |
+| `.side__setting` | Hàng ở `.side__foot`: `.side__setting-icon`, `.side__setting-label`, rồi `.switch` | Cao 40px. Ở rail chỉ còn `.switch` |
+| `.nav-group`, `.nav-label` | Nhóm mục và nhãn nhóm (11px, viết hoa) | |
+| `.nav-item` | `<a class="nav-item">` > `svg.nav-item__icon`, `span.nav-item__text`, `span.nav-item__count` | Cao 37px. `:hover` nền `--card-2`; `aria-current="page"` nền `--accent-grad`, chữ và icon trắng, bóng `--accent-glow` |
+| `.top` | `<header class="top">` > `.top__inner` > `.top__greeting` (`.top__hello`, `.top__status`), `.top__title`, `.top__tools` | Dính trên cùng, cao tối thiểu 64px. 761–999px lời chào 17px. Dưới 761px cao 48px, ẩn lời chào, hiện `.top__title` |
+| `.status-dot` | `<span class="status-dot">` đầu `.top__status` | Chấm `--good` 8px, quầng thở 2s; đứng yên khi giảm chuyển động |
+| `.card` | `<section class="card" aria-labelledby>` > `.card__head` (`h2.card__title`, `p.card__desc`) | Kính, bo `--r-lg`, padding 18 20 20; dưới 761px padding 16, bo 24px |
+| `.btn` | `<button class="btn">` hay `<a>`, icon `svg.btn__icon` | Cao 40px. `--primary` nền `--accent-grad`, rê chuột `--accent-hi`; `--sm` cao 32px. `:disabled` hay `aria-disabled="true"` mờ 45%, không đổi khi rê chuột |
+| `.icon-btn` | `<button class="icon-btn" aria-label>` > `svg.icon-btn__icon` | Tròn 42px trên kính (40px dưới 761px). `--flat` không kính; `--sm` 34px |
+| `.switch` | `<button class="switch" role="switch" aria-checked>` > `span.switch__knob` | 46 × 28px; `aria-checked="true"` nền `--on`, núm trượt 18px |
+| `.pill` | `<span class="pill pill--good">` | Cao 24px, chấm 6px màu chữ. `--good`, `--warn`, `--info`, `--accent` |
+| `.ptile` | `<label class="ptile">` > `input.visually-hidden[type=radio]`, `.ptile__art`, `.ptile__body` (`.ptile__eyebrow`, `.ptile__name`, `.ptile__desc`), `.ptile__foot` (pill, `.ptile__check` > `svg.ptile__check-icon`); các thẻ trong `role="radiogroup"` | `--current` viền 2px `--accent` (theme đang dùng, đổi sau khi lưu); radio được chọn thì vòng chọn nền accent có dấu tick; focus bằng phím thì viền 2px cách thẻ 2px. `.ptile__art` cao 150px (110px dưới 761px); màu ảnh xem trước do CSS module của trang đặt |
+| `.input` | `<input class="input">` | Cao 42px, bo `--r-field`. `:focus` viền 1.5px accent và quầng `--accent-soft` 4px; `aria-invalid="true"` viền `--bad`. Ở chế độ forced colors có outline |
+| `.seg` | `<div class="seg">` > `button.seg__option[aria-pressed]` | Khung viên thuốc; nút cao 30px, nút `aria-pressed="true"` nền `--seg-thumb` |
+| `.visually-hidden` | Ở `global.css`, `@layer utilities` | Ẩn khỏi mắt, giữ cho trình đọc màn hình và bàn phím |
+
+Kính thành nền đặc `--glass-solid` khi trình duyệt không có `backdrop-filter` (`@supports not`) hay máy bật giảm độ trong suốt (`prefers-reduced-transparency: reduce`). Khi máy bật giảm chuyển động, mọi transition và animation kết thúc ngay.
+
+## Font
+
+Zalando Sans variable, trục độ đậm 400–800, SIL Open Font License 1.1. Admin tự host font, không qua gói npm và không gọi Google lúc chạy: Vite băm tên file và đưa vào `dist/assets/`, nên CSP `font-src 'self'` đủ.
+
+| Mục | Giá trị |
+|---|---|
+| Nguồn | CSS2 API của Google Fonts, `https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@400..800`, file woff2 ở `https://fonts.gstatic.com/s/zalandosans/v3/` |
+| Bản | `v3` |
+| Ngày lấy file | 2026-12-06 |
+| Giấy phép | `OFL.txt` từ `https://raw.githubusercontent.com/google/fonts/main/ofl/zalandosans/OFL.txt` (repo `google/fonts`, `ofl/zalandosans/OFL.txt`), cùng ngày |
+
+| File | Subset | Cỡ | SHA-256 |
+|---|---|---|---|
+| `zalando-sans-latin.woff2` | latin | 38 204 byte | `6de13a5606c99a17d1dffa97332547e4a2a6985e3607eeb7913c5a6afce54130` |
+| `zalando-sans-latin-ext.woff2` | latin-ext | 18 664 byte | `293a2d58f4b7d812a5ababe0998fc1950bec1631c653690d77bda9c1c1e55fe1` |
+| `zalando-sans-vietnamese.woff2` | vietnamese | 9 220 byte | `3871047a328c4fbbc499fa2e01990546df22dc3430aa941a307f17e629008739` |
+| `OFL.txt` | | 4 425 byte | `411a22de2734b25584e4764f7212b004f241181ac04944a3bcee0e0371afe547` |
+
+Ba file giữ nguyên như Google phát hành, chỉ đổi tên file: không cắt subset, không sửa. "Zalando" là Reserved Font Name của OFL, nên bản đã sửa không được mang tên đó. Mỗi `@font-face` ở `global.css` chép `unicode-range` mà CSS2 API trả, với `font-weight: 400 800` và `font-display: swap`; trang chỉ tải file có ký tự nó hiện, như latin và vietnamese cho trang tiếng Việt.
+
+Đổi bản font là chép lại cả bốn file: gọi CSS2 API ở trên với user agent của một trình duyệt mới (để nhận woff2), tải ba URL `fonts.gstatic.com` mà nó trả cùng `OFL.txt`, đặt tên như bảng trên, chép `unicode-range` mới vào `global.css`, và sửa bảng này: bản, ngày, cỡ, SHA-256.

@@ -5,7 +5,9 @@ import { RouterProvider } from 'react-router';
 
 import { AppErrorBoundary } from '@/app/app-error-boundary';
 import { router } from '@/app/router';
+import { Backdrop } from '@/components/backdrop/backdrop';
 import { Notifications } from '@/components/feedback/notifications';
+import { DocumentTheme } from '@/components/theme/document-theme';
 import { queryClient } from '@/lib/react-query/query-client';
 import { StoreProvider } from '@/stores/store-provider';
 
@@ -25,10 +27,13 @@ const ReactQueryDevtools = import.meta.env.DEV
 // wraps QueryClientProvider (server state); AppErrorBoundary (folder 12) then
 // wraps the router as the last-resort net so a render crash never blanks the
 // page. The nuqs adapter lives in the root layout (it needs React Router
-// context). ThemeProvider (Phase 1.2) will wrap the visual layer around these.
+// context). DocumentTheme writes the colour mode to <html> for tokens.css, and Backdrop draws the wall and orbs
+// behind every glass surface of every route (ADM-SET01.18).
 export function AppProvider() {
   return (
     <StoreProvider>
+      <DocumentTheme />
+      <Backdrop />
       <QueryClientProvider client={queryClient}>
         <AppErrorBoundary>
           {/* Suspense catches react-i18next's initial "not ready" suspense (and any
