@@ -26,13 +26,11 @@ export async function register(): Promise<void> {
   }
   logger.info('server.boot', { runtime: process.env.NEXT_RUNTIME ?? 'nodejs' });
 
+  // The env of the server, checked when it starts (NFR15 of PCAR-8): without SITE_URL the process exits. Node only, by
+  // a dynamic import like pino, since the Edge build refuses process.exit.
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    // The env of the server, checked when it starts (NFR15 of PCAR-8): the standalone server of the image does not load
-    // next.config.ts, so this import is what refuses to start without SITE_URL. Then the variables the web runs without
-    // are logged, WARN or ERROR, by name only.
-    await import('~/config/env/server');
-    const { reportEnvIssues } = await import('~/config/env/env-issues');
-    reportEnvIssues(process.env, logger);
+    const { checkServerEnv } = await import('~/config/env/check-server-env');
+    await checkServerEnv(logger);
   }
 }
 
