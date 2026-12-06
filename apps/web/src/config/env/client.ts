@@ -5,7 +5,7 @@ import * as z from 'zod';
  * Env phía CLIENT — an toàn cho bundle trình duyệt: CHỈ biến `NEXT_PUBLIC_*` + `shared`.
  *
  * ⭐ Vì sao TÁCH client/server thành 2 file ở folder 15 (folder 07 gộp 1 file):
- *  - File env GỘP làm lọt **tên** biến server (vd `AUTH_SECRET`) vào bundle client — t3-env
+ *  - File env GỘP làm lọt **tên** biến server (vd `API_URL`) vào bundle client — t3-env
  *    chặn ĐỌC giá trị nhưng tên schema vẫn ở đó. Khi đã có secret nhạy cảm → tách để code
  *    client KHÔNG bao giờ tham chiếu schema server.
  *  - `clientEnv` chỉ chứa biến công khai → import từ Client Component an toàn tuyệt đối.

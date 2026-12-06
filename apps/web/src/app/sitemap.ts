@@ -7,7 +7,7 @@ import { absoluteUrl } from '~/lib/seo/site-url';
 
 /**
  * `app/sitemap.ts` (folder 21) → Next serve `/sitemap.xml`. CHỈ liệt kê trang CÔNG KHAI (indexable);
- * trang noindex (login/account/forbidden/demo) KHÔNG vào sitemap. KHÔNG fetch backend (giữ sitemap
+ * trang noindex KHÔNG vào sitemap; the sample pages of the template (/about, /products) are gone (PCAR-13). KHÔNG fetch backend (giữ sitemap
  * tĩnh + tránh phụ thuộc backend/rate-limit lúc build — bài học folder 11/13).
  *
  * ⭐ i18n: MỖI trang = MỘT `<url>` với `loc` = URL locale MẶC ĐỊNH + `alternates.languages` liệt kê
@@ -22,11 +22,7 @@ type RouteEntry = {
   priority: number;
 };
 
-const INDEXABLE_ROUTES: RouteEntry[] = [
-  { href: '/', changeFrequency: 'weekly', priority: 1 },
-  { href: '/about', changeFrequency: 'monthly', priority: 0.6 },
-  { href: '/products', changeFrequency: 'daily', priority: 0.8 },
-];
+const INDEXABLE_ROUTES: RouteEntry[] = [{ href: '/', changeFrequency: 'weekly', priority: 1 }];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return INDEXABLE_ROUTES.map(({ href, changeFrequency, priority }) => {

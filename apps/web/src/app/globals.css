@@ -1,5 +1,6 @@
-/* Styles of the template's sample pages only (products, density and view demos). The design system lives in
-   src/styles/ (tokens.css, base.css, components.css); this file goes away with the sample pages in PCAR-13. */
+/* Styles of the template's home page and density demo only. The design system lives in src/styles/ (tokens.css,
+   base.css, components.css). The sample pages of the template went in PCAR-13 with their styles; this file goes away
+   when the home page of Lantern Drivers replaces the template's. */
 
 @layer reset, tokens, base, components, utilities;
 
@@ -20,59 +21,10 @@
     font-size: var(--text-label);
   }
 
-  /* View of the list: URL state (?view) through nuqs, applied by ViewScope as data-view. */
-  [data-view='grid'] ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-    padding: 0;
-    list-style: none;
-  }
-
   .hero-banner {
     width: 100%;
     height: auto;
     margin-bottom: var(--space-4);
-    border-radius: var(--radius-xs);
-  }
-
-  /* A fixed aspect ratio keeps the space of the image before it loads. position: relative is required by fill. */
-  .product-thumb {
-    position: relative;
-    display: block;
-    width: 100%;
-    max-width: 240px;
-    aspect-ratio: 3 / 2;
-    margin-block: var(--space-1);
-    overflow: hidden;
-    border-radius: var(--radius-xs);
-    background: var(--bg-alt);
-  }
-
-  .product-thumb img {
-    object-fit: cover;
-  }
-
-  .zoom-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    background: var(--scrim);
-  }
-
-  .zoom-content {
-    max-width: 90vw;
-    padding: var(--space-3);
-    border-radius: var(--radius-xs);
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  .zoom-img {
-    width: 100%;
-    height: auto;
     border-radius: var(--radius-xs);
   }
 }

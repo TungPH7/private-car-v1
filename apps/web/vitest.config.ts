@@ -30,9 +30,6 @@ export default defineConfig({
       API_URL: 'https://api.example.test',
       // Origin site cho test SEO (sitemap/robots/metadata helper đọc clientEnv.NEXT_PUBLIC_SITE_URL).
       NEXT_PUBLIC_SITE_URL: 'https://site.example.test',
-      // ≥32 ký tự để qua validate AUTH_SECRET (folder 15). Test session-seal cũng dùng
-      // CHÍNH giá trị này để tự dẫn khoá khi dựng token hết-hạn/sai-khoá.
-      AUTH_SECRET: 'test-secret-at-least-32-characters-long',
     },
     // globals:false (mặc định) -> test import { test, expect } from 'vitest' tường
     // minh (khớp ví dụ chính thức Next) -> không cần khai types toàn cục.
