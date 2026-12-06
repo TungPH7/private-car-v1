@@ -2,27 +2,49 @@ import { describe, expect, it } from 'vitest';
 
 import { LanguageSwitcher } from '@/components/i18n/language-switcher';
 import { renderWithProviders, screen } from '@/testing/render';
+import { testI18n } from '@/testing/test-i18n';
 
-// Component smoke test: proves the full harness — render helper (providers),
-// i18n (testI18n + useTranslation), user-event interaction, and runtime language
-// switching with re-render.
+// The language control of the sign-in page (ADM-AUTH01.7): a .seg of the two languages of the admin, each button
+// named in its own language.
 describe('LanguageSwitcher', () => {
-  it('renders the control with both locales (English labels)', () => {
+  it('offers both languages as buttons, the one in use pressed', () => {
     renderWithProviders(<LanguageSwitcher />);
-    expect(screen.getByText('Language')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'English' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Tiếng Việt' })).toBeInTheDocument();
+
+    const group = screen.getByRole('group', { name: 'Language' });
+    expect(group).toHaveClass('seg');
+    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Tiếng Việt' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 
-  it('switches language at runtime', async () => {
+  it('marks each name with its own language, for screen readers', () => {
+    renderWithProviders(<LanguageSwitcher />);
+
+    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('lang', 'en');
+    expect(screen.getByRole('button', { name: 'Tiếng Việt' })).toHaveAttribute('lang', 'vi');
+  });
+
+  it('puts Tiếng Việt first, as the design lists it', () => {
+    renderWithProviders(<LanguageSwitcher />);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Tiếng Việt',
+      'English',
+    ]);
+  });
+
+  it('switches the language of the admin at once', async () => {
     const { user } = renderWithProviders(<LanguageSwitcher />);
-    const select = screen.getByRole('combobox');
-    expect(select).toHaveValue('en');
 
-    await user.selectOptions(select, 'vi');
+    await user.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
 
-    // react-i18next re-renders after changeLanguage resolves → label is Vietnamese.
-    expect(await screen.findByText('Ngôn ngữ')).toBeInTheDocument();
-    expect(select).toHaveValue('vi');
+    expect(testI18n.language).toBe('vi');
+    expect(await screen.findByRole('group', { name: 'Ngôn ngữ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tiếng Việt' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });

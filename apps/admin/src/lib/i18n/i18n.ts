@@ -17,6 +17,12 @@ const localeModules = import.meta.glob(['./locales/*/*.json', '!./locales/*/comm
   import: 'default',
 }) as Record<string, () => Promise<Record<string, unknown>>>;
 
+// <html lang> follows the language in use, so screen readers and the browser read the page in it. Registered
+// before init, so the first language set by init counts too.
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language;
+});
+
 // The `common` namespace is bundled EAGERLY (always needed → no flash on first
 // paint or language switch for the app shell); everything else is lazy.
 void i18n
@@ -44,7 +50,9 @@ void i18n
     defaultNS,
     ns: [defaultNS],
     detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
+      // Only the choice kept by the admin: with none, Vietnamese (defaultLocale), whatever the language of the
+      // browser (ADM-AUTH01.7).
+      order: ['localStorage'],
       lookupLocalStorage: STORAGE_KEY,
       caches: ['localStorage'],
     },

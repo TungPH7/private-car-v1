@@ -1,32 +1,28 @@
 import { useTranslation } from 'react-i18next';
 
-import { isLocale } from '@/lib/i18n/config';
 import { useLocale } from '@/lib/i18n/use-locale';
 
-// Headless language switcher — proves runtime language switching. UI-agnostic
-// (Phase 1.1): a plain native <select>; Phase 1.2 swaps in a styled control,
-// the useLocale contract unchanged.
+// The language control of the sign-in page (ADM-AUTH01.7): a .seg with a button per language of the admin, the one
+// in use pressed. A choice applies at once and is kept, like the Language menu of the account block (ADM-SET01.8).
+// Each name is written in its own language and marked so, for screen readers.
 export function LanguageSwitcher() {
   const { t } = useTranslation();
   const { locale, locales, labels, setLocale } = useLocale();
 
   return (
-    <label>
-      {t('language.label')}{' '}
-      <select
-        value={locale}
-        onChange={(event) => {
-          if (isLocale(event.target.value)) {
-            setLocale(event.target.value);
-          }
-        }}
-      >
-        {locales.map((value) => (
-          <option key={value} value={value}>
-            {labels[value]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div role="group" aria-label={t('language.label')} className="seg">
+      {locales.map((value) => (
+        <button
+          key={value}
+          type="button"
+          lang={value}
+          className="seg__option"
+          aria-pressed={value === locale}
+          onClick={() => setLocale(value)}
+        >
+          {labels[value]}
+        </button>
+      ))}
+    </div>
   );
 }

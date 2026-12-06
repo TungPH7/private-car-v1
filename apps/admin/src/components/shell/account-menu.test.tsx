@@ -39,7 +39,7 @@ describe('AccountMenu', () => {
 
     expect(accountButton()).toHaveAttribute('aria-expanded', 'true');
     const items = screen.getAllByRole('menuitemradio');
-    expect(items.map((item) => item.textContent)).toEqual(['English', 'Tiếng Việt']);
+    expect(items.map((item) => item.textContent)).toEqual(['Tiếng Việt', 'English']);
     expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -53,15 +53,15 @@ describe('AccountMenu', () => {
     await user.click(accountButton());
 
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('menuitemradio', { name: 'Tiếng Việt' })).toHaveFocus();
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveFocus();
+    expect(screen.getByRole('menuitemradio', { name: 'Tiếng Việt' })).toHaveFocus();
     await user.keyboard('{ArrowUp}');
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
     await user.keyboard('{Home}');
-    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveFocus();
+    expect(screen.getByRole('menuitemradio', { name: 'Tiếng Việt' })).toHaveFocus();
     await user.keyboard('{End}');
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveFocus();
   });
