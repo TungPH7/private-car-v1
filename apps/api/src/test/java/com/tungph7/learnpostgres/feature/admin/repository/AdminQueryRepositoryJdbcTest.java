@@ -198,9 +198,11 @@ class AdminQueryRepositoryJdbcTest extends AbstractContainerBaseTest {
         .query(Long.class)
         .single();
 
-    List<SlowQueryResponse> top = repository.slowQueries(500);
+    // Lấy hết các mục, không phải top N: câu đánh dấu rẻ và chạy một lần, nên thứ hạng của nó theo
+    // tổng thời gian tùy vào bao nhiêu câu các test khác đã chạy trước trên cùng container
+    List<SlowQueryResponse> all = repository.slowQueries(Integer.MAX_VALUE);
 
-    assertThat(top)
+    assertThat(all)
         .anySatisfy(
             query -> {
               assertThat(query.query())
