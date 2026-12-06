@@ -14,6 +14,9 @@ apps:
     port: 5173
     health: /
     public: true
+    # From /etc/ao/secrets/private-car-v1/<environment>.env: the URL of the web, which /runtime-config.json gives the
+    # admin (PCAR-29).
+    env: [ WEB_PUBLIC_URL ]
   api:
     dockerfile: apps/api/Dockerfile
     context: apps/api

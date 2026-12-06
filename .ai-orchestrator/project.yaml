@@ -60,6 +60,7 @@ apps:
     seo: false
     env:
       API_URL: http://localhost:3001
+      WEB_PUBLIC_URL: http://localhost:3000
     hosts:
       development: private-car-v1-admin-dev.ao.t2g.io.vn
       staging: private-car-v1-admin-staging.ao.t2g.io.vn
