@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // Smoke E2E (KHÔNG cần backend) — chứng minh điều unit/integration KHÔNG với tới: app BOOT thật trong
 // Chromium, render Ở SERVER (RSC/PPR), điều hướng, và đổi ngôn ngữ runtime. Các flow này thuần
-// shell/client (home/about/i18n) nên ổn định mà không cần mock API.
-test.describe('smoke: server render, điều hướng, i18n', () => {
+// shell/client (home/i18n) nên ổn định mà không cần mock API.
+test.describe('smoke: server render, i18n', () => {
   test('trang chủ render ở SERVER + redirect locale', async ({ page }) => {
     // `/` → proxy (next-intl middleware) phát hiện locale (Playwright locale 'en-US' → 'en') → 307 → `/en`.
     await page.goto('/');
@@ -17,13 +17,6 @@ test.describe('smoke: server render, điều hướng, i18n', () => {
     expect(html).toContain('tungph7 codebase');
 
     await expect(page.getByRole('heading', { level: 1, name: 'tungph7 codebase' })).toBeVisible();
-  });
-
-  test('điều hướng sang trang About', async ({ page }) => {
-    await page.goto('/en');
-    await page.getByRole('link', { name: /About/ }).click();
-    await expect(page).toHaveURL(/\/en\/about$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
   });
 
   test('đổi ngôn ngữ runtime en → vi (full-reload, folder 22)', async ({ page }) => {

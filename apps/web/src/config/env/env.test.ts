@@ -9,7 +9,6 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 const VALID = {
   API_URL: 'https://api.example.test',
   NEXT_PUBLIC_SITE_URL: 'https://site.example.test',
-  AUTH_SECRET: 'x'.repeat(32),
 };
 
 beforeEach(() => {
@@ -23,7 +22,6 @@ afterEach(() => {
 test('server env hợp lệ → đọc được cả biến server lẫn client (extends)', async () => {
   const { env } = await import('~/config/env/server');
   expect(env.API_URL).toBe(VALID.API_URL);
-  expect(env.AUTH_SECRET).toBe(VALID.AUTH_SECRET);
   expect(env.NEXT_PUBLIC_SITE_URL).toBe(VALID.NEXT_PUBLIC_SITE_URL); // kế thừa từ clientEnv
 });
 
@@ -41,7 +39,6 @@ test('the site URL defaults to the origin of Production, the same in every envir
 test('the build script needs no secret: the server checks them when it starts', async () => {
   vi.stubEnv('npm_lifecycle_event', 'build');
   vi.stubEnv('API_URL', '');
-  vi.stubEnv('AUTH_SECRET', '');
   const { env } = await import('~/config/env/server');
   expect(env.API_URL).toBeUndefined();
 });
@@ -51,12 +48,9 @@ test('API_URL sai định dạng → throw (fail-fast)', async () => {
   await expect(import('~/config/env/server')).rejects.toThrow();
 });
 
-test('AUTH_SECRET < 32 ký tự → throw', async () => {
-  vi.stubEnv('AUTH_SECRET', 'too-short');
-  await expect(import('~/config/env/server')).rejects.toThrow();
-});
-
-test('AUTH_SECRET rỗng (emptyStringAsUndefined → thiếu) → throw', async () => {
+test('the server needs no AUTH_SECRET: the web has no sign-in of its own (PCAR-13)', async () => {
   vi.stubEnv('AUTH_SECRET', '');
-  await expect(import('~/config/env/server')).rejects.toThrow();
+  const { env } = await import('~/config/env/server');
+  expect(env.API_URL).toBe(VALID.API_URL);
+  expect(Object.keys(env)).not.toContain('AUTH_SECRET');
 });

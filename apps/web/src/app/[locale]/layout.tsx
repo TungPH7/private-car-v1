@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Suspense, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -12,7 +12,6 @@ import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
 import { defaultLocale, isLocale, type Locale, locales } from '~/config/i18n';
-import { AuthStatus } from '~/features/auth/components/auth-status';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { siteUrl } from '~/lib/seo/site-url';
@@ -20,7 +19,7 @@ import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { siteConfig } from '~/lib/site-config';
 
 // The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. globals.css holds only the
-// styles of the template's sample pages until PCAR-13 removes them.
+// styles of the template's home page and density toggle, until the home page of Lantern Drivers replaces them.
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 import '~/styles/components.css';
@@ -102,10 +101,6 @@ export default async function LocaleLayout({
             ngoài NextIntlClientProvider để ThemeSwitcher có CẢ theme + i18n context. */}
         <ThemeProvider>
           <NextIntlClientProvider>
-            {/* AuthStatus đọc cookie phiên ⇒ DYNAMIC → bọc Suspense để giữ static shell (PPR). */}
-            <Suspense fallback={null}>
-              <AuthStatus />
-            </Suspense>
             <LanguageSwitcher />
             <ThemeSwitcher />
             {children}

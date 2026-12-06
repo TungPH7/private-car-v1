@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { HomeView } from '~/features/site/components/home-view';
-import { Link } from '~/i18n/navigation';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 
 /**
@@ -30,22 +29,12 @@ export async function generateMetadata({
 /**
  * Trang chủ `/[locale]` trong route group `(marketing)` (KHÔNG thêm vào URL). ASYNC page
  * → dùng `getTranslations` (KHÔNG `useTranslations` — hook đó cho component đồng bộ).
- * MỎNG: `setRequestLocale` (SSG) → giao render cho feature `site` (HomeView) + 1 link.
+ * MỎNG: `setRequestLocale` (SSG) → giao render cho feature `site` (HomeView). The links to the sample pages of the
+ * template are gone with those pages (PCAR-13).
  */
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('Home');
 
-  return (
-    <>
-      <HomeView />
-      <nav>
-        {/* next-intl <Link> tự thêm tiền tố locale → /en/about hoặc /vi/about. */}
-        <Link href="/about">{t('aboutLink')}</Link> <Link href="/caching">{t('cachingLink')}</Link>{' '}
-        <Link href="/products">{t('productsLink')}</Link>{' '}
-        <Link href="/error-demo">{t('errorDemoLink')}</Link>
-      </nav>
-    </>
-  );
+  return <HomeView />;
 }
