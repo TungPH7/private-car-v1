@@ -1,55 +1,42 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 
 import { TextField } from '@/components/form/text-field';
-import { paths } from '@/config/paths';
-import { useAuth } from '@/features/auth/hooks/use-auth';
-import { loginCredentialsSchema, type LoginCredentials } from '@/features/auth/model/auth';
-import { isApiError } from '@/lib/api/api-error';
+import { Icon } from '@/components/icon/icon';
 
-// react-hook-form (uncontrolled `register` → minimal re-renders) + zod resolver:
-// the SAME `loginCredentialsSchema` validates the form (client) and the request
-// body (boundary, §11) — one schema, no drift. The `useAuth().login` wiring from
-// folder 10 is unchanged; folder 11 only upgrades the form UX (field errors).
+import { useLoginForm } from './use-login-form';
+
+// The form of the sign-in page (ADM-AUTH01.3–.6): email, password, the message of a failed sign-in, and the button.
+// The logic is in use-login-form.ts; this file lays it out with the classes of the design system.
 export function LoginForm() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginCredentials>({
-    resolver: zodResolver(loginCredentialsSchema),
-    defaultValues: { email: '', password: '' },
-  });
-
-  const submit = handleSubmit((values) => {
-    login.mutate(values, { onSuccess: () => void navigate(paths.home.getHref()) });
-  });
+  const { t } = useTranslation();
+  const { register, submit, emailError, passwordError, isSubmitting, errorKey } = useLoginForm();
 
   return (
-    <form onSubmit={(event) => void submit(event)} noValidate>
+    <form className="login-form" onSubmit={(event) => void submit(event)} noValidate>
       <TextField
-        label="Email"
+        label={t('auth.login.email')}
         type="email"
         autoComplete="email"
-        error={errors.email?.message}
+        error={emailError ? t(emailError) : undefined}
         {...register('email')}
       />
       <TextField
-        label="Password"
+        label={t('auth.login.password')}
         type="password"
         autoComplete="current-password"
-        error={errors.password?.message}
+        error={passwordError ? t(passwordError) : undefined}
         {...register('password')}
       />
-      <button type="submit" disabled={login.isPending}>
-        {login.isPending ? 'Signing in…' : 'Sign in'}
-      </button>
-      {login.isError ? (
-        <p role="alert">{isApiError(login.error) ? login.error.message : 'Login failed'}</p>
+      {/* Takes no room until a sign-in fails. */}
+      {errorKey ? (
+        <p role="alert" className="alert">
+          <Icon name="alertCircle" className="alert__icon" />
+          {t(errorKey)}
+        </p>
       ) : null}
+      <button type="submit" className="btn btn--primary btn--block" disabled={isSubmitting}>
+        {isSubmitting ? t('auth.login.submitting') : t('auth.login.submit')}
+      </button>
     </form>
   );
 }

@@ -174,7 +174,8 @@
     border-radius: var(--r-sm);
   }
 
-  .side__brand-name {
+  .side__brand-name,
+  .auth__brand-name {
     display: block;
     font-size: 1.3125rem; /* 21px */
     font-weight: 700;
@@ -182,7 +183,8 @@
     letter-spacing: -0.02em;
   }
 
-  .side__brand-tagline {
+  .side__brand-tagline,
+  .auth__brand-tagline {
     display: block;
     margin-top: 4px;
     color: var(--muted);
@@ -608,6 +610,11 @@
     background: var(--accent-hi);
   }
 
+  /* As wide as its container, such as the sign-in button of ADM-AUTH01.6. */
+  .btn--block {
+    width: 100%;
+  }
+
   .btn--sm {
     height: 32px;
     padding: 0 14px;
@@ -907,6 +914,54 @@
     .input:focus {
       outline: 2px solid;
     }
+  }
+
+  /* ---------- Field .field (ADM-AUTH01.3): a label 6px above its .input, the error below in bad ---------- */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field__label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .field__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bad);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .field__error-icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  /* ---------- Alert .alert (ADM-AUTH01.5): a message in bad on bad-soft, with its icon ---------- */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--bad-soft);
+    color: var(--bad);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .alert__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
   }
 
   /* ---------- Segmented .seg: buttons of 30px with aria-pressed in a pill ---------- */
@@ -1220,6 +1275,55 @@
 
     .account__icon {
       display: none;
+    }
+  }
+
+  /* ---------- Sign-in page .auth (ADM-AUTH01): a glass card of at most 400px in the middle of the backdrop ---------- */
+  .auth {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px 14px;
+  }
+
+  .auth__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .auth__title {
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .auth__lang {
+    display: flex;
+    justify-content: center;
+  }
+
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Page without the frame .page-alone: the page of a failed render when the frame failed too ---------- */
+  .page-alone {
+    width: 100%;
+    max-width: var(--max);
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 32px 28px;
+  }
+
+  @media (max-width: 760px) {
+    .page-alone {
+      padding: 24px 14px;
     }
   }
 
