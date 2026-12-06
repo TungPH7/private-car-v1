@@ -41,38 +41,42 @@ type PaintedFrame = {
  * light colour scheme on a dark page, is a frame the visitor saw: a blank white canvas or the content in the light
  * theme. The 404 page needs this: Next sends it as an error document with an empty body, which the browser fills in
  * with a client render, so a check at the moment the header enters the DOM would miss the frames before it.
+ *
+ * A frame is kept only when it differs from the one before, so a cold dev server, which can take seconds to compile
+ * the page, records a few states and not thousands of frames.
  */
 async function watchPaintedFrames(page: Page) {
   await page.addInitScript(() => {
     const record = window as unknown as { __paintedFrames?: PaintedFrame[] };
     const frames: PaintedFrame[] = [];
     record.__paintedFrames = frames;
-    const MAX_FRAMES = 1_000;
     const tick = () => {
       const root = document.documentElement;
-      const hasHeader = document.querySelector('header') !== null;
-      frames.push({
+      const frame: PaintedFrame = {
         mode: root.getAttribute('data-mode'),
         colorScheme: getComputedStyle(root).colorScheme,
-        hasHeader,
+        hasHeader: document.querySelector('header') !== null,
         background: document.body ? getComputedStyle(document.body).backgroundColor : '',
-      });
-      if (!hasHeader && frames.length < MAX_FRAMES) requestAnimationFrame(tick);
+      };
+      if (JSON.stringify(frame) !== JSON.stringify(frames.at(-1))) frames.push(frame);
+      if (!frame.hasHeader) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
 }
 
-/** The frames recorded by watchPaintedFrames, once the page has painted its header. */
+/** The frames recorded by watchPaintedFrames, once the page has painted its header (a cold dev server is slow). */
 async function paintedFrames(page: Page): Promise<PaintedFrame[]> {
   await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as unknown as { __paintedFrames?: PaintedFrame[] }).__paintedFrames?.some(
-            (frame) => frame.hasHeader,
-          ) ?? false,
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __paintedFrames?: PaintedFrame[] }).__paintedFrames?.some(
+              (frame) => frame.hasHeader,
+            ) ?? false,
+        ),
+      { timeout: 30_000 },
     )
     .toBe(true);
   return page.evaluate(
