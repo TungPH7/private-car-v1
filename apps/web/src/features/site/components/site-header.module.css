@@ -3,13 +3,15 @@
    on each frame of a scroll (AC40). */
 
 /* Where the bar sits: 16px from the top, its two edges on the 1200px column of the hero's text, which starts 32px
-   inside the column, less the 24px padding of the bar; 8px from the top and the sides under 900px. */
+   inside the column, less the 24px padding of the bar; 8px from the top and the sides under 900px. Between 900px and
+   the width of the column the bar keeps 16px from the sides, as from the top, rather than touch the edges of the
+   screen: the prototype is drawn at 1440px only. */
 .bar {
-  --column-x: max(var(--space-6), calc((100% - var(--content-max)) / 2 + var(--space-8)));
+  --column-x: calc((100% - var(--content-max)) / 2 + var(--space-8));
 
   position: relative;
   z-index: 1;
-  padding: var(--space-4) calc(var(--column-x) - var(--space-6)) 0;
+  padding: var(--space-4) max(var(--space-4), calc(var(--column-x) - var(--space-6))) 0;
 }
 
 .header {
