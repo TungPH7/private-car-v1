@@ -192,3 +192,82 @@ test.describe('AC19 the choice of the visitor stays', () => {
     });
   });
 });
+
+test.describe('NFR25 the touch targets of the theme switch on mobile', () => {
+  /** --tap-min of tokens.css: the smallest touch target NFR25 allows on mobile. */
+  const TAP_MIN = 44;
+
+  test('NFR25 each button of the theme switch has a touch target of 44 × 44 px at 390 px, apart from its neighbours', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/en');
+    const group = themeSwitch(page);
+    // The indicator of `next dev` floats over the page in a local run and is no part of the site: it would take the
+    // probes below.
+    await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+    // In the middle of the viewport, so the probes below, which reach past the edge of the switch, stay on screen.
+    await group.evaluate((element) => {
+      element.scrollIntoView({ block: 'center' });
+    });
+
+    // The touch target of a button is its own box, or its ::before when that is larger: centred on the button, as
+    // `translate: -50% -50%` places it. jsdom has no layout, so only a browser can measure it.
+    const targets = await group.getByRole('button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const box = button.getBoundingClientRect();
+        const before = getComputedStyle(button, '::before');
+        const width = Math.max(box.width, parseFloat(before.width) || 0);
+        const height = Math.max(box.height, parseFloat(before.height) || 0);
+        const centreX = box.left + box.width / 2;
+        const centreY = box.top + box.height / 2;
+        return {
+          name: button.getAttribute('aria-label') ?? '',
+          left: centreX - width / 2,
+          right: centreX + width / 2,
+          top: centreY - height / 2,
+          bottom: centreY + height / 2,
+        };
+      }),
+    );
+
+    expect(targets.map((target) => target.name)).toEqual(['Light', 'Dark', 'Same as device']);
+    for (const target of targets) {
+      expect(target.right - target.left, target.name).toBeGreaterThanOrEqual(TAP_MIN);
+      expect(target.bottom - target.top, target.name).toBeGreaterThanOrEqual(TAP_MIN);
+    }
+    // Neighbouring targets may touch but not overlap.
+    targets.slice(1).forEach((current, index) => {
+      const previous = targets[index];
+      expect(current.left, `${previous?.name} and ${current.name}`).toBeGreaterThanOrEqual(
+        previous?.right ?? Number.POSITIVE_INFINITY,
+      );
+    });
+
+    // A tap anywhere in the target reaches that button and no other: probe its four corners and its centre.
+    for (const target of targets) {
+      const inset = 1;
+      const points: [number, number][] = [
+        [target.left + inset, target.top + inset],
+        [target.right - inset, target.top + inset],
+        [target.left + inset, target.bottom - inset],
+        [target.right - inset, target.bottom - inset],
+        [(target.left + target.right) / 2, (target.top + target.bottom) / 2],
+      ];
+      const hits = await page.evaluate(
+        (probes) =>
+          probes.map(([x, y]) => {
+            const hit = document.elementFromPoint(x, y);
+            // The label of the button hit, or the tag of what took the tap instead.
+            return (
+              hit?.closest('button')?.getAttribute('aria-label') ??
+              hit?.tagName.toLowerCase() ??
+              null
+            );
+          }),
+        points,
+      );
+      expect(hits, target.name).toEqual(points.map(() => target.name));
+    }
+  });
+});
