@@ -1,31 +1,36 @@
 import { type ComponentProps } from 'react';
 
+import { Icon } from '@/components/icon/icon';
+
 interface TextFieldProps extends ComponentProps<'input'> {
   label: string;
-  /** Validation message (e.g. react-hook-form `errors.x?.message`). */
+  /** Validation message (e.g. react-hook-form `errors.x?.message`), already translated. */
   error?: string | undefined;
 }
 
-// Reusable, UI-agnostic field: label + input + error, wired for accessibility
-// (htmlFor/id, aria-invalid, aria-describedby). Designed to spread react-hook-form's
-// `register(...)` output (name/onChange/onBlur/ref via React 19 ref-as-prop), so a
-// form is just `<TextField label=… error={errors.x?.message} {...register('x')} />`.
-// A real UI library swaps this markup in Phase 1.2; the props contract stays.
-export function TextField({ label, error, id, name, ...inputProps }: TextFieldProps) {
+// A labelled .input of the design system with its error below (ADM-AUTH01.3): the label 6px above, the error in bad
+// with an icon, the field in bad while it is wrong. Wired for accessibility (htmlFor/id, aria-invalid,
+// aria-describedby), and made to spread react-hook-form's `register(...)` (name/onChange/onBlur/ref, React 19
+// ref-as-prop): `<TextField label=… error={…} {...register('x')} />`.
+export function TextField({ label, error, id, name, className, ...inputProps }: TextFieldProps) {
   const fieldId = id ?? name;
   const errorId = error !== undefined ? `${fieldId ?? 'field'}-error` : undefined;
   return (
-    <div>
-      <label htmlFor={fieldId}>{label}</label>{' '}
+    <div className="field">
+      <label className="field__label" htmlFor={fieldId}>
+        {label}
+      </label>
       <input
         id={fieldId}
         name={name}
+        className={className ? `input ${className}` : 'input'}
         aria-invalid={error !== undefined || undefined}
         aria-describedby={errorId}
         {...inputProps}
       />
       {error !== undefined ? (
-        <p id={errorId} role="alert">
+        <p id={errorId} className="field__error">
+          <Icon name="alertCircle" className="field__error-icon" />
           {error}
         </p>
       ) : null}

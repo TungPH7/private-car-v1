@@ -1,6 +1,7 @@
 // The stroke icons of the admin, drawn on a 24px grid in currentColor like those of the design ADM-SET01 (Lucide
 // shapes, ISC licence). The size comes from the class of the place that uses one, such as .nav-item__icon.
 const ICON_PATHS = {
+  alertCircle: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 8v4', 'M12 16h.01'],
   check: ['M20 6 9 17l-5-5'],
   chevronsUpDown: ['m7 15 5 5 5-5', 'm7 9 5-5 5 5'],
   externalLink: [

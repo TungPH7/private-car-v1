@@ -33,5 +33,39 @@
       "language": "Ngôn ngữ",
       "signOut": "Đăng xuất"
     }
+  },
+  "auth": {
+    "login": {
+      "title": "Đăng nhập",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "submit": "Đăng nhập",
+      "submitting": "Đang đăng nhập…",
+      "errors": {
+        "emailRequired": "Nhập email.",
+        "emailInvalid": "Email chưa đúng định dạng.",
+        "passwordRequired": "Nhập mật khẩu.",
+        "invalidCredentials": "Email hoặc mật khẩu không đúng.",
+        "tooManyAttempts": "Đăng nhập sai quá nhiều lần. Thử lại sau ít phút.",
+        "serverUnreachable": "Chưa kết nối được tới máy chủ. Thử lại sau."
+      }
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang này không có trong admin, hoặc đã bị gỡ.",
+      "action": "Về trang đầu"
+    },
+    "accessDenied": {
+      "title": "Không có quyền",
+      "description": "Tài khoản này không có quyền mở trang này.",
+      "action": "Đăng nhập tài khoản khác"
+    },
+    "crash": {
+      "title": "Đã có lỗi",
+      "description": "Thử lại sau ít giây.",
+      "action": "Thử lại"
+    }
   }
 }

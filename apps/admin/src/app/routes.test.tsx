@@ -1,16 +1,40 @@
+import { http, HttpResponse } from 'msw';
 import { createMemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/app/routes';
-import { clearTokens, setTokens } from '@/lib/auth/token-storage';
-import { renderWithRouter, screen } from '@/testing/render';
+import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
+import { server } from '@/testing/msw/server';
+import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
+import { testI18n } from '@/testing/test-i18n';
 
-// The route table of the admin (PCAR-14): the sample pages of the template are gone, `/` opens the
-// Holiday theme page (ADM-SET01), and the old paths of the sample pages land on the Not found page.
+// The route table of the admin: `/` opens the Holiday theme page (ADM-SET01), the sign-in page stands alone
+// (ADM-AUTH01), and inside the frame the Not found page (ADM-ERR01) answers every other path, the old paths of the
+// sample pages of the template included (AC10), next to the No access page (ADM-ERR02).
+
+const OLD_PATHS = [
+  '/products',
+  '/products/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead01',
+  '/admin',
+  '/admin/products/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead01/edit',
+  '/about',
+  '/profile',
+];
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return { router, ...renderWithRouter(router) };
+}
+
+function signedIn() {
+  setTokens({ accessToken: 'a', refreshToken: 'r' });
+}
+
+function sidebar() {
+  // The sidebar is there twice: in the page, and in the closed drawer of the mobile layout.
+  const [inPage] = screen.getAllByRole('complementary', { name: 'Admin navigation' });
+  if (!inPage) throw new Error('no sidebar');
+  return inPage;
 }
 
 describe('routes of the admin', () => {
@@ -19,7 +43,7 @@ describe('routes of the admin', () => {
   });
 
   it('sends / to the Holiday theme page, whose title is the one H1', async () => {
-    setTokens({ accessToken: 'a', refreshToken: 'r' });
+    signedIn();
 
     const { router } = renderAt('/');
 
@@ -35,10 +59,24 @@ describe('routes of the admin', () => {
 
     renderAt('/');
 
-    // The sidebar is there twice: in the page, and in the closed drawer of the mobile layout.
-    expect(screen.getAllByRole('complementary', { name: 'Admin navigation' })[0]).toBeVisible();
+    expect(sidebar()).toBeVisible();
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it.each(['/login', '/settings/holiday-theme', '/access-denied'])(
+    'paints %s at once, with no warning, while the chunk of its page loads',
+    async (path) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      signedIn();
+
+      renderAt(path);
+
+      // Something stands in the place of the page from the first paint: never an empty page.
+      expect(screen.getAllByRole('status').some((status) => status.textContent !== '')).toBe(true);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
 
   it('asks a visitor who is not signed in to sign in before the Holiday theme page', async () => {
     const { router } = renderAt('/settings/holiday-theme');
@@ -47,29 +85,175 @@ describe('routes of the admin', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 
-  it.each([
-    '/products',
-    '/products/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead01',
-    '/admin',
-    '/admin/products/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead01/edit',
-    '/about',
-    '/profile',
-  ])('shows the Not found page at %s, an old path of a sample page', async (path) => {
-    setTokens({ accessToken: 'a', refreshToken: 'r' });
+  describe('the sign-in page (ADM-AUTH01)', () => {
+    it('stands alone, without the frame of the admin', async () => {
+      renderAt('/login');
 
-    renderAt(path);
+      expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+      expect(screen.getByRole('main')).toBeInTheDocument();
+    });
 
-    expect(await screen.findByRole('heading', { name: /Page not found/ })).toBeInTheDocument();
+    it('shows the brand of the site settings and the line under it, not as a link (ADM-AUTH01.1)', async () => {
+      renderAt('/login');
+
+      expect(await screen.findByText('Lantern Drivers')).toBeInTheDocument();
+      expect(screen.getByText('Content admin')).toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('has the email, the password, the button and the language control (ADM-AUTH01.3–.7)', async () => {
+      renderAt('/login');
+
+      expect(await screen.findByLabelText('Email')).toHaveAttribute('type', 'email');
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+      expect(screen.getByRole('button', { name: 'Sign in' })).toHaveAttribute('type', 'submit');
+      expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
+    });
+
+    it('signs in and opens the Holiday theme page', async () => {
+      const { router, user } = renderAt('/login');
+
+      await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+      await user.type(screen.getByLabelText('Password'), 'secret');
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Holiday theme' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/settings/holiday-theme');
+    });
+
+    it('says the email or password is wrong when the api refuses them', async () => {
+      server.use(
+        http.post('*/v1/auth/tokens', () =>
+          HttpResponse.json({ status: 401, code: 'AUTH_INVALID_CREDENTIALS' }, { status: 401 }),
+        ),
+      );
+      const { router, user } = renderAt('/login');
+
+      await user.type(await screen.findByLabelText('Email'), 'admin@example.com');
+      await user.type(screen.getByLabelText('Password'), 'wrong');
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The email or password is not correct.',
+      );
+      expect(router.state.location.pathname).toBe('/login');
+    });
   });
 
-  it('leaves no link to a sample page in the navigation', async () => {
-    renderAt('/login');
+  describe('the Not found page (ADM-ERR01, AC10)', () => {
+    it.each(OLD_PATHS)('answers %s, an old path of a sample page, in the frame', async (path) => {
+      signedIn();
 
-    const [sidebar] = await screen.findAllByRole('complementary', { name: 'Admin navigation' });
-    const navigation = sidebar?.querySelector('nav');
-    const hrefs = [...(navigation?.querySelectorAll('a') ?? [])].map((link) =>
-      link.getAttribute('href'),
-    );
+      renderAt(path);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('This page is not in the admin, or it has been removed.'),
+      ).toBeVisible();
+      expect(sidebar()).toBeVisible();
+    });
+
+    it('leads back to the start page of the admin', async () => {
+      signedIn();
+      const { router, user } = renderAt('/products');
+
+      const back = await screen.findByRole('link', { name: 'Back to start' });
+      expect(back).toHaveAttribute('href', '/');
+      await user.click(back);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Holiday theme' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/settings/holiday-theme');
+    });
+
+    it('marks no item of the navigation as the page in view', async () => {
+      signedIn();
+      renderAt('/about');
+
+      await screen.findByRole('heading', { level: 1, name: 'Page not found' });
+      const links = within(sidebar()).getAllByRole('link');
+      for (const link of links) expect(link).not.toHaveAttribute('aria-current');
+    });
+
+    it('names the page on the top bar of the mobile layout (ADM-ERR01.2)', async () => {
+      signedIn();
+      renderAt('/profile');
+
+      await screen.findByRole('heading', { level: 1, name: 'Page not found' });
+      expect(within(screen.getByRole('banner')).getByText('Page not found')).toBeInTheDocument();
+    });
+
+    it('speaks Vietnamese', async () => {
+      await testI18n.changeLanguage('vi');
+      signedIn();
+
+      renderAt('/admin');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy trang' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Trang này không có trong admin, hoặc đã bị gỡ.')).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Về trang đầu' })).toBeInTheDocument();
+    });
+
+    it('asks a visitor who is not signed in to sign in first', async () => {
+      const { router } = renderAt('/products');
+
+      expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/login');
+    });
+  });
+
+  it('AC10 leaves only the pages that exist in the navigation', async () => {
+    signedIn();
+    renderAt('/settings/holiday-theme');
+
+    await screen.findByRole('heading', { level: 1, name: 'Holiday theme' });
+    const links = within(within(sidebar()).getByRole('navigation')).getAllByRole('link');
+    const hrefs = links.map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual(['/settings/holiday-theme']);
+  });
+
+  describe('the No access page (ADM-ERR02)', () => {
+    it('says the account may not open the page, in the frame', async () => {
+      signedIn();
+
+      renderAt('/access-denied');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('This account has no permission to open this page.')).toBeVisible();
+      expect(sidebar()).toBeVisible();
+      expect(within(screen.getByRole('banner')).getByText('No access')).toBeInTheDocument();
+    });
+
+    it('signs out and opens the sign-in page to sign in with another account', async () => {
+      const revoked = vi.fn();
+      server.use(
+        http.post('*/v1/auth/revocations', () => {
+          revoked();
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      signedIn();
+      const { router, user } = renderAt('/access-denied');
+
+      await user.click(await screen.findByRole('button', { name: 'Sign in with another account' }));
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/login');
+      await waitFor(() => {
+        expect(revoked).toHaveBeenCalledOnce();
+      });
+      expect(getAccessToken()).toBeNull();
+    });
   });
 });
