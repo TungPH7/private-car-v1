@@ -1,0 +1,58 @@
+/* The content block of USR-ERR01 of PCAR-8: in the 1200px column, aligned left with the text of the hero, 80px from
+   the bar and from the footer from 900px, 48px under it. The label is 12px above the H1, the H1 16px above the
+   description, the description 24px above the action. */
+.page {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-12) var(--gutter);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* USR-ERR01.2: the eyebrow style. */
+.label {
+  margin: 0 0 var(--space-3);
+  color: var(--blue-text);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* USR-ERR01.3: the H1 in the h2 style, h2-sm under 600px. */
+.heading {
+  margin: 0 0 var(--space-4);
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+}
+
+/* USR-ERR01.4: body text, 480px wide at most, in rem so that it follows the font size the visitor picks. */
+.description {
+  max-width: 30rem;
+  margin: 0 0 var(--space-6);
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+@media (min-width: 600px) {
+  .heading {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-block: var(--space-20);
+  }
+}
