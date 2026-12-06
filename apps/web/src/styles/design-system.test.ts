@@ -198,9 +198,32 @@ describe('tokens.css', () => {
       expect(references.length, name).toBeGreaterThan(0);
       for (const [reference, variable, fallback] of references) {
         expect(fallback, `${name}: ${reference} needs a fallback`).toBeDefined();
-        expect(variable).toMatch(/^--font-(zalando-sans|noto-sans-(kr|jp|sc))$/);
+        expect(variable).toBe('--font-zalando-sans');
       }
     }
+  });
+
+  // AC16 and the Font decision of docs/specs/PCAR-8/plan.md: the web loads no font of Korean, Japanese or Chinese, so
+  // each stack names the fonts that iOS and macOS, then Windows, then Android ship, after Zalando Sans for Latin text.
+  it.each([
+    [
+      '--font-sans-ko',
+      "'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif",
+    ],
+    [
+      '--font-sans-ja',
+      "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif",
+    ],
+    [
+      '--font-sans-zh',
+      "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif",
+    ],
+  ])('draws the text of %s with the fonts of the device', (name, deviceFonts) => {
+    const stack = (themeBlock(ROOT).get(name) ?? '').replace(/\s+/g, ' ');
+
+    expect(stack).toBe(
+      `var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback', ${deviceFonts}`,
+    );
   });
 
   it.each(['--font-sans', '--font-sans-ko', '--font-sans-ja', '--font-sans-zh'])(

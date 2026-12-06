@@ -5,9 +5,9 @@ import { Zalando_Sans } from 'next/font/google';
 // browser never calls Google and the CSP keeps `font-src 'self'`. The font exposes a CSS variable that the font stacks
 // of src/styles/tokens.css read; its class goes on <html>.
 //
-// No font of Korean, Japanese or Chinese here: next/font puts the CSS of every font a module declares into the CSS of
-// each page that imports the module, and the CSS of a Noto font is about 60 KB compressed. How the pages in those
-// languages get their font is decided with Story 8 of PCAR-8 (PCAR-16).
+// No font of Korean, Japanese or Chinese here, nor in any other module (AC16, NFR4): next/font puts the CSS of every
+// font a module declares into the CSS of each page that imports the module, and the CSS of a Noto font is about 60 KB
+// compressed. The pages in those languages draw them with the fonts of the device, named in src/styles/tokens.css.
 
 // Zalando Sans, variable: one file per subset holds every weight the design uses (400 to 800). Only the latin file is
 // preloaded; latin-ext and vietnamese load through their unicode-range when a page needs them.

@@ -43,7 +43,7 @@ Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
 
 Next tải file font lúc build và phục vụ từ chính origin của web, nên trình duyệt không gọi Google và CSP giữ `font-src 'self'`. Khi biến của một font chưa có, chồng font rơi về tên font rồi font của máy, như tên tiếng Hàn trong danh sách ngôn ngữ của trang `/en`.
 
-Chưa có font tiếng Hàn, Nhật, Trung nào được tải: cách nạp chúng chờ chủ dịch vụ chọn ở Story 8 (PCAR-16). Tới lúc đó, các chồng `--font-sans-ko`, `--font-sans-ja`, `--font-sans-zh` rơi về font của máy. Đừng khai font Noto trong `fonts.ts`: next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó, và CSS của mỗi font Noto (khoảng 120 lát `unicode-range` cho mỗi cỡ đậm) nặng khoảng 60 KB sau nén; nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4.
+Web không tải font tiếng Hàn, Nhật, Trung nào (AC16, NFR4; chủ dịch vụ chọn trên PR #21 ngày 2026-12-06). Các chồng `--font-sans-ko`, `--font-sans-ja`, `--font-sans-zh` dùng Zalando Sans cho chữ Latin và số, rồi font CJK của máy, theo thứ tự: iOS và macOS, Windows, rồi Android (Noto Sans CJK). Đừng khai font Noto trong `fonts.ts` hay module nào khác: next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó, và CSS của mỗi font Noto (khoảng 120 lát `unicode-range` cho mỗi cỡ đậm) nặng khoảng 60 KB sau nén. Nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4; nạp riêng ở trang của ngôn ngữ đó thì `/ja` chặn render thêm khoảng 30 KB CSS, rủi ro cho FCP của AC39. Ảnh chia sẻ vẫn dùng font Noto, tải ở server.
 
 ### Font dự phòng của Zalando Sans
 
@@ -122,9 +122,9 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | Token | Giá trị |
 |---|---|
 | `--font-sans` | Zalando Sans, Zalando Sans Fallback, rồi font hệ thống; trang en, vi, fr |
-| `--font-sans-ko` | Zalando Sans, Zalando Sans Fallback, Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic |
-| `--font-sans-ja` | Zalando Sans, Zalando Sans Fallback, Noto Sans JP, Hiragino Sans, Yu Gothic, Meiryo |
-| `--font-sans-zh` | Zalando Sans, Zalando Sans Fallback, Noto Sans SC, PingFang SC, Microsoft YaHei |
+| `--font-sans-ko` | Zalando Sans, Zalando Sans Fallback, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR |
+| `--font-sans-ja` | Zalando Sans, Zalando Sans Fallback, Hiragino Sans, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, Noto Sans CJK JP, Noto Sans JP |
+| `--font-sans-zh` | Zalando Sans, Zalando Sans Fallback, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC |
 | `--weight-regular` / `--weight-semibold` / `--weight-bold` / `--weight-extrabold` | 400 / 600 / 700 / 800 (700 ở ko, ja, zh) |
 
 | Kiểu chữ | Cỡ | Dòng | Cách chữ | Đậm | Dùng cho |
