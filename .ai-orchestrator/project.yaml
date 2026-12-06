@@ -32,7 +32,7 @@ apps:
     seo: true
     # The localhost URLs the apps give each other, here so that a lane moves them by its offset.
     env:
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SITE_URL: http://localhost:3000
       API_URL: http://localhost:3001
     hosts:
       development: private-car-v1-dev.ao.t2g.io.vn
@@ -116,15 +116,15 @@ review:
   default: "off"
 runs:
   worktrees: true
-  lanes_max: 3
+  lanes_max: 4
   # Free RAM another agent needs to start, as for shop on this machine (16 GB).
   min_free_ram_gb: 1.5
-  # Files git does not track that a lane needs: the database and secrets of the api, and AUTH_SECRET of web.
+  # Files git does not track that a lane needs: the database and secrets of the api, and the env of web.
   copy:
     - apps/api/.env
     - apps/web/.env.development
   # Each lane has its own Postgres of apps/api/docker-compose.yml: these come before apps/api/.env. The ports move by
-  # (slot + 1) x 100 (5552, 5652, 5752) and the names end in -s1, -s2, -s3, so no lane meets another or yours.
+  # (slot + 1) x 100 (5552, 5652, 5752, 5852) and the names end in -s1 to -s4, so no lane meets another or yours.
   lane_env:
     ports:
       POSTGRES_HOST_PORT: 5452
@@ -133,11 +133,12 @@ runs:
       COMPOSE_PROJECT_NAME: private-car-v1
       POSTGRES_CONTAINER_NAME: private-car-v1-postgres
       COMPOSE_NETWORK_NAME: private-car-v1-api-network
-  budget_usd: 50
+  # The most the kit allows: no limit is wanted on this Epic.
+  budget_usd: 1000
   idle_hours: 8
   agents_per_role:
-    be-dev: 3
-    fe-dev: 3
+    be-dev: 4
+    fe-dev: 4
     devops: 3
 claude:
   allow: []
