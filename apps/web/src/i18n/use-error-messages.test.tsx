@@ -1,8 +1,24 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { type Locale } from '~/config/i18n';
+import { type Locale, locales } from '~/config/i18n';
 import { useErrorMessages } from '~/i18n/use-error-messages';
+
+import enMessages from '../../messages/en.json';
+import frMessages from '../../messages/fr.json';
+import jaMessages from '../../messages/ja.json';
+import koMessages from '../../messages/ko.json';
+import viMessages from '../../messages/vi.json';
+import zhMessages from '../../messages/zh.json';
+
+const errorStrings: Record<Locale, typeof enMessages.Error> = {
+  en: enMessages.Error,
+  vi: viMessages.Error,
+  ko: koMessages.Error,
+  zh: zhMessages.Error,
+  ja: jaMessages.Error,
+  fr: frMessages.Error,
+};
 
 // The strings of the page of a render error for app/global-error.tsx, which renders outside the provider of next-intl
 // when the layout itself fails: they load with the error, in the language of the URL, so that no page carries the
@@ -24,6 +40,14 @@ describe('useErrorMessages', () => {
         description: 'Vui lòng thử lại sau giây lát.',
         retry: 'Thử lại',
       });
+    });
+  });
+
+  it.each(locales)('loads the Error strings of messages/%s.json', async (locale) => {
+    const { result } = renderHook(() => useErrorMessages(locale));
+
+    await waitFor(() => {
+      expect(result.current).toEqual(errorStrings[locale]);
     });
   });
 
