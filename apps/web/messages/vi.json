@@ -49,7 +49,10 @@
     "switchToLight": "Chuyển sang giao diện sáng"
   },
   "Header": {
-    "chat": "Chat với chúng tôi"
+    "chat": "Chat với chúng tôi",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "menu": "Menu của trang"
   },
   "Footer": {
     "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình."

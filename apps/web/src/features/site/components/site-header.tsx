@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '~/components/language-switcher';
 import { ThemeToggle } from '~/components/theme-toggle';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { MobileMenu } from '~/features/site/components/mobile-menu';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
@@ -16,11 +17,11 @@ interface SiteHeaderProps {
 }
 
 /**
- * The header of the web (USR-HOME01.1): the wordmark [2], the theme button [4], the language switcher [5] and "Chat
- * with us" [6], on a pill of glass at the top of the page that does not stick when the page scrolls (NFR7). A server
- * component, so the bar is in the HTML of the server (NFR4); the theme button and the language switcher are its client
- * islands. The main menu [3] has no item with a page in this Epic, so it does not show (AC6); the menu button [7] comes
- * with its own item, at the end of the group on the right.
+ * The header of the web (USR-HOME01.1): the wordmark [2], the theme button [4], the language switcher [5], "Chat with
+ * us" [6] and, under 900px, the menu button [7] with its mobile menu, on a pill of glass at the top of the page that
+ * does not stick when the page scrolls (NFR7). A server component, so the bar is in the HTML of the server (NFR4); the
+ * theme button, the language switcher and the mobile menu are its client islands. The main menu [3] has no item with a
+ * page in this Epic, so it does not show (AC6).
  */
 export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
   const t = useTranslations('Header');
@@ -45,6 +46,8 @@ export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
               <span className={styles.chatText}>{t('chat')}</span>
             </ContactLink>
           ) : null}
+          {/* USR-HOME01.7: under 900px only, at the end of the bar (AC3). */}
+          <MobileMenu brandName={brandName} chatLink={chatLink} />
         </div>
       </header>
     </div>

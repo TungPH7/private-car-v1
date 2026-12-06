@@ -1,0 +1,114 @@
+/* USR-HOME01.7: the menu button of the header and the mobile menu it opens. The design draws the button, not the open
+   menu: the panel follows the `states` of block [7] in design.md, with the classes of the design system (ld-glass-thick,
+   ld-menu, ld-seg, ld-btn). */
+
+/* "Open menu": a round ghost icon button at the end of the bar, under 900px only. */
+.opener {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .opener {
+    display: inline-grid;
+  }
+}
+
+/* The panel: thick glass with radius-lg, 8px from the top and the sides like the bar, never taller than the screen.
+   showModal() puts it in the top layer; the scrim is its ::backdrop. */
+.panel {
+  position: fixed;
+  inset: var(--space-2) var(--space-2) auto;
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-2));
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 calc(-1 * var(--space-2));
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    translate var(--dur-base) var(--ease-out),
+    overlay var(--dur-base) allow-discrete,
+    display var(--dur-base) allow-discrete;
+}
+
+.panel[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.panel::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    overlay var(--dur-base) allow-discrete,
+    display var(--dur-base) allow-discrete;
+}
+
+.panel[open]::backdrop {
+  opacity: 1;
+}
+
+/* It opens from where it starts: transparent, a little higher. With reduced motion --dur-base is 0, so it shows at
+   once. */
+@starting-style {
+  .panel[open] {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-2));
+  }
+
+  .panel[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The page behind does not scroll while the menu is open. */
+:global(html):has(.panel[open]) {
+  overflow: hidden;
+}
+
+/* The wordmark and "Close menu" sit where the wordmark and "Open menu" sit in the bar: the same height, the same
+   insets. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding-left: var(--space-2);
+}
+
+.top :global(.ld-wordmark) {
+  font-size: var(--text-wordmark-sm);
+}
+
+/* "Language" and "Theme": the eyebrow style, lined up with the text of the rows. */
+.label {
+  margin: var(--space-4) 0 var(--space-2);
+  padding: 0 var(--space-3);
+  color: var(--ink-faint);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* The six languages, the rows of ld-menu across the panel, on its glass. */
+.languages {
+  min-width: 0;
+  padding: 0;
+}
+
+.theme {
+  padding: 0 var(--space-3);
+}
+
+/* "Chat with us" across the panel, 56px high. */
+.chat {
+  margin-top: var(--space-6);
+}

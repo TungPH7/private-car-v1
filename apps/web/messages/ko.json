@@ -49,7 +49,10 @@
     "switchToLight": "라이트 모드로 전환"
   },
   "Header": {
-    "chat": "채팅 상담"
+    "chat": "채팅 상담",
+    "openMenu": "메뉴 열기",
+    "closeMenu": "메뉴 닫기",
+    "menu": "메뉴"
   },
   "Footer": {
     "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량."

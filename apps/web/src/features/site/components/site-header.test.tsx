@@ -44,13 +44,25 @@ describe('<SiteHeader />', () => {
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Switch to dark mode',
       'Language: English',
+      'Open menu',
     ]);
+  });
+
+  it('AC3 ends the group on the right with "Open menu", which controls the mobile menu', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+
+    const buttons = within(screen.getByRole('banner')).getAllByRole('button');
+    const opener = buttons.at(-1);
+    expect(opener).toHaveAccessibleName('Open menu');
+    expect(opener).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('AC4 links "Chat with us" to WhatsApp, in a new tab', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
-    const chat = screen.getByRole('link', { name: 'Chat with us' });
+    const chat = within(screen.getByRole('banner')).getAllByRole('link', {
+      name: 'Chat with us',
+    })[0];
     expect(chat).toHaveAttribute('href', 'https://wa.me/15555550100');
     expect(chat).toHaveAttribute('target', '_blank');
     expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
@@ -89,14 +101,14 @@ describe('<SiteHeader />', () => {
     }
   });
 
-  it('AC6 links only to the home pages of the six languages, besides WhatsApp', () => {
+  it('AC6 links only to the home pages of the six languages, besides WhatsApp, in the bar and in the mobile menu', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
     const hrefs = within(screen.getByRole('banner'))
       .getAllByRole('link', { hidden: true })
       .map((link) => link.getAttribute('href'));
-    expect(hrefs.sort()).toEqual(
-      ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'].sort(),
-    );
+    // The bar: the wordmark, the six languages and WhatsApp; the closed mobile menu: the same again.
+    const bar = ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'];
+    expect(hrefs.sort()).toEqual([...bar, ...bar].sort());
   });
 });

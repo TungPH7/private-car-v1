@@ -49,7 +49,10 @@
     "switchToLight": "切换到浅色模式"
   },
   "Header": {
-    "chat": "在线咨询"
+    "chat": "在线咨询",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "menu": "菜单"
   },
   "Footer": {
     "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。"
