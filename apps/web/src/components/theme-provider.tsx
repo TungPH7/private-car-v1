@@ -45,10 +45,10 @@ if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
  *    đọc cookie ở root layout để set <html data-theme> lại VỠ static shell TOÀN APP
  *    (đúng bài học folder 17: "Uncached data outside <Suspense> tại layout") → giết PPR
  *    mọi route. Nghịch lý: localStorage-client lại là lựa chọn đúng cho kiến trúc PPR.
- *  - `attribute="class"` → toggle class `.dark` trên <html> (khớp Tailwind v4/shadcn ở
- *    Phase 1.2; light = `:root` mặc định, không có `.light` rule). next-themes chỉ
- *    THÊM/BỚT class theme nên GIỮ NGUYÊN class `sans.variable` (next/font). Script sửa
- *    class TRƯỚC hydrate → lệch <html> → đã có `suppressHydrationWarning` từ folder 01.
+ *  - `attribute="data-mode"` (ADR-0003) → `data-mode="light|dark"` on <html>, which the
+ *    four theme blocks of `src/styles/tokens.css` read together with `data-holiday`. An
+ *    attribute of its own leaves the class of next/font on <html> alone. The script sets
+ *    it BEFORE hydration → <html> differs → `suppressHydrationWarning` covers it.
  *  - Anti-FOUC: blocking script chạy ĐỒNG BỘ trước paint (next-themes lo, đọc localStorage
  *    + resolve `system` qua matchMedia). `disableTransitionOnChange` tắt CSS transition
  *    lúc đổi để không "nháy" màu. `enableColorScheme` (mặc định) → next-themes set
@@ -64,7 +64,7 @@ if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
-      attribute="class"
+      attribute="data-mode"
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
