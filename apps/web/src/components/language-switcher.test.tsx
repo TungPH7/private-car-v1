@@ -187,4 +187,29 @@ describe('LanguageSwitcher', () => {
 
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
+
+  test('opens the list on the end of its button when there is room on the left, as in the header', async () => {
+    const { user } = renderWithProviders(<LanguageSwitcher />, { locale: 'en' });
+    const button = screen.getByRole('button', { name: 'Language: English' });
+    // The list is at least --menu-min-w wide; jsdom computes no style, so the test gives it that width.
+    const list = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    list?.style.setProperty('min-width', '232px');
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(1200, 16, 80, 40));
+
+    await user.click(button);
+
+    expect(screen.getByRole('list')).toHaveAttribute('data-align', 'end');
+  });
+
+  test('opens the list on the start of its button when the left of the screen has no room for it', async () => {
+    const { user } = renderWithProviders(<LanguageSwitcher />, { locale: 'en' });
+    const button = screen.getByRole('button', { name: 'Language: English' });
+    const list = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    list?.style.setProperty('min-width', '232px');
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(8, 8, 80, 40));
+
+    await user.click(button);
+
+    expect(screen.getByRole('list')).toHaveAttribute('data-align', 'start');
+  });
 });

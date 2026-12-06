@@ -53,12 +53,20 @@
   display: inline-grid;
 }
 
-/* Right under the button, aligned on its end, above the content that follows. */
+/* Right under the button, above the content that follows: on the end of the button, as in the header, or on its start
+   when the screen has no room on the left (use-language-switcher.ts). */
 .list {
   position: absolute;
-  inset-inline-end: 0;
   top: calc(100% + var(--space-2));
   z-index: 1;
+}
+
+.list[data-align='end'] {
+  inset-inline-end: 0;
+}
+
+.list[data-align='start'] {
+  inset-inline-start: 0;
 }
 
 .list[hidden] {

@@ -17,8 +17,19 @@ export function LanguageSwitcher() {
   const activeLocale = useLocale();
   const current = isLocale(activeLocale) ? activeLocale : defaultLocale;
   const pathname = usePathname();
-  const { open, search, listId, rootRef, buttonRef, toggle, close, onKeyDown, onBlur } =
-    useLanguageSwitcher();
+  const {
+    open,
+    search,
+    align,
+    listId,
+    rootRef,
+    buttonRef,
+    listRef,
+    toggle,
+    close,
+    onKeyDown,
+    onBlur,
+  } = useLanguageSwitcher();
 
   return (
     <div ref={rootRef} className={styles.root} onKeyDown={onKeyDown} onBlur={onBlur}>
@@ -37,7 +48,13 @@ export function LanguageSwitcher() {
           <ChevronIcon />
         </span>
       </button>
-      <ul id={listId} className={`ld-menu ld-glass-thick ${styles.list}`} hidden={!open}>
+      <ul
+        ref={listRef}
+        id={listId}
+        className={`ld-menu ld-glass-thick ${styles.list}`}
+        data-align={align}
+        hidden={!open}
+      >
         {locales.map((locale) => {
           const { languageTag, nativeName } = localeSettings[locale];
           const href = `${getPathname({ href: pathname, locale })}${search}`;

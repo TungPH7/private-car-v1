@@ -15,9 +15,11 @@ import { type FocusEvent, type KeyboardEvent, useEffect, useId, useRef, useState
 export function useLanguageSwitcher() {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [align, setAlign] = useState<ListAlignment>('end');
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   // A click outside closes the list. Subscribed only while it is open.
   useEffect(() => {
@@ -34,7 +36,10 @@ export function useLanguageSwitcher() {
   }, [open]);
 
   const toggle = () => {
-    if (!open) setSearch(window.location.search);
+    if (!open) {
+      setSearch(window.location.search);
+      setAlign(listAlignment(buttonRef.current, listRef.current));
+    }
     setOpen(!open);
   };
 
@@ -55,5 +60,31 @@ export function useLanguageSwitcher() {
     setOpen(false);
   };
 
-  return { open, search, listId, rootRef, buttonRef, toggle, close, onKeyDown, onBlur };
+  return {
+    open,
+    search,
+    align,
+    listId,
+    rootRef,
+    buttonRef,
+    listRef,
+    toggle,
+    close,
+    onKeyDown,
+    onBlur,
+  };
+}
+
+/** Which edge of the button the list lines up with. */
+export type ListAlignment = 'start' | 'end';
+
+/**
+ * The list opens on the end of its button, as in the header, where the button sits on the right. When the left of the
+ * screen has no room for the list, at least --menu-min-w wide, it opens on the start of the button instead, so it never
+ * leaves the screen. The pages of the web are all left to right.
+ */
+function listAlignment(button: HTMLElement | null, list: HTMLElement | null): ListAlignment {
+  if (!button || !list) return 'end';
+  const listWidth = Number.parseFloat(getComputedStyle(list).minWidth) || 0;
+  return button.getBoundingClientRect().right >= listWidth ? 'end' : 'start';
 }
