@@ -28,7 +28,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * từ (quy ước API-002): tạo một cặp token, tạo một lần thu hồi.
  */
 @RestController
-@RequestMapping("/api/auth")
+// Đường dẫn cũ không version còn tới Epic "Gỡ feature mẫu của api, bước 1" (ADR-0006).
+@RequestMapping({"/api/v1/auth", "/api/auth"})
 @Tag(name = "Auth", description = "Sign in, refresh and sign out")
 public class AuthController {
 

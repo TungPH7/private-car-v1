@@ -10,8 +10,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Body của {@code POST /api/auth/tokens}: {@code grantType} {@code password} cần {@code email} và
- * {@code password}; {@code refresh_token} cần {@code refreshToken}.
+ * Body của {@code POST /api/v1/auth/tokens}: {@code grantType} {@code password} cần {@code email}
+ * và {@code password}; {@code refresh_token} cần {@code refreshToken}.
  */
 public record TokenRequest(
     @NotNull @Schema(example = "password") GrantType grantType,
