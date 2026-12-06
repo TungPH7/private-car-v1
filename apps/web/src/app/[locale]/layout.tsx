@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 
 import { JsonLd } from '~/components/seo/json-ld';
 import { LanguageSwitcher } from '~/components/language-switcher';
@@ -11,10 +12,10 @@ import { ThemeProvider } from '~/components/theme-provider';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
-import { defaultLocale, isLocale, type Locale, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, type Locale } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
-import { siteUrl } from '~/lib/seo/site-url';
+import { getSiteUrl } from '~/lib/seo/site-url';
 import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { siteConfig } from '~/lib/site-config';
 
@@ -31,31 +32,36 @@ const OG_LOCALES: Record<Locale, { current: string; alternate: string[] }> = {
   vi: { current: 'vi_VN', alternate: ['en_US'] },
 };
 
-// SSG: sinh sẵn trang tĩnh cho từng locale.
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
+/**
+ * Every route of `[locale]` renders at request time (ADR-0002): the public URL, and later the indexing flag and the
+ * brand, are read when the server runs, never written into the build (NFR15). No `generateStaticParams`, so `next
+ * build` lists no static page of `[locale]`, on purpose. `instant = false` lets this layout block on `connection()`
+ * with no `<Suspense>` around it, so `<head>` is complete and `notFound()` answers a real 404 before the first byte.
+ */
+export const instant = false;
 
 /**
  * Metadata GỐC (folder 21) — Next merge NÔNG từ gốc xuống nên đây là mặc định cho MỌI trang con:
- *  - `metadataBase`: origin site → field URL tương đối (canonical/hreflang/og) tự ghép thành tuyệt đối;
+ *  - `metadataBase`: the public URL of the environment, the SITE_URL of the server read at request time → field URL
+ *    tương đối (canonical/hreflang/og) tự ghép thành tuyệt đối;
  *  - `title.template` `%s · siteName` + `title.default`: trang con chỉ cần đặt title ngắn ("About") →
  *    ra "About · tungph7 codebase"; trang không đặt title thì rơi về `default`;
- *  - `description`/`openGraph`/`twitter` ĐÃ DỊCH theo locale. ⭐ Dùng `getTranslations({locale})` với
- *    locale TƯỜNG MINH → metadata vẫn PRERENDER tĩnh (không kéo request-time, giữ `◐` PPR — docs Next +
- *    next-intl). Ảnh OG KHÔNG khai tay: lấy tự động từ `opengraph-image.tsx` (file convention).
+ *  - `description`/`openGraph`/`twitter` ĐÃ DỊCH theo locale. Ảnh OG KHÔNG khai tay: lấy tự động từ
+ *    `opengraph-image.tsx` (file convention).
  */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  // Request time before any read of the env: a prerender at build would write the URL of the build machine.
+  await connection();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Seo' });
   const og = OG_LOCALES[isLocale(locale) ? locale : defaultLocale];
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(getSiteUrl()),
     title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
     description: t('siteDescription'),
     applicationName: siteConfig.name,
@@ -80,6 +86,8 @@ export default async function LocaleLayout({
   children,
   params,
 }: Readonly<{ children: ReactNode; params: Promise<{ locale: string }> }>) {
+  // Request time before any read of the env (ADR-0002): the JSON-LD below holds the public URL of the environment.
+  await connection();
   const { locale } = await params; // ⚠️ Next 16: params là Promise → await
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
@@ -89,8 +97,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={zalandoSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
-        {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite. Constant, language-neutral
-            → an toàn ở static shell dưới cacheComponents (không đọc request-time, giống WebVitals). */}
+        {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite, language-neutral, with the public URL of
+            the environment read after connection() above. */}
         <JsonLd data={organizationLd()} />
         <JsonLd data={webSiteLd()} />
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
