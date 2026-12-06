@@ -6,7 +6,7 @@ import { userSchema, type User } from '@/features/auth/model/auth';
 import { api } from '@/lib/api/api';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
-// GET /users/me → the authenticated user + role.permissions. Login returns ONLY
+// GET /v1/users/me → the authenticated user + role.permissions. Login returns ONLY
 // tokens, so the user is fetched separately — this query is the source of truth
 // for `isAuthenticated` (a present-but-invalid token fails here).
 //

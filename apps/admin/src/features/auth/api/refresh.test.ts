@@ -19,7 +19,7 @@ describe('refreshAuthTokens', () => {
     setTokens({ accessToken: 'old-access', refreshToken: 'old-refresh' });
     let body: unknown = null;
     server.use(
-      http.post('*/auth/tokens', async ({ request }) => {
+      http.post('*/v1/auth/tokens', async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(apiTokenPair('new-access', 'new-refresh'));
       }),
@@ -35,7 +35,7 @@ describe('refreshAuthTokens', () => {
   it('fails without a call when there is no refresh token', async () => {
     let called = false;
     server.use(
-      http.post('*/auth/tokens', () => {
+      http.post('*/v1/auth/tokens', () => {
         called = true;
         return HttpResponse.json(apiTokenPair());
       }),
@@ -48,7 +48,7 @@ describe('refreshAuthTokens', () => {
   it('fails and keeps the old tokens when the API refuses the refresh token', async () => {
     setTokens({ accessToken: 'old-access', refreshToken: 'reused-refresh' });
     server.use(
-      http.post('*/auth/tokens', () =>
+      http.post('*/v1/auth/tokens', () =>
         HttpResponse.json({ code: 'AUTH_INVALID_REFRESH_TOKEN' }, { status: 401 }),
       ),
     );

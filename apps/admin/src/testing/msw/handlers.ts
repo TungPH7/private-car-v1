@@ -6,7 +6,9 @@ import { ADMIN_PROFILE, apiTokenPair } from '@/testing/api-fixtures';
 // api layer's boundary validation runs against the real contract. Wildcard origins (`*/path`)
 // match regardless of the configured base URL. Tests override per-case via `server.use(...)`.
 export const handlers = [
-  http.get('*/users/me', () => HttpResponse.json(ADMIN_PROFILE)),
-  http.post('*/auth/tokens', () => HttpResponse.json(apiTokenPair('test-access', 'test-refresh'))),
-  http.post('*/auth/revocations', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/users/me', () => HttpResponse.json(ADMIN_PROFILE)),
+  http.post('*/v1/auth/tokens', () =>
+    HttpResponse.json(apiTokenPair('test-access', 'test-refresh')),
+  ),
+  http.post('*/v1/auth/revocations', () => new HttpResponse(null, { status: 204 })),
 ];
