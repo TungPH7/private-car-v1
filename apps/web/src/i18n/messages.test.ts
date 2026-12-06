@@ -60,10 +60,17 @@ describe.each(locales)('messages/%s.json', (locale) => {
     }
     expect(errors).toEqual([]);
   });
-
-  test.skipIf(locale === defaultLocale)('translates every string of en.json', () => {
-    const untranslated = [...strings].filter(([key, text]) => english.get(key) === text);
-
-    expect(untranslated).toEqual([]);
-  });
 });
+
+describe.each(locales.filter((locale) => locale !== defaultLocale))(
+  'messages/%s.json',
+  (locale) => {
+    test('translates every string of en.json', () => {
+      const untranslated = leaves(readMessages(locale)).filter(
+        ([key, text]) => english.get(key) === text,
+      );
+
+      expect(untranslated).toEqual([]);
+    });
+  },
+);
