@@ -11,10 +11,10 @@ import { getPathname, usePathname } from '~/i18n/navigation';
  *
  * ⭐ Đổi locale = FULL RELOAD CỐ Ý (`window.location.replace`), KHÔNG soft-nav
  * (`router.replace`). Vì sao: soft-nav re-render layout `[locale]` (nơi render `<html>`)
- * trên client → next-themes bị gạt class `.dark` khỏi `<html>` 1 frame rồi gắn lại SAU
- * paint → CHỚP TRẮNG (`--background` rơi về `:root` light = `oklch(1 0 0)`). Nạp lại
+ * trên client → next-themes bị gạt `data-mode="dark"` khỏi `<html>` 1 frame rồi gắn lại SAU
+ * paint → CHỚP TRẮNG (`--bg` rơi về `:root` light). Nạp lại
  * trang ⇒ blocking script anti-FOUC của next-themes chạy TRƯỚC paint ⇒ `<html>` có
- * `.dark` ngay frame đầu ⇒ hết chớp; đồng thời triệt cảnh báo React-19 "script tag"
+ * `data-mode="dark"` ngay frame đầu ⇒ hết chớp; đồng thời triệt cảnh báo React-19 "script tag"
  * (không còn client re-render — [02 §4.1]). Đánh đổi: mất SPA-soft-nav cho RIÊNG hành
  * động đổi ngôn ngữ (hiếm → chấp nhận). KHÔNG đổi lại `router.replace` (tái phát chớp
  * trắng). Chi tiết + nguồn: docs 22 §4.2.

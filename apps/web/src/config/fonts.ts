@@ -1,18 +1,26 @@
-import { Inter } from 'next/font/google';
+import { Zalando_Sans } from 'next/font/google';
 
-// ⭐ Folder 20 — next/font: TỰ HOST font lúc BUILD (Next tải CSS + file font về, phục vụ cùng static
-// assets) → KHÔNG có request runtime tới Google (riêng tư + nhanh) và **0 layout-shift** (next/font tự
-// tính metric fallback khớp). Vì font phục vụ từ origin của ta ('self'), CSP `font-src 'self'` (folder 19)
-// đã đủ — KHÔNG phải nới `fonts.googleapis.com`/`fonts.gstatic.com`. Đây là một "thắng lợi self-host"
-// song song với image-optimizer (Stage D) và BFF/`connect-src` (folder 19).
+// Font of every page of the "Lantern Drivers Web" design system (NFR4 and the Font decision of
+// docs/specs/PCAR-8/plan.md). next/font downloads the files at build time and serves them from this origin, so the
+// browser never calls Google and the CSP keeps `font-src 'self'`. The font exposes a CSS variable that the font stacks
+// of src/styles/tokens.css read; its class goes on <html>.
 //
-// Dùng VARIABLE FONT (Inter) → một file phủ MỌI weight (nhẹ + linh hoạt) nên KHÔNG cần khai `weight`.
-// `display:'swap'` (mặc định, khai tường minh để dạy): hiện fallback NGAY rồi tráo sang font thật khi tải
-// xong → tránh "văn bản vô hình" (FOIT). `variable` xuất CSS var `--font-sans` để globals.css tham chiếu
-// (tách định nghĩa font khỏi nơi áp style — hợp Tailwind v4 ở Phase 1.2). `subsets:['latin']` để preload
-// đúng tập ký tự (thiếu subsets khi preload=true sẽ cảnh báo).
-export const sans = Inter({
+// No font of Korean, Japanese or Chinese here, nor in any other module (AC16, NFR4): next/font puts the CSS of every
+// font a module declares into the CSS of each page that imports the module, and the CSS of a Noto font is about 60 KB
+// compressed. The pages in those languages draw them with the fonts of the device, named in src/styles/tokens.css.
+
+// Zalando Sans, variable: one file per subset holds every weight the design uses (400 to 800). Only the latin file is
+// preloaded; latin-ext and vietnamese load through their unicode-range when a page needs them.
+//
+// Next has no metrics of Zalando Sans to build a metric-matched fallback, so `adjustFontFallback` is off and
+// src/styles/base.css declares 'Zalando Sans Fallback' itself, which the font stacks of tokens.css name right after
+// Zalando Sans: the swap then moves no text. The empty `fallback` keeps the variable to 'Zalando Sans' alone, and stops
+// Turbopack from looking the font up in the metrics of Next, which it does even with `adjustFontFallback` off and
+// which ends in the build warning "Failed to find font override values".
+export const zalandoSans = Zalando_Sans({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-sans',
+  adjustFontFallback: false,
+  fallback: [],
+  variable: '--font-zalando-sans',
 });

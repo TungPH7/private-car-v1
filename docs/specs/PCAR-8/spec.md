@@ -79,7 +79,7 @@ Tiêu chí:
 - AC13: Given bộ chọn ngôn ngữ, When mở, Then mỗi ngôn ngữ hiện bằng tên của chính nó (English, Tiếng Việt, 한국어, 简体中文, 日本語, Français) và ngôn ngữ đang xem được đánh dấu.
 - AC14: Given khách mở `/`, kể cả có query như `?gclid=…&utm_source=…`, When trang tải, Then chuyển hướng tới `/en` và giữ nguyên query.
 - AC15: Given URL có tiền tố không hỗ trợ, như `/de`, When mở, Then nhận 404.
-- AC16: Given trang `/ko`, `/zh` hoặc `/ja`, When render, Then chữ dùng font CJK của design system web (Noto Sans KR, SC, JP) và không ký tự nào hiện thành ô vuông; trang `/en`, `/vi`, `/fr` dùng Zalando Sans.
+- AC16: Given trang `/ko`, `/zh` hoặc `/ja`, When render, Then chữ dùng stack font CJK của design system web, là font của máy, trang không tải file font CJK nào, và không ký tự nào hiện thành ô vuông; trang `/en`, `/vi`, `/fr` dùng Zalando Sans.
 - AC17: Given mọi trang của Epic ở cả 6 ngôn ngữ, When render, Then không chuỗi giao diện nào hiện thành tên khóa thô, hay bằng tiếng Anh thay cho ngôn ngữ của trang, trừ tên riêng.
 
 ### Story: Sáng và tối
@@ -180,7 +180,7 @@ Quyết định:
 
 - Ngưỡng lấy từ số liệu đã chép ở Constraints của Epic, vì ảnh trong `misc/` chưa commit nên agent có thể không đọc được. Ảnh tham khảo `misc/lp` đưa vào Claude Design.
 - Accessibility chặn 100 ở cả mobile và desktop, dù ảnh ghi desktop 96: cùng một HTML, và design system nhắm tương phản đủ chuẩn.
-- Trang đo là trang chủ `/en` và `/ja` (tiếng Nhật có font CJK nặng nhất), ở mobile và desktop. Mỗi Epic sau thêm trang đích chính của nó vào danh sách.
+- Trang đo là trang chủ `/en` và `/ja` (đại diện ba trang tiếng Hàn, Nhật, Trung), ở mobile và desktop. Mỗi Epic sau thêm trang đích chính của nó vào danh sách.
 - sa chốt cách đo trong plan, vì điểm Lighthouse dao động giữa các lần chạy: như trung vị của 3 lần chạy; độ mượt đo bằng trace của Chrome qua Playwright.
 
 Tiêu chí:
@@ -200,7 +200,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… để plan và
 - NFR3. **Trang không chờ api.** Khách mở một trang của web thì web không gọi api: HTML lấy từ cache của web, còn theme dịp lễ và cấu hình thương hiệu nằm trong cache có tag và được làm mới theo NFR5. HTML ra khỏi server trong ≤ 200 ms ở p95, đo tại container, không tính mạng.
 - NFR4. **Ngân sách của trang.** Đây là mốc để dev tự kiểm trước khi CI đo; check chặn vẫn là AC39.
   - Trên `/en`, JS tải trước sự kiện `load` ≤ 150 KB và CSS ≤ 30 KB, tính sau khi nén. Chỉ một file font được preload: phần latin của Zalando Sans.
-  - Trên `/ko`, `/zh`, `/ja`, font Noto tải theo `unicode-range`, không preload.
+  - `/ko`, `/zh`, `/ja` không tải file font CJK nào: chữ Hàn, Nhật, Trung dùng font của máy (AC16). Font duy nhất các trang này tải vẫn là Zalando Sans, cho chữ Latin và số.
   - Đổi từ font dự phòng sang font thật không làm xê dịch bố cục (CLS 0): dùng font dự phòng có số đo khớp, hoặc `font-display: optional`; plan chọn cách cho từng font.
   - Màn hình đầu không có ảnh ở Epic này (ảnh giữ chỗ là dải màu CSS), nên LCP là H1.
   - Header, footer, bộ chọn ngôn ngữ và sáng/tối là HTML render ở server; JS phía khách chỉ cho phần cần bấm.
@@ -294,7 +294,7 @@ Giữ nền ba app như README và các `package.json`, `pom.xml`: web Next.js 1
 
 | Phần | Chọn | Phiên bản | Cài ở | Lý do |
 |---|---|---|---|---|
-| Font của web | Zalando Sans (variable) và Noto Sans KR, JP, SC (400, 700) qua `next/font/google`, tự host lúc build | Của Next 16.4.6, không thêm gói | Task design system của web | Thay Inter của template. Không có request tới Google lúc chạy, CSP `font-src 'self'` giữ nguyên, Next tự tính font dự phòng có số đo khớp (NFR4). Font Noto chỉ tải trên trang ko, zh, ja |
+| Font của web | Zalando Sans (variable) qua `next/font/google`, tự host lúc build; chữ Hàn, Nhật, Trung dùng font của máy | Của Next 16.4.6, không thêm gói | Task design system của web | Thay Inter của template. Không có request tới Google lúc chạy, CSP `font-src 'self'` giữ nguyên. Không tải font Noto nào (bạn chọn ngày 2026-12-06): CSS của chúng vượt ngân sách CSS của NFR4 |
 | Font của admin | Zalando Sans variable: ba file woff2 (latin, latin-ext, vietnamese) của Google Fonts, tự host trong `src/` của admin, kèm `OFL.txt` | Bản `v3` của Google Fonts, OFL-1.1 | Task design system của admin | Không thêm gói npm (bạn chọn ngày 2026-12-06). Vite không có `next/font`; Vite đưa các file vào bundle, nên trình duyệt không gọi Google. Nguồn và bản ghi ở `docs/design-system/admin.md` |
 | Style | CSS thuần: token là custom property ở `tokens.css` của từng app, CSS Modules cho component, `@layer` để xếp thứ tự | Có sẵn trong Next và Vite | Không cài gì | Không có JS lúc chạy, không thêm công cụ build. Design system đã cho giá trị chính xác và tên class `ld-*`; Tailwind sẽ thêm một hệ tên thứ hai cho cùng các token |
 | UI component | Không dùng thư viện ở Epic này. Phần tử HTML gốc: `<dialog>` cho menu mobile và ngăn kéo, `popover` hay nút disclosure cho danh sách ngôn ngữ, input radio thật cho thẻ theme, `role="switch"` cho công tắc | Không có | Không cài gì | Mọi widget của Epic có sẵn trong HTML ở cả ba engine, gồm cả giữ focus và phím Esc. Mỗi KB JS trên web phải trả bằng TBT (AC39). Khi admin cần widget phức tạp ở F10 (combobox, chọn ngày, bảng), đề xuất React Aria Components (1.23.0 lúc viết, Apache-2.0): thư viện không kèm style nên không đụng giao diện `cirrel`. Epic đó quyết ở New Libraries của nó |
@@ -617,3 +617,5 @@ Cùng ngày bạn đồng ý cả hai đề xuất của seo, Q32 và Q33: mã x
 Cùng ngày, ở plan, bạn chọn đặt version của api trong URL, `/api/v1/` (ADR-0006). Story Khung của admin ghi thêm quyết định về đường dẫn của đăng nhập và tài khoản; NFR10 và NFR14 ghi theo ADR-0006. Không AC nào đổi.
 
 Ngày 2026-12-06, ở plan, bạn bỏ gói `@fontsource-variable/zalando-sans`: admin tự host ba file woff2 của Zalando Sans trong `src/`, kèm `OFL.txt`. Dòng "Font của admin" của Tech Stack ghi theo. Không AC hay NFR nào đổi.
+
+Cùng ngày, ở PR của Task design system của web (PCAR-9), bạn chọn để chữ Hàn, Nhật, Trung dùng font của máy, không tải font Noto nào: next/font đưa CSS của mọi font vào mọi trang nạp module khai font, và nạp riêng font Noto ở trang của ngôn ngữ đó thì `/ja` chặn render thêm khoảng 30 KB CSS, rủi ro cho FCP ≤ 0,9 s của AC39. AC16 (giữ số), dòng thứ hai của NFR4, lý do chọn `/ja` làm trang đo của story CI chặn ngưỡng, và dòng "Font của web" của Tech Stack ghi theo. Ảnh chia sẻ vẫn dùng font Noto ở server, như mục SEO.

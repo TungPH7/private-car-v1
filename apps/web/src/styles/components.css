@@ -1,0 +1,425 @@
+/* Shared ld-* classes of the "Lantern Drivers Web" design system (ADR-0003). Colours, sizes, radii, shadows and
+   timing come from tokens.css only; the catalogue and the markup each class expects is docs/design-system/web.md.
+   A component of one feature keeps its own layout in a CSS module next to it and uses these classes for the parts
+   every screen shares. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer components {
+  /* ---------- Glass: blur and a lit rim, never a bent background ---------- */
+  .ld-glass {
+    background: linear-gradient(172deg, var(--glass-sheen) 0%, transparent 42%), var(--glass);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-saturate));
+    border: 1px solid var(--rim-low);
+    box-shadow: var(--glass-edge), var(--shadow-lg);
+  }
+
+  .ld-glass-thick {
+    background: var(--glass-thick);
+    -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--blur-thick)) saturate(var(--glass-saturate));
+    border: 1px solid var(--rim-low);
+    box-shadow: var(--glass-edge), var(--shadow-lg);
+  }
+
+  /* ---------- Touch area: at least --tap-min, without changing the size you see ---------- */
+  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn) {
+    position: relative;
+  }
+
+  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn)::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--tap-min));
+    height: max(100%, var(--tap-min));
+    translate: -50% -50%;
+  }
+
+  /* ---------- Button ---------- */
+  .ld-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-md);
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .ld-btn svg {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .ld-btn:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .ld-btn:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-btn--primary {
+    background: var(--blue);
+    color: var(--on-blue);
+    box-shadow: var(--shadow-blue);
+  }
+
+  .ld-btn--primary:hover {
+    background: var(--blue-hover);
+  }
+
+  .ld-btn--primary:focus-visible {
+    box-shadow: var(--focus-ring), var(--shadow-blue);
+  }
+
+  .ld-btn--secondary {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ld-btn--secondary:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-btn--ghost {
+    background: transparent;
+    color: var(--blue-text);
+  }
+
+  .ld-btn--ghost:hover {
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+  }
+
+  .ld-btn--white {
+    background: var(--on-blue);
+    color: var(--blue);
+  }
+
+  .ld-btn--white:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* With .ld-glass on the same element, which gives the background */
+  .ld-btn--glass {
+    color: var(--ink);
+  }
+
+  .ld-btn--sm {
+    height: var(--control-sm);
+    padding: 0 var(--space-4);
+    font-size: var(--text-body-sm);
+  }
+
+  .ld-btn--lg {
+    height: var(--control-lg);
+    padding: 0 var(--space-6);
+    font-size: var(--text-body);
+  }
+
+  .ld-btn--block {
+    width: 100%;
+  }
+
+  .ld-btn:disabled,
+  .ld-btn[aria-disabled='true'] {
+    opacity: var(--disabled-opacity);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ---------- Icon button ---------- */
+  .ld-iconbtn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ld-iconbtn svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .ld-iconbtn:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-iconbtn:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* A button on glass keeps the lit rim of the glass */
+  :is(.ld-btn, .ld-iconbtn).ld-glass {
+    border-color: var(--rim-low);
+  }
+
+  /* Transparent, as in the header: the glass behind it shows through */
+  .ld-iconbtn--ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .ld-iconbtn--ghost:hover {
+    background: var(--glass-sheen);
+  }
+
+  /* ---------- Chip: a label that does not respond to clicks ---------- */
+  .ld-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--chip-h);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ld-chip svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  /* ---------- Wordmark: the brand name as text, its last word in blue ---------- */
+  .ld-wordmark {
+    display: inline-block;
+    border-radius: var(--radius-xs);
+    color: var(--ink);
+    font-size: var(--text-wordmark);
+    font-weight: var(--weight-extrabold);
+    line-height: 1;
+    letter-spacing: var(--tracking-wordmark);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .ld-wordmark__accent {
+    color: var(--blue-text);
+  }
+
+  .ld-wordmark--lg {
+    font-size: var(--text-wordmark-lg);
+  }
+
+  .ld-wordmark--inverse,
+  .ld-wordmark--inverse .ld-wordmark__accent {
+    color: var(--on-blue);
+  }
+
+  .ld-wordmark:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ---------- Menu: a list on .ld-glass-thick, such as the languages ---------- */
+  .ld-menu {
+    min-width: var(--menu-min-w);
+    margin: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-lg);
+    list-style: none;
+  }
+
+  .ld-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-size: var(--text-label);
+    line-height: var(--leading-body);
+    text-decoration: none;
+  }
+
+  .ld-menu__item:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-menu__item:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-menu__item[aria-current='true'] {
+    color: var(--blue-text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .ld-menu__item svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--blue-text);
+  }
+
+  /* The language code stays in Zalando Sans, whatever the language of its row */
+  .ld-menu__code {
+    color: var(--ink-faint);
+    font-family: var(--font-sans);
+    font-size: var(--text-code);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-code);
+  }
+
+  /* ---------- Segmented control: light, dark, same as device ---------- */
+  .ld-seg {
+    display: inline-flex;
+    gap: var(--seg-gap);
+    padding: var(--seg-pad);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--bg-alt);
+  }
+
+  .ld-seg__btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--seg-btn);
+    height: var(--seg-btn);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
+  }
+
+  .ld-seg__btn svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .ld-seg__btn[aria-pressed='true'] {
+    background: var(--surface);
+    color: var(--blue-text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ld-seg__btn:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ---------- Chat buttons: one pill per chat app ---------- */
+  .ld-chat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-chat__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control-md);
+    padding: 0 var(--space-4) 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ld-chat__btn:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-chat__btn:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-chat__dot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--chat-dot);
+    height: var(--chat-dot);
+    border-radius: var(--radius-full);
+    color: var(--chat-dot-ink);
+  }
+
+  .ld-chat__dot svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .ld-chat__dot--whatsapp {
+    background: var(--chat-whatsapp);
+  }
+
+  .ld-chat__dot--kakaotalk {
+    background: var(--chat-kakaotalk);
+    color: var(--chat-kakaotalk-ink);
+  }
+
+  .ld-chat__dot--line {
+    background: var(--chat-line);
+  }
+
+  .ld-chat__dot--zalo {
+    background: var(--chat-zalo);
+  }
+
+  .ld-chat__dot--messenger {
+    background: var(--chat-messenger);
+  }
+
+  .ld-chat__dot--phone {
+    background: var(--chat-phone);
+  }
+
+  .ld-chat--sm .ld-chat__btn {
+    height: var(--chat-h-sm);
+    padding: 0 var(--space-3) 0 var(--space-1-5);
+    font-size: var(--text-body-sm);
+  }
+}

@@ -1,0 +1,92 @@
+/* Reset and base type of the "Lantern Drivers Web" design system (ADR-0003). Every value comes from tokens.css; the
+   catalogue is docs/design-system/web.md. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer base {
+  /* Fallback of Zalando Sans, drawn until the font arrives (display: swap). Next 16.4.6 has no metrics of Zalando
+     Sans, so it builds none (adjustFontFallback: false in src/config/fonts.ts); these values make Arial take the room
+     Zalando Sans takes, so the swap moves no text (CLS 0 of NFR4). How they are computed, and when to compute them
+     again: docs/design-system/web.md, section Fonts. A device without Arial, such as Android, skips this face and
+     draws the next font of the stack. */
+  @font-face {
+    font-family: 'Zalando Sans Fallback';
+    src: local('Arial');
+    ascent-override: 91.85%;
+    descent-override: 23.82%;
+    line-gap-override: 0%;
+    size-adjust: 104.95%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Korean, Japanese and Chinese: Zalando Sans for Latin letters and digits, then the font of the language. The
+     selectors match a whole page (<html lang="ko">) as well as one element in another language, such as the name of
+     a language in the language menu. */
+  :where(:lang(ko)) {
+    font-family: var(--font-sans-ko);
+    word-break: keep-all;
+  }
+
+  :where(:lang(ja)) {
+    font-family: var(--font-sans-ja);
+    line-break: strict;
+  }
+
+  :where(:lang(zh)) {
+    font-family: var(--font-sans-zh);
+    line-break: strict;
+  }
+
+  /* No negative letter spacing, 700 at most and taller lines in these languages. Components read the tokens, so they
+     follow without rules of their own. */
+  :where(:lang(ko), :lang(ja), :lang(zh)) {
+    --weight-extrabold: var(--weight-bold);
+    --tracking-display: 0;
+    --tracking-display-sm: 0;
+    --tracking-h2: 0;
+    --tracking-h2-sm: 0;
+    --tracking-eyebrow: 0.02em;
+    --leading-lead: 1.75;
+    --leading-body: 1.75;
+    --leading-body-sm: 1.75;
+  }
+}

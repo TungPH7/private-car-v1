@@ -1,0 +1,324 @@
+# Design system của web: Lantern Drivers Web
+
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+
+## Files
+
+| File | Nội dung |
+|---|---|
+| `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. |
+| `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
+| `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung. |
+| `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
+| `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
+| `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA, token chưa khai, mã màu ngoài `tokens.css`, và danh mục này. |
+
+## How to use
+
+- **Thứ tự lớp.** Mỗi file mở đầu bằng `@layer reset, tokens, base, components, utilities;`. CSS module của một component không nằm trong lớp nào, nên thắng các class `ld-*` khi cần chỉnh riêng.
+- **Chỉ dùng token.** Component lấy màu, cỡ, bo góc, bóng và thời lượng từ `var(--…)`; không viết mã màu hay giá trị px của thiết kế. Thêm màu mới là thêm token vào `tokens.css` trước, có giá trị cho cả sáng và tối. Test `design-system.test.ts` chặn mã màu ngoài `tokens.css` và token chưa khai.
+- **Đơn vị.** Cỡ chữ, khoảng cách và chiều cao control tính bằng `rem` (1rem = 16px), để theo cỡ chữ người xem chọn; bo góc, viền, bóng và blur bằng `px`.
+- **CSS module cạnh component** giữ bố cục riêng của màn hình (header, hero, footer…), và dùng class `ld-*` cho phần mọi màn hình dùng chung.
+- **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó.
+
+## Themes
+
+Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
+
+| Thuộc tính | Giá trị | Ai đặt |
+|---|---|---|
+| `data-mode` | `light`, `dark` | next-themes (`attribute="data-mode"`, mặc định Same as device), bằng script chạy trước khung hình đầu |
+| `data-holiday` | `default`, `christmas` | Server render từ cấu hình của site; không có thuộc tính thì là `default` |
+
+`tokens.css` có bốn khối: `:root` (sáng, Mặc định), `:root[data-mode='dark']`, `:root[data-holiday='christmas']`, `:root[data-holiday='christmas'][data-mode='dark']`. Theme dịp lễ giữ màu xanh thương hiệu, chỉ đổi nhóm accent (`--accent`, `--accent-text`, `--accent-tint`); tuyết trên ảnh hero nằm trong CSS module của hero. Thêm một theme dịp lễ là thêm hai khối `[data-holiday='<mã>']` (sáng và tối) đổi đúng nhóm accent.
+
+`color-scheme` do next-themes đặt, nên `tokens.css` không khai.
+
+## Fonts
+
+| Font | Cách tải | Dùng ở |
+|---|---|---|
+| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, `adjustFontFallback: false`, `fallback: []`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
+| Zalando Sans Fallback | `base.css`: `@font-face` trên `local('Arial')`, chỉnh theo số đo của Zalando Sans | Mọi chồng font, ngay sau Zalando Sans, tới khi Zalando Sans tải xong |
+
+Next tải file font lúc build và phục vụ từ chính origin của web, nên trình duyệt không gọi Google và CSP giữ `font-src 'self'`. Khi biến của một font chưa có, chồng font rơi về tên font rồi font của máy, như tên tiếng Hàn trong danh sách ngôn ngữ của trang `/en`.
+
+Web không tải font tiếng Hàn, Nhật, Trung nào (AC16, NFR4; chủ dịch vụ chọn trên PR #21 ngày 2026-12-06). Các chồng `--font-sans-ko`, `--font-sans-ja`, `--font-sans-zh` dùng Zalando Sans cho chữ Latin và số, rồi font CJK của máy, theo thứ tự: iOS và macOS, Windows, rồi Android (Noto Sans CJK). Đừng khai font Noto trong `fonts.ts` hay module nào khác: next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó, và CSS của mỗi font Noto (khoảng 120 lát `unicode-range` cho mỗi cỡ đậm) nặng khoảng 60 KB sau nén. Nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4; nạp riêng ở trang của ngôn ngữ đó thì `/ja` chặn render thêm khoảng 30 KB CSS, rủi ro cho FCP của AC39. Ảnh chia sẻ vẫn dùng font Noto, tải ở server.
+
+### Font dự phòng của Zalando Sans
+
+Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên không tự sinh được font dự phòng (build từng báo `Failed to find font override values for font Zalando Sans`). Vì vậy `fonts.ts` tắt `adjustFontFallback`, và `base.css` khai tay face `'Zalando Sans Fallback'`: Arial được chỉnh để chiếm đúng chỗ của Zalando Sans, nên lúc `swap` chữ không xê dịch (CLS 0 của NFR4). Quyết định của sa, comment trên PCAR-9. `fonts.ts` còn đặt `fallback: []`: Turbopack vẫn tra bảng số đo của Next khi `adjustFontFallback` tắt, và báo cảnh báo trên; với danh sách rỗng, nó bỏ bước tra, và biến `--font-zalando-sans` chỉ còn `'Zalando Sans'`.
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `src` | `local('Arial')` |
+| `size-adjust` | `104.95%` |
+| `ascent-override` | `91.85%` |
+| `descent-override` | `23.82%` |
+| `line-gap-override` | `0%` |
+
+**Cách tính.** Chạy hàm `getFallbackMetricsFromFontFile` của `next/font/local` trong Next 16.4.6 (cùng fontkit và cùng công thức so với Arial mà Next dùng khi tự tính) trên file `zalando-sans-latin.woff2` bản v3 của Google Fonts. File đó có `unitsPerEm` 1000, ascent 964, descent -250, lineGap 0. `size-adjust` là tỉ lệ bề rộng chữ trung bình của Zalando Sans so với Arial; mỗi override là số đo chia cho `unitsPerEm` rồi chia cho `size-adjust` (964 / 1000 / 1,0495 = 91,85%; 250 / 1000 / 1,0495 = 23,82%).
+
+**Khi nào tính lại.** Khi Google Fonts đổi bản của Zalando Sans, khi đổi font thương hiệu, hay khi đổi Arial sang font nền khác: tính lại cả bốn giá trị và sửa `base.css` cùng bảng trên. `design-system.test.ts` giữ bốn giá trị này, nên sửa test cùng lúc.
+
+**Giới hạn.** Android và runner Linux không có Arial: ở đó face này bị bỏ qua và font kế tiếp của chồng hiện ra với số đo gốc. Nếu Lighthouse ở checkpoint Phase 2, hay check perf của Phase 3, thấy CLS lớn hơn 0 vì đổi font, thì đổi sang `display: 'optional'` trong `fonts.ts` theo ghi chú của sa.
+
+`base.css` chọn chồng font theo `lang`: `:lang(ko)` dùng `--font-sans-ko`, `:lang(ja)` dùng `--font-sans-ja`, `:lang(zh)` dùng `--font-sans-zh`, cho cả trang lẫn một phần tử mang `lang` khác trang. Ở ba ngôn ngữ đó, `base.css` đặt lại token: letter-spacing của tiêu đề về 0, `--weight-extrabold` thành 700, dòng nội dung cao 1.75, eyebrow cách chữ .02em.
+
+## Tokens
+
+### Colours
+
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `--bg` | #f4f8fc | #0b1220 | Nền trang |
+| `--bg-alt` | #eaf1f9 | #0f1828 | Nền xen kẽ, rê chuột, khung `ld-seg` |
+| `--surface` | #ffffff | #121c2e | Footer, menu, nút secondary, kính khi không blur |
+| `--line` | #dce6f2 | #25334b | Viền |
+| `--ink` | #0e1a2b | #eef3fa | Tiêu đề và nội dung |
+| `--ink-muted` | #4a5a70 | #b4c0d3 | Mô tả |
+| `--ink-faint` | #5b6b82 | #8a97ad | Nhãn nhỏ, mã ngôn ngữ, bản quyền |
+| `--blue` | #0066e6 | #0066e6 | Nền nút chính |
+| `--blue-hover` | #0055c4 | #0a5fd0 | Nút chính khi rê chuột |
+| `--on-blue` | #ffffff | #ffffff | Chữ trên `--blue` |
+| `--blue-text` | #0066e6 | #6aaeff | Link, chữ cuối của wordmark, mục đang chọn |
+| `--blue-strong` | #0055c4 | #8cc0ff | Chữ của chip |
+| `--blue-tint` | #e6f0ff | #15294a | Nền chip, ghost khi rê chuột |
+| `--blue-bright` | #0070f8 | #4d9cff | Chỉ cho chữ từ 24px, như "Central Vietnam" |
+| `--accent` | #ff7a1a | #ff8a3d | Gạch chân chữ nhấn, ngôi sao; không đặt chữ lên accent |
+| `--accent-text` | #c2410c | #ffa766 | Chữ màu accent |
+| `--accent-tint` | #fff3e8 | #3a2416 | Nền nhạt màu accent |
+| `--glass` | #ffffff80 | #121c2eb8 | Nền của `ld-glass` |
+| `--glass-sheen` | #ffffff73 | #ffffff14 | Ánh sáng trên kính; nền `ld-iconbtn--ghost` khi rê chuột |
+| `--glass-thick` | #ffffffe6 | #121c2eeb | Nền của `ld-glass-thick` |
+| `--rim-low` | #ffffff73 | #ffffff12 | Viền sáng của kính |
+| `--scrim` | #0e1a2b59 | #00000080 | Lớp mờ sau menu mobile |
+
+Giáng sinh chỉ đổi nhóm accent:
+
+| Token | Giáng sinh sáng | Giáng sinh tối |
+|---|---|---|
+| `--accent` | #e0263a | #ff5c6c |
+| `--accent-text` | #b91c1c | #ff9aa5 |
+| `--accent-tint` | #feecec | #3b1519 |
+
+Chấm màu của app chat, giống nhau ở sáng và tối; logo chính thức thay chấm ở Epic F05:
+
+| Token | Giá trị | App |
+|---|---|---|
+| `--chat-whatsapp` | #25d366 | WhatsApp |
+| `--chat-kakaotalk` | #fee500 | KakaoTalk |
+| `--chat-kakaotalk-ink` | #191919 | Icon trên chấm KakaoTalk |
+| `--chat-line` | #06c755 | LINE |
+| `--chat-zalo` | #0068ff | Zalo |
+| `--chat-messenger` | #0084ff | Messenger |
+| `--chat-phone` | `var(--blue)` | Call |
+| `--chat-dot-ink` | #ffffff | Icon trên các chấm khác |
+
+Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint` và `--surface`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn.
+
+### Type
+
+| Token | Giá trị |
+|---|---|
+| `--font-sans` | Zalando Sans, Zalando Sans Fallback, rồi font hệ thống; trang en, vi, fr |
+| `--font-sans-ko` | Zalando Sans, Zalando Sans Fallback, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR |
+| `--font-sans-ja` | Zalando Sans, Zalando Sans Fallback, Hiragino Sans, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, Noto Sans CJK JP, Noto Sans JP |
+| `--font-sans-zh` | Zalando Sans, Zalando Sans Fallback, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC |
+| `--weight-regular` / `--weight-semibold` / `--weight-bold` / `--weight-extrabold` | 400 / 600 / 700 / 800 (700 ở ko, ja, zh) |
+
+| Kiểu chữ | Cỡ | Dòng | Cách chữ | Đậm | Dùng cho |
+|---|---|---|---|---|---|
+| display | `--text-display` 56px | `--leading-display` 60px | `--tracking-display` -0.025em | 800 | H1 của hero |
+| display-sm | `--text-display-sm` 36px | `--leading-display-sm` 40px | `--tracking-display-sm` -0.02em | 800 | H1 của hero dưới 900px |
+| h2 | `--text-h2` 32px | `--leading-h2` 38px | `--tracking-h2` -0.02em | 800 | H1 của USR-ERR01 |
+| h2-sm | `--text-h2-sm` 26px | `--leading-h2-sm` 32px | `--tracking-h2-sm` -0.015em | 800 | Như h2, dưới 600px |
+| lead | `--text-lead` 18px | `--leading-lead` 29px | | 400 | Đoạn mô tả của hero |
+| body | `--text-body` 16px | `--leading-body` 26px | | 400 | Nội dung, mặc định của `body` |
+| body-sm | `--text-body-sm` 14px | `--leading-body-sm` 22px | | 400 | Chữ nhỏ, nút sm, chip |
+| label | `--text-label` 15px | `--leading-label` 20px | | 600 | Nút, link của menu |
+| eyebrow | `--text-eyebrow` 13px | `--leading-eyebrow` 18px | `--tracking-eyebrow` .08em | 700 | Nhãn viết hoa như "Error 404" |
+| caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
+| code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
+| wordmark | `--text-wordmark` 20px, `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
+
+### Spacing and layout
+
+| Token | Giá trị |
+|---|---|
+| `--space-1` | 4px |
+| `--space-1-5` | 6px |
+| `--space-2` | 8px |
+| `--space-3` | 12px |
+| `--space-4` | 16px |
+| `--space-5` | 20px |
+| `--space-6` | 24px |
+| `--space-8` | 32px |
+| `--space-10` | 40px |
+| `--space-12` | 48px |
+| `--space-16` | 64px |
+| `--space-20` | 80px |
+| `--gutter` | Lề trang: 16px dưới 600px, 24px từ 600px, 32px từ 900px |
+| `--content-max` | 1200px, cột nội dung |
+
+Điểm ngắt: 420, 600, 900, 1200px. CSS không đọc được custom property trong `@media`, nên viết thẳng số: `(min-width: 900px)` cho thanh trên đủ menu, `(max-width: 899px)` cho bản mobile.
+
+### Radii
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--radius-xs` | 6px | Vòng focus của link, wordmark |
+| `--radius-sm` | 12px | Dòng của `ld-menu` |
+| `--radius-md` | 16px | Ô của thanh tìm chuyến |
+| `--radius-lg` | 22px | `ld-menu`, tấm menu mobile |
+| `--radius-xl` | 28px | Thẻ lớn, hero dạng thẻ |
+| `--radius-full` | 9999px | Viên thuốc: thanh trên, nút, chip |
+
+### Shadows and blur
+
+| Token | Giá trị |
+|---|---|
+| `--shadow-sm` | 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40 |
+| `--shadow-lg` | 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52 |
+| `--shadow-blue` | 0 10px 22px -12px #0066e6, dưới nút chính |
+| `--glass-edge` | inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73, viền sáng của kính |
+| `--focus-ring` | Khe 2px màu `--bg` rồi vòng 2px `--blue`; mọi phần tử bấm được dùng nó khi `:focus-visible` |
+| `--blur-glass` | 18px, của `ld-glass` |
+| `--blur-thick` | 24px, của `ld-glass-thick` |
+| `--glass-saturate` | 160%, đi kèm blur |
+
+### Sizes
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--control-sm` | 40px | Nút sm, `ld-iconbtn` |
+| `--control-md` | 46px | Nút mặc định, `ld-chat__btn` |
+| `--control-lg` | 56px | Nút lg, nút "Chat with us" của menu mobile |
+| `--header-h` | 62px | Thanh trên |
+| `--tap-min` | 44px | Vùng bấm tối thiểu của control nhỏ hơn |
+| `--chip-h` | 34px | `ld-chip` |
+| `--seg-btn` | 34px | Nút của `ld-seg` |
+| `--seg-gap` | 2px | Khe giữa các nút của `ld-seg` |
+| `--seg-pad` | 3px | Đệm của khung `ld-seg` |
+| `--chat-h-sm` | 36px | `ld-chat--sm` |
+| `--chat-dot` | 22px | Chấm của app chat |
+| `--menu-min-w` | 232px | `ld-menu` |
+| `--icon-xs` | 13px | Icon trong chấm app chat |
+| `--icon-sm` | 16px | Icon của chip, quả địa cầu |
+| `--icon-md` | 18px | Icon của nút, dấu tick của menu, icon của `ld-seg` |
+| `--icon-lg` | 20px | Icon của `ld-iconbtn` |
+| `--press-scale` | 0.97 | Nút co lại khi nhấn |
+| `--disabled-opacity` | 0.45 | Nút bị khóa |
+
+### Motion
+
+| Token | Giá trị |
+|---|---|
+| `--dur-fast` | 120ms: rê chuột, nhấn |
+| `--dur-base` | 220ms: mở menu, đổi nút của `ld-seg` |
+| `--dur-enter` | 600ms: phần tử hiện vào |
+| `--dur-slow` | 900ms |
+| `--ease-out` | cubic-bezier(.2, .8, .2, 1) |
+| `--ease-back` | cubic-bezier(.34, 1.4, .64, 1) |
+
+Khi máy bật giảm chuyển động (`prefers-reduced-motion: reduce`), bốn thời lượng về 0, nên component không cần media query riêng.
+
+## Components
+
+Mọi class dưới đây ở `components.css`. Vòng focus là `--focus-ring` khi `:focus-visible`.
+
+### Glass: `ld-glass`, `ld-glass-thick`
+
+Kính bằng blur và viền sáng, không bẻ cong nền; chỉ đặt trên ảnh hay dải màu.
+
+- `ld-glass`: nền `--glass` có ánh `--glass-sheen`, blur `--blur-glass`, viền `--rim-low`, bóng `--glass-edge` và `--shadow-lg`. Thanh trên.
+- `ld-glass-thick`: nền `--glass-thick`, blur `--blur-thick`. Danh sách ngôn ngữ, tấm menu mobile.
+
+```html
+<header class="ld-glass">…</header>
+<ul class="ld-menu ld-glass-thick">…</ul>
+```
+
+### Button: `ld-btn`
+
+Viên thuốc cao `--control-md`, chữ label 600. Thêm một biến thể màu và, nếu cần, một cỡ:
+
+| Class | Kiểu |
+|---|---|
+| `ld-btn--primary` | Nền `--blue`, chữ `--on-blue`, bóng `--shadow-blue`; rê chuột `--blue-hover` |
+| `ld-btn--secondary` | Nền `--surface`, viền `--line` |
+| `ld-btn--ghost` | Trong suốt, chữ `--blue-text`; rê chuột nền `--blue-tint` |
+| `ld-btn--white` | Nền trắng, chữ `--blue`, trên dải xanh |
+| `ld-btn--glass` | Chữ `--ink`; đi cùng `ld-glass` trên cùng phần tử |
+| `ld-btn--sm` / `ld-btn--lg` | Cao 40 / 56px |
+| `ld-btn--block` | Rộng hết khung |
+
+Nhấn thì co `--press-scale`; `disabled` hay `aria-disabled="true"` thì mờ `--disabled-opacity`. Nút sm có vùng bấm nới ra `--tap-min` mà không đổi cỡ nhìn thấy.
+
+```html
+<a class="ld-btn ld-btn--primary ld-btn--sm" href="https://wa.me/…" target="_blank" rel="noopener">
+  <svg aria-hidden="true">…</svg>Chat with us
+</a>
+```
+
+### Icon button: `ld-iconbtn`
+
+Tròn `--control-sm`, icon `--icon-lg`, nền `--surface` viền `--line`; vùng bấm nới ra `--tap-min`. `ld-iconbtn--ghost` trong suốt, như trên thanh trên. Nút chỉ có icon phải có `aria-label`.
+
+```html
+<button class="ld-iconbtn ld-iconbtn--ghost" type="button" aria-label="Open menu"><svg aria-hidden="true">…</svg></button>
+```
+
+### Chip: `ld-chip`
+
+Nhãn không bấm được, cao `--chip-h`, nền `--blue-tint`, chữ `--blue-strong` 14px 600, icon `--icon-sm`. Như chip "Da Nang · Hoi An · Hue" của hero.
+
+### Wordmark: `ld-wordmark`
+
+Tên thương hiệu bằng chữ, lấy từ cấu hình, không viết cứng: các chữ trước màu `--ink`, chữ cuối trong `ld-wordmark__accent` màu `--blue-text`. `ld-wordmark--lg` cỡ 40px; `ld-wordmark--inverse` toàn chữ `--on-blue`, trên dải xanh.
+
+```html
+<a class="ld-wordmark" href="/en">Lantern <span class="ld-wordmark__accent">Drivers</span></a>
+```
+
+### Menu: `ld-menu`
+
+Danh sách trên `ld-glass-thick`, rộng tối thiểu `--menu-min-w`, bo `--radius-lg`.
+
+- `ld-menu__item`: một dòng, 15px; rê chuột nền `--bg-alt`; dòng đang chọn có `aria-current="true"`, chữ `--blue-text` 600 và icon dấu tick `--icon-md`.
+- `ld-menu__code`: mã bên phải (EN, KO…), luôn bằng Zalando Sans 12px 700 màu `--ink-faint`.
+
+```html
+<ul class="ld-menu ld-glass-thick" id="language-menu">
+  <li><a class="ld-menu__item" href="/ko" hreflang="ko" lang="ko">한국어 <span class="ld-menu__code">KO</span></a></li>
+</ul>
+```
+
+### Segmented control: `ld-seg`
+
+Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__btn` tròn `--seg-btn`. Nút đang chọn có `aria-pressed="true"`: nền `--surface`, icon `--blue-text`, bóng `--shadow-sm`. Khung có `role="group"` và `aria-label`.
+
+```html
+<div class="ld-seg" role="group" aria-label="Theme">
+  <button class="ld-seg__btn" type="button" aria-pressed="false" aria-label="Light"><svg aria-hidden="true">…</svg></button>
+</div>
+```
+
+### Chat buttons: `ld-chat`
+
+Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`, nền `--surface` viền `--line`, chữ 15px 600, mở đầu bằng chấm `ld-chat__dot` cỡ `--chat-dot` và một modifier của app: `ld-chat__dot--whatsapp`, `ld-chat__dot--kakaotalk`, `ld-chat__dot--line`, `ld-chat__dot--zalo`, `ld-chat__dot--messenger`, `ld-chat__dot--phone`. `ld-chat--sm` trên `ul` cho nút cao `--chat-h-sm`, chữ 14px, vùng bấm nới ra `--tap-min`, như ở footer.
+
+```html
+<ul class="ld-chat ld-chat--sm">
+  <li><a class="ld-chat__btn" href="https://wa.me/…"><span class="ld-chat__dot ld-chat__dot--whatsapp"><svg aria-hidden="true">…</svg></span>WhatsApp</a></li>
+</ul>
+```
+
+## Not yet in the design system
+
+Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
+
+- `ld-header`, `ld-lang`, `ld-hero--full`, `ld-footer`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của header, bộ chọn ngôn ngữ, hero, footer và trang 404 (các Story của Phase 2, PCAR-8).
+- Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
+- `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
+- Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

@@ -281,7 +281,7 @@ F12, sau MVP. Mỗi nhà xe một bản riêng, không multi-tenant:
 | Web | Next.js (App Router, Cache Components, React Compiler), React | 16.4.6, 19.2.7 | Có |
 | Đa ngôn ngữ của web | next-intl | 4.13.0 | Có |
 | Sáng/tối của web | next-themes | 0.4.6 | Có |
-| Font của web | Zalando Sans, Noto Sans KR, JP, SC qua `next/font/google`, tự host lúc build | Theo Next 16.4.6 | PCAR-8 |
+| Font của web | Zalando Sans qua `next/font/google`, tự host lúc build; chữ Hàn, Nhật, Trung dùng font của máy | Theo Next 16.4.6 | PCAR-8 |
 | Admin | React, Vite, React Router, TanStack Query, i18next | 19.2.7, 8, 7.18.6, 5.101.0, 26.3.1 | Có |
 | Font của admin | Zalando Sans, ba file woff2 tự host trong `src/` của admin, kèm `OFL.txt` | Bản `v3` của Google Fonts | PCAR-8 |
 | Style | CSS thuần, token custom property, CSS Modules, `@layer` (ADR-0003) | Không gói | PCAR-8 |
