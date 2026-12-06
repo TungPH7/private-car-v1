@@ -202,6 +202,36 @@ describe('tokens.css', () => {
       }
     }
   });
+
+  it.each(['--font-sans', '--font-sans-ko', '--font-sans-ja', '--font-sans-zh'])(
+    'puts the fallback of Zalando Sans right after it in %s, so the swap moves no text',
+    (name) => {
+      const stack = (themeBlock(ROOT).get(name) ?? '').replace(/\s+/g, ' ');
+
+      expect(stack).toMatch(
+        /^var\(--font-zalando-sans, 'Zalando Sans'\), 'Zalando Sans Fallback', /,
+      );
+    },
+  );
+});
+
+describe('fallback font of Zalando Sans', () => {
+  it('is Arial, resized to the metrics of Zalando Sans, as base.css declares it', () => {
+    const faces = parseBlocks(baseCss)
+      .filter((block) => block.path.at(-1) === '@font-face')
+      .map((block) => Object.fromEntries(block.declarations));
+
+    expect(faces).toEqual([
+      {
+        'font-family': "'Zalando Sans Fallback'",
+        src: "local('Arial')",
+        'ascent-override': '91.85%',
+        'descent-override': '23.82%',
+        'line-gap-override': '0%',
+        'size-adjust': '104.95%',
+      },
+    ]);
+  });
 });
 
 describe('base.css and components.css', () => {

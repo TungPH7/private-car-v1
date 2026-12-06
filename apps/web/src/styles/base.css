@@ -34,6 +34,20 @@
 }
 
 @layer base {
+  /* Fallback of Zalando Sans, drawn until the font arrives (display: swap). Next 16.4.6 has no metrics of Zalando
+     Sans, so it builds none (adjustFontFallback: false in src/config/fonts.ts); these values make Arial take the room
+     Zalando Sans takes, so the swap moves no text (CLS 0 of NFR4). How they are computed, and when to compute them
+     again: docs/design-system/web.md, section Fonts. A device without Arial, such as Android, skips this face and
+     draws the next font of the stack. */
+  @font-face {
+    font-family: 'Zalando Sans Fallback';
+    src: local('Arial');
+    ascent-override: 91.85%;
+    descent-override: 23.82%;
+    line-gap-override: 0%;
+    size-adjust: 104.95%;
+  }
+
   body {
     background-color: var(--bg);
     color: var(--ink);

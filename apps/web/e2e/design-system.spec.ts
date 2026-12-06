@@ -19,6 +19,32 @@ test.describe('design system of the web', () => {
     expect(loaded.some((family) => /Zalando/.test(family))).toBe(true);
   });
 
+  test('falls back to Arial sized to the metrics of Zalando Sans until the font arrives', async ({
+    page,
+  }) => {
+    await page.goto('/en');
+
+    const fontFamily = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(fontFamily).toMatch(/^"?Zalando Sans"?, "?Zalando Sans Fallback"?,/);
+
+    // Chromium has FontFace.sizeAdjust, which the DOM types of TypeScript do not declare yet.
+    type FontFaceWithSizeAdjust = FontFace & { readonly sizeAdjust: string };
+    const fallback = await page.evaluate(() =>
+      [...document.fonts]
+        .filter((face) => face.family.replace(/["']/g, '') === 'Zalando Sans Fallback')
+        .map((face) => face as FontFaceWithSizeAdjust)
+        .map((face) => ({
+          ascent: face.ascentOverride,
+          descent: face.descentOverride,
+          lineGap: face.lineGapOverride,
+          size: face.sizeAdjust,
+        })),
+    );
+    expect(fallback).toEqual([
+      { ascent: '91.85%', descent: '23.82%', lineGap: '0%', size: '104.95%' },
+    ]);
+  });
+
   test('preloads one font file only, the latin file of Zalando Sans', async ({ page }) => {
     const response = await page.goto('/en');
 

@@ -56,20 +56,21 @@
     --chat-phone: var(--blue);
     --chat-dot-ink: #ffffff;
 
-    /* Fonts. next/font sets --font-zalando-sans and --font-noto-sans-* (src/config/fonts.ts); the fallbacks keep a
-       valid stack when a variable is not set, as on a page that does not load the Noto font of a language. */
+    /* Fonts. next/font sets --font-zalando-sans (src/config/fonts.ts); no module sets --font-noto-sans-* yet, so
+       their fallbacks keep a valid stack. 'Zalando Sans Fallback' (base.css) is Arial resized to the metrics of
+       Zalando Sans, drawn until Zalando Sans arrives. */
     --font-sans:
-      var(--font-zalando-sans, 'Zalando Sans'), system-ui, -apple-system, 'Segoe UI', Roboto,
-      'Helvetica Neue', Arial, sans-serif;
+      var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback', system-ui, -apple-system,
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-sans-ko:
-      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-kr, 'Noto Sans KR'),
-      'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback',
+      var(--font-noto-sans-kr, 'Noto Sans KR'), 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     --font-sans-ja:
-      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-jp, 'Noto Sans JP'),
-      'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
+      var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback',
+      var(--font-noto-sans-jp, 'Noto Sans JP'), 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
     --font-sans-zh:
-      var(--font-zalando-sans, 'Zalando Sans'), var(--font-noto-sans-sc, 'Noto Sans SC'),
-      'PingFang SC', 'Microsoft YaHei', sans-serif;
+      var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback',
+      var(--font-noto-sans-sc, 'Noto Sans SC'), 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
     /* Font weights. Korean, Japanese and Chinese stop at 700 (base.css). */
     --weight-regular: 400;

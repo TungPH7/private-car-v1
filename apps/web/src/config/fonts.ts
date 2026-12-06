@@ -5,14 +5,22 @@ import { Zalando_Sans } from 'next/font/google';
 // browser never calls Google and the CSP keeps `font-src 'self'`. The font exposes a CSS variable that the font stacks
 // of src/styles/tokens.css read; its class goes on <html>.
 //
-// The fonts of Korean, Japanese and Chinese are in fonts-cjk.ts, not here: next/font puts the CSS of every font a
-// module declares into the CSS of each page that imports the module, and the CSS of the Noto fonts is about 60 KB
-// compressed per font.
+// No font of Korean, Japanese or Chinese here: next/font puts the CSS of every font a module declares into the CSS of
+// each page that imports the module, and the CSS of a Noto font is about 60 KB compressed. How the pages in those
+// languages get their font is decided with Story 8 of PCAR-8 (PCAR-16).
 
 // Zalando Sans, variable: one file per subset holds every weight the design uses (400 to 800). Only the latin file is
 // preloaded; latin-ext and vietnamese load through their unicode-range when a page needs them.
+//
+// Next has no metrics of Zalando Sans to build a metric-matched fallback, so `adjustFontFallback` is off and
+// src/styles/base.css declares 'Zalando Sans Fallback' itself, which the font stacks of tokens.css name right after
+// Zalando Sans: the swap then moves no text. The empty `fallback` keeps the variable to 'Zalando Sans' alone, and stops
+// Turbopack from looking the font up in the metrics of Next, which it does even with `adjustFontFallback` off and
+// which ends in the build warning "Failed to find font override values".
 export const zalandoSans = Zalando_Sans({
   subsets: ['latin'],
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: [],
   variable: '--font-zalando-sans',
 });

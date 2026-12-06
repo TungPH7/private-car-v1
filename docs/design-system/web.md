@@ -10,7 +10,6 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung. |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
-| `apps/web/src/config/fonts-cjk.ts` | Noto Sans KR, JP, SC qua `next/font/google`, chỉ cho trang tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
 | `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA, token chưa khai, mã màu ngoài `tokens.css`, và danh mục này. |
 
@@ -39,15 +38,30 @@ Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
 
 | Font | Cách tải | Dùng ở |
 |---|---|---|
-| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'swap'`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
-| Noto Sans KR, JP, SC (400, 700) | `fonts-cjk.ts`: `next/font/google`, `preload: false`, `display: 'optional'` | Trang `ko`, `ja`, `zh`: trang đó gắn class của font lên `<html>`; biến `--font-noto-sans-kr`, `--font-noto-sans-jp`, `--font-noto-sans-sc` |
+| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, `adjustFontFallback: false`, `fallback: []`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
+| Zalando Sans Fallback | `base.css`: `@font-face` trên `local('Arial')`, chỉnh theo số đo của Zalando Sans | Mọi chồng font, ngay sau Zalando Sans, tới khi Zalando Sans tải xong |
 
 Next tải file font lúc build và phục vụ từ chính origin của web, nên trình duyệt không gọi Google và CSP giữ `font-src 'self'`. Khi biến của một font chưa có, chồng font rơi về tên font rồi font của máy, như tên tiếng Hàn trong danh sách ngôn ngữ của trang `/en`.
 
-Hai điều cần biết:
+Chưa có font tiếng Hàn, Nhật, Trung nào được tải: cách nạp chúng chờ chủ dịch vụ chọn ở Story 8 (PCAR-16). Tới lúc đó, các chồng `--font-sans-ko`, `--font-sans-ja`, `--font-sans-zh` rơi về font của máy. Đừng khai font Noto trong `fonts.ts`: next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó, và CSS của mỗi font Noto (khoảng 120 lát `unicode-range` cho mỗi cỡ đậm) nặng khoảng 60 KB sau nén; nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4.
 
-- **Chỉ nạp `fonts-cjk.ts` ở trang cần nó.** next/font đưa CSS của mọi font mà một module khai vào CSS của mọi trang nạp module đó. CSS của mỗi font Noto, khoảng 120 lát `unicode-range` cho mỗi cỡ đậm, nặng khoảng 60 KB sau nén; nạp cả ba ở layout thì `/en` tải thêm khoảng 186 KB CSS, vượt ngân sách 30 KB của NFR4. Vì vậy `fonts.ts` chỉ có Zalando Sans, và chưa trang nào nạp `fonts-cjk.ts`.
-- **Next chưa tính được font dự phòng cho Zalando Sans.** Build báo `Failed to find font override values for font Zalando Sans`: bảng số đo font của Next chưa có font này, nên không có font dự phòng có số đo khớp, và lúc `swap` chữ có thể xê dịch. Cách xử lý (đổi sang `display: 'optional'`, hay tự khai font dự phòng với `size-adjust`) chờ sa quyết, trên PCAR-9.
+### Font dự phòng của Zalando Sans
+
+Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên không tự sinh được font dự phòng (build từng báo `Failed to find font override values for font Zalando Sans`). Vì vậy `fonts.ts` tắt `adjustFontFallback`, và `base.css` khai tay face `'Zalando Sans Fallback'`: Arial được chỉnh để chiếm đúng chỗ của Zalando Sans, nên lúc `swap` chữ không xê dịch (CLS 0 của NFR4). Quyết định của sa, comment trên PCAR-9. `fonts.ts` còn đặt `fallback: []`: Turbopack vẫn tra bảng số đo của Next khi `adjustFontFallback` tắt, và báo cảnh báo trên; với danh sách rỗng, nó bỏ bước tra, và biến `--font-zalando-sans` chỉ còn `'Zalando Sans'`.
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `src` | `local('Arial')` |
+| `size-adjust` | `104.95%` |
+| `ascent-override` | `91.85%` |
+| `descent-override` | `23.82%` |
+| `line-gap-override` | `0%` |
+
+**Cách tính.** Chạy hàm `getFallbackMetricsFromFontFile` của `next/font/local` trong Next 16.4.6 (cùng fontkit và cùng công thức so với Arial mà Next dùng khi tự tính) trên file `zalando-sans-latin.woff2` bản v3 của Google Fonts. File đó có `unitsPerEm` 1000, ascent 964, descent -250, lineGap 0. `size-adjust` là tỉ lệ bề rộng chữ trung bình của Zalando Sans so với Arial; mỗi override là số đo chia cho `unitsPerEm` rồi chia cho `size-adjust` (964 / 1000 / 1,0495 = 91,85%; 250 / 1000 / 1,0495 = 23,82%).
+
+**Khi nào tính lại.** Khi Google Fonts đổi bản của Zalando Sans, khi đổi font thương hiệu, hay khi đổi Arial sang font nền khác: tính lại cả bốn giá trị và sửa `base.css` cùng bảng trên. `design-system.test.ts` giữ bốn giá trị này, nên sửa test cùng lúc.
+
+**Giới hạn.** Android và runner Linux không có Arial: ở đó face này bị bỏ qua và font kế tiếp của chồng hiện ra với số đo gốc. Nếu Lighthouse ở checkpoint Phase 2, hay check perf của Phase 3, thấy CLS lớn hơn 0 vì đổi font, thì đổi sang `display: 'optional'` trong `fonts.ts` theo ghi chú của sa.
 
 `base.css` chọn chồng font theo `lang`: `:lang(ko)` dùng `--font-sans-ko`, `:lang(ja)` dùng `--font-sans-ja`, `:lang(zh)` dùng `--font-sans-zh`, cho cả trang lẫn một phần tử mang `lang` khác trang. Ở ba ngôn ngữ đó, `base.css` đặt lại token: letter-spacing của tiêu đề về 0, `--weight-extrabold` thành 700, dòng nội dung cao 1.75, eyebrow cách chữ .02em.
 
@@ -107,10 +121,10 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 
 | Token | Giá trị |
 |---|---|
-| `--font-sans` | Zalando Sans, rồi font hệ thống; trang en, vi, fr |
-| `--font-sans-ko` | Zalando Sans, Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic |
-| `--font-sans-ja` | Zalando Sans, Noto Sans JP, Hiragino Sans, Yu Gothic, Meiryo |
-| `--font-sans-zh` | Zalando Sans, Noto Sans SC, PingFang SC, Microsoft YaHei |
+| `--font-sans` | Zalando Sans, Zalando Sans Fallback, rồi font hệ thống; trang en, vi, fr |
+| `--font-sans-ko` | Zalando Sans, Zalando Sans Fallback, Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic |
+| `--font-sans-ja` | Zalando Sans, Zalando Sans Fallback, Noto Sans JP, Hiragino Sans, Yu Gothic, Meiryo |
+| `--font-sans-zh` | Zalando Sans, Zalando Sans Fallback, Noto Sans SC, PingFang SC, Microsoft YaHei |
 | `--weight-regular` / `--weight-semibold` / `--weight-bold` / `--weight-extrabold` | 400 / 600 / 700 / 800 (700 ở ko, ja, zh) |
 
 | Kiểu chữ | Cỡ | Dòng | Cách chữ | Đậm | Dùng cho |
