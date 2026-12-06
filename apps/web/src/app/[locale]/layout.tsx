@@ -11,10 +11,12 @@ import { ThemeProvider } from '~/components/theme-provider';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
 import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { findChatWithUsLink } from '~/features/site/model/site';
+import { formatPageTitle } from '~/lib/seo/page-title';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
@@ -72,7 +74,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(getSiteUrl()),
-    title: { default: brandName, template: `%s · ${brandName}` },
+    title: { default: brandName, template: formatPageTitle('%s', brandName) },
     description: t('siteDescription'),
     applicationName: brandName,
     openGraph: {
@@ -140,7 +142,8 @@ export default async function LocaleLayout({
               brandName={settings.brandName}
               chatLink={findChatWithUsLink(contactLinks)}
             />
-            {children}
+            {/* The brand for the client components under the layout, such as the title of error.tsx. */}
+            <BrandNameProvider brandName={settings.brandName}>{children}</BrandNameProvider>
             {/* app → feature: composition root ghép feature `site`. */}
             <SiteFooter
               brandName={settings.brandName}

@@ -14,12 +14,16 @@
     "home": "Trang chủ"
   },
   "NotFound": {
-    "title": "404 — Không tìm thấy trang",
-    "description": "Trang bạn tìm không tồn tại hoặc đã được di chuyển."
+    "title": "Không tìm thấy trang",
+    "label": "Lỗi 404",
+    "heading": "Không tìm thấy trang",
+    "description": "Trang bạn mở không tồn tại hoặc đã được chuyển đi.",
+    "backHome": "Về trang chủ"
   },
   "Error": {
-    "title": "Đã xảy ra lỗi",
-    "description": "Không thể hoàn tất yêu cầu. Nếu bạn vừa làm mới nhiều lần liên tiếp, backend demo có thể đang giới hạn tần suất — vui lòng đợi một lát rồi thử lại.",
+    "title": "Đã có lỗi",
+    "heading": "Đã có lỗi",
+    "description": "Vui lòng thử lại sau giây lát.",
     "retry": "Thử lại"
   },
   "Validation": {
