@@ -5,6 +5,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { HomeView } from '~/features/site/components/home-view';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 
+// The page blocks with its layout, which reads the env at request time (ADR-0002): no instant-navigation validation.
+export const instant = false;
+
 /**
  * Metadata trang chủ (folder 21): title + description ĐÃ DỊCH + canonical/hreflang cho href `/`.
  * `getTranslations({locale})` locale tường minh → prerender tĩnh (giữ `◐`). `buildPageMetadata` lo
