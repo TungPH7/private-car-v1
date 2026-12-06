@@ -30,7 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   return INDEXABLE_ROUTES.map(({ href, changeFrequency, priority }) => {
     const languages = Object.fromEntries(
-      Object.entries(localizedPathnames(href)).map(([locale, path]) => [locale, absoluteUrl(path)]),
+      Object.entries(localizedPathnames(href)).map(([hreflang, path]) => [
+        hreflang,
+        absoluteUrl(path),
+      ]),
     );
     return {
       url: absoluteUrl(getPathname({ locale: defaultLocale, href })),

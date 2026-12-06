@@ -36,6 +36,9 @@ export default defineConfig({
     // minh (khớp ví dụ chính thức Next) -> không cần khai types toàn cục.
     globals: false,
     setupFiles: ['./src/testing/setup.ts'],
+    // next-intl imports `next/server` with no extension, which Node's ESM loader cannot resolve outside a bundler; Vite
+    // resolves it when it processes next-intl, so proxy.test.ts can run the middleware of next-intl for real.
+    server: { deps: { inline: ['next-intl'] } },
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     clearMocks: true,

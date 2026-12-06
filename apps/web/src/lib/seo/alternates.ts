@@ -1,18 +1,20 @@
 import { type Metadata } from 'next';
 
-import { defaultLocale, isLocale, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
 import { getPathname } from '~/i18n/navigation';
 import { absoluteUrl } from '~/lib/seo/site-url';
 
 /**
- * Map MỌI locale → pathname (tương đối, đã có tiền tố locale) cho một href logic.
+ * Maps the hreflang of every language to the pathname (relative, with its locale prefix) of a logical href. The key is
+ * the BCP 47 tag of `~/config/i18n` (`zh-Hans`, not the URL prefix `zh`), so the `<link hreflang>` of a page and the
+ * `xhtml:link` of the sitemap carry it (SEO section of the SPEC of PCAR-8).
  * Dùng `getPathname` của next-intl (KHÔNG nối `/${locale}${href}` tay) → đúng theo `routing`
  * và tự đúng kể cả khi sau này khai localized pathnames (vd `/vi/san-pham`).
  */
 export function localizedPathnames(href: string): Record<string, string> {
   const map: Record<string, string> = {};
   for (const locale of locales) {
-    map[locale] = getPathname({ locale, href });
+    map[localeSettings[locale].languageTag] = getPathname({ locale, href });
   }
   return map;
 }

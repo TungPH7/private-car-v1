@@ -20,9 +20,14 @@ describe('sitemap', () => {
     const entries = await sitemap();
 
     expect(entries.map((entry) => entry.url)).toEqual(['https://site.example.test/en']);
+    // Keyed by the hreflang of each language, its BCP 47 tag: Simplified Chinese is zh-Hans (SEO section of the SPEC).
     expect(entries[0]?.alternates?.languages).toEqual({
       en: 'https://site.example.test/en',
       vi: 'https://site.example.test/vi',
+      ko: 'https://site.example.test/ko',
+      'zh-Hans': 'https://site.example.test/zh',
+      ja: 'https://site.example.test/ja',
+      fr: 'https://site.example.test/fr',
     });
   });
 

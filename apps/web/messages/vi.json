@@ -33,7 +33,8 @@
     "password_mismatch": "Mật khẩu xác nhận không khớp."
   },
   "LanguageSwitcher": {
-    "label": "Ngôn ngữ"
+    "label": "Ngôn ngữ",
+    "buttonLabel": "Ngôn ngữ: {language}"
   },
   "Theme": {
     "label": "Giao diện",

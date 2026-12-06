@@ -12,7 +12,7 @@ import { ThemeProvider } from '~/components/theme-provider';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { WebVitals } from '~/components/web-vitals';
 import { zalandoSans } from '~/config/fonts';
-import { defaultLocale, isLocale, type Locale, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { getSiteUrl } from '~/lib/seo/site-url';
@@ -25,12 +25,6 @@ import '~/styles/tokens.css';
 import '~/styles/base.css';
 import '~/styles/components.css';
 import '~/app/globals.css';
-
-// Map locale app → cặp og:locale (định dạng OG `ll_CC`). Đủ cho 2 locale; thêm locale → thêm dòng.
-const OG_LOCALES: Record<Locale, { current: string; alternate: string[] }> = {
-  en: { current: 'en_US', alternate: ['vi_VN'] },
-  vi: { current: 'vi_VN', alternate: ['en_US'] },
-};
 
 /**
  * Every route of `[locale]` renders at request time (ADR-0002): the public URL, and later the indexing flag and the
@@ -67,7 +61,12 @@ export async function generateMetadata({
   await connection();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Seo' });
-  const og = OG_LOCALES[isLocale(locale) ? locale : defaultLocale];
+  // og:locale of the page and og:locale:alternate of the five other languages, from the one list of languages.
+  const current = isLocale(locale) ? locale : defaultLocale;
+  const ogLocale = localeSettings[current].ogLocale;
+  const ogAlternateLocales = locales
+    .filter((other) => other !== current)
+    .map((other) => localeSettings[other].ogLocale);
 
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -77,8 +76,8 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       siteName: siteConfig.name,
-      locale: og.current,
-      alternateLocale: og.alternate,
+      locale: ogLocale,
+      alternateLocale: ogAlternateLocales,
     },
     twitter: { card: 'summary_large_image' },
   };
@@ -104,7 +103,13 @@ export default async function LocaleLayout({
   const copyrightYear = await getCopyrightYear();
 
   return (
-    <html lang={locale} className={zalandoSans.variable} suppressHydrationWarning>
+    // The BCP 47 tag of the language (zh-Hans for /zh), which base.css also reads to pick the font stack of Korean,
+    // Japanese and Chinese: the fonts of the device, no CJK font file (AC16).
+    <html
+      lang={localeSettings[locale].languageTag}
+      className={zalandoSans.variable}
+      suppressHydrationWarning
+    >
       <body suppressHydrationWarning>
         {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite, language-neutral, with the public URL of
             the environment read after connection() above. */}

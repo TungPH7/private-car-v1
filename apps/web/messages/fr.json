@@ -1,0 +1,45 @@
+{
+  "Home": {
+    "metaTitle": "Socle d’entreprise orienté serveur",
+    "metaDescription": "Découvrez un starter Next.js 16 prêt pour la production : App Router, React Server Components, accès aux données via BFF, i18n, authentification et SEO, construit pas à pas.",
+    "heroAlt": "Bannière de tungph7 codebase — socle Next.js 16 orienté serveur",
+    "tagline": "Phase 1.1 — Socle central orienté serveur (indépendant de l’UI).",
+    "currentLanguage": "Langue actuelle (d’après l’URL) : {locale}",
+    "localesSupported": "{count, plural, one {# langue prise en charge} other {# langues prises en charge}}",
+    "environmentLabel": "Environnement :"
+  },
+  "Seo": {
+    "siteDescription": "Un socle d’entreprise orienté serveur, construit de zéro sur Next.js 16 : App Router, React Server Components, i18n typée et un cœur indépendant de l’UI.",
+    "ogImageTagline": "Socle d’entreprise orienté serveur",
+    "home": "Accueil"
+  },
+  "NotFound": {
+    "title": "404 — Page introuvable",
+    "description": "La page que vous cherchez n’existe pas ou a été déplacée."
+  },
+  "Error": {
+    "title": "Une erreur s’est produite",
+    "description": "Impossible de terminer la requête. Si vous avez actualisé plusieurs fois de suite, le backend de démonstration limite peut-être vos requêtes : patientez un instant, puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "Validation": {
+    "too_short": "Veuillez saisir au moins 2 caractères.",
+    "too_long": "Cette valeur est trop longue.",
+    "required": "Ce champ est obligatoire.",
+    "invalid_email": "Veuillez saisir une adresse e-mail valide.",
+    "invalid_phone": "Veuillez saisir un numéro de téléphone de 9 à 15 caractères (ou laisser le champ vide).",
+    "invalid_url": "Veuillez saisir une URL valide (ou laisser le champ vide).",
+    "password_too_short": "Le mot de passe doit contenir au moins 8 caractères.",
+    "password_mismatch": "Les mots de passe ne correspondent pas."
+  },
+  "LanguageSwitcher": {
+    "label": "Langue",
+    "buttonLabel": "Langue : {language}"
+  },
+  "Theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  }
+}

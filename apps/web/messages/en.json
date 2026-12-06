@@ -33,7 +33,8 @@
     "password_mismatch": "The passwords don't match."
   },
   "LanguageSwitcher": {
-    "label": "Language"
+    "label": "Language",
+    "buttonLabel": "Language: {language}"
   },
   "Theme": {
     "label": "Theme",

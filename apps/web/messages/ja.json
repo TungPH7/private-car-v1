@@ -1,0 +1,45 @@
+{
+  "Home": {
+    "metaTitle": "サーバーファーストのエンタープライズ基盤",
+    "metaDescription": "本番品質の Next.js 16 スターターをご覧ください。App Router、React Server Components、BFF によるデータアクセス、i18n、認証、SEO を段階的に構築しています。",
+    "heroAlt": "tungph7 codebase のバナー — Next.js 16 サーバーファースト基盤",
+    "tagline": "フェーズ 1.1 — サーバーファーストのコア基盤（UI 非依存）。",
+    "currentLanguage": "現在の言語（URL から）: {locale}",
+    "localesSupported": "{count, plural, other {# 言語に対応}}",
+    "environmentLabel": "環境:"
+  },
+  "Seo": {
+    "siteDescription": "Next.js 16 でゼロから構築したサーバーファーストのエンタープライズ基盤 — App Router、React Server Components、型安全な i18n、UI 非依存のコア。",
+    "ogImageTagline": "サーバーファーストのエンタープライズ基盤",
+    "home": "ホーム"
+  },
+  "NotFound": {
+    "title": "404 — ページが見つかりません",
+    "description": "お探しのページは存在しないか、移動された可能性があります。"
+  },
+  "Error": {
+    "title": "問題が発生しました",
+    "description": "リクエストを完了できませんでした。続けて何度も再読み込みした場合、デモのバックエンドがリクエストを制限している可能性があります。しばらく待ってからもう一度お試しください。",
+    "retry": "再試行"
+  },
+  "Validation": {
+    "too_short": "2 文字以上入力してください。",
+    "too_long": "値が長すぎます。",
+    "required": "この項目は必須です。",
+    "invalid_email": "有効なメールアドレスを入力してください。",
+    "invalid_phone": "電話番号は 9～15 文字で入力してください（空欄でも可）。",
+    "invalid_url": "有効な URL を入力してください（空欄でも可）。",
+    "password_too_short": "パスワードは 8 文字以上にしてください。",
+    "password_mismatch": "パスワードが一致しません。"
+  },
+  "LanguageSwitcher": {
+    "label": "言語",
+    "buttonLabel": "言語: {language}"
+  },
+  "Theme": {
+    "label": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム"
+  }
+}
