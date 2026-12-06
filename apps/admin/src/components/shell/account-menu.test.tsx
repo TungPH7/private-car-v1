@@ -85,6 +85,15 @@ describe('AccountMenu', () => {
     expect(accountButton()).toHaveFocus();
   });
 
+  it('closes when Tab leaves it', async () => {
+    const { user } = renderAccountMenu();
+    await user.click(accountButton());
+
+    await user.keyboard('{Tab}');
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('closes on a click outside', async () => {
     const { user } = renderAccountMenu();
     await user.click(accountButton());
