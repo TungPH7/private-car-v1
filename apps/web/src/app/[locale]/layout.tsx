@@ -17,7 +17,8 @@ import { SiteFooter } from '~/features/site/components/site-footer';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
-import { siteConfig } from '~/lib/site-config';
+import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
+import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
 // The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. globals.css holds only the
 // styles of the template's home page and density toggle, until the home page of Lantern Drivers replaces them.
@@ -47,8 +48,8 @@ export function generateStaticParams() {
  * Metadata GỐC (folder 21) — Next merge NÔNG từ gốc xuống nên đây là mặc định cho MỌI trang con:
  *  - `metadataBase`: the public URL of the environment, the SITE_URL of the server read at request time → field URL
  *    tương đối (canonical/hreflang/og) tự ghép thành tuyệt đối;
- *  - `title.template` `%s · siteName` + `title.default`: trang con chỉ cần đặt title ngắn ("About") →
- *    ra "About · tungph7 codebase"; trang không đặt title thì rơi về `default`;
+ *  - `title.template` `%s · <brand name>` + `title.default`: the brand name of the configuration (AC30), read from
+ *    the cached site settings, so a new brand shows without a new build; a page with no title gets the brand alone;
  *  - `description`/`openGraph`/`twitter` ĐÃ DỊCH theo locale. Ảnh OG KHÔNG khai tay: lấy tự động từ
  *    `opengraph-image.tsx` (file convention).
  */
@@ -61,6 +62,7 @@ export async function generateMetadata({
   await connection();
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Seo' });
+  const { brandName } = await getSiteSettings();
   // og:locale of the page and og:locale:alternate of the five other languages, from the one list of languages.
   const current = isLocale(locale) ? locale : defaultLocale;
   const ogLocale = localeSettings[current].ogLocale;
@@ -70,12 +72,12 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(getSiteUrl()),
-    title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+    title: { default: brandName, template: `%s · ${brandName}` },
     description: t('siteDescription'),
-    applicationName: siteConfig.name,
+    applicationName: brandName,
     openGraph: {
       type: 'website',
-      siteName: siteConfig.name,
+      siteName: brandName,
       locale: ogLocale,
       alternateLocale: ogAlternateLocales,
     },
@@ -101,6 +103,10 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   // Năm bản quyền qua `use cache` (folder 10): current-time không đọc trực tiếp lúc prerender.
   const copyrightYear = await getCopyrightYear();
+  // The brand and the contact channels of the configuration (AC30), or the last good ones, or the defaults of the web
+  // when the api fails (AC25). A channel with no value or a malformed one has no link anywhere (AC31).
+  const settings = await getSiteSettings();
+  const contactLinks = buildContactLinks(settings.contactChannels);
 
   return (
     // The BCP 47 tag of the language (zh-Hans for /zh), which base.css also reads to pick the font stack of Korean,
@@ -112,9 +118,14 @@ export default async function LocaleLayout({
     >
       <body suppressHydrationWarning>
         {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite, language-neutral, with the public URL of
-            the environment read after connection() above. */}
-        <JsonLd data={organizationLd()} />
-        <JsonLd data={webSiteLd()} />
+            the environment read after connection() above, and the brand and the phone of the configuration. */}
+        <JsonLd
+          data={organizationLd({
+            brandName: settings.brandName,
+            telephone: telephoneOf(settings.contactChannels),
+          })}
+        />
+        <JsonLd data={webSiteLd(settings.brandName)} />
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
             Analytics. Không đọc dữ liệu request-time → an toàn ở static shell dưới cacheComponents. */}
         <WebVitals />
@@ -127,7 +138,11 @@ export default async function LocaleLayout({
             <ThemeSwitcher />
             {children}
             {/* app → feature: composition root ghép feature `site`. */}
-            <SiteFooter year={copyrightYear} />
+            <SiteFooter
+              brandName={settings.brandName}
+              contactLinks={contactLinks}
+              year={copyrightYear}
+            />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

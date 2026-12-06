@@ -7,18 +7,32 @@ import { breadcrumbLd, itemListLd, organizationLd, webSiteLd } from '~/lib/seo/s
 // = T | T[]) khi index mảng. The site URL is the server variable SITE_URL of vitest.config.ts: t3-env refuses to read
 // a server variable where there is a window, hence the node environment.
 describe('structured-data builders → JSON-LD output', () => {
-  test('organizationLd', () => {
-    const json = JSON.stringify(organizationLd());
+  test('organizationLd is named after the brand of the configuration (AC30)', () => {
+    const json = JSON.stringify(organizationLd({ brandName: 'Hoi An Cars' }));
     expect(json).toContain('"@context":"https://schema.org"');
     expect(json).toContain('"@type":"Organization"');
-    expect(json).toContain('"name":"tungph7 codebase"');
+    expect(json).toContain('"name":"Hoi An Cars"');
     expect(json).toMatch(/"url":"https:\/\//);
-    expect(json).toContain('/icon.svg');
   });
 
-  test('webSiteLd', () => {
-    const json = JSON.stringify(webSiteLd());
+  test('organizationLd has no logo: the wordmark is text, and /icon.svg is not the logo of the brand', () => {
+    expect(organizationLd({ brandName: 'Lantern Drivers' })).not.toHaveProperty('logo');
+  });
+
+  test('organizationLd has the telephone of the phone channel in E.164 form', () => {
+    expect(
+      organizationLd({ brandName: 'Lantern Drivers', telephone: '+15555550102' }),
+    ).toHaveProperty('telephone', '+15555550102');
+  });
+
+  test('organizationLd has no telephone when the phone channel has no value (AC31)', () => {
+    expect(organizationLd({ brandName: 'Lantern Drivers' })).not.toHaveProperty('telephone');
+  });
+
+  test('webSiteLd is named after the brand of the configuration (AC30)', () => {
+    const json = JSON.stringify(webSiteLd('Hoi An Cars'));
     expect(json).toContain('"@type":"WebSite"');
+    expect(json).toContain('"name":"Hoi An Cars"');
     expect(json).toMatch(/"url":"https:\/\//);
   });
 

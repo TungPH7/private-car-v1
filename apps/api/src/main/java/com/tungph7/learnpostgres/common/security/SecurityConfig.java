@@ -39,6 +39,9 @@ public class SecurityConfig {
     "/api/v1/users/me", "/api/v1/users/me/**", "/api/users/me", "/api/users/me/**"
   };
 
+  /** Cài đặt site công khai: thương hiệu, theme dịp lễ, kênh liên hệ (NFR10). */
+  static final String SITE_SETTINGS_PATH = "/api/v1/site-settings";
+
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
 
@@ -104,6 +107,11 @@ public class SecurityConfig {
                     // === Đăng nhập, làm mới, đăng xuất ===
                     // Hai nhóm này phải đứng trước matcher /api/** còn mở ở dưới.
                     .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
+                    .permitAll()
+
+                    // === Cài đặt site: đọc công khai (NFR10) ===
+                    // Chỉ GET: PUT .../holiday-theme đóng theo quyền, không lọt qua matcher này.
+                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH)
                     .permitAll()
 
                     // === Tài khoản đang đăng nhập ===

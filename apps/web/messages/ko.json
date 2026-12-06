@@ -41,5 +41,11 @@
     "light": "라이트",
     "dark": "다크",
     "system": "시스템"
+  },
+  "Footer": {
+    "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량."
+  },
+  "ContactChannel": {
+    "phone": "전화하기"
   }
 }

@@ -41,5 +41,11 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "Footer": {
+    "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh."
+  },
+  "ContactChannel": {
+    "phone": "Call"
   }
 }

@@ -41,5 +41,11 @@
     "light": "Sáng",
     "dark": "Tối",
     "system": "Hệ thống"
+  },
+  "Footer": {
+    "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình."
+  },
+  "ContactChannel": {
+    "phone": "Gọi điện"
   }
 }

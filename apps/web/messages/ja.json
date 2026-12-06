@@ -41,5 +41,11 @@
     "light": "ライト",
     "dark": "ダーク",
     "system": "システム"
+  },
+  "Footer": {
+    "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。"
+  },
+  "ContactChannel": {
+    "phone": "電話する"
   }
 }
