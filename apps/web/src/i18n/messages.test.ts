@@ -29,8 +29,14 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 
 const english = new Map(leaves(readMessages(defaultLocale)));
 
-// One value for every ICU argument the messages use; an argument a message does not use is ignored.
-const SAMPLE_VALUES = { count: 3, locale: 'xx', language: 'Language name' };
+// One value for every ICU argument the messages use, and a function for every tag of rich text, such as the highlighted
+// words of the H1 of the home page; an argument a message does not use is ignored.
+const SAMPLE_VALUES = {
+  count: 3,
+  locale: 'xx',
+  language: 'Language name',
+  accent: (chunks: string) => chunks,
+};
 
 describe.each(locales)('messages/%s.json', (locale) => {
   const messages = readMessages(locale);
@@ -47,16 +53,16 @@ describe.each(locales)('messages/%s.json', (locale) => {
     }
   });
 
-  test('formats every message with next-intl, ICU plurals and arguments included', () => {
+  test('formats every message with next-intl, ICU plurals, arguments and tags included', () => {
     const errors: string[] = [];
     const translate = createTranslator({
       locale,
       messages,
       onError: (error) => errors.push(error.message),
-    }) as unknown as (key: string, values: typeof SAMPLE_VALUES) => string;
+    }) as unknown as { markup: (key: string, values: typeof SAMPLE_VALUES) => string };
 
     for (const key of strings.keys()) {
-      expect(translate(key, SAMPLE_VALUES), key).not.toBe(key);
+      expect(translate.markup(key, SAMPLE_VALUES), key).not.toBe(key);
     }
     expect(errors).toEqual([]);
   });

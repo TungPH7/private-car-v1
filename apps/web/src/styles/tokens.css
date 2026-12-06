@@ -46,6 +46,20 @@
     --rim-low: #ffffff73;
     --scrim: #0e1a2b59;
 
+    /* Placeholder photo of the hero (ld-photo of the design): a gradient of sky, sea and sand, the same in both modes,
+       until the real photo of Central Vietnam (Epic F02). */
+    --photo-sea:
+      radial-gradient(38% 34% at 64% 18%, #ffffffb3, #ffffff00 65%),
+      linear-gradient(
+        180deg,
+        #74beff 0%,
+        #b5e0ff 42%,
+        #5ab8ea 53%,
+        #1f91d3 65%,
+        #0f6ead 82%,
+        #e6d5b0 100%
+      );
+
     /* Chat apps: the dot of each app until its official logo (Epic F05) */
     --chat-whatsapp: #25d366;
     --chat-kakaotalk: #fee500;

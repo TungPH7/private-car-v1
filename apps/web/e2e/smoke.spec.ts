@@ -14,9 +14,14 @@ test.describe('smoke: server render, i18n', () => {
     const response = await page.goto('/en');
     expect(response?.status()).toBe(200);
     const html = (await response?.text()) ?? '';
-    expect(html).toContain('tungph7 codebase');
+    expect(html).toContain('Central Vietnam');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'tungph7 codebase' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Private car with driver across Central Vietnam',
+      }),
+    ).toBeVisible();
   });
 
   test('đổi ngôn ngữ runtime en → vi (full-reload, folder 22)', async ({ page }) => {
@@ -26,7 +31,9 @@ test.describe('smoke: server render, i18n', () => {
     await page.getByRole('button', { name: 'Language: English' }).click();
     await page.getByRole('link', { name: /Tiếng Việt/ }).click();
     await expect(page).toHaveURL(/\/vi$/);
-    // Chuỗi đã dịch + interpolation ICU cho locale MỚI → i18n chạy đúng ở server sau khi đổi ngôn ngữ.
-    await expect(page.getByText('Ngôn ngữ hiện tại (từ URL): vi')).toBeVisible();
+    // The strings of the NEW language, rendered by the server after the switch: the H1 of the hero in Vietnamese.
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Thuê xe riêng có tài xế khắp miền Trung' }),
+    ).toBeVisible();
   });
 });
