@@ -100,6 +100,14 @@ VITE_API_URL=https://ecom-nest.t2g.io.vn
 1. Chỉ biến tiền tố `VITE_` mới lọt vào code client — và **mọi giá trị `VITE_*` đều là PUBLIC** (Vite *nướng* thẳng vào bundle trình duyệt). **Không bao giờ** đặt secret ở đây; secret thật chỉ nằm ở server.
 2. Giá trị được bake **lúc BUILD**, không phải lúc chạy → đổi môi trường phải **build lại** (SPA tĩnh, khác backend kiểu NestJS đọc `.env` lúc runtime). Thêm biến `VITE_*` mới thì khai thêm ở `src/vite-env.d.ts` và `src/config/env.ts`.
 
+**Giá trị khác nhau theo môi trường thì đọc lúc chạy, không dùng `VITE_*`** (NFR15 của PCAR-8): một image chạy cho cả Development, Staging và Production. Caddy trong image trả `GET /runtime-config.json` từ biến của container, `vite dev` trả cùng file từ biến của máy, và `src/config/runtime-config.ts` đọc nó:
+
+| Biến | Trong file | Thiếu thì |
+|---|---|---|
+| `WEB_PUBLIC_URL` | `webUrl`, URL web cùng môi trường cho nút "Xem trên web" | Image: `webUrl` rỗng, nút ẩn. `vite dev`: `http://localhost:3000` |
+
+Caddyfile cũng gửi CSP và các header bảo mật (PCAR-29) cho mọi response trừ `/api/*`. CSP không cho `eval`, nên `src/main.tsx` import `src/config/zod.ts` (tắt JIT của Zod) trước mọi module khác. Thêm một nguồn ngoài origin (font, ảnh, script) thì phải sửa CSP trong `Caddyfile`, rồi chạy image ở máy và đọc console.
+
 ---
 
 ## 4. Bảng lệnh
