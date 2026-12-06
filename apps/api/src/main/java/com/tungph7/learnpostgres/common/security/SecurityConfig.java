@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -37,6 +38,11 @@ public class SecurityConfig {
   static final String[] CURRENT_USER_PATHS = {
     "/api/v1/users/me", "/api/v1/users/me/**", "/api/users/me", "/api/users/me/**"
   };
+
+  /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
+  static final String X_ROBOTS_TAG = "X-Robots-Tag";
+
+  static final String NOINDEX_NOFOLLOW = "noindex, nofollow";
 
   @Bean
   public SecurityFilterChain securityFilterChain(
@@ -85,6 +91,10 @@ public class SecurityConfig {
                         "/v3/api-docs.yaml",
                         "/swagger-ui/**",
                         "/swagger-ui.html")
+                    .permitAll()
+
+                    // === robots.txt: gốc, không version (ADR-0006), chặn mọi crawler (AC35) ===
+                    .requestMatchers("/robots.txt")
                     .permitAll()
 
                     // === Spring error dispatch (bypass auth tránh recursion) ===
@@ -139,7 +149,8 @@ public class SecurityConfig {
                         coop ->
                             coop.policy(
                                 CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy
-                                    .SAME_ORIGIN)))
+                                    .SAME_ORIGIN))
+                    .addHeaderWriter(new StaticHeadersWriter(X_ROBOTS_TAG, NOINDEX_NOFOLLOW)))
         .build();
   }
 

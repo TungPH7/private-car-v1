@@ -34,6 +34,31 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(header().exists("Cross-Origin-Opener-Policy"));
   }
 
+  // AC35, phần api: không crawler nào lập chỉ mục host của api, kể cả qua response lỗi.
+  @Test
+  void endpoint_response_has_the_noindex_header() throws Exception {
+    mockMvc
+        .perform(get("/api/v1/health"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
+  }
+
+  @Test
+  void unauthorized_response_has_the_noindex_header() throws Exception {
+    mockMvc
+        .perform(get("/api/v1/users/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
+  }
+
+  @Test
+  void not_found_response_has_the_noindex_header() throws Exception {
+    mockMvc
+        .perform(get("/api/typo-not-exist"))
+        .andExpect(status().isNotFound())
+        .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
+  }
+
   @Test
   void cors_preflight_from_allowed_origin_succeeds() throws Exception {
     mockMvc
