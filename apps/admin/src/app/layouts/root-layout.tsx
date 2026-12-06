@@ -2,12 +2,13 @@ import { Suspense } from 'react';
 
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useNavigation } from 'react-router';
+import { Outlet, useMatches, useNavigation } from 'react-router';
 
 import { AccountMenu } from '@/components/shell/account-menu';
 import { NavDrawer } from '@/components/shell/nav-drawer';
 import { Sidebar } from '@/components/shell/sidebar';
 import { TopBar } from '@/components/shell/top-bar';
+import { titleKeyOf } from '@/components/shell/use-page-title';
 import { useWebUrl } from '@/config/use-runtime-config';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useBrandName } from '@/features/site-settings/api/get-site-settings';
@@ -24,6 +25,8 @@ export function RootLayout() {
   const { user, logout } = useAuth();
   const brandName = useBrandName();
   const webUrl = useWebUrl();
+  // A page outside the navigation, such as Not found, names itself through the handle of its route.
+  const titleKey = titleKeyOf(useMatches());
 
   const account = user ? (
     <AccountMenu
@@ -41,7 +44,7 @@ export function RootLayout() {
       </NavDrawer>
 
       <div className="shell">
-        <TopBar webUrl={webUrl} />
+        <TopBar webUrl={webUrl} title={titleKey ? t(titleKey) : null} />
 
         {/* Global navigation indicator — announced while a lazy route chunk loads. */}
         {isNavigating ? (

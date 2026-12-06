@@ -19,15 +19,18 @@ const GREETING_KEY = {
 interface TopBarProps {
   /** The home of the web of the same environment, or null to hide "View on web". */
   webUrl: string | null;
+  /** The name of a page outside the navigation, such as Not found; a page of the navigation is named by its item. */
+  title?: string | null | undefined;
 }
 
 // The top bar of the admin (ADM-SET01.9–.11, .19, .20). From 761px: the greeting of the hour and, once a page has
 // saved, the save status line. Below 761px: "Open menu" and the name of the page instead. "View on web" on the right.
-export function TopBar({ webUrl }: TopBarProps) {
+export function TopBar({ webUrl, title }: TopBarProps) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const greeting = useGreeting();
-  const pageTitle = usePageTitle();
+  const navTitle = usePageTitle();
+  const pageTitle = title ?? navTitle;
   const { savedAt } = useSaveStatus();
   const { isOpen: drawerOpen, open: openDrawer } = useSidebar();
 

@@ -28,7 +28,10 @@ export function AppErrorBoundary({ children }: AppErrorBoundaryProps) {
     <QueryErrorResetBoundary>
       {({ reset }) => (
         <ErrorBoundary
-          FallbackComponent={ErrorFallback}
+          // The frame of the admin is inside this boundary, so its page stands alone.
+          fallbackRender={({ resetErrorBoundary }) => (
+            <ErrorFallback standalone onRetry={() => resetErrorBoundary()} />
+          )}
           onReset={reset}
           onError={(error, info) => {
             captureError(error, { source: 'react', componentStack: info.componentStack });
