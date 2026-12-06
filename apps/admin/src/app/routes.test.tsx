@@ -35,7 +35,8 @@ describe('routes of the admin', () => {
 
     renderAt('/');
 
-    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+    // The sidebar is there twice: in the page, and in the closed drawer of the mobile layout.
+    expect(screen.getAllByRole('complementary', { name: 'Admin navigation' })[0]).toBeVisible();
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -64,8 +65,11 @@ describe('routes of the admin', () => {
   it('leaves no link to a sample page in the navigation', async () => {
     renderAt('/login');
 
-    const navigation = await screen.findByRole('navigation', { name: 'Primary' });
-    const hrefs = [...navigation.querySelectorAll('a')].map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/settings/holiday-theme', '/login']);
+    const [sidebar] = await screen.findAllByRole('complementary', { name: 'Admin navigation' });
+    const navigation = sidebar?.querySelector('nav');
+    const hrefs = [...(navigation?.querySelectorAll('a') ?? [])].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(hrefs).toEqual(['/settings/holiday-theme']);
   });
 });

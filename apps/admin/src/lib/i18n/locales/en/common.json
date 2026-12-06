@@ -1,14 +1,10 @@
 {
-  "app": {
-    "title": "tungph7 codebase"
-  },
   "nav": {
-    "holidayTheme": "Holiday theme",
-    "login": "Login",
-    "logout": "Sign out"
+    "holidayTheme": "Holiday theme"
   },
   "holidayTheme": {
-    "title": "Holiday theme"
+    "title": "Holiday theme",
+    "description": "Choose the holiday look of both the web and the admin. Light or dark stays the choice of each viewer; the holiday theme applies to both."
   },
   "language": {
     "label": "Language"
@@ -16,10 +12,26 @@
   "state": {
     "loading": "Loading…"
   },
-  "sidebar": {
-    "open": "Open sidebar",
-    "close": "Close sidebar",
-    "content": "Sidebar content (client-state demo)."
-  },
-  "greeting": "Hello, {{name}}"
+  "shell": {
+    "brandTagline": "Content admin",
+    "navigation": "Admin navigation",
+    "groups": {
+      "content": "Content",
+      "settings": "Settings"
+    },
+    "darkMode": "Dark mode",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "savedAt": "Saved at {{time}} · the web updates in a few seconds",
+    "viewOnWeb": "View on web (opens in a new tab)",
+    "openMenu": "Open menu",
+    "account": {
+      "title": "Admin account",
+      "language": "Language",
+      "signOut": "Sign out"
+    }
+  }
 }

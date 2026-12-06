@@ -32,3 +32,11 @@ export const CUSTOMER_PROFILE = {
 export function apiTokenPair(accessToken = 'a.b.c', refreshToken = 'refresh-1') {
   return { accessToken, refreshToken, tokenType: 'Bearer', expiresIn: 900 };
 }
+
+/** `GET /api/v1/site-settings` (API Contract "Cài đặt site" of the plan of PCAR-8): public, no token. */
+export const SITE_SETTINGS = {
+  brandName: 'Lantern Drivers',
+  holidayTheme: 'default',
+  contactChannels: { whatsapp: '15555550100', line: 'lanterndrivers.test' },
+  updatedAt: '2026-12-05T03:42:00Z',
+};
