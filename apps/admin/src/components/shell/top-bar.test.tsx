@@ -81,4 +81,10 @@ describe('TopBar', () => {
 
     expect(within(screen.getByRole('banner')).getByText('Holiday theme')).toBeInTheDocument();
   });
+
+  it('names a page outside the navigation by the title it gives, such as Not found (ADM-ERR01.2)', () => {
+    renderWithProviders(<TopBar webUrl={WEB_URL} title="Page not found" />, { route: '/products' });
+
+    expect(within(screen.getByRole('banner')).getByText('Page not found')).toBeInTheDocument();
+  });
 });

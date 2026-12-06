@@ -1,37 +1,40 @@
 import { useEffect } from 'react';
 
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import { useLocation, useNavigate, useRouteError } from 'react-router';
 
-import { paths } from '@/config/paths';
+import { ErrorFallback } from '@/components/feedback/error-fallback';
 import { captureError } from '@/lib/monitoring/capture-error';
 
-// Route-level error boundary (RouteObject.ErrorBoundary). Catches render and
-// loader/action errors INSIDE the routed tree so a thrown error shows a
-// recoverable screen (keeping the app shell) instead of a blank page.
+// Route-level error boundaries (RouteObject.ErrorBoundary): a render or loader error inside the routed tree shows the
+// page of a failed render (ErrorFallback) instead of a blank page.
 //
-// Two-tier strategy (folder 12): this handles errors within routes; the
-// app-level AppErrorBoundary catches what escapes the router (e.g. a crash in
-// the root layout's own render). Both report through the same captureError seam.
-export function RouteError() {
-  const error = useRouteError();
+// - RouteError wraps the pages inside the frame, so the sidebar and the top bar stay.
+// - RootRouteError wraps the whole table, for an error of the frame itself or of the sign-in page: its page stands
+//   alone.
+// The app-level AppErrorBoundary catches what escapes the router. All report through the same captureError seam.
 
-  // Report route-level errors through the shared seam (folder 13 wires the real
-  // logger). Re-runs only when the caught error identity changes.
+/** Reports the error of the route once, and gives a retry that renders the route again. */
+function useRouteErrorRetry(): () => void {
+  const error = useRouteError();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   useEffect(() => {
     captureError(error, { source: 'route' });
   }, [error]);
 
-  const message = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : error instanceof Error
-      ? error.message
-      : 'Unexpected error';
+  // A navigation to the same place clears the error of the router and renders the route again ("Try again").
+  return () => {
+    void navigate(location, { replace: true });
+  };
+}
 
-  return (
-    <section role="alert">
-      <h2>Something went wrong</h2>
-      <p>{message}</p>
-      <Link to={paths.home.getHref()}>Go home</Link>
-    </section>
-  );
+export function RouteError() {
+  const retry = useRouteErrorRetry();
+  return <ErrorFallback onRetry={retry} />;
+}
+
+export function RootRouteError() {
+  const retry = useRouteErrorRetry();
+  return <ErrorFallback standalone onRetry={retry} />;
 }

@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 import { adminAccount } from './support/admin-account';
+import { signIn, SIGN_IN_LABELS } from './support/sign-in';
 
-// The routes of the admin once the sample pages of the template are gone (PCAR-14): `/` opens the
-// Holiday theme page (ADM-SET01), the old paths of the sample pages land on the Not found page, and
-// sign-in goes to the API under /api/v1/ (docs/adr/0006-api-version-in-url.md).
+// The routes of the admin once the sample pages of the template are gone (PCAR-14, PCAR-31): `/` opens the Holiday
+// theme page (ADM-SET01), sign-in goes to the API under /api/v1/ (docs/adr/0006-api-version-in-url.md), and the old
+// paths of the sample pages land on the Not found page of the admin (ADM-ERR01), once signed in. The admin speaks
+// Vietnamese by default.
 
 const OLD_PATHS = [
   '/products',
@@ -29,17 +31,17 @@ test('AC8 sends / of the admin to the Holiday theme page after sign-in through /
   });
 
   await page.goto('/login');
-  await page.getByLabel('Email').fill(account.credentials.email);
-  await page.getByLabel('Password').fill(account.credentials.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByLabel(SIGN_IN_LABELS.email).fill(account.credentials.email);
+  await page.getByLabel(SIGN_IN_LABELS.password).fill(account.credentials.password);
+  await page.getByRole('button', { name: SIGN_IN_LABELS.submit }).click();
 
   await expect(page).toHaveURL(/\/settings\/holiday-theme$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Holiday theme');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Theme dịp lễ');
   expect(signInPaths).toEqual(['/api/v1/auth/tokens']);
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/settings\/holiday-theme$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Holiday theme');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Theme dịp lễ');
 });
 
 test('AC8 asks a visitor who is not signed in to sign in before the Holiday theme page', async ({
@@ -48,25 +50,42 @@ test('AC8 asks a visitor who is not signed in to sign in before the Holiday them
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
 });
 
-for (const path of OLD_PATHS) {
-  test(`AC10 shows the Not found page at ${path}, an old path of a sample page`, async ({
-    page,
-  }) => {
+test('AC10 shows the Not found page of the admin at every old path of a sample page', async ({
+  page,
+  baseURL,
+}) => {
+  await signIn(page, baseURL);
+
+  for (const path of OLD_PATHS) {
     await page.goto(path);
 
-    await expect(page.getByRole('heading', { name: /Page not found/ })).toBeVisible();
-  });
-}
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Không tìm thấy trang');
+    await expect(page.getByText('Trang này không có trong admin, hoặc đã bị gỡ.')).toBeVisible();
+    // In the frame of the admin, with no item of the navigation as the page in view.
+    const sidebar = page.getByRole('complementary', { name: 'Điều hướng quản trị' });
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.locator('[aria-current="page"]')).toHaveCount(0);
+  }
+});
 
-test('AC10 leaves no link to a sample page in the navigation', async ({ page }) => {
-  await page.goto('/login');
+test('AC10 asks a visitor who is not signed in to sign in before the Not found page', async ({
+  page,
+}) => {
+  await page.goto('/products');
+
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đăng nhập');
+});
+
+test('AC10 leaves only the pages that exist in the sidebar', async ({ page, baseURL }) => {
+  await signIn(page, baseURL);
 
   const links = page
-    .getByRole('complementary', { name: 'Admin navigation' })
+    .getByRole('complementary', { name: 'Điều hướng quản trị' })
     .getByRole('navigation')
     .getByRole('link');
-  await expect(links).toHaveText(['Holiday theme']);
+  await expect(links).toHaveText(['Theme dịp lễ']);
 });

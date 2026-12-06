@@ -33,5 +33,39 @@
       "language": "Language",
       "signOut": "Sign out"
     }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "errors": {
+        "emailRequired": "Enter your email.",
+        "emailInvalid": "This email is not in a valid format.",
+        "passwordRequired": "Enter your password.",
+        "invalidCredentials": "The email or password is not correct.",
+        "tooManyAttempts": "Too many failed sign-ins. Try again in a few minutes.",
+        "serverUnreachable": "Could not reach the server. Try again later."
+      }
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page is not in the admin, or it has been removed.",
+      "action": "Back to start"
+    },
+    "accessDenied": {
+      "title": "No access",
+      "description": "This account has no permission to open this page.",
+      "action": "Sign in with another account"
+    },
+    "crash": {
+      "title": "Something went wrong",
+      "description": "Try again in a few seconds.",
+      "action": "Try again"
+    }
   }
 }

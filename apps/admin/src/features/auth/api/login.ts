@@ -24,6 +24,8 @@ export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: login,
+    // The sign-in form shows its own message of a failed sign-in (ADM-AUTH01.5), so no toast on top of it.
+    meta: { skipGlobalError: true },
     onSuccess: (tokens) => {
       // Persist → useAccessToken flips → the (now enabled) profile query fetches.
       setTokens(tokens);
