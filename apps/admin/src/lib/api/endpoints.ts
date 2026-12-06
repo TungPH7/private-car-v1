@@ -10,6 +10,8 @@ export const API_ENDPOINTS = {
   revocations: '/v1/auth/revocations',
   /** GET: the account of the access token, with its role and permissions. */
   me: '/v1/users/me',
+  /** GET: the public settings of the site, such as the brand name (API Contract "Cài đặt site"). */
+  siteSettings: '/v1/site-settings',
 } as const;
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

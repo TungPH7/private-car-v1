@@ -135,6 +135,13 @@ export default tseslint.config(
               message:
                 'Cross-feature import is not allowed. Lift shared code up to src/ (shared) or compose at the app layer.',
             },
+            {
+              target: './src/features/site-settings',
+              from: './src/features',
+              except: ['./site-settings'],
+              message:
+                'Cross-feature import is not allowed. Lift shared code up to src/ (shared) or compose at the app layer.',
+            },
           ],
         },
       ],
