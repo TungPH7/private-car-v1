@@ -6,8 +6,7 @@ import {
   type WithContext,
 } from 'schema-dts';
 
-import { absoluteUrl, getSiteUrl } from '~/lib/seo/site-url';
-import { siteConfig } from '~/lib/site-config';
+import { getSiteUrl } from '~/lib/seo/site-url';
 
 // schema-dts (types CHÍNH THỐNG của Google cho schema.org) cho autocomplete + bắt sai @type/field
 // ngay lúc typecheck. `WithContext<T>` = T + `@context`. Builder THUẦN (0 IO) → test được, dùng được
@@ -15,26 +14,37 @@ import { siteConfig } from '~/lib/site-config';
 
 const CONTEXT = 'https://schema.org';
 
+export interface OrganizationLdInput {
+  /** The brand name of the configuration (AC30). */
+  brandName: string;
+  /** The phone channel in E.164 form, only when it has a well-formed value (AC31). */
+  telephone?: string | undefined;
+}
+
 /**
- * `Organization` — thực thể TỔ CHỨC, dùng SITE-WIDE (root layout). Language-neutral (Google đọc
- * `<html lang>` cho ngôn ngữ) → constant, KHÔNG cần locale. Logo nên là ảnh ≥112px ở prod.
+ * `Organization`, site-wide (root layout), language-neutral. Its name is the brand of the configuration (AC30), and it
+ * has a `telephone` only when the phone channel has a value (AC31), per the SEO section of the SPEC of PCAR-8. No
+ * `logo` yet: the wordmark is text, and `/icon.svg` of the template is not the logo of the brand.
  */
-export function organizationLd(): WithContext<Organization> {
+export function organizationLd({
+  brandName,
+  telephone,
+}: OrganizationLdInput): WithContext<Organization> {
   return {
     '@context': CONTEXT,
     '@type': 'Organization',
-    name: siteConfig.name,
+    name: brandName,
     url: getSiteUrl(),
-    logo: absoluteUrl('/icon.svg'),
+    ...(telephone ? { telephone } : {}),
   };
 }
 
-/** `WebSite` — thực thể TRANG WEB, site-wide. Constant (name + url). */
-export function webSiteLd(): WithContext<WebSite> {
+/** `WebSite`, site-wide, named after the brand of the configuration (AC30). */
+export function webSiteLd(brandName: string): WithContext<WebSite> {
   return {
     '@context': CONTEXT,
     '@type': 'WebSite',
-    name: siteConfig.name,
+    name: brandName,
     url: getSiteUrl(),
   };
 }
