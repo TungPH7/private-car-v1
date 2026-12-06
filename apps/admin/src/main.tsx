@@ -1,3 +1,6 @@
+// First of all: zod must know it may not use eval before any module creates a schema (CSP of the Caddyfile, PCAR-29).
+import '@/config/zod';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
