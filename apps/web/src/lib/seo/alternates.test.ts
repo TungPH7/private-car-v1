@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, vi } from 'vitest';
 
 import { localizedAlternates, localizedPathnames, localizedUrl } from '~/lib/seo/alternates';
@@ -36,7 +37,7 @@ describe('localizedAlternates', () => {
 });
 
 describe('localizedUrl', () => {
-  test('absolute URL with locale prefix (uses NEXT_PUBLIC_SITE_URL)', () => {
+  test('absolute URL with locale prefix (uses the SITE_URL of the server)', () => {
     expect(localizedUrl('en', '/products')).toBe('https://site.example.test/en/products');
   });
 });

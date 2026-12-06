@@ -1,6 +1,7 @@
 import { type MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
-import { absoluteUrl, siteUrl } from '~/lib/seo/site-url';
+import { absoluteUrl, getSiteUrl } from '~/lib/seo/site-url';
 
 /**
  * `app/robots.ts` (folder 21) → Next serve `/robots.txt`.
@@ -10,12 +11,14 @@ import { absoluteUrl, siteUrl } from '~/lib/seo/site-url';
  * "đừng index" thì để Google CRAWL ĐƯỢC rồi đọc `<meta robots noindex>` (đã đặt qua `buildPageMetadata
  * index:false`). Disallow một URL đã lỡ index còn khiến Google không thấy thẻ noindex → mắc kẹt.
  *
- * `host` + `sitemap` dùng URL TUYỆT ĐỐI (origin công khai từ env).
+ * `host` + `sitemap` dùng URL TUYỆT ĐỐI (origin công khai từ env). The file renders at request time, after
+ * `connection()`, so each environment lists its own URLs, read from SITE_URL when the server runs (NFR15, ADR-0002).
  */
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  await connection();
   return {
     rules: { userAgent: '*', allow: '/', disallow: ['/api/'] },
     sitemap: absoluteUrl('/sitemap.xml'),
-    host: siteUrl,
+    host: getSiteUrl(),
   };
 }

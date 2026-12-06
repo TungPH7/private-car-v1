@@ -10,24 +10,17 @@ import * as z from 'zod';
  *    client KHÔNG bao giờ tham chiếu schema server.
  *  - `clientEnv` chỉ chứa biến công khai → import từ Client Component an toàn tuyệt đối.
  *  - `server.ts` `extends: [clientEnv]` → code server vẫn có MỘT `env` đủ cả hai phía.
+ *
+ * No `NEXT_PUBLIC_*` variable: Next writes their values into the build, and the deployer of ai-orchestrator builds one
+ * image for Development, Staging and Production. A value that differs between them, such as the public URL of the web
+ * (SITE_URL), is a server variable of `server.ts`, read when the server runs (NFR15, ADR-0002).
  */
 export const clientEnv = createEnv({
-  client: {
-    // PUBLIC: bị NHÚNG vào bundle trình duyệt → ai cũng đọc được. KHÔNG để secret.
-    // ⭐ Folder 21 (SEO): origin CÔNG KHAI của chính site (vd https://tungph7.com) — nguồn cho
-    // `metadataBase`, canonical/hreflang, sitemap.xml, robots.txt, og:url. KHÁC API_URL
-    // (đó là backend). Public (lộ trong HTML) nên dùng tiền tố NEXT_PUBLIC_.
-    // The deployer of ai-orchestrator builds one image for Development, Staging and Production, so a NEXT_PUBLIC_ value
-    // is the same in all three. The default is the origin of Production: Development and Staging sit behind basic auth,
-    // and their canonical, hreflang and sitemap URLs point search engines to Production. On your machine, set
-    // NEXT_PUBLIC_SITE_URL=http://localhost:3000 in .env.development (PCAR-1).
-    NEXT_PUBLIC_SITE_URL: z.url().default('https://private-car-v1.ao.t2g.io.vn'),
-  },
+  client: {},
   shared: {
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   },
   runtimeEnv: {
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NODE_ENV: process.env.NODE_ENV,
   },
   emptyStringAsUndefined: true,

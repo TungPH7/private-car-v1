@@ -1,9 +1,11 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 
 import { breadcrumbLd, itemListLd, organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 
 // Test trên CHUỖI JSON đã serialize = đúng thứ crawler đọc + né type rộng của schema-dts (SchemaValue
-// = T | T[]) khi index mảng. (siteUrl đọc clientEnv.NEXT_PUBLIC_SITE_URL = client var → jsdom OK.)
+// = T | T[]) khi index mảng. The site URL is the server variable SITE_URL of vitest.config.ts: t3-env refuses to read
+// a server variable where there is a window, hence the node environment.
 describe('structured-data builders → JSON-LD output', () => {
   test('organizationLd', () => {
     const json = JSON.stringify(organizationLd());
