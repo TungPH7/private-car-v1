@@ -2,24 +2,23 @@ import type { Metadata } from 'next';
 import { type ReactNode } from 'react';
 
 import { NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
-import { JsonLd } from '~/components/seo/json-ld';
 import { ThemeProvider } from '~/components/theme-provider';
 import { WebVitals } from '~/components/web-vitals';
+import { env } from '~/config/env/server';
 import { zalandoSans } from '~/config/fonts';
-import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { isLocale, localeSettings, locales } from '~/config/i18n';
 import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { findChatWithUsLink } from '~/features/site/model/site';
-import { formatPageTitle } from '~/lib/seo/page-title';
+import { buildSiteMetadata } from '~/lib/seo/metadata';
 import { getSiteUrl } from '~/lib/seo/site-url';
-import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
-import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
+import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
 // The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. Each screen keeps its own
@@ -51,8 +50,9 @@ export function generateStaticParams() {
  *    tương đối (canonical/hreflang/og) tự ghép thành tuyệt đối;
  *  - `title.template` `%s · <brand name>` + `title.default`: the brand name of the configuration (AC30), read from
  *    the cached site settings, so a new brand shows without a new build; a page with no title gets the brand alone;
- *  - `description`/`openGraph`/`twitter` ĐÃ DỊCH theo locale. Ảnh OG KHÔNG khai tay: lấy tự động từ
- *    `opengraph-image.tsx` (file convention).
+ *  - the Open Graph of the site in the language of the page and the large image Twitter card (AC32); a page that is
+ *    indexed sets its own Open Graph. Ảnh OG KHÔNG khai tay: lấy tự động từ `opengraph-image.tsx` (file convention);
+ *  - the naver-site-verification tag, only when NAVER_SITE_VERIFICATION has a value (SEO section of the SPEC, Q32).
  */
 export async function generateMetadata({
   params,
@@ -62,28 +62,14 @@ export async function generateMetadata({
   // Request time before any read of the env: a prerender at build would write the URL of the build machine.
   await connection();
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Seo' });
   const { brandName } = await getSiteSettings();
-  // og:locale of the page and og:locale:alternate of the five other languages, from the one list of languages.
-  const current = isLocale(locale) ? locale : defaultLocale;
-  const ogLocale = localeSettings[current].ogLocale;
-  const ogAlternateLocales = locales
-    .filter((other) => other !== current)
-    .map((other) => localeSettings[other].ogLocale);
 
-  return {
-    metadataBase: new URL(getSiteUrl()),
-    title: { default: brandName, template: formatPageTitle('%s', brandName) },
-    description: t('siteDescription'),
-    applicationName: brandName,
-    openGraph: {
-      type: 'website',
-      siteName: brandName,
-      locale: ogLocale,
-      alternateLocale: ogAlternateLocales,
-    },
-    twitter: { card: 'summary_large_image' },
-  };
+  return buildSiteMetadata({
+    locale,
+    brandName,
+    siteUrl: getSiteUrl(),
+    naverSiteVerification: env.NAVER_SITE_VERIFICATION,
+  });
 }
 
 /**
@@ -97,7 +83,7 @@ export default async function LocaleLayout({
   children,
   params,
 }: Readonly<{ children: ReactNode; params: Promise<{ locale: string }> }>) {
-  // Request time before any read of the env (ADR-0002): the JSON-LD below holds the public URL of the environment.
+  // Request time before any read of the env or of the site settings (ADR-0002).
   await connection();
   const { locale } = await params; // ⚠️ Next 16: params là Promise → await
   if (!isLocale(locale)) notFound();
@@ -118,15 +104,8 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
-        {/* JSON-LD SITE-WIDE (folder 21): thực thể Organization + WebSite, language-neutral, with the public URL of
-            the environment read after connection() above, and the brand and the phone of the configuration. */}
-        <JsonLd
-          data={organizationLd({
-            brandName: settings.brandName,
-            telephone: telephoneOf(settings.contactChannels),
-          })}
-        />
-        <JsonLd data={webSiteLd(settings.brandName)} />
+        {/* No JSON-LD here: each page renders its one `@graph`, with the Organization and the WebSite of the site and
+            the WebPage of an indexed page (SEO section of the SPEC of PCAR-8). */}
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
             Analytics. Không đọc dữ liệu request-time → an toàn ở static shell dưới cacheComponents. */}
         <WebVitals />

@@ -1,11 +1,78 @@
 import { type Metadata } from 'next';
 
-import { localizedAlternates } from '~/lib/seo/alternates';
+import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { localizedAlternates, localizedPathname } from '~/lib/seo/alternates';
+import { formatPageTitle } from '~/lib/seo/page-title';
+
+// The head tags of the web (SEO section of the SPEC of PCAR-8, "Chung cho mọi trang của web"; AC32). Next merges the
+// metadata of a layout and of its page shallowly: a page that sets `openGraph` replaces the whole `openGraph` of the
+// layout, so the Open Graph of a page carries the fields of the site again.
+
+/** `og:type` of every page of the web. */
+const OG_TYPE = 'website';
+/** The Twitter card of every page (AC32). */
+const TWITTER_CARD = 'summary_large_image';
+/** The images of Open Graph, such as those Next resolves from the `opengraph-image` file of a parent segment. */
+export type OpenGraphImages = NonNullable<Metadata['openGraph']>['images'];
+
+/** The name of the meta tag Naver Search Advisor verifies the site with. */
+const NAVER_VERIFICATION_TAG = 'naver-site-verification';
+
+/** `og:locale` of the page and `og:locale:alternate` of the five other languages, from the one list of languages. */
+function openGraphLocales(localeInput: string): { locale: string; alternateLocale: string[] } {
+  const current = isLocale(localeInput) ? localeInput : defaultLocale;
+  return {
+    locale: localeSettings[current].ogLocale,
+    alternateLocale: locales
+      .filter((other) => other !== current)
+      .map((other) => localeSettings[other].ogLocale),
+  };
+}
+
+type BuildSiteMetadataInput = {
+  /** Locale hiện tại (chuỗi từ `params`); helper tự validate. */
+  locale: string;
+  /** The brand name of the configuration (AC30). */
+  brandName: string;
+  /** The public URL of the environment, read at request time (NFR15). */
+  siteUrl: string;
+  /** The code of the naver-site-verification tag, set on Production only (Q32 of the SPEC). */
+  naverSiteVerification?: string | undefined;
+};
+
+/**
+ * The metadata of the `[locale]` layout, the default of every page under it:
+ *  - `metadataBase`: the public URL of the environment, so the relative canonical, hreflang and `og:url` become
+ *    absolute URLs of the host that serves the page;
+ *  - the title template `%s · <brand>`, and the brand alone for a page with no title (AC30);
+ *  - the Open Graph of the site in the language of the page, and the large image Twitter card (AC32);
+ *  - no meta description: every indexed page has its own, and the error pages are not indexed;
+ *  - the naver-site-verification tag, only when the environment has its code.
+ */
+export function buildSiteMetadata({
+  locale,
+  brandName,
+  siteUrl,
+  naverSiteVerification,
+}: BuildSiteMetadataInput): Metadata {
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: brandName, template: formatPageTitle('%s', brandName) },
+    applicationName: brandName,
+    openGraph: { type: OG_TYPE, siteName: brandName, ...openGraphLocales(locale) },
+    twitter: { card: TWITTER_CARD },
+    ...(naverSiteVerification
+      ? { verification: { other: { [NAVER_VERIFICATION_TAG]: naverSiteVerification } } }
+      : {}),
+  };
+}
 
 type BuildPageMetadataInput = {
   /** Locale hiện tại (chuỗi từ `params`); helper tự validate. */
   locale: string;
-  /** Tiêu đề trang (đã dịch). Sẽ được ghép vào title template ở root layout: `%s · siteName`. */
+  /** The brand name of the configuration (AC30), the `og:site_name` of the page. */
+  brandName: string;
+  /** Tiêu đề trang (đã dịch), without the brand: the template of the layout adds it (`%s · <brand>`). */
   title: string;
   /** Meta description (đã dịch). Bỏ qua nếu trang không cần. */
   description?: string;
@@ -13,11 +80,18 @@ type BuildPageMetadataInput = {
   pathname: string;
   /** `false` cho trang riêng tư/tiện ích → noindex (mặc định `true` = trang công khai). */
   index?: boolean;
+  /**
+   * The shared image of the parent segments, `(await parent).openGraph?.images`: Next resolves the `opengraph-image`
+   * file of `[locale]` into the Open Graph of the layout, which the Open Graph of the page replaces as a whole.
+   */
+  images?: OpenGraphImages | undefined;
 };
 
 /**
- * Gom lại logic `Metadata` lặp ở mọi trang (folder 21) → mỗi page chỉ giải i18n rồi gọi helper.
- *  - Trang công khai (`index: true`): title + description + `alternates` (canonical/hreflang).
+ * The metadata of a page (AC32):
+ *  - Trang công khai (`index: true`): title + description, `alternates` (the canonical of the page itself, hreflang to
+ *    the six languages and `x-default` to `/en`), and its Open Graph: `og:title` is the title without the brand,
+ *    `og:description` the meta description, `og:url` the canonical, and the shared image of the parent segments.
  *  - Trang noindex (`index: false`): title + `robots:{index:false,follow:false}`, KHÔNG hreflang
  *    (trang không vào index thì khai canonical/alternate là thừa).
  *
@@ -25,15 +99,29 @@ type BuildPageMetadataInput = {
  */
 export function buildPageMetadata({
   locale,
+  brandName,
   title,
   description,
   pathname,
   index = true,
+  images,
 }: BuildPageMetadataInput): Metadata {
   const base: Metadata = { title, ...(description ? { description } : {}) };
 
   if (!index) {
     return { ...base, robots: { index: false, follow: false } };
   }
-  return { ...base, alternates: localizedAlternates(locale, pathname) };
+  return {
+    ...base,
+    alternates: localizedAlternates(locale, pathname),
+    openGraph: {
+      type: OG_TYPE,
+      siteName: brandName,
+      title,
+      ...(description ? { description } : {}),
+      url: localizedPathname(locale, pathname),
+      ...openGraphLocales(locale),
+      ...(images ? { images } : {}),
+    },
+  };
 }

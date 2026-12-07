@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from 'vitest';
 
-import { localizedAlternates, localizedPathnames, localizedUrl } from '~/lib/seo/alternates';
+import {
+  localizedAlternates,
+  localizedPathname,
+  localizedPathnames,
+  localizedUrl,
+} from '~/lib/seo/alternates';
 
 // next-intl `createNavigation` (react-client build) import `next/navigation` KHÔNG resolve được trong
 // Vitest (lỗi resolution ESM) → mock `~/i18n/navigation` bằng stub getPathname TRUNG THỰC (localePrefix
@@ -61,5 +66,15 @@ describe('localizedAlternates', () => {
 describe('localizedUrl', () => {
   test('absolute URL with locale prefix (uses the SITE_URL of the server)', () => {
     expect(localizedUrl('en', '/products')).toBe('https://site.example.test/en/products');
+  });
+});
+
+describe('localizedPathname', () => {
+  test('the pathname of a page in its language, the canonical that metadataBase makes absolute', () => {
+    expect(localizedPathname('zh', '/')).toBe('/zh');
+  });
+
+  test('an unsupported language falls back to the default language', () => {
+    expect(localizedPathname('de', '/')).toBe('/en');
   });
 });

@@ -28,9 +28,8 @@ export function localizedPathnames(href: string): Record<string, string> {
  * `<link rel="canonical">` / `<link rel="alternate" hreflang>`.
  */
 export function localizedAlternates(localeInput: string, href: string): Metadata['alternates'] {
-  const currentLocale = isLocale(localeInput) ? localeInput : defaultLocale;
   return {
-    canonical: getPathname({ locale: currentLocale, href }),
+    canonical: localizedPathname(localeInput, href),
     languages: {
       ...localizedPathnames(href),
       'x-default': getPathname({ locale: defaultLocale, href }),
@@ -44,6 +43,14 @@ export function localizedAlternates(localeInput: string, href: string): Metadata
  * `Metadata`, KHÔNG áp cho chuỗi ta tự nhúng vào JSON-LD.
  */
 export function localizedUrl(localeInput: string, href: string): string {
+  return absoluteUrl(localizedPathname(localeInput, href));
+}
+
+/**
+ * The pathname (relative, with its locale prefix) of a logical href in one language, the default language for an
+ * unsupported one: the canonical of a page and its `og:url`, which `metadataBase` makes absolute.
+ */
+export function localizedPathname(localeInput: string, href: string): string {
   const currentLocale = isLocale(localeInput) ? localeInput : defaultLocale;
-  return absoluteUrl(getPathname({ locale: currentLocale, href }));
+  return getPathname({ locale: currentLocale, href });
 }
