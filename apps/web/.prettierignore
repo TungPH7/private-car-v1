@@ -12,3 +12,6 @@ pnpm-lock.yaml
 # Tài liệu học viết tay + nghiên cứu tham khảo (bảng/format có chủ đích) — đừng để Prettier sửa
 study-guide-impl/
 frontend-technical/
+
+# The traces of perf:smoothness
+.perf-traces/
