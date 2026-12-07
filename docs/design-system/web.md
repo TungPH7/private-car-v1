@@ -366,6 +366,15 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 `apps/web/src/features/site/components/site-footer.tsx` và `site-footer.module.css` (USR-HOME01.14, .15, .19; PCAR-19): nền `--surface`, viền trên `--line`, chữ `--text-label` màu `--ink-muted`; cột thương hiệu có `Wordmark`, câu mô tả rộng tối đa 20rem, rồi `ld-chat ld-chat--sm`. Hàng dưới có viền trên, chữ `--text-caption` màu `--ink-faint`, dòng bản quyền "© năm tên thương hiệu" ở đầu này và bộ chọn sáng/tối `ThemeSwitcher` ở đầu kia (PCAR-21). Dưới 900px đệm nhỏ lại như thiết kế. Ba cột link và link pháp lý vào footer cùng item của chúng.
 
+### Shared image
+
+`apps/web/src/features/site/components/share-image.tsx`, dựng thành PNG 1200 × 630 bởi `src/app/[locale]/opengraph-image.tsx` (`og:image` của mọi trang; mục SEO của SPEC của PCAR-8, "Open Graph và Twitter card"; PCAR-27). Trình dựng ảnh (`ImageResponse`) chỉ đọc style nội tuyến, không đọc CSS hay biến CSS, nên ảnh mang giá trị của các token nó dùng: `shareImageTokens` của `src/lib/seo/share-image.ts`, theo tên token (`--bg`, `--ink`, `--blue-text`, `--blue-strong`, `--blue-tint`, `--blue-bright`, `--accent`, `--photo-sea`). `share-image.test.ts` giữ chúng bằng giá trị sáng của `tokens.css`: đổi token thì sửa cả hai. Ảnh chỉ có bản sáng.
+
+- Nền là `--photo-sea`, ảnh giữ chỗ của hero; nửa trái phủ `--bg` mờ dần sang phải (đặc tới 44%, trong suốt ở 72%), như hero từ 900px, để chữ nằm trên nền sáng.
+- Trên cùng là wordmark cỡ `--text-wordmark-lg`, từ cuối màu `--blue-text`, tên thương hiệu từ cấu hình (AC30). Dưới cùng là chip `ld-chip` có icon ghim (`Home.chip`) và H1 của trang chủ (`Home.title`) cỡ 64px, cụm nhấn màu `--blue-bright` với gạch chân cong `--accent`. Tiếng Hàn, Nhật, Trung: H1 đậm 700, cách chữ 0, như trên trang.
+- Font tải ở server từ CSS2 API của Google Fonts với `text=` (`src/lib/seo/og-fonts.ts`): Zalando Sans 600, 700, 800 cho mọi ngôn ngữ, thêm Noto Sans KR, SC hay JP 600 và 700 cho `/ko`, `/zh`, `/ja`. Trình duyệt không gọi Google. Tải font lỗi thì ảnh trả 503 `no-store`.
+- Không có số đánh giá, số chuyến hay chữ của template. `og:image:alt` là chuỗi `Seo.ogImageAlt` với tên thương hiệu, do `generateMetadata` của trang chủ đặt.
+
 ## Not yet in the design system
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
