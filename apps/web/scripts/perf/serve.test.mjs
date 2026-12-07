@@ -6,11 +6,11 @@ import { FAKE_GA4_MEASUREMENT_ID, FAKE_GOOGLE_ADS_ID, measureEnv, measurePorts }
 
 describe('measurePorts', () => {
   it('moves the ports of the web and the stub api by AO_PORT_OFFSET', () => {
-    expect(measurePorts({ AO_PORT_OFFSET: '100' })).toEqual({ web: 3100, api: 3101 });
+    expect(measurePorts({ AO_PORT_OFFSET: '100' })).toEqual({ web: 3170, api: 3171 });
   });
 
-  it('keeps 3000 and 3001 without AO_PORT_OFFSET, whatever the shell running the test sets', () => {
-    expect(measurePorts({})).toEqual({ web: 3000, api: 3001 });
+  it('keeps 3070 and 3071, clear of the web and the api, without AO_PORT_OFFSET, whatever the shell running the test sets', () => {
+    expect(measurePorts({})).toEqual({ web: 3070, api: 3071 });
   });
 
   it('takes PERF_WEB_PORT and PERF_API_PORT before the offset', () => {

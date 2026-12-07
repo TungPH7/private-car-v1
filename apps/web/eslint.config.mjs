@@ -190,6 +190,12 @@ export default tseslint.config(
     extends: [tseslint.configs.disableTypeChecked],
   },
 
+  // 3a) CommonJS files, such as the Lighthouse CI configs of perf:lighthouse (PCAR-32): require() is how they import.
+  {
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+
   // 3b) Declaration files (*.d.ts): augmentation cần value-import + `typeof` (vd
   //     global.d.ts lấy kiểu từ messages/en.json) → tắt consistent-type-imports (dùng
   //     `import type` ở đây sẽ vỡ vì `typeof` cần binding GIÁ TRỊ).

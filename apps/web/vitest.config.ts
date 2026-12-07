@@ -39,8 +39,14 @@ export default defineConfig({
     // next-intl imports `next/server` with no extension, which Node's ESM loader cannot resolve outside a bundler; Vite
     // resolves it when it processes next-intl, so proxy.test.ts can run the middleware of next-intl for real.
     server: { deps: { inline: ['next-intl'] } },
-    // The scripts of the app, such as the trace reader of scripts/perf (PCAR-33), have their unit tests next to them.
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    // The Lighthouse CI configs of perf:lighthouse (PCAR-32) sit at the root of the app. The scripts of the app, such as
+    // the perf server and the trace reader of scripts/perf (PCAR-32, PCAR-33), have their unit tests next to them.
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'lighthouserc.test.ts',
+      'scripts/**/*.test.ts',
+      'scripts/**/*.test.mjs',
+    ],
     css: false,
     clearMocks: true,
     restoreMocks: true,
@@ -49,7 +55,7 @@ export default defineConfig({
       // The default reporters plus lcov: the CI of ai-orchestrator reads coverage/lcov.info to measure the lines a PR
       // changes.
       reporter: ['text', 'html', 'clover', 'json', 'lcov'],
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx}', 'lighthouserc*.cjs'],
       // ⭐ Loại trừ phần KHÔNG unit-test được có ý nghĩa → % phản ánh LOGIC đã test, không phải
       // boilerplate (triết lý Fowler/Google Testing: coverage tìm chỗ chưa test, KHÔNG phải điểm chất
       // lượng). Server-first: route shell/page/layout + async Server Component + boot/middleware là

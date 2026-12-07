@@ -1,0 +1,16 @@
+// Lighthouse CI, mobile preset, of `perf:lighthouse` (PCAR-32): the default settings of Lighthouse, a Moto G Power on
+// slow 4G, and the mobile thresholds of AC39 of PCAR-8. How it measures: scripts/perf/lighthouse-config.cjs.
+const { lighthouseConfig } = require('./scripts/perf/lighthouse-config.cjs');
+
+module.exports = lighthouseConfig({
+  name: 'mobile',
+  settings: {},
+  performance: 0.99,
+  metrics: {
+    'first-contentful-paint': 900,
+    'largest-contentful-paint': 2000,
+    'total-blocking-time': 80,
+    'cumulative-layout-shift': 0,
+    'speed-index': 1100,
+  },
+});

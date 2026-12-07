@@ -4,7 +4,7 @@
 
 ## Overview
 
-Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design system của web và admin, tạo lược đồ của Epic, chuyển đăng nhập của api sang `/api/v1/` và cho web đọc cấu hình lúc chạy. Phase 2 dựng khung web (6 ngôn ngữ, cấu hình thương hiệu từ api, header, sáng/tối, menu mobile, hero, 404), nền SEO, và khung admin. Phase 3 bật hai check chặn của CI, Lighthouse và độ mượt, trên trang đã có đủ head SEO. Phase 4, đã nằm dưới hai check đó, làm webhook làm mới, theme dịp lễ, kính và đo lượt liên hệ, là những phần dễ làm tụt tốc độ nhất. Kiến trúc của cả sản phẩm, môi trường, sao lưu, giám sát và Technology Stack ở [system-design.md](system-design.md); lộ trình các Epic MVP ở mục MVP Roadmap dưới đây.
+Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design system của web và admin, tạo lược đồ của Epic, chuyển đăng nhập của api sang `/api/v1/` và cho web đọc cấu hình lúc chạy. Phase 2 dựng khung web (6 ngôn ngữ, cấu hình thương hiệu từ api, header, sáng/tối, menu mobile, hero, 404), nền SEO, và khung admin. Phase 3 bật hai check chặn của CI, Lighthouse và độ mượt, trên trang đã có đủ head SEO, sau hai Task đưa trang của Phase 2 về dưới ngưỡng tốc độ của AC39. Phase 4, đã nằm dưới hai check đó, làm webhook làm mới, theme dịp lễ, kính và đo lượt liên hệ, là những phần dễ làm tụt tốc độ nhất. Kiến trúc của cả sản phẩm, môi trường, sao lưu, giám sát và Technology Stack ở [system-design.md](system-design.md); lộ trình các Epic MVP ở mục MVP Roadmap dưới đây.
 
 ## Architecture Decisions
 
@@ -53,6 +53,16 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
     - nguồn: CSS2 API `https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@400..800` (file bản `v3`, khoảng 38, 19 và 9 KB) và `ofl/zalandosans/OFL.txt` của repo `google/fonts`. Giữ nguyên file như Google phát hành, không tự cắt subset hay sửa: "Zalando" là Reserved Font Name của OFL, nên bản tự sửa không được mang tên đó;
     - ba `@font-face` trong `src/styles/global.css` chép `unicode-range` mà CSS2 API trả, với `font-weight: 400 800`, `font-display: swap` và `url()` tương đối. Vite băm tên file và đưa vào `dist/assets/`, nên trình duyệt không gọi Google, và CSP `default-src 'self'` của Task 19 không cần host nào cho font;
     - `docs/design-system/admin.md` ghi URL nguồn, bản `v3` và ngày lấy file, thay cho phiên bản của gói. Đổi bản font là chép lại cả bốn file.
+- **CSS và JS phía khách của web** (AC39, NFR4; bạn chọn ngày 2026-12-07).
+  - CSS nội tuyến (ADR-0007): `next.config.ts` bật `experimental.inlineCss`. Next viết CSS vào thẻ `<style>` trong `<head>` thay cho `<link rel="stylesheet">`, nên trang không chờ một vòng request lấy CSS chặn render (FCP ≤ 0,2 s ở desktop).
+    - Đây là ngoại lệ thứ ba của luật "no experimental" §0.5 [MUST] trong `apps/web/docs/coding-conventions/v1/00-tech-stack.md`, và là ngoại lệ đầu tiên vào runtime. Gỡ cờ khi Next đưa tính năng lên bản ổn định, hay khi Next bỏ nó.
+    - CSS đi theo mọi HTML, hai lần (trong `<style>` và trong payload RSC), và không cache được giữa các trang. Ngân sách CSS ≤ 30 KB của NFR4 giữ nguyên; item nào thêm CSS (tuyết, kính) giữ trong ngân sách đó.
+    - CSP giữ `style-src 'self' 'unsafe-inline'`: item nào sửa CSP (Story 28) không bỏ nó.
+    - Cờ chỉ chạy ở bản build production; `next dev`, nơi E2E chạy, vẫn dùng `<link>`. Kiểm CSS nội tuyến trên server standalone của `perf:lighthouse`.
+  - Không chunk JS phía khách nào chứa zod. Ở web, zod chỉ chạy ở server: kiểm response của api và biến môi trường.
+    - File mà client component nạp lấy kiểu từ file có zod bằng `import type { … }`. Tsconfig bật `verbatimModuleSyntax`, nên `import { type … }` vẫn chạy module, kéo cả zod theo.
+    - Code chạy ở client đọc `process.env.NODE_ENV`, không đọc `clientEnv` (t3-env dùng zod).
+    - Kiểm bằng `node .ai-orchestrator/scripts/run.mjs web analyze:output`: không chunk client nào có zod.
 - **Máy yếu và kính** (NFR8). Một script nội tuyến < 1 KB trong `<head>` đặt `ld-solid` trên `<html>`. CSS của kính có `@supports not (backdrop-filter: blur(1px))` và `@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)` cho nền đặc.
 - **Kênh liên hệ** (NFR11). Web dựng link theo mẫu cố định trong `src/lib/site-settings/contact-links.ts`:
 
@@ -359,16 +369,25 @@ Task 1, Task 2, Task 3 và Task 4 build cùng lúc (bốn lane: web, admin và h
 
 - [ ] Task 22: Script đo Lighthouse của web · fe-dev · level standard
   - AC39, AC41 (báo cáo); NFR1, mục "Measuring speed and smoothness". `apps/web/lighthouserc.cjs`, `apps/web/lighthouserc.desktop.cjs`, `apps/web/scripts/perf/stub-api.mjs`, `apps/web/scripts/perf/serve.mjs` (chạy server standalone với biến đo), `package.json` (script `perf:lighthouse`). Thư viện mới `@lhci/cli`.
+  - Kiểm: script chạy, ghi báo cáo vào `.lighthouseci/`, và fail có nêu đúng chỉ số tụt. Trang của Phase 2 chỉ đạt ngưỡng của AC39 sau Task 22a và Task 22b, nên item này không đòi ngưỡng đạt (bạn chọn ngày 2026-12-07).
+- [ ] Task 22a: JS phía khách của web không có zod · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+  - AC39 (TBT, FCP), AC7 (console sạch ở Firefox), NFR4; mục "CSS và JS phía khách của web" của Architecture Decisions.
+  - `src/lib/site-settings/contact-links.ts` và `src/config/site-defaults.ts` lấy kiểu bằng `import type`; `src/lib/logger/app-logger.ts` và `src/lib/analytics/analytics.ts` đọc `process.env.NODE_ENV` thay cho `clientEnv`. Khi không chunk client nào còn zod, xóa `src/instrumentation-client.ts`: file có chỉ để đặt `jitless` của zod, vì Firefox báo lỗi khi CSP chặn phép thử eval của zod.
+  - Kiểm: `analyze:output` không thấy zod trong chunk client nào; JS tải trước `load` của `/en` giảm khoảng 28 KB; E2E của AC7 xanh ở Chromium, Firefox và WebKit.
+- [ ] Task 22b: CSS nội tuyến của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
+  - AC39 (FCP ≤ 0,9 s ở mobile, ≤ 0,2 s ở desktop); ADR-0007, mục "CSS và JS phía khách của web" của Architecture Decisions.
+  - `next.config.ts` bật `experimental.inlineCss`, kèm comment trỏ ADR-0007. `apps/web/docs/coding-conventions/v1/00-tech-stack.md`: §0.5 thêm cờ này vào các ngoại lệ đã duyệt, với lý do và kế hoạch gỡ của ADR-0007. CSP không đổi.
+  - Kiểm trên server standalone của `perf:lighthouse`, vì cờ không chạy ở `next dev`: HTML của `/en` và `/ja` không còn `<link rel="stylesheet">`; khung hình đầu đúng sáng hay tối, không nháy; audit render-blocking của Lighthouse đạt.
 - [ ] Task 23: Script đo độ mượt của web · fe-dev · level standard
   - AC40, AC41 (trace); NFR2. `apps/web/scripts/perf/smoothness.mjs`, `apps/web/scripts/perf/trace-frames.mjs`, `package.json` (script `perf:smoothness`). Unit test của `trace-frames` trên trace mẫu: một trace đạt, một trace có khựng, một trace không có khung hình nào.
 - [ ] Task 24: Check Lighthouse và độ mượt trong CI · devops · level standard
   - AC39–AC41. Job `perf` trong `.github/workflows/ci.project.yml`: build web, chạy `perf:lighthouse` và `perf:smoothness`, đưa báo cáo và trace lên artifact, fail và nêu chỉ số tụt. Bỏ job `none`.
 
-Task 22 và Task 23 build cùng lúc, hai lane fe-dev. Task 24 chờ cả hai.
+Task 22 và Task 23 build cùng lúc, hai lane fe-dev. Task 22a và Task 22b build cùng lúc sau Task 22, hai lane fe-dev, vì sửa file khác nhau: cả hai cần `perf:lighthouse` để kiểm. Item merge sau trong hai item này chạy `perf:lighthouse` đủ `/en` và `/ja`, mobile và desktop, lúc máy không có lane nào khác chạy, và ghi `benchmarkIndex` vào PR. Task 24 chờ Task 22, Task 22a, Task 22b và Task 23.
 
 ### Checkpoint: Check tốc độ và độ mượt
 
-- [ ] Một PR thử vào `develop` có hai check `project / perf` xanh trên trang của Phase 2, với báo cáo Lighthouse và trace làm artifact.
+- [ ] Một PR thử vào `develop` có hai check `project / perf` xanh trên trang của Phase 2, sau Task 22a và Task 22b, với báo cáo Lighthouse và trace làm artifact. TBT mobile ở lần trung vị trên runner của CI còn quá 80 ms thì xem Q1 của Open Questions.
 - [ ] Một PR thử làm tụt một chỉ số thì check đỏ và merge-gate không merge.
 
 ### Phase 4: Webhook, theme dịp lễ, kính và đo lượt liên hệ
@@ -429,7 +448,7 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Ngưỡng mobile rất chặt (FCP ≤ 0,9 s, TBT ≤ 80 ms, Performance ≥ 99), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Không đạt được với cấu hình mặc định của Next thì cách tiếp theo (như CSS nội tuyến, còn experimental) hay đổi ngưỡng là việc bạn quyết (Ask first) |
+| Ngưỡng mobile rất chặt (FCP ≤ 0,9 s, TBT ≤ 80 ms, Performance ≥ 99), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Đo trang của Phase 2 với cấu hình mặc định của Next (PCAR-32, ngày 2026-12-07): mobile FCP 912–918 ms, TBT 184–306 ms; desktop FCP 251–261 ms. Bạn giữ ngưỡng và chọn hai Task trước check CI: Task 22a bỏ zod khỏi JS phía khách; Task 22b bật `experimental.inlineCss`, ngoại lệ của luật "no experimental" §0.5 [MUST] của web (ADR-0007), gỡ khi Next đưa tính năng lên bản ổn định hay bỏ nó. Sau hai Task, TBT mobile trên runner của CI còn quá 80 ms thì là Q1 của Open Questions; đổi cách đo hay ngưỡng vẫn là việc bạn quyết (Ask first) |
 | `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 28 đo bằng `perf:lighthouse` trước khi mở PR; vượt ngưỡng thì loader chờ tương tác đầu tiên hay 5 giây sau `load` (mục GA4 và Google Ads của Architecture Decisions) |
 | Mã GA4 và Google Ads giả làm Google trả lỗi, console có lỗi và Best Practices dưới 100 | Medium | Chặn URL gửi số liệu bằng `blockedUrlPatterns`, rồi tới property GA4 thử (mục Measuring speed and smoothness) |
 | Runner `ubuntu-latest` không có GPU, blur vẽ bằng CPU, check độ mượt dao động | Medium | Đây là điều kiện chặn của NFR2; devops ghi mỗi lần chạy lại xanh trên cùng commit; đổi runner là việc bạn quyết |
@@ -444,7 +463,9 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-05 bạn đồng ý cả ba đề xuất, và các quyết định đã ghi vào chỗ của chúng:
+Q1. Sau Task 22a và Task 22b, nếu TBT mobile ở lần trung vị trên runner của CI vẫn quá 80 ms, có thêm một Task đưa chuỗi dịch của client component về server không? Việc đó bỏ bộ đọc ICU của next-intl (khoảng 13 KB) khỏi JS phía khách; phần còn lại là runtime của Next và React, app không bớt được bao nhiêu. Đề xuất: có, một Task riêng của fe-dev vì sửa nhiều component; quá bước đó thì cách đo hay ngưỡng là việc bạn quyết lại (Ask first). Ngày 2026-12-07 bạn chọn chờ kết quả lần chạy đầu của PCAR-34 (Task 24) rồi mới quyết (Q3 của comment 10907 trên PCAR-32).
+
+Ngày 2026-12-05 bạn đồng ý cả ba đề xuất, và các quyết định đã ghi vào chỗ của chúng:
 
 - cách tải `gtag.js` khi TBT vượt ngưỡng: mục GA4 và Google Ads của Architecture Decisions;
 - cách đo khi Google trả lỗi cho mã giả của CI: mục Measuring speed and smoothness;
@@ -455,3 +476,5 @@ Cùng ngày, bạn chọn đặt version của api trong URL, `/api/v1/`, thay l
 Ngày 2026-12-06, bạn bỏ `@fontsource-variable/zalando-sans`: admin tự host ba file woff2 của Zalando Sans trong `src/`, kèm `OFL.txt`. Mục Font của Architecture Decisions, Task 2, và dòng font của admin trong Tech Stack của SPEC và của [system-design.md](system-design.md).
 
 Cùng ngày, ở PR của Task 1 (PCAR-9), bạn chọn để chữ Hàn, Nhật, Trung dùng font của máy, không tải font Noto nào (AC16 đổi theo). Font dự phòng của Zalando Sans được khai tay, vì Next 16.4.6 không tự tính được. Ghi ở: mục Font của Architecture Decisions, Task 1, Story 8 và Risks and Mitigations của plan; AC16, NFR4 và dòng "Font của web" của Tech Stack trong SPEC; dòng font của web trong [system-design.md](system-design.md); dòng font-sans-ko / -ja / -zh của [design.md](design.md).
+
+Ngày 2026-12-07, trên PR #42 của Task 22 (PCAR-32), bạn giữ nguyên ngưỡng AC39 của SPEC và chọn cả hai Task mà Solution Architect đề xuất ở comment 10907 trên PCAR-32: Task 22a bỏ zod khỏi JS phía khách, Task 22b bật `experimental.inlineCss`. Hai Task build cùng lúc sau Task 22, và Task 24 chờ cả hai. Bật cờ đó là ngoại lệ của luật "no experimental" §0.5 [MUST] của web: ADR-0007. Task 22 không đòi ngưỡng đạt: script chạy, ghi báo cáo vào `.lighthouseci/`, và fail có nêu đúng chỉ số tụt. Ghi ở: Overview, mục "CSS và JS phía khách của web" của Architecture Decisions, Task 22, Task 22a, Task 22b, dòng phụ thuộc và checkpoint của Phase 3, dòng rủi ro đầu tiên của Risks and Mitigations. SPEC không đổi: AC39 và NFR4 giữ nguyên.
