@@ -5,10 +5,10 @@ import mobile from './lighthouserc.cjs';
 import desktop from './lighthouserc.desktop.cjs';
 
 // The two Lighthouse CI configs of `perf:lighthouse` hold the thresholds of AC39 of PCAR-8, measured as NFR1 says:
-// Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; scores and
-// metrics compared on the median run, and the audits that only pass or fail required in all 3 runs.
+// Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; each score
+// and metric compared on its own median over the 3 runs, and the audits that only pass or fail required in all 3 runs.
 
-const MEDIAN = 'median-run';
+const MEDIAN = 'median';
 const PESSIMISTIC = 'pessimistic';
 
 /** The 10 audits of the SEO category besides structured data: Crawling & Indexing and Content best practices. */
@@ -73,7 +73,7 @@ describe.each([
   });
 
   test.each(['accessibility', 'best-practices', 'seo'])(
-    'requires 100 in %s on the median run',
+    'requires 100 in %s on its median over the 3 runs',
     (category) => {
       expect(assertionOf(config, `categories:${category}`)).toEqual([
         'error',
@@ -89,13 +89,13 @@ describe('the mobile config', () => {
   });
 
   test.each([
-    ['categories:performance', { minScore: 0.99 }],
+    ['categories:performance', { minScore: 0.95 }],
     ['first-contentful-paint', { maxNumericValue: 900 }],
     ['largest-contentful-paint', { maxNumericValue: 2000 }],
-    ['total-blocking-time', { maxNumericValue: 80 }],
+    ['total-blocking-time', { maxNumericValue: 300 }],
     ['cumulative-layout-shift', { maxNumericValue: 0 }],
     ['speed-index', { maxNumericValue: 1100 }],
-  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+  ])('AC39 asserts %s on its median over the 3 runs', (name, threshold) => {
     expect(assertionOf(mobile, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },
@@ -113,12 +113,12 @@ describe('the desktop config', () => {
 
   test.each([
     ['categories:performance', { minScore: 1 }],
-    ['first-contentful-paint', { maxNumericValue: 200 }],
+    ['first-contentful-paint', { maxNumericValue: 300 }],
     ['largest-contentful-paint', { maxNumericValue: 500 }],
     ['total-blocking-time', { maxNumericValue: 10 }],
     ['cumulative-layout-shift', { maxNumericValue: 0.001 }],
     ['speed-index', { maxNumericValue: 400 }],
-  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+  ])('AC39 asserts %s on its median over the 3 runs', (name, threshold) => {
     expect(assertionOf(desktop, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },

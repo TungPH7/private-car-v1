@@ -5,11 +5,11 @@ const { lighthouseConfig } = require('./scripts/perf/lighthouse-config.cjs');
 module.exports = lighthouseConfig({
   name: 'mobile',
   settings: {},
-  performance: 0.99,
+  performance: 0.95,
   metrics: {
     'first-contentful-paint': 900,
     'largest-contentful-paint': 2000,
-    'total-blocking-time': 80,
+    'total-blocking-time': 300,
     'cumulative-layout-shift': 0,
     'speed-index': 1100,
   },

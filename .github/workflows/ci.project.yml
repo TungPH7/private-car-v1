@@ -28,9 +28,79 @@ permissions:
   contents: read
 
 jobs:
-  # A called workflow needs one job. This one never runs: a job skipped by its if costs no runner and counts as passing.
-  none:
-    if: false
+  # Speed and smoothness of the web (PCAR-34; AC39–AC41, NFR1 and NFR2 of PCAR-8, plan "Measuring speed and
+  # smoothness"): the two scripts of the web, as they run on a machine, one check each, "project / perf (lighthouse)"
+  # and "project / perf (smoothness)". Each runner measures one of them alone, so the two never share a CPU. The
+  # measured web reads the stub api of apps/web/scripts/perf/stub-api.mjs: no Postgres. A check fails when a
+  # threshold falls, its log and its annotations name it, and the reports and traces stay as an artifact of the run
+  # whether it passed or not.
+  perf:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lighthouse, smoothness]
+    env:
+      CHECK: ${{ matrix.check }}
     steps:
-      - run: echo "This project has no CI job of its own yet"
+      - name: By hand only on develop, main or release/*
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/develop|refs/heads/main|refs/heads/release/*) ;;
+            *) echo "::error::CI runs by hand only on develop, main or release/*, not on $GITHUB_REF"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.head_sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci --prefix .ai-orchestrator
+      # npm or pnpm, by the lockfile at the root: sets PM and PM_INSTALL.
+      - name: npm or pnpm
+        run: node .ai-orchestrator/scripts/ci-package-manager.mjs
+      - run: $PM_INSTALL
+      # The stable Google Chrome of the runner image, for both scripts: Playwright opens it by channel chrome, and
+      # Lighthouse CI by CHROME_PATH, so both measure the same Chrome, whose version the log shows.
+      - name: Google Chrome
+        run: |
+          chrome="$(command -v google-chrome-stable || true)"
+          if [ -z "$chrome" ]; then
+            echo "::error::The runner has no google-chrome-stable: both scripts measure in the stable Google Chrome"
+            exit 1
+          fi
+          "$chrome" --version
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Build the web
+        working-directory: apps/web
+        run: $PM run build
+      - name: Measure
+        working-directory: apps/web
+        run: $PM run "perf:$CHECK"
+      # A table of the figures in the summary of the job, and an annotation for each threshold that fell.
+      - name: Report
+        if: always()
+        run: node apps/web/scripts/perf/ci-report.mjs "$CHECK"
+      # NFR2: a check that fell and then passed on a run again of the same commit is written down. The run names the
+      # attempt, so devops finds and records it.
+      - name: A run again that passed
+        if: success() && github.run_attempt > 1
+        env:
+          HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          text="perf:$CHECK passed on attempt $GITHUB_RUN_ATTEMPT of this run, on commit $HEAD_SHA: see the attempts before it (NFR2)"
+          echo "::notice title=perf:$CHECK passed on a run again::$text"
+          printf '\n> %s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
+      # Hidden folders, so include-hidden-files; one artifact per attempt, so a run again keeps the reports of the last.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-${{ matrix.check }}-attempt-${{ github.run_attempt }}
+          path: |
+            apps/web/.lighthouseci/
+            apps/web/.perf-traces/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

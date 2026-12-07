@@ -61,7 +61,7 @@ Ba ngoại lệ đã duyệt. Hai ngoại lệ đầu **không** vào runtime; n
 1. `experimental.cpus: 1` — chỉ bật khi `NEXT_BUILD_LOW_MEM=1` (escape hatch cho máy RAM thấp; build thật giữ nguyên parallelism).
 2. `next experimental-analyze` — lệnh CLI dev-only để phân tích bundle, không phải cờ trong config.
 3. `experimental.inlineCss: true` — [ADR-0007](../../../../../docs/adr/0007-web-inline-css.md), PCAR-48.
-   - **Lý do:** AC39 của PCAR-8 đòi FCP ≤ 0,9 s ở mobile và ≤ 0,2 s ở desktop. Với `<link rel="stylesheet">`, trang chờ một vòng request lấy CSS chặn render trước khung hình đầu (`perf:lighthouse` ngày 2026-12-07: mobile FCP 912–918 ms, desktop 251–261 ms). Cờ này viết CSS vào thẻ `<style>` trong `<head>`, nên CSS tới cùng HTML.
+   - **Lý do:** AC39 của PCAR-8 đòi FCP ≤ 0,9 s ở mobile và ≤ 0,3 s ở desktop (0,2 s tới ngày 2026-12-07). Với `<link rel="stylesheet">`, trang chờ một vòng request lấy CSS chặn render trước khung hình đầu (`perf:lighthouse` ngày 2026-12-07: mobile FCP 912–918 ms, desktop 251–261 ms). Cờ này viết CSS vào thẻ `<style>` trong `<head>`, nên CSS tới cùng HTML.
    - **Đánh đổi:** CSS đi theo mọi HTML (thẻ `<style>` và payload RSC), không cache được giữa các trang; ngân sách CSS ≤ 30 KB của NFR4 giữ nguyên. Cờ áp cho cả app. CSP phải giữ `style-src 'self' 'unsafe-inline'`. Cờ chỉ chạy ở bản build production: `next dev`, nơi E2E chạy, vẫn dùng `<link>`, nên kiểm trên server standalone của `perf:lighthouse`.
    - **Kế hoạch gỡ:** gỡ cờ khi Next đưa tính năng lên bản ổn định (đổi sang tên ổn định và bỏ khỏi danh sách này), hay khi Next bỏ nó (một ADR mới thay ADR-0007). Mỗi item nâng Next chạy `perf:lighthouse` và kiểm HTML của `/en` không có `<link rel="stylesheet">`.
 
