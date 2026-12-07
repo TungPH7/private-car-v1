@@ -82,7 +82,7 @@ jobs:
       # A table of the figures in the summary of the job, and an annotation for each threshold that fell.
       - name: Report
         if: always()
-        run: node .github/scripts/perf-report.mjs "$CHECK"
+        run: node apps/web/scripts/perf/ci-report.mjs "$CHECK"
       # NFR2: a check that fell and then passed on a run again of the same commit is written down. The run names the
       # attempt, so devops finds and records it.
       - name: A run again that passed
