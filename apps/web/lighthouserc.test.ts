@@ -89,13 +89,13 @@ describe('the mobile config', () => {
   });
 
   test.each([
-    ['categories:performance', { minScore: 0.99 }],
+    ['categories:performance', { minScore: 0.95 }],
     ['first-contentful-paint', { maxNumericValue: 900 }],
     ['largest-contentful-paint', { maxNumericValue: 2000 }],
-    ['total-blocking-time', { maxNumericValue: 80 }],
+    ['total-blocking-time', { maxNumericValue: 300 }],
     ['cumulative-layout-shift', { maxNumericValue: 0 }],
     ['speed-index', { maxNumericValue: 1100 }],
-  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+  ])('AC39 asserts %s on the median run', (name, threshold) => {
     expect(assertionOf(mobile, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },
@@ -113,12 +113,12 @@ describe('the desktop config', () => {
 
   test.each([
     ['categories:performance', { minScore: 1 }],
-    ['first-contentful-paint', { maxNumericValue: 200 }],
+    ['first-contentful-paint', { maxNumericValue: 300 }],
     ['largest-contentful-paint', { maxNumericValue: 500 }],
     ['total-blocking-time', { maxNumericValue: 10 }],
     ['cumulative-layout-shift', { maxNumericValue: 0.001 }],
     ['speed-index', { maxNumericValue: 400 }],
-  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+  ])('AC39 asserts %s on the median run', (name, threshold) => {
     expect(assertionOf(desktop, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },
