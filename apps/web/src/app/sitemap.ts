@@ -1,45 +1,42 @@
 import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
-import { defaultLocale } from '~/config/i18n';
-import { getPathname } from '~/i18n/navigation';
-import { localizedPathnames } from '~/lib/seo/alternates';
+import { locales } from '~/config/i18n';
+import { languageAlternates, localizedUrl } from '~/lib/seo/alternates';
 import { absoluteUrl } from '~/lib/seo/site-url';
 
+/** The logical hrefs of the pages that answer 200 and are indexed: in this Epic, the home page alone. */
+const INDEXED_HREFS = ['/'];
+
+/** The six versions of a page and `x-default` to `/en`, keyed by hreflang, as absolute URLs. */
+function absoluteLanguageAlternates(href: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(languageAlternates(href)).map(([hreflang, path]) => [
+      hreflang,
+      absoluteUrl(path),
+    ]),
+  );
+}
+
 /**
- * `app/sitemap.ts` (folder 21) → Next serve `/sitemap.xml`. CHỈ liệt kê trang CÔNG KHAI (indexable);
- * trang noindex KHÔNG vào sitemap; the sample pages of the template (/about, /products) are gone (PCAR-13). KHÔNG fetch backend (giữ sitemap
- * tĩnh + tránh phụ thuộc backend/rate-limit lúc build — bài học folder 11/13).
- *
- * ⭐ i18n: MỖI trang = MỘT `<url>` với `loc` = URL locale MẶC ĐỊNH + `alternates.languages` liệt kê
- * mọi locale (Next emit `<xhtml:link rel="alternate" hreflang>` — chuẩn sitemap i18n của Google).
- * URL phải TUYỆT ĐỐI (sitemap KHÔNG qua metadataBase) → ghép qua `absoluteUrl`.
- *
- * Bỏ `lastModified` — thêm khi trang có mốc "cập nhật" thật.
+ * `/sitemap.xml` of the web (SEO section of the SPEC of PCAR-8, "sitemap.xml"; AC33): only the pages that answer 200
+ * and are indexed, never a 404 page or a blocked one. In this Epic that is the home page, so six URLs: the sample pages
+ * of the template (/about, /products) are gone (PCAR-13).
+ *  - Every page is a `<url>` in each of the six languages, and each `<url>` has an `xhtml:link` to the six versions of
+ *    its page and to `x-default`, the same set as the hreflang links of the page (AC32).
+ *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
+ *    does not use.
+ *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
+ *    environment lists its own (NFR15, ADR-0002). The list does not depend on the indexing flag: while it is off,
+ *    robots.txt blocks every crawler and every page has `noindex` (AC34).
  */
-type RouteEntry = {
-  href: string;
-  changeFrequency: NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
-  priority: number;
-};
-
-const INDEXABLE_ROUTES: RouteEntry[] = [{ href: '/', changeFrequency: 'weekly', priority: 1 }];
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Request time, after connection(): the URLs come from the SITE_URL of the running server (NFR15, ADR-0002).
   await connection();
-  return INDEXABLE_ROUTES.map(({ href, changeFrequency, priority }) => {
-    const languages = Object.fromEntries(
-      Object.entries(localizedPathnames(href)).map(([hreflang, path]) => [
-        hreflang,
-        absoluteUrl(path),
-      ]),
-    );
-    return {
-      url: absoluteUrl(getPathname({ locale: defaultLocale, href })),
-      changeFrequency,
-      priority,
+  return INDEXED_HREFS.flatMap((href) => {
+    const languages = absoluteLanguageAlternates(href);
+    return locales.map((locale) => ({
+      url: localizedUrl(locale, href),
       alternates: { languages },
-    };
+    }));
   });
 }
