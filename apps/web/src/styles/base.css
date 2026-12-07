@@ -85,6 +85,11 @@
     --tracking-h2: 0;
     --tracking-h2-sm: 0;
     --tracking-eyebrow: 0.02em;
+    /* Headings: their letters fill the whole em, so lines of 60px for 56px letters would touch (QA of PCAR-23). */
+    --leading-display: 1.55;
+    --leading-display-sm: 1.55;
+    --leading-h2: 1.55;
+    --leading-h2-sm: 1.55;
     --leading-lead: 1.75;
     --leading-body: 1.75;
     --leading-body-sm: 1.75;

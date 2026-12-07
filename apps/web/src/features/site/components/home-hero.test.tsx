@@ -77,4 +77,16 @@ describe('<HomeHero />', () => {
     expect(screen.getByText(accent).closest('h1')).not.toBeNull();
     expect(screen.getByText(chip)).toBeInTheDocument();
   });
+
+  // Japanese and Chinese have no spaces: keep-all on the H1 lets it break only where its message says, between words.
+  it.each<[Locale, string[]]>([
+    ['ja', ['ベトナム中部を', '運転手付き', '専用車で']],
+    ['zh', ['越南中部包车，', '专职司机', '全程接送']],
+  ])('lets the %s H1 break between its words only', (locale, words) => {
+    renderWithProviders(<HomeHero />, { locale });
+
+    const h1 = screen.getByRole('heading', { level: 1 });
+    const segments = h1.innerHTML.split('<wbr>').map((html) => html.replace(/<[^>]+>/g, ''));
+    expect(segments).toEqual(words);
+  });
 });

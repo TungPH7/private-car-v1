@@ -86,6 +86,14 @@
   overflow: visible;
 }
 
+/* Japanese and Chinese have no spaces, and would break between any two letters, in the middle of a word: the H1 breaks
+   only where its message puts a <wbr>, between words, as Korean does at its spaces (keep-all, base.css). A word wider
+   than the screen may still break, rather than overflow it. */
+.title:is(:lang(ja), :lang(zh)) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* 5px thick whatever the width of the words, as the design gives it. */
 .accent path {
   fill: none;
