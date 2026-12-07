@@ -98,6 +98,26 @@ export function shareImageAccent(chunks: ReactNode) {
 }
 
 /**
+ * A place where the H1 may break, `<wbr>`, in Japanese and Chinese. The image renderer has no `<wbr>`: it lays each run
+ * of text of the H1 as an item of its wrapping flex box, so the line breaks between these runs and the tag draws nothing.
+ */
+function shareImageWordBreak() {
+  return null;
+}
+
+/**
+ * A function for every tag of the H1 `Home.title` of every language, for `t.rich`: next-intl answers the key
+ * `Home.title` in place of the H1 for a tag with no function here.
+ */
+export const shareImageTitleTags = { accent: shareImageAccent, wbr: shareImageWordBreak };
+
+/** The same tags for `t.markup`, which gives the words the image draws, so that Google sends their glyphs alone. */
+export const shareImageTitleTextTags = {
+  accent: (chunks: string) => chunks,
+  wbr: () => '',
+};
+
+/**
  * The shared image: the sky and sea of the placeholder photo of the hero, faded into the background of the page on the
  * left as on the hero at 900px and wider, the wordmark of the brand at the top, then the chip of the area and the H1 of
  * the language. No rating and no number of trips (SEO section of the SPEC).

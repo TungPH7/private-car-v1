@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
-import { ShareImage, shareImageAccent } from '~/features/site/components/share-image';
+import { locales } from '~/config/i18n';
+import {
+  ShareImage,
+  shareImageAccent,
+  shareImageTitleTags,
+  shareImageTitleTextTags,
+} from '~/features/site/components/share-image';
 import { shareImageTokens } from '~/lib/seo/share-image';
 
 // The content of the shared image (Story "Ảnh chia sẻ theo ngôn ngữ" of PCAR-8; SEO section of the SPEC, "Open Graph
@@ -67,5 +74,43 @@ describe('<ShareImage />', () => {
     render(<ShareImage {...EN} title="Voiture privée avec chauffeur" />);
 
     expect(screen.getByText('Voiture privée avec chauffeur')).toHaveStyle({ fontWeight: '800' });
+  });
+});
+
+// The H1 of every language as its messages write it, tags and all, such as the `<wbr>` of Japanese and Chinese: the
+// image draws the words of the H1, never the key `Home.title` that next-intl answers for a tag it has no function for.
+describe.each(locales)('the H1 of the shared image in %s', (locale) => {
+  /** The messages of the language, and the words of its H1 with none of its tags. */
+  async function readTitle() {
+    const { default: messages } = (await import(`../../../../messages/${locale}.json`)) as {
+      default: { Home: { title: string } };
+    };
+    const errors: string[] = [];
+    const t = createTranslator({
+      locale,
+      messages,
+      namespace: 'Home',
+      onError: (error) => errors.push(error.message),
+    });
+    return { t, errors, words: messages.Home.title.replace(/<[^>]+>/g, '') };
+  }
+
+  it('draws the words of the H1, with every tag of the message', async () => {
+    const { t, errors, words } = await readTitle();
+
+    const { container } = render(
+      <ShareImage {...EN} title={t.rich('title', shareImageTitleTags)} />,
+    );
+
+    expect(errors).toEqual([]);
+    expect(container).not.toHaveTextContent('Home.title');
+    expect(container).toHaveTextContent(words);
+  });
+
+  it('asks Google for the glyphs of the words of the H1', async () => {
+    const { t, errors, words } = await readTitle();
+
+    expect(t.markup('title', shareImageTitleTextTags)).toBe(words);
+    expect(errors).toEqual([]);
   });
 });
