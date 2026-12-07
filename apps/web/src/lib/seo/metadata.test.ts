@@ -108,6 +108,25 @@ describe('buildPageMetadata', () => {
     expect(buildPageMetadata({ ...HOME_VI, images }).openGraph).toMatchObject({ images });
   });
 
+  test('AC32 gives the shared image the alt of the page, og:image:alt', () => {
+    const images = [
+      { url: 'https://site.example.test/vi/opengraph-image', width: 1200, height: 630 },
+    ];
+    const imageAlt = 'Lantern Drivers: thuê xe riêng có tài xế khắp miền Trung';
+
+    expect(buildPageMetadata({ ...HOME_VI, images, imageAlt }).openGraph).toMatchObject({
+      images: [{ url: 'https://site.example.test/vi/opengraph-image', width: 1200, alt: imageAlt }],
+    });
+  });
+
+  test('gives the alt to a shared image given as a URL alone', () => {
+    const url = new URL('https://site.example.test/en/opengraph-image');
+
+    expect(buildPageMetadata({ ...HOME_VI, images: url, imageAlt: 'Alt' }).openGraph).toMatchObject(
+      { images: [{ url, alt: 'Alt' }] },
+    );
+  });
+
   test('has no images of its own when the parent segments have none', () => {
     expect(buildPageMetadata(HOME_VI).openGraph).not.toHaveProperty('images');
   });

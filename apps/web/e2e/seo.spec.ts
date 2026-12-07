@@ -1,8 +1,8 @@
 import { expect, type APIRequestContext, test } from '@playwright/test';
 
 // The head tags and the JSON-LD of the home page (Story "Nền SEO" of PCAR-8, AC32; SEO section of the SPEC, "Chung cho
-// mọi trang của web", USR-HOME01 and Kiểm 1, 3 and 5). Read on the HTML of the response, before any script runs, as
-// a crawler that reads HTML only. The shared image (og:image, og:image:alt) is the Story "Ảnh chia sẻ theo ngôn ngữ".
+// mọi trang của web", USR-HOME01 and Kiểm 1, 3, 5 and 6). Read on the HTML of the response, before any script runs, as
+// a crawler that reads HTML only. The shared image, og:image and og:image:alt, is the Story "Ảnh chia sẻ theo ngôn ngữ".
 
 /** The six languages: URL prefix, `<html lang>` and hreflang, og:locale (SEO section of the SPEC). */
 const LANGUAGES = [
@@ -20,11 +20,13 @@ const HOME = {
     title: 'Private car with driver in Central Vietnam',
     description:
       'Private car with driver in Central Vietnam: Da Nang, Hoi An, Hue. Airport transfers, Hai Van Pass, day trips, fixed price per car. Chat with us to book.',
+    imageAlt: 'Lantern Drivers: private car with driver across Central Vietnam',
   },
   vi: {
     title: 'Thuê xe riêng có tài xế ở miền Trung',
     description:
       'Thuê xe riêng có tài xế miền Trung: Đà Nẵng, Hội An, Huế. Đón tiễn sân bay, đèo Hải Vân, tour trong ngày, xe 4, 7 chỗ, giá cố định theo xe. Nhắn tin để đặt xe.',
+    imageAlt: 'Lantern Drivers: thuê xe riêng có tài xế khắp miền Trung',
   },
 } as const;
 
@@ -126,8 +128,9 @@ for (const language of ['en', 'vi'] as const) {
       LANGUAGES.filter(({ prefix }) => prefix !== language).map(({ ogLocale }) => ogLocale),
     );
     expect(metaContents(head, 'twitter:card')).toEqual(['summary_large_image']);
-    // Its own Open Graph keeps the shared image of `[locale]/opengraph-image`, whose content is another Story.
+    // Its own Open Graph keeps the shared image of `[locale]/opengraph-image`, with the alt of the SEO section.
     expect(metaContents(head, 'og:image')).toHaveLength(1);
+    expect(metaContents(head, 'og:image:alt')).toEqual([HOME[language].imageAlt]);
   });
 }
 
@@ -187,6 +190,38 @@ for (const { prefix, tag, ogLocale } of LANGUAGES) {
       inLanguage: tag,
     });
     expect(JSON.stringify(graph)).not.toMatch(/aggregateRating|"review"|icon\.svg/);
+  });
+}
+
+/** The width and the height of a PNG, from its IHDR chunk, after the 8 bytes of its signature. */
+function pngSizeOf(bytes: Buffer): { width: number; height: number } {
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(bytes.subarray(12, 16).toString('ascii')).toBe('IHDR');
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+for (const { prefix } of LANGUAGES) {
+  test(`AC32 /${prefix} shares a PNG of 1200 × 630 in its language, with its alt`, async ({
+    request,
+  }) => {
+    const head = headOf(await htmlOf(request, `/${prefix}`));
+    const [imageUrl = ''] = metaContents(head, 'og:image');
+    const [alt = ''] = metaContents(head, 'og:image:alt');
+
+    // An image of this language, drawn at request time by the server of the page.
+    expect(new URL(imageUrl).pathname).toBe(`/${prefix}/opengraph-image`);
+    expect(metaContents(head, 'og:image:type')).toEqual(['image/png']);
+    expect(metaContents(head, 'og:image:width')).toEqual(['1200']);
+    expect(metaContents(head, 'og:image:height')).toEqual(['630']);
+    // The alt names the brand of the configuration, and none of the words of the image of the template.
+    expect(alt.startsWith(BRAND)).toBe(true);
+    expect(alt.length).toBeGreaterThan(BRAND.length + 10);
+    expect(alt).not.toMatch(/Next.js|server-first|enterprise/i);
+
+    const image = await request.get(imageUrl);
+    expect(image.status()).toBe(200);
+    expect(image.headers()['content-type']).toBe('image/png');
+    expect(pngSizeOf(await image.body())).toEqual({ width: 1200, height: 630 });
   });
 }
 

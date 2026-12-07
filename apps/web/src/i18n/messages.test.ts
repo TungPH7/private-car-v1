@@ -35,6 +35,7 @@ const SAMPLE_VALUES = {
   count: 3,
   locale: 'xx',
   language: 'Language name',
+  brand: 'Brand name',
   accent: (chunks: string) => chunks,
 };
 
