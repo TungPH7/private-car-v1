@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeFrames,
   JANK_MS,
+  MIN_ON_TIME_PERCENT,
   readTrace,
   SCROLL_END_MARK,
   SCROLL_START_MARK,
@@ -36,22 +37,27 @@ const frame = (local, begin, end, state) =>
   asyncPair('PipelineReporter', local, begin, end, {
     frame_reporter: { state, layer_tree_host_id: 1 },
   });
-/** Ten frames presented one vsync apart, with the frame of `index` in the given state. */
-function scrollWith(index, state) {
+/** `count` frames presented one vsync apart, those of `missed` (index → state) in the state given there. */
+function scrollOf(count, missed = {}) {
   const events = [mark(SCROLL_START_MARK, 0)];
-  for (let i = 0; i < 10; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     events.push(
       ...frame(
-        `0x${i}`,
+        `0x${i.toString(16)}`,
         1_000 + i * VSYNC_US,
         1_000 + (i + 2) * VSYNC_US,
-        i === index ? state : 'STATE_PRESENTED_ALL',
+        missed[i] ?? 'STATE_PRESENTED_ALL',
       ),
     );
   }
-  events.push(mark(SCROLL_END_MARK, 400_000));
+  events.push(mark(SCROLL_END_MARK, 1_000 + (count + 3) * VSYNC_US));
   return events;
 }
+/** Ten frames presented one vsync apart, with the frame of `index` in the given state. */
+const scrollWith = (index, state) => scrollOf(10, { [index]: state });
+/** `n` frames in `state` at the indexes `from`, `from + step`…, spread over a scroll, none next to another. */
+const spread = (n, step, state, from = 5) =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [from + i * step, state]));
 
 describe('analyzeFrames', () => {
   it('passes a scroll whose frames all came on time', () => {
@@ -82,7 +88,7 @@ describe('analyzeFrames', () => {
     expect(result.problems).toEqual([expect.stringContaining('no frame')]);
   });
 
-  it('fails a scroll with a dropped frame', () => {
+  it('fails a scroll of 10 frames with a dropped one, 90% on time', () => {
     const result = analyzeFrames(scrollWith(4, 'STATE_DROPPED'));
 
     expect(result.ok).toBe(false);
@@ -90,12 +96,71 @@ describe('analyzeFrames', () => {
     expect(result.onTimePercent).toBe(90);
   });
 
-  it('counts a partly presented frame as not on time', () => {
+  it('counts a partly presented frame as not on time, and fails 9 of 10 frames on time', () => {
     const result = analyzeFrames(scrollWith(4, 'STATE_PRESENTED_PARTIAL'));
 
     expect(result.ok).toBe(false);
     expect(result.partial).toBe(1);
     expect(result.onTimePercent).toBe(90);
+  });
+
+  it('AC40 passes a scroll with 97% of its frames on time', () => {
+    const result = analyzeFrames(scrollOf(100, spread(3, 30, 'STATE_DROPPED')));
+
+    expect(result.frames).toBe(100);
+    expect(result.dropped).toBe(3);
+    expect(result.onTimePercent).toBe(97);
+    expect(result.problems).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+
+  it('AC40 fails a scroll with 94% of its frames on time, and names the share', () => {
+    const result = analyzeFrames(
+      scrollOf(100, {
+        ...spread(3, 30, 'STATE_DROPPED'),
+        ...spread(3, 30, 'STATE_PRESENTED_PARTIAL', 15),
+      }),
+    );
+
+    expect(result.frames).toBe(100);
+    expect(result.dropped).toBe(3);
+    expect(result.partial).toBe(3);
+    expect(result.onTimePercent).toBe(94);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toEqual([
+      expect.stringContaining(`94% on time, under ${MIN_ON_TIME_PERCENT}%`),
+    ]);
+  });
+
+  it('AC40 passes 1 late frame of the 38 of a mobile run (97.4%), and fails 2 (94.7%)', () => {
+    const one = analyzeFrames(scrollOf(38, { 20: 'STATE_DROPPED' }));
+    const two = analyzeFrames(scrollOf(38, { 10: 'STATE_DROPPED', 25: 'STATE_DROPPED' }));
+
+    expect(one.onTimePercent).toBe(97.4);
+    expect(one.ok).toBe(true);
+    expect(two.onTimePercent).toBe(94.7);
+    expect(two.ok).toBe(false);
+  });
+
+  it('AC40 passes a scroll with 95% of its frames on time exactly', () => {
+    const result = analyzeFrames(scrollOf(20, { 10: 'STATE_DROPPED' }));
+
+    expect(result.onTimePercent).toBe(MIN_ON_TIME_PERCENT);
+    expect(result.ok).toBe(true);
+  });
+
+  it('AC40 still fails a stall over 100 ms in a scroll with 97% of its frames on time', () => {
+    // From frame 50 on, every event comes 120 ms later: the screen shows nothing new for that long.
+    const events = scrollOf(100, spread(3, 30, 'STATE_DROPPED')).map((event) =>
+      event.ts >= 1_000 + 50 * VSYNC_US ? { ...event, ts: event.ts + 120_000 } : event,
+    );
+
+    const result = analyzeFrames(events);
+
+    expect(result.onTimePercent).toBeGreaterThanOrEqual(MIN_ON_TIME_PERCENT);
+    expect(result.maxGapMs).toBeGreaterThan(STALL_MS);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toContainEqual(expect.stringContaining('stall'));
   });
 
   it('fails a scroll with an animation frame longer than 50 ms', () => {

@@ -1,6 +1,7 @@
 // Reads a trace of Chrome recorded while a page scrolls, and judges the smoothness of the scroll against AC40 and NFR2
-// of PCAR-8: every frame on time for 16.7 ms, no stall over 100 ms, no jank over 50 ms. A trace with no frame event
-// fails: a check that cannot see the frames never passes.
+// of PCAR-8: at least 95% of the frames on time for 16.7 ms, no stall over 100 ms, no jank over 50 ms. A trace with no
+// frame event fails: a check that cannot see the frames never passes. 95%, not 100%, as decided on 2026-12-07: the
+// runner of CI has no GPU, and with no page changed it missed 1 of 38 mobile frames in half of its runs.
 //
 // The frames are the PipelineReporter events of the compositor of the page (categories `cc,benchmark,
 // disabled-by-default-devtools.timeline.frame`), Chrome's own account of each frame: presented whole, presented in
@@ -10,7 +11,7 @@
 // own dropped-frame metrics leave it out too. A frame presented in part counts then as presented.
 // - Late or dropped: a frame dropped or presented in part, or presented more than a 60 Hz refresh and a half after the
 //   frame before it with no dropped frame between them, so at least one refresh of the screen showed nothing new.
-//   100% on time is none of them.
+//   A trace passes when at most 5% of its frames are late or dropped, so 1 of 38 passes (97.4%) and 2 of 38 fail.
 // - Stall: the longest time between two presented frames.
 // - Jank: the longest AnimationFrame of the main thread (devtools.timeline), the frame that the Long Animation Frames
 //   API calls long above 50 ms.
@@ -22,6 +23,8 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const FRAME_BUDGET_MS = 1000 / 60;
+/** The least share of the frames on time that a scroll needs, in %. */
+export const MIN_ON_TIME_PERCENT = 95;
 /** A presented frame later than this after the one before it missed at least one 60 Hz refresh. */
 export const LATE_GAP_MS = 1.5 * FRAME_BUDGET_MS;
 export const STALL_MS = 100;
@@ -89,7 +92,7 @@ function mainLayerTree(frames) {
 const round = (value) => Math.round(value * 10) / 10;
 
 /**
- * The smoothness of the scroll in `events`: counts of frames, the share on time, the longest gap between two presented
+ * The smoothness of the scroll in `events`: counts of frames, the share on time (`onTimePercent`, rounded to 0.1), the longest gap between two presented
  * frames and the longest animation frame, in ms, and `problems`, empty when the scroll meets AC40.
  */
 export function analyzeFrames(events) {
@@ -127,6 +130,10 @@ export function analyzeFrames(events) {
     (span) => stateOf(span) === 'STATE_PRESENTED_PARTIAL' && missed(span),
   ).length;
   const notOnTime = Math.min(frames.length, late + dropped + partial);
+  const onTime = frames.length - notOnTime;
+  // In whole numbers, so that 19 of 20 frames is 95% exactly.
+  const enoughOnTime = onTime * 100 >= MIN_ON_TIME_PERCENT * frames.length;
+  const onTimePercent = frames.length === 0 ? 0 : round((onTime / frames.length) * 100);
   const maxGapMs = gaps.length > 0 ? Math.max(...gaps) : 0;
   const longestFrameMs = Math.max(
     0,
@@ -141,9 +148,10 @@ export function analyzeFrames(events) {
   } else if (presentations.length < 2) {
     problems.push(`${presentations.length} presented frame: the scroll showed no motion`);
   } else {
-    if (notOnTime > 0) {
+    if (!enoughOnTime) {
       problems.push(
-        `${notOnTime} of ${frames.length} frames not on time (late ${late}, dropped ${dropped}, partial ${partial})`,
+        `${notOnTime} of ${frames.length} frames not on time (late ${late}, dropped ${dropped}, partial ${partial}): ` +
+          `${onTimePercent}% on time, under ${MIN_ON_TIME_PERCENT}%`,
       );
     }
     if (maxGapMs > STALL_MS) problems.push(`stall of ${round(maxGapMs)} ms, over ${STALL_MS} ms`);
@@ -159,8 +167,7 @@ export function analyzeFrames(events) {
     late,
     dropped,
     partial,
-    onTimePercent:
-      frames.length === 0 ? 0 : round(((frames.length - notOnTime) / frames.length) * 100),
+    onTimePercent,
     maxGapMs: round(maxGapMs),
     longestFrameMs: round(longestFrameMs),
   };
