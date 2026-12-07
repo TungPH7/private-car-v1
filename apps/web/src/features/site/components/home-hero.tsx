@@ -51,7 +51,7 @@ export function HomeHero() {
       <div className={styles.photo} data-hero-photo aria-hidden="true" />
       <div className={styles.copy}>
         {/* USR-HOME01.9: a label, not a control. */}
-        <p className="ld-chip">
+        <p className={`ld-chip ${styles.chip}`}>
           <PinIcon />
           {t('chip')}
         </p>

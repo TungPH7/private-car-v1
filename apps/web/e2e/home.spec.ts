@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { expect, type Page, test } from '@playwright/test';
+import { chromium, expect, firefox, type Page, test, webkit } from '@playwright/test';
 
 // The home page of the web (Story PCAR-23 of PCAR-8, USR-HOME01): the header, the hero and the footer, on a phone and
 // on a desktop (AC1, AC2), in Chromium, Firefox and WebKit with a clean console (AC7), and with every string of the
@@ -24,7 +25,7 @@ type MessageTree = { [key: string]: string | MessageTree };
 
 const readMessages = (locale: string) =>
   JSON.parse(
-    readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), 'utf8'),
+    readFileSync(join(__dirname, '..', 'messages', `${locale}.json`), 'utf8'),
   ) as MessageTree;
 
 /** Every leaf of a tree of messages, as `Namespace.key` and its string. */
@@ -86,28 +87,45 @@ const decode = (text: string) =>
     .replaceAll('&gt;', '>');
 
 /** Opens a page and waits for hydration, when the theme switch of the footer presses the choice saved. */
-async function openPage(page: Page, path: string) {
+async function openPage(page: Page, path: string, timeout = 30_000) {
   const response = await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1, {
-    timeout: 30_000,
+    timeout,
   });
 }
 
+/**
+ * Opens /en until "Chat with us" of the header follows the WhatsApp value of the api (AC4): the web may have asked
+ * before the api was up, and then shows its defaults for 60 seconds at most (NFR6).
+ */
+async function openWithChat(page: Page) {
+  const expected = (await hasWhatsApp(page)) ? 1 : 0;
+  const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+  await expect
+    .poll(
+      async () => {
+        await openPage(page, '/en');
+        return chat.count();
+      },
+      { timeout: 90_000, intervals: [5_000] },
+    )
+    .toBe(expected);
+  if (expected) await expect(chat).toBeVisible();
+}
+
 test.describe('AC1 the home page on a phone', () => {
+  test.describe.configure({ timeout: 120_000 });
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('AC1 shows the header, a hero one screen tall with one H1, the lead and the placeholder photo, then the footer', async ({
     page,
   }) => {
-    await openPage(page, '/en');
+    await openWithChat(page);
     const banner = page.getByRole('banner');
 
     await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Open menu' })).toBeVisible();
-    const chat = banner.getByRole('link', { name: 'Chat with us' });
-    if (await hasWhatsApp(page)) await expect(chat).toBeVisible();
-    else await expect(chat).toHaveCount(0);
     // The theme button and the main menu of the desktop are not on a phone.
     await expect(banner.getByRole('button', { name: /Switch to (dark|light) mode/ })).toBeHidden();
     await expect(banner.getByRole('navigation')).toHaveCount(0);
@@ -143,23 +161,49 @@ test.describe('AC1 the home page on a phone', () => {
     // No horizontal scroll on a phone.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
+
+  test('AC1 keeps the text of the hero above the band of the photo at the bottom', async ({
+    page,
+  }) => {
+    await openPage(page, '/en');
+    const hero = page.locator('main section').first();
+    const heroBox = await hero.boundingBox();
+    const leadBox = await page.getByText(HOME.en.lead).boundingBox();
+    // The band shows from 380px above the bottom of the hero: the muted lead never lies on the blue of the sea.
+    expect((leadBox?.y ?? 0) + (leadBox?.height ?? 0)).toBeLessThanOrEqual(
+      (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - 380,
+    );
+  });
+
+  for (const locale of LOCALES) {
+    test(`AC1 /${locale} keeps its highlighted words inside a screen of 320px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`/${locale}`);
+      const accent = page.getByRole('heading', { level: 1 }).locator('span');
+      const box = await accent.boundingBox();
+      // The 16px gutter of the hero on each side, and nothing of the hero wider than the screen.
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320 - 16);
+      const hero = page.locator('main section').first();
+      expect(await hero.evaluate((element) => element.scrollWidth)).toBe(320);
+    });
+  }
 });
 
 test.describe('AC2 the home page on a desktop', () => {
+  test.describe.configure({ timeout: 120_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('AC2 shows the header with no main menu, a full-width hero with its text in the 1200px column, then the footer', async ({
     page,
   }) => {
-    await openPage(page, '/en');
+    await openWithChat(page);
     const banner = page.getByRole('banner');
 
     await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toBeVisible();
     await expect(banner.getByRole('button', { name: /Switch to (dark|light) mode/ })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
-    const chat = banner.getByRole('link', { name: 'Chat with us' });
-    if (await hasWhatsApp(page)) await expect(chat).toBeVisible();
-    else await expect(chat).toHaveCount(0);
     await expect(banner.getByRole('button', { name: 'Open menu' })).toBeHidden();
     await expect(banner.getByRole('navigation')).toHaveCount(0);
 
@@ -173,9 +217,10 @@ test.describe('AC2 the home page on a desktop', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveText(HOME.en.h1);
     expect((await h1.boundingBox())?.x).toBe(152);
-    expect((await banner.getByRole('link', { name: 'Lantern Drivers' }).boundingBox())?.x).toBe(
-      152,
-    );
+    // The wordmark lines up with it, within the 1px border of the glass bar.
+    const wordmarkX = (await banner.getByRole('link', { name: 'Lantern Drivers' }).boundingBox())
+      ?.x;
+    expect(Math.abs((wordmarkX ?? 0) - 152)).toBeLessThanOrEqual(1);
     // The display style of the design: 56px, 800.
     expect(await h1.evaluate((element) => getComputedStyle(element).fontSize)).toBe('56px');
     // "Central Vietnam" stays on one line, in blue-bright, with its underline.
@@ -214,33 +259,52 @@ test.describe('AC2 the home page on a desktop', () => {
   }
 });
 
-for (const browserName of ['chromium', 'firefox', 'webkit'] as const) {
-  test.describe(`AC7 ${browserName}`, () => {
-    test.use({ browserName });
+// Playwright sets the engine of a whole worker only (`test.use({ browserName })` must be top-level or in the config),
+// so each test of AC7 launches its engine itself, with the base URL of the project.
+const ENGINES = { chromium, firefox, webkit } as const;
+
+for (const engine of Object.keys(ENGINES) as (keyof typeof ENGINES)[]) {
+  test.describe(`AC7 ${engine}`, () => {
+    test.describe.configure({ timeout: 120_000 });
 
     for (const viewport of [
       { width: 390, height: 844 },
       { width: 1440, height: 900 },
     ]) {
-      test(`AC7 shows the header, the hero and the footer at ${viewport.width}px with no console error`, async ({
-        page,
-      }) => {
-        const errors: string[] = [];
-        page.on('console', (message) => {
-          if (message.type() === 'error') errors.push(message.text());
-        });
-        page.on('pageerror', (error) => errors.push(error.message));
-        await page.setViewportSize(viewport);
+      test(`AC7 ${engine} shows the header, the hero and the footer at ${viewport.width}px with no console error`, async ({}, testInfo) => {
+        const browser = await ENGINES[engine].launch();
+        try {
+          const { baseURL, httpCredentials } = testInfo.project.use;
+          const context = await browser.newContext({
+            viewport,
+            ...(baseURL ? { baseURL } : {}),
+            ...(httpCredentials ? { httpCredentials } : {}),
+          });
+          const page = await context.newPage();
+          const errors: string[] = [];
+          page.on('console', (message) => {
+            if (message.type() === 'error') errors.push(message.text());
+          });
+          page.on('pageerror', (error) => errors.push(error.message));
 
-        await openPage(page, '/en');
+          // Three engines run at once on the dev server: hydration may take longer than in the other tests.
+          await openPage(page, '/en', 60_000);
 
-        await expect(
-          page.getByRole('banner').getByRole('link', { name: 'Lantern Drivers' }),
-        ).toBeVisible();
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME.en.h1);
-        await expect(page.getByText(HOME.en.lead)).toBeVisible();
-        await expect(page.getByRole('contentinfo')).toBeVisible();
-        expect(errors).toEqual([]);
+          const banner = page.getByRole('banner');
+          await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toBeVisible();
+          await expect(
+            banner.getByRole('button', {
+              name: viewport.width < 900 ? 'Open menu' : 'Language: English',
+            }),
+          ).toBeVisible();
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOME.en.h1);
+          await expect(page.getByText(HOME.en.chip)).toBeVisible();
+          await expect(page.getByText(HOME.en.lead)).toBeVisible();
+          await expect(page.getByRole('contentinfo')).toBeVisible();
+          expect(errors).toEqual([]);
+        } finally {
+          await browser.close();
+        }
       });
     }
   });

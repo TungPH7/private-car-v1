@@ -3,10 +3,14 @@
    under the bar, its photo at the top of the page, as the prototype draws the bar inside the hero.
 
    The offsets and the fades of the photo are the values of the prototype (design/USR-HOME01.html), in rem:
-   - desktop: text 136px from the top and 184px from the bottom, where the band of the photo stays for the search bar of
-     Epic F03; the photo fades from right to left, and comes back as a band 140px to 300px from the bottom;
+   - desktop: text from 136px at the top; the photo fades from right to left, and comes back as a band 300px to 140px
+     above the bottom;
    - mobile: text from 300px; the photo shows down to 200px and fades out by 330px, and its band at the bottom shows
-     from 380px to 220px above the bottom. */
+     from 380px to 220px above the bottom.
+   In the prototype the search bar of Epic F03 lies on that band. Until it comes, the text never goes down onto the
+   band, where the muted lead would fall under the 4.5:1 of WCAG AA on the blue of the sea: the bottom padding of the
+   hero is the height of the band (300px, 380px on mobile), not the 184px and 24px of the prototype. So on a short
+   screen the hero grows past one screen rather than put its text on the photo. */
 
 /* Mobile first: under 900px. */
 .hero {
@@ -22,7 +26,7 @@
   min-height: 100vh;
   min-height: 100svh;
   margin-top: calc(-1 * var(--bar-height));
-  padding: 18.75rem var(--space-4) var(--space-6);
+  padding: 18.75rem var(--space-4) 23.75rem;
   background: var(--bg);
 }
 
@@ -47,6 +51,11 @@
   justify-items: start;
   gap: var(--space-4);
   max-width: 40rem;
+}
+
+/* USR-HOME01.9: the chip is a paragraph, with no margin of its own: the gap of the column spaces it. */
+.chip {
+  margin: 0;
 }
 
 /* USR-HOME01.10: the display style, display-sm under 900px. Korean, Japanese and Chinese take a tracking of 0 and a
@@ -86,6 +95,16 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Under 360px the highlighted words of the longest H1, "centre du Vietnam" in French, would not fit on one line at
+   36px: the H1 takes the h2 step of the type scale, 32px. */
+@media (max-width: 359px) {
+  .title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+}
+
 /* USR-HOME01.11: the lead style, 480px wide at most. */
 .lead {
   max-width: 30rem;
@@ -102,7 +121,7 @@
     --bar-height: calc(var(--space-4) + var(--header-h));
 
     justify-content: center;
-    padding: 8.5rem var(--hero-x) 11.5rem;
+    padding: 8.5rem var(--hero-x) 18.75rem;
   }
 
   .photo {
@@ -118,5 +137,18 @@
     font-size: var(--text-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
+  }
+}
+
+/* Between 900px and the width of the column the text starts 24px from the edge, so the fade of the prototype, drawn at
+   1440px, would reach under the lead; there the photo starts where the lead ends at most (480px from 24px). */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .photo {
+    -webkit-mask-image:
+      linear-gradient(to left, black 20%, transparent 40%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
+    mask-image:
+      linear-gradient(to left, black 20%, transparent 40%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
   }
 }
