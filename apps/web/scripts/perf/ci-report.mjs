@@ -16,12 +16,36 @@ export const TRACE_DIR = join(WEB_DIR, '.perf-traces');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const ms = (value) => (typeof value === 'number' ? `${Math.round(value)} ms` : '–');
 
+/**
+ * The median of the numbers given, as the aggregationMethod 'median' of Lighthouse CI takes it: the middle value, or the
+ * mean of the two middle values for an even count. Undefined when there is no number.
+ * @param {unknown[]} values
+ */
+export function median(values) {
+  const sorted = values.filter((value) => typeof value === 'number').sort((a, b) => a - b);
+  if (sorted.length === 0) return undefined;
+  const middle = Math.floor((sorted.length - 1) / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle] + sorted[middle + 1]) / 2;
+}
+
+/** The figures of the table, each read from one report of Lighthouse. */
+const FIGURES = {
+  score: (lhr) => lhr.categories?.performance?.score,
+  fcp: (lhr) => lhr.audits?.['first-contentful-paint']?.numericValue,
+  lcp: (lhr) => lhr.audits?.['largest-contentful-paint']?.numericValue,
+  tbt: (lhr) => lhr.audits?.['total-blocking-time']?.numericValue,
+  cls: (lhr) => lhr.audits?.['cumulative-layout-shift']?.numericValue,
+  speedIndex: (lhr) => lhr.audits?.['speed-index']?.numericValue,
+  benchmarkIndex: (lhr) => lhr.environment?.benchmarkIndex,
+};
+
 /** An annotation of the workflow log; its text stays on one line. */
 export const annotation = ({ level, title, message }) =>
   `::${level} title=${title}::${String(message).replace(/\r?\n/g, ' ')}`;
 
 /**
- * The figures of the median run of each page of each preset, and an error for each assertion that failed.
+ * The median of each figure over the runs of each page of each preset, as the assertions of AC39 compare them (NFR1), and
+ * an error for each assertion that failed. The medians may come from different runs.
  * @returns {{ lines: string[], annotations: { level: string, title: string, message: string }[] }}
  */
 export function lighthouseReport(dir = LIGHTHOUSE_DIR) {
@@ -34,26 +58,32 @@ export function lighthouseReport(dir = LIGHTHOUSE_DIR) {
     return { lines, annotations };
   }
   lines.push(
-    '| Preset | Page | Performance | FCP | LCP | TBT | CLS | Speed Index | benchmarkIndex |',
-    '|---|---|---|---|---|---|---|---|---|',
+    '| Preset | Page | Runs | Performance | FCP | LCP | TBT | CLS | Speed Index | benchmarkIndex |',
+    '|---|---|---|---|---|---|---|---|---|---|',
   );
   const failures = [];
   for (const preset of ['mobile', 'desktop']) {
     const presetDir = join(dir, preset);
     const manifestPath = join(presetDir, 'manifest.json');
     if (!existsSync(manifestPath)) {
-      lines.push(`| ${preset} | – | no report | | | | | | |`);
+      lines.push(`| ${preset} | – | no report | | | | | | | |`);
       continue;
     }
-    for (const entry of readJson(manifestPath).filter((run) => run.isRepresentativeRun)) {
-      const lhr = readJson(entry.jsonPath);
-      const audit = (id) => lhr.audits[id]?.numericValue;
-      const score = lhr.categories.performance?.score;
+    /** @type {Map<string, object[]>} The reports of the runs of each page, in the order of the manifest. */
+    const runsByPage = new Map();
+    for (const entry of readJson(manifestPath)) {
+      const page = new URL(entry.url).pathname;
+      if (!runsByPage.has(page)) runsByPage.set(page, []);
+      runsByPage.get(page).push(readJson(entry.jsonPath));
+    }
+    for (const [page, lhrs] of runsByPage) {
+      const m = Object.fromEntries(
+        Object.entries(FIGURES).map(([name, read]) => [name, median(lhrs.map(read))]),
+      );
       lines.push(
-        `| ${preset} | ${new URL(entry.url).pathname} | ${score == null ? '–' : Math.round(score * 100)} | ` +
-          `${ms(audit('first-contentful-paint'))} | ${ms(audit('largest-contentful-paint'))} | ` +
-          `${ms(audit('total-blocking-time'))} | ${audit('cumulative-layout-shift')?.toFixed(3) ?? '–'} | ` +
-          `${ms(audit('speed-index'))} | ${Math.round(lhr.environment?.benchmarkIndex ?? 0) || '–'} |`,
+        `| ${preset} | ${page} | ${lhrs.length} | ${m.score == null ? '–' : Math.round(m.score * 100)} | ` +
+          `${ms(m.fcp)} | ${ms(m.lcp)} | ${ms(m.tbt)} | ${m.cls?.toFixed(3) ?? '–'} | ` +
+          `${ms(m.speedIndex)} | ${Math.round(m.benchmarkIndex ?? 0) || '–'} |`,
       );
     }
     const resultsPath = join(presetDir, 'assertion-results.json');
@@ -72,7 +102,7 @@ export function lighthouseReport(dir = LIGHTHOUSE_DIR) {
       annotations.push({ level: 'error', title: `perf:lighthouse ${preset}`, message: text });
     }
   }
-  lines.push('', 'Figures of the median run of each page.');
+  lines.push('', 'Each figure is its own median over the runs of the page, as AC39 is asserted.');
   if (failures.length > 0) {
     lines.push('', '### Below the thresholds of AC39', '', ...failures.map((f) => `- ${f}`));
   }

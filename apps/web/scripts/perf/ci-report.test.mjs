@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { annotation, lighthouseReport, smoothnessReport } from './ci-report.mjs';
+import { annotation, lighthouseReport, median, smoothnessReport } from './ci-report.mjs';
 
 let dir;
 beforeEach(() => {
@@ -14,26 +14,40 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const writeJson = (path, value) => writeFileSync(path, JSON.stringify(value));
 
-/** A preset folder as Lighthouse CI leaves it: a manifest, one report per run, and the assertion results. */
-function writePreset(preset, { tbt, fcp, score, failed = [] }) {
+/**
+ * A preset folder as Lighthouse CI leaves it: a manifest, one report per run, and the assertion results. Each run gives
+ * its page (/en when left out) and the figures that differ from the defaults.
+ */
+function writePreset(preset, { runs, failed = [] }) {
   const presetDir = join(dir, preset);
   mkdirSync(presetDir, { recursive: true });
-  const jsonPath = join(presetDir, 'en.json');
-  writeJson(jsonPath, {
-    categories: { performance: { score } },
-    audits: {
-      'first-contentful-paint': { numericValue: fcp },
-      'largest-contentful-paint': { numericValue: 1200.4 },
-      'total-blocking-time': { numericValue: tbt },
-      'cumulative-layout-shift': { numericValue: 0 },
-      'speed-index': { numericValue: 980 },
-    },
-    environment: { benchmarkIndex: 2455.6 },
+  const manifest = runs.map((run, index) => {
+    const {
+      path = '/en',
+      score = 1,
+      fcp = 241,
+      lcp = 1200.4,
+      tbt = 0,
+      cls = 0,
+      speedIndex = 980,
+    } = run;
+    const { benchmarkIndex = 2455.6 } = run;
+    const jsonPath = join(presetDir, `run-${index + 1}.json`);
+    writeJson(jsonPath, {
+      categories: { performance: { score } },
+      audits: {
+        'first-contentful-paint': { numericValue: fcp },
+        'largest-contentful-paint': { numericValue: lcp },
+        'total-blocking-time': { numericValue: tbt },
+        'cumulative-layout-shift': { numericValue: cls },
+        'speed-index': { numericValue: speedIndex },
+      },
+      environment: { benchmarkIndex },
+    });
+    // Lighthouse CI marks one run per page as representative; the report reads every run.
+    return { url: `http://127.0.0.1:3070${path}`, isRepresentativeRun: index === 0, jsonPath };
   });
-  writeJson(join(presetDir, 'manifest.json'), [
-    { url: 'http://127.0.0.1:3070/en', isRepresentativeRun: true, jsonPath },
-    { url: 'http://127.0.0.1:3070/en', isRepresentativeRun: false, jsonPath },
-  ]);
+  writeJson(join(presetDir, 'manifest.json'), manifest);
   writeJson(join(presetDir, 'assertion-results.json'), [
     { passed: true, level: 'error', url: 'http://127.0.0.1:3070/en', auditId: 'speed-index' },
     { passed: false, level: 'warn', url: 'http://127.0.0.1:3070/en', auditId: 'unused-javascript' },
@@ -42,28 +56,41 @@ function writePreset(preset, { tbt, fcp, score, failed = [] }) {
 }
 
 describe('lighthouseReport', () => {
-  it('AC39 tables the median run of each page with its benchmarkIndex, and names nothing when every threshold holds', () => {
-    writePreset('mobile', { tbt: 224.4, fcp: 812, score: 0.96 });
-    writePreset('desktop', { tbt: 0, fcp: 241, score: 1 });
+  it('AC39 tables the median of each figure over the runs of each page, and names nothing when every threshold holds', () => {
+    writePreset('mobile', {
+      runs: [
+        { score: 0.91, fcp: 812, tbt: 370.2, speedIndex: 1570, benchmarkIndex: 2400 },
+        { score: 0.99, fcp: 790, tbt: 120.4, speedIndex: 950, benchmarkIndex: 2500 },
+        { score: 0.97, fcp: 830, tbt: 224.4, speedIndex: 980, benchmarkIndex: 2455.6 },
+        { path: '/ja', score: 1, fcp: 700 },
+      ],
+    });
+    writePreset('desktop', { runs: [{}, {}, {}] });
 
     const { lines, annotations } = lighthouseReport(dir);
 
+    // Score 97 of run 3, FCP 812 ms of run 1, TBT 224 ms of run 3, Speed Index 980 ms of run 3: medians of
+    // different runs, never the worst run alone.
     expect(lines).toContain(
-      '| mobile | /en | 96 | 812 ms | 1200 ms | 224 ms | 0.000 | 980 ms | 2456 |',
+      '| mobile | /en | 3 | 97 | 812 ms | 1200 ms | 224 ms | 0.000 | 980 ms | 2456 |',
     );
     expect(lines).toContain(
-      '| desktop | /en | 100 | 241 ms | 1200 ms | 0 ms | 0.000 | 980 ms | 2456 |',
+      '| mobile | /ja | 1 | 100 | 700 ms | 1200 ms | 0 ms | 0.000 | 980 ms | 2456 |',
+    );
+    expect(lines).toContain(
+      '| desktop | /en | 3 | 100 | 241 ms | 1200 ms | 0 ms | 0.000 | 980 ms | 2456 |',
+    );
+    expect(lines).toContain(
+      'Each figure is its own median over the runs of the page, as AC39 is asserted.',
     );
     expect(lines).not.toContain('### Below the thresholds of AC39');
     expect(annotations).toEqual([]);
   });
 
   it('AC39 names each threshold that fell, as an error annotation and a line of the summary', () => {
-    writePreset('mobile', { tbt: 310, fcp: 812, score: 0.94 });
+    writePreset('mobile', { runs: [{ tbt: 310, fcp: 812, score: 0.94 }] });
     writePreset('desktop', {
-      tbt: 0,
-      fcp: 316.2,
-      score: 1,
+      runs: [{ fcp: 316.2 }],
       failed: [
         {
           passed: false,
@@ -98,9 +125,21 @@ describe('lighthouseReport', () => {
   });
 
   it('marks a preset with no manifest in the table', () => {
-    writePreset('mobile', { tbt: 100, fcp: 800, score: 0.99 });
+    writePreset('mobile', { runs: [{ tbt: 100, fcp: 800, score: 0.99 }] });
 
-    expect(lighthouseReport(dir).lines).toContain('| desktop | – | no report | | | | | | |');
+    expect(lighthouseReport(dir).lines).toContain('| desktop | – | no report | | | | | | | |');
+  });
+});
+
+describe('median', () => {
+  it('takes the middle value of an odd count and the mean of the two middle values of an even one, as Lighthouse CI does', () => {
+    expect(median([0.91, 0.99, 0.97])).toBe(0.97);
+    expect(median([370, 120, 224, 300])).toBe(262);
+  });
+
+  it('leaves out what is not a number, and gives nothing for no number', () => {
+    expect(median([undefined, 5, null, 3, 4])).toBe(4);
+    expect(median([undefined])).toBeUndefined();
   });
 });
 
