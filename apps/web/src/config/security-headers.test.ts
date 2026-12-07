@@ -27,6 +27,13 @@ test('prod CSP omits unsafe-eval/ws; dev adds them (React debug + HMR)', () => {
   expect(dev).toContain('ws:');
 });
 
+test('prod CSP upgrades insecure requests; dev does not, as WebKit would upgrade http://localhost to https', () => {
+  // Chromium and Firefox leave localhost out of upgrade-insecure-requests; WebKit upgrades it, so the scripts of the
+  // dev server never load and the page never hydrates there (AC7 of PCAR-8).
+  expect(buildContentSecurityPolicy(false)).toContain('upgrade-insecure-requests');
+  expect(buildContentSecurityPolicy(true)).not.toContain('upgrade-insecure-requests');
+});
+
 test('security headers include CSP + HSTS + nosniff + Referrer + frame-options + permissions', () => {
   const keys = buildSecurityHeaders(false).map((header) => header.key);
   expect(keys).toEqual(
