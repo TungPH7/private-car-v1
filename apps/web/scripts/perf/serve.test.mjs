@@ -9,6 +9,10 @@ describe('measurePorts', () => {
     expect(measurePorts({ AO_PORT_OFFSET: '100' })).toEqual({ web: 3100, api: 3101 });
   });
 
+  it('keeps 3000 and 3001 without AO_PORT_OFFSET, whatever the shell running the test sets', () => {
+    expect(measurePorts({})).toEqual({ web: 3000, api: 3001 });
+  });
+
   it('takes PERF_WEB_PORT and PERF_API_PORT before the offset', () => {
     expect(
       measurePorts({ AO_PORT_OFFSET: '100', PERF_WEB_PORT: '4000', PERF_API_PORT: '4001' }),

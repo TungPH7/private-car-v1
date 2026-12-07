@@ -25,13 +25,13 @@ const READY_PATH = '/en';
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 250;
 
-const offset = () => Number(process.env.AO_PORT_OFFSET) || 0;
+const offset = (env) => Number(env.AO_PORT_OFFSET) || 0;
 
-/** The ports of the web and of the stub api. */
+/** The ports of the web and of the stub api, from `env`. */
 export function measurePorts(env = process.env) {
   return {
-    web: Number(env.PERF_WEB_PORT) || 3000 + offset(),
-    api: Number(env.PERF_API_PORT) || 3001 + offset(),
+    web: Number(env.PERF_WEB_PORT) || 3000 + offset(env),
+    api: Number(env.PERF_API_PORT) || 3001 + offset(env),
   };
 }
 
