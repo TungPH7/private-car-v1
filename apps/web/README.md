@@ -250,6 +250,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 | `pnpm e2e`                          | E2E (Playwright) — **cần `pnpm build` trước**       |
 | `pnpm e2e:report`                   | Mở báo cáo E2E dạng HTML                            |
 | `pnpm perf:lighthouse`              | Đo Lighthouse theo ngưỡng AC39 — **cần `pnpm build` trước** |
+| `pnpm perf:smoothness`              | Đo độ mượt khi cuộn (AC40) — **cần `pnpm build` trước** |
 | `pnpm analyze`                      | Phân tích kích thước bundle (Turbopack native)      |
 
 **Definition of Done trước khi commit/PR** — đúng 5 gate mà CI sẽ chạy lại:
@@ -362,11 +363,15 @@ pnpm e2e:report            # xem báo cáo
 > của Next) → E2E là nơi _duy nhất_ verify chúng. Backend trong E2E được mock bằng **MSW chạy trong process
 > Next** (không phải `page.route`) vì việc fetch diễn ra ở server.
 
-**Đo tốc độ (Lighthouse):** `pnpm build && pnpm perf:lighthouse` chạy bản standalone (như `Dockerfile`) trên cổng
-3070, đọc stub api `scripts/perf/stub-api.mjs` (cổng 3071, đủ 6 kênh liên hệ), rồi chạy Lighthouse CI 3 lần cho `/en`
-và `/ja`, preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`.
+**Đo tốc độ (Lighthouse):** `pnpm build && pnpm perf:lighthouse` chạy bản standalone (như `Dockerfile`) trên
+`127.0.0.1:3070`, đọc stub api `scripts/perf/stub-api.mjs` (`127.0.0.1:3071`, đủ 6 kênh liên hệ), rồi chạy Lighthouse CI 3 lần cho `/en`
+và `/ja`, preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
+(hay đặt `PERF_WEB_PORT`, `PERF_API_PORT`).
 Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Báo cáo HTML, JSON và kết quả assert của
 mỗi preset nằm ở `.lighthouseci/mobile/` và `.lighthouseci/desktop/`. Cần Google Chrome trên máy (hay `CHROME_PATH`).
+
+**Đo độ mượt (AC40):** `pnpm build && pnpm perf:smoothness` dùng cùng server đo (`scripts/perf/serve.mjs`, cùng cổng),
+cuộn `/en` và `/ja` trên Google Chrome, mobile rồi desktop, 3 lần mỗi trang, và giữ trace ở `.perf-traces/`.
 
 CI (`.github/workflows/ci.yml`) chạy 2 job song song: `verify` (lint → typecheck → format → test+coverage → audit)
 và `build-e2e` (build production → Playwright).

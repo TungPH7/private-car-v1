@@ -4,7 +4,11 @@ import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 
 import { defaultLocale, isLocale } from '~/config/i18n';
-import { ShareImage, shareImageAccent } from '~/features/site/components/share-image';
+import {
+  ShareImage,
+  shareImageTitleTags,
+  shareImageTitleTextTags,
+} from '~/features/site/components/share-image';
 import { logger } from '~/lib/logger/app-logger';
 import { loadOgFonts, ogFontFamiliesOf } from '~/lib/seo/og-fonts';
 import {
@@ -41,7 +45,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
   ]);
   const chip = t('chip');
   // Every character the image draws, so that Google sends the glyphs of these alone.
-  const text = `${brandName}${chip}${t.markup('title', { accent: (chunks) => chunks })}`;
+  const text = `${brandName}${chip}${t.markup('title', shareImageTitleTextTags)}`;
 
   let fonts;
   try {
@@ -58,7 +62,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
     <ShareImage
       brandName={brandName}
       chip={chip}
-      title={t.rich('title', { accent: shareImageAccent })}
+      title={t.rich('title', shareImageTitleTags)}
       fontFamily={ogFontFamiliesOf(locale)
         .map((family) => `'${family}'`)
         .join(', ')}

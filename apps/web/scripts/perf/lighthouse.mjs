@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import lighthouseConfig from './lighthouse-config.cjs';
-import { startPerfServer } from './serve.mjs';
+import { startMeasureServer } from './serve.mjs';
 
 const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPORT_DIR = join(WEB_DIR, lighthouseConfig.REPORT_DIR);
@@ -47,7 +47,7 @@ async function measure({ name, config }) {
 }
 
 rmSync(REPORT_DIR, { recursive: true, force: true });
-const server = await startPerfServer();
+const server = await startMeasureServer();
 const failed = [];
 try {
   for (const preset of PRESETS) {

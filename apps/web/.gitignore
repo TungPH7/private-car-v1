@@ -22,6 +22,9 @@
 # perf:lighthouse (PCAR-32): the Lighthouse CI reports, kept as an artifact of CI, never committed
 /.lighthouseci/
 
+# perf:smoothness (PCAR-33): the traces of Chrome and their summary, an artifact of the perf job of CI
+/.perf-traces/
+
 # next.js
 /.next/
 /out/

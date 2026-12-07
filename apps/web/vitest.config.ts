@@ -39,9 +39,14 @@ export default defineConfig({
     // next-intl imports `next/server` with no extension, which Node's ESM loader cannot resolve outside a bundler; Vite
     // resolves it when it processes next-intl, so proxy.test.ts can run the middleware of next-intl for real.
     server: { deps: { inline: ['next-intl'] } },
-    // The Lighthouse CI configs of perf:lighthouse (PCAR-32) sit at the root of the app, and the scripts that run them in
-    // scripts/perf/.
-    include: ['src/**/*.test.{ts,tsx}', 'lighthouserc.test.ts', 'scripts/**/*.test.ts'],
+    // The Lighthouse CI configs of perf:lighthouse (PCAR-32) sit at the root of the app. The scripts of the app, such as
+    // the perf server and the trace reader of scripts/perf (PCAR-32, PCAR-33), have their unit tests next to them.
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'lighthouserc.test.ts',
+      'scripts/**/*.test.ts',
+      'scripts/**/*.test.mjs',
+    ],
     css: false,
     clearMocks: true,
     restoreMocks: true,

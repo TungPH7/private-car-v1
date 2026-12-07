@@ -21,7 +21,8 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "e2e:report": "playwright show-report",
-    "perf:lighthouse": "node scripts/perf/lighthouse.mjs"
+    "perf:lighthouse": "node scripts/perf/lighthouse.mjs",
+    "perf:smoothness": "node scripts/perf/smoothness.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "2.12.0",

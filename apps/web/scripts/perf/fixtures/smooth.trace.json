@@ -1,0 +1,1016 @@
+{
+  "traceEvents": [
+    {
+      "cat": "__metadata",
+      "name": "process_name",
+      "ph": "M",
+      "pid": 4242,
+      "tid": 0,
+      "args": { "name": "Renderer" }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "TimeStamp",
+      "ph": "I",
+      "s": "t",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000000000,
+      "args": { "data": { "message": "smoothness:start", "name": "smoothness:start" } }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 777,
+      "tid": 11,
+      "ts": 1000005000,
+      "id2": { "local": "0x1" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_DROPPED",
+          "frame_sequence": 1,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 777,
+      "tid": 11,
+      "ts": 1000400000,
+      "id2": { "local": "0x1" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000010000,
+      "id2": { "local": "0x2" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 2,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000043334,
+      "id2": { "local": "0x2" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000011000,
+      "id2": { "local": "0x3" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000019000,
+      "id2": { "local": "0x3" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000026667,
+      "id2": { "local": "0x4" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 4,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000060001,
+      "id2": { "local": "0x4" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000043334,
+      "id2": { "local": "0x5" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 5,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000076668,
+      "id2": { "local": "0x5" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000060001,
+      "id2": { "local": "0x6" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 6,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000093335,
+      "id2": { "local": "0x6" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000076668,
+      "id2": { "local": "0x7" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 7,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000110002,
+      "id2": { "local": "0x7" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000093335,
+      "id2": { "local": "0x8" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 8,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000126669,
+      "id2": { "local": "0x8" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000094335,
+      "id2": { "local": "0x9" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000102335,
+      "id2": { "local": "0x9" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000110002,
+      "id2": { "local": "0xa" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 10,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000143336,
+      "id2": { "local": "0xa" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000126669,
+      "id2": { "local": "0xb" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 11,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000160003,
+      "id2": { "local": "0xb" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000143336,
+      "id2": { "local": "0xc" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 12,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000176670,
+      "id2": { "local": "0xc" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000160003,
+      "id2": { "local": "0xd" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 13,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000193337,
+      "id2": { "local": "0xd" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000176670,
+      "id2": { "local": "0xe" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 14,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000210004,
+      "id2": { "local": "0xe" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000177670,
+      "id2": { "local": "0xf" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000185670,
+      "id2": { "local": "0xf" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000180670,
+      "id2": { "local": "0x10" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_NO_UPDATE_DESIRED",
+          "frame_sequence": 16,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000182670,
+      "id2": { "local": "0x10" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000193337,
+      "id2": { "local": "0x11" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 17,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000226671,
+      "id2": { "local": "0x11" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000210004,
+      "id2": { "local": "0x12" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 18,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000243338,
+      "id2": { "local": "0x12" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000226671,
+      "id2": { "local": "0x13" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 19,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000260005,
+      "id2": { "local": "0x13" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000243338,
+      "id2": { "local": "0x14" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 20,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000276672,
+      "id2": { "local": "0x14" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000260005,
+      "id2": { "local": "0x15" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 21,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000293339,
+      "id2": { "local": "0x15" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000261005,
+      "id2": { "local": "0x16" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000269005,
+      "id2": { "local": "0x16" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000276672,
+      "id2": { "local": "0x17" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 23,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000310006,
+      "id2": { "local": "0x17" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000293339,
+      "id2": { "local": "0x18" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 24,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000326673,
+      "id2": { "local": "0x18" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000310006,
+      "id2": { "local": "0x19" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 25,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000343340,
+      "id2": { "local": "0x19" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000326673,
+      "id2": { "local": "0x1a" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 26,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000360007,
+      "id2": { "local": "0x1a" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000343340,
+      "id2": { "local": "0x1b" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 27,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000376674,
+      "id2": { "local": "0x1b" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000344340,
+      "id2": { "local": "0x1c" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000352340,
+      "id2": { "local": "0x1c" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000360007,
+      "id2": { "local": "0x1d" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 29,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000393341,
+      "id2": { "local": "0x1d" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000376674,
+      "id2": { "local": "0x1e" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 30,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000410008,
+      "id2": { "local": "0x1e" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000393341,
+      "id2": { "local": "0x1f" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 31,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000426675,
+      "id2": { "local": "0x1f" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000410008,
+      "id2": { "local": "0x20" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 32,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000443342,
+      "id2": { "local": "0x20" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000426675,
+      "id2": { "local": "0x21" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 33,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000460009,
+      "id2": { "local": "0x21" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000427675,
+      "id2": { "local": "0x22" },
+      "args": { "animation_frame_timing_info": { "duration_ms": 0 } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "AnimationFrame",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000435675,
+      "id2": { "local": "0x22" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000443342,
+      "id2": { "local": "0x23" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 35,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000476676,
+      "id2": { "local": "0x23" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000460009,
+      "id2": { "local": "0x24" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 36,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000493343,
+      "id2": { "local": "0x24" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000476676,
+      "id2": { "local": "0x25" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 37,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000510010,
+      "id2": { "local": "0x25" },
+      "args": {}
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "b",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000493343,
+      "id2": { "local": "0x26" },
+      "args": {
+        "frame_reporter": {
+          "state": "STATE_PRESENTED_ALL",
+          "frame_sequence": 38,
+          "layer_tree_host_id": 1,
+          "scroll_state": "SCROLL_COMPOSITOR_THREAD"
+        }
+      }
+    },
+    {
+      "cat": "cc,benchmark,disabled-by-default-devtools.timeline.frame",
+      "name": "PipelineReporter",
+      "ph": "e",
+      "pid": 4242,
+      "tid": 11,
+      "ts": 1000526677,
+      "id2": { "local": "0x26" },
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "TimeStamp",
+      "ph": "I",
+      "s": "t",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000560011,
+      "args": { "data": { "message": "smoothness:end", "name": "smoothness:end" } }
+    }
+  ]
+}
