@@ -78,3 +78,11 @@
     display: none;
   }
 }
+
+/* Under 390px the header has no room to spare (site-header.module.css): the button keeps its 40px height and a touch
+   area of --tap-min, with --space-2 on each side of the globe and the code. */
+@media (max-width: 389px) {
+  .button {
+    padding: 0 var(--space-2);
+  }
+}

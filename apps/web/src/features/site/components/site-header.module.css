@@ -77,3 +77,27 @@
     display: none;
   }
 }
+
+/* Under the 390px of the mobile design, the wordmark, the language button, "Chat with us" and "Open menu" need about
+   336px as drawn, more than a 320px phone, or a 360px one zoomed to 110%, has (review of PR #37). So the bar tightens:
+   the left padding goes to --space-3, and the buttons sit only what they lack of --tap-min apart, so their touch areas
+   touch without overlapping (NFR25); the language button narrows in language-switcher.module.css. That gives back 20px.
+   The design keeps its look from 390px. */
+@media (max-width: 389px) {
+  .header {
+    padding-left: var(--space-3);
+  }
+
+  .end {
+    gap: calc(var(--tap-min) - var(--control-sm));
+  }
+}
+
+/* The wordmark gives way last: it never pushes the buttons out of the glass, at any width or with a long brand name
+   (AC30). With "Lantern Drivers" it shows in full from 320px; a longer name ends in an ellipsis rather than make the
+   page scroll sideways. overflow-x: clip, not hidden, so the descenders below its line box still show. */
+.header :global(.ld-wordmark) {
+  min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
