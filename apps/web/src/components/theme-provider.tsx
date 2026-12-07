@@ -6,6 +6,8 @@ import { ThemeProvider as NextThemesProvider } from 'next-themes';
 
 import { DEFAULT_THEME_CHOICE, THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '~/config/theme';
 
+import { ThemeFirstFrame } from './theme-first-frame';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // DEV-ONLY — nuốt cảnh báo FALSE-POSITIVE của React 19: "Encountered a script tag
 // while rendering React component". next-themes chèn <script> anti-FOUC; React 19
@@ -49,7 +51,9 @@ if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
  * - First frame (AC18): next-themes renders a small blocking script at the start of `<body>`, before any content, that
  *   reads localStorage and `prefers-color-scheme` and sets `data-mode` and `color-scheme` before the first paint. It
  *   changes `<html>` before hydration, which `suppressHydrationWarning` on `<html>` covers. tokens.css declares no
- *   `color-scheme`: next-themes owns it.
+ *   `color-scheme`: next-themes owns it. `ThemeFirstFrame` does the same from the `<head>` of every response, so the
+ *   error document of the 404 page, which has none of the HTML of the layout, paints the right mode from its first
+ *   frame too.
  * - `disableTransitionOnChange` turns CSS transitions off while the theme changes, so the colours do not fade one by one.
  * - The inline script fits the CSP of the web (`script-src 'self' 'unsafe-inline'`), with no nonce.
  */
@@ -62,6 +66,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
+      <ThemeFirstFrame />
       {children}
     </NextThemesProvider>
   );
