@@ -54,7 +54,7 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
     - ba `@font-face` trong `src/styles/global.css` chép `unicode-range` mà CSS2 API trả, với `font-weight: 400 800`, `font-display: swap` và `url()` tương đối. Vite băm tên file và đưa vào `dist/assets/`, nên trình duyệt không gọi Google, và CSP `default-src 'self'` của Task 19 không cần host nào cho font;
     - `docs/design-system/admin.md` ghi URL nguồn, bản `v3` và ngày lấy file, thay cho phiên bản của gói. Đổi bản font là chép lại cả bốn file.
 - **CSS và JS phía khách của web** (AC39, NFR4; bạn chọn ngày 2026-12-07).
-  - CSS nội tuyến (ADR-0007): `next.config.ts` bật `experimental.inlineCss`. Next viết CSS vào thẻ `<style>` trong `<head>` thay cho `<link rel="stylesheet">`, nên trang không chờ một vòng request lấy CSS chặn render (FCP ≤ 0,2 s ở desktop).
+  - CSS nội tuyến (ADR-0007): `next.config.ts` bật `experimental.inlineCss`. Next viết CSS vào thẻ `<style>` trong `<head>` thay cho `<link rel="stylesheet">`, nên trang không chờ một vòng request lấy CSS chặn render (FCP ≤ 0,9 s ở mobile và ≤ 0,3 s ở desktop của AC39; không có cờ, FCP mobile là 912–918 ms).
     - Đây là ngoại lệ thứ ba của luật "no experimental" §0.5 [MUST] trong `apps/web/docs/coding-conventions/v1/00-tech-stack.md`, và là ngoại lệ đầu tiên vào runtime. Gỡ cờ khi Next đưa tính năng lên bản ổn định, hay khi Next bỏ nó.
     - CSS đi theo mọi HTML, hai lần (trong `<style>` và trong payload RSC), và không cache được giữa các trang. Ngân sách CSS ≤ 30 KB của NFR4 giữ nguyên; item nào thêm CSS (tuyết, kính) giữ trong ngân sách đó.
     - CSP giữ `style-src 'self' 'unsafe-inline'`: item nào sửa CSP (Story 28) không bỏ nó.
@@ -80,7 +80,7 @@ Nền móng làm theo bốn phase. Phase 1 dọn hai app mẫu, đặt design sy
   - Loader là client component, chỉ render khi server có mã. Sau sự kiện `load` và `requestIdleCallback`, nó:
     - đặt `gtag('consent', 'default', …)` "denied" cho các nước EEA, `GB`, `CH`, và "granted" ở nơi khác;
     - rồi chèn `gtag.js`.
-  - Nếu `perf:lighthouse` cho thấy `gtag.js` làm TBT ở mobile vượt 80 ms (AC39) dù đã chờ `load` và lúc trình duyệt rảnh, loader tải `gtag.js` ở tương tác đầu tiên (chạm, cuộn, phím) hay 5 giây sau `load`, cái nào đến trước (bạn đồng ý ngày 2026-12-05). Bấm kênh liên hệ là một tương tác, nên `generate_lead` không mất. `page_view` của khách rời trang trong 5 giây đầu mà không chạm gì thì mất, nên số phiên trên GA4 thấp hơn thật một chút.
+  - Nếu `perf:lighthouse` cho thấy `gtag.js` làm trang tụt dưới ngưỡng mobile của AC39 (Performance ≥ 95, TBT ≤ 300 ms; xem dòng rủi ro đầu tiên của Risks and Mitigations) dù đã chờ `load` và lúc trình duyệt rảnh, loader tải `gtag.js` ở tương tác đầu tiên (chạm, cuộn, phím) hay 5 giây sau `load`, cái nào đến trước (bạn đồng ý ngày 2026-12-05). Bấm kênh liên hệ là một tương tác, nên `generate_lead` không mất. `page_view` của khách rời trang trong 5 giây đầu mà không chạm gì thì mất, nên số phiên trên GA4 thấp hơn thật một chút.
   - `generate_lead` đi qua `track()` của `src/lib/analytics`. Link kênh mở ngay; sự kiện vào `dataLayer` và gửi bằng beacon.
   - CSP thêm đúng các host của hướng dẫn CSP của Google cho GA4 và Google Ads.
 - **Ảnh chia sẻ.** `[locale]/opengraph-image.tsx` dựng PNG 1200 × 630 lúc request bằng `ImageResponse`, tên thương hiệu từ `getSiteSettings()`.
@@ -174,7 +174,8 @@ Hai script của web, chạy ở máy bằng `node .ai-orchestrator/scripts/run.
   - Nếu Google trả lỗi cho mã giả (NFR1), làm console có lỗi hay Best Practices dưới 100, lần đo chặn các URL gửi số liệu (`/g/collect`, `googleads.g.doubleclick.net`) bằng `blockedUrlPatterns` của Lighthouse mà vẫn tải `gtag.js`. Nếu vẫn còn lỗi, bạn tạo một property GA4 thử, không ai xem, và CI dùng mã của nó: mã đo không phải secret (bạn đồng ý ngày 2026-12-05).
   - Báo cáo ghi vào `.lighthouseci/`.
 - **Độ mượt** (NFR2, AC40): `scripts/perf/smoothness.mjs` và `scripts/perf/trace-frames.mjs`.
-  - Playwright mở Google Chrome bản ổn định (`channel: 'chrome'`). Mobile: CDP `Emulation.setCPUThrottlingRate` 4, 4G, 390 × 844, cuộn chạm bằng `Input.synthesizeScrollGesture`. Desktop: cuộn bánh xe, Wi-Fi, 1440 × 900.
+  - Playwright mở Google Chrome bản ổn định (`channel: 'chrome'`). Mobile: CDP `Emulation.setCPUThrottlingRate` 4, 4G, 390 × 844. Desktop: Wi-Fi, 1440 × 900.
+  - Cả hai cuộn bằng bánh xe chuột, `Input.synthesizeScrollGesture` với `gestureSourceType: 'mouse'` (AC40, NFR2): cử chỉ chạm tổng hợp không cuộn được trang trên Chrome cho Windows (PCAR-33, PR #43).
   - Cuộn từ đầu tới cuối trang, ghi trace với `devtools.timeline` và `disabled-by-default-devtools.timeline.frame`.
   - Từ trace, script đếm khung hình trễ hay bị bỏ, khoảng cách lớn nhất giữa hai khung hình (khựng > 100 ms) và khung hình dài nhất (giật > 50 ms).
   - 3 lần, lần nào cũng phải đạt. Trace không có sự kiện khung hình nào thì check fail, không pass im lặng.
@@ -375,7 +376,7 @@ Task 1, Task 2, Task 3 và Task 4 build cùng lúc (bốn lane: web, admin và h
   - `src/lib/site-settings/contact-links.ts` và `src/config/site-defaults.ts` lấy kiểu bằng `import type`; `src/lib/logger/app-logger.ts` và `src/lib/analytics/analytics.ts` đọc `process.env.NODE_ENV` thay cho `clientEnv`. Khi không chunk client nào còn zod, xóa `src/instrumentation-client.ts`: file có chỉ để đặt `jitless` của zod, vì Firefox báo lỗi khi CSP chặn phép thử eval của zod.
   - Kiểm: `analyze:output` không thấy zod trong chunk client nào; JS tải trước `load` của `/en` giảm khoảng 28 KB; E2E của AC7 xanh ở Chromium, Firefox và WebKit.
 - [ ] Task 22b: CSS nội tuyến của web · fe-dev · level standard · seo: USR-HOME01, USR-ERR01
-  - AC39 (FCP ≤ 0,9 s ở mobile, ≤ 0,2 s ở desktop); ADR-0007, mục "CSS và JS phía khách của web" của Architecture Decisions.
+  - AC39 (FCP ≤ 0,9 s ở mobile, ≤ 0,3 s ở desktop); ADR-0007, mục "CSS và JS phía khách của web" của Architecture Decisions.
   - `next.config.ts` bật `experimental.inlineCss`, kèm comment trỏ ADR-0007. `apps/web/docs/coding-conventions/v1/00-tech-stack.md`: §0.5 thêm cờ này vào các ngoại lệ đã duyệt, với lý do và kế hoạch gỡ của ADR-0007. CSP không đổi.
   - Kiểm trên server standalone của `perf:lighthouse`, vì cờ không chạy ở `next dev`: HTML của `/en` và `/ja` không còn `<link rel="stylesheet">`; khung hình đầu đúng sáng hay tối, không nháy; audit render-blocking của Lighthouse đạt.
 - [ ] Task 23: Script đo độ mượt của web · fe-dev · level standard
@@ -387,7 +388,7 @@ Task 22 và Task 23 build cùng lúc, hai lane fe-dev. Task 22a và Task 22b bui
 
 ### Checkpoint: Check tốc độ và độ mượt
 
-- [ ] Một PR thử vào `develop` có hai check `project / perf` xanh trên trang của Phase 2, sau Task 22a và Task 22b, với báo cáo Lighthouse và trace làm artifact. TBT mobile ở lần trung vị trên runner của CI còn quá 80 ms thì xem Q1 của Open Questions.
+- [ ] Một PR thử vào `develop` có hai check `project / perf` xanh trên trang của Phase 2, sau Task 22a và Task 22b, với báo cáo Lighthouse và trace làm artifact. Số đo của lần trung vị trên runner của CI (điểm, chỉ số và `benchmarkIndex` của mỗi trang, mỗi preset) ghi vào mô tả PR của Task 24 (PR #47).
 - [ ] Một PR thử làm tụt một chỉ số thì check đỏ và merge-gate không merge.
 
 ### Phase 4: Webhook, theme dịp lễ, kính và đo lượt liên hệ
@@ -448,7 +449,7 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Ngưỡng mobile rất chặt (FCP ≤ 0,9 s, TBT ≤ 80 ms, Performance ≥ 99), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Đo trang của Phase 2 với cấu hình mặc định của Next (PCAR-32, ngày 2026-12-07): mobile FCP 912–918 ms, TBT 184–306 ms; desktop FCP 251–261 ms. Bạn giữ ngưỡng và chọn hai Task trước check CI: Task 22a bỏ zod khỏi JS phía khách; Task 22b bật `experimental.inlineCss`, ngoại lệ của luật "no experimental" §0.5 [MUST] của web (ADR-0007), gỡ khi Next đưa tính năng lên bản ổn định hay bỏ nó. Sau hai Task, TBT mobile trên runner của CI còn quá 80 ms thì là Q1 của Open Questions; đổi cách đo hay ngưỡng vẫn là việc bạn quyết (Ask first) |
+| Ngưỡng mobile chặt (FCP ≤ 0,9 s, TBT ≤ 300 ms, Performance ≥ 95), và render lúc request thêm thời gian tới byte đầu tiên | High | Ngân sách NFR4; JS phía khách chỉ cho phần bấm được; dữ liệu từ cache, HTML ≤ 200 ms; check CI bật ở Phase 3 để mọi item của Phase 4 bị đo. Đo trang của Phase 2 với cấu hình mặc định của Next (PCAR-32, ngày 2026-12-07): mobile FCP 912–918 ms, TBT 184–306 ms; desktop FCP 251–261 ms. Bạn chọn hai Task trước check CI: Task 22a bỏ zod khỏi JS phía khách; Task 22b bật `experimental.inlineCss`, ngoại lệ của luật "no experimental" §0.5 [MUST] của web (ADR-0007), gỡ khi Next đưa tính năng lên bản ổn định hay bỏ nó. Sau hai Task, trên runner của CI (PCAR-34), lần trung vị cho mobile Performance 96–99, TBT 107–224 ms, và desktop FCP 218–241 ms. Ngày 2026-12-07 bạn nới ba ngưỡng của AC39 (mobile Performance từ ≥ 99, TBT từ ≤ 80 ms, desktop FCP từ ≤ 0,2 s) và giữ check chặn. Ở mobile, Performance ≥ 95 chặn trước TBT ≤ 300 ms: khi FCP, LCP, Speed Index đạt điểm tối đa và CLS 0, Performance là 70 cộng 30 lần điểm TBT, và đường điểm TBT mobile của Lighthouse (0,9 ở 200 ms, 0,5 ở 600 ms) cho Performance 95 ở khoảng 270 ms. Năm lần đo trên CI khớp đường đó: TBT 107, 121, 153, 224, 893 ms cho Performance 99, 99, 98, 96, 80. Trang `/ja` còn khoảng 45–120 ms TBT trước khi đỏ, nên item thêm JS phía khách (Story 28) đo bằng `perf:lighthouse` trước khi mở PR. Nới thêm hay đổi cách đo là việc bạn quyết (Ask first) |
 | `gtag.js` chạy sau `load` vẫn có thể tạo long task trong cửa sổ TBT của Lighthouse | High | Story 28 đo bằng `perf:lighthouse` trước khi mở PR; vượt ngưỡng thì loader chờ tương tác đầu tiên hay 5 giây sau `load` (mục GA4 và Google Ads của Architecture Decisions) |
 | Mã GA4 và Google Ads giả làm Google trả lỗi, console có lỗi và Best Practices dưới 100 | Medium | Chặn URL gửi số liệu bằng `blockedUrlPatterns`, rồi tới property GA4 thử (mục Measuring speed and smoothness) |
 | Runner `ubuntu-latest` không có GPU, blur vẽ bằng CPU, check độ mượt dao động | Medium | Đây là điều kiện chặn của NFR2; devops ghi mỗi lần chạy lại xanh trên cùng commit; đổi runner là việc bạn quyết |
@@ -463,7 +464,7 @@ Các Epic MVP sau PCAR-8, theo phạm vi MVP và phụ thuộc ở [product.md](
 
 ## Open Questions
 
-Q1. Sau Task 22a và Task 22b, nếu TBT mobile ở lần trung vị trên runner của CI vẫn quá 80 ms, có thêm một Task đưa chuỗi dịch của client component về server không? Việc đó bỏ bộ đọc ICU của next-intl (khoảng 13 KB) khỏi JS phía khách; phần còn lại là runtime của Next và React, app không bớt được bao nhiêu. Đề xuất: có, một Task riêng của fe-dev vì sửa nhiều component; quá bước đó thì cách đo hay ngưỡng là việc bạn quyết lại (Ask first). Ngày 2026-12-07 bạn chọn chờ kết quả lần chạy đầu của PCAR-34 (Task 24) rồi mới quyết (Q3 của comment 10907 trên PCAR-32).
+Không còn câu hỏi mở.
 
 Ngày 2026-12-05 bạn đồng ý cả ba đề xuất, và các quyết định đã ghi vào chỗ của chúng:
 
@@ -478,3 +479,5 @@ Ngày 2026-12-06, bạn bỏ `@fontsource-variable/zalando-sans`: admin tự hos
 Cùng ngày, ở PR của Task 1 (PCAR-9), bạn chọn để chữ Hàn, Nhật, Trung dùng font của máy, không tải font Noto nào (AC16 đổi theo). Font dự phòng của Zalando Sans được khai tay, vì Next 16.4.6 không tự tính được. Ghi ở: mục Font của Architecture Decisions, Task 1, Story 8 và Risks and Mitigations của plan; AC16, NFR4 và dòng "Font của web" của Tech Stack trong SPEC; dòng font của web trong [system-design.md](system-design.md); dòng font-sans-ko / -ja / -zh của [design.md](design.md).
 
 Ngày 2026-12-07, trên PR #42 của Task 22 (PCAR-32), bạn giữ nguyên ngưỡng AC39 của SPEC và chọn cả hai Task mà Solution Architect đề xuất ở comment 10907 trên PCAR-32: Task 22a bỏ zod khỏi JS phía khách, Task 22b bật `experimental.inlineCss`. Hai Task build cùng lúc sau Task 22, và Task 24 chờ cả hai. Bật cờ đó là ngoại lệ của luật "no experimental" §0.5 [MUST] của web: ADR-0007. Task 22 không đòi ngưỡng đạt: script chạy, ghi báo cáo vào `.lighthouseci/`, và fail có nêu đúng chỉ số tụt. Ghi ở: Overview, mục "CSS và JS phía khách của web" của Architecture Decisions, Task 22, Task 22a, Task 22b, dòng phụ thuộc và checkpoint của Phase 3, dòng rủi ro đầu tiên của Risks and Mitigations. SPEC không đổi: AC39 và NFR4 giữ nguyên.
+
+Ngày đó còn một câu hỏi mở, Q1 cũ: sau Task 22a và Task 22b, nếu TBT mobile ở lần trung vị trên runner của CI vẫn quá 80 ms, có thêm một Task đưa chuỗi dịch của client component về server không (bỏ bộ đọc ICU của next-intl, khoảng 13 KB, khỏi JS phía khách)? Bạn chọn chờ lần chạy đầu của Task 24 (PCAR-34) rồi mới quyết. Ngày 2026-12-07, trên PR #47 của Task 24, sau lần chạy đó (comment 10925 và 10926 trên PCAR-34), bạn nới ba ngưỡng của AC39 và giữ check chặn thật: mobile Performance ≥ 95 thay cho ≥ 99, TBT ≤ 300 ms thay cho ≤ 80 ms; desktop FCP ≤ 0,3 s thay cho ≤ 0,2 s. Plan không thêm Task đưa chuỗi dịch về server. Business Analyst sửa AC39, AC40 (mobile cuộn bằng bánh xe, khớp code của PCAR-33) và NFR2 của SPEC. Ghi ở: mục "CSS và JS phía khách của web" và "GA4 và Google Ads" của Architecture Decisions, mục Measuring speed and smoothness (cách cuộn), Task 22b, checkpoint của Phase 3, dòng rủi ro đầu tiên của Risks and Mitigations; Context của ADR-0003 và ADR-0007. Quyết định của hai ADR không đổi: ADR-0007 vẫn cần cho FCP ≤ 0,9 s của mobile.
