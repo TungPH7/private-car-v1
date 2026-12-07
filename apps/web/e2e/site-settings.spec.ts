@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
+import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
 import { buildWeb, startStubApi, startWeb, type StubApi, STUB_WEB_URL } from './support/stub-site';
 
 // The brand and the contact channels of the web come from the configuration of the api (Story PCAR-17 of PCAR-8),
@@ -197,10 +198,23 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
     await page.goto(`${STUB_WEB_URL}/en`);
 
     const banner = page.getByRole('banner');
-    // The link of the bar: the closed mobile menu, inside the banner too, holds a second wordmark (PCAR-22).
-    await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toBeVisible();
+    // The wordmark of the bar: the closed mobile menu holds a second one, which a role query leaves out (PCAR-22).
+    await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toHaveText(
+      'Lantern Drivers',
+    );
     await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
     expect(await banner.innerHTML()).not.toContain('wa.me');
+  });
+
+  test('AC3 at 320 px with no Chat with us, the header fits its glass in every language', async ({
+    page,
+  }) => {
+    await page.setViewportSize(NARROWEST);
+    for (const locale of LOCALES) {
+      await page.goto(`${STUB_WEB_URL}/${locale}`);
+      await expect(page.getByRole('banner').locator('a[href*="wa.me"]')).toHaveCount(0);
+      await expectHeaderInsideGlass(page, `${locale} without Chat with us`);
+    }
   });
 
   test('AC31 once the api answers, only its well-formed channels with a value show, within 60 seconds', async ({
@@ -268,6 +282,20 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
     await expect(chat.getByText('Chat with us')).toBeHidden();
     const box = await chat.boundingBox();
     expect(box?.width).toBe(box?.height);
+  });
+
+  test('AC3 at 320 px with Chat with us, the header fits its glass in every language', async ({
+    page,
+  }) => {
+    await page.setViewportSize(NARROWEST);
+    for (const locale of LOCALES) {
+      await page.goto(`${STUB_WEB_URL}/${locale}`);
+      await expect(page.getByRole('banner').getByRole('link').last()).toHaveAttribute(
+        'href',
+        'https://wa.me/15555550100',
+      );
+      await expectHeaderInsideGlass(page, `${locale} with Chat with us`);
+    }
   });
 
   test('AC25 the page answers 200 with the last values it read when the api stops answering', async ({

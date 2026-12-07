@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './support/header-fit';
+
 // The mobile menu of the web (Story PCAR-22 of PCAR-8, USR-HOME01.7): on a phone, "Open menu" opens a modal menu with
 // the language list, the theme switch and "Chat with us", and no link to a page (AC3, AC6); the close button or Escape
 // closes it and gives the focus back to "Open menu"; Tab stays in it. On the real <dialog> of Chrome, at 390 px.
@@ -224,6 +226,67 @@ test.describe('AC3 the mobile menu', () => {
     await expect(
       page.getByRole('banner').getByRole('button', { name: 'Switch to dark mode' }),
     ).toBeVisible();
+  });
+});
+
+// The bar with "Open menu" fits the narrowest phone (review of PR #37): at 320 px the page does not scroll sideways and
+// every control of the header is inside its glass, in each language. "Chat with us" shows here when the api has a
+// WhatsApp; the stub api of site-settings.spec.ts checks the bar without it and with it on chosen values.
+test.describe('AC3 the header with "Open menu" at 320 px', () => {
+  test.use({ viewport: NARROWEST });
+
+  for (const locale of LOCALES) {
+    test(`AC3 at 320 px in ${locale}, the page does not scroll sideways and every control of the header is inside the glass`, async ({
+      page,
+    }) => {
+      await openPage(page, `/${locale}`);
+
+      await expect(
+        page.getByRole('banner').getByRole('button', { name: openMenuName(locale) }),
+      ).toBeVisible();
+      await expectHeaderInsideGlass(page, locale);
+    });
+  }
+
+  test('AC3 at 320 px the brand name shows in full and the buttons of the header keep touch targets of 44 px (NFR25)', async ({
+    page,
+  }) => {
+    await openPage(page);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const banner = page.getByRole('banner');
+
+    const wordmark = banner.getByRole('link', { name: 'Lantern Drivers' });
+    const clipped = await wordmark.evaluate((link) => link.scrollWidth > link.clientWidth);
+    expect(clipped).toBe(false);
+
+    const areas = await banner
+      .getByRole('button')
+      .or(banner.getByRole('link', { name: 'Chat with us' }))
+      .evaluateAll((controls) =>
+        controls.map((control) => {
+          const box = control.getBoundingClientRect();
+          const before = getComputedStyle(control, '::before');
+          const width = Math.max(box.width, parseFloat(before.width) || 0);
+          const height = Math.max(box.height, parseFloat(before.height) || 0);
+          const centre = box.left + box.width / 2;
+          return {
+            name: control.getAttribute('aria-label') ?? '',
+            left: centre - width / 2,
+            right: centre + width / 2,
+            width,
+            height,
+          };
+        }),
+      );
+    expect(areas.length).toBeGreaterThanOrEqual(2);
+    areas.forEach((area, index) => {
+      expect(area.width, area.name).toBeGreaterThanOrEqual(TAP_MIN);
+      expect(area.height, area.name).toBeGreaterThanOrEqual(TAP_MIN);
+      // Neighbouring touch areas may touch, never overlap.
+      const next = areas[index + 1];
+      if (next)
+        expect(area.right, `${area.name} and ${next.name}`).toBeLessThanOrEqual(next.left + 0.5);
+    });
   });
 });
 
