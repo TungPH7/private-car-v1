@@ -43,24 +43,29 @@ Tooling chính (devDependency): `eslint 9.39.4` + `eslint-config-next 16.2.9` + 
 
 ## 0.4 Cờ Next.js đang bật — `[MUST]` hiểu trước khi sửa `next.config.ts`
 
-| Cờ                       | Giá trị                | Hệ quả                                                                                                   |
-| ------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| `cacheComponents`        | `true`                 | Dynamic-by-default + opt-in cache + PPR toàn app (→ §07). **Không hỗ trợ static export & edge runtime.** |
-| `reactCompiler`          | `true`                 | Auto-memoization, bớt `useMemo`/`useCallback` tay (→ §15).                                               |
-| `serverExternalPackages` | `['pino', 'msw']`      | Không bundle 2 package này; Node `require` lúc runtime.                                                  |
-| `images.remotePatterns`  | `picsum.photos`        | Allowlist host ảnh remote cho `next/image` (→ §15).                                                      |
-| `headers()`              | security headers + CSP | Áp cho mọi response (→ §14).                                                                             |
+| Cờ                       | Giá trị                | Hệ quả                                                                                                      |
+| ------------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `cacheComponents`        | `true`                 | Dynamic-by-default + opt-in cache + PPR toàn app (→ §07). **Không hỗ trợ static export & edge runtime.**    |
+| `reactCompiler`          | `true`                 | Auto-memoization, bớt `useMemo`/`useCallback` tay (→ §15).                                                  |
+| `serverExternalPackages` | `['pino', 'msw']`      | Không bundle 2 package này; Node `require` lúc runtime.                                                     |
+| `images.remotePatterns`  | `picsum.photos`        | Allowlist host ảnh remote cho `next/image` (→ §15).                                                         |
+| `headers()`              | security headers + CSP | Áp cho mọi response (→ §14).                                                                                |
+| `experimental.inlineCss` | `true`                 | CSS của trang nằm trong thẻ `<style>` của `<head>`, không còn `<link rel="stylesheet">` (→ §0.5, ADR-0007). |
 
 ## 0.5 Luật "no experimental" — `[MUST]`
 
 **Không bật cờ `experimental.*` nào ảnh hưởng runtime app.** Cờ experimental đổi hành vi giữa các patch → vỡ prod không báo trước.
 
-Hai ngoại lệ đã duyệt, đều **không** vào runtime:
+Ba ngoại lệ đã duyệt. Hai ngoại lệ đầu **không** vào runtime; ngoại lệ thứ ba là ngoại lệ đầu tiên vào runtime:
 
 1. `experimental.cpus: 1` — chỉ bật khi `NEXT_BUILD_LOW_MEM=1` (escape hatch cho máy RAM thấp; build thật giữ nguyên parallelism).
 2. `next experimental-analyze` — lệnh CLI dev-only để phân tích bundle, không phải cờ trong config.
+3. `experimental.inlineCss: true` — [ADR-0007](../../../../../docs/adr/0007-web-inline-css.md), PCAR-48.
+   - **Lý do:** AC39 của PCAR-8 đòi FCP ≤ 0,9 s ở mobile và ≤ 0,2 s ở desktop. Với `<link rel="stylesheet">`, trang chờ một vòng request lấy CSS chặn render trước khung hình đầu (`perf:lighthouse` ngày 2026-12-07: mobile FCP 912–918 ms, desktop 251–261 ms). Cờ này viết CSS vào thẻ `<style>` trong `<head>`, nên CSS tới cùng HTML.
+   - **Đánh đổi:** CSS đi theo mọi HTML (thẻ `<style>` và payload RSC), không cache được giữa các trang; ngân sách CSS ≤ 30 KB của NFR4 giữ nguyên. Cờ áp cho cả app. CSP phải giữ `style-src 'self' 'unsafe-inline'`. Cờ chỉ chạy ở bản build production: `next dev`, nơi E2E chạy, vẫn dùng `<link>`, nên kiểm trên server standalone của `perf:lighthouse`.
+   - **Kế hoạch gỡ:** gỡ cờ khi Next đưa tính năng lên bản ổn định (đổi sang tên ổn định và bỏ khỏi danh sách này), hay khi Next bỏ nó (một ADR mới thay ADR-0007). Mỗi item nâng Next chạy `perf:lighthouse` và kiểm HTML của `/en` không có `<link rel="stylesheet">`.
 
-Muốn dùng một API experimental → mở issue/PR bàn trước, ghi lý do + kế hoạch gỡ.
+Cờ experimental của `next.config.ts` nằm ở `src/config/next-experimental.ts`, có unit test. Ngoài ba ngoại lệ trên, mọi cờ experimental khác vẫn bị cấm. Muốn dùng một API experimental → mở issue/PR bàn trước, ghi lý do + kế hoạch gỡ.
 
 ## 0.6 Kiến trúc runtime — `[MUST]` biết
 

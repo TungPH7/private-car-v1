@@ -9,11 +9,13 @@ import './src/config/env/server';
 // KHÔNG áp tsconfig `paths` (bài học folder 15). File thuần 0-dep.
 import { buildSecurityHeaders } from './src/config/security-headers';
 
-// Build static-gen mặc định chạy ~ (số core − 1) worker SONG SONG → máy/CI RAM thấp dễ OOM HỆ THỐNG
-// khi trang có nhiều client island (folder 12). Escape hatch opt-in: `NEXT_BUILD_LOW_MEM=1` → ép 1
-// worker (chậm hơn nhưng ít RAM). KHÔNG set env → build thật giữ NGUYÊN parallelism. (Bài học folder
-// 12: cờ heap `--max-old-space-size` MỘT MÌNH không đủ — OOM ở đây là do TỔNG RAM nhiều worker, không
-// phải giới hạn heap của 1 process; heap log chỉ ~57MB mà vẫn "promotion failed".)
+// The experimental flags, each an approved exception of the "no experimental" rule (§0.5 of
+// docs/coding-conventions/v1/00-tech-stack.md): `inlineCss` (ADR-0007) and the low-memory `cpus: 1`. Relative import, as
+// above.
+import { buildExperimental } from './src/config/next-experimental';
+
+// `NEXT_BUILD_LOW_MEM=1`: the opt-in low-memory build, one static-generation worker instead of (cores − 1) (folder 12;
+// see src/config/next-experimental.ts). Not set: a real build keeps the default parallelism.
 const lowMemBuild = process.env.NEXT_BUILD_LOW_MEM === '1';
 
 const nextConfig: NextConfig = {
@@ -58,8 +60,9 @@ const nextConfig: NextConfig = {
   // `[locale]` block until their `<head>` is ready anyway, so this costs nothing.
   htmlLimitedBots: /.*/,
 
-  // Hạ số worker build khi RAM thấp (chỉ khi NEXT_BUILD_LOW_MEM=1) — xem ghi chú trên.
-  ...(lowMemBuild ? { experimental: { cpus: 1 } } : {}),
+  // ADR-0007: the CSS of a page goes in a `<style>` tag of the `<head>` instead of a `<link rel="stylesheet">` (FCP of
+  // AC39 of PCAR-8), and a low-memory build runs one worker. One block holds both flags, so neither overrides the other.
+  experimental: buildExperimental({ lowMemBuild }),
 
   // ⭐ Security headers + CSP (folder 19) — áp cho MỌI response. CSP TĨNH (không nonce) để GIỮ
   // cacheComponents/PPR (nonce ép dynamic → mất static shell, docs Next). Header là tầng RESPONSE,
