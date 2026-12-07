@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 
-import { chromium, expect, firefox, type Page, test, webkit } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+
+import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
 
 // The home page of the web (Story PCAR-23 of PCAR-8, USR-HOME01): the header, the hero and the footer, on a phone and
 // on a desktop (AC1, AC2), in Chromium, Firefox and WebKit with a clean console (AC7), and with every string of the
@@ -85,6 +89,12 @@ const decode = (text: string) =>
     .replaceAll('&#39;', "'")
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>');
+
+/** Starts a server on a free port of this machine, and resolves to its origin. */
+async function listen(server: Server): Promise<string> {
+  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
+  return `http://localhost:${(server.address() as AddressInfo).port}`;
+}
 
 /** Opens a page and waits for hydration, when the theme switch of the footer presses the choice saved. */
 async function openPage(page: Page, path: string, timeout = 30_000) {
@@ -259,11 +269,83 @@ test.describe('AC2 the home page on a desktop', () => {
   }
 });
 
-// Playwright sets the engine of a whole worker only (`test.use({ browserName })` must be top-level or in the config),
-// so each test of AC7 launches its engine itself, with the base URL of the project.
-const ENGINES = { chromium, firefox, webkit } as const;
+// Korean, Japanese and Chinese break a line between any two letters, unless told where their words end: the H1 broke
+// "運転手付き" and "专职司机" in two at 1440px, and the underline of the highlighted words touched the letters of the
+// line under them (QA of PCAR-23). The words of each H1, each of which stays on one line; Korean breaks at its spaces.
+const H1_WORDS: Record<(typeof LOCALES)[number], string[]> = {
+  en: ['Private', 'car', 'with', 'driver', 'across', 'Central', 'Vietnam'],
+  vi: ['Thuê', 'xe', 'riêng', 'có', 'tài', 'xế', 'khắp', 'miền', 'Trung'],
+  ko: ['베트남', '중부', '기사', '포함', '차량'],
+  zh: ['越南中部包车，', '专职司机', '全程接送'],
+  ja: ['ベトナム中部を', '運転手付き', '専用車で'],
+  fr: ['Voiture', 'privée', 'avec', 'chauffeur', 'dans', 'tout', 'le', 'centre', 'du', 'Vietnam'],
+};
 
-for (const engine of Object.keys(ENGINES) as (keyof typeof ENGINES)[]) {
+/** The lines of the H1 as the page draws them, and the box of the underline of its highlighted words. */
+async function h1Layout(page: Page) {
+  return page.getByRole('heading', { level: 1 }).evaluate((h1) => {
+    const lines: { text: string; top: number; hasAccent: boolean }[] = [];
+    const accent = h1.querySelector('span');
+    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      for (let index = 0; index < text.length; index += 1) {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        const rect = range.getBoundingClientRect();
+        // A space where a line breaks takes no room.
+        if (rect.width === 0) continue;
+        let line = lines.at(-1);
+        if (!line || Math.abs(rect.top - line.top) >= rect.height / 2) {
+          line = { text: '', top: rect.top, hasAccent: false };
+          lines.push(line);
+        }
+        line.text += text[index] ?? '';
+        line.top = Math.min(line.top, rect.top);
+        line.hasAccent ||= Boolean(accent?.contains(node));
+      }
+    }
+    const underline = accent?.querySelector('svg')?.getBoundingClientRect();
+    return {
+      lines: lines.map(({ text, top, hasAccent }) => ({ text: text.trim(), top, hasAccent })),
+      underlineBottom: underline?.bottom ?? 0,
+    };
+  });
+}
+
+for (const viewport of [
+  { code: 'AC1', width: 320, height: 640 },
+  { code: 'AC1', width: 390, height: 844 },
+  { code: 'AC2', width: 1440, height: 900 },
+]) {
+  test.describe(`${viewport.code} the H1 at ${viewport.width}px in every language`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+
+    for (const locale of LOCALES) {
+      test(`${viewport.code} /${locale} breaks the H1 between words only, its underline clear of the next line`, async ({
+        page,
+      }) => {
+        await page.goto(`/${locale}`);
+        const { lines, underlineBottom } = await h1Layout(page);
+        const texts = lines.map((line) => line.text);
+
+        for (const word of H1_WORDS[locale]) {
+          expect(
+            texts.some((text) => text.includes(word)),
+            `"${word}" on one line of ${JSON.stringify(texts)}`,
+          ).toBe(true);
+        }
+        // The last line that holds highlighted words: the line under it starts below their underline.
+        const accentLine = lines.findLastIndex((line) => line.hasAccent);
+        const next = lines[accentLine + 1];
+        if (next) expect(underlineBottom).toBeLessThanOrEqual(next.top);
+      });
+    }
+  });
+}
+
+for (const engine of Object.keys(ENGINES) as Engine[]) {
   test.describe(`AC7 ${engine}`, () => {
     test.describe.configure({ timeout: 120_000 });
 
@@ -275,17 +357,13 @@ for (const engine of Object.keys(ENGINES) as (keyof typeof ENGINES)[]) {
         const browser = await ENGINES[engine].launch();
         try {
           const { baseURL, httpCredentials } = testInfo.project.use;
-          const context = await browser.newContext({
+          const context = await newEngineContext(browser, {
             viewport,
             ...(baseURL ? { baseURL } : {}),
             ...(httpCredentials ? { httpCredentials } : {}),
           });
           const page = await context.newPage();
-          const errors: string[] = [];
-          page.on('console', (message) => {
-            if (message.type() === 'error') errors.push(message.text());
-          });
-          page.on('pageerror', (error) => errors.push(error.message));
+          const errors = collectErrors(page);
 
           // Three engines run at once on the dev server: hydration may take longer than in the other tests.
           await openPage(page, '/en', 60_000);
@@ -307,6 +385,52 @@ for (const engine of Object.keys(ENGINES) as (keyof typeof ENGINES)[]) {
         }
       });
     }
+
+    // Development and Staging sit behind basic auth, which the project sends to the origin of the web only. WebKit
+    // drops `httpCredentials` whose origin has the default port, as https://<host> of an environment has, and answered
+    // 401 there (QA of PCAR-23). A proxy on this machine plays an environment and a host of another origin, both on
+    // the default port, with credentials made up for the test.
+    test(`AC7 ${engine} sends the basic auth of an environment to the origin of the web only`, async () => {
+      const credentials = { username: 'qa', password: 'not-a-secret' };
+      const expected = `Basic ${Buffer.from(`${credentials.username}:${credentials.password}`).toString('base64')}`;
+      const seenByOther: (string | undefined)[] = [];
+      const proxy = createServer((request, response) => {
+        if (request.headers.host === 'other.test') {
+          seenByOther.push(request.headers.authorization);
+          response.writeHead(200, { 'content-type': 'image/svg+xml' });
+          response.end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
+          return;
+        }
+        if (request.headers.authorization !== expected) {
+          response.writeHead(401, { 'www-authenticate': 'Basic realm="environment"' });
+          response.end();
+          return;
+        }
+        response.writeHead(200, { 'content-type': 'text/html' });
+        response.end(
+          '<!doctype html><title>site</title><img src="http://other.test/pixel.svg" alt="">',
+        );
+      });
+      const proxyUrl = await listen(proxy);
+
+      const browser = await ENGINES[engine].launch({ proxy: { server: proxyUrl } });
+      try {
+        const context = await newEngineContext(browser, {
+          viewport: { width: 390, height: 844 },
+          baseURL: 'http://environment.test',
+          httpCredentials: { ...credentials, origin: 'http://environment.test' },
+        });
+        const page = await context.newPage();
+        const response = await page.goto('/');
+        expect(response?.status()).toBe(200);
+        await expect.poll(() => seenByOther.length).toBe(1);
+        expect(seenByOther).toEqual([undefined]);
+      } finally {
+        await browser.close();
+        proxy.closeAllConnections();
+        await new Promise((resolve) => proxy.close(resolve));
+      }
+    });
   });
 }
 

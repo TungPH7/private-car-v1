@@ -36,6 +36,7 @@ const SAMPLE_VALUES = {
   locale: 'xx',
   language: 'Language name',
   accent: (chunks: string) => chunks,
+  wbr: () => '',
 };
 
 describe.each(locales)('messages/%s.json', (locale) => {

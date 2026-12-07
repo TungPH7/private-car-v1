@@ -150,6 +150,8 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
 | wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 
+Ở tiếng Hàn, Nhật, Trung (`base.css`), dòng của display, display-sm, h2 và h2-sm là 1.55 lần cỡ chữ, của lead, body và body-sm là 1.75. Chữ của các ngôn ngữ này chiếm trọn chiều cao của em, nên với dòng 60px cho chữ 56px thì gạch chân của cụm nhấn chạm đỉnh chữ dòng dưới (QA của PCAR-23).
+
 ### Spacing and layout
 
 | Token | Giá trị |
@@ -358,7 +360,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 - Ảnh giữ chỗ (`ld-photo`) là `--photo-sea`, `aria-hidden`. Từ 900px: chữ cách trên 136px và canh giữa theo chiều dọc; ảnh mờ dần từ phải sang trái và hiện lại thành dải ở đáy (300px tới 140px trên mép dưới), chỗ của thanh tìm chuyến (F03). Dưới 900px: chữ bắt đầu từ 300px; ảnh hiện tới 200px rồi mờ hết ở 330px, và dải ở đáy (380px tới 220px trên mép dưới). Các mốc này lấy từ prototype, viết bằng `rem`.
 - Chữ không bao giờ nằm trên dải ở đáy: trên nền xanh của biển, đoạn mô tả `--ink-muted` dưới 4.5:1. Vì vậy đệm dưới của hero bằng chiều cao của dải (300px, 380px dưới 900px), không phải 184px và 24px của prototype, nơi thanh tìm chuyến nằm trên dải; màn hình thấp thì hero cao hơn một màn hình. Từ 900 tới 1199px, chữ cách mép 24px nên chỗ mờ của prototype (vẽ ở 1440px) lấn dưới đoạn mô tả: ở đó ảnh chỉ bắt đầu từ 60% bề rộng. Dưới 360px, H1 dùng bậc `h2` (32px) để cụm nhấn dài nhất, "centre du Vietnam" của tiếng Pháp, vừa một dòng.
 - Chip `ld-chip` có icon ghim, chuỗi `Home.chip`.
-- H1 duy nhất của trang, kiểu display (display-sm dưới 900px), `text-wrap: balance`, chuỗi `Home.title`. Mỗi ngôn ngữ đánh dấu cụm nhấn của nó bằng thẻ `<accent>` của next-intl (`t.rich`): màu `--blue-bright`, không xuống dòng giữa cụm, gạch chân cong màu `--accent` dày 5px (SVG `aria-hidden`, `vector-effect: non-scaling-stroke`). Tiếng Hàn, Nhật, Trung lấy cách chữ 0 và đậm 700 từ token.
+- H1 duy nhất của trang, kiểu display (display-sm dưới 900px), `text-wrap: balance`, chuỗi `Home.title`. Mỗi ngôn ngữ đánh dấu cụm nhấn của nó bằng thẻ `<accent>` của next-intl (`t.rich`): màu `--blue-bright`, không xuống dòng giữa cụm, gạch chân cong màu `--accent` dày 5px (SVG `aria-hidden`, `vector-effect: non-scaling-stroke`). Tiếng Hàn, Nhật, Trung lấy cách chữ 0, đậm 700 và dòng 1.55 từ token. Tiếng Nhật và Trung không có dấu cách: H1 của hai ngôn ngữ này có `word-break: keep-all`, nên chỉ xuống dòng ở thẻ `<wbr></wbr>` mà chuỗi của nó đặt giữa các từ (`t.rich`), hay sau dấu câu; tiếng Hàn xuống dòng ở dấu cách.
 - Đoạn mô tả kiểu lead, màu `--ink-muted`, rộng tối đa 30rem, chuỗi `Home.lead`.
 - H1 nằm trong HTML của server và là LCP của trang (NFR4): hero là server component, không có JS phía khách. Tuyết của theme Giáng sinh vào CSS module này cùng Story theme dịp lễ.
 

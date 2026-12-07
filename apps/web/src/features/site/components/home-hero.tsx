@@ -35,6 +35,11 @@ function Accent(chunks: ReactNode) {
   );
 }
 
+/** A place where the H1 may break, in Japanese and Chinese, which have no spaces between their words. */
+function WordBreak() {
+  return <wbr />;
+}
+
 /**
  * The hero of the home page (USR-HOME01.9 to USR-HOME01.12): one screen tall, edge to edge, its text in the 1200px
  * column, under the header of the layout. A synchronous server component, so the H1, the LCP of the page (NFR4), is in
@@ -56,7 +61,7 @@ export function HomeHero() {
           {t('chip')}
         </p>
         {/* USR-HOME01.10: the one H1 of the page, with the primary keyword of its language (SEO section of the SPEC). */}
-        <h1 className={styles.title}>{t.rich('title', { accent: Accent })}</h1>
+        <h1 className={styles.title}>{t.rich('title', { accent: Accent, wbr: WordBreak })}</h1>
         {/* USR-HOME01.11 */}
         <p className={styles.lead}>{t('lead')}</p>
       </div>
