@@ -1,4 +1,3 @@
-import { clientEnv } from '~/config/env/client';
 import { logger } from '~/lib/logger/app-logger';
 
 // Tầng ANALYTICS — sự kiện SẢN PHẨM (feature usage, Web Vitals, conversion…). KHÁC Monitoring:
@@ -72,9 +71,11 @@ export function createBufferAnalyticsSink(): BufferAnalyticsSink {
 
 // Mặc định theo môi trường: dev → in qua Logger (DEV thấy ngay); test/prod → noop (prod cắm vendor
 // qua `configureAnalytics` lúc deploy). KHÔNG cần file bootstrap riêng như SPA (Next không có một
-// `main.tsx` chung cho client) → default tự gate theo `NODE_ENV`.
+// `main.tsx` chung cho client) → default tự gate theo `NODE_ENV`. It reads `process.env.NODE_ENV`, which
+// Next inlines, not `clientEnv`: t3-env builds on Zod, and no client chunk of the web may hold Zod (AC39,
+// NFR4 of PCAR-8).
 let currentSink: AnalyticsSink =
-  clientEnv.NODE_ENV === 'development' ? loggerAnalyticsSink : noopAnalyticsSink;
+  process.env.NODE_ENV === 'development' ? loggerAnalyticsSink : noopAnalyticsSink;
 let currentOptions: AnalyticsOptions = {};
 
 export function configureAnalytics(sink: AnalyticsSink, options: AnalyticsOptions = {}): void {

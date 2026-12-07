@@ -1,4 +1,3 @@
-import { clientEnv } from '~/config/env/client';
 import {
   consoleSink,
   createLogger,
@@ -12,15 +11,16 @@ import {
 // theo `NODE_ENV` + gắn sink mặc định. App code import `logger` ở đây; test import `createLogger`
 // + sink buffer trực tiếp (không đụng singleton này).
 //
-// ⭐ Isomorphic: CHỈ đọc `clientEnv.NODE_ENV` (biến `shared` — an toàn cả server lẫn client; KHÔNG
-// `import 'server-only'`, KHÔNG đọc biến server) → cùng MỘT `logger` dùng được ở instrumentation
+// ⭐ Isomorphic: CHỈ đọc `process.env.NODE_ENV` (Next inlines it in the client bundle; KHÔNG
+// `import 'server-only'`, KHÔNG đọc biến server). Not `clientEnv`: t3-env builds on Zod, and no client
+// chunk of the web may hold Zod (AC39, NFR4 of PCAR-8) → cùng MỘT `logger` dùng được ở instrumentation
 // (server), DAL (server) lẫn error boundary (client). Đó là lý do tầng log phải 0-dep + isomorphic:
 // `pino` (Node-only) sẽ VỠ nếu lọt vào bundle client → để dành (§18 chưa-làm), cắm qua một sink mới.
 
 // Prod chỉ giữ `info` trở lên (bớt ồn + rẻ); dev mở `debug`; test im hơn (chỉ `warn`/`error`) để log
 // app không làm rác output test.
 function resolveMinLevel(): LogLevel {
-  switch (clientEnv.NODE_ENV) {
+  switch (process.env.NODE_ENV) {
     case 'production':
       return 'info';
     case 'test':

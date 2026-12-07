@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 
 import {
   configureAnalytics,
@@ -10,6 +10,7 @@ import {
 
 afterEach(() => {
   resetAnalytics();
+  vi.unstubAllEnvs();
 });
 
 test('track routes to the configured sink with name / properties / timestamp', () => {
@@ -43,6 +44,35 @@ test('reset returns to a no-op sink', () => {
   const sink = createBufferAnalyticsSink();
   configureAnalytics(sink);
   resetAnalytics();
+  vi.unstubAllEnvs();
   track('after');
   expect(sink.events).toHaveLength(0);
+});
+
+// The default sink comes from `process.env.NODE_ENV`, which Next inlines in the client bundle: t3-env, which builds on
+// Zod, may not reach the client (AC39, NFR4 of PCAR-8).
+async function freshAnalyticsIn(nodeEnv: string) {
+  vi.stubEnv('NODE_ENV', nodeEnv);
+  vi.resetModules();
+  const analytics = await import('~/lib/analytics/analytics');
+  const appLogger = await import('~/lib/logger/app-logger');
+  const records: string[] = [];
+  appLogger.configureLoggerSink({ write: (record) => records.push(record.message) });
+  return { analytics, records };
+}
+
+test('in development the default sink logs each event', async () => {
+  const { analytics, records } = await freshAnalyticsIn('development');
+
+  analytics.track('cta_clicked');
+
+  expect(records).toEqual(['analytics.track']);
+});
+
+test('in production the default sink drops every event until a vendor is configured', async () => {
+  const { analytics, records } = await freshAnalyticsIn('production');
+
+  analytics.track('cta_clicked');
+
+  expect(records).toEqual([]);
 });
