@@ -52,7 +52,8 @@ export function generateStaticParams() {
  *    the cached site settings, so a new brand shows without a new build; a page with no title gets the brand alone;
  *  - the Open Graph of the site in the language of the page and the large image Twitter card (AC32); a page that is
  *    indexed sets its own Open Graph. Ảnh OG KHÔNG khai tay: lấy tự động từ `opengraph-image.tsx` (file convention);
- *  - the naver-site-verification tag, only when NAVER_SITE_VERIFICATION has a value (SEO section of the SPEC, Q32).
+ *  - the naver-site-verification tag, only when NAVER_SITE_VERIFICATION has a value (SEO section of the SPEC, Q32);
+ *  - `noindex` on every page while SITE_INDEXING, the indexing flag of the environment, is off (AC34).
  */
 export async function generateMetadata({
   params,
@@ -69,6 +70,7 @@ export async function generateMetadata({
     brandName,
     siteUrl: getSiteUrl(),
     naverSiteVerification: env.NAVER_SITE_VERIFICATION,
+    indexing: env.SITE_INDEXING,
   });
 }
 

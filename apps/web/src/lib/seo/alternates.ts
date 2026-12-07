@@ -30,10 +30,22 @@ export function localizedPathnames(href: string): Record<string, string> {
 export function localizedAlternates(localeInput: string, href: string): Metadata['alternates'] {
   return {
     canonical: localizedPathname(localeInput, href),
-    languages: {
-      ...localizedPathnames(href),
-      'x-default': getPathname({ locale: defaultLocale, href }),
-    },
+    languages: languageAlternates(href),
+  };
+}
+
+/** The hreflang Google reads as the version for a reader whose language matches none of the others. */
+const X_DEFAULT = 'x-default';
+
+/**
+ * The pathname of a logical href in each of the six languages, and `x-default` to the default language `/en`, keyed by
+ * hreflang (SEO section of the SPEC of PCAR-8): the one set that the hreflang links of a page and the `xhtml:link` of
+ * its URLs in the sitemap both list (AC32, AC33).
+ */
+export function languageAlternates(href: string): Record<string, string> {
+  return {
+    ...localizedPathnames(href),
+    [X_DEFAULT]: getPathname({ locale: defaultLocale, href }),
   };
 }
 
