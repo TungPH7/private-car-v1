@@ -2,7 +2,8 @@
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
 // - the pages /en and /ja of the perf server (serve.mjs), 3 runs of each;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
-// - scores and metrics compared on the median run;
+// - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
+//   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
 // - the audits that only pass or fail (Crawling & Indexing, Content best practices, Accessibility) required in all 3 runs,
 //   each asserted by name, so a failing run names the audit that fell.
 const { PERF_WEB_URL } = require('./perf-ports.cjs');
@@ -96,7 +97,7 @@ const ACCESSIBILITY_AUDITS = [
 ];
 
 /** @param {Record<string, number>} threshold @returns {[string, Record<string, unknown>]} */
-const onMedianRun = (threshold) => ['error', { ...threshold, aggregationMethod: 'median-run' }];
+const onMedian = (threshold) => ['error', { ...threshold, aggregationMethod: 'median' }];
 /** @type {[string, Record<string, unknown>]} */
 const inEveryRun = ['error', { minScore: 1, aggregationMethod: 'pessimistic' }];
 
@@ -111,12 +112,12 @@ function lighthouseConfig({ name, settings, performance, metrics }) {
   /** @type {Record<string, [string, Record<string, unknown>]>} */
   const assertions = {};
   for (const audit of [...SEO_AUDITS, ...ACCESSIBILITY_AUDITS]) assertions[audit] = inEveryRun;
-  assertions['categories:performance'] = onMedianRun({ minScore: performance });
+  assertions['categories:performance'] = onMedian({ minScore: performance });
   for (const category of ['accessibility', 'best-practices', 'seo']) {
-    assertions[`categories:${category}`] = onMedianRun({ minScore: 1 });
+    assertions[`categories:${category}`] = onMedian({ minScore: 1 });
   }
   for (const [audit, maxNumericValue] of Object.entries(metrics)) {
-    assertions[audit] = onMedianRun({ maxNumericValue });
+    assertions[audit] = onMedian({ maxNumericValue });
   }
 
   return {
