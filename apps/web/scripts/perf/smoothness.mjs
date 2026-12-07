@@ -1,8 +1,11 @@
 // The smoothness check of AC40 (NFR2 of PCAR-8, plan "Measuring speed and smoothness"): Playwright drives the stable
 // Google Chrome, not the Chromium of Playwright, over the Chrome DevTools Protocol, scrolls each measured page from the
 // top to the bottom while Chrome records a trace, and trace-frames.mjs judges the frames of the trace.
-// - mobile: 390 × 844, CPU 4 times slower, 4G, a synthetic touch scroll;
+// - mobile: 390 × 844 at DPR 3, CPU 4 times slower, 4G, a synthetic mouse wheel scroll;
 // - desktop: 1440 × 900, Wi-Fi, a synthetic mouse wheel scroll.
+// Both scroll with the wheel: on Chrome for Windows, a synthetic touch gesture fires touchstart and never touchmove,
+// so it never scrolls the page. The wheel scrolls it on Windows and on the Linux runner of CI alike, and the mobile
+// profile keeps its screen, CPU and network.
 // Each page and device runs 3 times, after one scroll that is not judged and warms the browser up, and every run must
 // pass. A run whose gesture did not take the page to its end
 // fails too: it measured no scroll. The traces go to .perf-traces/, an artifact of the run in CI (AC41).
@@ -62,7 +65,7 @@ export const DEVICES = {
     },
     cpuThrottlingRate: 4,
     network: NETWORK_4G,
-    gestureSourceType: 'touch',
+    gestureSourceType: 'mouse',
   },
   desktop: {
     context: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
@@ -123,8 +126,7 @@ async function measure(browser, device, url, tracePath) {
       });
     }
     await page.evaluate((label) => console.timeStamp(label), SCROLL_START_MARK);
-    // A touch gesture starts low on the screen and moves up; a wheel gesture turns down. Either way yDistance < 0
-    // scrolls the page down.
+    // A wheel gesture with yDistance < 0 turns down and scrolls the page down.
     await cdp.send('Input.synthesizeScrollGesture', {
       x: Math.round(width / 2),
       y: Math.round(height * 0.75),
