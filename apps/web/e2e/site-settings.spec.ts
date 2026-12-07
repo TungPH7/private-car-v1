@@ -5,14 +5,22 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { collectErrors, ENGINES, newEngineContext } from './support/engines';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
-import { buildWeb, startStubApi, startWeb, type StubApi, STUB_WEB_URL } from './support/stub-site';
+import {
+  buildWeb,
+  startStubApi,
+  startWeb,
+  type StubApi,
+  STUB_REVALIDATE_SECRET,
+  STUB_WEB_URL,
+} from './support/stub-site';
 
 // The brand and the contact channels of the web come from the configuration of the api (Story PCAR-17 of PCAR-8),
 // "Chat with us" of the header too (PCAR-20, AC4):
 // the footer (USR-HOME01.14, .15, .19), the <title>, Open Graph and JSON-LD show the values of the api (AC30); a channel
 // with no value, or a malformed one, has no link anywhere (AC31, NFR11); and the page answers 200 when the api does not
-// answer, with the last values it read or the defaults of the web (AC25, NFR6). Tags and metadata are read on the HTML
-// of the response, before any script runs (SEO section of the SPEC).
+// answer, with the last values it read or the defaults of the web (AC25, NFR6). When the values change in the api, the
+// api calls the revalidation webhook of the web, and the web shows the new values within 30 seconds (AC30, NFR5, NFR12,
+// PCAR-35). Tags and metadata are read on the HTML of the response, before any script runs (SEO section of the SPEC).
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
@@ -162,7 +170,7 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
 });
 
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
-test.describe('AC25 and AC31 on a stub api @local', () => {
+test.describe('AC25, AC30 and AC31 on a stub api @local', () => {
   test.describe.configure({ mode: 'serial', timeout: 300_000 });
 
   let api: StubApi | undefined;
@@ -351,5 +359,75 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
       ['WhatsApp', 'https://wa.me/15555550100'],
       ['Call', 'tel:+15555550102'],
     ]);
+  });
+
+  // The values the api holds after the owner changes them; the web still holds Stub Coast Cars, fresh for 15 minutes.
+  const CHANGED_SETTINGS = {
+    brandName: 'Harbor Night Rides',
+    holidayTheme: 'default',
+    contactChannels: { whatsapp: '15555550199', zalo: '84901234567' },
+    updatedAt: '2026-12-07T09:30:00Z',
+  };
+
+  test('AC30 a call of the webhook without the secret, or by GET, changes nothing on the page', async ({
+    page,
+  }) => {
+    api?.setMode({ kind: 'answer', body: CHANGED_SETTINGS });
+
+    const wrongSecret = await page.request.post(`${STUB_WEB_URL}/api/revalidate`, {
+      headers: { authorization: `Bearer ${'0'.repeat(64)}` },
+      data: { tags: ['brand', 'holiday-theme'] },
+    });
+    expect(wrongSecret.status()).toBe(401);
+    expect(await wrongSecret.json()).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
+
+    const get = await page.request.get(`${STUB_WEB_URL}/api/revalidate`);
+    expect(get.status()).toBe(405);
+    expect(get.headers()['allow']).toBe('POST');
+
+    const html = await (await page.request.get(`${STUB_WEB_URL}/en`)).text();
+    expect(titleOf(html)).toMatch(/ · Stub Coast Cars$/);
+  });
+
+  test('AC30 once the api calls the webhook, the page shows the new brand and channels within 30 seconds', async ({
+    page,
+  }) => {
+    api?.setMode({ kind: 'answer', body: CHANGED_SETTINGS });
+
+    // The call the api makes when it starts: both tags, with the secret of the environment.
+    const webhook = await page.request.post(`${STUB_WEB_URL}/api/revalidate`, {
+      headers: { authorization: `Bearer ${STUB_REVALIDATE_SECRET}` },
+      data: { tags: ['brand', 'holiday-theme'] },
+    });
+    expect(webhook.status()).toBe(200);
+    expect(await webhook.json()).toEqual({ revalidated: ['brand', 'holiday-theme'] });
+
+    await expect
+      .poll(async () => titleOf(await (await page.request.get(`${STUB_WEB_URL}/en`)).text()), {
+        timeout: 30_000,
+        intervals: [1_000],
+      })
+      .toMatch(/ · Harbor Night Rides$/);
+
+    const response = await page.goto(`${STUB_WEB_URL}/en`);
+    const html = (await response?.text()) ?? '';
+    expect(ogSiteNameOf(html)).toBe('Harbor Night Rides');
+    expect(entity(html, 'Organization')).toMatchObject({ name: 'Harbor Night Rides' });
+    expect(entity(html, 'Organization')).not.toHaveProperty('telephone');
+    expect(entity(html, 'WebSite')).toMatchObject({ name: 'Harbor Night Rides' });
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Harbor Night Rides' }),
+    ).toHaveText('Harbor Night Rides');
+    await expect(page.getByRole('contentinfo').locator('.ld-wordmark')).toHaveText(
+      'Harbor Night Rides',
+    );
+    expect(await footerChannels(page)).toEqual([
+      ['WhatsApp', 'https://wa.me/15555550199'],
+      ['Zalo', 'https://zalo.me/84901234567'],
+    ]);
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Chat with us' }),
+    ).toHaveAttribute('href', 'https://wa.me/15555550199');
+    expect(html).not.toContain('tel:');
   });
 });

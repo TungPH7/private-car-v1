@@ -209,7 +209,7 @@ lập tức** kèm thông báo rõ, thay vì lỗi mơ hồ lúc chạy.
 | `SITE_INDEXING`        | **server** | Cờ lập chỉ mục: chỉ đúng `true` mới bật.                                                       |
 | `GA4_MEASUREMENT_ID`   | **server** | Mã GA4 (`G-…`). Sai định dạng thì coi như không có, log WARN lúc khởi động.                    |
 | `GOOGLE_ADS_ID`        | **server** | Mã Google Ads (`AW-…`). Như `GA4_MEASUREMENT_ID`.                                              |
-| `REVALIDATE_SECRET`    | **server** | Secret của webhook làm mới, ≥ 32 byte, cùng giá trị với api. Thiếu hay ngắn thì log ERROR lúc khởi động. |
+| `REVALIDATE_SECRET`    | **server** | Secret của webhook làm mới `POST /api/revalidate`, ≥ 32 byte, cùng giá trị với api. Thiếu hay ngắn thì log ERROR lúc khởi động, và webhook trả 503 cho mọi lần gọi. |
 | `NAVER_SITE_VERIFICATION` | **server** | Mã xác minh Naver, chỉ ở Production.                                                       |
 
 Web không dùng biến `NEXT_PUBLIC_*` nào: Next ghi chúng vào lúc build, mà deployer dựng một image cho mọi môi trường.
@@ -286,7 +286,7 @@ phần động stream sau) — đây là tiêu chí phải giữ khi thêm tính
 src/
 ├── app/                  # CHỈ routing (App Router). Page mỏng — không có business logic.
 │   ├── [locale]/         #   mọi trang nằm dưới locale: /en, /vi
-│   └── api/              #   Route Handlers (endpoint BFF cho client)
+│   └── api/              #   Route Handlers: revalidate/ là webhook làm mới mà api gọi (POST /api/revalidate)
 ├── features/             # mỗi domain nghiệp vụ = một "ốc đảo" độc lập
 │   └── product/          # ⭐ SLICE THAM CHIẾU — copy khuôn này khi thêm feature mới
 │       ├── model/        #     type + schema Zod + logic thuần (dễ test nhất)
