@@ -1,6 +1,8 @@
-import {
-  type ContactChannel,
-  type ContactChannelValues,
+// A type import: the client loads this file (the footer and the mobile menu), and the schema file runs Zod, which is
+// server-only in the web. Under `verbatimModuleSyntax`, `import { type … }` would still run that file.
+import type {
+  ContactChannel,
+  ContactChannelValues,
 } from '~/lib/site-settings/site-settings-schema';
 
 /**
