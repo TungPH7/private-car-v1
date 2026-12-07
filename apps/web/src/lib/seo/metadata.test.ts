@@ -23,6 +23,7 @@ describe('buildSiteMetadata', () => {
     locale: 'en',
     brandName: 'Lantern Drivers',
     siteUrl: 'https://private-car-v1-dev.ao.t2g.io.vn',
+    indexing: true,
   };
 
   test('resolves relative URLs against the public URL of the environment', () => {
@@ -62,6 +63,17 @@ describe('buildSiteMetadata', () => {
 
   test('writes no naver-site-verification tag when the environment has no code', () => {
     expect(buildSiteMetadata(site)).not.toHaveProperty('verification');
+  });
+
+  test('AC34 marks every page noindex while the indexing flag of the environment is off', () => {
+    expect(buildSiteMetadata({ ...site, indexing: false }).robots).toEqual({
+      index: false,
+      follow: false,
+    });
+  });
+
+  test('AC34 lets every page be indexed once the indexing flag is on', () => {
+    expect(buildSiteMetadata({ ...site, indexing: true })).not.toHaveProperty('robots');
   });
 });
 

@@ -1,24 +1,31 @@
 import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
-import { absoluteUrl, getSiteUrl } from '~/lib/seo/site-url';
+import { env } from '~/config/env/server';
+import { absoluteUrl } from '~/lib/seo/site-url';
+
+/** Every crawler: robots.txt has one group, with no group of its own for any bot, AI bots included (Q33 of the SPEC). */
+const EVERY_CRAWLER = '*';
+/** The path that covers the whole site. */
+const WHOLE_SITE = '/';
 
 /**
- * `app/robots.ts` (folder 21) → Next serve `/robots.txt`.
+ * `/robots.txt` of the web (SEO section of the SPEC of PCAR-8, "Chung cho mọi trang của web"):
+ *  - indexing flag on: one `User-agent: *` group that may crawl every path, and the `Sitemap:` line with the absolute
+ *    URL of the sitemap (AC33);
+ *  - indexing flag off, the default of every host until the launch: one group that blocks every crawler (AC34). The
+ *    pages carry `noindex` too, from the metadata of the `[locale]` layout.
  *
- * ⭐ Chỉ `disallow: /api/*` (BFF endpoints — không phải nội dung để index). KHÔNG disallow các trang
- * riêng tư (login/account/...) ở đây: robots `Disallow` chỉ CHẶN CRAWL, KHÔNG gỡ khỏi index — muốn
- * "đừng index" thì để Google CRAWL ĐƯỢC rồi đọc `<meta robots noindex>` (đã đặt qua `buildPageMetadata
- * index:false`). Disallow một URL đã lỡ index còn khiến Google không thấy thẻ noindex → mắc kẹt.
- *
- * `host` + `sitemap` dùng URL TUYỆT ĐỐI (origin công khai từ env). The file renders at request time, after
- * `connection()`, so each environment lists its own URLs, read from SITE_URL when the server runs (NFR15, ADR-0002).
+ * The flag and the site URL are the SITE_INDEXING and SITE_URL of the running server, read at request time after
+ * `connection()`, so one build serves every environment (NFR15, ADR-0002).
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   await connection();
+  if (!env.SITE_INDEXING) {
+    return { rules: { userAgent: EVERY_CRAWLER, disallow: WHOLE_SITE } };
+  }
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/api/'] },
+    rules: { userAgent: EVERY_CRAWLER, allow: WHOLE_SITE },
     sitemap: absoluteUrl('/sitemap.xml'),
-    host: getSiteUrl(),
   };
 }

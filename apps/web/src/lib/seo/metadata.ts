@@ -15,6 +15,9 @@ const TWITTER_CARD = 'summary_large_image';
 /** The images of Open Graph, such as those Next resolves from the `opengraph-image` file of a parent segment. */
 export type OpenGraphImages = NonNullable<Metadata['openGraph']>['images'];
 
+/** The robots tag of every page while the indexing flag of the environment is off (AC34). */
+const NOT_INDEXED: NonNullable<Metadata['robots']> = { index: false, follow: false };
+
 /** The name of the meta tag Naver Search Advisor verifies the site with. */
 const NAVER_VERIFICATION_TAG = 'naver-site-verification';
 
@@ -38,6 +41,8 @@ type BuildSiteMetadataInput = {
   siteUrl: string;
   /** The code of the naver-site-verification tag, set on Production only (Q32 of the SPEC). */
   naverSiteVerification?: string | undefined;
+  /** The indexing flag of the environment, SITE_INDEXING: off on every host until the launch (AC34). */
+  indexing: boolean;
 };
 
 /**
@@ -47,13 +52,16 @@ type BuildSiteMetadataInput = {
  *  - the title template `%s · <brand>`, and the brand alone for a page with no title (AC30);
  *  - the Open Graph of the site in the language of the page, and the large image Twitter card (AC32);
  *  - no meta description: every indexed page has its own, and the error pages are not indexed;
- *  - the naver-site-verification tag, only when the environment has its code.
+ *  - the naver-site-verification tag, only when the environment has its code;
+ *  - `noindex, nofollow` on every page while the indexing flag of the environment is off (AC34). No page under the
+ *    layout sets `robots` of its own then, so the tag of the layout reaches every one of them.
  */
 export function buildSiteMetadata({
   locale,
   brandName,
   siteUrl,
   naverSiteVerification,
+  indexing,
 }: BuildSiteMetadataInput): Metadata {
   return {
     metadataBase: new URL(siteUrl),
@@ -64,6 +72,7 @@ export function buildSiteMetadata({
     ...(naverSiteVerification
       ? { verification: { other: { [NAVER_VERIFICATION_TAG]: naverSiteVerification } } }
       : {}),
+    ...(indexing ? {} : { robots: NOT_INDEXED }),
   };
 }
 

@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import {
+  languageAlternates,
   localizedAlternates,
   localizedPathname,
   localizedPathnames,
@@ -38,6 +39,20 @@ describe('localizedPathnames', () => {
       'zh-Hans': '/zh',
       ja: '/ja',
       fr: '/fr',
+    });
+  });
+});
+
+describe('languageAlternates', () => {
+  test('maps the six languages and x-default, the default language, to the path of the page in each', () => {
+    expect(languageAlternates('/')).toEqual({
+      en: '/en',
+      vi: '/vi',
+      ko: '/ko',
+      'zh-Hans': '/zh',
+      ja: '/ja',
+      fr: '/fr',
+      'x-default': '/en',
     });
   });
 });
