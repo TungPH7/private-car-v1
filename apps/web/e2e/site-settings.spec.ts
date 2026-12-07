@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
+import { collectErrors, ENGINES, newEngineContext } from './support/engines';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
 import { buildWeb, startStubApi, startWeb, type StubApi, STUB_WEB_URL } from './support/stub-site';
 
@@ -297,6 +298,38 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
       await expectHeaderInsideGlass(page, `${locale} with Chat with us`);
     }
   });
+
+  // The dev server of the other tests of AC7 allows eval, which React needs there; production does not, and Firefox
+  // logs every eval the CSP blocks as an error of the console (QA of PCAR-23). WebKit is not here: the CSP of
+  // production upgrades http subresources to https, which WebKit does on http://localhost too, so this server cannot
+  // serve it; it runs on the dev server and on the environments.
+  for (const engine of ['chromium', 'firefox'] as const) {
+    test(`AC7 ${engine} shows the home page with no console error under the CSP of production`, async () => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        for (const viewport of [
+          { width: 390, height: 844 },
+          { width: 1440, height: 900 },
+        ]) {
+          const context = await newEngineContext(browser, { viewport, baseURL: STUB_WEB_URL });
+          const page = await context.newPage();
+          const errors = collectErrors(page);
+
+          const response = await page.goto('/en');
+          expect(response?.headers()['content-security-policy']).not.toContain('unsafe-eval');
+          // Hydrated: the theme switch of the footer presses the choice saved.
+          await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(
+            1,
+          );
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+          expect(errors, `${viewport.width}px`).toEqual([]);
+          await context.close();
+        }
+      } finally {
+        await browser.close();
+      }
+    });
+  }
 
   test('AC25 the page answers 200 with the last values it read when the api stops answering', async ({
     page,
