@@ -12,12 +12,12 @@ Proposed with the plan of PCAR-8, changed on PR #42 of PCAR-32; it takes effect 
 
 ## Context
 
-- AC39 đòi FCP ≤ 0,9 s ở mobile và ≤ 0,3 s ở desktop, ở lần đo trung vị. Lúc chọn cờ này, ngưỡng của desktop là 0,2 s và bạn giữ nó. Ngày 2026-12-07, sau lần chạy đầu của check CI (PCAR-34, PR #47), bạn nới ngưỡng desktop lên 0,3 s và giữ 0,9 s của mobile.
+- AC39 đòi FCP ≤ 0,9 s ở mobile và ≤ 0,3 s ở desktop, ở trung vị của FCP qua 3 lần đo (NFR1; tới ngày 2026-12-07 là FCP của lần trung vị mà Lighthouse CI chọn). Lúc chọn cờ này, ngưỡng của desktop là 0,2 s và bạn giữ nó. Ngày 2026-12-07, sau lần chạy đầu của check CI (PCAR-34, PR #47), bạn nới ngưỡng desktop lên 0,3 s và giữ 0,9 s của mobile.
 - `perf:lighthouse` của PCAR-32 đo trang của Phase 2 với cấu hình mặc định của Next 16.4.6, ngày 2026-12-07:
   - mobile: FCP 912–918 ms, vượt ngưỡng 12–18 ms;
   - desktop: FCP 251–261 ms, vượt ngưỡng 0,2 s lúc đó 51–61 ms.
 - Lighthouse chỉ ra 3 file CSS chặn render, tổng 8,9 KB sau nén, và ước bỏ chúng thì FCP ở mobile nhanh hơn 300 ms. Cái tốn là vòng request đi lấy CSS, không phải kích thước của CSS. Ở desktop, không bỏ được vòng request đó thì khó đạt 0,2 s, ngưỡng lúc đó.
-- Với ngưỡng mới, cờ này vẫn cần cho mobile: không có cờ, FCP mobile là 912–918 ms, quá 0,9 s; có cờ, lần trung vị trên runner của CI là 796–808 ms. Ở desktop, cấu hình mặc định cho 251–261 ms ở máy, dưới 0,3 s, nhưng chưa đo không có cờ trên runner của CI; có cờ, CI cho 218–241 ms.
+- Với ngưỡng mới, cờ này vẫn cần cho mobile: không có cờ, FCP mobile là 912–918 ms, quá 0,9 s; có cờ, lần trung vị mà Lighthouse CI chọn (`'median-run'`) trên runner của CI là 796–808 ms. Ở desktop, cấu hình mặc định cho 251–261 ms ở máy, dưới 0,3 s, nhưng chưa đo không có cờ trên runner của CI; có cờ, CI cho 218–241 ms.
 - Web viết CSS thuần, với token, CSS Modules và class `ld-*` (ADR-0003). Next gom chúng thành file CSS và chèn thẻ `<link rel="stylesheet">` vào `<head>`.
 - Luật §0.5 [MUST] của `apps/web/docs/coding-conventions/v1/00-tech-stack.md` cấm mọi cờ `experimental.*` ảnh hưởng runtime, vì cờ experimental đổi hành vi giữa các bản patch. Hai ngoại lệ đã duyệt đều không vào runtime. Muốn dùng một cờ experimental thì phải bàn trước, ghi lý do và kế hoạch gỡ.
 - Next 16.4.6 có `experimental.inlineCss`: mọi chỗ Next chèn `<link>` cho CSS thì nó viết thẻ `<style>` (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/inlineCss.md`).
