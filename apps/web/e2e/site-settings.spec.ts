@@ -197,7 +197,8 @@ test.describe('AC25 and AC31 on a stub api @local', () => {
     await page.goto(`${STUB_WEB_URL}/en`);
 
     const banner = page.getByRole('banner');
-    await expect(banner.locator('.ld-wordmark')).toHaveText('Lantern Drivers');
+    // The link of the bar: the closed mobile menu, inside the banner too, holds a second wordmark (PCAR-22).
+    await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toBeVisible();
     await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
     expect(await banner.innerHTML()).not.toContain('wa.me');
   });

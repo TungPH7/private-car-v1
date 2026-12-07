@@ -1,12 +1,10 @@
 {
   "Home": {
-    "metaTitle": "Server-first enterprise foundation",
-    "metaDescription": "Explore a production-grade Next.js 16 starter: App Router, React Server Components, BFF data access, i18n, auth, and SEO — built step by step.",
-    "heroAlt": "tungph7 codebase — Next.js 16 server-first foundation banner",
-    "tagline": "Phase 1.1 — Server-first core foundation (UI-agnostic).",
-    "currentLanguage": "Current language (from URL): {locale}",
-    "localesSupported": "{count, plural, one {# language supported} other {# languages supported}}",
-    "environmentLabel": "Environment:"
+    "metaTitle": "Private car with driver in Central Vietnam",
+    "metaDescription": "Private car with driver in Central Vietnam: Da Nang, Hoi An, Hue. Airport transfers, Hai Van Pass, day trips, fixed price per car. Chat with us to book.",
+    "chip": "Da Nang · Hoi An · Hue",
+    "title": "Private car with driver across <accent>Central Vietnam</accent>",
+    "lead": "Airport transfers, the Hai Van Pass and day trips in a 4- or 7-seat car, with a fixed price per car and stops wherever you like."
   },
   "Seo": {
     "siteDescription": "A from-zero, server-first enterprise foundation built on Next.js 16 — App Router, React Server Components, type-safe i18n, and a UI-agnostic core.",

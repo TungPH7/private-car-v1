@@ -1,0 +1,154 @@
+/* The hero of the home page (USR-HOME01.9 to USR-HOME01.12), `ld-hero ld-hero--full` of the design of PCAR-8: edge to
+   edge, one screen tall, its text in the 1200px column. The header of the layout sits on top of it: the hero starts
+   under the bar, its photo at the top of the page, as the prototype draws the bar inside the hero.
+
+   The offsets and the fades of the photo are the values of the prototype (design/USR-HOME01.html), in rem:
+   - desktop: text from 136px at the top; the photo fades from right to left, and comes back as a band 300px to 140px
+     above the bottom;
+   - mobile: text from 300px; the photo shows down to 200px and fades out by 330px, and its band at the bottom shows
+     from 380px to 220px above the bottom.
+   In the prototype the search bar of Epic F03 lies on that band. Until it comes, the text never goes down onto the
+   band, where the muted lead would fall under the 4.5:1 of WCAG AA on the blue of the sea: the bottom padding of the
+   hero is the height of the band (300px, 380px on mobile), not the 184px and 24px of the prototype. So on a short
+   screen the hero grows past one screen rather than put its text on the photo. */
+
+/* Mobile first: under 900px. */
+.hero {
+  /* The height of the bar above the hero, which the hero slides under: its top offset and the height of the header. */
+  --bar-height: calc(var(--space-2) + var(--header-h));
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--bar-height));
+  padding: 18.75rem var(--space-4) 23.75rem;
+  background: var(--bg);
+}
+
+/* USR-HOME01.12: the placeholder photo, ld-photo of the design. A mask only reads the alpha of its gradients, so black
+   and transparent here are no colours of the page. */
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--photo-sea);
+  -webkit-mask-image:
+    linear-gradient(to bottom, black 12.5rem, transparent 20.625rem),
+    linear-gradient(to top, black 13.75rem, transparent 23.75rem);
+  mask-image:
+    linear-gradient(to bottom, black 12.5rem, transparent 20.625rem),
+    linear-gradient(to top, black 13.75rem, transparent 23.75rem);
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+/* USR-HOME01.9: the chip is a paragraph, with no margin of its own: the gap of the column spaces it. */
+.chip {
+  margin: 0;
+}
+
+/* USR-HOME01.10: the display style, display-sm under 900px. Korean, Japanese and Chinese take a tracking of 0 and a
+   weight of 700 from the tokens (base.css). */
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--tracking-display-sm);
+  text-wrap: balance;
+}
+
+/* The highlighted words: blue-bright, large text only, on one line, with a curved underline in the accent colour. */
+.accent {
+  position: relative;
+  color: var(--blue-bright);
+  white-space: nowrap;
+}
+
+.accent svg {
+  position: absolute;
+  bottom: -0.17em;
+  left: 0;
+  width: 100%;
+  height: 0.3em;
+  overflow: visible;
+}
+
+/* 5px thick whatever the width of the words, as the design gives it. */
+.accent path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Under 360px the highlighted words of the longest H1, "centre du Vietnam" in French, would not fit on one line at
+   36px: the H1 takes the h2 step of the type scale, 32px. */
+@media (max-width: 359px) {
+  .title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+}
+
+/* USR-HOME01.11: the lead style, 480px wide at most. */
+.lead {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    /* The x of the text: 32px inside the 1200px column, at least 24px from the edges of the screen. */
+    --hero-x: max(var(--space-6), calc((100% - var(--content-max)) / 2 + var(--space-8)));
+    --bar-height: calc(var(--space-4) + var(--header-h));
+
+    justify-content: center;
+    padding: 8.5rem var(--hero-x) 18.75rem;
+  }
+
+  .photo {
+    -webkit-mask-image:
+      linear-gradient(to left, black 34%, transparent 62%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
+    mask-image:
+      linear-gradient(to left, black 34%, transparent 62%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
+  }
+
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+}
+
+/* Between 900px and the width of the column the text starts 24px from the edge, so the fade of the prototype, drawn at
+   1440px, would reach under the lead; there the photo starts where the lead ends at most (480px from 24px). */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .photo {
+    -webkit-mask-image:
+      linear-gradient(to left, black 20%, transparent 40%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
+    mask-image:
+      linear-gradient(to left, black 20%, transparent 40%),
+      linear-gradient(to top, black 8.75rem, transparent 18.75rem);
+  }
+}
