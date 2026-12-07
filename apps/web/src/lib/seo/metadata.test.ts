@@ -1,52 +1,125 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { buildPageMetadata } from '~/lib/seo/metadata';
+import { buildPageMetadata, buildSiteMetadata } from '~/lib/seo/metadata';
 
-// buildPageMetadata → localizedAlternates → getPathname (next-intl). Mock như alternates.test.ts
-// (createNavigation không resolve `next/navigation` trong Vitest); kiểm logic ghép metadata của ta.
+// The head tags of the web (SEO section of the SPEC of PCAR-8, "Chung cho mọi trang của web" and USR-HOME01; AC32).
+// buildPageMetadata → localizedAlternates → getPathname (next-intl). Mock như alternates.test.ts (createNavigation
+// không resolve `next/navigation` trong Vitest); kiểm logic ghép metadata của ta.
 vi.mock('~/i18n/navigation', () => ({
   getPathname: ({ locale, href }: { locale: string; href: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
 
-describe('buildPageMetadata', () => {
-  test('indexable page → title + description + alternates (canonical/hreflang), no robots', () => {
-    const md = buildPageMetadata({
-      locale: 'en',
-      title: 'Products',
-      description: 'desc',
-      pathname: '/products',
+const HOME_VI = {
+  locale: 'vi',
+  brandName: 'Lantern Drivers',
+  title: 'Thuê xe riêng có tài xế ở miền Trung',
+  description: 'Thuê xe riêng có tài xế miền Trung: Đà Nẵng, Hội An, Huế.',
+  pathname: '/',
+};
+
+describe('buildSiteMetadata', () => {
+  const site = {
+    locale: 'en',
+    brandName: 'Lantern Drivers',
+    siteUrl: 'https://private-car-v1-dev.ao.t2g.io.vn',
+  };
+
+  test('resolves relative URLs against the public URL of the environment', () => {
+    expect(buildSiteMetadata(site).metadataBase).toEqual(
+      new URL('https://private-car-v1-dev.ao.t2g.io.vn'),
+    );
+  });
+
+  test('AC30 puts the brand of the configuration last in every title, and alone where a page has none', () => {
+    expect(buildSiteMetadata({ ...site, brandName: 'Hoi An Cars' }).title).toEqual({
+      default: 'Hoi An Cars',
+      template: '%s · Hoi An Cars',
     });
-    expect(md.title).toBe('Products');
-    expect(md.description).toBe('desc');
-    expect(md.alternates).toEqual({
-      canonical: '/en/products',
+  });
+
+  test('AC32 gives every page a large image Twitter card and the Open Graph of the site in its language', () => {
+    const metadata = buildSiteMetadata({ ...site, locale: 'zh' });
+
+    expect(metadata.twitter).toEqual({ card: 'summary_large_image' });
+    expect(metadata.openGraph).toEqual({
+      type: 'website',
+      siteName: 'Lantern Drivers',
+      locale: 'zh_CN',
+      alternateLocale: ['en_US', 'vi_VN', 'ko_KR', 'ja_JP', 'fr_FR'],
+    });
+  });
+
+  test('has no meta description of its own: the error pages are not indexed and need none', () => {
+    expect(buildSiteMetadata(site)).not.toHaveProperty('description');
+  });
+
+  test('writes the naver-site-verification tag when the environment has its code', () => {
+    expect(buildSiteMetadata({ ...site, naverSiteVerification: 'abc123' }).verification).toEqual({
+      other: { 'naver-site-verification': 'abc123' },
+    });
+  });
+
+  test('writes no naver-site-verification tag when the environment has no code', () => {
+    expect(buildSiteMetadata(site)).not.toHaveProperty('verification');
+  });
+});
+
+describe('buildPageMetadata', () => {
+  test('AC32 gives the title and the meta description of the page', () => {
+    const metadata = buildPageMetadata(HOME_VI);
+
+    expect(metadata.title).toBe('Thuê xe riêng có tài xế ở miền Trung');
+    expect(metadata.description).toBe(HOME_VI.description);
+  });
+
+  test('AC32 gives the canonical of the page itself, and hreflang to the six languages and x-default to /en', () => {
+    expect(buildPageMetadata(HOME_VI).alternates).toEqual({
+      canonical: '/vi',
       languages: {
-        en: '/en/products',
-        vi: '/vi/products',
-        ko: '/ko/products',
-        'zh-Hans': '/zh/products',
-        ja: '/ja/products',
-        fr: '/fr/products',
-        'x-default': '/en/products',
+        en: '/en',
+        vi: '/vi',
+        ko: '/ko',
+        'zh-Hans': '/zh',
+        ja: '/ja',
+        fr: '/fr',
+        'x-default': '/en',
       },
     });
-    expect(md.robots).toBeUndefined();
+  });
+
+  test('AC32 gives the Open Graph of the page: its own title without the brand, its description, url and locale', () => {
+    expect(buildPageMetadata(HOME_VI).openGraph).toEqual({
+      type: 'website',
+      siteName: 'Lantern Drivers',
+      title: 'Thuê xe riêng có tài xế ở miền Trung',
+      description: HOME_VI.description,
+      url: '/vi',
+      locale: 'vi_VN',
+      alternateLocale: ['en_US', 'ko_KR', 'zh_CN', 'ja_JP', 'fr_FR'],
+    });
+  });
+
+  test('an indexed page sets no robots tag of its own', () => {
+    expect(buildPageMetadata(HOME_VI).robots).toBeUndefined();
   });
 
   test('noindex page → robots noindex/nofollow, no alternates', () => {
-    const md = buildPageMetadata({
-      locale: 'en',
-      title: 'Account',
-      pathname: '/account',
-      index: false,
-    });
-    expect(md.robots).toEqual({ index: false, follow: false });
-    expect(md.alternates).toBeUndefined();
+    const metadata = buildPageMetadata({ ...HOME_VI, pathname: '/account', index: false });
+
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
+    expect(metadata.openGraph).toBeUndefined();
   });
 
   test('omits description when not provided (exactOptionalPropertyTypes)', () => {
-    const md = buildPageMetadata({ locale: 'en', title: 'X', pathname: '/x', index: false });
-    expect('description' in md).toBe(false);
+    const metadata = buildPageMetadata({
+      locale: 'en',
+      brandName: 'Lantern Drivers',
+      title: 'X',
+      pathname: '/x',
+      index: false,
+    });
+    expect('description' in metadata).toBe(false);
   });
 });

@@ -1,7 +1,8 @@
-import { type Thing, type WithContext } from 'schema-dts';
+import { type Graph, type Thing, type WithContext } from 'schema-dts';
 
 /**
- * Render MỘT khối structured data: `<script type="application/ld+json">`.
+ * Render MỘT khối structured data: `<script type="application/ld+json">`. A page of the web renders one, holding its
+ * whole `@graph` (SEO section of the SPEC of PCAR-8).
  *
  * ⭐⭐ NGOẠI LỆ DUY NHẤT của rule cấm `dangerouslySetInnerHTML` (folder 19, block 2d). File này được
  * thêm vào `ignores` của block đó — đúng cơ chế folder 19 đã định ("chỗ DUY NHẤT được phép", giống
@@ -15,7 +16,7 @@ import { type Thing, type WithContext } from 'schema-dts';
  *  - vẫn chốt XSS: `.replace(/</g, '\\u003c')` chặn chuỗi con `</script>` thoát khỏi thẻ
  *    (khuyến nghị của Next/OWASP cho mọi dữ liệu nhúng vào `<script>`).
  */
-export function JsonLd<T extends Thing>({ data }: { data: WithContext<T> }) {
+export function JsonLd<T extends Thing>({ data }: { data: WithContext<T> | Graph }) {
   return (
     <script
       type="application/ld+json"
