@@ -39,7 +39,8 @@ export default defineConfig({
     // next-intl imports `next/server` with no extension, which Node's ESM loader cannot resolve outside a bundler; Vite
     // resolves it when it processes next-intl, so proxy.test.ts can run the middleware of next-intl for real.
     server: { deps: { inline: ['next-intl'] } },
-    include: ['src/**/*.test.{ts,tsx}'],
+    // The scripts of the app, such as the trace reader of scripts/perf (PCAR-33), have their unit tests next to them.
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     css: false,
     clearMocks: true,
     restoreMocks: true,

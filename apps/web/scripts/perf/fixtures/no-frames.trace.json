@@ -1,0 +1,42 @@
+{
+  "traceEvents": [
+    {
+      "cat": "__metadata",
+      "name": "process_name",
+      "ph": "M",
+      "pid": 4242,
+      "tid": 0,
+      "args": { "name": "Renderer" }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "TimeStamp",
+      "ph": "I",
+      "s": "t",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000000000,
+      "args": { "data": { "message": "smoothness:start", "name": "smoothness:start" } }
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "FunctionCall",
+      "ph": "X",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000001000,
+      "dur": 500,
+      "args": {}
+    },
+    {
+      "cat": "devtools.timeline",
+      "name": "TimeStamp",
+      "ph": "I",
+      "s": "t",
+      "pid": 4242,
+      "tid": 12,
+      "ts": 1000500000,
+      "args": { "data": { "message": "smoothness:end", "name": "smoothness:end" } }
+    }
+  ]
+}

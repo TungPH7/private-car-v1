@@ -34,6 +34,9 @@ apps:
     env:
       SITE_URL: http://localhost:3000
       API_URL: http://localhost:3001
+      # Indexing on for the web this machine runs, so the @local E2E of AC33 can read robots.txt with Allow (PCAR-26).
+      # Development, Staging and Production keep it unset until the launch (plan of PCAR-8, Environment Variables).
+      SITE_INDEXING: "true"
     hosts:
       development: private-car-v1-dev.ao.t2g.io.vn
       staging: private-car-v1-staging.ao.t2g.io.vn
