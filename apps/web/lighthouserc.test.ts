@@ -1,0 +1,127 @@
+// @vitest-environment node
+import { describe, expect, test } from 'vitest';
+
+import mobile from './lighthouserc.cjs';
+import desktop from './lighthouserc.desktop.cjs';
+
+// The two Lighthouse CI configs of `perf:lighthouse` hold the thresholds of AC39 of PCAR-8, measured as NFR1 says:
+// Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; scores and
+// metrics compared on the median run, and the audits that only pass or fail required in all 3 runs.
+
+const MEDIAN = 'median-run';
+const PESSIMISTIC = 'pessimistic';
+
+/** The 10 audits of the SEO category besides structured data: Crawling & Indexing and Content best practices. */
+const CRAWL_AND_CONTENT_AUDITS = [
+  'is-crawlable',
+  'http-status-code',
+  'crawlable-anchors',
+  'robots-txt',
+  'hreflang',
+  'canonical',
+  'document-title',
+  'meta-description',
+  'link-text',
+  'image-alt',
+];
+
+type Config = typeof mobile;
+
+function assertionOf(config: Config, name: string): unknown {
+  return config.ci.assert.assertions[name];
+}
+
+describe.each([
+  { preset: 'mobile', config: mobile, reportDir: '.lighthouseci/mobile' },
+  { preset: 'desktop', config: desktop, reportDir: '.lighthouseci/desktop' },
+])('the $preset config', ({ config, reportDir }) => {
+  test('measures /en and /ja of the perf server, 3 runs each', () => {
+    const urls = config.ci.collect.url.map((url) => new URL(url));
+
+    expect(urls.map((url) => url.pathname)).toEqual(['/en', '/ja']);
+    expect(urls.every((url) => url.hostname === 'localhost')).toBe(true);
+    expect(config.ci.collect.numberOfRuns).toBe(3);
+  });
+
+  test('throttles by simulation, as PageSpeed Insights does', () => {
+    expect(config.ci.collect.settings.throttlingMethod).toBe('simulate');
+  });
+
+  test('keeps the reports of the preset in a folder of .lighthouseci', () => {
+    expect(config.ci.upload).toEqual({ target: 'filesystem', outputDir: reportDir });
+  });
+
+  test.each(CRAWL_AND_CONTENT_AUDITS)('requires the SEO audit %s to pass in every run', (audit) => {
+    expect(assertionOf(config, audit)).toEqual([
+      'error',
+      { minScore: 1, aggregationMethod: PESSIMISTIC },
+    ]);
+  });
+
+  test.each([
+    'color-contrast',
+    'image-alt',
+    'button-name',
+    'link-name',
+    'html-has-lang',
+    'target-size',
+  ])('requires the accessibility audit %s to pass in every run', (audit) => {
+    expect(assertionOf(config, audit)).toEqual([
+      'error',
+      { minScore: 1, aggregationMethod: PESSIMISTIC },
+    ]);
+  });
+
+  test.each(['accessibility', 'best-practices', 'seo'])(
+    'requires 100 in %s on the median run',
+    (category) => {
+      expect(assertionOf(config, `categories:${category}`)).toEqual([
+        'error',
+        { minScore: 1, aggregationMethod: MEDIAN },
+      ]);
+    },
+  );
+});
+
+describe('the mobile config', () => {
+  test('runs the default mobile settings of Lighthouse: Moto G Power on slow 4G', () => {
+    expect(mobile.ci.collect.settings).toEqual({ throttlingMethod: 'simulate' });
+  });
+
+  test.each([
+    ['categories:performance', { minScore: 0.99 }],
+    ['first-contentful-paint', { maxNumericValue: 900 }],
+    ['largest-contentful-paint', { maxNumericValue: 2000 }],
+    ['total-blocking-time', { maxNumericValue: 80 }],
+    ['cumulative-layout-shift', { maxNumericValue: 0 }],
+    ['speed-index', { maxNumericValue: 1100 }],
+  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+    expect(assertionOf(mobile, name)).toEqual([
+      'error',
+      { ...threshold, aggregationMethod: MEDIAN },
+    ]);
+  });
+});
+
+describe('the desktop config', () => {
+  test('runs the desktop preset of Lighthouse', () => {
+    expect(desktop.ci.collect.settings).toEqual({
+      preset: 'desktop',
+      throttlingMethod: 'simulate',
+    });
+  });
+
+  test.each([
+    ['categories:performance', { minScore: 1 }],
+    ['first-contentful-paint', { maxNumericValue: 200 }],
+    ['largest-contentful-paint', { maxNumericValue: 500 }],
+    ['total-blocking-time', { maxNumericValue: 10 }],
+    ['cumulative-layout-shift', { maxNumericValue: 0.001 }],
+    ['speed-index', { maxNumericValue: 400 }],
+  ])('asserts %s of AC39 on the median run', (name, threshold) => {
+    expect(assertionOf(desktop, name)).toEqual([
+      'error',
+      { ...threshold, aggregationMethod: MEDIAN },
+    ]);
+  });
+});
