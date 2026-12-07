@@ -22,12 +22,11 @@ import { organizationLd, webSiteLd } from '~/lib/seo/structured-data';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
-// The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. globals.css holds only the
-// styles of the template's home page and density toggle, until the home page of Lantern Drivers replaces them.
+// The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. Each screen keeps its own
+// layout in the CSS module of its component, such as the hero of the home page (PCAR-23).
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 import '~/styles/components.css';
-import '~/app/globals.css';
 
 /**
  * Every route of `[locale]` renders at request time (ADR-0002): the public URL, and later the indexing flag and the

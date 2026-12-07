@@ -34,7 +34,7 @@ Hai thuộc tính độc lập trên `<html>` cho bốn tổ hợp (ADR-0003):
 
 `color-scheme` do next-themes đặt, nên `tokens.css` không khai.
 
-Cấu hình next-themes nằm ở một chỗ, `apps/web/src/components/theme-provider.tsx`, với tên lựa chọn, thuộc tính và khóa localStorage ở `apps/web/src/config/theme.ts` (PCAR-21). Lựa chọn của khách (`light`, `dark`, `system`) nằm ở localStorage khóa `theme`, không cookie (NFR20). Script chặn của next-themes đứng đầu `<body>`, trước mọi nội dung, nên `data-mode` có trước khung hình đầu (AC18). Hai control dùng nó:
+Cấu hình next-themes nằm ở một chỗ, `apps/web/src/components/theme-provider.tsx`, với tên lựa chọn, thuộc tính và khóa localStorage ở `apps/web/src/config/theme.ts` (PCAR-21). Lựa chọn của khách (`light`, `dark`, `system`) nằm ở localStorage khóa `theme`, không cookie (NFR20). Script chặn của next-themes đứng đầu `<body>`, trước mọi nội dung, nên `data-mode` có trước khung hình đầu (AC18). Trang 404 thì Next trả khung lỗi `<html id="__next_error__">` với `<body>` rỗng, không có HTML của layout, nên `ThemeFirstFrame` (`theme-first-frame.tsx`, trong `ThemeProvider`) đặt cùng script đó (`theme-script.ts`) vào `<head>` của mọi response qua `useServerInsertedHTML`, và đặt lại `data-mode` trong layout effect khi React tự render `<html>`: trang 404 đúng theme từ khung hình đầu, cả khung trống trước khi trình duyệt render. Hai control dùng nó:
 
 - `ThemeToggle` (`theme-toggle.tsx`, USR-HOME01.4): nút `ld-iconbtn ld-iconbtn--ghost` của header, chuyển giữa Light và Dark theo theme đang hiện. Icon đổi bằng CSS theo `data-mode` (`theme-toggle.module.css`: mặt trăng khi sáng, mặt trời khi tối), nên đúng từ khung hình đầu; `aria-label` "Switch to dark mode" hay "Switch to light mode" (chuỗi `Theme.switchToDark`, `Theme.switchToLight`) theo theme từ lúc hydrate.
 - `ThemeSwitcher` (`theme-switcher.tsx`, USR-HOME01.20): `ld-seg` với Light, Dark, Same as device (chuỗi `Theme.light`, `Theme.dark`, `Theme.system`, nhãn nhóm `Theme.label`). Nút của lựa chọn đã lưu có `aria-pressed="true"` từ lúc hydrate; HTML của server không nhấn nút nào, vì server không biết lựa chọn.
@@ -100,6 +100,7 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 | `--glass-thick` | #ffffffe6 | #121c2eeb | Nền của `ld-glass-thick` |
 | `--rim-low` | #ffffff73 | #ffffff12 | Viền sáng của kính |
 | `--scrim` | #0e1a2b59 | #00000080 | Lớp mờ sau menu mobile |
+| `--photo-sea` | Dải màu trời, biển và cát: `radial-gradient` sáng ở góc trên, rồi `linear-gradient` 180deg từ #74beff tới #e6d5b0 | Như sáng | Ảnh giữ chỗ `ld-photo` của hero, tới khi có ảnh thật (Epic F02) |
 
 Giáng sinh chỉ đổi nhóm accent:
 
@@ -350,6 +351,17 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 - Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-faint` và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
 - Mở thì focus vào "Close menu"; Tab và Shift+Tab quay vòng trong tấm; "Close menu" hay Esc đóng tấm và đưa focus về "Open menu". Mở và đóng trong `--dur-base` với `--ease-out` (mờ dần và trượt `--space-2`); giảm chuyển động thì hiện ngay.
 
+### Hero
+
+`apps/web/src/features/site/components/home-hero.tsx` và `home-hero.module.css` (USR-HOME01.9 đến .12; PCAR-23), `ld-hero ld-hero--full` của thiết kế: rộng hết màn hình, cao tối thiểu `100svh`, chữ theo cột `--content-max`. Hero trượt lên dưới thanh trên (`margin-top` âm bằng khoảng cách trên của thanh cộng `--header-h`), nên ảnh bắt đầu từ đầu trang và thanh kính nằm trên ảnh, như prototype vẽ thanh trong hero.
+
+- Ảnh giữ chỗ (`ld-photo`) là `--photo-sea`, `aria-hidden`. Từ 900px: chữ cách trên 136px và canh giữa theo chiều dọc; ảnh mờ dần từ phải sang trái và hiện lại thành dải ở đáy (300px tới 140px trên mép dưới), chỗ của thanh tìm chuyến (F03). Dưới 900px: chữ bắt đầu từ 300px; ảnh hiện tới 200px rồi mờ hết ở 330px, và dải ở đáy (380px tới 220px trên mép dưới). Các mốc này lấy từ prototype, viết bằng `rem`.
+- Chữ không bao giờ nằm trên dải ở đáy: trên nền xanh của biển, đoạn mô tả `--ink-muted` dưới 4.5:1. Vì vậy đệm dưới của hero bằng chiều cao của dải (300px, 380px dưới 900px), không phải 184px và 24px của prototype, nơi thanh tìm chuyến nằm trên dải; màn hình thấp thì hero cao hơn một màn hình. Từ 900 tới 1199px, chữ cách mép 24px nên chỗ mờ của prototype (vẽ ở 1440px) lấn dưới đoạn mô tả: ở đó ảnh chỉ bắt đầu từ 60% bề rộng. Dưới 360px, H1 dùng bậc `h2` (32px) để cụm nhấn dài nhất, "centre du Vietnam" của tiếng Pháp, vừa một dòng.
+- Chip `ld-chip` có icon ghim, chuỗi `Home.chip`.
+- H1 duy nhất của trang, kiểu display (display-sm dưới 900px), `text-wrap: balance`, chuỗi `Home.title`. Mỗi ngôn ngữ đánh dấu cụm nhấn của nó bằng thẻ `<accent>` của next-intl (`t.rich`): màu `--blue-bright`, không xuống dòng giữa cụm, gạch chân cong màu `--accent` dày 5px (SVG `aria-hidden`, `vector-effect: non-scaling-stroke`). Tiếng Hàn, Nhật, Trung lấy cách chữ 0 và đậm 700 từ token.
+- Đoạn mô tả kiểu lead, màu `--ink-muted`, rộng tối đa 30rem, chuỗi `Home.lead`.
+- H1 nằm trong HTML của server và là LCP của trang (NFR4): hero là server component, không có JS phía khách. Tuyết của theme Giáng sinh vào CSS module này cùng Story theme dịp lễ.
+
 ### Footer
 
 `apps/web/src/features/site/components/site-footer.tsx` và `site-footer.module.css` (USR-HOME01.14, .15, .19; PCAR-19): nền `--surface`, viền trên `--line`, chữ `--text-label` màu `--ink-muted`; cột thương hiệu có `Wordmark`, câu mô tả rộng tối đa 20rem, rồi `ld-chat ld-chat--sm`. Hàng dưới có viền trên, chữ `--text-caption` màu `--ink-faint`, dòng bản quyền "© năm tên thương hiệu" ở đầu này và bộ chọn sáng/tối `ThemeSwitcher` ở đầu kia (PCAR-21). Dưới 900px đệm nhỏ lại như thiết kế. Ba cột link và link pháp lý vào footer cùng item của chúng.
@@ -358,7 +370,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-hero--full`, `ld-photo`, `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của hero và trang 404 (các Story của Phase 2, PCAR-8). `ld-footer` và `ld-header` đã có ở CSS module của footer và header (mục Footer, Header).
+- `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của trang dùng chúng. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
 - Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

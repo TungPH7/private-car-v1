@@ -1,12 +1,10 @@
 {
   "Home": {
-    "metaTitle": "Nền tảng enterprise server-first",
-    "metaDescription": "Khám phá starter Next.js 16 chuẩn production: App Router, React Server Components, BFF, i18n, auth và SEO — xây từng bước.",
-    "heroAlt": "Ảnh bìa tungph7 codebase — nền tảng server-first Next.js 16",
-    "tagline": "Phase 1.1 — Nền tảng lõi server-first (không phụ thuộc UI).",
-    "currentLanguage": "Ngôn ngữ hiện tại (từ URL): {locale}",
-    "localesSupported": "{count, plural, other {Hỗ trợ # ngôn ngữ}}",
-    "environmentLabel": "Môi trường:"
+    "metaTitle": "Thuê xe riêng có tài xế ở miền Trung",
+    "metaDescription": "Thuê xe riêng có tài xế miền Trung: Đà Nẵng, Hội An, Huế. Đón tiễn sân bay, đèo Hải Vân, tour trong ngày, xe 4, 7 chỗ, giá cố định theo xe. Nhắn tin để đặt xe.",
+    "chip": "Đà Nẵng · Hội An · Huế",
+    "title": "Thuê xe riêng có tài xế khắp <accent>miền Trung</accent>",
+    "lead": "Đón tiễn sân bay, qua đèo Hải Vân và tour trong ngày bằng xe 4 hoặc 7 chỗ, giá cố định theo xe và dừng ở bất cứ đâu bạn muốn."
   },
   "Seo": {
     "siteDescription": "Nền tảng enterprise server-first xây từ số 0 trên Next.js 16 — App Router, React Server Components, i18n type-safe và lõi không phụ thuộc UI.",

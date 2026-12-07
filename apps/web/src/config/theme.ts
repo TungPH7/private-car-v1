@@ -9,8 +9,14 @@ export const THEME_CHOICES = ['light', 'dark', 'system'] as const;
 
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
+/** The choice that follows the theme of the device: Same as device. */
+export const SYSTEM_THEME_CHOICE: ThemeChoice = 'system';
+
 /** The choice of a visitor who has chosen nothing: the theme of the device. */
-export const DEFAULT_THEME_CHOICE: ThemeChoice = 'system';
+export const DEFAULT_THEME_CHOICE: ThemeChoice = SYSTEM_THEME_CHOICE;
+
+/** The modes a page shows, the values of `data-mode` and of `color-scheme`: light first, then dark. */
+export const THEME_MODES = ['light', 'dark'] as const;
 
 /** The attribute on `<html>` the four theme blocks of tokens.css read, with `data-holiday`. */
 export const THEME_ATTRIBUTE = 'data-mode';

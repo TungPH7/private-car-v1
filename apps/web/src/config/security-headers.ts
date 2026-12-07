@@ -36,7 +36,10 @@ export function buildContentSecurityPolicy(isDev: boolean): string {
     `base-uri 'self'`, // chặn <base> bị chèn để đổi base URL (đánh lừa đường dẫn tương đối)
     `form-action 'self'`, // form chỉ submit về self (Server Action POST = self)
     `frame-ancestors 'none'`, // chống clickjacking (tương đương X-Frame-Options: DENY, bản CSP mới)
-    `upgrade-insecure-requests`, // nâng http→https cho subresource (vô hại trên localhost http)
+    // Upgrades http subresources to https, in production only: Chromium and Firefox leave localhost out of it, but
+    // WebKit upgrades http://localhost too, so on the dev server its scripts never load and the page never hydrates
+    // (AC7 of PCAR-8, PCAR-23).
+    ...(isDev ? [] : [`upgrade-insecure-requests`]),
   ];
   return directives.join('; ');
 }
