@@ -19,6 +19,9 @@
 /blob-report/
 /playwright/.cache/
 
+# perf:lighthouse (PCAR-32): the Lighthouse CI reports, kept as an artifact of CI, never committed
+/.lighthouseci/
+
 # next.js
 /.next/
 /out/

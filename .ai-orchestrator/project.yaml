@@ -147,3 +147,4 @@ dependencies:
   approved:
     - { ecosystem: maven, name: org.springframework.security:spring-security-oauth2-resource-server, range: 7.0.9, by: security, on: 2026-11-26 }
     - { ecosystem: maven, name: org.springframework.security:spring-security-oauth2-jose, range: 7.0.9, by: security, on: 2026-11-26 }
+    - { ecosystem: npm, name: "@lhci/cli", range: ^0.16.1, by: dep-check, on: 2026-12-07 }
