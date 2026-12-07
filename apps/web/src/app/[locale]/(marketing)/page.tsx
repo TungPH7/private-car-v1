@@ -21,16 +21,20 @@ const HOME_HREF = '/';
  * The metadata of the home page (USR-HOME01, AC32): the title and the meta description of the SEO section of the SPEC
  * of PCAR-8, in the language of the page, the title joined to the brand by the template of the layout ("%s · Lantern
  * Drivers"); the canonical and hreflang of `/{locale}` with `x-default` to `/en`; and the Open Graph of the page, which
- * keeps the shared image that Next resolved for the layout from `[locale]/opengraph-image`.
+ * keeps the shared image that Next resolved for the layout from `[locale]/opengraph-image`, with its alt in the language
+ * of the page and the brand of the configuration ("Lantern Drivers: private car with driver across Central Vietnam").
  */
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Home' });
-  const { brandName } = await getSiteSettings();
-  const { openGraph } = await parent;
+  const [t, tSeo, { brandName }, { openGraph }] = await Promise.all([
+    getTranslations({ locale, namespace: 'Home' }),
+    getTranslations({ locale, namespace: 'Seo' }),
+    getSiteSettings(),
+    parent,
+  ]);
   return buildPageMetadata({
     locale,
     brandName,
@@ -38,6 +42,7 @@ export async function generateMetadata(
     description: t('metaDescription'),
     pathname: HOME_HREF,
     images: openGraph?.images,
+    imageAlt: tSeo('ogImageAlt', { brand: brandName }),
   });
 }
 

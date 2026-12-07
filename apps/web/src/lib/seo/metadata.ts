@@ -15,6 +15,18 @@ const TWITTER_CARD = 'summary_large_image';
 /** The images of Open Graph, such as those Next resolves from the `opengraph-image` file of a parent segment. */
 export type OpenGraphImages = NonNullable<Metadata['openGraph']>['images'];
 
+/** One image of Open Graph: a URL alone, or its descriptor. */
+type OpenGraphImage = Exclude<NonNullable<OpenGraphImages>, readonly unknown[] | unknown[]>;
+
+/** The images with the alt of the page: `og:image:alt` (AC32). The alt carries the brand of the configuration, so it is
+ * set here, where the page knows it, rather than as the static `alt` of the `opengraph-image` file. */
+function withAlt(images: NonNullable<OpenGraphImages>, alt: string): OpenGraphImage[] {
+  const list: OpenGraphImage[] = Array.isArray(images) ? images : [images];
+  return list.map((image) =>
+    typeof image === 'string' || image instanceof URL ? { url: image, alt } : { ...image, alt },
+  );
+}
+
 /** The robots tag of every page while the indexing flag of the environment is off (AC34). */
 const NOT_INDEXED: NonNullable<Metadata['robots']> = { index: false, follow: false };
 
@@ -94,6 +106,8 @@ type BuildPageMetadataInput = {
    * file of `[locale]` into the Open Graph of the layout, which the Open Graph of the page replaces as a whole.
    */
   images?: OpenGraphImages | undefined;
+  /** The alt of the shared image, `og:image:alt`, in the language of the page and with the brand of the configuration. */
+  imageAlt?: string;
 };
 
 /**
@@ -114,6 +128,7 @@ export function buildPageMetadata({
   pathname,
   index = true,
   images,
+  imageAlt,
 }: BuildPageMetadataInput): Metadata {
   const base: Metadata = { title, ...(description ? { description } : {}) };
 
@@ -130,7 +145,7 @@ export function buildPageMetadata({
       ...(description ? { description } : {}),
       url: localizedPathname(locale, pathname),
       ...openGraphLocales(locale),
-      ...(images ? { images } : {}),
+      ...(images ? { images: imageAlt ? withAlt(images, imageAlt) : images } : {}),
     },
   };
 }
