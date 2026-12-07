@@ -12,6 +12,9 @@ import { formatPageTitle } from '~/lib/seo/page-title';
 const OG_TYPE = 'website';
 /** The Twitter card of every page (AC32). */
 const TWITTER_CARD = 'summary_large_image';
+/** The images of Open Graph, such as those Next resolves from the `opengraph-image` file of a parent segment. */
+export type OpenGraphImages = NonNullable<Metadata['openGraph']>['images'];
+
 /** The name of the meta tag Naver Search Advisor verifies the site with. */
 const NAVER_VERIFICATION_TAG = 'naver-site-verification';
 
@@ -77,13 +80,18 @@ type BuildPageMetadataInput = {
   pathname: string;
   /** `false` cho trang riêng tư/tiện ích → noindex (mặc định `true` = trang công khai). */
   index?: boolean;
+  /**
+   * The shared image of the parent segments, `(await parent).openGraph?.images`: Next resolves the `opengraph-image`
+   * file of `[locale]` into the Open Graph of the layout, which the Open Graph of the page replaces as a whole.
+   */
+  images?: OpenGraphImages | undefined;
 };
 
 /**
  * The metadata of a page (AC32):
  *  - Trang công khai (`index: true`): title + description, `alternates` (the canonical of the page itself, hreflang to
  *    the six languages and `x-default` to `/en`), and its Open Graph: `og:title` is the title without the brand,
- *    `og:description` the meta description, `og:url` the canonical.
+ *    `og:description` the meta description, `og:url` the canonical, and the shared image of the parent segments.
  *  - Trang noindex (`index: false`): title + `robots:{index:false,follow:false}`, KHÔNG hreflang
  *    (trang không vào index thì khai canonical/alternate là thừa).
  *
@@ -96,6 +104,7 @@ export function buildPageMetadata({
   description,
   pathname,
   index = true,
+  images,
 }: BuildPageMetadataInput): Metadata {
   const base: Metadata = { title, ...(description ? { description } : {}) };
 
@@ -112,6 +121,7 @@ export function buildPageMetadata({
       ...(description ? { description } : {}),
       url: localizedPathname(locale, pathname),
       ...openGraphLocales(locale),
+      ...(images ? { images } : {}),
     },
   };
 }

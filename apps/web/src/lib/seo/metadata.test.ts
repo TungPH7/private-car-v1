@@ -100,6 +100,18 @@ describe('buildPageMetadata', () => {
     });
   });
 
+  test('keeps the shared image of the parent segments, which its own Open Graph would otherwise replace', () => {
+    const images = [
+      { url: 'https://site.example.test/vi/opengraph-image', width: 1200, height: 630, alt: 'Alt' },
+    ];
+
+    expect(buildPageMetadata({ ...HOME_VI, images }).openGraph).toMatchObject({ images });
+  });
+
+  test('has no images of its own when the parent segments have none', () => {
+    expect(buildPageMetadata(HOME_VI).openGraph).not.toHaveProperty('images');
+  });
+
   test('an indexed page sets no robots tag of its own', () => {
     expect(buildPageMetadata(HOME_VI).robots).toBeUndefined();
   });

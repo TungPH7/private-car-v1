@@ -70,8 +70,11 @@ function jsonLdOf(html: string): Record<string, unknown>[] {
   );
 }
 
+/** An entity of the JSON-LD of the page, which holds them in one `@graph` (SEO section of the SPEC). */
 function entity(html: string, type: string): Record<string, unknown> | undefined {
-  return jsonLdOf(html).find((block) => block['@type'] === type);
+  return jsonLdOf(html)
+    .flatMap((block) => (block['@graph'] as Record<string, unknown>[] | undefined) ?? [block])
+    .find((node) => node['@type'] === type);
 }
 
 /** The links of the chat buttons of the footer, read on the HTML of the response. */
