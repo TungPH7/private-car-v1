@@ -7,8 +7,9 @@ apps:
     health: /en
     public: true
     # From /etc/ao/secrets/private-car-v1/<environment>.env: the server checks both when it starts, and does not start
-    # without SITE_URL, the public URL of the site.
-    env: [ API_URL, SITE_URL ]
+    # without SITE_URL, the public URL of the site. REVALIDATE_SECRET guards the webhook /api/revalidate the api calls
+    # (PCAR-35, at least 32 bytes, the same value as the api's).
+    env: [ API_URL, SITE_URL, REVALIDATE_SECRET ]
   admin:
     dockerfile: apps/admin/Dockerfile
     port: 5173
@@ -28,7 +29,9 @@ apps:
     start_timeout: 300
     # From /etc/ao/secrets/private-car-v1/<environment>.env: the profile of the environment, the app user of its
     # database (docs/vps-setup.md, section 14 of the kit), the key that signs the access tokens, so they outlive a
-    # restart, and the first admin account, created at start when its email has no account (docs/adr/0001).
+    # restart, and the first admin account, created at start when its email has no account (docs/adr/0001). The api
+    # calls the webhook of the web, APP_WEB_REVALIDATE_URL (http://web:3000/api/revalidate, by the alias of the
+    # network), with REVALIDATE_SECRET, so the web reads the brand and the holiday theme again (PCAR-35).
     env:
       [
         SPRING_PROFILES_ACTIVE,
@@ -40,6 +43,8 @@ apps:
         APP_AUTH_JWT_SECRET,
         APP_AUTH_BOOTSTRAP_ADMIN_EMAIL,
         APP_AUTH_BOOTSTRAP_ADMIN_PASSWORD,
+        REVALIDATE_SECRET,
+        APP_WEB_REVALIDATE_URL,
       ]
 # One PostgreSQL container for each environment, alias db, kept apart from the deploys. Its variables come from
 # /etc/ao/secrets/private-car-v1/<environment>.db.env; the init scripts run once, on a new volume.
