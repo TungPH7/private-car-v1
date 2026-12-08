@@ -61,7 +61,9 @@ type Surface = {
   filter: string;
   backgroundColor: string;
   backgroundImage: string;
-  borderTopWidth: string;
+  /** Width and colour of the top, right, bottom and left sides of the border. */
+  borderWidths: string[];
+  borderColors: string[];
   boxShadow: string;
   rect: { x: number; y: number; width: number; height: number };
 };
@@ -72,16 +74,47 @@ function surfaceOf(locator: Locator): Promise<Surface> {
     // WebKit before Safari 18 knew only the prefixed property.
     const prefixed = style.getPropertyValue('-webkit-backdrop-filter');
     const { x, y, width, height } = element.getBoundingClientRect();
+    const SIDES = ['top', 'right', 'bottom', 'left'];
     return {
       backdropFilter: style.backdropFilter || prefixed || 'none',
       filter: style.filter,
       backgroundColor: style.backgroundColor,
       backgroundImage: style.backgroundImage,
-      borderTopWidth: style.borderTopWidth,
+      borderWidths: SIDES.map((side) => style.getPropertyValue(`border-${side}-width`)),
+      borderColors: SIDES.map((side) => style.getPropertyValue(`border-${side}-color`)),
       boxShadow: style.boxShadow,
       rect: { x, y, width, height },
     };
   });
+}
+
+/** The alpha of a computed `rgb()` or `rgba()` colour, 0 for `transparent`. */
+function alphaOf(color: string): number {
+  if (color === 'transparent') return 0;
+  const parts = color.match(/\d+(\.\d+)?/g) ?? [];
+  return parts.length === 4 ? Number(parts[3]) : 1;
+}
+
+/**
+ * The lit rim of the glass: 1px on each of the four sides, of one colour that is not transparent, and no inset line of
+ * light inside it, which made the top and the bottom look thicker than the sides (choice of the human on 2026-12-08).
+ */
+function expectEvenRim(surface: Surface, label: string) {
+  expect(surface.borderWidths, `${label}: 1px rim on the four sides`).toEqual([
+    '1px',
+    '1px',
+    '1px',
+    '1px',
+  ]);
+  expect(
+    new Set(surface.borderColors).size,
+    `${label}: one colour of rim (${surface.borderColors.join(' / ')})`,
+  ).toBe(1);
+  expect(
+    alphaOf(surface.borderColors[0] ?? 'transparent'),
+    `${label}: rim not transparent`,
+  ).toBeGreaterThan(0);
+  expect(surface.boxShadow, `${label}: no inset line`).not.toContain('inset');
 }
 
 /** AC28: blur of what is behind, a lit rim, and no bent background (no SVG displacement filter, no filter at all). */
@@ -90,8 +123,7 @@ async function expectGlass(locator: Locator, label: string) {
   expect(surface.backdropFilter, `${label}: blur`).toMatch(/blur\(\d+px\)/);
   expect(surface.backdropFilter, `${label}: no bent background`).not.toContain('url(');
   expect(surface.filter, `${label}: no filter`).toBe('none');
-  expect(surface.borderTopWidth, `${label}: rim`).toBe('1px');
-  expect(surface.boxShadow, `${label}: lit edge`).toContain('inset');
+  expectEvenRim(surface, label);
 }
 
 /** AC29: the solid surface colour of the theme, with no blur; the rim and the shadow stay. */
@@ -100,7 +132,7 @@ async function expectSolid(locator: Locator, mode: Mode, label: string) {
   expect(surface.backdropFilter, `${label}: no blur`).toBe('none');
   expect(surface.backgroundColor, `${label}: surface of ${mode}`).toBe(SURFACE[mode]);
   expect(surface.backgroundImage, `${label}: no sheen`).toBe('none');
-  expect(surface.borderTopWidth, `${label}: rim`).toBe('1px');
+  expectEvenRim(surface, label);
 }
 
 /** A text of the glass: its colour, whether WCAG counts it as large, and its box inside the glass. */
