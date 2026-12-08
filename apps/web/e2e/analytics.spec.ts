@@ -1,4 +1,7 @@
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
+
+import { test } from './support/fixtures';
+import { GTAG_SCRIPT, isGoogle } from './support/google';
 
 // GA4 and Google Ads (Story PCAR-43 of PCAR-8): a click on a contact channel, in the header (USR-HOME01.6), the mobile
 // menu (USR-HOME01.7) or the footer (USR-HOME01.15), sends generate_lead with its channel and its place, and the channel
@@ -7,38 +10,31 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 //
 // The web this machine runs for the tests tagged @local has the fake IDs of project.yaml, G-TEST000000 and
 // AW-000000000, which belong to no property; Development has none, so AC37 runs there. No test sends anything to Google:
-// every request to a host of Google is answered here, gtag.js with an empty script, so the commands the web pushed stay
-// in window.dataLayer for the test to read, and no hit leaves the machine. The pages of the chat apps are stubbed too.
+// the context of every test answers each request to a host of Google here (support/google.ts), gtag.js with an empty
+// script, so the commands the web pushed stay in window.dataLayer for the test to read, and no hit leaves the machine.
+// The pages of the chat apps are stubbed too.
 
-/** The hosts of Google that the Google tag reaches, with every country domain of google.<TLD>. */
-const GOOGLE_HOST =
-  /(^|\.)(google|googletagmanager|google-analytics|doubleclick|googleadservices|googlesyndication)\.[a-z.]+$/;
-const GTAG_SCRIPT = /^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=/;
 /** The hosts of the chat apps of the contact channels (plan of PCAR-8, "Kênh liên hệ"). */
 const CHAT_HOSTS = new Set(['wa.me', 'zalo.me', 'm.me', 'pf.kakao.com', 'line.me']);
 /** How long after the load event the web loads gtag.js when the visitor does not click (src/lib/analytics/gtag.ts). */
 const GTAG_DELAY_AFTER_LOAD_MS = 5_000;
 
-const isGoogle = (url: string) => GOOGLE_HOST.test(new URL(url).hostname);
-
-/** Answers every request of the context to Google, and returns the URLs of those requests, in order. */
-async function stubGoogle(context: BrowserContext): Promise<string[]> {
+/** The URLs of the requests of the context to Google from now on, in order, each answered by the stub of its context. */
+function recordGoogle(context: BrowserContext): string[] {
   const requests: string[] = [];
-  await context.route(
-    (url) => GOOGLE_HOST.test(url.hostname),
-    (route) => {
-      requests.push(route.request().url());
-      return GTAG_SCRIPT.test(route.request().url())
-        ? route.fulfill({ status: 200, contentType: 'text/javascript', body: '' })
-        : route.fulfill({ status: 204 });
-    },
-  );
+  context.on('request', (request) => {
+    if (isGoogle(request.url())) requests.push(request.url());
+  });
+  return requests;
+}
+
+/** Answers the pages of the chat apps here, so a click on a channel opens no page of theirs. */
+async function stubChats(context: BrowserContext): Promise<void> {
   await context.route(
     (url) => CHAT_HOSTS.has(url.hostname),
     (route) =>
       route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Chat</title>' }),
   );
-  return requests;
 }
 
 /** The commands the web pushed to the data layer, each as the array of its arguments. */
@@ -110,7 +106,7 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
   test('AC36 a click on each channel of the footer sends generate_lead with the channel and footer, and the channel opens', async ({
     page,
   }) => {
-    await stubGoogle(page.context());
+    await stubChats(page.context());
     await openWithChannels(page);
     await recordClicks(page);
     const footer = page.getByRole('contentinfo');
@@ -137,7 +133,7 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
   test('AC36 Chat with us of the header sends generate_lead with whatsapp and header, and WhatsApp opens', async ({
     page,
   }) => {
-    await stubGoogle(page.context());
+    await stubChats(page.context());
     await openWithChannels(page);
 
     await clickChat(page, page.getByRole('banner').getByRole('link', { name: 'Chat with us' }));
@@ -153,7 +149,7 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
     test('AC36 Chat with us of the mobile menu sends generate_lead with whatsapp and mobile_menu, and WhatsApp opens', async ({
       page,
     }) => {
-      await stubGoogle(page.context());
+      await stubChats(page.context());
       await openWithChannels(page);
       await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
       const menu = page.getByRole('dialog', { name: 'Menu' });
@@ -174,7 +170,6 @@ test.describe('AC38 nothing of Google before the load event @local', () => {
   test('AC38 sends no request to Google before the load event, then loads gtag.js with Consent Mode before any other command', async ({
     page,
   }) => {
-    await stubGoogle(page.context());
     // The requests to Google and the load event of the page, in the order the browser reports them.
     const order: string[] = [];
     page.on('request', (request) => {
@@ -227,7 +222,8 @@ test.describe('AC37 an environment with no ID', () => {
   test('AC37 loads no script of Google and sends no event, after a click on a channel and more than 5 seconds', async ({
     page,
   }) => {
-    const google = await stubGoogle(page.context());
+    const google = recordGoogle(page.context());
+    await stubChats(page.context());
     await page.goto('/en');
     await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1, {
       timeout: 30_000,

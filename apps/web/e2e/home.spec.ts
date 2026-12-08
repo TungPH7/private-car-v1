@@ -3,9 +3,10 @@ import { createServer, type Server } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
+import { test } from './support/fixtures';
 
 // The home page of the web (Story PCAR-23 of PCAR-8, USR-HOME01): the header, the hero and the footer, on a phone and
 // on a desktop (AC1, AC2), in Chromium, Firefox and WebKit with a clean console (AC7), and with every string of the

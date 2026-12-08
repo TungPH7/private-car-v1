@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
+import { test } from './support/fixtures';
 
 // The rules axe checks, and why, are in support/axe.ts. The four combinations of the light and dark mode with the
 // default and the Christmas theme (AC27) run on the stub api of site-settings.spec.ts, which can change the theme.

@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
 // the WhatsApp of the configuration and does not show when WhatsApp has no value (AC4, AC31); every internal link of

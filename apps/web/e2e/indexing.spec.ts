@@ -1,4 +1,6 @@
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { type APIRequestContext, expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // robots.txt, sitemap.xml and the indexing flag of the web (Story "Nền SEO" of PCAR-8, AC33 and AC34; SEO section of
 // the SPEC, "Chung cho mọi trang của web" and Kiểm 8). Read on the responses the server sends, as a crawler reads them.

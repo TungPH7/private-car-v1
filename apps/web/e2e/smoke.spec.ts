@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // Smoke E2E (KHÔNG cần backend) — chứng minh điều unit/integration KHÔNG với tới: app BOOT thật trong
 // Chromium, render Ở SERVER (RSC/PPR), điều hướng, và đổi ngôn ngữ runtime. Các flow này thuần

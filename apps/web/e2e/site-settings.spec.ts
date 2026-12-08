@@ -1,10 +1,11 @@
 import { type ChildProcess } from 'node:child_process';
 import { dirname } from 'node:path';
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
 import { collectErrors, ENGINES, newEngineContext } from './support/engines';
+import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
 import {
   buildWeb,

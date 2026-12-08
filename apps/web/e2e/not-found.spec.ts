@@ -1,4 +1,6 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Page } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The 404 page of the web, USR-ERR01 of PCAR-8 (Story PCAR-24): a path with no page, a sample page of the template or
 // an unsupported prefix answers a real HTTP 404, with noindex and no canonical or hreflang, read from the response the

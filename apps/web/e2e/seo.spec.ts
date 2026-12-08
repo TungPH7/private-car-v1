@@ -1,4 +1,6 @@
-import { expect, type APIRequestContext, test } from '@playwright/test';
+import { expect, type APIRequestContext } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The head tags and the JSON-LD of the home page (Story "Nền SEO" of PCAR-8, AC32; SEO section of the SPEC, "Chung cho
 // mọi trang của web", USR-HOME01 and Kiểm 1, 3, 5 and 6). Read on the HTML of the response, before any script runs, as

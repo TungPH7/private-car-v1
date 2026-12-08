@@ -1,4 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The six languages of the web and their routing (PCAR-16, story "Sáu ngôn ngữ trên web" of the SPEC of PCAR-8):
 // the language switcher of USR-HOME01.5, `/` moving to `/en`, unsupported prefixes, and the fonts of Korean, Japanese
@@ -13,7 +15,15 @@ const LANGUAGES = [
   { prefix: 'fr', tag: 'fr', name: 'Français' },
 ] as const;
 
+/**
+ * Opens the language list once React has hydrated the page, when the theme switch of the footer presses the choice
+ * saved: a click before that reaches no handler. The load event can come first, more so since the context of every test
+ * routes the requests to Google (PCAR-43).
+ */
 const openLanguageList = async (page: Page, buttonName: string) => {
+  await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1, {
+    timeout: 30_000,
+  });
   const button = page.getByRole('button', { name: buttonName });
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
@@ -132,6 +142,13 @@ test.describe('AC15 unsupported prefixes', () => {
 
 test.describe('AC16 fonts of each language', () => {
   /**
+   * The font of the dev tools of Next, which `next dev` alone serves, for its overlay: not a font of the page. Since the
+   * context of every test routes the requests to Google (PCAR-43), Playwright turns the cache of the browser off, and
+   * the request of this file then shows up before the test reads the fonts, where it was not seen before.
+   */
+  const NEXT_DEV_TOOLS_FONT = /^\/__nextjs_font\//;
+
+  /**
    * The font stack the text of the page is drawn with, read on <main>: <body> has a font rule of its own in base.css,
    * and every element under it takes the stack of the :lang() of the page. Then every font file the page loaded, and
    * the files of the @font-face rules of Zalando Sans, resolved against their stylesheet.
@@ -139,8 +156,9 @@ test.describe('AC16 fonts of each language', () => {
   const fontsOf = async (page: Page, path: string) => {
     const fontFiles: string[] = [];
     page.on('response', (response) => {
-      if (response.request().resourceType() === 'font') {
-        fontFiles.push(new URL(response.url()).pathname);
+      const file = new URL(response.url()).pathname;
+      if (response.request().resourceType() === 'font' && !NEXT_DEV_TOOLS_FONT.test(file)) {
+        fontFiles.push(file);
       }
     });
     await page.goto(path);

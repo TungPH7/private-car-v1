@@ -9,6 +9,8 @@ import {
   webkit,
 } from '@playwright/test';
 
+import { stubGoogle } from './google';
+
 // The three engines of AC7 of PCAR-8: Chromium, Firefox and WebKit, the engine of Safari and of every browser on an
 // iPhone. Playwright sets the engine of a whole worker only (`test.use({ browserName })` must be top-level or in the
 // config), so a test of AC7 launches its engine itself, with the options of its project.
@@ -29,6 +31,8 @@ export interface EngineContextOptions {
  * such `httpCredentials` when the origin has the default port, as https://<host> of Development has, and the page
  * answers 401. So credentials with an origin go on the requests to that origin only, as an Authorization header, in
  * every engine alike; credentials with no origin stay with the browser.
+ *
+ * As the context of the `test` of ./fixtures.ts, it answers the requests to Google here (./google.ts, PCAR-43).
  */
 export async function newEngineContext(
   browser: Browser,
@@ -40,6 +44,7 @@ export async function newEngineContext(
     ...(baseURL ? { baseURL } : {}),
     ...(httpCredentials && !origin ? { httpCredentials } : {}),
   });
+  await stubGoogle(context);
   if (httpCredentials && origin) {
     const { username, password } = httpCredentials;
     const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
