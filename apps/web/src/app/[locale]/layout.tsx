@@ -100,9 +100,13 @@ export default async function LocaleLayout({
   return (
     // The BCP 47 tag of the language (zh-Hans for /zh), which base.css also reads to pick the font stack of Korean,
     // Japanese and Chinese: the fonts of the device, no CJK font file (AC16).
+    // data-holiday: the holiday theme of the configuration, or the last good one, or `default` when the api fails
+    // (AC22, AC23, AC25), in the HTML of the server, so the first frame has its colours and the snow of the hero; a code
+    // the web has no tokens for is already `default` (site-settings-schema.ts). next-themes sets data-mode beside it.
     <html
       lang={localeSettings[locale].languageTag}
       className={zalandoSans.variable}
+      data-holiday={settings.holidayTheme}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
