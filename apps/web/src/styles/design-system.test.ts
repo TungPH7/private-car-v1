@@ -282,6 +282,38 @@ describe('base.css and components.css', () => {
   });
 });
 
+describe('solid surface of the glass (AC29, NFR8)', () => {
+  const componentBlocks = parseCssBlocks(componentsCss);
+  const GLASS = ':is(.ld-glass, .ld-glass-thick)';
+  // Only the background and the filter change, never a size or a position, so the layout does not shift (CLS 0).
+  const SOLID = new Map([
+    ['background', 'var(--surface)'],
+    ['-webkit-backdrop-filter', 'none'],
+    ['backdrop-filter', 'none'],
+  ]);
+
+  it.each([
+    ['the class the inline script puts on <html>', [`:root.ld-solid ${GLASS}`]],
+    [
+      'a browser with no backdrop-filter',
+      [
+        '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))',
+        GLASS,
+      ],
+    ],
+    [
+      'a device that asks for less transparency or less motion',
+      ['@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)', GLASS],
+    ],
+  ])('turns every glass surface into the surface colour of the theme for %s', (_case, path) => {
+    const block = componentBlocks.find(
+      (candidate) => candidate.path.join(' | ') === ['@layer components', ...path].join(' | '),
+    );
+
+    expect(block?.declarations).toEqual(SOLID);
+  });
+});
+
 describe('docs/design-system/web.md', () => {
   it('lists every token of tokens.css', () => {
     const tokens = [

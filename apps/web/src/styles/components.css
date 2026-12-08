@@ -23,6 +23,35 @@
     box-shadow: var(--glass-edge), var(--shadow-lg);
   }
 
+  /* ---------- Solid surface: the glass becomes the surface colour of the theme (AC29, NFR8) ----------
+     Only the background and the filter change, never a size or a position, so the layout does not shift (CLS 0); the
+     rim and the shadow stay. Three cases, each with the same declarations:
+     - ld-solid, which the inline script of solid-surface.ts puts on <html> before the first frame: a device that asks
+       for less transparency or less motion, or a weak device by its memory or its cores;
+     - a browser with no backdrop-filter, prefixed or not, with no script;
+     - the settings of the device, with no script, and when they change while the page is open. */
+  :root.ld-solid :is(.ld-glass, .ld-glass-thick) {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :is(.ld-glass, .ld-glass-thick) {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
+    :is(.ld-glass, .ld-glass-thick) {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   /* ---------- Touch area: at least --tap-min, without changing the size you see ---------- */
   :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn) {
     position: relative;

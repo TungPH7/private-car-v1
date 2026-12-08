@@ -251,6 +251,12 @@ Kính bằng blur và viền sáng, không bẻ cong nền; chỉ đặt trên �
 <ul class="ld-menu ld-glass-thick">…</ul>
 ```
 
+Nền đặc (`ld-solid`; PCAR-42, AC29, NFR8): mọi `ld-glass` và `ld-glass-thick` thành nền `--surface` của theme, bỏ `backdrop-filter`. Chỉ nền và filter đổi, viền và bóng giữ nguyên, nên không gì đổi cỡ hay chỗ (CLS 0). Ba trường hợp, cùng một khai báo:
+
+- class `ld-solid` trên `<html>`, do script nội tuyến của `src/components/solid-surface.ts` đặt trước khung hình đầu: máy bật giảm độ trong suốt hay giảm chuyển động, `navigator.deviceMemory` ≤ 2 hay `navigator.hardwareConcurrency` ≤ 2. Trình duyệt không báo, hay báo 0, giữ kính; không đoán theo user agent, không đo FPS. `SolidSurfaceScript` (`solid-surface-script.tsx`, gắn ở `layout.tsx`) chèn script vào `<head>` của mọi response, cả tài liệu lỗi của trang 404, như `ThemeFirstFrame`;
+- `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))`: trình duyệt không có blur, kể cả bản có tiền tố của Safari cũ;
+- `@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)`: không cần script, và theo ngay khi khách đổi cài đặt lúc trang đang mở.
+
 ### Button: `ld-btn`
 
 Viên thuốc cao `--control-md`, chữ label 600. Thêm một biến thể màu và, nếu cần, một cỡ:
@@ -385,6 +391,5 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
 - `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của trang dùng chúng. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
-- Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).
