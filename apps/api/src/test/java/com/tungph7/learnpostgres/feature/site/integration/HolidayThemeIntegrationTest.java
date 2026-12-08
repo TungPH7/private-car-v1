@@ -105,7 +105,8 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
     commit("DELETE FROM app.holiday_theme_changes");
     commit(
         "UPDATE app.site_settings SET holiday_theme_code = 'default',"
-            + " holiday_theme_changed_at = now() WHERE id = 1");
+            + " holiday_theme_changed_at = now(), updated_by = 'system', version = 0"
+            + " WHERE id = 1");
     refreshTokens.deleteAll();
     users.deleteAll();
   }
