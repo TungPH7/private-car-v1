@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { siteDefaults } from '~/config/site-defaults';
 import { httpGet } from '~/lib/http/client';
 import { logger } from '~/lib/logger/app-logger';
+import { type RevalidationTag } from '~/lib/site-settings/revalidation';
 import { siteSettingsSchema, type SiteSettings } from '~/lib/site-settings/site-settings-schema';
 
 /** The endpoint of the public site settings (API Contract "Cài đặt site" of the plan of PCAR-8, ADR-0006). */
@@ -14,7 +15,10 @@ export const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 export const SITE_SETTINGS_TIMEOUT_MS = 2000;
 
 /** The tags the revalidation webhook refreshes (NFR12): the brand and the holiday theme come from this one entry. */
-export const SITE_SETTINGS_TAGS = ['brand', 'holiday-theme'] as const;
+export const SITE_SETTINGS_TAGS = [
+  'brand',
+  'holiday-theme',
+] as const satisfies readonly RevalidationTag[];
 
 /** A good answer stays 15 minutes, the safety net when the webhook does not reach the web (NFR5). */
 const FRESH_LIFE = { revalidate: 900 };

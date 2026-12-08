@@ -135,6 +135,10 @@ app:
         max-age: "${APP_SECURITY_HEADERS_HSTS_MAX_AGE:31536000}"
         include-subdomains: "${APP_SECURITY_HEADERS_HSTS_INCLUDE_SUBDOMAINS:true}"
         preload: "${APP_SECURITY_HEADERS_HSTS_PRELOAD:false}"
+  web:
+    revalidate:
+      url: "${APP_WEB_REVALIDATE_URL:}"
+      secret: "${REVALIDATE_SECRET:}"
 management:
   endpoints:
     web:

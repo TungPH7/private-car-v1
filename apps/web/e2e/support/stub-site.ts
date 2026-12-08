@@ -1,11 +1,13 @@
 import { type ChildProcess, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { cpSync, existsSync } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 
 // A web of its own, built and started next to the one Playwright runs, with its API_URL on a stub api the test drives.
 // The web Playwright starts reads the real api, which a test cannot stop; AC25 and AC31 need an api that does not
-// answer, then answers with chosen values. A second `next dev` cannot run in the same folder (Next locks its build
+// answer, then answers with chosen values, and AC30 an api whose values change while the web holds the old ones, with
+// the secret of the revalidation webhook of the web (PCAR-35). A second `next dev` cannot run in the same folder (Next locks its build
 // folder), so this builds once and runs the standalone server, as the Dockerfile does. `next build` keeps `.next/dev`,
 // so the dev server of the other tests runs on. Ports move with AO_PORT_OFFSET, like those of the other apps.
 
@@ -13,6 +15,8 @@ const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 export const STUB_WEB_PORT = 3060 + OFFSET;
 export const STUB_API_PORT = 3061 + OFFSET;
 export const STUB_WEB_URL = `http://localhost:${STUB_WEB_PORT}`;
+/** The secret of the revalidation webhook of this web, new for each run: the test calls the webhook as the api does. */
+export const STUB_REVALIDATE_SECRET = randomBytes(32).toString('hex');
 
 /** What the stub api does with `GET /api/v1/site-settings`: hold the request with no answer, or answer this body. */
 export type StubApiMode = { kind: 'hang' } | { kind: 'answer'; body: unknown };
@@ -78,6 +82,7 @@ function webEnv(): NodeJS.ProcessEnv {
     NEXT_TELEMETRY_DISABLED: '1',
     API_URL: `http://localhost:${STUB_API_PORT}`,
     SITE_URL: STUB_WEB_URL,
+    REVALIDATE_SECRET: STUB_REVALIDATE_SECRET,
     PORT: String(STUB_WEB_PORT),
     HOSTNAME: 'localhost',
   };
