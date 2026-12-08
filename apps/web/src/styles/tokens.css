@@ -43,7 +43,7 @@
     --glass: #ffffff80;
     --glass-sheen: #ffffff73;
     --glass-thick: #ffffffe6;
-    --rim-low: #ffffff73;
+    --rim-low: #ffffffb3;
     --scrim: #0e1a2b59;
 
     /* Placeholder photo of the hero (ld-photo of the design): a gradient of sky, sea and sand, the same in both modes,
@@ -162,7 +162,6 @@
     --shadow-sm: 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40;
     --shadow-lg: 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52;
     --shadow-blue: 0 10px 22px -12px #0066e6;
-    --glass-edge: inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73;
     /* A 2px gap in the page colour, then a 2px ring in the brand blue */
     --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue);
 
@@ -227,7 +226,7 @@
     --glass: #121c2eb8;
     --glass-sheen: #ffffff14;
     --glass-thick: #121c2eeb;
-    --rim-low: #ffffff12;
+    --rim-low: #ffffff33;
     --scrim: #00000080;
   }
 

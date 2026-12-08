@@ -6,13 +6,15 @@
 @layer reset, tokens, base, components, utilities;
 
 @layer components {
-  /* ---------- Glass: blur and a lit rim, never a bent background ---------- */
+  /* ---------- Glass: blur and a lit rim, never a bent background ----------
+     The rim is one even 1px line of --rim-low on the four sides, with no inset line of light: an inset line at the top
+     and the bottom made those two sides look thicker than the others (choice of the human, 2026-12-08). */
   .ld-glass {
     background: linear-gradient(172deg, var(--glass-sheen) 0%, transparent 42%), var(--glass);
     -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-saturate));
     border: 1px solid var(--rim-low);
-    box-shadow: var(--glass-edge), var(--shadow-lg);
+    box-shadow: var(--shadow-lg);
   }
 
   .ld-glass-thick {
@@ -20,7 +22,36 @@
     -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--blur-thick)) saturate(var(--glass-saturate));
     border: 1px solid var(--rim-low);
-    box-shadow: var(--glass-edge), var(--shadow-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ---------- Solid surface: the glass becomes the surface colour of the theme (AC29, NFR8) ----------
+     Only the background and the filter change, never a size or a position, so the layout does not shift (CLS 0); the
+     rim and the shadow stay. Three cases, each with the same declarations:
+     - ld-solid, which the inline script of solid-surface.ts puts on <html> before the first frame: a device that asks
+       for less transparency or less motion, or a weak device by its memory or its cores;
+     - a browser with no backdrop-filter, prefixed or not, with no script;
+     - the settings of the device, with no script, and when they change while the page is open. */
+  :root.ld-solid :is(.ld-glass, .ld-glass-thick) {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :is(.ld-glass, .ld-glass-thick) {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
+    :is(.ld-glass, .ld-glass-thick) {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   /* ---------- Touch area: at least --tap-min, without changing the size you see ---------- */

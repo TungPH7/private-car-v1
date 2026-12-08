@@ -282,6 +282,78 @@ describe('base.css and components.css', () => {
   });
 });
 
+describe('rim of the glass (AC28)', () => {
+  const componentBlocks = parseCssBlocks(componentsCss);
+  const declarationsOf = (selector: string) =>
+    componentBlocks.find(
+      (candidate) => candidate.path.join(' | ') === ['@layer components', selector].join(' | '),
+    )?.declarations;
+
+  // The human chose on 2026-12-08 an even 1px rim of one colour on the four sides, in place of the lit lines at the
+  // top and the bottom, which made the rim look thicker above and below than on the sides.
+  it.each(['.ld-glass', '.ld-glass-thick'])(
+    '%s has an even 1px rim of --rim-low and no inset line of light',
+    (selector) => {
+      const declarations = declarationsOf(selector);
+
+      expect(declarations?.get('border')).toBe('1px solid var(--rim-low)');
+      expect(declarations?.get('box-shadow')).toBe('var(--shadow-lg)');
+    },
+  );
+
+  it('a button on glass keeps the rim of the glass', () => {
+    expect(declarationsOf(':is(.ld-btn, .ld-iconbtn).ld-glass')?.get('border-color')).toBe(
+      'var(--rim-low)',
+    );
+  });
+
+  it.each<[Mode, Holiday, string]>([
+    ['light', 'default', '#ffffffb3'],
+    ['dark', 'default', '#ffffff33'],
+    ['light', 'christmas', '#ffffffb3'],
+    ['dark', 'christmas', '#ffffff33'],
+  ])('--rim-low in %s mode, %s theme, is %s', (mode, holiday, color) => {
+    expect(resolveColor(tokensOf(mode, holiday), '--rim-low')).toBe(color);
+  });
+
+  it('no token draws a lit line inside the glass any more', () => {
+    expect(tokensCss).not.toContain('--glass-edge');
+    expect(componentsCss).not.toContain('--glass-edge');
+  });
+});
+
+describe('solid surface of the glass (AC29, NFR8)', () => {
+  const componentBlocks = parseCssBlocks(componentsCss);
+  const GLASS = ':is(.ld-glass, .ld-glass-thick)';
+  // Only the background and the filter change, never a size or a position, so the layout does not shift (CLS 0).
+  const SOLID = new Map([
+    ['background', 'var(--surface)'],
+    ['-webkit-backdrop-filter', 'none'],
+    ['backdrop-filter', 'none'],
+  ]);
+
+  it.each([
+    ['the class the inline script puts on <html>', [`:root.ld-solid ${GLASS}`]],
+    [
+      'a browser with no backdrop-filter',
+      [
+        '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))',
+        GLASS,
+      ],
+    ],
+    [
+      'a device that asks for less transparency or less motion',
+      ['@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)', GLASS],
+    ],
+  ])('turns every glass surface into the surface colour of the theme for %s', (_case, path) => {
+    const block = componentBlocks.find(
+      (candidate) => candidate.path.join(' | ') === ['@layer components', ...path].join(' | '),
+    );
+
+    expect(block?.declarations).toEqual(SOLID);
+  });
+});
+
 describe('docs/design-system/web.md', () => {
   it('lists every token of tokens.css', () => {
     const tokens = [

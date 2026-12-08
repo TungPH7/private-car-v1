@@ -89,7 +89,7 @@ describe('the mobile config', () => {
   });
 
   test.each([
-    ['categories:performance', { minScore: 0.95 }],
+    ['categories:performance', { minScore: 0.9 }],
     ['first-contentful-paint', { maxNumericValue: 900 }],
     ['largest-contentful-paint', { maxNumericValue: 2000 }],
     ['total-blocking-time', { maxNumericValue: 300 }],

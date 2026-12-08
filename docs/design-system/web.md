@@ -98,7 +98,7 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 | `--glass` | #ffffff80 | #121c2eb8 | Nền của `ld-glass` |
 | `--glass-sheen` | #ffffff73 | #ffffff14 | Ánh sáng trên kính; nền `ld-iconbtn--ghost` khi rê chuột |
 | `--glass-thick` | #ffffffe6 | #121c2eeb | Nền của `ld-glass-thick` |
-| `--rim-low` | #ffffff73 | #ffffff12 | Viền sáng của kính |
+| `--rim-low` | #ffffffb3 | #ffffff33 | Viền sáng của kính: 1px đều bốn cạnh, một màu (2026-12-08, thay cho vệt sáng trên và dưới của `--glass-edge` cũ) |
 | `--scrim` | #0e1a2b59 | #00000080 | Lớp mờ sau menu mobile |
 | `--photo-sea` | Dải màu trời, biển và cát: `radial-gradient` sáng ở góc trên, rồi `linear-gradient` 180deg từ #74beff tới #e6d5b0 | Như sáng | Ảnh giữ chỗ `ld-photo` của hero, tới khi có ảnh thật (Epic F02) |
 | `--snow-near` / `--snow-mid` / `--snow-far` | #ffffffe6 / #ffffffb3 / #ffffff8c | Như sáng | Ba lớp chấm tuyết trên ảnh hero của theme Giáng sinh, từ gần tới xa (mục Hero) |
@@ -192,7 +192,6 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--shadow-sm` | 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40 |
 | `--shadow-lg` | 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52 |
 | `--shadow-blue` | 0 10px 22px -12px #0066e6, dưới nút chính |
-| `--glass-edge` | inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73, viền sáng của kính |
 | `--focus-ring` | Khe 2px màu `--bg` rồi vòng 2px `--blue`; mọi phần tử bấm được dùng nó khi `:focus-visible` |
 | `--blur-glass` | 18px, của `ld-glass` |
 | `--blur-thick` | 24px, của `ld-glass-thick` |
@@ -243,13 +242,20 @@ Mọi class dưới đây ở `components.css`. Vòng focus là `--focus-ring` k
 
 Kính bằng blur và viền sáng, không bẻ cong nền; chỉ đặt trên ảnh hay dải màu.
 
-- `ld-glass`: nền `--glass` có ánh `--glass-sheen`, blur `--blur-glass`, viền `--rim-low`, bóng `--glass-edge` và `--shadow-lg`. Thanh trên.
-- `ld-glass-thick`: nền `--glass-thick`, blur `--blur-thick`. Danh sách ngôn ngữ, tấm menu mobile.
+- `ld-glass`: nền `--glass` có ánh `--glass-sheen`, blur `--blur-glass`, viền `1px solid --rim-low` đều bốn cạnh, bóng `--shadow-lg`. Thanh trên.
+- `ld-glass-thick`: nền `--glass-thick`, blur `--blur-thick`, viền và bóng như `ld-glass`. Danh sách ngôn ngữ, tấm menu mobile.
+- Viền kính (người chọn ngày 2026-12-08, PR #51): một đường 1px `--rim-low` đều cả bốn cạnh, một màu, không có vệt sáng `inset` nào bên trong. Token `--glass-edge` cũ vẽ thêm vệt sáng ở cạnh trên và cạnh dưới, nên hai cạnh đó trông dày và sáng hơn hai bên; nay đã bỏ. Viền này giữ nguyên trên nút kính (`:is(.ld-btn, .ld-iconbtn).ld-glass`) và khi kính thành nền đặc.
 
 ```html
 <header class="ld-glass">…</header>
 <ul class="ld-menu ld-glass-thick">…</ul>
 ```
+
+Nền đặc (`ld-solid`; PCAR-42, AC29, NFR8): mọi `ld-glass` và `ld-glass-thick` thành nền `--surface` của theme, bỏ `backdrop-filter`. Chỉ nền và filter đổi, viền và bóng giữ nguyên, nên không gì đổi cỡ hay chỗ (CLS 0). Ba trường hợp, cùng một khai báo:
+
+- class `ld-solid` trên `<html>`, do script nội tuyến của `src/components/solid-surface.ts` đặt trước khung hình đầu: máy bật giảm độ trong suốt hay giảm chuyển động, `navigator.deviceMemory` ≤ 2 hay `navigator.hardwareConcurrency` ≤ 2. Trình duyệt không báo, hay báo 0, giữ kính; không đoán theo user agent, không đo FPS. `SolidSurfaceScript` (`solid-surface-script.tsx`, gắn ở `layout.tsx`) chèn script vào `<head>` của mọi response, cả tài liệu lỗi của trang 404, như `ThemeFirstFrame`;
+- `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))`: trình duyệt không có blur, kể cả bản có tiền tố của Safari cũ;
+- `@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)`: không cần script, và theo ngay khi khách đổi cài đặt lúc trang đang mở.
 
 ### Button: `ld-btn`
 
@@ -352,7 +358,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 - Nút "Open menu" (chuỗi `Header.openMenu`): `ld-iconbtn ld-iconbtn--ghost`, icon ba gạch, chỉ có dưới 900px; `aria-expanded`, `aria-controls`.
 - Tấm menu là `<dialog>` gốc mở bằng `showModal()`: `ld-glass-thick` bo `--radius-lg`, cách trên và hai bên `--space-2` như thanh trên, cao tối đa bằng màn hình rồi cuộn bên trong. Lớp mờ là `::backdrop` màu `--scrim`; trang phía sau không cuộn. Tên "Menu" (chuỗi `Header.menu`), `aria-modal="true"`.
-- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-faint` và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
+- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-muted` (trên kính, `--ink-faint` dưới 4.5:1 khi nền sau tối nhất, AC28) và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
 - Mở thì focus vào "Close menu"; Tab và Shift+Tab quay vòng trong tấm; "Close menu" hay Esc đóng tấm và đưa focus về "Open menu". Mở và đóng trong `--dur-base` với `--ease-out` (mờ dần và trượt `--space-2`); giảm chuyển động thì hiện ngay.
 
 ### Hero
@@ -385,6 +391,5 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
 - `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của trang dùng chúng. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
-- Nền đặc của kính (`ld-solid` của máy yếu, `@supports not (backdrop-filter)`, `prefers-reduced-transparency`): Story kính và máy yếu (AC28, AC29, NFR8).
 - `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

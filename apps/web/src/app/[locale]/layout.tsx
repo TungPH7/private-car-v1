@@ -6,6 +6,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
+import { SolidSurfaceScript } from '~/components/solid-surface-script';
 import { ThemeProvider } from '~/components/theme-provider';
 import { WebVitals } from '~/components/web-vitals';
 import { env } from '~/config/env/server';
@@ -110,6 +111,9 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
+        {/* The solid surface of the glass (AC29, NFR8): an inline script in <head>, before the first frame, puts ld-solid
+            on <html> on a device that asks for less transparency or motion, or on a weak device. */}
+        <SolidSurfaceScript />
         {/* No JSON-LD here: each page renders its one `@graph`, with the Organization and the WebSite of the site and
             the WebPage of an indexed page (SEO section of the SPEC of PCAR-8). */}
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
