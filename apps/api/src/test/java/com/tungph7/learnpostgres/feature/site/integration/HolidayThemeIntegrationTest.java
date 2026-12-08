@@ -174,13 +174,10 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void select_anotherTheme_writesOneLineOfHistory() throws Exception {
-    mockMvc
-        .perform(selection(adminBearer, "{\"code\":\"christmas\"}"))
-        .andExpect(status().isOk());
+    mockMvc.perform(selection(adminBearer, "{\"code\":\"christmas\"}")).andExpect(status().isOk());
 
     var change =
-        jdbc.sql(
-                "SELECT changed_by, from_code, to_code, changed_at FROM app.holiday_theme_changes")
+        jdbc.sql("SELECT changed_by, from_code, to_code, changed_at FROM app.holiday_theme_changes")
             .query(
                 (rs, n) ->
                     List.of(
@@ -193,9 +190,7 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void select_anotherTheme_asksTheWebToRevalidateTheHolidayThemeAfterTheCommit() throws Exception {
-    mockMvc
-        .perform(selection(adminBearer, "{\"code\":\"christmas\"}"))
-        .andExpect(status().isOk());
+    mockMvc.perform(selection(adminBearer, "{\"code\":\"christmas\"}")).andExpect(status().isOk());
 
     verify(webRevalidation, times(1)).revalidate(RevalidationTag.HOLIDAY_THEME);
   }
@@ -219,9 +214,7 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void select_twiceInARow_goesBackAndKeepsBothChanges() throws Exception {
-    mockMvc
-        .perform(selection(adminBearer, "{\"code\":\"christmas\"}"))
-        .andExpect(status().isOk());
+    mockMvc.perform(selection(adminBearer, "{\"code\":\"christmas\"}")).andExpect(status().isOk());
     mockMvc
         .perform(selection(adminBearer, "{\"code\":\"default\"}"))
         .andExpect(status().isOk())
@@ -269,14 +262,12 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
   void select_withACodeOver32Characters_givesValidationFailed() throws Exception {
     String code = "a".repeat(33);
 
-    expectProblem(
-        selection(adminBearer, "{\"code\":\"" + code + "\"}"), 400, "VALIDATION_FAILED");
+    expectProblem(selection(adminBearer, "{\"code\":\"" + code + "\"}"), 400, "VALIDATION_FAILED");
   }
 
   @Test
   void select_withACodeOutsideTheCatalog_givesHolidayThemeUnknown() throws Exception {
-    expectProblem(
-        selection(adminBearer, "{\"code\":\"halloween\"}"), 400, "HOLIDAY_THEME_UNKNOWN");
+    expectProblem(selection(adminBearer, "{\"code\":\"halloween\"}"), 400, "HOLIDAY_THEME_UNKNOWN");
     verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
   }
 
@@ -345,16 +336,12 @@ class HolidayThemeIntegrationTest extends AbstractContainerBaseTest {
   // Helpers
   // ============================================================
 
-  private MockHttpServletRequestBuilder selection(
-      String authorization, String body) {
+  private MockHttpServletRequestBuilder selection(String authorization, String body) {
     var request = put(SELECTION).contentType(MediaType.APPLICATION_JSON).content(body);
     return authorization == null ? request : request.header("Authorization", authorization);
   }
 
-  private void expectProblem(
-      MockHttpServletRequestBuilder request,
-      int status,
-      String code)
+  private void expectProblem(MockHttpServletRequestBuilder request, int status, String code)
       throws Exception {
     mockMvc
         .perform(request)

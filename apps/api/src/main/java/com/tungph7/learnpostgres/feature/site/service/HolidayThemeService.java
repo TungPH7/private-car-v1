@@ -16,8 +16,8 @@ import com.tungph7.learnpostgres.feature.site.dto.HolidayThemeSelectionResponse;
 import com.tungph7.learnpostgres.feature.site.repository.HolidayThemeRepository;
 
 /**
- * Theme dịp lễ (NFR9; API Contract "Theme dịp lễ" của docs/specs/PCAR-8/plan.md): danh mục theme
- * và đổi theme đang dùng của web và admin.
+ * Theme dịp lễ (NFR9; API Contract "Theme dịp lễ" của docs/specs/PCAR-8/plan.md): danh mục theme và
+ * đổi theme đang dùng của web và admin.
  */
 @Service
 public class HolidayThemeService {

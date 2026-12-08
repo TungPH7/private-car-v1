@@ -45,7 +45,10 @@ public class SecurityConfig {
   /** Danh mục theme dịp lễ, đọc công khai. */
   static final String HOLIDAY_THEMES_PATH = "/api/v1/holiday-themes";
 
-  /** Đổi theme dịp lễ đang dùng. */
+  /**
+   * Đổi theme dịp lễ đang dùng: mọi method đòi {@link #HOLIDAY_THEME_UPDATE}. Matcher của nó đứng
+   * trước {@code /api/**} còn mở: đặt sau thì {@code PUT} mở cho mọi người.
+   */
   static final String HOLIDAY_THEME_SELECTION_PATH = "/api/v1/site-settings/holiday-theme";
 
   /** Quyền của V21 cho ADMIN, cũng là authority trong claim scope của access token. */
@@ -118,16 +121,12 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
                     .permitAll()
 
-                    // === Cài đặt site: đọc công khai (NFR10) ===
+                    // === Cài đặt site và danh mục theme dịp lễ: đọc công khai (NFR10) ===
                     // Chỉ GET: PUT .../holiday-theme đóng theo quyền, không lọt qua matcher này.
-                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH)
+                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH, HOLIDAY_THEMES_PATH)
                     .permitAll()
 
-                    // === Theme dịp lễ: danh mục công khai, đổi theo quyền (AC26) ===
-                    // Phải đứng trước /api/** còn mở ở dưới: đặt sau thì PUT mở cho mọi người.
-                    // Mọi method của đường dẫn đổi theme đòi quyền, không riêng PUT.
-                    .requestMatchers(HttpMethod.GET, HOLIDAY_THEMES_PATH)
-                    .permitAll()
+                    // === Đổi theme dịp lễ (AC26): phải đứng trước /api/** còn mở ở dưới ===
                     .requestMatchers(HOLIDAY_THEME_SELECTION_PATH)
                     .hasAuthority(HOLIDAY_THEME_UPDATE)
 

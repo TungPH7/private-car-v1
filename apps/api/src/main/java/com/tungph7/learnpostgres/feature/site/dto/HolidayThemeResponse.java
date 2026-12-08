@@ -12,6 +12,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public record HolidayThemeResponse(
     @Schema(example = "christmas") String code,
-    @Schema(allowableValues = {"YEAR_ROUND", "HOLIDAY"}, example = "HOLIDAY") String group,
+    @Schema(
+            allowableValues = {"YEAR_ROUND", "HOLIDAY"},
+            example = "HOLIDAY")
+        String group,
     @Schema(example = "2") int position,
     @Schema(example = "false") boolean active) {}
