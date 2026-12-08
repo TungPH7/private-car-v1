@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { parseCssBlocks } from '~/testing/css-blocks';
+
 /**
  * Guards of the "Lantern Drivers Web" design system (PCAR-9). jsdom computes no styles, so these tests read the CSS
  * files as text: the four theme combinations of `tokens.css` (ADR-0003), WCAG AA contrast of the text pairs in each of
@@ -19,40 +21,7 @@ const baseCss = readText('./base.css');
 const componentsCss = readText('./components.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
-type Block = { path: string[]; declarations: Map<string, string> };
-
-/** Splits a stylesheet into its innermost blocks, each with the preludes that enclose it (`@layer`, `@media`…). */
-function parseBlocks(css: string): Block[] {
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const blocks: Block[] = [];
-  const stack: string[] = [];
-  let buffer = '';
-  for (const char of source) {
-    if (char === '{') {
-      stack.push(buffer.trim().replace(/\s+/g, ' '));
-      buffer = '';
-    } else if (char === '}') {
-      const declarations = new Map<string, string>();
-      for (const declaration of buffer.split(';')) {
-        const colon = declaration.indexOf(':');
-        if (colon > 0) {
-          declarations.set(declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim());
-        }
-      }
-      if (declarations.size > 0) blocks.push({ path: [...stack], declarations });
-      stack.pop();
-      buffer = '';
-    } else if (char === ';' && buffer.trim().startsWith('@') && !buffer.includes(':')) {
-      // A statement at-rule such as `@layer reset, tokens;`.
-      buffer = '';
-    } else {
-      buffer += char;
-    }
-  }
-  return blocks;
-}
-
-const tokenBlocks = parseBlocks(tokensCss);
+const tokenBlocks = parseCssBlocks(tokensCss);
 
 const ROOT = ':root';
 const DARK = ":root[data-mode='dark']";
@@ -131,6 +100,9 @@ describe('tokens.css', () => {
       '--chat-zalo',
       '--chat-messenger',
       '--chat-dot-ink',
+      '--snow-near',
+      '--snow-mid',
+      '--snow-far',
     ]);
     const colours = [...themeBlock(ROOT)].filter(([, value]) => HEX_COLOR.test(value));
     const dark = themeBlock(DARK);
@@ -147,6 +119,25 @@ describe('tokens.css', () => {
 
     expect([...themeBlock(CHRISTMAS).keys()].sort()).toEqual(accentGroup);
     expect([...themeBlock(CHRISTMAS_DARK).keys()].sort()).toEqual(accentGroup);
+  });
+
+  // USR-HOME01.12: the snow of the Christmas hero, three layers of white dots, the same on the light and the dark photo.
+  // The Christmas blocks still change only the accent group, so the snow is declared once, in :root.
+  it.each([
+    ['--snow-near', '#ffffffe6'],
+    ['--snow-mid', '#ffffffb3'],
+    ['--snow-far', '#ffffff8c'],
+  ])('declares %s, a layer of the snow of the Christmas hero, in :root', (name, value) => {
+    expect(themeBlock(ROOT).get(name)).toBe(value);
+  });
+
+  it('gives the snow of the Christmas hero a loop of 24 seconds, which reduced motion leaves alone', () => {
+    expect(themeBlock(ROOT).get('--dur-snow')).toBe('24s');
+    const reducedMotion = tokenBlocks.filter((block) =>
+      block.path.some((prelude) => prelude.includes('prefers-reduced-motion')),
+    );
+    expect(reducedMotion.length).toBeGreaterThan(0);
+    for (const block of reducedMotion) expect(block.declarations.has('--dur-snow')).toBe(false);
   });
 
   it.each(COMBINATIONS)(
@@ -240,7 +231,7 @@ describe('tokens.css', () => {
 
 describe('fallback font of Zalando Sans', () => {
   it('is Arial, resized to the metrics of Zalando Sans, as base.css declares it', () => {
-    const faces = parseBlocks(baseCss)
+    const faces = parseCssBlocks(baseCss)
       .filter((block) => block.path.at(-1) === '@font-face')
       .map((block) => Object.fromEntries(block.declarations));
 
