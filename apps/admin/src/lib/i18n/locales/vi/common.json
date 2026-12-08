@@ -4,7 +4,35 @@
   },
   "holidayTheme": {
     "title": "Theme dịp lễ",
-    "description": "Chọn giao diện theo dịp lễ cho cả web và admin. Sáng hay tối vẫn do từng người xem chọn; theme dịp lễ áp lên cả hai."
+    "description": "Chọn giao diện theo dịp lễ cho cả web và admin. Sáng hay tối vẫn do từng người xem chọn; theme dịp lễ áp lên cả hai.",
+    "picker": {
+      "title": "Chọn theme",
+      "hint": "Theme đang dùng có viền xanh."
+    },
+    "groups": {
+      "YEAR_ROUND": "Quanh năm",
+      "HOLIDAY": "Dịp lễ"
+    },
+    "themes": {
+      "default": {
+        "name": "Mặc định",
+        "description": "Web nhấn màu cam đèn lồng; admin có quầng xanh sau lớp kính."
+      },
+      "christmas": {
+        "name": "Giáng sinh",
+        "description": "Web nhấn màu đỏ, tuyết rơi trên ảnh hero; admin có quầng đỏ, trắng và xanh lá thông."
+      }
+    },
+    "inUse": "Đang dùng",
+    "apply": "Áp dụng",
+    "applying": "Đang lưu…",
+    "note": "Web đổi theme sau vài giây, không cần build lại.",
+    "errors": {
+      "saveFailed": "Chưa lưu được theme. Kiểm tra mạng rồi bấm Áp dụng lần nữa.",
+      "forbidden": "Tài khoản này không có quyền đổi theme.",
+      "loadFailed": "Chưa tải được danh sách theme. Kiểm tra mạng rồi thử lại.",
+      "retry": "Thử lại"
+    }
   },
   "language": {
     "label": "Ngôn ngữ"

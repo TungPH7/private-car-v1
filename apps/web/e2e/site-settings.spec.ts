@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
+import { scanWcag } from './support/axe';
 import { collectErrors, ENGINES, newEngineContext } from './support/engines';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
 import {
@@ -20,7 +21,10 @@ import {
 // with no value, or a malformed one, has no link anywhere (AC31, NFR11); and the page answers 200 when the api does not
 // answer, with the last values it read or the defaults of the web (AC25, NFR6). When the values change in the api, the
 // api calls the revalidation webhook of the web, and the web shows the new values within 30 seconds (AC30, NFR5, NFR12,
-// PCAR-35). Tags and metadata are read on the HTML of the response, before any script runs (SEO section of the SPEC).
+// PCAR-35). The holiday theme of the api is the data-holiday of <html> (PCAR-40): the web shows it within 30 seconds of a
+// change (AC22, AC23), keeps the last one it read when the api fails (AC25), stills the snow of the Christmas hero for
+// reduced motion (AC24), and its colours pass axe in light and dark (AC27). Tags and metadata are read on the HTML of the
+// response, before any script runs (SEO section of the SPEC).
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
@@ -62,6 +66,11 @@ interface Settings {
 /** The `<head>` of an HTML document, as the server sent it. */
 function headOf(html: string): string {
   return html.slice(0, html.indexOf('</head>'));
+}
+
+/** The holiday theme on the <html> of the response, as the server rendered it. */
+function holidayOf(html: string): string | undefined {
+  return /<html[^>]*\sdata-holiday="([^"]*)"/.exec(html)?.[1];
 }
 
 function titleOf(html: string): string | undefined {
@@ -170,7 +179,7 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
 });
 
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
-test.describe('AC25, AC30 and AC31 on a stub api @local', () => {
+test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
   test.describe.configure({ mode: 'serial', timeout: 300_000 });
 
   let api: StubApi | undefined;
@@ -198,6 +207,7 @@ test.describe('AC25, AC30 and AC31 on a stub api @local', () => {
     const html = (await response?.text()) ?? '';
 
     expect(titleOf(html)).toMatch(/ · Lantern Drivers$/);
+    expect(holidayOf(html)).toBe('default');
     expect(entity(html, 'Organization')).not.toHaveProperty('telephone');
     await expect(page.getByRole('contentinfo').locator('.ld-wordmark')).toHaveText(
       'Lantern Drivers',
@@ -429,5 +439,174 @@ test.describe('AC25, AC30 and AC31 on a stub api @local', () => {
       page.getByRole('banner').getByRole('link', { name: 'Chat with us' }),
     ).toHaveAttribute('href', 'https://wa.me/15555550199');
     expect(html).not.toContain('tel:');
+  });
+
+  // The holiday theme (Story PCAR-38): the api holds Harbor Night Rides with the default theme, and the owner picks
+  // Christmas, then Default again, in the admin; the api then calls the webhook with the tag holiday-theme (PCAR-39).
+  const CHRISTMAS_SETTINGS = { ...CHANGED_SETTINGS, holidayTheme: 'christmas' };
+
+  /** The accent of each combination, from tokens.css: the one token group a holiday theme changes. */
+  const ACCENTS = {
+    default: { light: '#ff7a1a', dark: '#ff8a3d' },
+    christmas: { light: '#e0263a', dark: '#ff5c6c' },
+  } as const;
+  const MODES = ['light', 'dark'] as const;
+
+  /** Calls the webhook of the web as the api does after a change of the theme. */
+  async function revalidateHolidayTheme(page: Page) {
+    const webhook = await page.request.post(`${STUB_WEB_URL}/api/revalidate`, {
+      headers: { authorization: `Bearer ${STUB_REVALIDATE_SECRET}` },
+      data: { tags: ['holiday-theme'] },
+    });
+    expect(webhook.status()).toBe(200);
+  }
+
+  /** Opens /en in the light or dark mode of the device, which the web follows until the visitor picks one (AC18). */
+  async function openHome(page: Page, mode: (typeof MODES)[number]) {
+    await page.emulateMedia({ colorScheme: mode });
+    const response = await page.goto(`${STUB_WEB_URL}/en`);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+
+  const accentOf = (page: Page) =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    );
+
+  /** The two layers of snow of the hero photo, as the browser computes them (USR-HOME01.12). */
+  function snowOf(page: Page) {
+    return page.evaluate(() => {
+      const photo = document.querySelector('[data-hero-photo]');
+      if (!photo) throw new Error('the hero has no photo');
+      const layer = (pseudo: '::before' | '::after') => {
+        const style = getComputedStyle(photo, pseudo);
+        return {
+          content: style.content,
+          animationName: style.animationName,
+          transform: style.transform,
+        };
+      };
+      return {
+        before: layer('::before'),
+        after: layer('::after'),
+        running: document
+          .getAnimations()
+          .filter((animation) => animation.playState === 'running')
+          .map((animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement ?? null)
+          .filter((pseudo) => pseudo !== null)
+          .sort(),
+      };
+    });
+  }
+
+  test('AC22 once the api calls the webhook, the page shows the Christmas theme within 30 seconds, light and dark', async ({
+    page,
+  }) => {
+    api?.setMode({ kind: 'answer', body: CHRISTMAS_SETTINGS });
+    await revalidateHolidayTheme(page);
+
+    await expect
+      .poll(async () => holidayOf(await (await page.request.get(`${STUB_WEB_URL}/en`)).text()), {
+        timeout: 30_000,
+        intervals: [1_000],
+      })
+      .toBe('christmas');
+
+    for (const mode of MODES) {
+      await openHome(page, mode);
+      await expect(page.locator('html'), mode).toHaveAttribute('data-holiday', 'christmas');
+      expect(await accentOf(page), mode).toBe(ACCENTS.christmas[mode]);
+    }
+  });
+
+  test('AC22 snow falls on the photo of the hero in the Christmas theme', async ({ page }) => {
+    await openHome(page, 'light');
+
+    const first = await snowOf(page);
+    expect(first.before.content).toBe('""');
+    expect(first.after.content).toBe('""');
+    expect(first.running).toEqual(['::after', '::before']);
+    // Each layer moves down, with transform alone (NFR7).
+    await expect
+      .poll(async () => (await snowOf(page)).before.transform, { timeout: 5_000 })
+      .not.toBe(first.before.transform);
+    await expect
+      .poll(async () => (await snowOf(page)).after.transform, { timeout: 5_000 })
+      .not.toBe(first.after.transform);
+  });
+
+  test('AC24 with the Christmas theme and reduced motion, the snow on the hero does not move', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openHome(page, 'light');
+
+    const snow = await snowOf(page);
+    // The snow is there, standing still: no animation runs on either layer.
+    expect(snow.before.content).toBe('""');
+    expect(snow.after.content).toBe('""');
+    expect([snow.before.animationName, snow.after.animationName]).toEqual(['none', 'none']);
+    expect(snow.running).toEqual([]);
+  });
+
+  test('AC27 the home page has no contrast violation in the Christmas theme, light and dark', async ({
+    page,
+  }) => {
+    for (const mode of MODES) {
+      await openHome(page, mode);
+      await expect(page.locator('html')).toHaveAttribute('data-holiday', 'christmas');
+      const { violations } = await scanWcag(page);
+      expect(violations, `christmas ${mode}`).toEqual([]);
+    }
+  });
+
+  test('AC25 the page keeps the Christmas theme it read last when the api stops answering', async ({
+    page,
+  }) => {
+    // The webhook drops the cached settings, so the page asks the api, which does not answer within 2 seconds.
+    api?.setMode({ kind: 'hang' });
+    await revalidateHolidayTheme(page);
+
+    const response = await page.goto(`${STUB_WEB_URL}/en`);
+    expect(response?.status()).toBe(200);
+    const html = (await response?.text()) ?? '';
+    expect(holidayOf(html)).toBe('christmas');
+    expect(titleOf(html)).toMatch(/ · Harbor Night Rides$/);
+  });
+
+  test('AC23 once the api calls the webhook, the page goes back to the default theme within 30 seconds, light and dark', async ({
+    page,
+  }) => {
+    api?.setMode({ kind: 'answer', body: CHANGED_SETTINGS });
+    await revalidateHolidayTheme(page);
+
+    await expect
+      .poll(async () => holidayOf(await (await page.request.get(`${STUB_WEB_URL}/en`)).text()), {
+        timeout: 30_000,
+        intervals: [1_000],
+      })
+      .toBe('default');
+
+    for (const mode of MODES) {
+      await openHome(page, mode);
+      await expect(page.locator('html'), mode).toHaveAttribute('data-holiday', 'default');
+      expect(await accentOf(page), mode).toBe(ACCENTS.default[mode]);
+      // No snow in the default theme.
+      const snow = await snowOf(page);
+      expect([snow.before.content, snow.after.content], mode).toEqual(['none', 'none']);
+    }
+  });
+
+  test('AC27 the home page has no contrast violation in the default theme, light and dark', async ({
+    page,
+  }) => {
+    for (const mode of MODES) {
+      await openHome(page, mode);
+      await expect(page.locator('html')).toHaveAttribute('data-holiday', 'default');
+      const { violations } = await scanWcag(page);
+      expect(violations, `default ${mode}`).toEqual([]);
+    }
   });
 });

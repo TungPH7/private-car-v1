@@ -155,7 +155,12 @@ public enum ErrorCode {
   // Refresh token không có, hết hạn, đã thu hồi, hoặc của tài khoản đã khóa: client đăng nhập lại.
   AUTH_INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token"),
   // Đổi mật khẩu: mật khẩu hiện tại gõ sai. 400, không phải 401: người gọi đã đăng nhập.
-  AUTH_WRONG_PASSWORD(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+  AUTH_WRONG_PASSWORD(HttpStatus.BAD_REQUEST, "Current password is incorrect"),
+
+  // ==== PCAR-8 Site settings ========================================
+  // Mã theme không có trong app.holiday_themes. 400, không phải 404: đường dẫn có thật, chỉ giá trị
+  // trong body sai (API Contract "Theme dịp lễ" của docs/specs/PCAR-8/plan.md).
+  HOLIDAY_THEME_UNKNOWN(HttpStatus.BAD_REQUEST, "Unknown holiday theme");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

@@ -60,6 +60,12 @@
         #e6d5b0 100%
       );
 
+    /* Snow of the Christmas hero (USR-HOME01.12): three layers of white dots, from the nearest to the farthest, the
+       same on the photo in both modes. Only the hero module draws them, under data-holiday='christmas'. */
+    --snow-near: #ffffffe6;
+    --snow-mid: #ffffffb3;
+    --snow-far: #ffffff8c;
+
     /* Chat apps: the dot of each app until its official logo (Epic F05) */
     --chat-whatsapp: #25d366;
     --chat-kakaotalk: #fee500;
@@ -192,6 +198,9 @@
     --dur-slow: 900ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-back: cubic-bezier(0.34, 1.4, 0.64, 1);
+    /* One loop of the snow of the Christmas hero. Reduced motion stops the snow in the hero module, rather than set
+       this to zero, as an endless animation of no duration has no defined resting place. */
+    --dur-snow: 24s;
   }
 
   /* ---------- Dark mode, default holiday theme ---------- */

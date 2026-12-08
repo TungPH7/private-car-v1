@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+
 import { useAppDispatch, useAppSelector } from '@/stores/hooks';
 import {
   clearSaveStatus as clearSaveStatusAction,
@@ -13,13 +15,19 @@ export interface UseSaveStatusResult {
 }
 
 // Domain-hook FACADE for the save status line of the top bar (ADM-SET01.10), see use-theme.ts for the rationale. A
-// page that saves calls markSaved with the time the API gave; the top bar reads savedAt.
+// page that saves calls markSaved with the time the API gave; the top bar reads savedAt. The callbacks keep their
+// identity across renders, so a page can clear the status in the cleanup of an effect when it unmounts.
 export function useSaveStatus(): UseSaveStatusResult {
   const savedAt = useAppSelector(selectSavedAt);
   const dispatch = useAppDispatch();
-  return {
-    savedAt,
-    markSaved: (value) => dispatch(markSavedAction(value)),
-    clear: () => dispatch(clearSaveStatusAction()),
-  };
+  const markSaved = useCallback(
+    (value: string) => {
+      dispatch(markSavedAction(value));
+    },
+    [dispatch],
+  );
+  const clear = useCallback(() => {
+    dispatch(clearSaveStatusAction());
+  }, [dispatch]);
+  return { savedAt, markSaved, clear };
 }

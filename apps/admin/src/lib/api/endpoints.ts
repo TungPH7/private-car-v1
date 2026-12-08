@@ -12,6 +12,10 @@ export const API_ENDPOINTS = {
   me: '/v1/users/me',
   /** GET: the public settings of the site, such as the brand name (API Contract "Cài đặt site"). */
   siteSettings: '/v1/site-settings',
+  /** GET: the catalog of holiday themes, by position, the one in use marked active (API Contract "Theme dịp lễ"). */
+  holidayThemes: '/v1/holiday-themes',
+  /** PUT: changes the holiday theme in use; needs the permission holiday-theme:update. */
+  holidayThemeSelection: '/v1/site-settings/holiday-theme',
 } as const;
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

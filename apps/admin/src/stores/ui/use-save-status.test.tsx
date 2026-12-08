@@ -23,3 +23,20 @@ describe('useSaveStatus', () => {
     expect(result.current.savedAt).toBeNull();
   });
 });
+
+describe('useSaveStatus callbacks', () => {
+  it('keeps the same functions across renders, so an effect can depend on them', () => {
+    const store = makeStore();
+    function Wrapper({ children }: PropsWithChildren) {
+      return <StoreProvider store={store}>{children}</StoreProvider>;
+    }
+    const { result, rerender } = renderHook(() => useSaveStatus(), { wrapper: Wrapper });
+    const first = result.current;
+
+    act(() => result.current.markSaved('2026-12-06T03:42:00Z'));
+    rerender();
+
+    expect(result.current.markSaved).toBe(first.markSaved);
+    expect(result.current.clear).toBe(first.clear);
+  });
+});

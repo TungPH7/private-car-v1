@@ -14,6 +14,7 @@ import {
   getSiteSettings,
   siteSettingsKeys,
   useBrandName,
+  useHolidayTheme,
 } from './get-site-settings';
 
 function wrapperWith(queryClient = createTestQueryClient()) {
@@ -70,5 +71,33 @@ describe('useBrandName', () => {
     );
     expect(result.current).toBe(DEFAULT_BRAND_NAME);
     expect(DEFAULT_BRAND_NAME).toBe('Lantern Drivers');
+  });
+});
+
+describe('useHolidayTheme', () => {
+  it('gives the holiday theme of the api', async () => {
+    answerSiteSettings({ ...SITE_SETTINGS, holidayTheme: 'christmas' });
+
+    const { result } = renderHook(() => useHolidayTheme(), { wrapper: wrapperWith() });
+
+    await waitFor(() => expect(result.current).toBe('christmas'));
+  });
+
+  it('gives Default for a theme the admin has no tokens for', async () => {
+    answerSiteSettings({ ...SITE_SETTINGS, holidayTheme: 'lunar-new-year' });
+    const queryClient = createTestQueryClient();
+
+    const { result } = renderHook(() => useHolidayTheme(), { wrapper: wrapperWith(queryClient) });
+
+    await waitFor(() =>
+      expect(queryClient.getQueryState(siteSettingsKeys.all)?.status).toBe('success'),
+    );
+    expect(result.current).toBe('default');
+  });
+
+  it('gives Default while the api has not answered', () => {
+    const { result } = renderHook(() => useHolidayTheme(), { wrapper: wrapperWith() });
+
+    expect(result.current).toBe('default');
   });
 });

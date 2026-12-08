@@ -1,0 +1,103 @@
+/* The Holiday theme picker (ADM-SET01.13–.17). The card, the radio cards (.ptile), the button and the pill are those of
+   components.css; this module lays them out and paints the previews. Colours come from tokens.css. */
+
+/* ADM-SET01.13: up to 760px wide. */
+.card {
+  max-width: 760px;
+}
+
+/* Cards of at least 240px, 18px apart (12px below 761px, through --gap). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--gap);
+}
+
+/* The preview of a theme: the sky of the web with the bar of its accent; Christmas adds snow. */
+.art {
+  background: var(--theme-preview-sky);
+}
+
+.bar {
+  position: absolute;
+  right: 24%;
+  bottom: 36%;
+  left: 24%;
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--theme-preview-default);
+}
+
+.artChristmas .bar {
+  background: var(--theme-preview-christmas);
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--theme-preview-snow) 0 1.6px, transparent 2.2px);
+  background-size: 24px 24px;
+  opacity: 0.9;
+}
+
+/* ADM-SET01.16, .17: "Apply", then the note 16px to its right. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 18px;
+}
+
+/* The note and, below 761px, the save status line in its place: an empty status takes no room. */
+.aside {
+  min-width: 0;
+}
+
+.note,
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.noteIcon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* The save status line of ADM-SET01.10 is in the top bar from 761px; below, it takes the place of the note. */
+.status {
+  display: none;
+  font-weight: 500;
+}
+
+.saveError {
+  margin-top: 12px;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .status {
+    display: flex;
+  }
+
+  .saved .note {
+    display: none;
+  }
+}

@@ -1,12 +1,13 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { type HolidayThemeCode, toHolidayThemeCode } from '@/config/holiday-themes';
 import { api } from '@/lib/api/api';
 import { API_ENDPOINTS } from '@/lib/api/endpoints';
 
 // GET /api/v1/site-settings (API Contract "Cài đặt site" of docs/specs/PCAR-8/plan.md): public, no token. The admin
-// reads the brand name for the wordmark of its sidebar (ADM-SET01.2); the holiday theme comes with the Story that
-// applies it. The contact channels are for the web only, so the schema leaves them out and zod drops them.
+// reads the brand name for the wordmark of its sidebar (ADM-SET01.2) and the holiday theme for `data-holiday` on <html>
+// (ADR-0003). The contact channels are for the web only, so the schema leaves them out and zod drops them.
 
 /** The brand the wordmark shows until the api answers, or when it fails: the brand of the seed of the api. */
 export const DEFAULT_BRAND_NAME = 'Lantern Drivers';
@@ -47,4 +48,13 @@ export function siteSettingsQueryOptions() {
 export function useBrandName(): string {
   const { data } = useQuery(siteSettingsQueryOptions());
   return data?.brandName ?? DEFAULT_BRAND_NAME;
+}
+
+/**
+ * The holiday theme of the admin: the one of the api when the admin has its tokens, Default while it loads, when it
+ * fails, or for a code the admin does not know (API Contract "Cài đặt site").
+ */
+export function useHolidayTheme(): HolidayThemeCode {
+  const { data } = useQuery(siteSettingsQueryOptions());
+  return toHolidayThemeCode(data?.holidayTheme);
 }

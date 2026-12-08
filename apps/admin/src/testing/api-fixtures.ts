@@ -40,3 +40,14 @@ export const SITE_SETTINGS = {
   contactChannels: { whatsapp: '15555550100', line: 'lanterndrivers.test' },
   updatedAt: '2026-12-05T03:42:00Z',
 };
+
+/** `GET /api/v1/holiday-themes` (API Contract "Theme dịp lễ"): the catalog by position, Default in use. */
+export const HOLIDAY_THEMES = [
+  { code: 'default', group: 'YEAR_ROUND', position: 1, active: true },
+  { code: 'christmas', group: 'HOLIDAY', position: 2, active: false },
+];
+
+/** `PUT /api/v1/site-settings/holiday-theme` on success, for the code of the body. */
+export function holidayThemeSelection(code: string, changedAt = '2026-12-08T03:42:00Z') {
+  return { code, changedAt };
+}

@@ -42,6 +42,18 @@ public class SecurityConfig {
   /** Cài đặt site công khai: thương hiệu, theme dịp lễ, kênh liên hệ (NFR10). */
   static final String SITE_SETTINGS_PATH = "/api/v1/site-settings";
 
+  /** Danh mục theme dịp lễ, đọc công khai. */
+  static final String HOLIDAY_THEMES_PATH = "/api/v1/holiday-themes";
+
+  /**
+   * Đổi theme dịp lễ đang dùng: mọi method đòi {@link #HOLIDAY_THEME_UPDATE}. Matcher của nó đứng
+   * trước {@code /api/**} còn mở: đặt sau thì {@code PUT} mở cho mọi người.
+   */
+  static final String HOLIDAY_THEME_SELECTION_PATH = "/api/v1/site-settings/holiday-theme";
+
+  /** Quyền của V21 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String HOLIDAY_THEME_UPDATE = "holiday-theme:update";
+
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
 
@@ -109,10 +121,14 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
                     .permitAll()
 
-                    // === Cài đặt site: đọc công khai (NFR10) ===
+                    // === Cài đặt site và danh mục theme dịp lễ: đọc công khai (NFR10) ===
                     // Chỉ GET: PUT .../holiday-theme đóng theo quyền, không lọt qua matcher này.
-                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH)
+                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH, HOLIDAY_THEMES_PATH)
                     .permitAll()
+
+                    // === Đổi theme dịp lễ (AC26): phải đứng trước /api/** còn mở ở dưới ===
+                    .requestMatchers(HOLIDAY_THEME_SELECTION_PATH)
+                    .hasAuthority(HOLIDAY_THEME_UPDATE)
 
                     // === Tài khoản đang đăng nhập ===
                     .requestMatchers(CURRENT_USER_PATHS)
