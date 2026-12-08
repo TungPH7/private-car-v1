@@ -7,13 +7,14 @@ import {
   googleTagIdsOf,
   GTAG_DELAY_AFTER_LOAD_MS,
   GTAG_SCRIPT_URL,
+  GTAG_SCROLL_QUIET_MS,
 } from '~/lib/analytics/gtag';
 
 // The Google tag of GA4 and Google Ads (AC36–AC38, NFR21 of PCAR-8; "GA4 và Google Ads" of the Architecture Decisions
-// of its plan): nothing of Google before the `load` event of the page, then gtag.js at the first interaction after it, or
-// 5 seconds after it, whichever comes first, as gtag.js run at once after `load` took the Total Blocking Time of the
-// mobile page over the 300 ms of AC39. Consent Mode comes before any other command. An event sent before that waits for
-// it; with no ID, nothing happens.
+// of its plan): nothing of Google before the `load` event of the page, then gtag.js at the first click or tap after it,
+// or 5 seconds after it, whichever comes first, as gtag.js run at once after `load` took the Total Blocking Time of the
+// mobile page over the 300 ms of AC39. Never during a scroll: gtag.js run then made the scroll of AC40 stall. Consent
+// Mode comes before any other command. An event sent before that waits for it; with no ID, nothing happens.
 
 const GA4_ID = 'G-TEST000000';
 const ADS_ID = 'AW-000000000';
@@ -37,9 +38,14 @@ function fireLoad() {
   window.dispatchEvent(new Event('load'));
 }
 
-/** A tap of the visitor, the first interaction of most visits on a phone. */
+/** A click or a tap of the visitor: a tap fires a click, and a scroll by touch does not. */
 function tap() {
-  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}
+
+/** A step of a scroll of the page. */
+function scroll() {
+  window.dispatchEvent(new Event('scroll'));
 }
 
 /** Starts the tag on a page that has loaded, and taps, so the tag boots at once. */
@@ -142,21 +148,72 @@ describe('createGoogleTag', () => {
     expect(gtagScripts()).toHaveLength(1);
   });
 
-  it.each([
-    ['a tap or a click', () => tap()],
-    ['a key', () => document.body.dispatchEvent(new Event('keydown', { bubbles: true }))],
-    ['a scroll', () => window.dispatchEvent(new Event('scroll'))],
-    [
-      'a turn of the wheel',
-      () => document.body.dispatchEvent(new Event('wheel', { bubbles: true })),
-    ],
-  ])('AC38 loads gtag.js at the first interaction after the load event: %s', (_name, interact) => {
+  it('AC38 loads gtag.js at the first click or tap after the load event', () => {
     setReadyState('loading');
     const tag = createGoogleTag();
     start(tag, [GA4_ID]);
 
     fireLoad();
-    interact();
+    tap();
+
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it.each([
+    ['a scroll', () => scroll()],
+    [
+      'a turn of the wheel',
+      () => document.body.dispatchEvent(new Event('wheel', { bubbles: true })),
+    ],
+    [
+      'a touch that starts a scroll',
+      () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })),
+    ],
+    ['a key', () => document.body.dispatchEvent(new Event('keydown', { bubbles: true }))],
+  ])(
+    'AC40 does not load gtag.js at %s, which may be a scroll that it would make stall',
+    (_name, act) => {
+      const tag = createGoogleTag();
+      start(tag, [GA4_ID]);
+
+      act();
+
+      expect(gtagScripts()).toHaveLength(0);
+    },
+  );
+
+  it('AC40 when the delay ends during a scroll, waits until the page has not scrolled for a moment', () => {
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    // A scroll from 100 ms before the end of the delay to 400 ms after it, a step every 50 ms.
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS - 100);
+    for (let step = 0; step < 10; step += 1) {
+      scroll();
+      vi.advanceTimersByTime(50);
+    }
+    expect(gtagScripts()).toHaveLength(0);
+    vi.advanceTimersByTime(GTAG_SCROLL_QUIET_MS);
+
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it('a scroll that ended before the delay does not hold it back', () => {
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    scroll();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
+
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it('a click during a scroll loads gtag.js at once: the visitor has stopped to choose a channel', () => {
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    scroll();
+    tap();
 
     expect(gtagScripts()).toHaveLength(1);
   });
@@ -276,6 +333,22 @@ describe('createGoogleTag', () => {
     cancel();
     tap();
     vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
+    expect(gtagScripts()).toHaveLength(0);
+    expect(window.dataLayer).toBeUndefined();
+
+    startNow(tag, [GA4_ID]);
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it('a start that is cancelled while the delay waits for a scroll to stop loads nothing', () => {
+    const tag = createGoogleTag();
+
+    const cancel = tag.start([GA4_ID]);
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS - 1);
+    scroll();
+    vi.advanceTimersByTime(1);
+    cancel();
+    vi.advanceTimersByTime(GTAG_SCROLL_QUIET_MS * 2);
     expect(gtagScripts()).toHaveLength(0);
 
     startNow(tag, [GA4_ID]);

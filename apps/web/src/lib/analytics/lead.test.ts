@@ -6,11 +6,11 @@ import { LEAD_EVENT, trackLead } from '~/lib/analytics/lead';
 // The event of a contact (AC36, NFR20 of PCAR-8): `generate_lead` with the channel and the place of the click, and
 // nothing else, so no personal data reaches Google.
 
-/** A Google tag that has started, as on a page with IDs after the first tap of the visitor. */
+/** A Google tag that has started, as on a page with IDs after the first click or tap of the visitor. */
 function startedTag(): GoogleTag {
   const tag = createGoogleTag();
   tag.start(['G-TEST000000']);
-  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   return tag;
 }
 

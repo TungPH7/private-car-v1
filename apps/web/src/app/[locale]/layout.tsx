@@ -126,8 +126,8 @@ export default async function LocaleLayout({
         <WebVitals />
         {/* GA4 and Google Ads (AC36–AC38, NFR21): the loader is on the page only when the server has an ID, so a page
             with none loads no script of Google and sends no event (AC37). It starts gtag.js after the load event, at
-            the first interaction or 5 seconds later, after Consent Mode, and the contact links send generate_lead
-            through it. */}
+            the first click or 5 seconds later, never during a scroll, after Consent Mode, and the contact links send
+            generate_lead through it. */}
         {googleTagIdsOf(googleTag).length > 0 ? <GtagLoader {...googleTag} /> : null}
         {/* The light and dark theme (AC18, AC19): next-themes, whose blocking script comes first in <body>, before any
             content, so data-mode is set before the first paint. Outside NextIntlClientProvider, so the theme controls of
