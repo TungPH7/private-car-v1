@@ -3,13 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CONSENT_DENIED_REGIONS,
   createGoogleTag,
+  type GoogleTag,
   googleTagIdsOf,
+  GTAG_DELAY_AFTER_LOAD_MS,
   GTAG_SCRIPT_URL,
 } from '~/lib/analytics/gtag';
 
 // The Google tag of GA4 and Google Ads (AC36–AC38, NFR21 of PCAR-8; "GA4 và Google Ads" of the Architecture Decisions
-// of its plan): nothing of Google before the `load` event of the page and an idle moment of the browser, then Consent
-// Mode before any other command, then gtag.js. An event sent before that waits for it; with no ID, nothing happens.
+// of its plan): nothing of Google before the `load` event of the page, then gtag.js at the first interaction after it, or
+// 5 seconds after it, whichever comes first, as gtag.js run at once after `load` took the Total Blocking Time of the
+// mobile page over the 300 ms of AC39. Consent Mode comes before any other command. An event sent before that waits for
+// it; with no ID, nothing happens.
 
 const GA4_ID = 'G-TEST000000';
 const ADS_ID = 'AW-000000000';
@@ -28,32 +32,40 @@ function setReadyState(state: DocumentReadyState) {
   Object.defineProperty(document, 'readyState', { value: state, configurable: true });
 }
 
-let idleCallbacks: IdleRequestCallback[];
+function fireLoad() {
+  setReadyState('complete');
+  window.dispatchEvent(new Event('load'));
+}
+
+/** A tap of the visitor, the first interaction of most visits on a phone. */
+function tap() {
+  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+}
+
+/** Starts the tag on a page that has loaded, and taps, so the tag boots at once. */
+function startNow(tag: GoogleTag, ids: readonly string[]) {
+  tag.start(ids);
+  tap();
+}
+
+const cancels: (() => void)[] = [];
 
 beforeEach(() => {
-  idleCallbacks = [];
-  vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => {
-    idleCallbacks.push(callback);
-    return idleCallbacks.length;
-  });
-  vi.stubGlobal('cancelIdleCallback', (handle: number) => {
-    idleCallbacks.splice(handle - 1, 1, () => undefined);
-  });
+  vi.useFakeTimers();
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  // A test may leave a start waiting for the load event or an interaction: stop it, so it never boots in the next one.
+  for (const cancel of cancels.splice(0)) cancel();
   vi.useRealTimers();
   setReadyState('complete');
   delete window.dataLayer;
   for (const script of gtagScripts()) script.remove();
 });
 
-/** Runs what waits for an idle moment of the browser. */
-function runIdleCallbacks() {
-  for (const callback of idleCallbacks.splice(0)) {
-    callback({ didTimeout: false, timeRemaining: () => 50 });
-  }
+/** Starts the tag, and cancels its wait after the test. */
+function start(tag: GoogleTag, ids: readonly string[]) {
+  cancels.push(tag.start(ids));
 }
 
 describe('googleTagIdsOf', () => {
@@ -94,60 +106,88 @@ describe('createGoogleTag', () => {
     expect(gtagScripts()).toHaveLength(0);
   });
 
-  it('AC38 does nothing of Google before the load event of the page', () => {
+  it('AC38 does nothing of Google before the load event of the page, whatever the visitor does', () => {
     setReadyState('loading');
     const tag = createGoogleTag();
 
-    const cancel = tag.start([GA4_ID]);
-    runIdleCallbacks();
+    start(tag, [GA4_ID]);
+    tap();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS * 2);
 
     expect(window.dataLayer).toBeUndefined();
     expect(gtagScripts()).toHaveLength(0);
-    // The tag still waits for the load event, which this test never fires.
-    cancel();
   });
 
-  it('AC38 waits for the browser to be idle after the load event, then loads gtag.js', () => {
+  it('AC38 after the load event, still waits for an interaction or the delay', () => {
     setReadyState('loading');
     const tag = createGoogleTag();
-    tag.start([GA4_ID]);
+    start(tag, [GA4_ID]);
 
-    setReadyState('complete');
-    window.dispatchEvent(new Event('load'));
+    fireLoad();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS - 1);
+
+    expect(window.dataLayer).toBeUndefined();
     expect(gtagScripts()).toHaveLength(0);
-    runIdleCallbacks();
+  });
+
+  it('AC38 loads gtag.js 5 seconds after the load event when the visitor does nothing', () => {
+    setReadyState('loading');
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    fireLoad();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
+
+    expect(GTAG_DELAY_AFTER_LOAD_MS).toBe(5000);
+    expect(gtagScripts()).toHaveLength(1);
+  });
+
+  it.each([
+    ['a tap or a click', () => tap()],
+    ['a key', () => document.body.dispatchEvent(new Event('keydown', { bubbles: true }))],
+    ['a scroll', () => window.dispatchEvent(new Event('scroll'))],
+    [
+      'a turn of the wheel',
+      () => document.body.dispatchEvent(new Event('wheel', { bubbles: true })),
+    ],
+  ])('AC38 loads gtag.js at the first interaction after the load event: %s', (_name, interact) => {
+    setReadyState('loading');
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    fireLoad();
+    interact();
 
     expect(gtagScripts()).toHaveLength(1);
   });
 
-  it('AC38 on a page that has loaded already, still waits for the browser to be idle', () => {
+  it('on a page that has loaded already, waits for an interaction or the delay from the start', () => {
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID]);
+    start(tag, [GA4_ID]);
     expect(gtagScripts()).toHaveLength(0);
-    runIdleCallbacks();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
 
     expect(gtagScripts()).toHaveLength(1);
   });
 
-  it('waits on a timer where the browser has no requestIdleCallback, as Safari', () => {
-    vi.unstubAllGlobals();
-    vi.stubGlobal('requestIdleCallback', undefined);
-    vi.useFakeTimers();
+  it('boots once: a later interaction or the delay adds no command or script', () => {
     const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+    tap();
+    const before = commands().length;
 
-    tag.start([GA4_ID]);
-    expect(gtagScripts()).toHaveLength(0);
-    vi.runAllTimers();
+    tap();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
 
+    expect(commands()).toHaveLength(before);
     expect(gtagScripts()).toHaveLength(1);
   });
 
   it('NFR21 sets consent to denied in the EEA, the UK and Switzerland, and granted elsewhere, before any other command', () => {
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID, ADS_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID, ADS_ID]);
 
     const [deniedDefault, grantedDefault] = commands();
     expect(deniedDefault).toEqual([
@@ -176,8 +216,7 @@ describe('createGoogleTag', () => {
   it('configures GA4 and Google Ads after the consent defaults', () => {
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID, ADS_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID, ADS_ID]);
 
     const [, , js, ga4Config, adsConfig, ...rest] = commands();
     expect(js?.[0]).toBe('js');
@@ -190,8 +229,7 @@ describe('createGoogleTag', () => {
   it('pushes each command as an arguments object, the one form gtag.js reads', () => {
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
 
     for (const entry of window.dataLayer ?? []) {
       expect(Object.prototype.toString.call(entry)).toBe('[object Arguments]');
@@ -203,8 +241,7 @@ describe('createGoogleTag', () => {
     window.dataLayer = [earlier];
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
 
     expect(window.dataLayer[0]).toBe(earlier);
     expect(commands()[1]?.[0]).toBe('consent');
@@ -213,8 +250,7 @@ describe('createGoogleTag', () => {
   it('loads gtag.js once, async, from Google Tag Manager with the first ID', () => {
     const tag = createGoogleTag();
 
-    tag.start([GA4_ID, ADS_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID, ADS_ID]);
 
     const [script] = gtagScripts();
     expect(gtagScripts()).toHaveLength(1);
@@ -224,27 +260,25 @@ describe('createGoogleTag', () => {
 
   it('starts once: a second start, as when React mounts the loader again, adds no command or script', () => {
     const tag = createGoogleTag();
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
     const before = commands().length;
 
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
 
     expect(commands()).toHaveLength(before);
     expect(gtagScripts()).toHaveLength(1);
   });
 
-  it('a start that is cancelled before the browser is idle loads nothing, and a new start still does', () => {
+  it('a start that is cancelled before the interaction loads nothing, and a new start still does', () => {
     const tag = createGoogleTag();
 
     const cancel = tag.start([GA4_ID]);
     cancel();
-    runIdleCallbacks();
+    tap();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
     expect(gtagScripts()).toHaveLength(0);
 
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
     expect(gtagScripts()).toHaveLength(1);
   });
 
@@ -254,9 +288,9 @@ describe('createGoogleTag', () => {
 
     const cancel = tag.start([GA4_ID]);
     cancel();
-    setReadyState('complete');
-    window.dispatchEvent(new Event('load'));
-    runIdleCallbacks();
+    fireLoad();
+    tap();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
 
     expect(gtagScripts()).toHaveLength(0);
   });
@@ -264,8 +298,8 @@ describe('createGoogleTag', () => {
   it('does nothing with no ID', () => {
     const tag = createGoogleTag();
 
-    tag.start([]);
-    runIdleCallbacks();
+    startNow(tag, []);
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
     tag.event('generate_lead', { lead_source: 'zalo', lead_location: 'footer' });
 
     expect(window.dataLayer).toBeUndefined();
@@ -275,13 +309,12 @@ describe('createGoogleTag', () => {
   it('AC36 holds an event sent before gtag.js loads, and sends it once the tag is configured', () => {
     setReadyState('loading');
     const tag = createGoogleTag();
-    tag.start([GA4_ID]);
+    start(tag, [GA4_ID]);
 
     tag.event('generate_lead', { lead_source: 'line', lead_location: 'mobile_menu' });
     expect(window.dataLayer).toBeUndefined();
-    setReadyState('complete');
-    window.dispatchEvent(new Event('load'));
-    runIdleCallbacks();
+    fireLoad();
+    vi.advanceTimersByTime(GTAG_DELAY_AFTER_LOAD_MS);
 
     expect(commands().at(-1)).toEqual([
       'event',
@@ -297,10 +330,27 @@ describe('createGoogleTag', () => {
     ]);
   });
 
+  it('AC36 a tap on a contact channel is the interaction that loads gtag.js, and its event follows the config', () => {
+    const tag = createGoogleTag();
+    start(tag, [GA4_ID]);
+
+    // The tap comes first, then the click of the same tap sends the event.
+    tap();
+    tag.event('generate_lead', { lead_source: 'whatsapp', lead_location: 'header' });
+
+    expect(gtagScripts()).toHaveLength(1);
+    expect(commands().map(([command]) => command)).toEqual([
+      'consent',
+      'consent',
+      'js',
+      'config',
+      'event',
+    ]);
+  });
+
   it('AC36 sends an event straight to the data layer once the tag has started', () => {
     const tag = createGoogleTag();
-    tag.start([GA4_ID]);
-    runIdleCallbacks();
+    startNow(tag, [GA4_ID]);
 
     tag.event('generate_lead', { lead_source: 'phone', lead_location: 'footer' });
 

@@ -2,36 +2,28 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The loader of the Google tag (AC36–AC38 of PCAR-8): the layout renders it only when the server has an ID, and it
-// starts the Google tag of the page with them, which waits for the load event and an idle moment of the browser.
+// starts the Google tag of the page with them, which waits for the load event, then for the first interaction of the
+// visitor or 5 seconds.
 
 const GTAG_SCRIPT = 'script[src^="https://www.googletagmanager.com/gtag/js"]';
-
-let idleCallbacks: IdleRequestCallback[];
 
 beforeEach(() => {
   // Each test has a Google tag of its own: the one of the page starts once.
   vi.resetModules();
-  idleCallbacks = [];
-  vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) =>
-    idleCallbacks.push(callback),
-  );
-  vi.stubGlobal('cancelIdleCallback', (handle: number) => {
-    idleCallbacks.splice(handle - 1, 1, () => undefined);
-  });
+  vi.useFakeTimers();
 });
 
 afterEach(() => {
-  // Unmount while the idle callbacks are still stubbed: the cleanup of the effect cancels its wait.
+  // Unmount first: the cleanup of the effect stops the wait of the tag.
   cleanup();
-  vi.unstubAllGlobals();
+  vi.useRealTimers();
   delete window.dataLayer;
   document.querySelectorAll(GTAG_SCRIPT).forEach((script) => script.remove());
 });
 
-function runIdleCallbacks() {
-  for (const callback of idleCallbacks.splice(0)) {
-    callback({ didTimeout: false, timeRemaining: () => 50 });
-  }
+/** A tap of the visitor, on a page that has loaded (jsdom keeps `document.readyState` at "complete"). */
+function tap() {
+  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
 }
 
 /** The config commands of the data layer, in order. */
@@ -51,12 +43,12 @@ describe('<GtagLoader />', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('AC38 starts the Google tag with GA4 and Google Ads once the browser is idle after the load event', async () => {
+  it('AC38 starts the Google tag with GA4 and Google Ads at the first interaction after the load event', async () => {
     const { GtagLoader } = await import('~/lib/analytics/gtag-loader');
 
     render(<GtagLoader ga4MeasurementId="G-TEST000000" googleAdsId="AW-000000000" />);
     expect(document.querySelector(GTAG_SCRIPT)).toBeNull();
-    runIdleCallbacks();
+    tap();
 
     expect(document.querySelector(GTAG_SCRIPT)).toHaveAttribute(
       'src',
@@ -65,11 +57,20 @@ describe('<GtagLoader />', () => {
     expect(configuredIds()).toEqual(['G-TEST000000', 'AW-000000000']);
   });
 
+  it('AC38 starts the Google tag 5 seconds after the load event when the visitor does nothing', async () => {
+    const { GtagLoader } = await import('~/lib/analytics/gtag-loader');
+
+    render(<GtagLoader ga4MeasurementId="G-TEST000000" />);
+    vi.advanceTimersByTime(5000);
+
+    expect(document.querySelector(GTAG_SCRIPT)).not.toBeNull();
+  });
+
   it('starts with Google Ads alone when the server has no GA4 ID', async () => {
     const { GtagLoader } = await import('~/lib/analytics/gtag-loader');
 
     render(<GtagLoader googleAdsId="AW-000000000" />);
-    runIdleCallbacks();
+    tap();
 
     expect(document.querySelector(GTAG_SCRIPT)).toHaveAttribute(
       'src',
@@ -83,7 +84,7 @@ describe('<GtagLoader />', () => {
 
     render(<GtagLoader ga4MeasurementId="G-TEST000000" />);
     trackLead('whatsapp', 'header');
-    runIdleCallbacks();
+    vi.advanceTimersByTime(5000);
 
     expect(Array.from(window.dataLayer?.at(-1) as ArrayLike<unknown>)).toEqual([
       'event',
@@ -92,12 +93,13 @@ describe('<GtagLoader />', () => {
     ]);
   });
 
-  it('loads nothing when it leaves the page before the browser is idle', async () => {
+  it('loads nothing when it leaves the page before the visitor does anything', async () => {
     const { GtagLoader } = await import('~/lib/analytics/gtag-loader');
 
     const { unmount } = render(<GtagLoader ga4MeasurementId="G-TEST000000" />);
     unmount();
-    runIdleCallbacks();
+    tap();
+    vi.advanceTimersByTime(5000);
 
     expect(document.querySelector(GTAG_SCRIPT)).toBeNull();
     expect(window.dataLayer).toBeUndefined();

@@ -6,14 +6,11 @@ import { LEAD_EVENT, trackLead } from '~/lib/analytics/lead';
 // The event of a contact (AC36, NFR20 of PCAR-8): `generate_lead` with the channel and the place of the click, and
 // nothing else, so no personal data reaches Google.
 
-/** A Google tag that has started, as on a page with IDs once gtag.js has loaded. */
+/** A Google tag that has started, as on a page with IDs after the first tap of the visitor. */
 function startedTag(): GoogleTag {
-  vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => {
-    callback({ didTimeout: false, timeRemaining: () => 50 });
-    return 1;
-  });
   const tag = createGoogleTag();
   tag.start(['G-TEST000000']);
+  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   return tag;
 }
 
@@ -23,7 +20,7 @@ function lastCommand(): unknown[] | undefined {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   delete window.dataLayer;
   document.querySelectorAll('script').forEach((script) => script.remove());
 });

@@ -2,8 +2,10 @@
  * The Google tag (gtag.js) of GA4 and Google Ads, on the client (AC36–AC38, NFR20, NFR21 of PCAR-8; "GA4 và Google Ads"
  * of the Architecture Decisions of its plan):
  *
- * - nothing of Google before the `load` event of the page and an idle moment of the browser after it, so no request to
- *   Google comes before `load` and gtag.js does not run while the page renders (AC38);
+ * - nothing of Google before the `load` event of the page (AC38); then nothing until the first interaction of the visitor
+ *   after it (a tap or a click, a key, a scroll), or 5 seconds after it, whichever comes first. gtag.js run at once after
+ *   `load` took the Total Blocking Time of the mobile page over the 300 ms of AC39, and the plan of PCAR-8 gives this
+ *   wait for that case;
  * - then Consent Mode v2 before any other command: denied in the EEA, the UK and Switzerland, granted elsewhere, as the
  *   web has no consent banner (NFR21); then the config of each ID; then gtag.js itself;
  * - an event sent before that waits, and goes into the data layer after the config, so a click on a contact channel
@@ -24,6 +26,16 @@ declare global {
 
 /** Where gtag.js loads from; the CSP of the web lets it run (src/config/security-headers.ts). */
 export const GTAG_SCRIPT_URL = 'https://www.googletagmanager.com/gtag/js';
+
+/** How long after the `load` event gtag.js loads when the visitor does nothing before. */
+export const GTAG_DELAY_AFTER_LOAD_MS = 5000;
+
+/**
+ * The events of a first interaction: a tap or a click, a key, a scroll or a turn of the wheel. They are listened to on the
+ * window in the capture phase, so an element that stops them still starts the tag, and passive, so no scroll waits.
+ */
+const INTERACTIONS = ['pointerdown', 'keydown', 'scroll', 'wheel'] as const;
+const INTERACTION_LISTENER = { capture: true, passive: true } as const;
 
 /**
  * The countries where consent defaults to denied, as ISO 3166-1 codes: the 27 of the EU and Iceland, Liechtenstein and
@@ -94,8 +106,9 @@ export function googleTagIdsOf({ ga4MeasurementId, googleAdsId }: GoogleTagIds):
 
 export interface GoogleTag {
   /**
-   * Starts the tag with these IDs once the page has loaded and the browser is idle. Returns a function that stops the
-   * wait, for the cleanup of an effect; once the tag has started, it stays started, and starting it again does nothing.
+   * Starts the tag with these IDs at the first interaction after the page has loaded, or 5 seconds after it. Returns a
+   * function that stops the wait, for the cleanup of an effect; once the tag has started, it stays started, and starting
+   * it again does nothing.
    */
   start(ids: readonly string[]): () => void;
   /** Sends an event: dropped while no start has come, held until the tag starts, then pushed to the data layer. */
@@ -121,28 +134,34 @@ function gtagOn(dataLayer: unknown[]): (...command: GtagCommand) => void {
   };
 }
 
-/** Runs `callback` once the page has loaded and the browser is idle; returns a function that cancels it. */
-function afterLoadAndIdle(callback: () => void): () => void {
-  let cancelIdle = () => {};
-  const whenIdle = () => {
-    if (typeof window.requestIdleCallback === 'function') {
-      const handle = window.requestIdleCallback(callback);
-      cancelIdle = () => window.cancelIdleCallback(handle);
-    } else {
-      // Safari has no requestIdleCallback: the next task after `load` is the closest it has.
-      const handle = window.setTimeout(callback, 1);
-      cancelIdle = () => window.clearTimeout(handle);
-    }
+/**
+ * Runs `callback` once the page has loaded, at the first interaction after that or when the delay ends, whichever comes
+ * first; an interaction before `load` does not count. Returns a function that cancels it.
+ */
+function afterLoadAtInteractionOrDelay(callback: () => void): () => void {
+  let stopWaiting = () => {};
+
+  const waitForInteraction = () => {
+    const run = () => {
+      stopWaiting();
+      callback();
+    };
+    const timer = window.setTimeout(run, GTAG_DELAY_AFTER_LOAD_MS);
+    for (const type of INTERACTIONS) window.addEventListener(type, run, INTERACTION_LISTENER);
+    stopWaiting = () => {
+      window.clearTimeout(timer);
+      for (const type of INTERACTIONS) window.removeEventListener(type, run, INTERACTION_LISTENER);
+    };
   };
 
   if (document.readyState === 'complete') {
-    whenIdle();
-    return () => cancelIdle();
+    waitForInteraction();
+    return () => stopWaiting();
   }
-  window.addEventListener('load', whenIdle, { once: true });
+  window.addEventListener('load', waitForInteraction, { once: true });
   return () => {
-    window.removeEventListener('load', whenIdle);
-    cancelIdle();
+    window.removeEventListener('load', waitForInteraction);
+    stopWaiting();
   };
 }
 
@@ -173,7 +192,7 @@ export function createGoogleTag(): GoogleTag {
     start(ids) {
       if (ids.length === 0 || state.phase === 'started') return () => {};
       if (state.phase === 'off') state = { phase: 'waiting', held: [] };
-      return afterLoadAndIdle(() => boot(ids));
+      return afterLoadAtInteractionOrDelay(() => boot(ids));
     },
     event(name, params) {
       if (state.phase === 'started') state.gtag('event', name, params);
