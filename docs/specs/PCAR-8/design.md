@@ -779,7 +779,7 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 | Màu | blue-text / blue-strong / blue-tint | Sáng #0066e6 / #0055c4 / #e6f0ff; tối #6aaeff / #8cc0ff / #15294a. Link, chữ cuối của wordmark, chip | mới |
 | Màu | blue-bright | #0070f8 (tối #4d9cff), chỉ cho chữ từ 24px, như "Central Vietnam" | mới |
 | Màu | accent / accent-text / accent-tint | Mặc định sáng #ff7a1a / #c2410c / #fff3e8, tối #ff8a3d / #ffa766 / #3a2416; Giáng sinh sáng #e0263a / #b91c1c / #feecec, tối #ff5c6c / #ff9aa5 / #3b1519. Gạch chân chữ nhấn, ngôi sao; không đặt chữ lên accent | mới |
-| Màu | glass / glass-sheen / glass-thick / rim-low | Sáng #ffffff80 / #ffffff73 / #ffffffe6 / #ffffff73; tối #121c2eb8 / #ffffff14 / #121c2eeb / #ffffff12. Kính của thanh trên, menu mở | mới |
+| Màu | glass / glass-sheen / glass-thick / rim-low | Sáng #ffffff80 / #ffffff73 / #ffffffe6 / #ffffffb3; tối #121c2eb8 / #ffffff14 / #121c2eeb / #ffffff33. Kính của thanh trên, menu mở. rim-low là viền 1px đều bốn cạnh của kính, một màu; ngày 2026-12-08 người chọn viền đều này thay cho vệt sáng trên và dưới (rim-low cũ sáng #ffffff73, tối #ffffff12) | mới |
 | Màu | scrim | #0e1a2b59 (tối #00000080), lớp mờ sau menu mobile | mới |
 | Màu | chấm app chat | WhatsApp #25d366, KakaoTalk #fee500 (icon #191919), LINE #06c755, Zalo #0068ff, Messenger #0084ff, Call màu blue; logo chính thức thay chấm ở Epic F05 | mới |
 | Font | font-sans | Zalando Sans variable 400–800 (latin, latin-ext, vietnamese, mỗi file khoảng 65 KB), SIL OFL 1.1; dùng 400, 600, 700, 800; trang en, vi, fr | mới |
@@ -791,7 +791,7 @@ Giá trị lấy từ `tokens.json` của hai design system trong inbox, và t�
 | Khoảng cách | space-1 đến space-20 | 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 px; lề trang 16 / 24 / 32 px (dưới 600, từ 600, từ 900 px) | mới |
 | Bo góc | radius-xs / sm / md / lg / xl / full | 6 / 12 / 16 / 22 / 28 / 9999 px. Thanh trên, nút, chip là viên thuốc; menu radius-lg | mới |
 | Bóng | shadow-sm / shadow-lg / shadow-blue | 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40 / 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52 / 0 10px 22px -12px #0066e6 | mới |
-| Bóng | glass-edge / focus-ring | inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73 / khe 2px màu bg rồi vòng 2px #0066e6 | mới |
+| Bóng | focus-ring | Khe 2px màu bg rồi vòng 2px #0066e6. glass-edge (inset 0 1px 0 #fffffff2, inset 0 -1px 0 #ffffff73) đã bỏ: ngày 2026-12-08 người chọn viền rim-low 1px đều bốn cạnh thay cho vệt sáng trên và dưới, vì hai vệt đó làm cạnh trên và dưới trông dày hơn hai bên | mới |
 | Blur | blur-glass / blur-thick / blur-liquid | 18 / 24 / 12 px, kèm saturate 160% (liquid 180% và brightness 1.08) | mới |
 | Kích thước | control-sm / control-md / control-lg / header-h | 40 / 46 / 56 / 62 px; vùng bấm tối thiểu 44px trên mobile | mới |
 | Chuyển động | dur-fast / dur-base / dur-enter / dur-slow | 120 / 220 / 600 / 900 ms; ease-out cubic-bezier(.2, .8, .2, 1), ease-back cubic-bezier(.34, 1.4, .64, 1); giảm chuyển động thì về 0 | mới |
