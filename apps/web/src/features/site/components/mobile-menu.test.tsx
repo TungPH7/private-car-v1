@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { MobileMenu } from '~/features/site/components/mobile-menu';
+import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
@@ -15,6 +16,8 @@ vi.mock('~/i18n/navigation', () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
+// AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
+vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
 }));
@@ -149,6 +152,14 @@ describe('<MobileMenu />', () => {
     expect(chat).toHaveAttribute('target', '_blank');
     expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
     expect(chat).toHaveClass('ld-btn', 'ld-btn--primary', 'ld-btn--lg', 'ld-btn--block');
+  });
+
+  it('AC36 a click on "Chat with us" sends generate_lead for WhatsApp from the mobile menu', async () => {
+    const { dialog, user } = await openMenu();
+
+    await user.click(within(dialog).getByRole('link', { name: 'Chat with us' }));
+
+    expect(trackLead).toHaveBeenCalledExactlyOnceWith('whatsapp', 'mobile_menu');
   });
 
   it('AC3 has no "Chat with us" when WhatsApp has no value', async () => {

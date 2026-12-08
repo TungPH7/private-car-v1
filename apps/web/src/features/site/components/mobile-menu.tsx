@@ -94,6 +94,7 @@ export function MobileMenu({ brandName, chatLink }: MobileMenuProps) {
         {chatLink ? (
           <ContactLink
             link={chatLink}
+            location="mobile_menu"
             className={`ld-btn ld-btn--primary ld-btn--lg ld-btn--block ${styles.chat}`}
           >
             <ContactIcon />

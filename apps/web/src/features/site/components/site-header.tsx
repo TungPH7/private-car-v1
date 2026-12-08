@@ -20,7 +20,7 @@ interface SiteHeaderProps {
  * The header of the web (USR-HOME01.1): the wordmark [2], the theme button [4], the language switcher [5], "Chat with
  * us" [6] and, under 900px, the menu button [7] with its mobile menu, on a pill of glass at the top of the page that
  * does not stick when the page scrolls (NFR7). A server component, so the bar is in the HTML of the server (NFR4); the
- * theme button, the language switcher and the mobile menu are its client islands. The main menu [3] has no item with a
+ * theme button, the language switcher, "Chat with us" and the mobile menu are its client islands. The main menu [3] has no item with a
  * page in this Epic, so it does not show (AC6).
  */
 export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
@@ -39,6 +39,7 @@ export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
           {chatLink ? (
             <ContactLink
               link={chatLink}
+              location="header"
               className={`ld-btn ld-btn--primary ld-btn--sm ${styles.chat}`}
               ariaLabel={t('chat')}
             >

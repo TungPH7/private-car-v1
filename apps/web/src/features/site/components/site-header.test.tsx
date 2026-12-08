@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { SiteHeader } from '~/features/site/components/site-header';
+import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
-import { renderWithProviders, screen, within } from '~/testing/render';
+import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
 // The header of the web (USR-HOME01.1, .2, .5, .6 of PCAR-8): the wordmark of the configuration, the language switcher,
 // and "Chat with us" to WhatsApp only when WhatsApp has a value (AC4, AC31). The main menu [3] has no item with a page
@@ -13,6 +14,9 @@ vi.mock('~/i18n/navigation', () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
+
+// AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
+vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 
 const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
 
@@ -66,6 +70,18 @@ describe('<SiteHeader />', () => {
     expect(chat).toHaveAttribute('href', 'https://wa.me/15555550100');
     expect(chat).toHaveAttribute('target', '_blank');
     expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('AC36 a click on "Chat with us" sends generate_lead for WhatsApp from the header', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    const [chat] = within(screen.getByRole('banner')).getAllByRole('link', {
+      name: 'Chat with us',
+    });
+    if (chat === undefined) throw new Error('no Chat with us in the header');
+
+    fireEvent.click(chat);
+
+    expect(trackLead).toHaveBeenCalledExactlyOnceWith('whatsapp', 'header');
   });
 
   it('AC4 shows the text of "Chat with us" next to its icon, for the screens from 900 px', () => {
