@@ -9,11 +9,33 @@
 type GoogleTagDirective = 'script-src' | 'img-src' | 'connect-src' | 'frame-src';
 
 /**
+ * The country domains of Google that `https://*.google.<TLD>` of the guide stands for, beside `.com`: the markets of the
+ * visitors, as the owner chose on PCAR-43 (2026-12-08). Each of the 187 domains of google.com/supported_domains would
+ * take the CSP header from about 0.9 KB to 8.9 KB; a visitor of another country loses the remarketing pixel only.
+ */
+const MARKET_GOOGLE_TLDS = [
+  'com.vn',
+  'co.kr',
+  'co.jp',
+  'com.tw',
+  'com.hk',
+  'com.sg',
+  'fr',
+  'co.uk',
+  'com.au',
+  'ca',
+] as const;
+
+/** `https://*.google.<TLD>` for `.com` and each country domain of the markets. */
+const GOOGLE_DOMAIN_SOURCES = ['com', ...MARKET_GOOGLE_TLDS].map(
+  (tld) => `https://*.google.${tld}`,
+);
+
+/**
  * The sources the Google tag (gtag.js) needs for GA4 and Google Ads, as the CSP guide of Google lists them
  * (https://developers.google.com/tag-platform/security/guides/csp, updated 2026-11-10), one table each, and no source
  * broader than theirs (NFR13, AC36–AC38 of PCAR-8). The guide gives the scripts as `script-src-elem`, which falls back
- * to `script-src`. Its `https://*.google.<TLD>` and `https://www.google.<TLD>` stand for each country domain of Google:
- * here only `.com`, which `https://*.google.com` and `https://www.google.com` already hold.
+ * to `script-src`. Its `https://*.google.<TLD>` is `GOOGLE_DOMAIN_SOURCES`, which holds `https://www.google.<TLD>` too.
  */
 const GOOGLE_TAG_SOURCES: readonly Readonly<Record<GoogleTagDirective, readonly string[]>>[] = [
   // "Google Analytics", with the endpoints of the advertising features of a property linked to Google Ads.
@@ -22,13 +44,13 @@ const GOOGLE_TAG_SOURCES: readonly Readonly<Record<GoogleTagDirective, readonly 
     'img-src': [
       'https://www.googletagmanager.com',
       'https://*.google-analytics.com',
-      'https://*.google.com',
+      ...GOOGLE_DOMAIN_SOURCES,
       'https://*.g.doubleclick.net',
     ],
     'connect-src': [
       'https://www.googletagmanager.com',
       'https://*.google-analytics.com',
-      'https://*.google.com',
+      ...GOOGLE_DOMAIN_SOURCES,
       'https://*.g.doubleclick.net',
       'https://pagead2.googlesyndication.com',
     ],
@@ -40,6 +62,10 @@ const GOOGLE_TAG_SOURCES: readonly Readonly<Record<GoogleTagDirective, readonly 
       'https://www.googletagmanager.com',
       'https://www.googleadservices.com',
       'https://www.google.com',
+      // Beyond the script table of the guide, as the owner chose on PCAR-43 (2026-12-08): with an ID of Google Ads,
+      // gtag.js loads the script of view-through conversions from https://googleads.g.doubleclick.net/pagead/
+      // viewthroughconversion/…, and a CSP that blocks it leaves an error in the console.
+      'https://googleads.g.doubleclick.net',
     ],
     'img-src': [
       'https://www.googletagmanager.com',
