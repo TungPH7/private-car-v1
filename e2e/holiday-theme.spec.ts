@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
 import { parse } from "yaml";
+
+import { test } from "../apps/web/e2e/support/fixtures";
 
 // The holiday theme through both apps (Story PCAR-38, plan of PCAR-8, Testing): the owner applies a theme on the
 // Holiday theme page of the admin, signed in as the first admin of ADR-0001; the admin changes at once, and the web,
 // opened anew or reloaded, shows it within 30 seconds, in light and in dark, with no build or deploy. The api asks the
 // web to revalidate after the commit (Story 25). Tagged @local: only the apps started here reach this api, and the
-// tests save a theme on it, so they end on Default, the theme of the seed.
+// tests save a theme on it, so they end on Default, the theme of the seed. The `test` of the web answers the requests
+// of its page to Google here, as every E2E of the web does (PCAR-43): the web has IDs of GA4 and Google Ads.
 
 const WEB_DEADLINE_MS = 30_000;
 const LANGUAGE_KEY = "tungph7.i18n.lang"; // gitleaks:allow reason: the name of a localStorage key, not a secret

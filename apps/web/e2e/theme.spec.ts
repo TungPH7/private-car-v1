@@ -1,4 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The light and dark theme of the web (Story PCAR-21 of PCAR-8, USR-HOME01.4 and USR-HOME01.20): the page follows the
 // theme of the device from its first frame (AC18), and keeps the choice of the visitor across a reload and other pages

@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The design system of the web in a real browser (PCAR-9): jsdom computes no styles and loads no fonts, so only here
 // can a test see the font the text is drawn with and what the page preloads (NFR4 of PCAR-8).

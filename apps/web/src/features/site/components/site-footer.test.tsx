@@ -1,12 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SiteFooter } from '~/features/site/components/site-footer';
+import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
-import { renderWithProviders, screen, within } from '~/testing/render';
+import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
 // The footer of the web (USR-HOME01.14, USR-HOME01.15, USR-HOME01.19 of PCAR-8): the brand block, the chat buttons and
 // the copyright line, every brand value from the configuration (AC30), and no button for a channel with no value
 // (AC31).
+
+// AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
+vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 
 const allChannels = buildContactLinks({
   whatsapp: '15555550100',
@@ -86,6 +90,27 @@ describe('<SiteFooter />', () => {
       'noopener noreferrer',
     );
     expect(screen.getByRole('link', { name: 'Call' })).not.toHaveAttribute('target');
+  });
+
+  it('AC36 a click on each chat button sends generate_lead for its channel from the footer', () => {
+    renderWithProviders(
+      <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,
+    );
+
+    for (const link of within(screen.getByRole('list')).getAllByRole('link')) {
+      // jsdom cannot open the link: stop it once the click has reached the link.
+      link.addEventListener('click', (event) => event.preventDefault());
+      fireEvent.click(link);
+    }
+
+    expect(vi.mocked(trackLead).mock.calls).toEqual([
+      ['whatsapp', 'footer'],
+      ['kakaotalk', 'footer'],
+      ['line', 'footer'],
+      ['zalo', 'footer'],
+      ['messenger', 'footer'],
+      ['phone', 'footer'],
+    ]);
   });
 
   it('names the call button in the language of the page, and keeps the names of the chat apps', () => {

@@ -1,6 +1,7 @@
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
+import { test } from './support/fixtures';
 
 // The Liquid Glass of the web (Story PCAR-42 of PCAR-8): the header USR-HOME01.1 (ld-glass), the language list
 // USR-HOME01.5 and the mobile menu USR-HOME01.7 (ld-glass-thick). On Chromium, Firefox and WebKit the glass blurs what

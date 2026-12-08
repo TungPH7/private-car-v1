@@ -37,6 +37,11 @@ apps:
       # Indexing on for the web this machine runs, so the @local E2E of AC33 can read robots.txt with Allow (PCAR-26).
       # Development, Staging and Production keep it unset until the launch (plan of PCAR-8, Environment Variables).
       SITE_INDEXING: "true"
+      # Fake IDs of GA4 and Google Ads, of the right shape, for the @local E2E of AC36 and AC38 (PCAR-43): the E2E
+      # block every host of Google, so nothing goes out with them. Development and Staging keep both unset (AC37);
+      # Production gets the real IDs at the launch.
+      GA4_MEASUREMENT_ID: G-TEST000000
+      GOOGLE_ADS_ID: AW-000000000
     hosts:
       development: private-car-v1-dev.ao.t2g.io.vn
       staging: private-car-v1-staging.ao.t2g.io.vn

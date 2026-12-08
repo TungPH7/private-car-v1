@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The public URL of the web is read when the server runs, not written into the build (NFR15 of PCAR-8, ADR-0002): one
 // image serves Development, Staging and Production, and each points its canonical, hreflang, robots.txt and sitemap to

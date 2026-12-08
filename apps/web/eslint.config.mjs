@@ -188,6 +188,37 @@ export default tseslint.config(
     },
   },
 
+  // 2e) No E2E of the web sends anything to Google (PCAR-43): the web the tests run has IDs of GA4 and Google Ads, so
+  //     every context answers the requests to Google itself (e2e/support/google.ts). A spec takes `test` from
+  //     e2e/support/fixtures.ts, whose context does, and makes another context with newEngineContext only.
+  {
+    files: ['e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test'],
+              message:
+                'Take test from ./support/fixtures: its context answers the requests to Google, so no test sends a hit (PCAR-43).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(newContext|launchPersistentContext)$/], CallExpression[callee.object.name='browser'][callee.property.name='newPage']",
+          message:
+            'Make a context with newEngineContext of ./support/engines, which answers the requests to Google (PCAR-43).',
+        },
+      ],
+    },
+  },
+
   // 3) Node-side config files (eslint.config.mjs, postcss.config.mjs…) run in Node
   //    and are outside the TS program → turn type-aware rules off for them.
   {

@@ -21,7 +21,7 @@ interface SiteFooterProps {
  * The footer of the web (USR-HOME01): the brand block [14], the chat buttons [15], and a bottom row with the copyright
  * line [19] and the theme switch [20]. The columns of links [16]–[18] and the legal links [21] come with their own
  * items. A server component with no state: every value comes from the layout, which reads the site settings; the theme
- * switch is its one client island.
+ * switch and the chat buttons, which send the event of a contact (AC36), are its client islands.
  */
 export function SiteFooter({ brandName, contactLinks, year }: SiteFooterProps) {
   const t = useTranslations('Footer');
@@ -37,7 +37,7 @@ export function SiteFooter({ brandName, contactLinks, year }: SiteFooterProps) {
           <ul className="ld-chat ld-chat--sm">
             {contactLinks.map((link) => (
               <li key={link.channel}>
-                <ContactLink link={link} />
+                <ContactLink link={link} location="footer" />
               </li>
             ))}
           </ul>

@@ -1,0 +1,29 @@
+// A type import: the client loads this file (the contact links), and the schema file runs Zod, which is server-only in
+// the web. Under `verbatimModuleSyntax`, `import { type … }` would still run that file.
+import type { ContactChannel } from '~/lib/site-settings/site-settings-schema';
+
+import { googleTag, type GoogleTag } from './gtag';
+
+/**
+ * The event of a contact (AC36, NFR20 of PCAR-8): a click on a contact channel sends `generate_lead` to GA4 and Google
+ * Ads, with the channel and the place of the click. It carries no phone number, name or message, only these two codes.
+ * The link opens at once: the event goes into the data layer of gtag.js, which sends it in the background.
+ */
+
+/** The recommended event of GA4 for a lead, which Google Ads takes as a conversion from GA4 (product.md of PCAR-8). */
+export const LEAD_EVENT = 'generate_lead';
+
+/** The channel of a contact: one of the contact channels of the site, or WeChat, which comes with F05. */
+export type LeadSource = ContactChannel | 'wechat';
+
+/** Where the visitor clicked: "Chat with us" of the header, the mobile menu, or the chat buttons of the footer. */
+export type LeadLocation = 'header' | 'mobile_menu' | 'footer';
+
+/** Sends the `generate_lead` of a click on a contact channel; nothing when the page has no GA4 or Google Ads ID (AC37). */
+export function trackLead(
+  source: LeadSource,
+  location: LeadLocation,
+  tag: GoogleTag = googleTag,
+): void {
+  tag.event(LEAD_EVENT, { lead_source: source, lead_location: location });
+}

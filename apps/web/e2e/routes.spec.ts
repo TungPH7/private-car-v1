@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import { test } from './support/fixtures';
 
 // The sample pages, sign-in and demos of the template are gone from the web (PCAR-13): their paths answer a real HTTP
 // 404, read from the response the server sends and not only in the browser (SEO section of the SPEC of PCAR-8,

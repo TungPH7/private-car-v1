@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
+import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './support/header-fit';
 
 // The mobile menu of the web (Story PCAR-22 of PCAR-8, USR-HOME01.7): on a phone, "Open menu" opens a modal menu with
