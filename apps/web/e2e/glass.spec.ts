@@ -112,11 +112,18 @@ type GlassText = {
 };
 
 /**
+ * The wordmark of the brand: a logotype, which WCAG 2.1 SC 1.4.3 leaves out of the contrast it asks of text, so AC28
+ * does not measure it (decision of the human on PCAR-42).
+ */
+const LOGOTYPE = '.ld-wordmark';
+
+/**
  * The texts that sit on the glass itself: every element with text of its own whose ancestors up to the glass have no
- * background, so a text on a button of its own colour, such as "Chat with us" on blue, is not one of them.
+ * background, so a text on a button of its own colour, such as "Chat with us" on blue, is not one of them, and that is
+ * not part of the logotype.
  */
 function textsOn(glass: Locator): Promise<GlassText[]> {
-  return glass.evaluate((root) => {
+  return glass.evaluate((root, logotype) => {
     const hasBackground = (element: Element) => {
       const style = getComputedStyle(element);
       return (
@@ -132,6 +139,7 @@ function textsOn(glass: Locator): Promise<GlassText[]> {
         .map((node) => node.textContent?.trim() ?? '')
         .join('');
       if (!own || !(element as HTMLElement).checkVisibility?.()) continue;
+      if (element.closest(logotype)) continue;
       let onGlass = true;
       for (
         let current: Element | null = element;
@@ -153,7 +161,7 @@ function textsOn(glass: Locator): Promise<GlassText[]> {
       });
     }
     return texts;
-  });
+  }, LOGOTYPE);
 }
 
 /**

@@ -86,11 +86,14 @@
   font-size: var(--text-wordmark-sm);
 }
 
-/* "Language" and "Theme": the eyebrow style, lined up with the text of the rows. */
+/*
+ * "Language" and "Theme": the eyebrow style, lined up with the text of the rows. On the glass of the panel --ink-faint
+ * falls under 4.5:1 where the page behind is darkest (AC28), so the label takes --ink-muted.
+ */
 .label {
   margin: var(--space-4) 0 var(--space-2);
   padding: 0 var(--space-3);
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   font-size: var(--text-eyebrow);
   font-weight: var(--weight-bold);
   line-height: var(--leading-eyebrow);

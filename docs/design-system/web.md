@@ -358,7 +358,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 - Nút "Open menu" (chuỗi `Header.openMenu`): `ld-iconbtn ld-iconbtn--ghost`, icon ba gạch, chỉ có dưới 900px; `aria-expanded`, `aria-controls`.
 - Tấm menu là `<dialog>` gốc mở bằng `showModal()`: `ld-glass-thick` bo `--radius-lg`, cách trên và hai bên `--space-2` như thanh trên, cao tối đa bằng màn hình rồi cuộn bên trong. Lớp mờ là `::backdrop` màu `--scrim`; trang phía sau không cuộn. Tên "Menu" (chuỗi `Header.menu`), `aria-modal="true"`.
-- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-faint` và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
+- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-muted` (trên kính, `--ink-faint` dưới 4.5:1 khi nền sau tối nhất, AC28) và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Ở Epic này menu không có link tới trang nào (AC6).
 - Mở thì focus vào "Close menu"; Tab và Shift+Tab quay vòng trong tấm; "Close menu" hay Esc đóng tấm và đưa focus về "Open menu". Mở và đóng trong `--dur-base` với `--ease-out` (mờ dần và trượt `--space-2`); giảm chuyển động thì hiện ngay.
 
 ### Hero
