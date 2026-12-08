@@ -1,23 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// a11y E2E — quét WCAG bằng axe-core trong TRÌNH DUYỆT THẬT. Bổ trợ (KHÔNG thay) `jsx-a11y` lúc lint:
-// lint bắt lỗi TĨNH trong JSX; axe bắt lỗi ĐỘNG cần DOM/CSS thật (contrast, thứ tự heading, tên khả truy
-// cập sau render). Đây là giá trị riêng của E2E: jsdom không tính được style/contrast.
-//
-// Chỉ tag WCAG 2.0/2.1 mức A & AA — bỏ 'best-practice' để tránh nhiễu khuyến nghị không bắt buộc (vd
-// "mọi nội dung nên nằm trong landmark"). Đây là chuẩn tuân thủ phổ biến của enterprise.
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+import { scanWcag } from './support/axe';
 
-function scan(page: Page) {
-  return new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-}
-
+// The rules axe checks, and why, are in support/axe.ts. The four combinations of the light and dark mode with the
+// default and the Christmas theme (AC27) run on the stub api of site-settings.spec.ts, which can change the theme.
 test.describe('accessibility (axe, WCAG A/AA)', () => {
   test('trang chủ không vi phạm', async ({ page }) => {
     await page.goto('/en');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const { violations } = await scan(page);
+    const { violations } = await scanWcag(page);
     expect(violations).toEqual([]);
   });
 });
