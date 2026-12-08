@@ -14,7 +14,7 @@ Proposed with the plan of PCAR-8; it takes effect when you approve the plan at g
 
 Web và admin có design system riêng, "Lantern Drivers Web" và "Lantern Drivers Admin", với giá trị chính xác trong `design.md`, tên class `ld-*` ở web, và bốn tổ hợp theme: sáng, tối, Giáng sinh sáng, Giáng sinh tối. Cùng lúc:
 
-- Mỗi KB JS và CSS trên web phải trả bằng điểm Lighthouse: Performance ≥ 95 ở mobile, TBT ≤ 300 ms, CSS ≤ 30 KB (AC39, NFR4). Lúc viết ADR này, ngưỡng mobile là Performance ≥ 99 và TBT ≤ 80 ms; bạn nới chúng ngày 2026-12-07 (PCAR-34), và quyết định dưới đây không đổi.
+- Mỗi KB JS và CSS trên web phải trả bằng điểm Lighthouse: Performance ≥ 90 ở mobile, TBT ≤ 300 ms, CSS ≤ 30 KB (AC39, NFR4). Lúc viết ADR này, ngưỡng mobile là Performance ≥ 99 và TBT ≤ 80 ms; bạn nới chúng ngày 2026-12-07 (PCAR-34) thành Performance ≥ 95 và TBT ≤ 300 ms, rồi hạ Performance mobile xuống ≥ 90 ngày 2026-12-08 (PCAR-42), và quyết định dưới đây không đổi.
 - Màu nằm ở token, một chỗ duy nhất, để dựng bản cho nhà xe khác bằng cách đổi token (story Thương hiệu, F12).
 - Sáng hay tối do từng người xem chọn, lưu ở trình duyệt; theme dịp lễ do chủ dịch vụ chọn, nằm ở api. Trang phải đúng theme ngay từ khung hình đầu (AC18).
 - Mọi component mà Epic cần đều có sẵn trong HTML: `<dialog>`, popover, input radio, `role="switch"`.
