@@ -17,6 +17,8 @@ import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { findChatWithUsLink } from '~/features/site/model/site';
+import { googleTagIdsOf } from '~/lib/analytics/gtag';
+import { GtagLoader } from '~/lib/analytics/gtag-loader';
 import { buildSiteMetadata } from '~/lib/seo/metadata';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
@@ -97,6 +99,9 @@ export default async function LocaleLayout({
   // when the api fails (AC25). A channel with no value or a malformed one has no link anywhere (AC31).
   const settings = await getSiteSettings();
   const contactLinks = buildContactLinks(settings.contactChannels);
+  // The IDs of GA4 and Google Ads of the environment, read at request time and already checked by the env schema: a
+  // malformed one counts as missing (NFR15). Empty on Development and Staging, and on Production until the Privacy page.
+  const googleTag = { ga4MeasurementId: env.GA4_MEASUREMENT_ID, googleAdsId: env.GOOGLE_ADS_ID };
 
   return (
     // The BCP 47 tag of the language (zh-Hans for /zh), which base.css also reads to pick the font stack of Korean,
@@ -119,6 +124,11 @@ export default async function LocaleLayout({
         {/* RUM Web Vitals (folder 18): client island trả null → đẩy Core Web Vitals vào seam
             Analytics. Không đọc dữ liệu request-time → an toàn ở static shell dưới cacheComponents. */}
         <WebVitals />
+        {/* GA4 and Google Ads (AC36–AC38, NFR21): the loader is on the page only when the server has an ID, so a page
+            with none loads no script of Google and sends no event (AC37). It starts gtag.js after the load event, at
+            the first interaction or 5 seconds later, after Consent Mode, and the contact links send generate_lead
+            through it. */}
+        {googleTagIdsOf(googleTag).length > 0 ? <GtagLoader {...googleTag} /> : null}
         {/* The light and dark theme (AC18, AC19): next-themes, whose blocking script comes first in <body>, before any
             content, so data-mode is set before the first paint. Outside NextIntlClientProvider, so the theme controls of
             the header and the footer have both contexts. */}
