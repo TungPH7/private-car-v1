@@ -4,7 +4,35 @@
   },
   "holidayTheme": {
     "title": "Holiday theme",
-    "description": "Choose the holiday look of both the web and the admin. Light or dark stays the choice of each viewer; the holiday theme applies to both."
+    "description": "Choose the holiday look of both the web and the admin. Light or dark stays the choice of each viewer; the holiday theme applies to both.",
+    "picker": {
+      "title": "Choose a theme",
+      "hint": "The theme in use has a blue ring."
+    },
+    "groups": {
+      "YEAR_ROUND": "Year round",
+      "HOLIDAY": "Holiday"
+    },
+    "themes": {
+      "default": {
+        "name": "Default",
+        "description": "The web has the orange of a lantern; the admin has blue orbs behind the glass."
+      },
+      "christmas": {
+        "name": "Christmas",
+        "description": "The web turns red, with snow falling on the hero photo; the admin has red, white and pine green orbs."
+      }
+    },
+    "inUse": "In use",
+    "apply": "Apply",
+    "applying": "Saving…",
+    "note": "The web changes its theme in a few seconds, with no new build.",
+    "errors": {
+      "saveFailed": "The theme was not saved. Check the network, then press Apply again.",
+      "forbidden": "This account may not change the theme.",
+      "loadFailed": "The themes did not load. Check the network, then try again.",
+      "retry": "Try again"
+    }
   },
   "language": {
     "label": "Language"

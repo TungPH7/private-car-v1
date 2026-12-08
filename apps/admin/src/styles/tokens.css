@@ -72,6 +72,12 @@
     --avatar-ink: #0b1220;
     --scrim: #0e1a2b59;
 
+    /* ---------- The previews of the theme cards (ADM-SET01.14, 15): the same in light and dark, as each shows a theme */
+    --theme-preview-sky: linear-gradient(135deg, #0060d8, #00a0f0);
+    --theme-preview-default: #ff7a1a;
+    --theme-preview-christmas: #e0263a;
+    --theme-preview-snow: #fff;
+
     /* ---------- The glowing orbs behind the glass (ADM-SET01.18): blue, orange, teal, green, white ---------- */
     --orb-1: radial-gradient(circle at 32% 28%, #b9dcff 0%, #3b93ff 34%, #0a5ad6 68%, #06378f 100%);
     --orb-2: radial-gradient(circle at 30% 28%, #fff1cf 0%, #ffbf4d 40%, #f2861d 78%, #c2580b 100%);

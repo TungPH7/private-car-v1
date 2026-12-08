@@ -13,7 +13,9 @@ Giao diện kính kiểu `cirrel` của app admin, dựng ở PCAR-10 theo mục
 | `apps/admin/src/assets/textures/glass-grain.png` | Vân nhiễu của kính, PNG 128 px tự tạo bằng `apps/admin/scripts/generate-glass-grain.mjs` |
 | `apps/admin/src/components/backdrop/backdrop.tsx` | Nền tường và năm quầng màu (ADM-SET01.18), gắn một lần ở `AppProvider` |
 | `apps/admin/src/components/theme/document-theme.tsx` | Ghi `data-mode` lên `<html>` theo store theme, gắn một lần ở `AppProvider` |
-| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `logOut`, `menu`, `moon`, `sparkles`. Cỡ do class của chỗ dùng đặt |
+| `apps/admin/src/features/site-settings/components/document-holiday.tsx` | Ghi `data-holiday` lên `<html>` theo `GET /api/v1/site-settings`, gắn một lần ở `AppProvider` trong `QueryClientProvider` (PCAR-41) |
+| `apps/admin/src/config/holiday-themes.ts` | Mã các theme dịp lễ admin có token: `default`, `christmas`. Mã api trả mà không có ở đây thì admin không hiện, và `data-holiday` về `default` |
+| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `info`, `logOut`, `menu`, `moon`, `sparkles`. Cỡ do class của chỗ dùng đặt |
 | `apps/admin/src/components/form/text-field.tsx` | `TextField`: nhãn, `.input` và lỗi của một ô (`.field`, PCAR-31) |
 | `apps/admin/src/components/i18n/language-switcher.tsx` | `LanguageSwitcher`: `.seg` chọn ngôn ngữ của admin (ADM-AUTH01.7, PCAR-31) |
 | `apps/admin/src/components/feedback/error-fallback.tsx` | `ErrorFallback`: trang khi render hỏng, bố cục của ADM-ERR01 (PCAR-31) |
@@ -28,7 +30,7 @@ Hai thuộc tính độc lập trên `<html>` (ADR-0003):
 | Thuộc tính | Giá trị | Ai đặt |
 |---|---|---|
 | `data-mode` | `light`, `dark` | `DocumentTheme`, theo store theme có sẵn (`light`, `dark`, hay `system` theo `prefers-color-scheme` của máy, đổi ngay khi máy đổi). Công tắc "Giao diện tối" (ADM-SET01.7, `DarkModeSwitch`) đổi sang chế độ ngược với chế độ đang thấy và lưu vào store, nên giữ khi tải lại |
-| `data-holiday` | `default`, `christmas` | `index.html` đặt `default`; Story Theme dịp lễ đặt theo `GET /api/v1/site-settings` |
+| `data-holiday` | `default`, `christmas` | `index.html` đặt `default`; `DocumentHoliday` đặt theo `GET /api/v1/site-settings`, và đổi ngay khi trang Theme dịp lễ lưu xong (AC22). Mã lạ, api lỗi hay chưa trả lời thì `default` |
 
 | Khối của `tokens.css` | Tổ hợp |
 |---|---|
@@ -37,7 +39,7 @@ Hai thuộc tính độc lập trên `<html>` (ADR-0003):
 | `:root[data-holiday='christmas']` | Giáng sinh sáng |
 | `:root[data-holiday='christmas'][data-mode='dark']` | Giáng sinh tối |
 
-Theme dịp lễ giữ màu nhấn xanh, chỉ đổi `--orb-1`, `--orb-3`, `--orb-4`: quầng đỏ, trắng và xanh lá thông thay ba quầng xanh. Thêm một theme dịp lễ là thêm một cặp khối `[data-holiday='<mã>']` và `[data-holiday='<mã>'][data-mode='dark']`.
+Theme dịp lễ giữ màu nhấn xanh, chỉ đổi `--orb-1`, `--orb-3`, `--orb-4`: quầng đỏ, trắng và xanh lá thông thay ba quầng xanh. Thêm một theme dịp lễ là thêm một cặp khối `[data-holiday='<mã>']` và `[data-holiday='<mã>'][data-mode='dark']`, mã của nó ở `src/config/holiday-themes.ts`, tên và mô tả ở `holidayTheme.themes.<mã>` của hai file ngôn ngữ, và ảnh xem trước ở `PREVIEW` của `theme-card.tsx`.
 
 ## Tokens
 
@@ -85,6 +87,9 @@ Cột "Tối" để trống khi bản tối giữ giá trị của bản sáng.
 | `--ptile-sheen` | quầng `#ffffffb3` ở 30% 20% | quầng `#ffffff14` | Ánh sáng trên ảnh xem trước của `.ptile` |
 | `--avatar-bg`, `--avatar-ink` | `#d6e8ff`, `#0b1220` | | Avatar chữ cái của `.account` (`h1` và `mono-ink` của prototype ADM-SET01) |
 | `--scrim` | `#0e1a2b59` | `#00000080` | Lớp mờ sau ngăn kéo `.drawer` (giá trị `scrim` của design system web) |
+| `--theme-preview-sky` | dải 135deg `#0060d8` sang `#00a0f0` | | Nền ảnh xem trước của thẻ theme (ADM-SET01.14, .15), giống nhau ở sáng và tối vì nó vẽ theme, không vẽ admin |
+| `--theme-preview-default`, `--theme-preview-christmas` | `#ff7a1a`, `#e0263a` | | Vạch màu nhấn của web trên ảnh xem trước Mặc định và Giáng sinh |
+| `--theme-preview-snow` | `#fff` | | Chấm tuyết cách nhau 24px trên ảnh xem trước Giáng sinh |
 
 (*) Giá trị tối mà design.md chưa ghi; fe-dev chọn ở PCAR-10 cho đủ tương phản trên nền tối. ux xem lại khi có thiết kế bản tối.
 
@@ -160,7 +165,7 @@ Cỡ chữ là `rem`, nên theo cỡ chữ mà người dùng đặt cho trình 
 | `.icon-btn` | `<button class="icon-btn" aria-label>` > `svg.icon-btn__icon` | Tròn 42px trên kính (40px dưới 761px). `--flat` không kính; `--sm` 34px |
 | `.switch` | `<button class="switch" role="switch" aria-checked>` > `span.switch__knob` | 46 × 28px; `aria-checked="true"` nền `--on`, núm trượt 18px |
 | `.pill` | `<span class="pill pill--good">` | Cao 24px, chấm 6px màu chữ. `--good`, `--warn`, `--info`, `--accent` |
-| `.ptile` | `<label class="ptile">` > `input.visually-hidden[type=radio]`, `.ptile__art`, `.ptile__body` (`.ptile__eyebrow`, `.ptile__name`, `.ptile__desc`), `.ptile__foot` (pill, `.ptile__check` > `svg.ptile__check-icon`); các thẻ trong `role="radiogroup"` | `--current` viền 2px `--accent` (theme đang dùng, đổi sau khi lưu); radio được chọn thì vòng chọn nền accent có dấu tick; focus bằng phím thì viền 2px cách thẻ 2px. `.ptile__art` cao 150px (110px dưới 761px); màu ảnh xem trước do CSS module của trang đặt |
+| `.ptile` | `<label class="ptile">` > `input.visually-hidden[type=radio]`, `.ptile__art`, `.ptile__body` (`.ptile__eyebrow`, `.ptile__name`, `.ptile__desc`), `.ptile__foot` (pill, `.ptile__check` > `svg.ptile__check-icon`); các thẻ trong `role="radiogroup"` | `--current` viền 2px `--accent` (theme đang dùng, đổi sau khi lưu); radio được chọn thì vòng chọn nền accent có dấu tick; focus bằng phím thì viền 2px cách thẻ 2px. `.ptile__art` cao 150px (110px dưới 761px); màu ảnh xem trước do CSS module của trang đặt: `holiday-theme-picker.module.css` của `ThemeCard` (PCAR-41) |
 | `.input` | `<input class="input">` | Cao 42px, bo `--r-field`. `:focus` viền 1.5px accent và quầng `--accent-soft` 4px; `aria-invalid="true"` viền `--bad`. Ở chế độ forced colors có outline |
 | `.field` | `<div class="field">` > `label.field__label`, `input.input`, `p.field__error` > `svg.field__error-icon` (`TextField`) | Nhãn 12.5px 600 cách ô 6px. Lỗi chữ `--bad` 12.5px có icon, nối với ô qua `aria-describedby`; ô có `aria-invalid="true"` |
 | `.alert` | `<p class="alert" role="alert">` > `svg.alert__icon`, chữ | Thông báo lỗi chữ `--bad` trên `--bad-soft`, bo `--r-sm` (ADM-AUTH01.5). Không có lỗi thì không render, không chiếm chỗ |
