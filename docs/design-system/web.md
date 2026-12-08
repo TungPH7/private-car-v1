@@ -101,6 +101,7 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 | `--rim-low` | #ffffff73 | #ffffff12 | Viền sáng của kính |
 | `--scrim` | #0e1a2b59 | #00000080 | Lớp mờ sau menu mobile |
 | `--photo-sea` | Dải màu trời, biển và cát: `radial-gradient` sáng ở góc trên, rồi `linear-gradient` 180deg từ #74beff tới #e6d5b0 | Như sáng | Ảnh giữ chỗ `ld-photo` của hero, tới khi có ảnh thật (Epic F02) |
+| `--snow-near` / `--snow-mid` / `--snow-far` | #ffffffe6 / #ffffffb3 / #ffffff8c | Như sáng | Ba lớp chấm tuyết trên ảnh hero của theme Giáng sinh, từ gần tới xa (mục Hero) |
 
 Giáng sinh chỉ đổi nhóm accent:
 
@@ -230,8 +231,9 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--dur-slow` | 900ms |
 | `--ease-out` | cubic-bezier(.2, .8, .2, 1) |
 | `--ease-back` | cubic-bezier(.34, 1.4, .64, 1) |
+| `--dur-snow` | 24s: một vòng tuyết của hero Giáng sinh |
 
-Khi máy bật giảm chuyển động (`prefers-reduced-motion: reduce`), bốn thời lượng về 0, nên component không cần media query riêng.
+Khi máy bật giảm chuyển động (`prefers-reduced-motion: reduce`), bốn thời lượng `--dur-fast`, `--dur-base`, `--dur-enter`, `--dur-slow` về 0, nên component không cần media query riêng. `--dur-snow` giữ nguyên: một animation lặp mãi với thời lượng 0 không có chỗ dừng xác định, nên CSS module của hero tự tắt tuyết bằng `animation: none`.
 
 ## Components
 
@@ -362,7 +364,8 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 - Chip `ld-chip` có icon ghim, chuỗi `Home.chip`.
 - H1 duy nhất của trang, kiểu display (display-sm dưới 900px), `text-wrap: balance`, chuỗi `Home.title`. Mỗi ngôn ngữ đánh dấu cụm nhấn của nó bằng thẻ `<accent>` của next-intl (`t.rich`): màu `--blue-bright`, không xuống dòng giữa cụm, gạch chân cong màu `--accent` dày 5px (SVG `aria-hidden`, `vector-effect: non-scaling-stroke`). Tiếng Hàn, Nhật, Trung lấy cách chữ 0, đậm 700 và dòng 1.55 từ token. Tiếng Nhật và Trung không có dấu cách: H1 của hai ngôn ngữ này có `word-break: keep-all`, nên chỉ xuống dòng ở thẻ `<wbr></wbr>` mà chuỗi của nó đặt giữa các từ (`t.rich`), hay sau dấu câu; tiếng Hàn xuống dòng ở dấu cách.
 - Đoạn mô tả kiểu lead, màu `--ink-muted`, rộng tối đa 30rem, chuỗi `Home.lead`.
-- H1 nằm trong HTML của server và là LCP của trang (NFR4): hero là server component, không có JS phía khách. Tuyết của theme Giáng sinh vào CSS module này cùng Story theme dịp lễ.
+- H1 nằm trong HTML của server và là LCP của trang (NFR4): hero là server component, không có JS phía khách.
+- Tuyết của theme Giáng sinh (USR-HOME01.12, AC24; PCAR-40): chỉ khi `<html data-holiday="christmas">`, hai pseudo-element `::before` và `::after` của ảnh giữ chỗ vẽ ba lớp chấm trắng `--snow-near`, `--snow-mid`, `--snow-far` theo ô của prototype (97 × 113px; 131 × 149px và 173 × 149px), viết bằng `rem`. Mask của ảnh giữ cả tuyết, nên tuyết chỉ ở chỗ ảnh hiện, không bao giờ trên chữ. Prototype rơi bằng `background-position`, vẽ lại lớp ở mỗi khung hình; ở đây mỗi lớp cao hơn ảnh đúng một ô, bắt đầu cao hơn ảnh một ô, và trượt xuống đúng một ô mỗi vòng `--dur-snow` chỉ bằng `transform`, nên vòng lặp không giật và chạy trên compositor (NFR7). Hai lớp rơi với hai tốc độ, như prototype. Khi máy bật giảm chuyển động, `animation: none`: tuyết đứng yên ở chỗ bắt đầu. `home-hero.module.test.ts` giữ các điều này.
 
 ### Footer
 

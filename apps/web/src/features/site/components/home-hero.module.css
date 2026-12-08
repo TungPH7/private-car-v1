@@ -45,6 +45,63 @@
     linear-gradient(to top, black 13.75rem, transparent 23.75rem);
 }
 
+/* USR-HOME01.12, Christmas: snow falls on the photo, three layers of white dots in one loop of 24s (AC22). The layers
+   are the two pseudo-elements of the photo, so the mask of the photo holds them too: the snow is only where the photo
+   shows, never on the text. The dots of the prototype, in rem: 97 x 113px for the nearest layer, 131 x 149px and
+   173 x 149px for the two farther ones, which share a height so they fall together.
+
+   The prototype moves the dots with background-position, which repaints the layer in every frame. Here each layer is
+   one tile of its dots taller than the photo, starts one tile above it, and moves down by exactly one tile in each loop
+   with transform alone, so the loop has no jump and runs on the compositor (NFR7). The two layers fall at different
+   speeds, as in the prototype. Reduced motion stops them where they start (AC24). */
+:global(:root[data-holiday='christmas']) .photo::before,
+:global(:root[data-holiday='christmas']) .photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+:global(:root[data-holiday='christmas']) .photo::before {
+  top: calc(-1 * 7.0625rem);
+  background-image: radial-gradient(circle, var(--snow-near) 0 2px, transparent 2.5px);
+  background-size: 6.0625rem 7.0625rem;
+  animation: snow-fall-near var(--dur-snow) linear infinite;
+}
+
+:global(:root[data-holiday='christmas']) .photo::after {
+  top: calc(-1 * 9.3125rem);
+  background-image:
+    radial-gradient(circle, var(--snow-mid) 0 1.5px, transparent 2px),
+    radial-gradient(circle, var(--snow-far) 0 1px, transparent 1.5px);
+  background-size:
+    8.1875rem 9.3125rem,
+    10.8125rem 9.3125rem;
+  background-position:
+    2.6875rem 1.9375rem,
+    5.5625rem 4.1875rem;
+  animation: snow-fall-far var(--dur-snow) linear infinite;
+}
+
+@keyframes snow-fall-near {
+  to {
+    transform: translateY(7.0625rem);
+  }
+}
+
+@keyframes snow-fall-far {
+  to {
+    transform: translateY(9.3125rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-holiday='christmas']) .photo::before,
+  :global(:root[data-holiday='christmas']) .photo::after {
+    animation: none;
+  }
+}
+
 .copy {
   position: relative;
   display: grid;
