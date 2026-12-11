@@ -17,7 +17,8 @@ export async function decide(input, { contract, mapping, jira, github, approvers
   if (!role) return deny('only an agent may move a Jira item; this call does not come from a subagent named after a role of the contract');
   if (NON_AGENT_ROLES.includes(role) || !contract.roles.some(({ id }) => id === role)) return deny(`"${role}" is not an agent role of the contract`);
 
-  const { issueIdOrKey: key, transitionId, transitionName } = input.tool_input ?? {};
+  const args = input.tool_input ?? {};
+  const key = args.issueIdOrKey;
   try {
     const item = await readItem(jira, key);
     if (item.labels.includes(mapping.needs_you_label)) return deny(`${key} has the label ${mapping.needs_you_label} and waits for you`);
@@ -28,13 +29,9 @@ export async function decide(input, { contract, mapping, jira, github, approvers
     const workflow = contract.workflows[workflowId];
     const mapped = mapping.workflows[workflowId];
 
-    let name = transitionName;
-    if (!name) {
-      // An id only means something on this item; the agent's token lists the transitions it may make here.
-      const { transitions } = await jira.get(`/rest/api/3/issue/${encodeURIComponent(key)}/transitions`);
-      name = transitions.find(({ id }) => id === String(transitionId))?.name;
-      if (!name) return deny(`transition ${transitionId} is not available on ${key}`);
-    }
+    const asked = await askedTransition(args, key, jira);
+    if (asked.refused) return deny(asked.refused);
+    const { name } = asked;
     // The role first, so a role that may never make this transition hears that, whatever the item's status.
     const named = workflow.transitions.filter(({ id }) => mapped.transitions[id].name === name);
     if (named.length === 0) return deny(`the contract has no transition "${name}" for a ${item.type}`);
@@ -56,6 +53,38 @@ export async function decide(input, { contract, mapping, jira, github, approvers
   } catch (error) {
     return deny(`could not check ${key}: ${error.message}`);
   }
+}
+
+// The name of the transition a call of transitionJiraIssue makes, or why the guard cannot tell. Since December 2026 the
+// atlassian MCP server takes transition: {id | name}, or targetStatus: {name} of the status to land on (its id is a
+// transition id), and refuses the transitionId and transitionName it took before; the old keys are still read. Its
+// first schema left every transition of an agent refused, as "transition undefined is not available" (PCAR-50 of
+// private-car-v1, 2026-12-11). Returns { name } or { refused }.
+async function askedTransition(args, key, jira) {
+  const { transition, targetStatus } = args;
+  if (transition && targetStatus) return { refused: 'give transition or targetStatus, not both' };
+  const id = transition?.id ?? targetStatus?.id ?? args.transitionId;
+  const name = transition?.name ?? args.transitionName;
+  const status = targetStatus?.name;
+  if (id === undefined && !name && !status) return { refused: `name the transition to make on ${key}, as transition: {name: "<transition>"}` };
+  if (name && id === undefined) return { name };
+  // An id or a status only means something on this item; the agent's token lists the transitions it may make here.
+  const { transitions } = await jira.get(`/rest/api/3/issue/${encodeURIComponent(key)}/transitions`);
+  if (id !== undefined) {
+    const found = transitions.find((each) => each.id === String(id));
+    if (!found) return { refused: `transition ${id} is not available on ${key}` };
+    if (name && name !== found.name) return { refused: `transition ${id} on ${key} is "${found.name}", not "${name}"` };
+    if (status && status !== found.to?.name) return { refused: `transition ${id} on ${key} leads to "${found.to?.name}", not "${status}"` };
+    return { name: found.name };
+  }
+  // The server takes the transition that lands on the status; when more than one does, the guard cannot tell which.
+  const landing = [...new Set(transitions.filter(({ to }) => to?.name === status).map((each) => each.name))];
+  if (landing.length === 1) return { name: landing[0] };
+  return {
+    refused: landing.length === 0
+      ? `no transition available on ${key} leads to "${status}"`
+      : `${landing.map((each) => `"${each}"`).join(' and ')} lead to "${status}" on ${key}; name one, as transition: {name: "<transition>"}`,
+  };
 }
 
 const SERVER = 'mcp__atlassian__';
@@ -159,8 +188,9 @@ export function checkToolCall(input, { mapping, space, contract }) {
   }
   // The level label sets how much review and QA an item gets, and only you lower it (review of shop PR #79): ba puts it
   // when it creates the items of the plan you approved, and no agent adds or removes one afterwards. The whole list an
-  // agent writes in fields.labels to flag an item passes, since this hook cannot read the item: ao-step, merge-gate and
-  // audit leave out a level the agents' account changed (lib/workflow/levels.mjs).
+  // agent writes in fields.labels, or in the labels entry of a fields list, to flag an item passes, since this hook
+  // cannot read the item: ao-step, merge-gate and audit leave out a level the agents' account changed
+  // (lib/workflow/levels.mjs).
   const level = mapping.work_labels.level_prefix;
   if (input.agent_type && level) {
     if (name === 'createJiraIssue' && input.agent_type !== 'ba' && namesLabelOf(args, level)) {
@@ -237,10 +267,30 @@ export function checkToolCall(input, { mapping, space, contract }) {
 const COMMENT_ARGS = ['cloudId', 'issueIdOrKey', 'commentId', 'commentBody', 'contentFormat'];
 
 // Whether a tool input writes a comment: a field named comment or comments at any depth, as update.comment of a
-// transition or an edit.
+// transition or an edit, or an entry of a fields list that names one.
+const COMMENT = /^comments?$/i;
 function holdsComment(value) {
   if (!value || typeof value !== 'object') return false;
-  return Object.entries(value).some(([key, inner]) => /^comments?$/i.test(key) || holdsComment(inner));
+  if (isFieldEntry(value) && selectorsOf(value).some((selector) => COMMENT.test(selector))) return true;
+  return Object.entries(value).some(([key, inner]) => COMMENT.test(key) || holdsComment(inner));
+}
+
+// An entry of the fields list that createJiraIssue, editJiraIssue and transitionJiraIssue of the atlassian MCP server
+// take since December 2026, as {id: "labels", value: [...]}: an id, a key or a display name names the field, and value
+// holds what it is set to. The labels used to come in an object, as fields.labels.
+const isFieldEntry = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value) && 'value' in value && selectorsOf(value).length > 0;
+const selectorsOf = (entry) => ['id', 'key', 'name'].map((selector) => entry[selector]).filter((selector) => typeof selector === 'string');
+// The fields of an entry whose value is text an agent writes, where words are not labels.
+const TEXT_FIELD = /^(?:summary|description|environment)$/i;
+
+// The values in a tool input that may hold labels, at any depth: a field named labels (fields.labels,
+// additional_fields.labels, update.labels, labels of createJiraIssue), and the value of each entry of a fields list but
+// a text one. An entry may name the labels by a display name in another language, which the hook cannot know, so it
+// reads them all (PCAR-50 of private-car-v1: the labels in a fields list went past every check of labels).
+function labelValues(value) {
+  if (!value || typeof value !== 'object') return [];
+  if (isFieldEntry(value)) return selectorsOf(value).every((selector) => TEXT_FIELD.test(selector)) ? [] : [value.value];
+  return Object.entries(value).flatMap(([key, inner]) => (key === 'labels' ? [inner] : labelValues(inner)));
 }
 
 // Whether the text of a comment holds a request to a role (lib/workflow/requests.mjs): a line that starts with
@@ -250,13 +300,12 @@ const REQUEST = /(?:^|\n)\s*(?:[^\n:]{1,40}:\s*)?Cần\s+[\w-]+\s*:/u;
 const ASKING = /Cần\s*(?!seo\b)[\w-]+\s*:/u;
 const holdsRequest = (text) => REQUEST.test(text) || ASKING.test(text);
 
-// Whether the input of a tool puts a label on an item, in any field named labels at any depth: fields.labels,
-// additional_fields.labels, update.labels with add or set. Words in a description or a comment are not a label.
+// Whether the input of a tool puts a label on an item, in a value labelValues reads. Words in a summary, a description
+// or a comment are not a label.
 function namesLabel(value, label) {
-  if (!value || typeof value !== 'object') return false;
   // The label as a whole word of the field, in a list or in one string such as "ao-ops ao-env-auth".
   const word = new RegExp(`(?:^|[^a-z0-9-])${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^a-z0-9-])`, 'i');
-  return Object.entries(value).some(([key, inner]) => (key === 'labels' ? word.test(JSON.stringify(inner)) : namesLabel(inner, label)));
+  return labelValues(value).some((inner) => word.test(JSON.stringify(inner)));
 }
 
 // Whether an update block adds, removes or sets the label, as a whole word: update.labels with add, remove or set.
@@ -266,11 +315,10 @@ function updatesLabel(value, label) {
   return Object.entries(value).some(([key, inner]) => (key === 'update' && inner && typeof inner === 'object' && 'labels' in inner ? word.test(JSON.stringify(inner.labels)) : updatesLabel(inner, label)));
 }
 
-// A label that starts with `prefix`, as a whole word of a labels field at any depth.
+// A label that starts with `prefix`, as a whole word of a value labelValues reads.
 const prefixWord = (prefix) => new RegExp(`(?:^|[^a-z0-9-])${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-z0-9]`, 'i');
 function namesLabelOf(value, prefix) {
-  if (!value || typeof value !== 'object') return false;
-  return Object.entries(value).some(([key, inner]) => (key === 'labels' ? prefixWord(prefix).test(JSON.stringify(inner)) : namesLabelOf(inner, prefix)));
+  return labelValues(value).some((inner) => prefixWord(prefix).test(JSON.stringify(inner)));
 }
 
 // Whether an update block adds, removes or sets a label that starts with `prefix`: update.labels with add, remove or set.
