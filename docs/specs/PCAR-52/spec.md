@@ -488,14 +488,19 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Trình duyệt nhận ảnh qua `next/image` của web: WebP, hay AVIF nếu plan chọn sau khi đo CPU của VPS, theo `sizes` và `srcset`. Ảnh nào cũng có `width` và `height`, hay `aspect-ratio`, để CLS 0.
   - Ảnh trong màn hình đầu không lazy; mọi ảnh khác lazy. Mỗi trang chỉ một ảnh có `fetchpriority="high"`: ảnh bìa của trang tuyến, hay ảnh của thẻ đầu ở danh sách tuyến.
   - Ảnh LCP ≤ 120 KB ở bản mà Lighthouse mobile tải, như mục Media Pipeline của `system-design.md` PCAR-8.
-  - URL của ảnh đổi khi ảnh đổi, nên ảnh đã tối ưu được cache lâu ở trình duyệt mà không hiện ảnh cũ.
-  - Cache ảnh đã tối ưu nằm ở `.next/cache` của container và mất khi deploy: lần đầu mỗi cỡ ảnh sau deploy tốn CPU của VPS. Chấp nhận ở MVP, như `system-design.md`.
+  - **URL của ảnh** (mục SEO, phần "Ảnh lưu ở AWS S3"):
+    - là một đường dẫn cố định trên host của web, mang key của ảnh, như `/media/<key>.jpg`; plan đặt tên đường dẫn;
+    - key đổi khi ảnh đổi (NFR19), nên đường dẫn đó trả `Cache-Control: public, max-age=31536000, immutable`, và trình duyệt cache ảnh lâu mà không hiện ảnh cũ;
+    - HTML, `og:image` và JSON-LD chỉ có URL này, tuyệt đối ở `og:image` và JSON-LD. Không có URL của bucket, URL ký tạm của S3, hay URL nội bộ của api;
+    - `og:image` và `ImageObject` của JSON-LD trỏ thẳng bản chuẩn hóa ở đường dẫn đó, không qua `/_next/image`, với rộng và cao thật mà api lưu cùng ảnh;
+    - trên Production, đường dẫn đó mở được không cần đăng nhập, robots.txt không chặn, và không có `X-Robots-Tag: noindex`.
+  - Cache ảnh đã tối ưu nằm ở `.next/cache` của container và mất khi deploy: lần đầu mỗi cỡ ảnh sau deploy tốn CPU của VPS và một lần đọc ảnh từ S3 qua api. Chấp nhận ở MVP, như `system-design.md`.
 - NFR6. **Danh sách và trang tuyến.**
   - Không thêm JS phía khách ngoài các component đã có, như bộ chọn ngôn ngữ và nút liên hệ có sự kiện `generate_lead`.
   - Hàng vuốt ngang và xe chạy dọc điểm dừng là CSS thuần, chỉ animate `transform`, và đứng yên khi máy giảm chuyển động (NFR7 của PCAR-8). Thanh liên hệ cố định có nền đặc, không blur.
   - Danh sách tuyến không phân trang vẫn đạt mọi ngưỡng với 60 tuyến. Quá số đó, một Epic sau thêm phân trang.
 - NFR7. **Xử lý ảnh tải lên.**
-  - Trên VPS, api xử lý xong một ảnh 10 MB trong ≤ 5 giây, trong cùng request lưu.
+  - Trên VPS, api xử lý xong một ảnh 10 MB trong ≤ 5 giây, trong cùng request lưu, tính cả lần đưa bản chuẩn hóa lên S3.
   - api giải mã ảnh ở độ phân giải thu nhỏ, như source subsampling của ImageIO, để một ảnh không chiếm quá 150 MB bộ nhớ. Container của api có 768 MB, và heap tối đa 75% của nó (`apps/api/Dockerfile`).
 - NFR8. **Đo trong CI** (AC32).
   - Stub api có một tuyến đủ các khối: hai giá, giá gồm và không gồm, đón sân bay, hai điểm dừng có ảnh.
@@ -509,6 +514,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Chỉ trả tuyến Hiện có ít nhất một giá, và bản dịch Đã đăng. Danh sách slug của các ngôn ngữ khác, cho hreflang và bộ chọn ngôn ngữ, chỉ có bản Đã đăng.
   - Không trả trường của admin: trạng thái Nháp, tuyến Ẩn, `updated_by`.
   - Slug và mã ngôn ngữ được kiểm định dạng trước khi truy vấn; ngôn ngữ phải có trong `app.locales`.
+  - **Ảnh** (NFR19): `GET` một ảnh theo key, không cần token, vì ảnh nào trên web cũng công khai, và admin đọc ảnh qua cùng đường. api chỉ nhận key đúng định dạng mà plan đặt, chỉ đọc bucket của môi trường mình, và trả 404 khi key sai hay không có. Ảnh của tuyến Ẩn vẫn đọc được khi biết key: ảnh không phải dữ liệu riêng, và key không đoán được.
 - NFR10. **API ghi của admin** (AC44).
   - Dưới `/api/v1/admin/`, token như ADR-0001. Mỗi nhóm việc có một quyền riêng (tuyến, địa điểm, ảnh, tỷ giá), thêm bằng migration và gán cho vai trò `ADMIN`. Matcher của chúng đứng trước `/api/**`. Thiếu token là 401, thiếu quyền là 403, đều trả problem+json, và không gì đổi. Plan đặt tên quyền.
   - api kiểm mọi trường ở biên, theo đúng luật của AC41 và AC45, dù admin đã kiểm.
@@ -540,35 +546,71 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Tối đa 10 MB, ở multipart của Spring và ở Caddy của admin.
   - Tối đa 50 megapixel và cạnh dài 10.000 px, đọc từ header trước khi giải mã, để một file nhỏ có kích thước khổng lồ không làm api hết bộ nhớ. Ảnh vượt thì api trả lỗi của ô ảnh, và admin hiện nó như lỗi 10 MB.
   - api giải mã rồi mã hóa lại mọi ảnh: xoay theo EXIF, chuyển về sRGB, rồi bỏ mọi metadata (EXIF, GPS, XMP). Ảnh chụp bằng điện thoại vì vậy không mang vị trí chụp, và file lạ giả dạng ảnh không đi qua.
-  - Ảnh phục vụ với `Content-Type` của bản đã mã hóa và `X-Content-Type-Options: nosniff`.
+  - Ảnh phục vụ với `Content-Type` của bản đã mã hóa và `X-Content-Type-Options: nosniff`, ở api và ở đường dẫn ảnh của web.
 - NFR14. **Web chỉ tối ưu ảnh của chính nó.**
-  - `next/image` chỉ nhận đường dẫn ảnh của sản phẩm, do plan đặt. Plan gỡ `picsum.photos` của template khỏi `images.remotePatterns`, và `next/image` không nhận SVG.
+  - `next/image` chỉ nhận đường dẫn ảnh trên host của chính web (NFR5), qua `images.localPatterns`, và không nhận SVG.
+  - `images.remotePatterns` trống: plan gỡ `picsum.photos` của template, và không thêm host của bucket, của S3 hay của api. Next 16 cũng mặc định không tối ưu ảnh từ địa chỉ IP nội bộ, nên URL nội bộ của api không dùng được làm nguồn ảnh.
+  - Đường dẫn ảnh của web lấy byte ảnh từ api (NFR9, NFR19). Nó chỉ nhận key đúng định dạng, trả 404 cho key khác, và không chuyển tiếp tới api đường dẫn, query hay header nào khác của request. Web không giữ khóa S3 nào.
   - CSP `img-src` của web giữ nguyên, vì trình duyệt chỉ thấy ảnh trên host của web.
-  - CSP của admin chỉ thêm `blob:` vào `img-src`, cho ảnh xem trước của file vừa chọn.
+  - CSP của admin chỉ thêm `blob:` vào `img-src`, cho ảnh xem trước của file vừa chọn. Ảnh đã lưu, admin đọc qua `/api` của chính nó, như mọi request tới api, nên `'self'` là đủ.
 
 #### Data and retention
 
 - NFR15. **Lược đồ** (ADR-0005). Plan chốt lược đồ.
-  - Gồm: `app.locales` (6 dòng khớp `src/config/i18n.ts` của web); bảng gốc và bảng bản dịch của tuyến và của địa điểm; điểm dừng có thứ tự; bảng chuyển hướng slug; nơi lưu ảnh; tỷ giá.
+  - Gồm: `app.locales` (6 dòng khớp `src/config/i18n.ts` của web); bảng gốc và bảng bản dịch của tuyến và của địa điểm; điểm dừng có thứ tự; bảng chuyển hướng slug; bảng ảnh, với key của object trên S3, rộng, cao, kiểu và lúc thôi dùng, không có byte ảnh (NFR19); tỷ giá.
   - Giá theo loại xe lưu sao cho Epic 7 thêm loại xe mà không đổi hay xóa cột có sẵn, như một bảng giá theo mã loại xe, thay cho hai cột cố định.
   - Tiền là số nguyên: VND tính bằng đồng, tỷ giá là số đồng cho 1 USD. Không dùng số thực ở DB, api hay web.
   - Điểm đi, điểm đến và điểm dừng trỏ tới địa điểm bằng khóa ngoại `ON DELETE RESTRICT`, lớp chặn thứ hai của AC37.
 - NFR16. **Migration chỉ thêm** (NFR18 của PCAR-8). Flyway từ V22: tạo bảng, thêm dòng, thêm quyền, thêm cột cho phép NULL; không đổi hay xóa gì có sẵn. Bản trước vẫn chạy trên lược đồ mới trong lúc deployer chuyển bản và sau một lần rollback, khi các bảng mới nằm yên. 6 dòng `app.locales` nằm trong migration, giống ở mọi môi trường. Tuyến, địa điểm, giá và tỷ giá không nằm trong migration (Boundaries).
 - NFR17. **Một lần lưu là một transaction** (AC36, AC41). Tuyến, 6 bản dịch, điểm dừng và ảnh bìa đã chọn lưu cùng lúc; lỗi thì không gì đổi. Địa điểm cũng vậy. Đổi slug của một bản Đã đăng thì slug cũ vào bảng chuyển hướng trong cùng transaction.
+  - S3 không nằm trong transaction của Postgres. api đưa ảnh mới lên S3 trước, với key mới, rồi mới mở transaction. S3 lỗi thì api trả lỗi và không gì được lưu. Transaction lỗi thì object vừa đưa lên là ảnh không được lưu, và bị dọn theo NFR20.
+  - Ảnh cũ chỉ được đánh dấu thôi dùng trong transaction. Object của nó chỉ bị xóa bởi việc dọn của NFR20, sau khi transaction đã commit, nên không lần lưu lỗi nào làm mất ảnh đang hiện.
 - NFR18. **Chuyển hướng slug** (AC30, ADR-0004).
   - Một bước: slug cũ chuyển 308 thẳng tới slug đang dùng, kể cả khi đổi slug nhiều lần.
   - Slug cũ giữ vô thời hạn. Một slug là duy nhất trong một ngôn ngữ, tính cả slug cũ: khi một tuyến khác lấy lại một slug cũ, dòng chuyển hướng của nó bị bỏ, và slug đang dùng thắng.
   - Tuyến Ẩn, hay bản Nháp: slug cũ của nó trả 404, như slug đang dùng (AC43).
-- NFR19. **Nơi lưu ảnh** (quyết định "Ảnh" của story Tuyến xe trong admin; ADR ở cổng ②).
-  - Deployer của kit chạy mỗi bản app trong một container mới, không có volume, và chỉ sao lưu database. Vì vậy ảnh không nằm trong filesystem của container app. Nơi lưu giữ ảnh qua mỗi lần deploy và rollback, và nằm trong bản sao lưu của Production (NFR23 của PCAR-8, Epic 3).
-  - Mỗi ảnh giữ một bản đã chuẩn hóa: cạnh dài ≤ 2.048 px, JPEG chất lượng khoảng 82, sRGB, không metadata, thường 300–600 KB. Không giữ file gốc. Web tạo các cỡ nhỏ hơn từ bản này (NFR5).
-  - Ước lượng của MVP: khoảng 30 ảnh bìa tuyến và 40 ảnh địa điểm, cộng ảnh của Epic 7, dưới 100 ảnh, khoảng 50 MB. Nếu ảnh nằm trong Postgres, mỗi bản dump mang theo chúng: khoảng 10 bản mà kit giữ trên VPS là khoảng 0,5 GB, trong 8,4 GB còn trống ngày 2026-12-11. ADR kiểm lại số này, và nêu ngưỡng phải đổi nơi lưu.
-  - Lưu ảnh ngoài VPS, hay dùng dịch vụ trả phí, vẫn là Ask first.
+- NFR19. **Nơi lưu ảnh: AWS S3** (bạn quyết ngày 2026-12-12; quyết định "Ảnh" của story Tuyến xe trong admin; ADR ở cổng ②).
+  - Deployer của kit chạy mỗi bản app trong một container mới, không có volume. Ảnh vì vậy nằm trên S3, không nằm trong filesystem của container, và còn nguyên qua mỗi lần deploy và rollback. Epic 7 dùng lại nơi lưu này.
+  - **Bản lưu:** mỗi ảnh giữ một bản đã chuẩn hóa: cạnh dài ≤ 2.048 px, JPEG chất lượng khoảng 82, sRGB, không metadata, thường 300–600 KB. Không giữ file gốc. Web tạo các cỡ nhỏ hơn từ bản này (NFR5). DB giữ key, rộng, cao và kiểu của ảnh, không giữ byte ảnh (NFR15).
+  - **Key:**
+    - ngẫu nhiên hay hash của nội dung, ít nhất 128 bit, nên không đoán được;
+    - không mang tên file hay chữ của người tải lên;
+    - không object nào bị ghi đè: ảnh mới là key mới (NFR5).
+  - **Bucket:**
+    - mỗi môi trường một bucket riêng: Development, Staging, Production;
+    - cả ba ở một region gần VPS, như `ap-southeast-1` (Singapore). Plan chốt tên bucket và region;
+    - bucket riêng tư: bật Block Public Access, mã hóa mặc định SSE-S3, và policy chỉ nhận request qua TLS;
+    - không bật website hosting, và không có URL công khai nào của bucket: khách chỉ thấy ảnh trên host của web (NFR5, NFR14).
+  - **Chỉ api giữ khóa.** Web lấy ảnh qua api, và không có khóa nào.
+    - Mỗi môi trường một IAM user cho api.
+    - Nó chỉ được `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` và `s3:ListBucket`, trên bucket của môi trường đó.
+    - Nó không được xóa phiên bản (`s3:DeleteObjectVersion`), và không được đổi cấu hình hay policy của bucket. Khóa của Development không đọc được bucket của Production.
+  - **Khóa chỉ nằm ở biến môi trường** (Boundaries, Never):
+    - khai trong `.ai-orchestrator/deploy.yaml` và `/etc/ao/secrets/private-car-v1/<môi trường>.env`, như NFR15 của PCAR-8;
+    - không nằm trong code, `application*.yml`, `.env.example`, seed, log, PR hay comment;
+    - plan liệt kê tên chính xác của từng biến: bucket, region, access key id, secret access key, và biến chọn nơi lưu ở dưới;
+    - log của api không ghi khóa, chữ ký hay header xác thực của request tới S3.
+  - **Giữ an toàn cho ảnh, vì kit chỉ sao lưu database.** Các điểm dưới đây thay cho yêu cầu ảnh nằm trong bản sao lưu của Production (NFR23 của PCAR-8):
+    - bật versioning của bucket. Lifecycle rule xóa phiên bản cũ và dấu xóa sau 30 ngày, bằng thời hạn giữ bản sao lưu DB. Ghi đè hay xóa nhầm, do lỗi code hay do khóa bị lộ, vì vậy khôi phục được trong 30 ngày, và khóa của api không xóa được phiên bản cũ;
+    - ảnh bị thay hay bị xóa còn ở S3 ít nhất 30 ngày (NFR20). Khôi phục bất kỳ bản sao lưu DB nào còn giữ thì mọi ảnh nó trỏ tới vẫn mở được, không phải khôi phục gì ở S3;
+    - S3 tự giữ nhiều bản sao trong một region, nên MVP không nhân bản sang region khác;
+    - lần thử khôi phục trước ngày ra mắt (NFR23 của PCAR-8, Epic 3) kiểm cả ảnh. Sau khi khôi phục DB, mọi ảnh mà tuyến và địa điểm trỏ tới mở được. Một phiên bản cũ của một ảnh được khôi phục trên S3. Runbook ghi các bước.
+  - **Bạn tạo tài nguyên AWS** của ba môi trường: bucket, versioning, lifecycle rule, IAM user và khóa. Bạn làm theo hướng dẫn từng bước trong plan, trước khi item đầu tiên lưu ảnh lên Development. Agent không vào tài khoản AWS.
+  - **Chi phí:** dưới 100 ảnh, khoảng 50 MB mỗi môi trường, cộng phiên bản cũ của 30 ngày. Lưu trữ và request dưới 1 USD mỗi tháng (theo trang giá của AWS lúc viết; kiểm lại khi đăng ký). Ảnh có cache lâu ở trình duyệt và ở web (NFR5), nên S3 ít khi bị đọc.
+  - **Khi S3 hay api lỗi:** HTML của mọi trang vẫn như NFR3, vì trang không chờ ảnh. Ảnh đã có trong cache của web vẫn hiện; ảnh chưa có thì ô ảnh giữ kích thước, nên CLS vẫn 0. Admin lưu tuyến hay địa điểm có ảnh mới thì nhận lỗi, và không gì được lưu (NFR17).
+  - **Ở máy, ở CI và trong E2E, không cần tài khoản AWS.**
+    - api chọn nơi lưu bằng một biến môi trường: S3, hay một thư mục ở máy.
+    - Development, Staging và Production luôn dùng S3. Profile `staging` và `prod` không khởi động khi biến đó chọn nơi khác S3, hay khi thiếu biến của S3.
+    - Development chạy profile `dev`, như ở máy, nên biến đó trong file secrets của Development chọn S3.
+    - Code nói với S3 có integration test với S3Mock chạy bằng Testcontainers (Tech Stack).
 - NFR20. **Thời hạn lưu giữ.**
   - Tuyến không bị xóa: bạn Ẩn tuyến thay cho xóa. Bản dịch Nháp được giữ.
   - Slug cũ giữ vô thời hạn (NFR18).
-  - Địa điểm xóa được khi không tuyến nào dùng; bản dịch và ảnh của nó bị xóa cùng.
-  - Ảnh bị thay, bị xóa, hay tải lên mà không được lưu: bị xóa khỏi nơi lưu trong ≤ 24 giờ. Trang web đang phục vụ không có ảnh vỡ trong lúc đó.
+  - Địa điểm xóa được khi không tuyến nào dùng. Bản dịch của nó bị xóa cùng, và ảnh của nó thôi dùng, như dưới đây.
+  - **Ảnh trên S3** (NFR19). Một việc dọn chạy theo lịch ở api, chỉ trong bucket của môi trường mình:
+    - ảnh đã lên S3 mà không được lưu vào tuyến hay địa điểm nào: object bị xóa trong ≤ 24 giờ;
+    - ảnh bị thay, bị xóa, hay của địa điểm đã xóa: object được giữ 30 ngày, bằng thời hạn giữ bản sao lưu DB của Production, rồi mới bị xóa. Sau đó versioning còn giữ phiên bản cũ thêm 30 ngày;
+    - trang web đang phục vụ không có ảnh vỡ trong lúc đó.
   - Tỷ giá là một giá trị, không có lịch sử. Mọi dòng có `updated_at` và `updated_by`, là id tài khoản quản trị; Epic này không có bảng lịch sử giá.
   - Log của api ghi tài khoản, hành động và id của bản ghi, không ghi chữ nội dung hay byte ảnh (NFR22 của PCAR-8).
   - Không có dữ liệu cá nhân của khách: thanh nhắn tin không gửi gì tới server (NFR12).
@@ -576,6 +618,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Chỉ chạy trên Development, qua location `db/seed/dev` của Flyway. Staging và Production không có dòng nào của tuyến, địa điểm hay tỷ giá.
   - Id cố định, nên seed chạy lại được mà không tạo dòng trùng.
   - Ảnh thử tự tạo, mỗi ảnh ≤ 50 KB; không dùng ảnh có bản quyền. Giá thử là số tròn.
+  - Byte của ảnh thử nằm trong resource của seed ở api. Khi một ảnh thử chưa có ở nơi lưu, là bucket của Development hay thư mục ở máy, api đưa nó lên với key cố định, nên chạy lại không tạo bản trùng. Việc này chỉ chạy khi có seed của Development: Staging và Production không có ảnh thử.
 - NFR22. **Tiền, giờ và cách khớp tên.**
   - **USD:** làm tròn nửa lên của VND chia tỷ giá, tính bằng số nguyên: `floor((2 × vnd + tỷ giá) / (2 × tỷ giá))`. Với tỷ giá 26.000: 1.200.000 ₫ cho 46, và 1.313.000 ₫ cho 51 (AC24). Web và ô xem trước của admin (ADM-SET02.6) dùng cùng công thức và cùng bộ ví dụ trong test. Kết quả là 0, khi giá rất nhỏ so với tỷ giá, thì web không hiện USD cho giá đó.
   - **Giờ đón** là giờ treo tường ở Việt Nam (AC7). Giá trị của ô `datetime-local` vào tin đúng như khách chọn, không đổi theo múi giờ của máy khách. "Đã qua" so giá trị đó, hiểu theo UTC+7, với lúc này; Việt Nam không có giờ mùa hè. Test chạy với máy ở múi giờ khác, như `Asia/Seoul` và `Europe/Paris` (`timezoneId` của Playwright).
@@ -602,14 +645,16 @@ Giữ nền như README và Tech Stack của SPEC PCAR-8: web Next.js 16.4.6 (ne
 | Ảnh trên web | `next/image`, với sharp mà Next kéo vào lockfile như optional dependency | Next 16.4.6, sharp 0.35.5 | Không cài gì | Item đầu tiên phục vụ ảnh kiểm image Docker của web có sharp; thiếu thì sharp 0.35.5 vào New Libraries |
 | Widget của admin | HTML gốc: `select`, `<dialog>`, `input type="file"`, `URL.createObjectURL` cho ảnh xem trước. Tab 6 ngôn ngữ và nút Lên, Xuống viết trong admin theo mẫu của ARIA | Không gói | Không cài gì | `design.md` chọn select gốc, và nút Lên, Xuống thay kéo thả, nên Epic này không có combobox, bộ chọn ngày hay kéo thả để cần React Aria Components (1.23.0). Nó vẫn là đề xuất của SPEC PCAR-8 cho widget phức tạp sau này |
 | Đọc và thu nhỏ ảnh ở api | ImageIO của JDK 21 (đọc JPEG, PNG; ghi JPEG), cộng TwelveMonkeys ImageIO: `com.twelvemonkeys.imageio:imageio-webp` và `com.twelvemonkeys.imageio:imageio-jpeg` | 3.15.3, giấy phép BSD | `apps/api`, ở item đầu tiên tải ảnh; vào New Libraries của plan | ImageIO không đọc được WebP, và đọc lỗi một số JPEG của điện thoại (CMYK, ICC hỏng). TwelveMonkeys là Java thuần, không thêm thư viện native vào image Alpine của api. Không chọn libvips hay libwebp qua JNI, vì cần thư viện native |
-| Nơi lưu ảnh | ADR ở cổng ②. Hai hướng: bảng trong Postgres, nằm trong bản sao lưu database của kit và không cần tài khoản nào; hay kho S3-compatible như Cloudflare R2, ngoài VPS (Ask first) | Postgres 17 có sẵn; R2 cần thêm SDK nếu được chọn | Item đầu tiên tải ảnh | NFR19 |
+| Nơi lưu ảnh | AWS S3, một bucket mỗi môi trường, qua AWS SDK for Java v2: BOM `software.amazon.awssdk:bom` và module `software.amazon.awssdk:s3`. Client đồng bộ, với `apache5-client` mặc định của SDK; bỏ `netty-nio-client`, chỉ client async cần, khỏi dependency | 2.60.4, bản mới nhất trên Maven Central ngày 2026-12-12; giấy phép Apache-2.0 | `apps/api`, ở item đầu tiên lưu ảnh; vào New Libraries của plan | Bạn chọn S3 ngày 2026-12-12 (NFR19). Dùng SDK chính thức của AWS. Không dùng Spring Cloud AWS: api chỉ cần vài lệnh S3, và nó thêm một lớp cấu hình |
+| Nơi lưu ảnh ở máy, CI và E2E | Một thư mục ở máy, chọn bằng biến môi trường (NFR19) | Không gói | Không cài gì | Lane và E2E chạy không cần tài khoản AWS, và không thêm cổng nào cho lane |
+| Kho S3 giả cho test của api | S3Mock của Adobe, image Docker `adobe/s3mock`, chạy bằng `GenericContainer` của Testcontainers 2.0.5 có sẵn | 5.2.3; giấy phép Apache-2.0 | Chỉ trong test của `apps/api`; vào New Libraries của plan, để bạn duyệt cùng SDK | Integration test của code S3 không cần tài khoản AWS. Testcontainers chọn cổng ngẫu nhiên, nên các lane chạy song song không đụng nhau |
 | Tải ảnh lên | Multipart của Spring MVC | Theo Spring Boot 4.0.10 | Không cài gì | Giới hạn 10 MB ở Spring và ở Caddy của admin (NFR13) |
 | Lưu đè | `@Version` của `BaseEntity` | Có sẵn | Không cài gì | NFR10 |
 | Làm mới web | `WebRevalidationClient` của api và webhook `/api/revalidate` của web, từ PCAR-8, thêm tag mới | Có sẵn | Không cài gì | NFR2 |
 | Lược đồ | Postgres 17, Flyway từ V22 | Có sẵn | Không cài gì | NFR15, NFR16 |
 | E2E và accessibility | Playwright với Chromium, Firefox, WebKit; `@axe-core/playwright` | 1.61.1, 4.12.1 | Có sẵn | AC12, AC34 |
 
-Thư viện nào chưa có trong `dependencies.approved` của `.ai-orchestrator/project.yaml` thì vào New Libraries của plan, ở bản chính xác, và chỉ được cài ở item dùng nó. Ở Epic này, đó là hai gói TwelveMonkeys, và gói SDK của kho ảnh nếu ADR chọn lưu ngoài VPS.
+Thư viện nào chưa có trong `dependencies.approved` của `.ai-orchestrator/project.yaml` thì vào New Libraries của plan, ở bản chính xác, và chỉ được cài ở item dùng nó. Ở Epic này, đó là hai gói TwelveMonkeys, BOM và module `s3` của AWS SDK for Java v2, và image `adobe/s3mock` chỉ dùng trong test.
 
 ## Commands
 
@@ -1063,7 +1108,7 @@ sa không thêm câu hỏi nào. Ba trong các điểm `design.md` để sa ch�
 - trước khi JS tải, nút "Nhắn WhatsApp" là link tới `wa.me/<số>` không có tin (USR-HOME01.29): NFR23;
 - danh sách tuyến khi web chưa từng lấy được dữ liệu (USR-ROUT01.5): NFR3 trả mã 5xx, không hiện trạng thái "chưa có tuyến" như ux đề xuất, vì trang 200 không có tuyến nào làm Google tưởng danh sách đã trống.
 
-Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: nơi lưu ảnh, tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
+Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: ADR lưu ảnh trên S3 (NFR19), tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
 
 Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Cùng ngày bạn trả lời các câu hỏi của seo (đồng ý mọi đề xuất; số lượt tìm thì chưa có) và quyết nơi lưu ảnh. Mục SEO đã ghi theo, và ba đã ghi các quyết định vào story của chúng. Phần "Còn phải sửa" là chỗ của ux và sa mà chưa sửa; tới khi sửa xong, quyết định ở đây thắng chữ cũ:
 
@@ -1073,10 +1118,19 @@ Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/rout
   - vẽ câu này ở đầu USR-ROUT02.8; `design.md` đang ghi khối đó không hiện khi đoạn giới thiệu trống;
   - ghi tên tuyến trên thẻ là H2 ở danh sách tuyến (USR-ROUT01) và H3 ở "More routes from …" (USR-ROUT02.18), như cấp tiêu đề của mục SEO.
 - **Số lượt tìm kiếm** (câu Q18): chưa có. Mục SEO ghi "chưa có số liệu"; khi bạn lấy được số trong Google Keyword Planner thì bổ sung.
-- **Nơi lưu ảnh:** ảnh và file tải lên lưu ở AWS S3. Quyết định này không còn chờ cổng ②, và là sự đồng ý của bạn cho việc lưu ngoài VPS bằng dịch vụ trả phí. Đã ghi: quyết định "Ảnh" của story Tuyến xe trong admin, và Boundaries (Ask first, Never). Còn phải sửa, do sa:
-  - ADR của plan ghi S3; NFR19, dòng "Nơi lưu ảnh" và câu dưới bảng Tech Stack ghi theo; SDK của AWS vào New Libraries;
-  - ADR nói cách giữ an toàn cho ảnh trên S3, như bật versioning, vì NFR19 đòi ảnh có trong bản sao lưu của Production mà kit chỉ sao lưu database;
-  - khóa truy cập S3 là biến môi trường, không bao giờ nằm trong repo.
+- **Nơi lưu ảnh:** ảnh và file tải lên lưu ở AWS S3. Quyết định này không còn chờ cổng ②, và là sự đồng ý của bạn cho việc lưu ngoài VPS bằng dịch vụ trả phí. Đã ghi: quyết định "Ảnh" của story Tuyến xe trong admin, và Boundaries (Ask first, Never). sa đã ghi theo ngày 2026-12-12:
+  - NFR19: S3, mỗi môi trường một bucket riêng tư, chỉ api giữ khóa, khóa chỉ ở biến môi trường. Versioning, cùng việc giữ ảnh cũ 30 ngày, thay cho yêu cầu ảnh nằm trong bản sao lưu của Production;
+  - NFR5 và NFR14: URL ảnh là đường dẫn cố định trên host của web, như mục SEO đòi; NFR9: api đọc ảnh theo key;
+  - Tech Stack: dòng "Nơi lưu ảnh" ghi AWS SDK for Java v2 2.60.4, và câu dưới bảng đưa SDK cùng S3Mock vào New Libraries.
+
+  Còn lại cho plan ở cổng ②: ADR ghi S3, New Libraries, tên các biến môi trường, và hướng dẫn tạo tài nguyên AWS cho bạn.
+
+  Khi ghi S3, sa đổi thêm mấy điều. Bạn xem chúng ở cổng ①:
+  - NFR20: ảnh bị thay hay bị xóa nay còn trên S3 30 ngày, thay cho ≤ 24 giờ. Nhờ vậy mọi bản sao lưu DB còn giữ vẫn có ảnh của nó. Ảnh đã lên mà không được lưu vẫn bị xóa trong ≤ 24 giờ;
+  - NFR19: Development cũng dùng S3, với bucket riêng, để QA kiểm đúng đường của Production, và ảnh không mất khi deploy. Bạn tạo bucket, IAM user và khóa của ba môi trường, theo hướng dẫn của plan, trước khi item đầu tiên lưu ảnh lên Development;
+  - NFR17: ảnh lên S3 trước transaction, và ảnh cũ chỉ bị xóa sau khi transaction đã commit;
+  - NFR21: api đưa ảnh thử của seed lên bucket của Development;
+  - NFR9: ai biết key thì đọc được ảnh, kể cả ảnh của tuyến Ẩn; key không đoán được.
 
 Không AC nào đổi số. Các AC đổi nội dung theo câu Q15–Q17:
 
