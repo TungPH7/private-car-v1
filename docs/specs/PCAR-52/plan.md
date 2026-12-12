@@ -631,6 +631,10 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
 
 `runs.agents_per_role` của `project.yaml` là be-dev 4, fe-dev 4, devops 3, nên các item cùng role không phụ thuộc nhau build cùng lúc, mỗi item một lane. Dưới mỗi phase ghi item nào chờ item nào. Lý do thường là cùng sửa một file, như `layout.tsx`, `[slug]/page.tsx`, `pom.xml` hay `SecurityConfig`.
 
+Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, không là Story (bạn đồng ý ngày 2026-12-12, Q1):
+- Task 1 và Task 2 thêm token và class CSS dùng chung của design system. Kit đòi chúng đứng trước mọi Story có màn hình của app đó.
+- Task 7 (`POST /api/v1/admin/images`, `GET /api/v1/media/{key}.jpg`) và Task 10 (`/media/{key}.jpg` trên host của web) thêm API ảnh công khai, nhưng không có màn hình riêng. AC của ảnh (AC13, AC16, AC19, AC35, AC41) chỉ kiểm được ở các Story có màn hình dùng ảnh. Mỗi Task vẫn có test của riêng nó, theo AC44 và NFR9, NFR13, NFR14.
+
 ### Phase 1: Nền
 
 - [ ] Task 1: Design system của web · fe-dev · level standard
@@ -969,7 +973,7 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 
 ## Open Questions
 
-- Q1. Task 7 (`POST /api/v1/admin/images`, `GET /api/v1/media/{key}.jpg`) và Task 10 (`/media/{key}.jpg` trên host của web) thêm API công khai, nhưng không có màn hình riêng. Đề xuất: giữ hai item này là Task, vì AC của ảnh (AC13, AC16, AC19, AC35, AC41) chỉ kiểm được ở các Story có màn hình dùng ảnh. Mỗi Task vẫn có test của riêng nó. Nếu bạn muốn chúng là Story, ba tạo Story với AC44 và NFR9, NFR13, NFR14 làm tiêu chí.
+Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý đề xuất của Q1: Task 1, Task 2, Task 7 và Task 10 giữ là Task. Quyết định đã ghi ở đầu mục Task List.
 
 Các điểm `design.md` và SPEC để sa chốt, đã chốt trong plan:
 
