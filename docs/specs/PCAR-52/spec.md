@@ -163,7 +163,7 @@ Quyết định:
 Tiêu chí:
 
 - AC13: Given có tuyến hiện ở ngôn ngữ trang, When mở `/{locale}/routes` ở điện thoại 390 px, Then mỗi tuyến có một thẻ, theo thứ tự của admin. Thẻ có:
-  - ảnh của tuyến;
+  - ảnh bìa của tuyến, hay dải màu `ld-photo` khi tuyến chưa có ảnh bìa, không có ảnh vỡ và trang không lỗi (quyết định "Ảnh" của story Trang của một tuyến);
   - "điểm đi → điểm đến";
   - thời gian và quãng đường, như "≈ 3 giờ · 120 km";
   - nhãn "Đón sân bay" khi điểm đi là sân bay;
@@ -185,8 +185,9 @@ Quyết định:
 
 - Đường dẫn là `/{locale}/routes/{slug}`, với slug của ngôn ngữ đó (ADR-0004, ADR-0005; quyết định "Đường dẫn" của story Danh sách tuyến).
 - **Ảnh:**
-  - mỗi tuyến có một ảnh bìa, dùng ở thẻ và ở đầu trang;
-  - mỗi điểm dừng dùng ảnh của địa điểm đó;
+  - mỗi tuyến có tối đa một ảnh bìa, dùng ở thẻ và ở đầu trang;
+  - ảnh bìa không bắt buộc, kể cả khi tuyến Hiện: tuyến chưa có ảnh bìa vẫn lưu và đăng được, và thẻ tuyến cùng đầu trang tuyến hiện dải màu `ld-photo` của design system thay ảnh (bạn đồng ý câu Q5 của `design.md` ngày 2026-12-12);
+  - mỗi điểm dừng dùng ảnh của địa điểm đó; ảnh của địa điểm không bắt buộc (story Địa điểm trong admin), nên điểm dừng chưa có ảnh cũng hiện dải màu `ld-photo`;
   - Epic này không có bộ ảnh nhiều tấm (Q6).
 - "Hợp cho tối đa N khách" là 3 khách với xe 4 chỗ và 6 khách với xe 7 chỗ, để còn chỗ cho hành lý (Q8). Số nằm trong chuỗi giao diện, không chỉnh trong admin; Epic 7 (đội xe) có thể chuyển nó vào admin.
 - **Liên hệ:**
@@ -199,7 +200,7 @@ Quyết định:
 Tiêu chí:
 
 - AC16: Given tuyến hiện ở ngôn ngữ trang, When mở trang của nó ở điện thoại 390 px, Then màn hình đầu có:
-  - ảnh bìa;
+  - ảnh bìa, hay dải màu `ld-photo` khi tuyến chưa có ảnh bìa, không có ảnh vỡ và trang không lỗi;
   - tên tuyến, là H1 duy nhất của trang;
   - quãng đường và thời gian;
   - giá "từ", là giá thấp nhất trong các loại xe có giá, kèm USD (story Giá bằng VND và USD).
@@ -208,7 +209,7 @@ Tiêu chí:
   - giá VND và giá USD;
   - "hợp cho tối đa 3 khách" với xe 4 chỗ, hay "6 khách" với xe 7 chỗ.
 - AC18: Given tuyến có giá gồm và giá không gồm ở ngôn ngữ trang, When xem, Then hai danh sách hiện thành hai phần, theo thứ tự bạn nhập; mỗi mục có dấu ✓ (gồm) hay ✗ (không gồm). Danh sách nào trống thì phần đó không hiện.
-- AC19: Given tuyến có điểm dừng, When xem, Then các điểm dừng hiện theo thứ tự bạn đặt, mỗi điểm có ảnh nhỏ, tên và mô tả ngắn của địa điểm ở ngôn ngữ trang; mô tả trống thì chỉ có tên. Given tuyến không có điểm dừng, Then trang không có khối này.
+- AC19: Given tuyến có điểm dừng, When xem, Then các điểm dừng hiện theo thứ tự bạn đặt, mỗi điểm có ảnh nhỏ (dải màu `ld-photo` khi địa điểm chưa có ảnh), tên và mô tả ngắn của địa điểm ở ngôn ngữ trang; mô tả trống thì chỉ có tên. Given tuyến không có điểm dừng, Then trang không có khối này.
 - AC20: Given trang tuyến, When cuộn tới cuối, Then có:
   - link tới tuyến chiều ngược lại, khi tuyến đó hiện ở ngôn ngữ trang;
   - tối đa 3 thẻ tuyến khác cùng điểm đi;
@@ -307,7 +308,7 @@ Tiêu chí:
 
 ### Story: Địa điểm trong admin
 
-Là chủ nhà xe, tôi muốn nhập mỗi địa điểm một lần, như thành phố, sân bay hay điểm tham quan, để dùng cho nhiều tuyến mà không phải gõ lại tên ở 6 ngôn ngữ. Màn hình: trang Địa điểm của admin; ux đặt mã trong vùng ROUT và chọn chỗ của nó trong sidebar.
+Là chủ nhà xe, tôi muốn nhập mỗi địa điểm một lần, như thành phố, sân bay hay điểm tham quan, để dùng cho nhiều tuyến mà không phải gõ lại tên ở 6 ngôn ngữ. Màn hình: trang Địa điểm của admin (ux đặt mã trong vùng ROUT); mục "Địa điểm" của sidebar nằm ngay dưới "Tuyến xe" ở nhóm Nội dung (quyết định "Sidebar" của story Tuyến xe trong admin).
 
 Quyết định:
 
@@ -339,7 +340,7 @@ Quyết định:
   - điểm đi và điểm đến, là hai địa điểm khác nhau;
   - quãng đường (km) và thời gian (phút);
   - giá xe 4 chỗ và giá xe 7 chỗ, bằng VND; mỗi giá để trống được;
-  - ảnh bìa;
+  - ảnh bìa, không bắt buộc (quyết định "Ảnh" dưới đây);
   - các điểm dừng, theo thứ tự;
   - trạng thái Hiện hay Ẩn;
   - thứ tự trên web.
@@ -352,24 +353,32 @@ Quyết định:
   - trạng thái Nháp hay Đã đăng.
 
   seo nêu giới hạn độ dài và hướng dẫn nhập ở mục SEO.
+- **Trường bắt buộc** (bạn đồng ý câu Q4 của `design.md` ngày 2026-12-12):
+  - phần chung của tuyến: điểm đi, điểm đến, quãng đường và thời gian bắt buộc, kể cả khi tuyến Ẩn;
+  - bản dịch Đã đăng: slug, tên tuyến, title và meta description bắt buộc; bản Nháp lưu được khi còn thiếu chúng, và chúng được kiểm khi bản chuyển sang Đã đăng;
+  - không bắt buộc: đoạn giới thiệu, giá gồm và giá không gồm (phần trống không hiện, AC18), và ảnh bìa (quyết định "Ảnh");
+  - tuyến Hiện cần ít nhất một giá (AC41).
 - **Giá gồm và giá không gồm** soạn riêng cho từng tuyến, không có danh sách chung cho mọi tuyến, vì phí cầu đường, vé tham quan và ghế trẻ em khác nhau theo tuyến (Q13). Nếu việc nhập lặp lại quá nhiều, một item sau thêm nút "chép từ tuyến khác".
 - Tuyến mới ở trạng thái Ẩn. Admin không xóa tuyến: bạn Ẩn tuyến thay cho xóa, để URL đã lập chỉ mục không mất bản ghi.
 - **Ảnh (Q6):**
-  - mỗi tuyến một ảnh bìa, và mỗi địa điểm một ảnh, dùng khi nó là điểm dừng; không có bộ ảnh nhiều tấm ở Epic này;
+  - mỗi tuyến tối đa một ảnh bìa, và mỗi địa điểm tối đa một ảnh, dùng khi nó là điểm dừng; không có bộ ảnh nhiều tấm ở Epic này;
+  - cả hai không bắt buộc, kể cả khi tuyến Hiện: chưa có ảnh thì web hiện dải màu `ld-photo` thay ảnh (quyết định "Ảnh" của story Trang của một tuyến);
   - tải lên từ máy, dạng JPEG, PNG hay WebP, tối đa 10 MB;
   - web hiện bản đã thu nhỏ và nén;
   - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm ở ngôn ngữ trang; admin không có ô nhập riêng cho nó. seo có thể đề xuất cách khác ở mục SEO;
   - sa chọn nơi lưu và cách nén, và viết ADR trong plan. ADR tính tới đĩa VPS (ngày 2026-12-11 còn khoảng 8,4 GB trống, đã dùng 78%) và ước lượng dung lượng của MVP; không giữ file gốc khi bản nén đã đủ dùng. Epic 7 dùng lại nơi lưu này;
   - trang Ảnh và video của admin (F10) vẫn chưa làm.
 - Mỗi lần lưu, web đổi theo trong 30 giây, không build lại, theo cách của theme dịp lễ ở PCAR-8.
-- **Sidebar:** nhãn nhóm Nội dung hiện cùng mục đầu tiên của nhóm (AC8, AC10 của PCAR-8). Epic này thêm mục "Tuyến xe" vào nhóm Nội dung, và mục "Tỷ giá" vào nhóm Cài đặt.
+- **Sidebar:** nhãn nhóm Nội dung hiện cùng mục đầu tiên của nhóm (AC8, AC10 của PCAR-8). Epic này:
+  - thêm vào nhóm Nội dung mục "Tuyến xe", rồi mục "Địa điểm" ngay dưới nó, vì bạn nhập địa điểm trước khi tạo tuyến (bạn đồng ý câu Q1 của `design.md` ngày 2026-12-12);
+  - thêm mục "Tỷ giá" vào nhóm Cài đặt.
 
 Tiêu chí:
 
 - AC38: Given bạn đã đăng nhập admin, ở desktop 1440 px và ở điện thoại 390 px, When xem sidebar, Then:
-  - nhóm Nội dung hiện, với mục "Tuyến xe";
+  - nhóm Nội dung hiện, với mục "Tuyến xe" rồi mục "Địa điểm" ngay dưới nó;
   - nhóm Cài đặt có thêm mục "Tỷ giá";
-  - trang Địa điểm mở được từ chỗ `design.md` đặt nó;
+  - bấm mục "Địa điểm" thì mở trang Địa điểm, ở cả desktop 1440 px và điện thoại 390 px;
   - các mục chưa có trang vẫn chưa hiện.
 - AC39: Given có tuyến, When mở Tuyến xe, Then mỗi tuyến một dòng, theo thứ tự trên web, với "điểm đi → điểm đến", giá 4 chỗ, giá 7 chỗ, trạng thái Hiện hay Ẩn, và các ngôn ngữ Đã đăng. When đổi thứ tự hai tuyến và lưu, Then trong 30 giây danh sách tuyến của web theo thứ tự mới.
 - AC40: Given trang thêm tuyến, When nhập đủ các trường ở Quyết định, với bản `en` Đã đăng, rồi lưu, Then admin hiện "Đã lưu lúc <giờ>", và tuyến mới ở trạng thái Ẩn. When chuyển nó sang Hiện, Then trong 30 giây:
@@ -381,8 +390,11 @@ Tiêu chí:
   - tuyến Hiện mà không có giá nào;
   - slug có ký tự khác chữ thường không dấu, số và gạch ngang;
   - slug trùng slug của một tuyến khác ở cùng ngôn ngữ;
-  - bản Đã đăng thiếu một trường bắt buộc;
+  - tuyến thiếu điểm đi, điểm đến, quãng đường hay thời gian;
+  - bản Đã đăng thiếu slug, tên tuyến, title hay meta description;
   - ảnh không phải JPEG, PNG hay WebP, hoặc lớn hơn 10 MB.
+
+  Given bản Đã đăng để trống đoạn giới thiệu, giá gồm và giá không gồm, và tuyến Hiện chưa có ảnh bìa, When lưu, Then admin lưu được, không ô nào báo lỗi.
 - AC42: Given tuyến hiện ở `/en`, When đổi giá 7 chỗ và lưu, Then trong 30 giây thẻ tuyến, khối giá và giá "từ" hiện giá mới, không build lại hay deploy.
 - AC43: Given tuyến đang Hiện, When chuyển sang Ẩn và lưu, Then trong 30 giây:
   - trang của tuyến trả 404 ở mọi ngôn ngữ;
@@ -559,4 +571,15 @@ Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý mọi đề xuấ
 - Q10 (ngôn ngữ chưa có bản dịch): story Trang tuyến trên Google.
 - Q14 (Epic 3 chưa có trên Jira): mục Quyết định chung.
 
-Không AC nào đổi số hay đổi nội dung.
+Ngày 2026-12-12 bạn cũng đồng ý mọi đề xuất của ux cho các câu hỏi của `design.md`. Ba câu trong đó thêm điều mà SPEC chưa nói, và đã ghi vào chỗ của chúng:
+
+- câu Q1 của `design.md` (mục "Địa điểm" ngay dưới "Tuyến xe" ở nhóm Nội dung của sidebar): quyết định "Sidebar" và AC38 của story Tuyến xe trong admin;
+- câu Q4 của `design.md` (trường bắt buộc): quyết định "Trường bắt buộc" và AC41 của story Tuyến xe trong admin;
+- câu Q5 của `design.md` (ảnh bìa không bắt buộc, web hiện dải màu `ld-photo`): quyết định "Ảnh" của story Trang của một tuyến và của story Tuyến xe trong admin, AC13 và AC16.
+
+Không AC nào đổi số. Các AC đổi nội dung:
+
+- AC13 và AC16: thẻ tuyến và đầu trang tuyến hiện dải màu `ld-photo` khi tuyến chưa có ảnh bìa;
+- AC19: điểm dừng hiện dải màu `ld-photo` khi địa điểm chưa có ảnh, vì ảnh của địa điểm vốn không bắt buộc;
+- AC38: mục "Địa điểm" ngay dưới "Tuyến xe", và mở trang Địa điểm ở desktop 1440 px và điện thoại 390 px;
+- AC41: nêu tên các trường bắt buộc, thay cho "một trường bắt buộc", và thêm trường hợp lưu được khi để trống các trường không bắt buộc.
