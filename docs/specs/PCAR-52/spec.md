@@ -444,15 +444,153 @@ Tiêu chí:
   - một tuyến Ẩn, và một tuyến chưa có bản dịch `vi`;
   - một tỷ giá thử.
 
+### Non-functional requirements
+
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này; NFR của PCAR-8 ghi rõ "của PCAR-8", và vẫn áp cho mọi item. Check chặn trong CI vẫn là AC39–AC41 của PCAR-8, với trang đo mới của AC32. Plan nói cách làm ở cổng ②.
+
+#### Performance
+
+- NFR1. **Trang không chờ api** (NFR3 của PCAR-8). Danh sách tuyến, trang tuyến, sitemap, và phần tuyến của mọi trang (gợi ý của thanh nhắn tin, cột "Popular routes") đọc dữ liệu qua hàm `'use cache'` có tag, như cấu hình thương hiệu. HTML ra khỏi server trong ≤ 200 ms ở p95, đo tại container. Cache tự hết sau 15 phút làm lưới đỡ.
+- NFR2. **Web đổi trong 30 giây** (AC30, AC36, AC37, AC39, AC40, AC42, AC43, AC45).
+  - Mỗi API ghi của admin, sau khi transaction commit, gọi webhook làm mới của web như NFR5 của PCAR-8: thử lại tối đa 3 lần trong 30 giây, không bắt admin chờ.
+  - Tag là tên cố định, có trong danh sách cho phép của cả api và web (NFR12 của PCAR-8), không mang id hay chữ của request. Ở quy mô MVP, dưới 100 tuyến, một lần lưu làm mới mọi trang có tuyến là đủ. Plan đặt tên tag.
+  - Lúc api khởi động, webhook làm mới cả các tag mới, như tag của PCAR-8.
+  - API ghi trả lời trong ≤ 1 giây ở p95, không tính xử lý ảnh (NFR7).
+- NFR3. **Khi api lỗi** (AC22; mục Rendering and Caching của `system-design.md` PCAR-8).
+  - Web gọi api với timeout 2 giây, không thử lại khi dựng trang (NFR6 của PCAR-8). Web giữ bản tốt cuối cùng của danh sách tuyến và của từng trang tuyến; bản đó không hết hạn vì lỗi, và web hỏi lại api sau ≤ 60 giây.
+  - Chưa lấy được bản nào, như ngay sau khi deploy web mà api đang tắt: danh sách tuyến, trang tuyến và sitemap trả mã 5xx, như trang lỗi của PCAR-8 (500, `noindex`). Không trả 404, và không trả trang "chưa có tuyến" với mã 200: Google giữ trang đã lập chỉ mục qua một lỗi server ngắn, nhưng bỏ trang 404. `system-design.md` đề xuất 503 có `Retry-After`; App Router không có hàm nào đặt mã 503 cho một trang, như `notFound()` đặt mã 404, nên 500 là đủ.
+  - Các trang khác, như trang chủ, vẫn trả 200 như AC25 của PCAR-8: thanh nhắn tin có gợi ý trống, và footer không có cột "Popular routes".
+- NFR4. **Thanh nhắn tin không làm chậm trang chủ** (AC1, AC32).
+  - Thanh là HTML của server; chỉ phần cần bấm là client component. Không thêm thư viện. JS mà thanh thêm vào `/en` ≤ 10 KB sau nén, và trang vẫn trong ngân sách NFR4 của PCAR-8.
+  - Client chỉ nhận chuỗi của tin ở ngôn ngữ trang, cộng chuỗi của dòng tóm tắt tiếng Anh, không nhận đủ 6 ngôn ngữ.
+  - Gợi ý là một `datalist` trong HTML. Tên tiếng Anh của các địa điểm đó, cho dòng tóm tắt, và tên các sân bay, cho AC5, đi cùng HTML; chỉ địa điểm của tuyến hiện ở ngôn ngữ trang.
+  - H1 vẫn là LCP. CLS vẫn 0: dòng lỗi của ô Thời gian đón chỉ hiện sau khi bấm.
+- NFR5. **Ảnh trên web** (AC13, AC16, AC19, AC32).
+  - Trình duyệt nhận ảnh qua `next/image` của web: WebP, hay AVIF nếu plan chọn sau khi đo CPU của VPS, theo `sizes` và `srcset`. Ảnh nào cũng có `width` và `height`, hay `aspect-ratio`, để CLS 0.
+  - Ảnh trong màn hình đầu không lazy; mọi ảnh khác lazy. Mỗi trang chỉ một ảnh có `fetchpriority="high"`: ảnh bìa của trang tuyến, hay ảnh của thẻ đầu ở danh sách tuyến.
+  - Ảnh LCP ≤ 120 KB ở bản mà Lighthouse mobile tải, như mục Media Pipeline của `system-design.md` PCAR-8.
+  - URL của ảnh đổi khi ảnh đổi, nên ảnh đã tối ưu được cache lâu ở trình duyệt mà không hiện ảnh cũ.
+  - Cache ảnh đã tối ưu nằm ở `.next/cache` của container và mất khi deploy: lần đầu mỗi cỡ ảnh sau deploy tốn CPU của VPS. Chấp nhận ở MVP, như `system-design.md`.
+- NFR6. **Danh sách và trang tuyến.**
+  - Không thêm JS phía khách ngoài các component đã có, như bộ chọn ngôn ngữ và nút liên hệ có sự kiện `generate_lead`.
+  - Hàng vuốt ngang và xe chạy dọc điểm dừng là CSS thuần, chỉ animate `transform`, và đứng yên khi máy giảm chuyển động (NFR7 của PCAR-8). Thanh liên hệ cố định có nền đặc, không blur.
+  - Danh sách tuyến không phân trang vẫn đạt mọi ngưỡng với 60 tuyến. Quá số đó, một Epic sau thêm phân trang.
+- NFR7. **Xử lý ảnh tải lên.**
+  - Trên VPS, api xử lý xong một ảnh 10 MB trong ≤ 5 giây, trong cùng request lưu.
+  - api giải mã ảnh ở độ phân giải thu nhỏ, như source subsampling của ImageIO, để một ảnh không chiếm quá 150 MB bộ nhớ. Container của api có 768 MB, và heap tối đa 75% của nó (`apps/api/Dockerfile`).
+- NFR8. **Đo trong CI** (AC32).
+  - Stub api có một tuyến đủ các khối: hai giá, giá gồm và không gồm, đón sân bay, hai điểm dừng có ảnh.
+  - Ảnh bìa của tuyến đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, không phải dải màu phẳng, để Lighthouse đo LCP với ảnh nặng như thật. Không dùng ảnh có bản quyền.
+  - Stub đã có số WhatsApp, nên trang chủ `/en` và `/ja` được đo cùng thanh nhắn tin.
+
+#### Security
+
+- NFR9. **API đọc công khai** (NFR10 của PCAR-8, ADR-0005, ADR-0006).
+  - `GET` dưới `/api/v1/`, không cần token, một ngôn ngữ mỗi lần.
+  - Chỉ trả tuyến Hiện có ít nhất một giá, và bản dịch Đã đăng. Danh sách slug của các ngôn ngữ khác, cho hreflang và bộ chọn ngôn ngữ, chỉ có bản Đã đăng.
+  - Không trả trường của admin: trạng thái Nháp, tuyến Ẩn, `updated_by`.
+  - Slug và mã ngôn ngữ được kiểm định dạng trước khi truy vấn; ngôn ngữ phải có trong `app.locales`.
+- NFR10. **API ghi của admin** (AC44).
+  - Dưới `/api/v1/admin/`, token như ADR-0001. Mỗi nhóm việc có một quyền riêng (tuyến, địa điểm, ảnh, tỷ giá), thêm bằng migration và gán cho vai trò `ADMIN`. Matcher của chúng đứng trước `/api/**`. Thiếu token là 401, thiếu quyền là 403, đều trả problem+json, và không gì đổi. Plan đặt tên quyền.
+  - api kiểm mọi trường ở biên, theo đúng luật của AC41 và AC45, dù admin đã kiểm.
+  - Mỗi trường chữ có giới hạn cứng, cao hơn hướng dẫn của seo. Admin đặt `maxlength` theo đó, nên bạn không gặp lỗi này khi nhập bình thường:
+
+    | Trường | Tối đa |
+    |---|---|
+    | Slug | 100 ký tự |
+    | Tên tuyến, title | 120 ký tự |
+    | Meta description | 320 ký tự |
+    | Đoạn giới thiệu | 5.000 ký tự |
+    | Giá gồm, giá không gồm | 30 dòng mỗi danh sách, 200 ký tự mỗi dòng |
+    | Tên địa điểm | 100 ký tự |
+    | Mô tả ngắn của địa điểm | 300 ký tự |
+    | Mỗi mục của đoạn "Đón sân bay" | 1.000 ký tự |
+    | Điểm dừng | 20 mỗi tuyến |
+    | Quãng đường, thời gian | 1 tới 2.000 km, 1 tới 2.880 phút |
+
+  - DB giữ lớp chặn thứ hai bằng CHECK: định dạng slug, khoảng của giá, tỷ giá, quãng đường và thời gian, điểm đi khác điểm đến.
+  - **Lưu đè:** mỗi bản ghi có `version` (`@Version` của `BaseEntity`). Khi tuyến hay địa điểm đã được lưu ở tab khác từ lúc bạn mở form, api trả 409 và không ghi gì; admin báo "Tuyến này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại." (với địa điểm, chữ "Địa điểm này"). Nhờ vậy một lần lưu không xóa mất bản dịch vừa nhập ở tab khác.
+- NFR11. **Nội dung là chữ thuần.** Mọi chữ nhập ở admin lưu và hiện như chữ thuần, không HTML hay Markdown. Web hiện chúng qua React, tự thoát ký tự, và tách đoạn ở dòng trống; không dùng `dangerouslySetInnerHTML`. JSON-LD thoát ký tự `<` (NFR11 của PCAR-8).
+- NFR12. **Link WhatsApp của thanh nhắn tin** (AC2, AC11).
+  - Số lấy từ kênh WhatsApp của cấu hình, đã có CHECK E.164 (NFR11 của PCAR-8). Link là `https://wa.me/<số>?text=<tin>`, với tin qua `encodeURIComponent`. Chữ khách nhập chỉ đi vào tham số `text`.
+  - Tab mới mở bằng `window.open` với `noopener,noreferrer`.
+  - Ô Từ và ô Đến tối đa 100 ký tự (`maxlength`), nên link dài nhất, với chữ CJK, dưới 8 KB, trong giới hạn của mọi trình duyệt.
+  - Chữ khách nhập không rời trình duyệt theo đường nào khác: không gửi tới web, api, log, GA4 hay Google Ads (NFR20 của PCAR-8).
+- NFR13. **Ảnh tải lên** (AC41).
+  - Chỉ nhận JPEG, PNG và WebP, nhận ra theo các byte đầu của file, không theo đuôi file hay `Content-Type`. Không nhận SVG, GIF hay HEIC.
+  - Tối đa 10 MB, ở multipart của Spring và ở Caddy của admin.
+  - Tối đa 50 megapixel và cạnh dài 10.000 px, đọc từ header trước khi giải mã, để một file nhỏ có kích thước khổng lồ không làm api hết bộ nhớ. Ảnh vượt thì api trả lỗi của ô ảnh, và admin hiện nó như lỗi 10 MB.
+  - api giải mã rồi mã hóa lại mọi ảnh: xoay theo EXIF, chuyển về sRGB, rồi bỏ mọi metadata (EXIF, GPS, XMP). Ảnh chụp bằng điện thoại vì vậy không mang vị trí chụp, và file lạ giả dạng ảnh không đi qua.
+  - Ảnh phục vụ với `Content-Type` của bản đã mã hóa và `X-Content-Type-Options: nosniff`.
+- NFR14. **Web chỉ tối ưu ảnh của chính nó.**
+  - `next/image` chỉ nhận đường dẫn ảnh của sản phẩm, do plan đặt. Plan gỡ `picsum.photos` của template khỏi `images.remotePatterns`, và `next/image` không nhận SVG.
+  - CSP `img-src` của web giữ nguyên, vì trình duyệt chỉ thấy ảnh trên host của web.
+  - CSP của admin chỉ thêm `blob:` vào `img-src`, cho ảnh xem trước của file vừa chọn.
+
+#### Data and retention
+
+- NFR15. **Lược đồ** (ADR-0005). Plan chốt lược đồ.
+  - Gồm: `app.locales` (6 dòng khớp `src/config/i18n.ts` của web); bảng gốc và bảng bản dịch của tuyến và của địa điểm; điểm dừng có thứ tự; bảng chuyển hướng slug; nơi lưu ảnh; tỷ giá.
+  - Giá theo loại xe lưu sao cho Epic 7 thêm loại xe mà không đổi hay xóa cột có sẵn, như một bảng giá theo mã loại xe, thay cho hai cột cố định.
+  - Tiền là số nguyên: VND tính bằng đồng, tỷ giá là số đồng cho 1 USD. Không dùng số thực ở DB, api hay web.
+  - Điểm đi, điểm đến và điểm dừng trỏ tới địa điểm bằng khóa ngoại `ON DELETE RESTRICT`, lớp chặn thứ hai của AC37.
+- NFR16. **Migration chỉ thêm** (NFR18 của PCAR-8). Flyway từ V22: tạo bảng, thêm dòng, thêm quyền, thêm cột cho phép NULL; không đổi hay xóa gì có sẵn. Bản trước vẫn chạy trên lược đồ mới trong lúc deployer chuyển bản và sau một lần rollback, khi các bảng mới nằm yên. 6 dòng `app.locales` nằm trong migration, giống ở mọi môi trường. Tuyến, địa điểm, giá và tỷ giá không nằm trong migration (Boundaries).
+- NFR17. **Một lần lưu là một transaction** (AC36, AC41). Tuyến, 6 bản dịch, điểm dừng và ảnh bìa đã chọn lưu cùng lúc; lỗi thì không gì đổi. Địa điểm cũng vậy. Đổi slug của một bản Đã đăng thì slug cũ vào bảng chuyển hướng trong cùng transaction.
+- NFR18. **Chuyển hướng slug** (AC30, ADR-0004).
+  - Một bước: slug cũ chuyển 308 thẳng tới slug đang dùng, kể cả khi đổi slug nhiều lần.
+  - Slug cũ giữ vô thời hạn. Một slug là duy nhất trong một ngôn ngữ, tính cả slug cũ: khi một tuyến khác lấy lại một slug cũ, dòng chuyển hướng của nó bị bỏ, và slug đang dùng thắng.
+  - Tuyến Ẩn, hay bản Nháp: slug cũ của nó trả 404, như slug đang dùng (AC43).
+- NFR19. **Nơi lưu ảnh** (quyết định "Ảnh" của story Tuyến xe trong admin; ADR ở cổng ②).
+  - Deployer của kit chạy mỗi bản app trong một container mới, không có volume, và chỉ sao lưu database. Vì vậy ảnh không nằm trong filesystem của container app. Nơi lưu giữ ảnh qua mỗi lần deploy và rollback, và nằm trong bản sao lưu của Production (NFR23 của PCAR-8, Epic 3).
+  - Mỗi ảnh giữ một bản đã chuẩn hóa: cạnh dài ≤ 2.048 px, JPEG chất lượng khoảng 82, sRGB, không metadata, thường 300–600 KB. Không giữ file gốc. Web tạo các cỡ nhỏ hơn từ bản này (NFR5).
+  - Ước lượng của MVP: khoảng 30 ảnh bìa tuyến và 40 ảnh địa điểm, cộng ảnh của Epic 7, dưới 100 ảnh, khoảng 50 MB. Nếu ảnh nằm trong Postgres, mỗi bản dump mang theo chúng: khoảng 10 bản mà kit giữ trên VPS là khoảng 0,5 GB, trong 8,4 GB còn trống ngày 2026-12-11. ADR kiểm lại số này, và nêu ngưỡng phải đổi nơi lưu.
+  - Lưu ảnh ngoài VPS, hay dùng dịch vụ trả phí, vẫn là Ask first.
+- NFR20. **Thời hạn lưu giữ.**
+  - Tuyến không bị xóa: bạn Ẩn tuyến thay cho xóa. Bản dịch Nháp được giữ.
+  - Slug cũ giữ vô thời hạn (NFR18).
+  - Địa điểm xóa được khi không tuyến nào dùng; bản dịch và ảnh của nó bị xóa cùng.
+  - Ảnh bị thay, bị xóa, hay tải lên mà không được lưu: bị xóa khỏi nơi lưu trong ≤ 24 giờ. Trang web đang phục vụ không có ảnh vỡ trong lúc đó.
+  - Tỷ giá là một giá trị, không có lịch sử. Mọi dòng có `updated_at` và `updated_by`, là id tài khoản quản trị; Epic này không có bảng lịch sử giá.
+  - Log của api ghi tài khoản, hành động và id của bản ghi, không ghi chữ nội dung hay byte ảnh (NFR22 của PCAR-8).
+  - Không có dữ liệu cá nhân của khách: thanh nhắn tin không gửi gì tới server (NFR12).
+- NFR21. **Dữ liệu thử** (AC46; NFR19 của PCAR-8).
+  - Chỉ chạy trên Development, qua location `db/seed/dev` của Flyway. Staging và Production không có dòng nào của tuyến, địa điểm hay tỷ giá.
+  - Id cố định, nên seed chạy lại được mà không tạo dòng trùng.
+  - Ảnh thử tự tạo, mỗi ảnh ≤ 50 KB; không dùng ảnh có bản quyền. Giá thử là số tròn.
+- NFR22. **Tiền, giờ và cách khớp tên.**
+  - **USD:** làm tròn nửa lên của VND chia tỷ giá, tính bằng số nguyên: `floor((2 × vnd + tỷ giá) / (2 × tỷ giá))`. Với tỷ giá 26.000: 1.200.000 ₫ cho 46, và 1.313.000 ₫ cho 51 (AC24). Web và ô xem trước của admin (ADM-SET02.6) dùng cùng công thức và cùng bộ ví dụ trong test. Kết quả là 0, khi giá rất nhỏ so với tỷ giá, thì web không hiện USD cho giá đó.
+  - **Giờ đón** là giờ treo tường ở Việt Nam (AC7). Giá trị của ô `datetime-local` vào tin đúng như khách chọn, không đổi theo múi giờ của máy khách. "Đã qua" so giá trị đó, hiểu theo UTC+7, với lúc này; Việt Nam không có giờ mùa hè. Test chạy với máy ở múi giờ khác, như `Asia/Seoul` và `Europe/Paris` (`timezoneId` của Playwright).
+  - **Khớp sân bay** (AC5): chuẩn hóa NFC; bỏ khoảng trắng đầu và cuối, gộp khoảng trắng giữa, kể cả khoảng trắng toàn khổ U+3000; chữ thường; bỏ dấu (NFD rồi bỏ dấu kết hợp), và đổi `đ`, `Đ` thành `d`, vì `đ` không tách ra dấu trong Unicode.
+
+#### Compatibility and accessibility
+
+- NFR23. **Trình duyệt** (NFR24 của PCAR-8).
+  - `datetime-local` và `datalist` có ở mọi trình duyệt trong danh sách. Trình duyệt nào không hiện gợi ý của `datalist` thì ô vẫn cho gõ tự do (AC4).
+  - Xe chạy theo cuộn (`animation-timeline: view()`) chỉ có ở trình duyệt hỗ trợ nó, qua `@supports`; nơi khác xe đứng yên.
+  - **Trước khi JS tải, hay khi JS lỗi:** danh sách và trang tuyến đọc được đủ, vì là HTML của server. Nút "Nhắn WhatsApp" là link tới `https://wa.me/<số>`, không có tin và không gửi sự kiện (đề xuất của USR-HOME01.29), nên khách bấm sớm vẫn mở được WhatsApp.
+- NFR24. **Accessibility:** web và admin đạt WCAG 2.2 mức AA như NFR25 của PCAR-8, và axe không báo lỗi (AC34).
+  - Chữ trắng trên ảnh của thẻ tuyến đạt 4.5:1 nhờ `photo-shade`, kiểm trên cả ảnh trắng.
+  - Tab 6 ngôn ngữ của admin theo mẫu Tabs của ARIA, với phím mũi tên, Home và End.
+  - Hộp thoại xóa địa điểm giữ focus bên trong.
+
 ## Tech Stack
 
-Giữ nền như README và Tech Stack của SPEC PCAR-8. SPEC này không chốt thư viện mới. sa chốt trong plan:
+Giữ nền như README và Tech Stack của SPEC PCAR-8: web Next.js 16.4.6 (next-intl 4.13.0), admin React 19.2.7 + Vite 8 (i18next 26.3.1), api Spring Boot 4.0.10 + Java 21 + Postgres 17, E2E Playwright 1.61.1. Epic này thêm hay đổi:
 
-- nơi lưu ảnh, và cách thu nhỏ và nén ảnh, có ADR (quyết định "Ảnh" của story Tuyến xe trong admin);
-- widget của admin: chọn địa điểm, sắp thứ tự điểm dừng và tuyến, tab 6 ngôn ngữ, tải ảnh. SPEC của PCAR-8 đề xuất React Aria Components khi admin cần widget phức tạp;
-- thanh nhắn tin trên web: ưu tiên phần tử HTML gốc, như `input type="datetime-local"` và `datalist`, và ít JS phía khách, vì trang chủ là trang đo của AC39 của PCAR-8.
+| Phần | Chọn | Phiên bản | Cài ở | Lý do |
+|---|---|---|---|---|
+| Thanh nhắn tin của web | `input type="datetime-local"`, `datalist`, `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'`; số và tiền qua formatter của next-intl | Có sẵn trong trình duyệt và next-intl 4.13.0 | Không cài gì | Không thêm JS cho trang đo (NFR4). Bộ chọn ngày giờ tự dựng là Task riêng, nếu bạn thấy ô gốc chưa đẹp (câu Q10 của `design.md`) |
+| Ảnh trên web | `next/image`, với sharp mà Next kéo vào lockfile như optional dependency | Next 16.4.6, sharp 0.35.5 | Không cài gì | Item đầu tiên phục vụ ảnh kiểm image Docker của web có sharp; thiếu thì sharp 0.35.5 vào New Libraries |
+| Widget của admin | HTML gốc: `select`, `<dialog>`, `input type="file"`, `URL.createObjectURL` cho ảnh xem trước. Tab 6 ngôn ngữ và nút Lên, Xuống viết trong admin theo mẫu của ARIA | Không gói | Không cài gì | `design.md` chọn select gốc, và nút Lên, Xuống thay kéo thả, nên Epic này không có combobox, bộ chọn ngày hay kéo thả để cần React Aria Components (1.23.0). Nó vẫn là đề xuất của SPEC PCAR-8 cho widget phức tạp sau này |
+| Đọc và thu nhỏ ảnh ở api | ImageIO của JDK 21 (đọc JPEG, PNG; ghi JPEG), cộng TwelveMonkeys ImageIO: `com.twelvemonkeys.imageio:imageio-webp` và `com.twelvemonkeys.imageio:imageio-jpeg` | 3.15.3, giấy phép BSD | `apps/api`, ở item đầu tiên tải ảnh; vào New Libraries của plan | ImageIO không đọc được WebP, và đọc lỗi một số JPEG của điện thoại (CMYK, ICC hỏng). TwelveMonkeys là Java thuần, không thêm thư viện native vào image Alpine của api. Không chọn libvips hay libwebp qua JNI, vì cần thư viện native |
+| Nơi lưu ảnh | ADR ở cổng ②. Hai hướng: bảng trong Postgres, nằm trong bản sao lưu database của kit và không cần tài khoản nào; hay kho S3-compatible như Cloudflare R2, ngoài VPS (Ask first) | Postgres 17 có sẵn; R2 cần thêm SDK nếu được chọn | Item đầu tiên tải ảnh | NFR19 |
+| Tải ảnh lên | Multipart của Spring MVC | Theo Spring Boot 4.0.10 | Không cài gì | Giới hạn 10 MB ở Spring và ở Caddy của admin (NFR13) |
+| Lưu đè | `@Version` của `BaseEntity` | Có sẵn | Không cài gì | NFR10 |
+| Làm mới web | `WebRevalidationClient` của api và webhook `/api/revalidate` của web, từ PCAR-8, thêm tag mới | Có sẵn | Không cài gì | NFR2 |
+| Lược đồ | Postgres 17, Flyway từ V22 | Có sẵn | Không cài gì | NFR15, NFR16 |
+| E2E và accessibility | Playwright với Chromium, Firefox, WebKit; `@axe-core/playwright` | 1.61.1, 4.12.1 | Có sẵn | AC12, AC34 |
 
-Thư viện nào chưa có trong `dependencies.approved` của `.ai-orchestrator/project.yaml` thì vào New Libraries của plan, ở bản chính xác.
+Thư viện nào chưa có trong `dependencies.approved` của `.ai-orchestrator/project.yaml` thì vào New Libraries của plan, ở bản chính xác, và chỉ được cài ở item dùng nó. Ở Epic này, đó là hai gói TwelveMonkeys, và gói SDK của kho ảnh nếu ADR chọn lưu ngoài VPS.
 
 ## Commands
 
@@ -583,3 +721,11 @@ Không AC nào đổi số. Các AC đổi nội dung:
 - AC19: điểm dừng hiện dải màu `ld-photo` khi địa điểm chưa có ảnh, vì ảnh của địa điểm vốn không bắt buộc;
 - AC38: mục "Địa điểm" ngay dưới "Tuyến xe", và mở trang Địa điểm ở desktop 1440 px và điện thoại 390 px;
 - AC41: nêu tên các trường bắt buộc, thay cho "một trường bắt buộc", và thêm trường hợp lưu được khi để trống các trường không bắt buộc.
+
+sa không thêm câu hỏi nào. Ba trong các điểm `design.md` để sa chốt đã có câu trả lời ở mục Non-functional requirements, và một trong ba khác đề xuất của ux:
+
+- ô Từ và ô Đến tối đa 100 ký tự (USR-HOME01.23): NFR12;
+- trước khi JS tải, nút "Nhắn WhatsApp" là link tới `wa.me/<số>` không có tin (USR-HOME01.29): NFR23;
+- danh sách tuyến khi web chưa từng lấy được dữ liệu (USR-ROUT01.5): NFR3 trả mã 5xx, không hiện trạng thái "chưa có tuyến" như ux đề xuất, vì trang 200 không có tuyến nào làm Google tưởng danh sách đã trống.
+
+Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: nơi lưu ảnh, tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
