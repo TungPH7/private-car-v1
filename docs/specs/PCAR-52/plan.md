@@ -945,8 +945,8 @@ Các item cùng sửa `routes.tsx`, `paths.ts`, `endpoints.ts`, `shell-nav.ts` m
 
 ## New Libraries
 
-- maven software.amazon.awssdk:bom@2.60.4: BOM của AWS SDK for Java v2 (Apache-2.0), ghim bản của mọi module SDK. Cài ở Task 4.
-- maven software.amazon.awssdk:s3@2.60.4: client S3 đồng bộ cho nơi lưu ảnh (NFR19, ADR-0008). Bỏ `netty-nio-client` khỏi dependency. Không gói nào có sẵn nói được với S3. Cài ở Task 4.
+- maven software.amazon.awssdk:bom@2.59.11: BOM của AWS SDK for Java v2 (Apache-2.0), ghim bản của mọi module SDK. Bản 2.59.11 phát hành ngày 2026-11-27. Bản mới nhất 2.60.4 mới phát hành được 1 ngày, chưa đủ 14 ngày mà `dep-check` đòi. Cài ở Task 4.
+- maven software.amazon.awssdk:s3@2.59.11: client S3 đồng bộ cho nơi lưu ảnh (NFR19, ADR-0008). Bỏ `netty-nio-client` khỏi dependency. Không gói nào có sẵn nói được với S3. Cài ở Task 4.
 - maven com.twelvemonkeys.imageio:imageio-jpeg@3.15.3: đọc JPEG CMYK và JPEG có ICC hỏng của điện thoại, mà ImageIO của JDK đọc lỗi (BSD-3-Clause). Cài ở Task 5.
 - maven com.twelvemonkeys.imageio:imageio-webp@3.15.3: đọc WebP; ImageIO của JDK không đọc được WebP (BSD-3-Clause). Java thuần, không thư viện native. Cài ở Task 5.
 
@@ -974,6 +974,8 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 ## Open Questions
 
 Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý đề xuất của Q1: Task 1, Task 2, Task 7 và Task 10 giữ là Task. Quyết định đã ghi ở đầu mục Task List.
+
+Cũng ngày đó, bạn đổi AWS SDK for Java v2 từ 2.60.4 sang 2.59.11, vì bản 2.60.4 chưa đủ 14 ngày. Đã ghi: New Libraries, và dòng "Nơi lưu ảnh" của Tech Stack trong SPEC.
 
 Các điểm `design.md` và SPEC để sa chốt, đã chốt trong plan:
 
