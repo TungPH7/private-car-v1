@@ -696,9 +696,318 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
   - sau khi lên, smoke test pass, chưa có tuyến cho tới khi bạn nhập, và cờ lập chỉ mục vẫn tắt tới ngày ra mắt;
   - bạn nhập tuyến, giá và tỷ giá thật qua admin, không bước nào cần dev.
 
+## SEO
+
+Phần của seo, cho các màn hình của web, app duy nhất có `seo: true`: USR-HOME01 (phần Epic này thêm), USR-ROUT01 và USR-ROUT02. Các màn hình của admin (ADM-ROUT01 đến ADM-ROUT04, ADM-SET02) không có ở đây, vì admin không bao giờ được lập chỉ mục. USR-ERR01 không đổi so với PCAR-8.
+
+Chuỗi trong các bảng dưới đây là bản cuối của vi và en: fe-dev đặt nguyên văn vào `apps/web/messages/en.json` và `vi.json`, tiếng Việt lưu ở dạng Unicode NFC. Bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như quyết định của PCAR-8, với từ khóa ở bảng "Từ khóa cho bản ko, zh, ja, fr" dưới đây. Chữ trong `{ngoặc nhọn}` là chỗ web điền dữ liệu. Số lượt tìm kiếm của mọi từ khóa là "chưa có số liệu": Epic chưa có số của Google Keyword Planner hay Search Console.
+
+Quy ước chung của PCAR-8 (template title `%s · <thương hiệu>`, bảng `lang`, hreflang và `og:locale`, tiếng Trung là `zh-Hans`, canonical không có `/` cuối và không query, robots.txt, `x-default` về `/en`) vẫn áp cho mọi trang dưới đây. Mục này chỉ nói thêm điều Epic này đổi.
+
+### Chung cho các trang của Epic này
+
+- **Kết quả tìm ngày 2026-12-12**, bằng tiếng Anh, Hàn, Pháp và Việt:
+  - Đứng đầu cho "Da Nang to Hoi An private car" và "Hue to Hoi An private car" là trang sản phẩm của các sàn bán lại: Daytrip, Klook, Headout, Booking (mục trải nghiệm), KKday, Trip.com, và trang hoạt động của Marriott. Cùng với đó là một trang so sánh giá, vietnamtourism.com, ghi giá theo xe. "Da Nang airport transfer" cũng vậy, với Klook, Headout, Civitatis. Kết quả tiếng Hàn là Interpark và Waug; tiếng Pháp là Daytrip, Headout và Lokalee.
+  - Các trang đó có: thời gian và quãng đường, loại xe, giá "từ", điều kiện hủy, chờ chuyến bay.
+  - Các trang đó thiếu hay lẫn lộn: giá ghi theo người ("từ 6 USD mỗi người" của Daytrip) và theo xe lẫn nhau, nên khách không biết cả xe giá bao nhiêu; giờ chờ miễn phí ở sân bay khác nhau giữa các sàn (30 phút, 1 giờ, phụ phí tiền mặt cho tài xế); không nói ai vận hành và ai lái, vì là sàn bán lại.
+- **Cách mỗi trang trả lời người tìm** (intent là mua hay đặt xe, định dạng trang là trang sản phẩm của một tuyến, và trang danh sách là trang chuyên mục):
+  - Câu trả lời trước, ngay dưới H1: tuyến, thời gian, quãng đường và giá "từ" theo xe, trong một hai câu mà công cụ trả lời bằng AI trích được. Chi tiết (giá từng loại xe, giá gồm, điểm dừng) đi sau.
+  - Không viết giá vào title hay meta description: giá do bạn sửa, và một giá cũ nằm trên Google làm khách hiểu sai.
+- **Slug và đường dẫn** (xác nhận Q9):
+  - Giữ `/{locale}/routes` và `/{locale}/routes/{slug}`, segment `routes` không dịch ở cả 6 ngôn ngữ. Lý do: từ khóa của khách nằm trong slug và title, không trong segment; dịch segment (ADR-0004 cho phép) thêm cấu hình `pathnames` và một bảng chuyển hướng nữa, mà đổi segment sau khi đã lập chỉ mục là khó.
+  - Quy tắc slug, một cho mọi tuyến: tên điểm đi, rồi từ nối, rồi tên điểm đến, chữ Latin thường không dấu, nối bằng gạch ngang, không thêm "private-car" hay năm. `en`, `ko`, `zh`, `ja` dùng cùng slug tiếng Anh `da-nang-to-hoi-an`; `vi` là `da-nang-di-hoi-an`; `fr` là `da-nang-a-hoi-an`. Tuyến từ sân bay: `da-nang-airport-to-hoi-an`, `san-bay-da-nang-di-hoi-an`, `aeroport-da-nang-a-hoi-an`. Hai chiều của một cặp điểm có slug khác nhau ở thứ tự tên.
+  - Ví dụ `da-nang-to-hoi-an-private-car` ở AC30 chỉ là ví dụ của việc đổi slug; quy tắc trên không thêm "private-car".
+  - Đổi slug của trang đã lập chỉ mục là việc Ask first, và đã có bảng chuyển hướng 308 (AC30).
+- **Không tranh từ khóa.** Mỗi từ khóa chính chỉ thuộc một trang. Trang chủ giữ `private car with driver Central Vietnam` (PCAR-8); danh sách tuyến giữ `private car routes Da Nang Hoi An Hue`; mỗi trang tuyến giữ tên cặp điểm của nó. Hai tuyến cùng điểm đi, như Đà Nẵng → Hội An và Sân bay Đà Nẵng → Hội An, khác nhau bằng chữ "airport" ở đầu title và H1.
+
+  | Từ khóa chính (en) | Trang giữ nó | Chữ phân biệt |
+  |---|---|---|
+  | `private car with driver Central Vietnam` | USR-HOME01 | "with driver", cả miền |
+  | `private car routes Da Nang Hoi An Hue` | USR-ROUT01 | "routes", cả ba thành phố |
+  | `Da Nang to Hoi An private car` | USR-ROUT02, tuyến Đà Nẵng → Hội An | không có "airport" |
+  | `Hue to Hoi An private car` | USR-ROUT02, tuyến Huế → Hội An | "Hue", có đèo Hải Vân |
+  | `Da Nang airport to Hoi An transfer` | USR-ROUT02, tuyến Sân bay Đà Nẵng → Hội An | "airport … transfer" |
+  | `Da Nang airport transfer` | USR-ROUT02, tuyến Sân bay Đà Nẵng → Đà Nẵng (xem Q15) | không có "to Hoi An" |
+
+  Trang chủ link tới các trang này bằng menu "Routes" và cột "Popular routes". Mỗi trang tuyến link về danh sách bằng chữ "All routes" và tới trang tuyến khác bằng chữ khác nhau, như dưới đây.
+- **hreflang và sitemap theo bản dịch có thật.** Một trang chỉ liệt kê trong hreflang và sitemap ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy. `x-default` trỏ bản `/en` khi bản `en` có; không có bản `en` thì không có `x-default`. Mọi bản của trang tự liệt kê chính nó. Không `lastmod` ở Epic này, như PCAR-8: nội dung trang còn phụ thuộc tên địa điểm và tỷ giá, nên ngày sửa của bản dịch không phải ngày đổi nội dung của trang.
+- **Ảnh chia sẻ (Open Graph).** Danh sách tuyến dùng ảnh chia sẻ theo ngôn ngữ của PCAR-8. Trang tuyến dùng ảnh bìa của tuyến, khi tuyến có ảnh bìa: URL tuyệt đối, công khai không cần đăng nhập, JPEG hay WebP rộng ít nhất 1200 px, `og:image:alt` là chữ thay thế của ảnh bìa dưới đây. Tuyến chưa có ảnh bìa thì dùng ảnh chia sẻ của PCAR-8. `og:title` là phần `%s` của title, `og:description` là meta description, `og:type` là `website`.
+- **JSON-LD:** một thẻ `application/ld+json` mỗi trang, chứa một `@graph`, `@id` tuyệt đối, như PCAR-8 và blog-schema. Thoát ký tự `<` (NFR11). Mọi graph có Organization và WebSite của PCAR-8.
+- **Giới hạn độ dài** (cho chuỗi do bạn nhập ở admin; giới hạn cứng của NFR10 cao hơn):
+  - en, vi, fr: phần title `%s` tối đa 42 ký tự, để cả title với thương hiệu "Lantern Drivers" không quá 60; meta description 150 đến 160.
+  - ko, zh, ja: chữ rộng gần gấp đôi, nên phần title `%s` khoảng 20 ký tự và meta description khoảng 80 ký tự.
+
+### USR-HOME01 · Trang chủ (`/{locale}`)
+
+Epic này không đổi title, meta description, H1, đoạn mở đầu, `Intent`, `Cluster`, từ khóa hay JSON-LD của trang chủ: tất cả vẫn như mục SEO của PCAR-8. Thanh nhắn tin không thêm H2 hay đoạn văn cho trang; nó là một form. Epic này chỉ thêm các chuỗi dưới đây.
+
+- **Intent:** mua hay đặt dịch vụ. **Cluster:** pillar của chủ đề "xe riêng có tài xế ở miền Trung". Từ nay có hai link vào các trang vệ tinh: menu "Routes" và cột "Popular routes".
+- **Từ khóa:** giữ `private car with driver Central Vietnam` (en) và `thuê xe riêng có tài xế miền Trung` (vi), chưa có số liệu.
+- **Không tranh từ khóa:** chữ trên thanh nhắn tin không có "private car with driver Central Vietnam". "Routes" ở menu là nhãn của trang danh sách, không phải từ khóa của trang chủ.
+- **Chữ của thanh nhắn tin** (USR-HOME01.22 đến .29, nhãn viết cho người dùng, không nhồi từ khóa):
+
+| Text | vi | en |
+|---|---|---|
+| Form, aria-label [22] | Đặt xe riêng qua WhatsApp | Book a private car on WhatsApp |
+| Nhãn ô Từ [23] | Từ | From |
+| Nhãn ô Đến [25] | Đến | To |
+| Placeholder [23], [25] | Thành phố, sân bay hoặc khách sạn | City, airport or hotel |
+| Nút đổi chiều, aria-label [24] | Đổi chỗ Từ và Đến | Swap From and To |
+| Nhãn ô Thời gian đón [26] | Thời gian đón (giờ VN) | Pickup time (VN time) |
+| Lỗi giờ đón [27] | Thời gian đón đã qua. Hãy chọn thời gian muộn hơn (giờ Việt Nam). | Pickup time has passed. Choose a later time (Vietnam time). |
+| Nhãn ô Số khách [28] | Số khách | Passengers |
+| Nút "−", aria-label [28] | Bớt một khách | Fewer passengers |
+| Nút "+", aria-label [28] | Thêm một khách | More passengers |
+| Nút [29] | Nhắn WhatsApp | Message on WhatsApp |
+| Chữ ẩn của nút [29] | (mở trong tab mới) | (opens in a new tab) |
+| Mục menu [3], [30] | Tuyến xe | Routes |
+| Menu chính, aria-label [3], [30] | Menu chính | Main |
+| Nhãn cột footer [16] | Tuyến phổ biến | Popular routes |
+| Chữ link của cột footer [16] | {from} đi {to} | {from} to {to} |
+
+- **Chữ link của cột "Popular routes"** (seo đổi chữ, theo quyết định của story Danh sách tuyến): bằng chữ, không bằng mũi tên, vì "Da Nang to Hoi An" là cụm khách tìm và trình đọc màn hình đọc được. `{from}` và `{to}` là tên địa điểm ở ngôn ngữ trang. Mẫu của từng ngôn ngữ: en `{from} to {to}`, vi `{from} đi {to}`, fr `{from} à {to}`, ko `{from}에서 {to}`, ja `{from}から{to}`, zh `{from}到{to}`. Nhãn nút [29] của bản ko, zh, ja, fr dịch từ bản en, và giữ "WhatsApp" nguyên.
+- **Alt:** thanh không có ảnh. Ảnh hero vẫn trang trí, `aria-hidden`, như PCAR-8.
+- **Technical:** không đổi so với PCAR-8: canonical chính nó, hreflang 6 ngôn ngữ và `x-default` → `/en`, có trong sitemap. Thanh có trong HTML của server (AC1).
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. H1 vẫn là LCP; thanh không thêm ảnh; dòng lỗi [27] chỉ hiện sau khi bấm nên không tính vào CLS (NFR4).
+
+### USR-ROUT01 · Danh sách tuyến (`/{locale}/routes`)
+
+- **Intent:** mua hay so sánh: khách muốn thấy các tuyến và giá của cả xe. Dạng trang: chuyên mục của sàn, như danh sách "Da Nang International Airport Transfers" của Klook, hay danh sách chuyển xe theo tuyến của Daytrip.
+- **Cluster:** pillar của các trang tuyến, và vệ tinh của trang chủ. Danh sách link tới mọi tuyến hiện ở ngôn ngữ trang, mỗi tuyến một thẻ.
+- **Keywords:**
+  - en: primary `private car routes Da Nang Hoi An Hue` (chưa có số liệu); secondary `private car prices Da Nang Hoi An Hue`, `fixed price private car Central Vietnam`, `4 seat 7 seat private car Vietnam`.
+  - vi: primary `tuyến xe riêng Đà Nẵng Hội An Huế` (chưa có số liệu); secondary `giá xe riêng Đà Nẵng Hội An Huế`, `xe riêng 4 chỗ 7 chỗ giá cố định`.
+- **Ranking pages:** các trang chuyên mục của sàn bán lại, hiện giá theo người hoặc "từ". Đều thiếu: giá cả xe của cả xe 4 chỗ và 7 chỗ cạnh nhau, và người vận hành.
+- **Slug:** `/{locale}/routes`, như nhau ở 6 ngôn ngữ.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Tuyến xe riêng: Đà Nẵng, Hội An, Huế | Private car routes: Da Nang, Hoi An, Hue |
+| Title đầy đủ | Tuyến xe riêng: Đà Nẵng, Hội An, Huế · Lantern Drivers (54 ký tự) | Private car routes: Da Nang, Hoi An, Hue · Lantern Drivers (58 ký tự) |
+| Meta description | Giá cố định theo xe cho xe riêng 4 chỗ và 7 chỗ giữa Đà Nẵng, Hội An và Huế, có đón sân bay. Xem giá VND kèm USD của từng tuyến rồi nhắn tin để đặt xe. (151 ký tự) | Fixed price per car on every route between Da Nang, Hoi An and Hue, in 4- or 7-seat cars. See prices in VND and USD, then message us to book your ride. (151 ký tự) |
+| Nhãn USR-ROUT01.2 | Tuyến xe | Routes |
+| H1 USR-ROUT01.3 (cụm nhấn in đậm) | Tuyến xe riêng khắp **miền Trung** Việt Nam | Private car routes across **Central Vietnam** |
+| Đoạn mô tả USR-ROUT01.4 | Giá cố định theo xe cho các chuyến xe riêng quanh Đà Nẵng, Hội An và Huế, xe 4 chỗ hoặc 7 chỗ. Chọn một tuyến để xem giá đã gồm những gì. | Fixed prices per car for private rides around Da Nang, Hoi An and Hue, in 4-seat and 7-seat cars. Choose a route to see what the price includes. |
+| H2 mỗi thẻ [9] | {from} → {to} | {from} → {to} |
+| Nhãn thẻ [8] | Đón sân bay | Airport pickup |
+| Nhãn loại xe [11] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| Thời gian và quãng đường [10] | ≈ 3 giờ · 120 km | ≈ 3 hours · 120 km |
+| H2 chưa có tuyến [12] | Chưa có tuyến nào | No routes yet |
+| Mô tả chưa có tuyến [12] | Các tuyến sẽ sớm có. Hãy nhắn cho chúng tôi chuyến đi của bạn. | Routes are coming soon. Message us with your trip. |
+| H2 dải kêu gọi [13] | Chưa thấy tuyến bạn cần? | Can't find your route? |
+| Mô tả dải kêu gọi [13] | Nhắn cho chúng tôi nơi bạn muốn đến. | Message us with where you want to go. |
+| Alt ảnh bìa của thẻ [7] | Rỗng | Rỗng |
+
+- **Outline:** một H1; mỗi tuyến một H2 là tên thẻ; một H2 của dải kêu gọi. Đoạn mô tả có mặt ba thành phố, loại xe và "giá cố định theo xe" trong 100 chữ đầu; H1 có primary "private car routes" (en) và "tuyến xe riêng" (vi). Title mang tên ba thành phố, vì khách tìm theo thành phố.
+- **Alt của ảnh bìa trong thẻ:** rỗng, vì thẻ là một link có tên tuyến (đồng ý với ux).
+- **Information gain:** trang đặt giá của xe 4 chỗ và xe 7 chỗ cạnh nhau cho mỗi tuyến, cả VND và USD, tính theo xe, không theo người; các trang sàn thường ghi theo người hay chỉ một loại xe. Đó là dữ liệu của chính Lantern Drivers, nên đúng dạng trang này.
+- **E-E-A-T:** kênh liên hệ thật của cấu hình; kênh trống thì ẩn (AC31 của PCAR-8); không số đánh giá, số chuyến hay "tốt nhất" nào. Giá do bạn nhập, nên cập nhật khi đổi.
+- **Internal links:** mỗi thẻ → trang tuyến, với chữ link là tên "{from} → {to}"; footer → "Popular routes"; wordmark → `/{locale}`.
+- **Technical:**
+  - JSON-LD: `@graph` gồm Organization, WebSite, `CollectionPage` (`@id` `{origin}/en/routes#webpage`, `name`, `description`, `inLanguage`, `breadcrumb`) và BreadcrumbList (Home → Routes). Không `ItemList`: Google không hiện rich result cho nó ở loại trang này.
+  - Canonical chính nó, không query. hreflang theo quy tắc "bản dịch có thật" ở mục chung, trỏ `/en/routes` làm `x-default`.
+  - **Ngôn ngữ chưa có tuyến hiện nào** (AC14): trang trả 200 với `noindex, follow`, không có trong sitemap, và không có trong hreflang của các ngôn ngữ khác, để Google không giữ một trang "chưa có tuyến" trong chỉ mục. Khi có tuyến đầu tiên, trang thành `index, follow` trong 30 giây như mọi thay đổi khác (xem Q16).
+  - Khi api lỗi và chưa có bản nào: mã 5xx với `noindex`, như NFR3.
+  - Ảnh chia sẻ theo mục chung.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. LCP là ảnh của thẻ đầu (hay H1 khi thẻ đầu chưa có ảnh); chỉ một ảnh `fetchpriority="high"`, thẻ thứ ba trở đi lazy; mọi ảnh có `width` và `height` (NFR5).
+
+### USR-ROUT02 · Trang tuyến (`/{locale}/routes/{slug}`)
+
+Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tuyến: tên tuyến (H1), title, meta description, đoạn giới thiệu, giá gồm và không gồm. Mục này không viết chúng cho tuyến thật. Nó đưa ra bốn thứ: chuỗi giao diện cố định (bản cuối), công thức và ví dụ cho chữ bạn nhập, hướng dẫn nhập cho hướng dẫn dùng, và phần kỹ thuật.
+
+- **Intent:** mua hay đặt xe cho một tuyến cụ thể. Dạng trang: trang sản phẩm của một tuyến, với giá "từ", loại xe, điều kiện gồm và không gồm, và nút đặt.
+- **Cluster:** vệ tinh của USR-ROUT01 (link "All routes") và của trang chủ. Link ngang tới tuyến chiều ngược lại và tới tối đa 3 tuyến cùng điểm đi.
+- **Keywords:** mỗi tuyến một primary riêng, theo công thức "{điểm đi} to {điểm đến} private car" (en). Các primary của ba từ khóa mục tiêu của G1 nằm ở bảng "Không tranh từ khóa" của mục chung và bảng "Ví dụ" dưới đây. Mọi số lượt tìm là "chưa có số liệu".
+- **Ranking pages:** như mục chung. Trang của Lantern Drivers khác ở chỗ ghi giá cả xe, cả hai loại xe, và nói rõ giá gồm gì.
+- **Slug:** theo quy tắc ở mục chung.
+
+**Chuỗi giao diện cố định** (bản cuối; điền `{...}` từ dữ liệu):
+
+| Text | vi | en |
+|---|---|---|
+| Câu trả lời đầu trang (xem Q17), đứng đầu USR-ROUT02.8 | Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}. | Private car from {from} to {to}: {duration}, {distance} km. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}. |
+| Link [3] | Tất cả tuyến | All routes |
+| Chữ "từ" của giá [5] | từ | from |
+| H2 giá [9] | Giá xe {from} đi {to} | Prices: {from} to {to} |
+| Ghi chú giá [9] | Giá tính theo xe, không tính theo người. | Price per car, not per person. |
+| Loại xe [7], [10], [11] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| Sức chứa [10] | Hợp cho tối đa 3 khách | Fits up to 3 passengers |
+| Sức chứa [11] | Hợp cho tối đa 6 khách | Fits up to 6 passengers |
+| Chữ dẫn [12] | Đặt xe qua chat | Book by chat |
+| H2 giá gồm, giá không gồm [13], [14] | Giá đã gồm gì | What's included |
+| H3 [13], [14] | Đã gồm · Chưa gồm | Included · Not included |
+| H2 đón sân bay [15] | Đón tại {airport} | Pickup at {airport} |
+| H3 bước 1 đến 3 [15] | Tài xế đợi ở đâu · Chờ bao lâu · Nếu chuyến bay trễ | Where your driver waits · How long we wait · If your flight is late |
+| Eyebrow bước [15] | Bước 1 · Bước 2 · Bước 3 | Step 1 · Step 2 · Step 3 |
+| H2 điểm dừng [16] | Điểm dừng dọc đường | Stops along the way |
+| Eyebrow chiều ngược lại [17] | Chiều ngược lại | Return trip |
+| H2 tuyến khác [18] | Các tuyến khác từ {from} | More routes from {from} |
+| H2 dải kêu gọi [19] | Sẵn sàng đặt xe? Nhắn cho chúng tôi. | Ready to book? Message us. |
+| Mô tả dải kêu gọi [19] | Cho chúng tôi biết ngày đi và số khách. | Tell us the date and the number of passengers. |
+| Nhãn thanh liên hệ [21], aria-label | Liên hệ | Contact |
+| Alt ảnh bìa [2] | Tuyến xe riêng từ {from} đến {to} | Private car route from {from} to {to} |
+| Alt ảnh điểm dừng [16] | Rỗng (tên địa điểm đứng ngay cạnh) | Rỗng |
+| Alt ảnh xem trước ở thẻ khác [18] | Rỗng | Rỗng |
+
+- Chữ "airport" trong H2 đón sân bay lấy từ tên địa điểm (như "Sân bay Đà Nẵng", "Da Nang Airport"), nên H2 đọc "Pickup at Da Nang Airport".
+- **Cấp tiêu đề:** một H1 (tên tuyến). H2: giá, giá gồm, đón sân bay, điểm dừng, tuyến khác, dải kêu gọi. H3: loại xe ở khối giá không cần (là thẻ); "Included" và "Not included"; ba bước đón sân bay; mỗi điểm dừng; và tên mỗi thẻ ở "More routes from {from}", vì thẻ ở đó nằm dưới H2, khác danh sách tuyến nơi tên thẻ là H2. Thẻ tuyến cần nhận cấp tiêu đề qua tham số.
+- **Câu trả lời đầu trang:** `{duration}` và `{price}` viết theo cùng bộ định dạng của USR-ROUT02.5 và .6 (`≈ 3 giờ`, `1.200.000 ₫ (~$46)`), và `{price}` là giá thấp nhất, như giá "từ". Với chỉ một loại xe có giá, `{vehicles}` là `four` hay `seven`. Câu này luôn có, vì đoạn giới thiệu có thể trống (Q17). Nó mang tên tuyến và thông tin một công cụ trả lời bằng AI có thể trích nguyên câu.
+
+**Công thức cho chữ bạn nhập** (cho từng ngôn ngữ; web thêm ` · <thương hiệu>` vào title, nên đừng gõ thương hiệu):
+
+| Trường | Công thức en | Công thức vi |
+|---|---|---|
+| Tên tuyến (H1) | `{From} to {To} private car` | `Xe riêng {Từ} đi {Đến}` |
+| Title | `{From} to {To} Private Car with Driver`, tối đa 42 ký tự | `Xe riêng {Từ} đi {Đến} có tài xế`, tối đa 42 ký tự |
+| Meta description | `{From} to {To} by private car: about {thời gian}, {km} km. Fixed price per car, 4- or 7-seat, {một điều có thật của tuyến}. Message us to book your ride today.` | `Xe riêng {Từ} đi {Đến}: khoảng {thời gian}, {km} km. Giá cố định theo xe, chọn xe 4 chỗ hoặc 7 chỗ, {một điều có thật}. Nhắn tin cho chúng tôi để đặt xe hôm nay.` |
+
+Tên tuyến chứa cụm khách tìm; title thêm "with Driver" (hay "có tài xế") để khác tên tuyến. Tuyến từ sân bay thay "private car" bằng "private transfer" (en) và "xe đưa đón" (vi), như hàng "Sân bay Đà Nẵng → Hội An" dưới đây.
+
+**Ví dụ** (cho dữ liệu thử của AC46 và cho bạn; số thời gian và km là số của ví dụ, bạn thay bằng số thật của tuyến). Tên tuyến, title và meta description của bản en và vi; tên tuyến và title của bản ko và fr, vì SEO làm trước bằng en, ko, fr; zh và ja dịch từ en, với từ khóa ở bảng dưới.
+
+| Tuyến | Ngôn ngữ | Tên tuyến (H1) | Title (phần `%s`) | Meta description |
+|---|---|---|---|---|
+| Đà Nẵng → Hội An | en | Da Nang to Hoi An private car | Da Nang to Hoi An Private Car with Driver (41) | Da Nang to Hoi An by private car: about 1 hour, 30 km. Fixed price per car in a 4- or 7-seat car, with a local driver. Message us to book your ride today. (154) |
+| | vi | Xe riêng Đà Nẵng đi Hội An | Xe riêng Đà Nẵng đi Hội An có tài xế (36) | Xe riêng Đà Nẵng đi Hội An: khoảng 1 giờ, 30 km. Giá cố định theo xe, chọn xe 4 chỗ hoặc 7 chỗ, tài xế địa phương. Nhắn tin cho chúng tôi để đặt xe hôm nay. (156) |
+| | ko | 다낭에서 호이안까지 단독 차량 | 다낭 호이안 단독 차량, 기사 포함 | AI dịch từ bản en |
+| | fr | Voiture privée de Da Nang à Hoi An | Transfert privé de Da Nang à Hoi An (35) | AI dịch từ bản en |
+| Huế → Hội An | en | Hue to Hoi An private car | Hue to Hoi An Private Car with Driver (37) | Hue to Hoi An by private car over the Hai Van Pass: about 3 hours, 120 km. Fixed price per car, 4- or 7-seat, with stops. Message us to book your ride today. (158) |
+| | vi | Xe riêng Huế đi Hội An | Xe riêng Huế đi Hội An qua đèo Hải Vân (38) | Xe riêng Huế đi Hội An qua đèo Hải Vân: khoảng 3 giờ, 120 km. Giá cố định theo xe 4 chỗ hoặc 7 chỗ, có điểm dừng ngắm cảnh. Nhắn tin để đặt xe hôm nay. (151) |
+| | ko | 후에에서 호이안까지 단독 차량 | 후에 호이안 단독 차량, 기사 포함 | AI dịch từ bản en |
+| | fr | Voiture privée de Hué à Hoi An | Transfert privé de Hué à Hoi An (31) | AI dịch từ bản en |
+| Sân bay Đà Nẵng → Hội An | en | Da Nang Airport to Hoi An private transfer | Da Nang Airport to Hoi An Private Transfer (42) | Da Nang Airport to Hoi An private transfer, with pickup after you land. Fixed price per car, 4- or 7-seat, local driver. Message us to book your ride today. (156) |
+| | vi | Xe đưa đón sân bay Đà Nẵng đi Hội An | Xe sân bay Đà Nẵng đi Hội An có tài xế (38) | Xe đưa đón từ sân bay Đà Nẵng đi Hội An, tài xế đón bạn sau khi hạ cánh. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin cho chúng tôi để đặt xe hôm nay. (152) |
+| | ko | 다낭공항에서 호이안까지 픽업 차량 | 다낭공항 호이안 픽업 차량 | AI dịch từ bản en |
+| | fr | Transfert privé de l'aéroport de Da Nang à Hoi An | Transfert aéroport Da Nang à Hoi An (35) | AI dịch từ bản en |
+| Sân bay Đà Nẵng → Đà Nẵng (nếu có, Q15) | en | Da Nang airport transfer | Da Nang Airport Transfer, Private Car (37) | Da Nang airport transfer by private car: about 20 minutes to the city, fixed price per car in a 4- or 7-seat car. Message us to book your pickup today. (151) |
+| | vi | Xe đưa đón sân bay Đà Nẵng | Xe đưa đón sân bay Đà Nẵng, xe riêng (36) | Xe đưa đón sân bay Đà Nẵng về trung tâm thành phố bằng xe riêng: khoảng 20 phút, giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt xe đón bạn hôm nay. (153) |
+| | ko | 다낭공항 픽업 샌딩 | 다낭공항 픽업 샌딩 단독 차량 | AI dịch từ bản en |
+| | fr | Transfert privé depuis l'aéroport de Da Nang | Transfert aéroport de Da Nang (29) | AI dịch từ bản en |
+
+Số ký tự trong ngoặc là của bản Latin, đếm cả dấu cách. Bản vi của hàng Sân bay Đà Nẵng → Hội An và Sân bay Đà Nẵng → Đà Nẵng dùng "sân bay Đà Nẵng" nguyên vẹn để khớp từ khóa của khách.
+
+**Từ khóa chính của bản ko, zh, ja, fr** (người dịch dùng chúng trong title, tên tuyến và meta, thay cho dịch sát từng chữ). Kết quả tiếng Hàn và Pháp đã xem ngày 2026-12-12: các trang đứng đầu viết "다낭 호이안 단독 차량 기사 포함", "다낭공항 픽업 샌딩" và "transfert privé Da Nang Hoi An". Bản zh và ja chưa kiểm kết quả tìm; người bản ngữ soát khi có điều kiện.
+
+| Tuyến | ko | zh | ja | fr |
+|---|---|---|---|---|
+| Đà Nẵng → Hội An | `다낭 호이안 단독 차량` | `岘港到会安包车` | `ダナン ホイアン 専用車` | `transfert privé Da Nang Hoi An` |
+| Huế → Hội An | `후에 호이안 단독 차량` | `顺化到会安包车` | `フエ ホイアン 専用車` | `transfert privé Hué Hoi An` |
+| Sân bay Đà Nẵng → Hội An | `다낭공항 호이안 픽업` | `岘港机场到会安接送` | `ダナン空港 ホイアン 送迎` | `transfert aéroport Da Nang Hoi An` |
+| Sân bay Đà Nẵng → Đà Nẵng | `다낭공항 픽업 샌딩` | `岘港机场接送` | `ダナン空港 送迎` | `transfert aéroport Da Nang` |
+| Danh sách tuyến | `다낭 호이안 후에 단독 차량` | `岘港 会安 顺化 包车` | `ダナン ホイアン フエ 専用車` | `trajets en voiture privée Da Nang Hoi An Hué` |
+
+Số lượt tìm của mọi từ khóa: chưa có số liệu.
+
+- **Outline và nơi từ khóa đứng:**
+  - H1 là tên tuyến: có primary nguyên cụm, gần đầu.
+  - Câu trả lời đầu trang (USR-ROUT02.8) mang điểm đi, điểm đến, "private car" hay "xe riêng" trong 100 chữ đầu, rồi đến đoạn giới thiệu của bạn.
+  - H2 "Prices: {from} to {to}" lặp tên tuyến một lần, đó là H2 duy nhất mang nó; các H2 khác dùng chữ thường của giao diện. Không nhắc primary trong mọi đoạn.
+  - Đoạn giới thiệu: xem hướng dẫn nhập.
+- **Information gain:** giá cả xe cho từng loại xe, VND kèm USD; "Giá đã gồm gì" riêng từng tuyến (cầu đường, vé, ghế trẻ em khác nhau theo tuyến); đoạn đón sân bay với giờ chờ miễn phí là chính sách của chính bạn, trong khi các sàn mỗi nơi một kiểu; điểm dừng với mô tả của bạn. Không bịa số nào: mọi số đến từ admin.
+- **E-E-A-T:**
+  - **Trust:** giá và điều kiện đúng với điều bạn cam kết; kênh liên hệ thật ở header, thanh đáy và dải kêu gọi; không điểm đánh giá, số chuyến hay "tốt nhất" nào (Never của SPEC).
+  - **Experience:** mô tả điểm dừng và đoạn đón sân bay do bạn, người chạy tuyến, viết bằng điều bạn đã thấy và đã làm.
+  - **Authority và Expertise:** trang Giới thiệu và tài xế (F09, F06) chưa có; khi có, trang tuyến link tới chúng. Ở Epic này, thương hiệu và kênh liên hệ là tín hiệu duy nhất, đừng thêm tên người hay năm kinh nghiệm không có thật.
+- **Internal links** (chữ link khác nhau):
+  - đầu trang: "All routes" → `/{locale}/routes`;
+  - chiều ngược lại: eyebrow "Return trip", chữ link là tên tuyến của chiều đó (H1 của nó, như "Hoi An to Da Nang private car");
+  - cuối trang: H2 "More routes from {from}" với tối đa 3 thẻ, chữ link là "{from} → {to}" của từng thẻ;
+  - footer: cột "Popular routes" với chữ `{from} to {to}`; wordmark → `/{locale}`.
+- **Technical:**
+  - **JSON-LD:** một `@graph`: Organization và WebSite như PCAR-8; WebPage có `mainEntity` → Product, `breadcrumb` → BreadcrumbList và `primaryImageOfPage` → ImageObject (nếu có ảnh bìa); BreadcrumbList Home → Routes → tên tuyến; Product với một Offer cho mỗi loại xe có giá. Không FAQPage (Google bỏ), không `aggregateRating` hay `review`, không giá USD trong Offer (một Offer một đơn vị tiền). Không `availability`: dịch vụ này không có tồn kho, còn xe trống theo ngày khách đặt. Mọi giá trị bằng đúng chữ hiện trên trang. Mẫu của bản `/en` của tuyến Đà Nẵng → Hội An:
+
+    ```json
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Organization", "@id": "{origin}/#organization", "name": "Lantern Drivers", "url": "{origin}/" },
+        {
+          "@type": "WebSite", "@id": "{origin}/#website", "name": "Lantern Drivers", "url": "{origin}/",
+          "inLanguage": ["en", "vi", "ko", "zh-Hans", "ja", "fr"], "publisher": { "@id": "{origin}/#organization" }
+        },
+        {
+          "@type": "WebPage",
+          "@id": "{origin}/en/routes/da-nang-to-hoi-an#webpage",
+          "url": "{origin}/en/routes/da-nang-to-hoi-an",
+          "name": "Da Nang to Hoi An Private Car with Driver",
+          "description": "Da Nang to Hoi An by private car: about 1 hour, 30 km. Fixed price per car in a 4- or 7-seat car, with a local driver. Message us to book your ride today.",
+          "inLanguage": "en",
+          "isPartOf": { "@id": "{origin}/#website" },
+          "breadcrumb": { "@id": "{origin}/en/routes/da-nang-to-hoi-an#breadcrumb" },
+          "mainEntity": { "@id": "{origin}/en/routes/da-nang-to-hoi-an#product" },
+          "primaryImageOfPage": { "@id": "{origin}/en/routes/da-nang-to-hoi-an#primaryimage" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "{origin}/en/routes/da-nang-to-hoi-an#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "{origin}/en" },
+            { "@type": "ListItem", "position": 2, "name": "Routes", "item": "{origin}/en/routes" },
+            { "@type": "ListItem", "position": 3, "name": "Da Nang to Hoi An private car", "item": "{origin}/en/routes/da-nang-to-hoi-an" }
+          ]
+        },
+        { "@type": "ImageObject", "@id": "{origin}/en/routes/da-nang-to-hoi-an#primaryimage", "url": "{coverUrl}", "width": 1200, "height": 630 },
+        {
+          "@type": "Product",
+          "@id": "{origin}/en/routes/da-nang-to-hoi-an#product",
+          "name": "Da Nang to Hoi An private car",
+          "description": "Da Nang to Hoi An by private car: about 1 hour, 30 km. Fixed price per car in a 4- or 7-seat car, with a local driver. Message us to book your ride today.",
+          "image": "{coverUrl}",
+          "brand": { "@type": "Brand", "name": "Lantern Drivers" },
+          "offers": [
+            { "@type": "Offer", "name": "4-seat car", "description": "Price per car. Fits up to 3 passengers.", "price": "1200000", "priceCurrency": "VND", "url": "{origin}/en/routes/da-nang-to-hoi-an", "seller": { "@id": "{origin}/#organization" } },
+            { "@type": "Offer", "name": "7-seat car", "description": "Price per car. Fits up to 6 passengers.", "price": "1500000", "priceCurrency": "VND", "url": "{origin}/en/routes/da-nang-to-hoi-an", "seller": { "@id": "{origin}/#organization" } }
+          ]
+        }
+      ]
+    }
+    ```
+
+    Giá `1200000` và `1500000` là số của ví dụ, không phải giá thật. `ImageObject` và `image` chỉ có khi tuyến có ảnh bìa, với kích thước thật của ảnh; không có thì bỏ cả hai và bỏ `primaryImageOfPage`. Tuyến chỉ có một giá thì chỉ một Offer. `name` của WebPage là phần `%s` của title, như trang chủ của PCAR-8. Bản ngôn ngữ khác có `@id`, `url`, `inLanguage`, chữ và `item` của riêng nó. Google có thể không hiện rich result cho một dịch vụ đặt xe: markup vô hại, và không thay chữ trên trang.
+  - **Canonical** chính nó; **hreflang** theo bản dịch Đã đăng ở mục chung; **`lang`** theo ngôn ngữ trang; có trong sitemap với `xhtml:link` của các bản đó; `index, follow` khi cờ lập chỉ mục bật, `noindex` khi tắt (AC34 của PCAR-8).
+  - Slug không có, tuyến Ẩn, hay ngôn ngữ chưa có bản Đã đăng: 404 `noindex` (AC27), không canonical, không hreflang. Slug cũ: 308 (AC30), không có trong sitemap.
+  - Ảnh chia sẻ theo mục chung.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+  - LCP là ảnh bìa: nằm trong HTML của server, `fetchpriority="high"`, không lazy, có kích thước cố định, tối đa 120 KB ở bản Lighthouse mobile tải (NFR5). Tuyến chưa có ảnh thì LCP là H1.
+  - Thanh liên hệ cố định ở đáy có nền đặc và không đổi chiều cao, nên không làm CLS.
+  - Mọi chữ, giá và danh sách có trong HTML của server (AC31).
+
+**Hướng dẫn nhập cho hướng dẫn dùng** (admin; seo không viết dữ liệu này):
+
+- **Tên tuyến (H1):** theo công thức, ví dụ "Da Nang to Hoi An private car". Ngắn, một dòng, không có dấu "→", không có thương hiệu. Tối đa 60 ký tự cho dễ đọc; giới hạn cứng là 120.
+- **Title:** khoảng 35 đến 42 ký tự ở en, vi, fr; khoảng 20 ở ko, zh, ja. Từ khóa của tuyến đứng đầu. Không thương hiệu (web tự thêm cuối), không giá, không "tốt nhất" hay "rẻ nhất".
+- **Meta description:** 150 đến 160 ký tự ở en, vi, fr; khoảng 80 ở ko, zh, ja. Nói tên hai nơi, thời gian và quãng đường thật, "giá cố định theo xe", một điều có thật của tuyến (điểm dừng, đón sân bay, qua đèo), rồi lời mời nhắn tin. Không giá: giá đổi mà chữ này nằm lại trên Google.
+- **Đoạn giới thiệu** (không bắt buộc, nên có): 60 đến 120 chữ. Mở bằng điều khách cần nhất: đi đường nào, mất bao lâu, dừng ở đâu. Đoạn này hiện sau câu tóm tắt tự động của web, nên đừng lặp lại thời gian, quãng đường hay giá. Viết bằng điều bạn đã thấy trên đường, không văn quảng cáo, không nhồi tên tuyến.
+- **Giá gồm và giá không gồm:** mỗi dòng một mục ngắn ("Xăng và tài xế", "Phí cầu đường", "Vé tham quan"). Ghế trẻ em, nếu có, ghi ở đây. Chỉ ghi điều bạn thực làm.
+- **Slug:** theo quy tắc ở mục chung; đổi sau khi trang đã đăng thì thêm một lần chuyển hướng, nên chọn kỹ ngay từ đầu.
+- **Ảnh bìa:** ảnh ngang, chụp đúng tuyến (đèo, biển, phố), chủ thể ở giữa, vì web cắt ảnh dọc 4:5 ở thẻ và ngang 1,91:1 khi chia sẻ. Ít nhất 1600 px chiều rộng. Chữ thay thế web tự lấy từ tên địa điểm, nên ảnh phải hợp với "tuyến từ A đến B".
+- **Mô tả điểm dừng** (ở trang Địa điểm): một câu, 15 đến 30 chữ, nói khách thấy gì ở đó. **Đoạn "Đón sân bay":** mỗi mục một đến ba câu, giờ chờ miễn phí ghi bằng con số ("chờ miễn phí tối đa 60 phút sau khi hạ cánh"); đó là cam kết.
+- Mọi bản dịch ở 6 ngôn ngữ viết cho khách ở ngôn ngữ đó: cùng ý, không dịch từng chữ, và dùng từ khóa của ngôn ngữ ở bảng trên.
+
+### Chuyên mục, tag và blog
+
+Epic này không có trang blog, chuyên mục hay tag. Trang tác giả, ngày đăng và ngày sửa của blog là việc của Epic Blog.
+
+### Kiểm
+
+Thêm vào E2E của AC26 đến AC31, đọc trên HTML của response, không đọc DOM sau khi hydrate:
+
+1. `/en/routes` có title "Private car routes: Da Nang, Hoi An, Hue · Lantern Drivers" và `/vi/routes` có "Tuyến xe riêng: Đà Nẵng, Hội An, Huế · Lantern Drivers"; meta description đúng nguyên văn bảng USR-ROUT01; một H1; một `application/ld+json` có `CollectionPage` và BreadcrumbList.
+2. Trang `/{locale}/routes` của một ngôn ngữ không có tuyến hiện: 200, `noindex`, không trong sitemap, không trong hreflang của trang khác.
+3. Mỗi trang tuyến có đúng một H1 bằng tên tuyến của bản dịch; title bằng `title` của bản dịch cộng ` · Lantern Drivers`; meta description bằng bản dịch; không có "http" thừa hay `undefined` trong chúng.
+4. Câu trả lời đầu trang có trong HTML, có `{from}`, `{to}`, thời gian, quãng đường và giá thấp nhất, cùng định dạng với giá "từ".
+5. `application/ld+json` của trang tuyến: đúng một thẻ; `@graph` có Organization, WebSite, WebPage, BreadcrumbList và Product; mọi `@id` được trỏ tới có trong graph; `name` của Product là H1; `inLanguage` bằng `lang`; số Offer bằng số loại xe có giá; `price` bằng giá VND hiện trên trang; vị trí breadcrumb là 1, 2, 3; không `aggregateRating`, `review` hay FAQPage; không có `<` trong script; mọi URL tuyệt đối.
+6. Canonical là chính trang; hreflang chỉ có các ngôn ngữ có bản Đã đăng, mỗi bản trỏ đúng slug của ngôn ngữ đó, kèm `x-default` → bản `en` khi có; `zh` hiện là `zh-Hans`.
+7. `og:image` của tuyến có ảnh bìa là URL tuyệt đối của ảnh, trả 200 không cần đăng nhập; tuyến không có ảnh bìa dùng ảnh chia sẻ của ngôn ngữ; `og:image:alt` có mặt.
+8. Alt của ảnh bìa trang tuyến là chữ ở bảng trên; ảnh điểm dừng và ảnh thẻ có `alt=""`; không có ảnh nào thiếu `width` và `height`.
+9. Trang tuyến có một ảnh `fetchpriority="high"` và không lazy; các ảnh khác lazy.
+10. `sitemap.xml` có danh sách tuyến ở các ngôn ngữ có tuyến, và mỗi trang tuyến ở các ngôn ngữ có bản Đã đăng, với `xhtml:link` của các bản đó; không có tuyến Ẩn, bản Nháp, slug cũ, hay `lastmod`.
+11. Thẻ H3 của "More routes from {from}" là H3; thẻ của danh sách là H2; không trang nào nhảy từ H1 sang H3.
+12. Cột "Popular routes" có chữ link dạng `{from} to {to}` ở en, `{from} đi {to}` ở vi, và nhãn của menu là "Routes" và "Tuyến xe".
+
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14. Các quyết định đã ghi vào chỗ của chúng:
+Không còn câu hỏi mở của ba, ux và sa. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14. Các quyết định đã ghi vào chỗ của chúng:
 
 - Q1 (gợi ý của ô Từ, Đến), Q3 (chưa có số WhatsApp), Q4 (ô trống, số khách, dòng tóm tắt ở `/en`), Q5 (ô Thời gian đón) và Q12 (không có chip "tuyến phổ biến"): story Thanh nhắn WhatsApp ở trang chủ.
 - Q2 (danh mục Địa điểm): story Địa điểm trong admin và story Đón sân bay.
@@ -729,3 +1038,13 @@ sa không thêm câu hỏi nào. Ba trong các điểm `design.md` để sa ch�
 - danh sách tuyến khi web chưa từng lấy được dữ liệu (USR-ROUT01.5): NFR3 trả mã 5xx, không hiện trạng thái "chưa có tuyến" như ux đề xuất, vì trang 200 không có tuyến nào làm Google tưởng danh sách đã trống.
 
 Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: nơi lưu ảnh, tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
+
+Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Mục SEO có thêm bốn điều cần bạn quyết ở cổng ①. Không điều nào chặn việc viết plan; mỗi điều có đề xuất mặc định:
+
+Q15. Từ khóa "Da Nang airport transfer", mục tiêu G1, cần một trang tuyến riêng là "Sân bay Đà Nẵng → Đà Nẵng". Dữ liệu thử của AC46 chỉ có "Sân bay Đà Nẵng → Hội An", mà trang đó giữ từ khóa khác ("Da Nang airport to Hoi An transfer"), nên chưa trang nào giữ "Da Nang airport transfer". Đề xuất: bạn tự nhập tuyến "Sân bay Đà Nẵng → Đà Nẵng" ở admin khi lên Production, theo hàng cuối của bảng "Ví dụ" của USR-ROUT02; ba thêm tuyến đó vào dữ liệu thử của AC46 để QA kiểm cả hai tuyến từ sân bay không tranh nhau.
+
+Q16. Trang danh sách tuyến của ngôn ngữ chưa có tuyến hiện nào (AC14) nên là `noindex`, không có trong sitemap và hreflang, để Google không giữ một trang "chưa có tuyến" trong chỉ mục. AC29 hiện ghi danh sách tuyến có ở 6 ngôn ngữ trong sitemap, nên cần sửa: "ở các ngôn ngữ có tuyến hiện". Đề xuất: làm như vậy; ba sửa AC14 và AC29 cho khớp mục SEO.
+
+Q17. Đoạn giới thiệu của tuyến không bắt buộc, nên trang tuyến có thể không có chữ nào ngoài giá và danh sách, và không có câu nào chứa tên tuyến trong 100 chữ đầu để công cụ trả lời bằng AI trích. Đề xuất: thêm vào đầu USR-ROUT02.8 một câu tóm tắt web tự dựng từ dữ liệu (điểm đi, điểm đến, thời gian, quãng đường, giá "từ", loại xe), như dòng "Câu trả lời đầu trang" của bảng chuỗi cố định; luôn có, kể cả khi đoạn giới thiệu trống. Cần ux vẽ vào USR-ROUT02.8 và ba thêm vào AC16.
+
+Q18. Bạn có số lượt tìm hàng tháng từ Google Keyword Planner cho các từ khóa của G1 ("Da Nang to Hoi An private car", "Hue to Hoi An private car", "Da Nang airport transfer") không? Nếu có, ghi vào mô tả Epic để seo ghi vào mục này; nếu chưa, mục này giữ "chưa có số liệu" và không chặn gì.
