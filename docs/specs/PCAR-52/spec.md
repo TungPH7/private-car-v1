@@ -700,7 +700,7 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
 
 Phần của seo, cho các màn hình của web, app duy nhất có `seo: true`: USR-HOME01 (phần Epic này thêm), USR-ROUT01 và USR-ROUT02. Các màn hình của admin (ADM-ROUT01 đến ADM-ROUT04, ADM-SET02) không có ở đây, vì admin không bao giờ được lập chỉ mục. USR-ERR01 không đổi so với PCAR-8.
 
-Chuỗi trong các bảng dưới đây là bản cuối của vi và en: fe-dev đặt nguyên văn vào `apps/web/messages/en.json` và `vi.json`, tiếng Việt lưu ở dạng Unicode NFC. Bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như quyết định của PCAR-8, với từ khóa ở bảng "Từ khóa cho bản ko, zh, ja, fr" dưới đây. Chữ trong `{ngoặc nhọn}` là chỗ web điền dữ liệu. Số lượt tìm kiếm của mọi từ khóa là "chưa có số liệu": Epic chưa có số của Google Keyword Planner hay Search Console.
+Chuỗi trong các bảng dưới đây là bản cuối của vi và en: fe-dev đặt nguyên văn vào `apps/web/messages/en.json` và `vi.json`, tiếng Việt lưu ở dạng Unicode NFC. Bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như quyết định của PCAR-8, với từ khóa ở bảng "Từ khóa cho bản ko, zh, ja, fr" dưới đây. Chữ trong `{ngoặc nhọn}` là chỗ web điền dữ liệu. Số lượt tìm kiếm của mọi từ khóa là "chưa có số liệu": Epic chưa có số của Google Keyword Planner hay Search Console (bạn xác nhận ngày 2026-12-12).
 
 Quy ước chung của PCAR-8 (template title `%s · <thương hiệu>`, bảng `lang`, hreflang và `og:locale`, tiếng Trung là `zh-Hans`, canonical không có `/` cuối và không query, robots.txt, `x-default` về `/en`) vẫn áp cho mọi trang dưới đây. Mục này chỉ nói thêm điều Epic này đổi.
 
@@ -727,11 +727,17 @@ Quy ước chung của PCAR-8 (template title `%s · <thương hiệu>`, bảng 
   | `Da Nang to Hoi An private car` | USR-ROUT02, tuyến Đà Nẵng → Hội An | không có "airport" |
   | `Hue to Hoi An private car` | USR-ROUT02, tuyến Huế → Hội An | "Hue", có đèo Hải Vân |
   | `Da Nang airport to Hoi An transfer` | USR-ROUT02, tuyến Sân bay Đà Nẵng → Hội An | "airport … transfer" |
-  | `Da Nang airport transfer` | USR-ROUT02, tuyến Sân bay Đà Nẵng → Đà Nẵng (xem Q15) | không có "to Hoi An" |
+  | `Da Nang airport transfer` | USR-ROUT02, tuyến Sân bay Đà Nẵng → Đà Nẵng | không có "to Hoi An" |
+
+  Quyết định (bạn đồng ý ngày 2026-12-12): tuyến "Sân bay Đà Nẵng → Đà Nẵng" là trang giữ `Da Nang airport transfer`. Tuyến này có trong dữ liệu thử của Development, và bạn tự nhập nó ở admin khi lên Production. Tên tuyến và title của nó theo hàng cuối của bảng "Ví dụ" ở USR-ROUT02, không theo công thức "{From} to {To}"; slug vẫn theo quy tắc: `da-nang-airport-to-da-nang`, `san-bay-da-nang-di-da-nang`, `aeroport-da-nang-a-da-nang`.
 
   Trang chủ link tới các trang này bằng menu "Routes" và cột "Popular routes". Mỗi trang tuyến link về danh sách bằng chữ "All routes" và tới trang tuyến khác bằng chữ khác nhau, như dưới đây.
 - **hreflang và sitemap theo bản dịch có thật.** Một trang chỉ liệt kê trong hreflang và sitemap ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy. `x-default` trỏ bản `/en` khi bản `en` có; không có bản `en` thì không có `x-default`. Mọi bản của trang tự liệt kê chính nó. Không `lastmod` ở Epic này, như PCAR-8: nội dung trang còn phụ thuộc tên địa điểm và tỷ giá, nên ngày sửa của bản dịch không phải ngày đổi nội dung của trang.
 - **Ảnh chia sẻ (Open Graph).** Danh sách tuyến dùng ảnh chia sẻ theo ngôn ngữ của PCAR-8. Trang tuyến dùng ảnh bìa của tuyến, khi tuyến có ảnh bìa: URL tuyệt đối, công khai không cần đăng nhập, JPEG hay WebP rộng ít nhất 1200 px, `og:image:alt` là chữ thay thế của ảnh bìa dưới đây. Tuyến chưa có ảnh bìa thì dùng ảnh chia sẻ của PCAR-8. `og:title` là phần `%s` của title, `og:description` là meta description, `og:type` là `website`.
+- **Ảnh lưu ở AWS S3** (bạn quyết ngày 2026-12-12). Nơi lưu không làm đổi URL mà khách và công cụ tìm kiếm thấy:
+  - URL ảnh trong HTML, `og:image` và JSON-LD là URL trên host của web (NFR14), không phải URL của bucket;
+  - URL đó cố định, chỉ đổi khi ảnh đổi (NFR5). Không dùng URL ký tạm của S3: nó hết hạn, làm vỡ ảnh chia sẻ và ảnh đã được lập chỉ mục;
+  - trên Production, URL đó mở được không cần đăng nhập, không bị robots.txt chặn và không có `X-Robots-Tag: noindex`.
 - **JSON-LD:** một thẻ `application/ld+json` mỗi trang, chứa một `@graph`, `@id` tuyệt đối, như PCAR-8 và blog-schema. Thoát ký tự `<` (NFR11). Mọi graph có Organization và WebSite của PCAR-8.
 - **Giới hạn độ dài** (cho chuỗi do bạn nhập ở admin; giới hạn cứng của NFR10 cao hơn):
   - en, vi, fr: phần title `%s` tối đa 42 ký tự, để cả title với thương hiệu "Lantern Drivers" không quá 60; meta description 150 đến 160.
@@ -806,7 +812,7 @@ Epic này không đổi title, meta description, H1, đoạn mở đầu, `Inten
 - **Technical:**
   - JSON-LD: `@graph` gồm Organization, WebSite, `CollectionPage` (`@id` `{origin}/en/routes#webpage`, `name`, `description`, `inLanguage`, `breadcrumb`) và BreadcrumbList (Home → Routes). Không `ItemList`: Google không hiện rich result cho nó ở loại trang này.
   - Canonical chính nó, không query. hreflang theo quy tắc "bản dịch có thật" ở mục chung, trỏ `/en/routes` làm `x-default`.
-  - **Ngôn ngữ chưa có tuyến hiện nào** (AC14): trang trả 200 với `noindex, follow`, không có trong sitemap, và không có trong hreflang của các ngôn ngữ khác, để Google không giữ một trang "chưa có tuyến" trong chỉ mục. Khi có tuyến đầu tiên, trang thành `index, follow` trong 30 giây như mọi thay đổi khác (xem Q16).
+  - **Ngôn ngữ chưa có tuyến hiện nào** (AC14): trang trả 200 với `noindex, follow`, không có trong sitemap, và không có trong hreflang của các ngôn ngữ khác, để Google không giữ một trang "chưa có tuyến" trong chỉ mục. Khi có tuyến đầu tiên, trang thành `index, follow` trong 30 giây như mọi thay đổi khác. Quyết định này bạn đồng ý ngày 2026-12-12: khi AC14 hay AC29 ghi khác, theo mục này.
   - Khi api lỗi và chưa có bản nào: mã 5xx với `noindex`, như NFR3.
   - Ảnh chia sẻ theo mục chung.
 - **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. LCP là ảnh của thẻ đầu (hay H1 khi thẻ đầu chưa có ảnh); chỉ một ảnh `fetchpriority="high"`, thẻ thứ ba trở đi lazy; mọi ảnh có `width` và `height` (NFR5).
@@ -825,7 +831,7 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tuy�
 
 | Text | vi | en |
 |---|---|---|
-| Câu trả lời đầu trang (xem Q17), đứng đầu USR-ROUT02.8 | Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}. | Private car from {from} to {to}: {duration}, {distance} km. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}. |
+| Câu trả lời đầu trang, đứng đầu USR-ROUT02.8 | Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}. | Private car from {from} to {to}: {duration}, {distance} km. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}. |
 | Link [3] | Tất cả tuyến | All routes |
 | Chữ "từ" của giá [5] | từ | from |
 | H2 giá [9] | Giá xe {from} đi {to} | Prices: {from} to {to} |
@@ -851,7 +857,7 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tuy�
 
 - Chữ "airport" trong H2 đón sân bay lấy từ tên địa điểm (như "Sân bay Đà Nẵng", "Da Nang Airport"), nên H2 đọc "Pickup at Da Nang Airport".
 - **Cấp tiêu đề:** một H1 (tên tuyến). H2: giá, giá gồm, đón sân bay, điểm dừng, tuyến khác, dải kêu gọi. H3: loại xe ở khối giá không cần (là thẻ); "Included" và "Not included"; ba bước đón sân bay; mỗi điểm dừng; và tên mỗi thẻ ở "More routes from {from}", vì thẻ ở đó nằm dưới H2, khác danh sách tuyến nơi tên thẻ là H2. Thẻ tuyến cần nhận cấp tiêu đề qua tham số.
-- **Câu trả lời đầu trang:** `{duration}` và `{price}` viết theo cùng bộ định dạng của USR-ROUT02.5 và .6 (`≈ 3 giờ`, `1.200.000 ₫ (~$46)`), và `{price}` là giá thấp nhất, như giá "từ". Với chỉ một loại xe có giá, `{vehicles}` là `four` hay `seven`. Câu này luôn có, vì đoạn giới thiệu có thể trống (Q17). Nó mang tên tuyến và thông tin một công cụ trả lời bằng AI có thể trích nguyên câu.
+- **Câu trả lời đầu trang:** `{duration}` và `{price}` viết theo cùng bộ định dạng của USR-ROUT02.5 và .6 (`≈ 3 giờ`, `1.200.000 ₫ (~$46)`), và `{price}` là giá thấp nhất, như giá "từ". Với chỉ một loại xe có giá, `{vehicles}` là `four` hay `seven`. Câu này luôn có, kể cả khi đoạn giới thiệu trống (bạn đồng ý ngày 2026-12-12): web tự dựng nó từ dữ liệu của tuyến, ở HTML của server. Nó mang tên tuyến và thông tin một công cụ trả lời bằng AI có thể trích nguyên câu. Vì vậy khối USR-ROUT02.8 luôn hiện; đoạn giới thiệu trống thì khối chỉ có câu này.
 
 **Công thức cho chữ bạn nhập** (cho từng ngôn ngữ; web thêm ` · <thương hiệu>` vào title, nên đừng gõ thương hiệu):
 
@@ -879,7 +885,7 @@ Tên tuyến chứa cụm khách tìm; title thêm "with Driver" (hay "có tài 
 | | vi | Xe đưa đón sân bay Đà Nẵng đi Hội An | Xe sân bay Đà Nẵng đi Hội An có tài xế (38) | Xe đưa đón từ sân bay Đà Nẵng đi Hội An, tài xế đón bạn sau khi hạ cánh. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin cho chúng tôi để đặt xe hôm nay. (152) |
 | | ko | 다낭공항에서 호이안까지 픽업 차량 | 다낭공항 호이안 픽업 차량 | AI dịch từ bản en |
 | | fr | Transfert privé de l'aéroport de Da Nang à Hoi An | Transfert aéroport Da Nang à Hoi An (35) | AI dịch từ bản en |
-| Sân bay Đà Nẵng → Đà Nẵng (nếu có, Q15) | en | Da Nang airport transfer | Da Nang Airport Transfer, Private Car (37) | Da Nang airport transfer by private car: about 20 minutes to the city, fixed price per car in a 4- or 7-seat car. Message us to book your pickup today. (151) |
+| Sân bay Đà Nẵng → Đà Nẵng | en | Da Nang airport transfer | Da Nang Airport Transfer, Private Car (37) | Da Nang airport transfer by private car: about 20 minutes to the city, fixed price per car in a 4- or 7-seat car. Message us to book your pickup today. (151) |
 | | vi | Xe đưa đón sân bay Đà Nẵng | Xe đưa đón sân bay Đà Nẵng, xe riêng (36) | Xe đưa đón sân bay Đà Nẵng về trung tâm thành phố bằng xe riêng: khoảng 20 phút, giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt xe đón bạn hôm nay. (153) |
 | | ko | 다낭공항 픽업 샌딩 | 다낭공항 픽업 샌딩 단독 차량 | AI dịch từ bản en |
 | | fr | Transfert privé depuis l'aéroport de Da Nang | Transfert aéroport de Da Nang (29) | AI dịch từ bản en |
@@ -1007,7 +1013,7 @@ Thêm vào E2E của AC26 đến AC31, đọc trên HTML của response, không 
 
 ## Open Questions
 
-Không còn câu hỏi mở của ba, ux và sa. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14. Các quyết định đã ghi vào chỗ của chúng:
+Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14. Các quyết định đã ghi vào chỗ của chúng:
 
 - Q1 (gợi ý của ô Từ, Đến), Q3 (chưa có số WhatsApp), Q4 (ô trống, số khách, dòng tóm tắt ở `/en`), Q5 (ô Thời gian đón) và Q12 (không có chip "tuyến phổ biến"): story Thanh nhắn WhatsApp ở trang chủ.
 - Q2 (danh mục Địa điểm): story Địa điểm trong admin và story Đón sân bay.
@@ -1039,12 +1045,13 @@ sa không thêm câu hỏi nào. Ba trong các điểm `design.md` để sa ch�
 
 Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: nơi lưu ảnh, tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
 
-Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Mục SEO có thêm bốn điều cần bạn quyết ở cổng ①. Không điều nào chặn việc viết plan; mỗi điều có đề xuất mặc định:
+Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Cùng ngày bạn trả lời các câu hỏi của seo (đồng ý mọi đề xuất; số lượt tìm thì chưa có) và quyết nơi lưu ảnh. Mục SEO đã ghi theo. Phần "Còn phải sửa" là chỗ của ba, ux và sa mà chưa sửa; tới khi sửa xong, quyết định ở đây thắng chữ cũ:
 
-Q15. Từ khóa "Da Nang airport transfer", mục tiêu G1, cần một trang tuyến riêng là "Sân bay Đà Nẵng → Đà Nẵng". Dữ liệu thử của AC46 chỉ có "Sân bay Đà Nẵng → Hội An", mà trang đó giữ từ khóa khác ("Da Nang airport to Hoi An transfer"), nên chưa trang nào giữ "Da Nang airport transfer". Đề xuất: bạn tự nhập tuyến "Sân bay Đà Nẵng → Đà Nẵng" ở admin khi lên Production, theo hàng cuối của bảng "Ví dụ" của USR-ROUT02; ba thêm tuyến đó vào dữ liệu thử của AC46 để QA kiểm cả hai tuyến từ sân bay không tranh nhau.
-
-Q16. Trang danh sách tuyến của ngôn ngữ chưa có tuyến hiện nào (AC14) nên là `noindex`, không có trong sitemap và hreflang, để Google không giữ một trang "chưa có tuyến" trong chỉ mục. AC29 hiện ghi danh sách tuyến có ở 6 ngôn ngữ trong sitemap, nên cần sửa: "ở các ngôn ngữ có tuyến hiện". Đề xuất: làm như vậy; ba sửa AC14 và AC29 cho khớp mục SEO.
-
-Q17. Đoạn giới thiệu của tuyến không bắt buộc, nên trang tuyến có thể không có chữ nào ngoài giá và danh sách, và không có câu nào chứa tên tuyến trong 100 chữ đầu để công cụ trả lời bằng AI trích. Đề xuất: thêm vào đầu USR-ROUT02.8 một câu tóm tắt web tự dựng từ dữ liệu (điểm đi, điểm đến, thời gian, quãng đường, giá "từ", loại xe), như dòng "Câu trả lời đầu trang" của bảng chuỗi cố định; luôn có, kể cả khi đoạn giới thiệu trống. Cần ux vẽ vào USR-ROUT02.8 và ba thêm vào AC16.
-
-Q18. Bạn có số lượt tìm hàng tháng từ Google Keyword Planner cho các từ khóa của G1 ("Da Nang to Hoi An private car", "Hue to Hoi An private car", "Da Nang airport transfer") không? Nếu có, ghi vào mô tả Epic để seo ghi vào mục này; nếu chưa, mục này giữ "chưa có số liệu" và không chặn gì.
+- **Tuyến từ sân bay vào thành phố** (câu Q15): tuyến "Sân bay Đà Nẵng → Đà Nẵng" giữ từ khóa "Da Nang airport transfer". Nó có trong dữ liệu thử của Development, và bạn tự nhập nó ở admin khi lên Production. Còn phải sửa: ba thêm tuyến này vào AC46.
+- **Danh sách tuyến của ngôn ngữ chưa có tuyến hiện** (câu Q16): `noindex`, không có trong sitemap và hreflang. Còn phải sửa: ba sửa AC14 (thêm `noindex`) và AC29 (sitemap có danh sách tuyến ở các ngôn ngữ có tuyến hiện, thay cho 6 ngôn ngữ).
+- **Câu tóm tắt đầu trang tuyến** (câu Q17): web tự dựng từ điểm đi, điểm đến, thời gian, quãng đường, giá "từ" và loại xe; luôn có, kể cả khi đoạn giới thiệu trống. Chữ ở bảng chuỗi cố định của USR-ROUT02. Còn phải sửa: ux vẽ câu này ở đầu USR-ROUT02.8 (`design.md` đang ghi khối đó không hiện khi đoạn giới thiệu trống); ba thêm câu này vào AC16. AC16 nói về màn hình đầu ở 390 px, còn khối USR-ROUT02.8 có thể nằm dưới màn hình đầu, nên ba và ux ghi rõ câu này có cần nằm trong màn hình đầu hay không.
+- **Số lượt tìm kiếm** (câu Q18): chưa có. Mục SEO ghi "chưa có số liệu"; khi bạn lấy được số trong Google Keyword Planner thì bổ sung.
+- **Nơi lưu ảnh:** ảnh và file tải lên lưu ở AWS S3. Quyết định này không còn chờ cổng ②, và là sự đồng ý của bạn cho việc lưu ngoài VPS bằng dịch vụ trả phí (Ask first ở NFR19 và Boundaries). Còn phải sửa, do sa:
+  - ADR của plan ghi S3; NFR19 và dòng "Nơi lưu ảnh" của Tech Stack ghi theo; SDK của AWS vào New Libraries;
+  - ADR nói ảnh trên S3 được sao lưu thế nào, vì NFR19 đòi ảnh có trong bản sao lưu của Production mà kit chỉ sao lưu database;
+  - khóa truy cập S3 là biến môi trường, không bao giờ nằm trong repo.
