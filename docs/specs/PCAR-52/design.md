@@ -9,7 +9,7 @@ Epic này chưa có thiết kế trong Claude Design hay Figma, nên ux vẽ c�
 Cách đọc:
 
 - **Giá trị** viết bằng tên token của design system (`space-4`, `radius-xl`, `blue-text`…) và con số px của nó khi cần so; đây là khung chữ, không phải ảnh, nên fe-dev dựng theo token, không theo con số ước lượng. Chỗ nào không có token thì ghi là "mới" ở mục Design System.
-- **Chữ giao diện** trong YAML (nhãn, tiêu đề, nút, ghi chú) là bản nháp tiếng Anh, kèm bản tiếng Việt ở nơi cần, để dựng bố cục. seo chốt chữ ở mục SEO của SPEC; bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt (Q9).
+- **Chữ giao diện** trong YAML (nhãn, tiêu đề, nút, ghi chú) là bản nháp tiếng Anh, kèm bản tiếng Việt ở nơi cần, để dựng bố cục. seo chốt chữ ở mục SEO của SPEC; bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như quyết định của PCAR-8. Chữ "Price per car, not per person." ở trang tuyến đã được bạn xác nhận là đúng: giá tính theo xe.
 - **USR-HOME01** đã có từ PCAR-8: file này chỉ vẽ các khối Epic này thêm hay đổi, và giữ số khối của PCAR-8 cho khối đã có ([3] menu chính, [16] cột "Popular routes"). Thanh tìm chuyến USR-HOME01.13 của PCAR-8 bỏ ở Epic này, số 13 không dùng lại; thanh nhắn tin là các khối [22] đến [29], menu mobile có thêm [30]. Mọi khối khác của trang theo [design.md của PCAR-8](../PCAR-8/design.md).
 - **Trang 404** của trang tuyến là USR-ERR01 của PCAR-8, không đổi: slug không có, hay ngôn ngữ chưa có bản dịch Đã đăng, trả 404 như AC27.
 - **Admin:** khung (sidebar, thanh trên, tài khoản) theo ADM-SET01 của PCAR-8, cộng các mục mới của sidebar ở ADM-ROUT01.1. Mọi trang mới dùng chung cách lưu của ADM-SET01.16 (đang lưu, lỗi, 401 về ADM-AUTH01, 403 báo không có quyền) và dòng "Đã lưu lúc <giờ>" của ADM-SET01.10.
@@ -162,7 +162,8 @@ blocks:
     type: form
     content: >-
       Kính lỏng ld-glass-liquid (token ở mục Design System; giá trị sáng lấy từ prototype của thanh tìm chuyến PCAR-8,
-      giá trị tối là đề xuất, Q6). Từ 900px: một hàng, lưới bốn ô đều nhau rồi nút, viên thuốc radius-full, padding
+      giá trị tối do ux đề xuất và bạn đã đồng ý; bạn nhìn thanh ở chế độ tối trên Development trước khi lên
+      Production). Từ 900px: một hàng, lưới bốn ô đều nhau rồi nút, viên thuốc radius-full, padding
       space-2 space-2 space-2 space-4, các ô cách nhau space-1; nằm trong dải ảnh ở đáy hero, cách mép dưới hero
       space-10, hai mép theo cột 1200px. 420px đến 899px: lưới 2 × 2 (Từ và Đến, rồi Thời gian đón và Số khách), nút
       rộng hết khung ở hàng 3, radius-xl, padding space-2. Dưới 420px: một cột, xếp [23], [25], [26], [28], rồi nút.
@@ -227,7 +228,9 @@ blocks:
     content: >-
       Như [23] với icon lịch và input type="datetime-local". Nhãn "Pickup time (VN time)" (vi "Thời gian đón (giờ VN)"):
       giờ là giờ ở nơi đón, tức giờ Việt Nam, nên nhãn ghi điều đó cho khách ở nước khác. Cách hiện ngày giờ là của
-      trình duyệt (Q10), không phải của ngôn ngữ trang.
+      trình duyệt, không phải của ngôn ngữ trang, và danh sách gợi ý của datalist ở các ô Từ và Đến cũng do trình
+      duyệt vẽ. Bạn đã đồng ý dùng ô gốc ở Epic này; nếu sau khi xem bạn thấy chưa đẹp, bộ chọn ngày giờ và gợi ý tự
+      dựng là một Task riêng ở sau.
     behavior: >-
       Mở bộ chọn ngày giờ gốc. Lúc hydrate, client đặt min bằng bây giờ theo giờ Việt Nam (Asia/Ho_Chi_Minh), không theo
       giờ của máy khách (AC7). Để trống được (AC6). Giờ khách nhập vào tin theo quy ước ngày giờ của ngôn ngữ trang,
@@ -266,7 +269,7 @@ blocks:
     content: >-
       Nút chính ld-btn--primary cỡ lg: cao 56px, padding 0 space-6, nền blue, chữ on-blue 15px/20px 600, bóng
       shadow-blue, icon bong bóng chat 18px đứng trước chữ, như nút "Chat with us" của USR-HOME01.6 (logo WhatsApp
-      chính thức làm ở Epic 8, Q8). Chữ "Message on WhatsApp" (vi "Nhắn WhatsApp"). Từ 900px nằm cuối hàng; dưới 900px
+      chính thức của các app chat làm cùng ở Epic 8, để chỉ thay ở một chỗ). Chữ "Message on WhatsApp" (vi "Nhắn WhatsApp"). Từ 900px nằm cuối hàng; dưới 900px
       rộng hết khung.
     behavior: >-
       Gửi form. Khi hợp lệ, mở tab mới tới https://wa.me/<số của cấu hình>?text=<tin đã mã hóa URL> bằng window.open ngay
@@ -435,7 +438,8 @@ blocks:
     type: list
     content: >-
       Thẻ ul, mỗi tuyến một li chứa [6]. Từ 900px lưới 3 cột, cách space-6; 600px đến 899px 2 cột, cách space-4; dưới
-      600px 1 cột xếp dọc, cách space-4 (Q2). Cách mô tả space-10. Theo thứ tự bạn đặt trong admin. Một hay hai
+      600px 1 cột xếp dọc, cách space-4: danh sách đầy đủ không vuốt ngang, vì hàng vuốt ngang khó quét hết các tuyến và
+      khó dùng bằng bàn phím; hàng vuốt ngang chỉ dùng cho "tuyến khác cùng điểm đi" ở USR-ROUT02.18. Cách mô tả space-10. Theo thứ tự bạn đặt trong admin. Một hay hai
       tuyến thì thẻ giữ cỡ của lưới 3 cột và căn trái, không kéo rộng.
     states:
       api không trả lời: Dữ liệu cuối cùng web lấy được (AC22).
@@ -523,7 +527,7 @@ blocks:
       H2 kiểu h2-sm "Can't find your route?"; mô tả body "Message us with where you want to go."; rồi các nút liên hệ ld-chat
       cỡ md (nền surface, viền line, chấm màu app). Từ 900px chữ bên trái, nút bên phải; dưới 900px xếp dọc.
       Trang trí: một đường nét đứt cong (nét on-blue 35%, dash 6 8, dày 2px) chạy phía sau chữ ở nửa phải, với icon xe
-      nhỏ đứng trên nét; SVG aria-hidden, nằm sau chữ và nút. Dải này dùng lại ở USR-ROUT02.19, nên chuỗi có hai bản (Q3).
+      nhỏ đứng trên nét; SVG aria-hidden, nằm sau chữ và nút. Dải này dùng lại ở USR-ROUT02.19, nên chuỗi có hai bản. Khối này không do AC nào đòi: bạn đồng ý giữ nó để khách không thấy tuyến mình cần vẫn nhắn được ngay; nếu bỏ, xóa khối khỏi file này và không AC nào đổi.
     behavior: >-
       Nút mở kênh như footer, không tin soạn sẵn, và gửi generate_lead với lead_location riêng của dải (sa đặt tên). Xe
       đứng yên theo mặc định. Chuyển động của xe là tùy chọn: CSS thuần, chỉ transform, và tắt khi máy bật giảm chuyển
@@ -774,7 +778,8 @@ blocks:
     type: list
     content: >-
       Chữ dẫn "Book by chat" body-sm 600, rồi các nút liên hệ đã có, ld-chat cỡ md (46px), cách các thẻ giá space-6. Chỉ có
-      từ 900px; dưới 900px đã có thanh cố định [21] (Q3).
+      từ 900px; dưới 900px đã có thanh cố định [21]. Khối này không do AC nào đòi: bạn đồng ý giữ nó để khách đang đọc giá
+      trên desktop nhắn được ngay; nếu bỏ, xóa khối khỏi file này và không AC nào đổi.
     behavior: >-
       Mỗi nút mở kênh ngay như ở header, không tin soạn sẵn (tin soạn sẵn từ trang tuyến là việc của Epic 8), và gửi
       generate_lead với lead_location riêng của vị trí này (sa đặt tên).
@@ -880,12 +885,13 @@ blocks:
     name: Thanh liên hệ cố định
     type: toolbar
     content: >-
-      Chỉ dưới 900px và chỉ ở trang tuyến (Q11 của SPEC; Epic 8 thay nó bằng nút nổi chung). position: fixed ở đáy, cao
+      Chỉ dưới 900px và chỉ ở trang tuyến (quyết định Q11 trong spec.md; Epic 8 thay nó bằng nút nổi chung). position: fixed ở đáy, cao
       64px cộng safe-area-inset-bottom, nền surface ĐẶC, viền trên line, bóng shadow-lg hướng lên: không dùng kính, vì
       kính cố định phải blur lại ở mỗi khung hình khi cuộn (thanh trên không dính vì lý do này, AC40 của PCAR-8). Một hàng
       nút liên hệ đã có, cao 44px, cuộn ngang được (overflow-x auto, scroll-snap, ẩn thanh cuộn), padding 0 space-4, cách
       nhau space-2. Nút đầu tiên (WhatsApp nếu có) là nút chính ld-btn--primary cỡ md; các nút sau là ld-chat. Mép phải mờ
-      dần khi còn nút ngoài khung (Q7). Kênh trống thì bỏ.
+      dần khi còn nút ngoài khung, nên khi cấu hình có hơn ba kênh các nút vẫn bấm được trực tiếp (AC21), không gộp vào
+      nút "More". Kênh trống thì bỏ.
     behavior: >-
       Luôn thấy khi cuộn, không che nội dung cuối trang (AC21). Bấm một nút thì kênh mở ngay, và web gửi generate_lead với
       lead_location riêng của thanh này (sa đặt tên).
@@ -956,12 +962,14 @@ blocks:
     type: nav
     content: >-
       Như ADM-SET01.1 đến .8, với các thay đổi của Epic này (AC38). Nhóm "Nội dung" hiện, cùng mục đầu tiên của nó như
-      AC8 và AC10 của PCAR-8: "Tuyến xe" (icon tuyến đường), rồi "Địa điểm" (icon ghim) (Q1). Nhóm "Cài đặt" có "Theme dịp
+      AC8 và AC10 của PCAR-8: "Tuyến xe" (icon tuyến đường), rồi "Địa điểm" (icon ghim) ngay dưới "Tuyến xe", vì bạn cần nhập địa điểm trước khi tạo tuyến và sẽ quay lại thường. Nhóm "Cài đặt" có "Theme dịp
       lễ" rồi "Tỷ giá" (icon tiền). Các mục chưa có trang (Tổng quan, Tour trong ngày, Đội xe, Bài viết, Đánh giá, Ảnh và
       video, và các mục khác của Cài đặt) vẫn chưa hiện, và thanh tab mobile ADM-SET01.21 cũng chưa hiện. Số đếm: chưa
       có mục nào cần. Ba icon mới vẽ cùng bộ nét 24px của component Icon. Mục đang xem là viên thuốc accent-grad như
       ADM-SET01.6; trang con (ADM-ROUT02 thuộc "Tuyến xe", ADM-ROUT04 thuộc "Địa điểm") giữ mục cha ở trạng thái đang xem.
       Rail 761px đến 1279px: chỉ icon, tên truy cập giữ nguyên. Dưới 761px: ngăn kéo, mở bằng nút của thanh trên.
+      Đường dẫn gốc `/` của admin không đổi so với PCAR-8: vẫn chuyển tới Theme dịp lễ (ADM-SET01) cho tới khi có trang
+      Tổng quan của F10; Tuyến xe là mục đầu của nhóm Nội dung nhưng không phải trang đầu.
     a11y: >-
       Mục đang xem có aria-current="page" ở trang của chính nó, và aria-current="true" khi đang ở trang con của nó.
     ac: [AC38]
@@ -1220,7 +1228,7 @@ blocks:
     name: Ô Quãng đường
     type: input
     content: Nhãn "Quãng đường", ô .input số nguyên (inputmode="numeric"), hậu tố "km" bên phải trong ô.
-    validation: Bắt buộc, số nguyên dương (Q4). "Nhập quãng đường bằng km."
+    validation: Bắt buộc ở phần chung của tuyến (cùng điểm đi, điểm đến và thời gian), số nguyên dương. Lỗi "Nhập quãng đường bằng km."
     a11y: Hậu tố nằm trong nhãn truy cập của ô, "Quãng đường, km".
     ac: [AC40]
   10:
@@ -1228,7 +1236,7 @@ blocks:
     type: input
     content: >-
       Nhãn "Thời gian", ô .input số nguyên, hậu tố "phút". Dưới ô, chữ muted 12.5px cho biết web hiện thế nào: "Web hiện ≈ 3 giờ".
-    validation: Bắt buộc, số nguyên dương (Q4). "Nhập thời gian bằng phút."
+    validation: Bắt buộc ở phần chung của tuyến (cùng điểm đi, điểm đến và quãng đường), số nguyên dương. Lỗi "Nhập thời gian bằng phút."
     ac: [AC40]
   11:
     name: Ô Giá xe 4 chỗ
@@ -1263,14 +1271,15 @@ blocks:
     type: upload
     content: >-
       Thẻ .card, H2 "Ảnh bìa". Ảnh xem trước 160 × 120px bo r-md (ld-photo khi chưa có ảnh, kèm chữ "Chưa có ảnh: web hiện dải
-      màu thay ảnh"; Q5), nút "Chọn ảnh" (.btn; "Đổi ảnh" khi đã có) và nút "Xóa ảnh" (.btn dạng phẳng). Dòng 12.5px muted: "JPEG,
+      màu thay ảnh"), nút "Chọn ảnh" (.btn; "Đổi ảnh" khi đã có) và nút "Xóa ảnh" (.btn dạng phẳng). Dòng 12.5px muted: "JPEG,
       PNG hoặc WebP, tối đa 10 MB. Web hiện bản đã thu nhỏ và nén." Không có ô nhập chữ thay thế.
     behavior: >-
       Chọn file thì ảnh xem trước hiện ngay từ file đã chọn. Ảnh gửi cùng lần Lưu (sa có thể đổi sang tải lên ngay khi
       chọn; thiết kế chịu được cả hai).
     validation: >-
       Kiểm ngay khi chọn và kiểm lại ở api: không phải JPEG, PNG hay WebP thì "Ảnh phải là JPEG, PNG hoặc WebP."; lớn hơn 10 MB thì
-      "Ảnh lớn hơn 10 MB." Ảnh sai không được nhận (AC41).
+      "Ảnh lớn hơn 10 MB." Ảnh sai không được nhận (AC41). Ảnh bìa không bắt buộc, kể cả khi tuyến Hiện: tuyến chưa có ảnh vẫn
+      lưu và đăng được, và web hiện dải màu ld-photo ở thẻ tuyến (USR-ROUT01.7) và ở đầu trang tuyến (USR-ROUT02.2).
     a11y: Nút "Chọn ảnh" mở hộp chọn file gốc (input type="file", accept="image/jpeg,image/png,image/webp"); lỗi nối qua aria-describedby.
     ac: [AC40, AC41]
   15:
@@ -1326,7 +1335,7 @@ blocks:
     type: input
     content: >-
       Nhãn "Tên tuyến (tiêu đề H1 của trang)", ô .input; gợi ý "Ví dụ Huế → Hội An".
-    validation: Bắt buộc khi Đã đăng (Q4). "Nhập tên tuyến."
+    validation: Bắt buộc khi Đã đăng, như slug, title và meta description. Lỗi "Nhập tên tuyến."
     ac: [AC41]
   20:
     name: Ô Title
@@ -1334,14 +1343,14 @@ blocks:
     content: >-
       Nhãn "Title (hiện trên Google)", ô .input, kèm bộ đếm ký tự "42/60" ở cuối nhãn. Giới hạn lấy từ mục SEO của SPEC (60 chỉ là ví
       dụ), vượt thì bộ đếm đổi màu bad và có chữ "Quá dài", nhưng không chặn lưu trừ khi seo nói khác.
-    validation: Bắt buộc khi Đã đăng (Q4).
+    validation: Bắt buộc khi Đã đăng, như slug, tên tuyến và meta description.
     a11y: Bộ đếm là aria-live="polite" nhưng chỉ đọc khi vượt giới hạn, để không đọc từng ký tự.
     ac: [AC41]
   21:
     name: Ô Meta description
     type: textarea
     content: Nhãn "Meta description", textarea 3 dòng kiểu .input, bộ đếm như [20].
-    validation: Bắt buộc khi Đã đăng (Q4).
+    validation: Bắt buộc khi Đã đăng, như slug, tên tuyến và title.
     ac: [AC41]
   22:
     name: Ô Đoạn giới thiệu
@@ -1750,7 +1759,7 @@ blocks:
 
 Cả tám màn hình là khung chữ, không có ảnh, nên không có giá trị đọc từ ảnh: mục này ghi những gì fe-dev cần thêm vào design system để dựng các màn hình theo token, và so với [docs/design-system/web.md](../../design-system/web.md) và [docs/design-system/admin.md](../../design-system/admin.md): "có" khi file đã có, "mới" khi chưa. Mỗi mục "mới" là việc của Task "Design system của <app>" mà sa đặt đầu plan.
 
-Giá trị kính lỏng ở bản sáng lấy từ prototype của thanh tìm chuyến PCAR-8 ([design/USR-HOME01.html](../PCAR-8/design/USR-HOME01.html)), nên là chính xác; giá trị ở bản tối và `photo-shade` là đề xuất của ux, fe-dev kiểm tương phản ở bốn tổ hợp theme trước khi dùng (Q6).
+Giá trị kính lỏng ở bản sáng lấy từ prototype của thanh tìm chuyến PCAR-8 ([design/USR-HOME01.html](../PCAR-8/design/USR-HOME01.html)), nên là chính xác; giá trị ở bản tối và `photo-shade` do ux đề xuất và bạn đã đồng ý: fe-dev kiểm tương phản ở bốn tổ hợp theme bằng `design-system.test.ts` trước khi dùng, và bạn nhìn thanh nhắn tin ở chế độ tối trên Development trước khi lên Production.
 
 **App:** web · **Design system của app:** docs/design-system/web.md
 
@@ -1803,17 +1812,21 @@ Giá trị kính lỏng ở bản sáng lấy từ prototype của thanh tìm ch
 
 ## Open Questions
 
-- Q1. Trang Địa điểm nằm ở đâu trong admin? Đề xuất: mục "Địa điểm" ngay dưới "Tuyến xe" ở nhóm Nội dung của sidebar (ADM-ROUT01.1), vì bạn cần nhập địa điểm trước khi tạo tuyến và sẽ quay lại thường. Cách khác: chỉ một nút "Quản lý địa điểm" ở trang Tuyến xe, giữ sidebar gọn.
-- Q2. Danh sách tuyến trên điện thoại: một cột xếp dọc, hay một hàng vuốt ngang như ý tưởng Pinterest? Đề xuất: xếp dọc cho danh sách đầy đủ (USR-ROUT01.5), vì hàng vuốt ngang khó quét hết các tuyến và khó dùng bằng bàn phím; hàng vuốt ngang chỉ dùng cho "tuyến khác cùng điểm đi", tối đa 3 thẻ, ở trang tuyến (USR-ROUT02.18).
-- Q3. Hai khối ngoài tiêu chí của SPEC: dải kêu gọi ở cuối danh sách tuyến (USR-ROUT01.13), và hàng nút liên hệ dưới khối giá của trang tuyến, từ 900px (USR-ROUT02.12). AC13 và AC16 đến AC21 không đòi chúng; chúng dùng lại các component đã có và giúp khách không thấy tuyến mình cần, hay đang đọc giá trên desktop, nhắn được ngay. Đề xuất: giữ cả hai. Nếu bạn bỏ, xóa khối đó khỏi file này; không AC nào đổi.
-- Q4. AC41 nói "bản Đã đăng thiếu một trường bắt buộc" nhưng spec.md chưa nói trường nào bắt buộc. Đề xuất: bản Đã đăng bắt buộc slug, tên tuyến, title và meta description; đoạn giới thiệu, giá gồm và giá không gồm không bắt buộc (AC18 cho phép trống). Phần chung của tuyến: điểm đi, điểm đến, quãng đường và thời gian bắt buộc. Nếu bạn đồng ý, ux nhờ ba ghi danh sách này vào spec.md bằng comment `Cần ba:` trên PCAR-52.
-- Q5. Ảnh bìa có bắt buộc khi tuyến Hiện không? Đề xuất: không bắt buộc; tuyến chưa có ảnh thì web hiện dải màu `ld-photo` thay ảnh (ở thẻ và ở đầu trang), và admin ghi rõ điều đó ở ô ảnh (ADM-ROUT02.14).
-- Q6. Kính lỏng của thanh nhắn tin ở chế độ tối: prototype của PCAR-8 chỉ có bản sáng. Đề xuất: các giá trị tối ghi ở mục Design System (nền #121c2e99, viền trong alpha giảm một nửa, không brightness), kiểm tương phản ở bốn tổ hợp theme bằng `design-system.test.ts`, và bạn nhìn thanh ở chế độ tối trên Development trước khi lên Production.
-- Q7. Thanh liên hệ cố định ở đáy trang tuyến, trên điện thoại, khi cấu hình có hơn ba kênh: hàng nút cuộn ngang, hay gộp bớt? Đề xuất: cuộn ngang với mép phải mờ dần và kênh đầu tiên là nút chính (USR-ROUT02.21). Cách khác, một nút "More" mở bảng chọn kênh, trái với AC21 là các nút luôn bấm được trực tiếp.
-- Q8. Biểu tượng của nút "Nhắn WhatsApp": Epic ghi "có biểu tượng WhatsApp". Đề xuất: dùng bong bóng chat như nút "Chat with us" của header, vì logo chính thức của các app chat làm cùng ở Epic 8 (như PCAR-8 đã quyết cho chấm màu của footer), để chỉ thay ở một chỗ.
-- Q9. Chữ giao diện (nhãn, tiêu đề, mô tả, nút, ghi chú) trong file này là bản nháp tiếng Anh và tiếng Việt để dựng bố cục, không phải chữ SEO. Đề xuất: seo chốt chữ en và vi ở mục SEO, bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như quyết định của PCAR-8. Chữ "Price per car, not per person." ở trang tuyến lấy ý từ câu "a fixed price per car" của hero PCAR-8; bạn xác nhận nó đúng với cách bạn tính giá.
-- Q10. Thanh nhắn tin dùng ô gốc của trình duyệt (`datetime-local` và `datalist`), như SPEC nói. Hạn chế: ngày giờ hiện theo ngôn ngữ của trình duyệt chứ không theo ngôn ngữ trang; danh sách gợi ý của `datalist` không tạo kiểu được và trên vài máy (như Safari trên iPhone) hiện kém hơn. Đề xuất: dùng ô gốc ở Epic này, QA kiểm ba trình duyệt (AC12). Nếu bạn thấy chưa đẹp sau khi xem, tự dựng bộ chọn ngày giờ và gợi ý là một Task riêng.
-- Q11. `/` của admin vẫn chuyển tới Theme dịp lễ (ADM-SET01) như PCAR-8, dù việc hằng ngày của bạn nay là Tuyến xe. Đề xuất: giữ nguyên, vì trang "Tổng quan" của F10 sẽ là trang đầu thật; đổi bây giờ phải sửa E2E của PCAR-8.
+Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q11, và Q9 đúng: giá tính theo xe, nên chữ "Price per car, not per person." của trang tuyến là đúng. Các quyết định đã ghi vào chỗ của chúng:
+
+- Mục "Địa điểm" của sidebar admin, ngay dưới "Tuyến xe" ở nhóm Nội dung (Q1): ADM-ROUT01.1.
+- Danh sách tuyến trên điện thoại là một cột xếp dọc; hàng vuốt ngang chỉ dùng cho "tuyến khác cùng điểm đi" (Q2): USR-ROUT01.5 và USR-ROUT02.18.
+- Giữ dải kêu gọi ở cuối danh sách tuyến và hàng nút liên hệ dưới khối giá từ 900px (Q3): USR-ROUT01.13 và USR-ROUT02.12.
+- Trường bắt buộc (Q4): bản Đã đăng cần slug, tên tuyến, title và meta description (ADM-ROUT02.18 đến .21); tuyến cần điểm đi, điểm đến, quãng đường và thời gian (ADM-ROUT02.9 và .10).
+- Ảnh bìa không bắt buộc; tuyến chưa có ảnh thì web hiện dải màu `ld-photo` (Q5): ADM-ROUT02.14, USR-ROUT01.7 và USR-ROUT02.2.
+- Giá trị kính lỏng ở chế độ tối của thanh nhắn tin, kiểm tương phản bằng `design-system.test.ts`, và bạn nhìn thanh ở chế độ tối trên Development trước khi lên Production (Q6): USR-HOME01.22 và mục Design System.
+- Thanh liên hệ cố định cuộn ngang khi có hơn ba kênh, mép phải mờ dần (Q7): USR-ROUT02.21.
+- Nút "Nhắn WhatsApp" dùng icon bong bóng chat, logo chính thức làm ở Epic 8 (Q8): USR-HOME01.29.
+- Chữ giao diện là bản nháp; seo chốt chữ en và vi, bản ko, zh, ja, fr dịch từ en bằng AI và bạn duyệt (Q9): phần mở đầu của file này.
+- Ô gốc `datetime-local` và `datalist`; bộ chọn tự dựng là Task riêng nếu bạn thấy chưa đẹp sau khi xem (Q10): USR-HOME01.26.
+- `/` của admin vẫn chuyển tới Theme dịp lễ (ADM-SET01) cho tới khi có trang Tổng quan (Q11): ADM-ROUT01.1.
+
+Các câu trả lời cho Q1, Q4 và Q5 thêm điều mà spec.md chưa nói (mục "Địa điểm" của sidebar, các trường bắt buộc, ảnh bìa không bắt buộc): ux đã nhờ ba cập nhật spec.md bằng comment `Cần ba:` trên PCAR-52. Q2, Q3 và Q6 đến Q11 không đổi điều gì trong spec.md.
 
 Ghi chú về các quyết định của ux (không phải câu hỏi):
 
