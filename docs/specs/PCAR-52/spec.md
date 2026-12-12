@@ -16,7 +16,7 @@ Epic này làm ra:
 1. **Tài liệu duyệt ở cổng ①:**
    - SPEC này. Yêu cầu phi chức năng do sa viết dưới Objective; các NFR của PCAR-8 vẫn áp cho mọi item. Mục SEO do seo viết cho các màn hình của web.
    - `design.md` do ux viết cạnh file này, gồm: thanh nhắn tin trên hero của USR-HOME01; menu chính và cột "Popular routes" của USR-HOME01; trang danh sách tuyến; trang tuyến; các trang Tuyến xe, Địa điểm và Tỷ giá của admin. ux lấy mã màn hình mới trong vùng ROUT và SET, theo `docs/design-system/screens.md`.
-2. **Tài liệu duyệt ở cổng ②,** do sa viết: `plan.md`, có lược đồ dữ liệu theo ADR-0005 (`app.locales` và các bảng bản dịch đầu tiên) và ADR cho nơi lưu ảnh (quyết định "Ảnh" của story Tuyến xe trong admin).
+2. **Tài liệu duyệt ở cổng ②,** do sa viết: `plan.md`, có lược đồ dữ liệu theo ADR-0005 (`app.locales` và các bảng bản dịch đầu tiên) và ADR cho việc lưu ảnh trên AWS S3 (quyết định "Ảnh" của story Tuyến xe trong admin).
 3. **Các item con của Epic:** chạy trên Development với dữ liệu thử, rồi lên Production sau Epic 3 "Sao lưu và khôi phục DB của Production" (NFR23 của PCAR-8; mục Quyết định chung).
 
 Thành công là khi:
@@ -153,6 +153,10 @@ Quyết định:
   - slug do bạn nhập cho từng ngôn ngữ, chỉ gồm chữ Latin thường không dấu, số và gạch ngang (ADR-0005), kể cả ở bản ko, zh, ja;
   - seo xác nhận ở mục SEO trước cổng ①, hay đề xuất cách khác ở đó, như dịch segment ở `vi` và `fr`, vì đổi sau khi trang đã lập chỉ mục là khó.
 - Tuyến xếp theo thứ tự bạn đặt trong admin. Ở Epic này danh sách không có bộ lọc hay phân trang, vì số tuyến còn nhỏ.
+- **Ngôn ngữ chưa có tuyến hiện nào** (Q16; bạn đồng ý ngày 2026-12-12):
+  - danh sách của ngôn ngữ đó vẫn trả 200, với câu báo chưa có tuyến (AC14);
+  - trang có `noindex, follow`, không có trong sitemap, và không có trong hreflang của danh sách tuyến ở các ngôn ngữ khác, để Google không giữ một trang trống trong chỉ mục;
+  - khi tuyến đầu tiên hiện ở ngôn ngữ đó, trong 30 giây trang theo cờ lập chỉ mục như mọi trang, và có trong sitemap và hreflang (AC29).
 - **Menu và footer:** PCAR-8 quyết header, menu và footer chỉ link tới trang đã có, và menu chính hiện cùng Epic làm trang đầu tiên của nó. Epic này làm trang đó, nên:
   - menu chính của header desktop và menu mobile hiện mục "Routes";
   - footer hiện cột "Popular routes", với tối đa 5 tuyến đầu theo thứ tự của admin. Chữ link là "điểm đi → điểm đến" ở ngôn ngữ trang; seo có thể đổi chữ link ở mục SEO;
@@ -170,7 +174,13 @@ Tiêu chí:
   - giá của từng loại xe có giá (story Giá bằng VND và USD).
 
   Bấm thẻ thì mở trang của tuyến.
-- AC14: Given không tuyến nào hiện ở ngôn ngữ trang, When mở `/{locale}/routes`, Then trang trả 200, có câu báo chưa có tuyến và các nút liên hệ đã có; footer không có cột "Popular routes".
+- AC14: Given không tuyến nào hiện ở ngôn ngữ trang, When mở `/{locale}/routes`, Then:
+  - trang trả 200, có câu báo chưa có tuyến và các nút liên hệ đã có;
+  - footer không có cột "Popular routes";
+  - trang có `noindex, follow`, kể cả khi host được lập chỉ mục;
+  - URL của trang không có trong sitemap, và không có trong hreflang của danh sách tuyến ở các ngôn ngữ khác.
+
+  When tuyến đầu tiên hiện ở ngôn ngữ đó, Then trong 30 giây trang không còn `noindex` khi host được lập chỉ mục, và có trong sitemap và hreflang (AC29).
 - AC15: Given một trang bất kỳ của web, When trang render, Then:
   - menu chính của header desktop (từ 900 px) và menu mobile có mục "Routes", chữ theo ngôn ngữ trang, trỏ `/{locale}/routes`;
   - mục đó có `aria-current="page"` khi khách đang ở danh sách tuyến hay ở một trang tuyến;
@@ -189,6 +199,11 @@ Quyết định:
   - ảnh bìa không bắt buộc, kể cả khi tuyến Hiện: tuyến chưa có ảnh bìa vẫn lưu và đăng được, và thẻ tuyến cùng đầu trang tuyến hiện dải màu `ld-photo` của design system thay ảnh (bạn đồng ý câu Q5 của `design.md` ngày 2026-12-12);
   - mỗi điểm dừng dùng ảnh của địa điểm đó; ảnh của địa điểm không bắt buộc (story Địa điểm trong admin), nên điểm dừng chưa có ảnh cũng hiện dải màu `ld-photo`;
   - Epic này không có bộ ảnh nhiều tấm (Q6).
+- **Câu tóm tắt** (Q17; bạn đồng ý ngày 2026-12-12):
+  - web tự dựng một câu từ điểm đi, điểm đến, thời gian, quãng đường, giá "từ" và các loại xe có giá, theo chuỗi "Câu trả lời đầu trang" ở bảng chuỗi cố định của USR-ROUT02 trong mục SEO. Admin không có ô nhập cho câu này;
+  - câu luôn có, kể cả khi đoạn giới thiệu trống, và nằm trong HTML của server, để Google và các công cụ trả lời bằng AI trích được;
+  - câu đứng đầu khối giới thiệu USR-ROUT02.8: ngay dưới phần tên tuyến, tức tên, giá "từ", quãng đường, thời gian và chip, và trước đoạn giới thiệu của bạn;
+  - câu không bắt buộc nằm trong màn hình đầu trên điện thoại (bạn chọn): màn hình đầu dành cho ảnh bìa, tên tuyến và giá. Google và các công cụ AI vẫn đọc được câu này dù nó nằm dưới màn hình đầu.
 - "Hợp cho tối đa N khách" là 3 khách với xe 4 chỗ và 6 khách với xe 7 chỗ, để còn chỗ cho hành lý (Q8). Số nằm trong chuỗi giao diện, không chỉnh trong admin; Epic 7 (đội xe) có thể chuyển nó vào admin.
 - **Liên hệ:**
   - trang có các nút liên hệ đã có, mở kênh như ở header, không có tin soạn sẵn: tin soạn sẵn từ trang tuyến là việc của Epic 8;
@@ -204,6 +219,8 @@ Tiêu chí:
   - tên tuyến, là H1 duy nhất của trang;
   - quãng đường và thời gian;
   - giá "từ", là giá thấp nhất trong các loại xe có giá, kèm USD (story Giá bằng VND và USD).
+
+  Trang cũng có câu tóm tắt web tự dựng (quyết định "Câu tóm tắt"), trong HTML của server, ngay dưới phần tên tuyến và trước đoạn giới thiệu; câu này không bắt buộc nằm trong màn hình đầu. Ví dụ ở `/en`, với tuyến Huế → Hội An (tên tiếng Anh Hue và Hoi An), ≈ 3 giờ, 120 km, giá 4 chỗ 1.200.000 ₫, giá 7 chỗ 1.500.000 ₫ và tỷ giá 26.000, câu là `Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car.`. Given đoạn giới thiệu trống, Then câu vẫn có, và khối giới thiệu chỉ có câu này. Given tuyến chỉ có giá 4 chỗ, Then câu kết thúc bằng `in a 4-seat car.`.
 - AC17: Given cùng trang, When xem khối giá, Then có một thẻ cho mỗi loại xe có giá. Mỗi thẻ có:
   - tên loại xe (4 chỗ, 7 chỗ);
   - giá VND và giá USD;
@@ -266,7 +283,7 @@ Quyết định:
   - web không hiện bản tiếng Anh thay chỗ.
 - **Bộ chọn ngôn ngữ** trên trang tuyến đưa tới trang của cùng tuyến ở ngôn ngữ đã chọn, theo slug của ngôn ngữ đó. Ngôn ngữ chưa có bản dịch thì đưa tới danh sách tuyến của ngôn ngữ đó, thay vì tới trang 404 (AC28; Q10).
 - **Đổi slug:** đổi slug của một bản Đã đăng thì URL cũ chuyển 308 tới URL mới (ADR-0004). Epic này làm bảng chuyển hướng của tuyến.
-- Danh sách tuyến có ở cả 6 ngôn ngữ.
+- Danh sách tuyến có ở cả 6 ngôn ngữ. Ở ngôn ngữ chưa có tuyến hiện nào, nó có `noindex`, và không có trong sitemap hay hreflang (quyết định "Ngôn ngữ chưa có tuyến hiện nào" của story Danh sách tuyến; Q16).
 - Theo quyết định của story CI chặn ngưỡng của PCAR-8, mỗi Epic thêm trang đích chính của nó vào các trang đo của CI; ở Epic này là trang tuyến.
 
 Tiêu chí:
@@ -280,9 +297,9 @@ Tiêu chí:
 - AC27: Given cùng tuyến chưa có bản dịch `vi` Đã đăng, When mở `/vi/routes/<slug>`, hay mở một slug không có, Then nhận trang 404 của Lantern Drivers (USR-ERR01), với mã 404 trong response và `noindex`.
 - AC28: Given trang của tuyến đó ở `/en`, When chọn 한국어 ở bộ chọn ngôn ngữ, Then sang `/ko/routes/<slug tiếng Hàn>`. When chọn Tiếng Việt, Then sang `/vi/routes`.
 - AC29: Given host được lập chỉ mục, When đọc `/sitemap.xml`, Then sitemap có:
-  - danh sách tuyến ở 6 ngôn ngữ;
+  - danh sách tuyến ở các ngôn ngữ có tuyến hiện, và không có ở ngôn ngữ chưa có tuyến hiện nào (AC14);
   - mỗi trang tuyến ở các ngôn ngữ có bản dịch Đã đăng;
-  - với mỗi URL, các bản ngôn ngữ khác của nó.
+  - với mỗi URL, các bản ngôn ngữ khác của nó, chỉ những bản có trong sitemap.
 
   Tuyến Ẩn, bản Nháp và slug cũ không có trong sitemap.
 - AC30: Given bản `en` Đã đăng có slug `da-nang-to-hoi-an`, When bạn đổi slug thành `da-nang-to-hoi-an-private-car` và lưu, Then trong 30 giây `/en/routes/da-nang-to-hoi-an` trả 308 tới `/en/routes/da-nang-to-hoi-an-private-car`, và sitemap chỉ có slug mới.
@@ -366,7 +383,8 @@ Quyết định:
   - tải lên từ máy, dạng JPEG, PNG hay WebP, tối đa 10 MB;
   - web hiện bản đã thu nhỏ và nén;
   - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm ở ngôn ngữ trang; admin không có ô nhập riêng cho nó. seo có thể đề xuất cách khác ở mục SEO;
-  - sa chọn nơi lưu và cách nén, và viết ADR trong plan. ADR tính tới đĩa VPS (ngày 2026-12-11 còn khoảng 8,4 GB trống, đã dùng 78%) và ước lượng dung lượng của MVP; không giữ file gốc khi bản nén đã đủ dùng. Epic 7 dùng lại nơi lưu này;
+  - ảnh và file tải lên lưu ở AWS S3 (bạn quyết ngày 2026-12-12). Khóa truy cập S3 chỉ nằm trong biến môi trường, không nằm trong repo;
+  - sa chọn cách nén và cách giữ an toàn cho ảnh trên S3, vì kit chỉ sao lưu database, và viết ADR trong plan (NFR19). Không giữ file gốc khi bản nén đã đủ dùng. Epic 7 dùng lại nơi lưu này;
   - trang Ảnh và video của admin (F10) vẫn chưa làm.
 - Mỗi lần lưu, web đổi theo trong 30 giây, không build lại, theo cách của theme dịp lễ ở PCAR-8.
 - **Sidebar:** nhãn nhóm Nội dung hiện cùng mục đầu tiên của nhóm (AC8, AC10 của PCAR-8). Epic này:
@@ -432,14 +450,15 @@ Quyết định:
   - chỉ chạy trên Development, bằng seed như kênh liên hệ thử của PCAR-8 (NFR19 của PCAR-8). Staging và Production không có tuyến, địa điểm hay tỷ giá nào cho tới khi bạn nhập;
   - ảnh thử là ảnh giữ chỗ tự tạo, như dải màu có chữ "Ảnh thử"; không dùng ảnh có bản quyền của ai;
   - giá thử là số tròn, không phải giá thật của bạn;
-  - chữ của 6 ngôn ngữ dịch bằng AI.
+  - chữ của 6 ngôn ngữ dịch bằng AI;
+  - có tuyến "Sân bay Đà Nẵng → Đà Nẵng", trang giữ từ khóa "Da Nang airport transfer" (Q15; bạn đồng ý ngày 2026-12-12). Khi lên Production, bạn tự nhập tuyến này ở admin.
 
 Tiêu chí:
 
 - AC46: Given Development, When mở web và admin, Then có dữ liệu thử đủ để kiểm mọi tiêu chí của Epic:
   - các địa điểm Đà Nẵng, Hội An, Huế và Sân bay Đà Nẵng; Sân bay Đà Nẵng có dấu sân bay và đoạn "Đón sân bay" ở 6 ngôn ngữ;
   - vài điểm dừng có ảnh, như đèo Hải Vân và Lăng Cô;
-  - các tuyến Đà Nẵng → Hội An, Hội An → Đà Nẵng, Huế → Hội An (có điểm dừng) và Sân bay Đà Nẵng → Hội An, Đã đăng ở 6 ngôn ngữ;
+  - các tuyến Đà Nẵng → Hội An, Hội An → Đà Nẵng, Huế → Hội An (có điểm dừng), Sân bay Đà Nẵng → Hội An và Sân bay Đà Nẵng → Đà Nẵng, Đã đăng ở 6 ngôn ngữ; tên tuyến, title và meta description theo bảng "Ví dụ" của USR-ROUT02 trong mục SEO, ở những ô bảng đó có;
   - tuyến Đà Nẵng → Huế, chỉ có giá 4 chỗ;
   - một tuyến Ẩn, và một tuyến chưa có bản dịch `vi`;
   - một tỷ giá thử.
@@ -669,7 +688,7 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
   - đổi đường dẫn `/routes` hay quy tắc slug sau khi trang đã được lập chỉ mục;
   - thêm loại xe;
   - gọi API tỷ giá;
-  - lưu ảnh ngoài VPS, hay dùng dịch vụ trả phí;
+  - lưu ảnh ở nơi khác ngoài AWS S3 mà bạn đã chọn, hay dùng thêm dịch vụ trả phí khác;
   - đổi ngưỡng Lighthouse hay độ mượt;
   - đổi lược đồ DB ngoài plan.
 - **Never:**
@@ -679,7 +698,8 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
   - gửi chữ khách nhập hay nội dung tin vào GA4, Google Ads hay log;
   - làm tin soạn sẵn từ thẻ tuyến hay trang tuyến (Epic 8);
   - xóa một tuyến đã có URL;
-  - hiện số giả, như điểm đánh giá hay số chuyến.
+  - hiện số giả, như điểm đánh giá hay số chuyến;
+  - đặt khóa truy cập AWS S3 trong code, file cấu hình hay repo: khóa chỉ nằm trong biến môi trường.
 
 ## Success Criteria
 
@@ -1045,13 +1065,22 @@ sa không thêm câu hỏi nào. Ba trong các điểm `design.md` để sa ch�
 
 Mục đó cũng thêm hai điều mà SPEC và `design.md` chưa nói, để bạn xem ở cổng ①: admin báo lỗi khi tuyến hay địa điểm đã được lưu ở tab khác (NFR10), và web không hiện giá USD làm tròn ra 0 (NFR22). Các lựa chọn còn lại chốt trong plan ở cổng ②: nơi lưu ảnh, tên tag, tên quyền, giá trị `lead_location`, ảnh gửi cùng lần Lưu hay ngay khi chọn (ADM-ROUT02.14), và có giữ đoạn "Đón sân bay" khi tắt dấu sân bay hay không (ADM-ROUT04.7).
 
-Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Cùng ngày bạn trả lời các câu hỏi của seo (đồng ý mọi đề xuất; số lượt tìm thì chưa có) và quyết nơi lưu ảnh. Mục SEO đã ghi theo. Phần "Còn phải sửa" là chỗ của ba, ux và sa mà chưa sửa; tới khi sửa xong, quyết định ở đây thắng chữ cũ:
+Ngày 2026-12-12 seo viết mục SEO, và xác nhận Q9: giữ `/{locale}/routes` ở cả 6 ngôn ngữ, với quy tắc slug ở mục "Chung cho các trang của Epic này". Cùng ngày bạn trả lời các câu hỏi của seo (đồng ý mọi đề xuất; số lượt tìm thì chưa có) và quyết nơi lưu ảnh. Mục SEO đã ghi theo, và ba đã ghi các quyết định vào story của chúng. Phần "Còn phải sửa" là chỗ của ux và sa mà chưa sửa; tới khi sửa xong, quyết định ở đây thắng chữ cũ:
 
-- **Tuyến từ sân bay vào thành phố** (câu Q15): tuyến "Sân bay Đà Nẵng → Đà Nẵng" giữ từ khóa "Da Nang airport transfer". Nó có trong dữ liệu thử của Development, và bạn tự nhập nó ở admin khi lên Production. Còn phải sửa: ba thêm tuyến này vào AC46.
-- **Danh sách tuyến của ngôn ngữ chưa có tuyến hiện** (câu Q16): `noindex`, không có trong sitemap và hreflang. Còn phải sửa: ba sửa AC14 (thêm `noindex`) và AC29 (sitemap có danh sách tuyến ở các ngôn ngữ có tuyến hiện, thay cho 6 ngôn ngữ).
-- **Câu tóm tắt đầu trang tuyến** (câu Q17): web tự dựng từ điểm đi, điểm đến, thời gian, quãng đường, giá "từ" và loại xe; luôn có, kể cả khi đoạn giới thiệu trống. Chữ ở bảng chuỗi cố định của USR-ROUT02. Còn phải sửa: ux vẽ câu này ở đầu USR-ROUT02.8 (`design.md` đang ghi khối đó không hiện khi đoạn giới thiệu trống); ba thêm câu này vào AC16. AC16 nói về màn hình đầu ở 390 px, còn khối USR-ROUT02.8 có thể nằm dưới màn hình đầu, nên ba và ux ghi rõ câu này có cần nằm trong màn hình đầu hay không.
+- **Tuyến từ sân bay vào thành phố** (câu Q15): tuyến "Sân bay Đà Nẵng → Đà Nẵng" giữ từ khóa "Da Nang airport transfer". Đã ghi: quyết định "Dữ liệu thử" và AC46.
+- **Danh sách tuyến của ngôn ngữ chưa có tuyến hiện** (câu Q16): `noindex`, không có trong sitemap và hreflang. Đã ghi: quyết định "Ngôn ngữ chưa có tuyến hiện nào" và AC14 của story Danh sách tuyến; quyết định về danh sách tuyến và AC29 của story Trang tuyến trên Google.
+- **Câu tóm tắt đầu trang tuyến** (câu Q17): web tự dựng từ điểm đi, điểm đến, thời gian, quãng đường, giá "từ" và loại xe; luôn có, kể cả khi đoạn giới thiệu trống. Đã ghi: quyết định "Câu tóm tắt" và AC16 của story Trang của một tuyến. Câu nằm ngay dưới phần tên tuyến, ở đầu USR-ROUT02.8, và không bắt buộc nằm trong màn hình đầu trên điện thoại: bạn chọn vậy, để màn hình đầu dành cho ảnh, tên tuyến và giá. Còn phải sửa, do ux:
+  - vẽ câu này ở đầu USR-ROUT02.8; `design.md` đang ghi khối đó không hiện khi đoạn giới thiệu trống;
+  - ghi tên tuyến trên thẻ là H2 ở danh sách tuyến (USR-ROUT01) và H3 ở "More routes from …" (USR-ROUT02.18), như cấp tiêu đề của mục SEO.
 - **Số lượt tìm kiếm** (câu Q18): chưa có. Mục SEO ghi "chưa có số liệu"; khi bạn lấy được số trong Google Keyword Planner thì bổ sung.
-- **Nơi lưu ảnh:** ảnh và file tải lên lưu ở AWS S3. Quyết định này không còn chờ cổng ②, và là sự đồng ý của bạn cho việc lưu ngoài VPS bằng dịch vụ trả phí (Ask first ở NFR19 và Boundaries). Còn phải sửa, do sa:
-  - ADR của plan ghi S3; NFR19 và dòng "Nơi lưu ảnh" của Tech Stack ghi theo; SDK của AWS vào New Libraries;
-  - ADR nói ảnh trên S3 được sao lưu thế nào, vì NFR19 đòi ảnh có trong bản sao lưu của Production mà kit chỉ sao lưu database;
+- **Nơi lưu ảnh:** ảnh và file tải lên lưu ở AWS S3. Quyết định này không còn chờ cổng ②, và là sự đồng ý của bạn cho việc lưu ngoài VPS bằng dịch vụ trả phí. Đã ghi: quyết định "Ảnh" của story Tuyến xe trong admin, và Boundaries (Ask first, Never). Còn phải sửa, do sa:
+  - ADR của plan ghi S3; NFR19, dòng "Nơi lưu ảnh" và câu dưới bảng Tech Stack ghi theo; SDK của AWS vào New Libraries;
+  - ADR nói cách giữ an toàn cho ảnh trên S3, như bật versioning, vì NFR19 đòi ảnh có trong bản sao lưu của Production mà kit chỉ sao lưu database;
   - khóa truy cập S3 là biến môi trường, không bao giờ nằm trong repo.
+
+Không AC nào đổi số. Các AC đổi nội dung theo câu Q15–Q17:
+
+- AC14: thêm `noindex, follow`, không có trong sitemap và hreflang; khi có tuyến đầu tiên, trang trở lại như mọi trang trong 30 giây;
+- AC16: thêm câu tóm tắt web tự dựng, có ví dụ; câu này không bắt buộc nằm trong màn hình đầu;
+- AC29: sitemap có danh sách tuyến ở các ngôn ngữ có tuyến hiện, thay cho 6 ngôn ngữ;
+- AC46: thêm tuyến "Sân bay Đà Nẵng → Đà Nẵng", và chữ của các tuyến thử theo bảng "Ví dụ" của mục SEO.
