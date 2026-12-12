@@ -637,31 +637,31 @@ Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, k
 
 ### Phase 1: Nền
 
-- [ ] Task 1: Design system của web · fe-dev · level standard
+- [ ] PCAR-53 Task 1: Design system của web · fe-dev · level standard
   - Design System của `design.md`, app web, các mục "mới":
     - `src/styles/tokens.css`: `glass-liquid`, `liquid-sheen`, `rim`, `blur-liquid`, `liquid-depth`, `photo-shade`, `card-title`, `stepper-btn`, `contactbar-h`, ở 4 tổ hợp `data-mode`, `data-holiday`;
     - `src/styles/components.css`: `ld-glass-liquid`, `ld-search`, `ld-stepper`;
     - `src/styles/routes.css`: `ld-route-card`, `ld-price-card`, `ld-checklist`, `ld-steps`, `ld-timeline`, `ld-sheet`, `ld-cta`, `ld-contactbar`, `ld-eyebrow` (mục "CSS của web"); Story 11 import nó;
     - `src/components/icon.tsx`: 16 icon.
   - Cập nhật `docs/design-system/web.md`. `design-system.test.ts` kiểm tương phản ở 4 tổ hợp, cả chữ trắng trên `photo-shade` phủ ảnh trắng (NFR24), và ngân sách CSS của NFR4 PCAR-8.
-- [ ] Task 2: Design system của admin · fe-dev · level standard
+- [ ] PCAR-54 Task 2: Design system của admin · fe-dev · level standard
   - Design System của `design.md`, app admin, các mục "mới":
     - `src/styles/components.css`: `.tabs`, `.textarea`, `.select`, `.field__suffix`, `.field__counter`, `.upload`, `.rows`, `.btn--danger`, `.dialog`, `.skeleton`, `.alert-summary`;
     - `src/components/icon/icon.tsx`: 10 icon;
     - `src/components/form/language-tabs.tsx`: mẫu Tabs của ARIA với mũi tên, Home, End, dấu trạng thái;
     - `src/components/feedback/confirm-dialog.tsx`: `<dialog>` gốc, giữ focus, Esc đóng.
   - Cập nhật `docs/design-system/admin.md`.
-- [ ] Task 3: Lược đồ của Epic: địa điểm, tuyến, giá, ảnh, tỷ giá và quyền · be-dev · level heavy: migration chạy trên DB của Production, gán 4 quyền mới cho ADMIN, và CHECK cùng khóa ngoại là lớp chặn thứ hai của AC37, AC41, AC45
+- [ ] PCAR-55 Task 3: Lược đồ của Epic: địa điểm, tuyến, giá, ảnh, tỷ giá và quyền · be-dev · level heavy: migration chạy trên DB của Production, gán 4 quyền mới cho ADMIN, và CHECK cùng khóa ngoại là lớp chặn thứ hai của AC37, AC41, AC45
   - NFR15, NFR16, mục Database Changes: `V22__create_places_routes_images_and_exchange_rate.sql`.
   - Test: migration chạy trên DB trống và trên DB ở V21; mỗi CHECK từ chối giá trị sai; khóa ngoại `RESTRICT` chặn xóa địa điểm đang dùng; `UNIQUE (locale, slug)`; `app.locales` có 6 dòng theo thứ tự của `i18n.ts` của web.
-- [ ] Task 4: Nơi lưu ảnh: AWS S3 và thư mục ở máy · be-dev · level heavy: giữ khóa AWS và ghi vào bucket của Production · effort xhigh: một sai sót làm lộ khóa AWS vào log, hay để api ghi vào bucket của môi trường khác
+- [ ] PCAR-56 Task 4: Nơi lưu ảnh: AWS S3 và thư mục ở máy · be-dev · level heavy: giữ khóa AWS và ghi vào bucket của Production · effort xhigh: một sai sót làm lộ khóa AWS vào log, hay để api ghi vào bucket của môi trường khác
   - NFR19, ADR-0008, mục "Ảnh" và Environment Variables. `infrastructure/media/MediaStorage.java`, `S3MediaStorage.java`, `LocalMediaStorage.java`, `MediaStorageProperties.java` (kiểm lúc khởi động, che secret), `MediaStorageConfig.java`; `pom.xml` (BOM và `s3` của AWS SDK, bỏ `netty-nio-client`); `application.yml` (`app.media.*`, log của SDK ở WARN); `.env.example`. Thư viện mới: AWS SDK for Java v2.
   - Test:
     - `S3MediaStorage` với S3Mock (image mới, chỉ trong test): put, get, delete, list theo tiền tố;
     - `LocalMediaStorage` từ chối key sai định dạng;
     - profile `staging` và `prod` không khởi động khi thiếu biến hay chọn `local`;
     - log và `toString` không có secret.
-- [ ] Task 5: Chuẩn hóa ảnh tải lên · be-dev · level heavy: api giải mã file lạ ngay trên server · effort xhigh: sai một bước là ảnh 50 MP làm api hết bộ nhớ, file giả dạng ảnh đi qua, hay ảnh còn vị trí GPS của người chụp
+- [ ] PCAR-57 Task 5: Chuẩn hóa ảnh tải lên · be-dev · level heavy: api giải mã file lạ ngay trên server · effort xhigh: sai một bước là ảnh 50 MP làm api hết bộ nhớ, file giả dạng ảnh đi qua, hay ảnh còn vị trí GPS của người chụp
   - NFR7, NFR13; mục "Ảnh", phần Chuẩn hóa. `feature/media/service/ImageNormalizer.java`, `ImageFormat.java` (các byte đầu), `NormalizedImage.java`; `pom.xml` (`imageio-jpeg`, `imageio-webp` của TwelveMonkeys). Thư viện mới: TwelveMonkeys ImageIO.
   - Test với ảnh mẫu tự tạo:
     - đọc mỗi định dạng; xoay theo EXIF; CMYK; PNG trong suốt;
@@ -669,7 +669,7 @@ Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, k
     - header nói 60 MP thì bị từ chối trước khi giải mã;
     - file văn bản đổi đuôi `.jpg` bị từ chối;
     - ảnh ra không còn EXIF, GPS hay XMP.
-- [ ] Task 6: Lớp dữ liệu tuyến của web · fe-dev · level standard
+- [ ] PCAR-58 Task 6: Lớp dữ liệu tuyến của web · fe-dev · level standard
   - AC22 (unit), AC24, AC25 (hàm tiền), NFR1, NFR3, NFR22; mục "Dữ liệu tuyến trên web", API Contract "Tuyến công khai":
     - `src/lib/routes/route-schema.ts`;
     - `src/lib/routes/get-route-list.ts`, `src/lib/routes/get-route.ts`;
@@ -688,15 +688,15 @@ Task 1, Task 2 và Task 6 build cùng lúc, ba lane fe-dev. Task 3 và Task 4 bu
 
 ### Phase 2: Ảnh và dữ liệu thử
 
-- [ ] Task 7: API tải ảnh lên và đọc ảnh · be-dev · level heavy: một endpoint ghi nhận file từ ngoài, một endpoint đọc công khai không cần token · effort xhigh: matcher sai thì ai cũng tải file lên bucket được; kiểm key sai thì đọc được object ngoài `images/`
+- [ ] PCAR-59 Task 7: API tải ảnh lên và đọc ảnh · be-dev · level heavy: một endpoint ghi nhận file từ ngoài, một endpoint đọc công khai không cần token · effort xhigh: matcher sai thì ai cũng tải file lên bucket được; kiểm key sai thì đọc được object ngoài `images/`
   - AC44 (`POST /api/v1/admin/images`), NFR9, NFR13; API Contract "Ảnh": `feature/media/controller/ImageController.java`, `feature/media/service/ImageService.java` (chuẩn hóa, đưa lên nơi lưu, ghi dòng chưa gắn), `feature/media/repository/ImageRepository.java`, `SecurityConfig` (matcher `image:upload`; `GET /api/v1/media/**` mở), `ErrorCode` (các mã `IMAGE_*`); `application.yml` (multipart, `max-swallow-size`).
-- [ ] Task 8: Dọn ảnh · be-dev · level heavy: xóa object trên bucket của Production · effort xhigh: một truy vấn sai xóa ảnh đang hiện trên web, và versioning chỉ giữ phiên bản cũ 30 ngày
+- [ ] PCAR-60 Task 8: Dọn ảnh · be-dev · level heavy: xóa object trên bucket của Production · effort xhigh: một truy vấn sai xóa ảnh đang hiện trên web, và versioning chỉ giữ phiên bản cũ 30 ngày
   - NFR17, NFR20; mục "Ảnh", phần Dọn. `feature/media/service/ImageCleanupJob.java`, `ImageRepository` (truy vấn ảnh chưa gắn quá 24 giờ, thôi dùng quá 30 ngày), `MediaStorage` (`list`), `application.yml` (lịch chạy).
   - Test: ảnh đang dùng không bao giờ bị xóa, kể cả khi `retired_at` bị đặt nhầm (khóa ngoại chặn); ảnh chưa gắn 23 giờ còn, 25 giờ mất; object không có dòng chỉ bị xóa với S3.
-- [ ] Task 9: Dữ liệu thử của Development · be-dev · level standard
+- [ ] PCAR-61 Task 9: Dữ liệu thử của Development · be-dev · level standard
   - AC46, NFR21; mục Database Changes, phần Seed. `db/seed/dev/R__seed_dev_routes.sql`, `db/seed/dev/images/*.jpg` (ảnh thử tự tạo, dải màu có chữ "Ảnh thử"), `feature/media/seed/DevSeedImages.java`.
   - Tên tuyến, title và meta description theo bảng "Ví dụ" của USR-ROUT02 trong mục SEO; chữ của các ngôn ngữ khác dịch bằng AI.
-- [ ] Task 10: Ảnh trên web: đường dẫn `/media` và `next/image` · fe-dev · level heavy: một endpoint trên host công khai gọi api nội bộ · effort xhigh: kiểm tên file lỏng tay thì host công khai đọc được đường dẫn khác của api, hay `next/image` tối ưu ảnh của host lạ · seo: USR-ROUT02
+- [ ] PCAR-62 Task 10: Ảnh trên web: đường dẫn `/media` và `next/image` · fe-dev · level heavy: một endpoint trên host công khai gọi api nội bộ · effort xhigh: kiểm tên file lỏng tay thì host công khai đọc được đường dẫn khác của api, hay `next/image` tối ưu ảnh của host lạ · seo: USR-ROUT02
   - NFR5, NFR14; API Contract "Ảnh"; mục "Ảnh", phần Đọc ảnh và `next/image`:
     - `src/app/media/[file]/route.ts`;
     - `src/lib/media/media-url.ts`: key → đường dẫn và URL tuyệt đối;
@@ -718,7 +718,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
 
 ### Phase 3: Danh sách và trang tuyến trên web
 
-- [ ] Story 11: Danh sách tuyến (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-ROUT01
+- [ ] PCAR-63 Story 11: Danh sách tuyến (Sub-task BE PCAR-64, FE PCAR-65) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-ROUT01
   - AC13, AC14 (trang 200, câu báo, nút liên hệ), AC22 (danh sách), AC24, AC25 (thẻ); USR-ROUT01.1–USR-ROUT01.13. API Contract "Tuyến công khai", `GET /api/v1/routes`.
   - BE:
     - `feature/route/controller/PublicRouteController.java`;
@@ -731,7 +731,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
     - `src/features/routes/components/route-list.tsx`: lưới, trạng thái chưa có tuyến;
     - `src/features/routes/components/cta-band.tsx`: dải kêu gọi, nhận `lead_location`;
     - `src/lib/analytics/lead.ts`: `routes_empty`, `routes_cta`.
-- [ ] Story 12: Trang tuyến: đầu trang, giá và câu tóm tắt (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-ROUT02
+- [ ] PCAR-66 Story 12: Trang tuyến: đầu trang, giá và câu tóm tắt (Sub-task BE PCAR-67, FE PCAR-68) · be-dev, fe-dev (Sub-task) · level standard · seo: USR-ROUT02
   - AC16, AC17, AC22 (trang tuyến), AC24, AC25 (trang tuyến), AC27; USR-ROUT02.1–USR-ROUT02.12. API Contract `GET /api/v1/routes/{slug}`.
   - BE: `PublicRouteController`, `PublicRouteQueryRepository` (chi tiết, đủ mọi trường của `RouteDetail`, tìm cả slug cũ), `feature/route/dto/PublicRouteDetailResponse.java`.
   - FE:
@@ -740,37 +740,37 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
     - `src/features/routes/components/route-summary.tsx`: câu tóm tắt, đoạn giới thiệu;
     - `src/features/routes/components/price-cards.tsx`: thẻ giá, nút liên hệ;
     - `lead.ts`: `route_prices`.
-- [ ] Task 13: Trang tuyến vào trang đo của CI · fe-dev · level standard
+- [ ] PCAR-69 Task 13: Trang tuyến vào trang đo của CI · fe-dev · level standard
   - AC32, NFR8; mục "Measuring speed and smoothness":
     - `scripts/perf/stub-api.mjs`;
     - `scripts/perf/make-fixture-images.mjs` và ảnh trong `scripts/perf/fixtures/`;
     - `scripts/perf/lighthouse-config.cjs`, `scripts/perf/smoothness.mjs`: trang đo mới.
   - Kiểm: `perf:lighthouse` và `perf:smoothness` đạt mọi ngưỡng ở `/en`, `/ja` và trang tuyến, mobile và desktop; ghi `benchmarkIndex` vào PR.
-- [ ] Story 14: Trang tuyến: giá gồm, đón sân bay và điểm dừng · fe-dev · level standard · seo: USR-ROUT02
+- [ ] PCAR-70 Story 14: Trang tuyến: giá gồm, đón sân bay và điểm dừng · fe-dev · level standard · seo: USR-ROUT02
   - AC18, AC19, AC23 (phần web), AC31 (các khối này); USR-ROUT02.13–USR-ROUT02.16:
     - `src/features/routes/components/checklist.tsx`;
     - `src/features/routes/components/airport-pickup.tsx`;
     - `src/features/routes/components/route-stops.tsx`: xe chạy bằng CSS thuần, đứng yên khi giảm chuyển động (NFR6, NFR23);
     - `[slug]/page.tsx`.
-- [ ] Story 15: Cuối trang tuyến và thanh liên hệ cố định · fe-dev · level standard · seo: USR-ROUT02
+- [ ] PCAR-71 Story 15: Cuối trang tuyến và thanh liên hệ cố định · fe-dev · level standard · seo: USR-ROUT02
   - AC20, AC21; USR-ROUT02.17–USR-ROUT02.19, USR-ROUT02.21:
     - `src/features/routes/components/return-trip-link.tsx`;
     - `src/features/routes/components/more-routes.tsx`: thẻ H3, hàng vuốt ngang;
     - `src/features/routes/components/contact-bar.tsx`: nền đặc, chừa chỗ ở cuối trang;
     - `[slug]/page.tsx`; `lead.ts`: `route_cta`, `route_contact_bar`.
-- [ ] Story 16: SEO của danh sách tuyến và sitemap · fe-dev · level standard · seo: USR-ROUT01
+- [ ] PCAR-72 Story 16: SEO của danh sách tuyến và sitemap · fe-dev · level standard · seo: USR-ROUT01
   - AC14 (`noindex`, không trong sitemap và hreflang), AC29; mục SEO, USR-ROUT01:
     - `src/app/[locale]/routes/page.tsx`: `generateMetadata`;
     - `src/lib/seo/structured-data.ts`: `CollectionPage`, BreadcrumbList;
     - `src/lib/seo/alternates.ts`: hreflang theo các ngôn ngữ có trang;
     - `src/lib/seo/metadata.ts`: `noindex` khi danh sách trống;
     - `src/app/sitemap.ts`: danh sách tuyến và trang tuyến với `xhtml:link`, từ `getRouteList` của 6 ngôn ngữ; 500 khi chưa có bản nào.
-- [ ] Story 17: SEO của trang tuyến · fe-dev · level standard · seo: USR-ROUT02
+- [ ] PCAR-73 Story 17: SEO của trang tuyến · fe-dev · level standard · seo: USR-ROUT02
   - AC26, AC27 (`noindex`), AC30 (phần web: slug cũ của seed trả 308), AC31; mục SEO, USR-ROUT02, mục "Kiểm" 3–9:
     - `[slug]/page.tsx`: `generateMetadata`, `permanentRedirect`;
     - `structured-data.ts`: WebPage, BreadcrumbList, ImageObject, Product, Offer;
     - `src/lib/seo/share-image.ts`: ảnh bìa làm `og:image`, ảnh của PCAR-8 khi tuyến chưa có ảnh.
-- [ ] Story 18: Bộ chọn ngôn ngữ trên trang tuyến · fe-dev · level standard · seo: USR-ROUT02
+- [ ] PCAR-74 Story 18: Bộ chọn ngôn ngữ trên trang tuyến · fe-dev · level standard · seo: USR-ROUT02
   - AC28; mục "Bộ chọn ngôn ngữ trên trang tuyến": `src/app/[locale]/layout.tsx`, `src/components/language-list.tsx`, `src/components/use-language-switcher.ts`, `site-header.tsx` và `mobile-menu.tsx` (đưa map xuống).
 
 Ở api, BE của Story 11 chờ Task 3, Task 9 và Task 6, vì web phải nhận tag `routes` trước. BE của Story 12 chờ BE của Story 11, vì cùng file.
@@ -791,7 +791,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
 
 ### Phase 4: Trang chủ: menu, footer và thanh nhắn tin
 
-- [ ] Story 19: Mục "Routes" của menu và cột "Popular routes" · fe-dev · level standard · seo: USR-HOME01, USR-ROUT01, USR-ROUT02
+- [ ] PCAR-75 Story 19: Mục "Routes" của menu và cột "Popular routes" · fe-dev · level standard · seo: USR-HOME01, USR-ROUT01, USR-ROUT02
   - AC15, AC14 (footer không có cột khi danh sách trống); USR-HOME01.3, USR-HOME01.16, USR-HOME01.30, và cùng các khối đó ở mọi trang:
     - `src/features/site/components/site-header.tsx`;
     - `src/features/site/components/main-nav.tsx`: client, `aria-current` theo `usePathname`;
@@ -799,7 +799,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
     - `site-footer.tsx` và CSS module;
     - `layout.tsx`.
   - Sửa E2E AC2, AC3, AC6 của PCAR-8.
-- [ ] Story 20: Thanh nhắn tin: các ô và nút · fe-dev · level standard · seo: USR-HOME01
+- [ ] PCAR-76 Story 20: Thanh nhắn tin: các ô và nút · fe-dev · level standard · seo: USR-HOME01
   - AC1, AC4, AC7, AC8, AC9, AC10, AC12; USR-HOME01.22–USR-HOME01.29; NFR4, NFR12, NFR23. Mục "Thanh nhắn tin":
     - `src/features/message-bar/components/message-bar.tsx`;
     - `src/features/message-bar/components/message-bar-form.tsx`: nút mở `wa.me/<số>`; tin soạn sẵn ở Story 21;
@@ -808,7 +808,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
     - `src/features/site/components/home-hero.tsx`.
   - Sửa E2E AC1 của PCAR-8.
   - Kiểm: JS thêm vào `/en` ≤ 10 KB sau nén (`analyze:output`); `perf:lighthouse` của `/en` và `/ja` đạt trước khi mở PR.
-- [ ] Story 21: Tin nhắn WhatsApp soạn sẵn và sự kiện · fe-dev · level standard · seo: USR-HOME01
+- [ ] PCAR-77 Story 21: Tin nhắn WhatsApp soạn sẵn và sự kiện · fe-dev · level standard · seo: USR-HOME01
   - AC2, AC3, AC5, AC6, AC11, và lại AC12 với tin đầy đủ; NFR12, NFR22:
     - `src/features/message-bar/model/build-message.ts`;
     - `src/features/message-bar/model/match-airport.ts`;
@@ -827,7 +827,7 @@ Story 19 chờ Story 18 (cùng `layout.tsx`, header, menu mobile) và Story 11. 
 
 ### Phase 5: Admin
 
-- [ ] Story 22: Tỷ giá USD trong admin (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `exchange-rate:manage` (AC44)
+- [ ] PCAR-78 Story 22: Tỷ giá USD trong admin (Sub-task BE PCAR-79, FE PCAR-80) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `exchange-rate:manage` (AC44)
   - AC45, AC44 (tỷ giá), AC38 (mục "Tỷ giá"); ADM-SET02.1–ADM-SET02.9. API Contract "Tỷ giá".
   - BE:
     - `feature/exchangerate/controller/ExchangeRateController.java`;
@@ -841,7 +841,7 @@ Story 19 chờ Story 18 (cùng `layout.tsx`, header, menu mobile) và Story 11. 
     - `src/features/exchange-rate/model/usd-preview.ts`: cùng công thức và ví dụ như web;
     - các dòng đăng ký ở `src/app/routes.tsx`, `src/config/paths.ts`, `src/lib/api/endpoints.ts`, `src/components/shell/shell-nav.ts`.
   - E2E qua hai app: `e2e/exchange-rate.spec.ts`.
-- [ ] Story 23: Địa điểm trong admin: danh sách và form (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `place:manage`, và gắn, thôi dùng ảnh trong transaction (NFR17) · effort xhigh: gắn ảnh sai thì việc dọn xóa ảnh đang hiện sau 24 giờ
+- [ ] PCAR-81 Story 23: Địa điểm trong admin: danh sách và form (Sub-task BE PCAR-82, FE PCAR-83) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `place:manage`, và gắn, thôi dùng ảnh trong transaction (NFR17) · effort xhigh: gắn ảnh sai thì việc dọn xóa ảnh đang hiện sau 24 giờ
   - AC35 (trừ ô ảnh), AC36, AC23 (đoạn "Đón sân bay" của sân bay), AC44 (địa điểm), AC38 (mục "Địa điểm"); ADM-ROUT03.1–ADM-ROUT03.9, ADM-ROUT04.1–ADM-ROUT04.7, ADM-ROUT04.9–ADM-ROUT04.16. API Contract "Địa điểm của admin", trừ `DELETE`.
   - BE:
     - `feature/place/domain/Place.java`: entity, bản dịch là `@ElementCollection`;
@@ -856,19 +856,19 @@ Story 19 chờ Story 18 (cùng `layout.tsx`, header, menu mobile) và Story 11. 
     - `src/features/places/components/place-form.tsx`: tab 6 ngôn ngữ, nhóm "Đón sân bay", tóm tắt lỗi, báo lưu đè;
     - các dòng đăng ký route, đường dẫn, endpoint và mục sidebar.
   - Sửa E2E AC8, AC10 của PCAR-8. E2E qua hai app: AC36.
-- [ ] Story 24: Ảnh của địa điểm trong admin · fe-dev · level heavy: đổi CSP và giới hạn body ở Caddy của admin (NFR13, NFR14)
+- [ ] PCAR-84 Story 24: Ảnh của địa điểm trong admin · fe-dev · level heavy: đổi CSP và giới hạn body ở Caddy của admin (NFR13, NFR14)
   - AC35 (ô ảnh), AC41 (ảnh sai, trên form địa điểm); ADM-ROUT04.8:
     - `src/features/images/api/images.ts`;
     - `src/features/images/components/image-upload.tsx`: chọn, xem trước bằng `URL.createObjectURL`, tải lên ngay, khóa nút Lưu khi đang tải, lỗi;
     - `place-form.tsx`;
     - `apps/admin/Caddyfile`: `request_body max_size 11MB` cho `/api/*`; `img-src` thêm `blob:`.
   - Kiểm image của admin chạy ở máy (`docker build`, `docker run`): console không có lỗi CSP khi xem trước ảnh.
-- [ ] Story 25: Xóa địa điểm (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: xóa dữ liệu có thật
+- [ ] PCAR-85 Story 25: Xóa địa điểm (Sub-task BE PCAR-86, FE PCAR-87) · be-dev, fe-dev (Sub-task) · level heavy: xóa dữ liệu có thật
   - AC37, AC44 (`DELETE`); ADM-ROUT04.17, ADM-ROUT04.18.
   - BE: `AdminPlaceController` (`DELETE`); `PlaceService`: 409 `PLACE_IN_USE` với các tuyến, ảnh thôi dùng, lỗi khóa ngoại khi đua cũng thành 409; `ErrorCode`.
   - FE admin: `place-edit-route.tsx` (vùng xóa, thông báo không xóa được), `confirm-dialog.tsx` của Task 2, `places.ts`.
   - E2E qua hai app: đổi tên địa điểm thì web đổi trong 30 giây; xóa địa điểm đang dùng bị từ chối.
-- [ ] Story 26: Danh sách tuyến trong admin và thứ tự (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `route:manage` (AC44)
+- [ ] PCAR-88 Story 26: Danh sách tuyến trong admin và thứ tự (Sub-task BE PCAR-89, FE PCAR-90) · be-dev, fe-dev (Sub-task) · level heavy: API ghi mới có quyền `route:manage` (AC44)
   - AC39, AC38 (mục "Tuyến xe" trên "Địa điểm"), AC44 (`GET` danh sách, `route-order`); ADM-ROUT01.1–ADM-ROUT01.13.
   - BE:
     - `feature/route/controller/AdminRouteController.java`: `GET` danh sách, `PUT route-order`;
@@ -882,7 +882,7 @@ Story 19 chờ Story 18 (cùng `layout.tsx`, header, menu mobile) và Story 11. 
     - `src/features/routes/components/route-list.tsx`: dòng, Lên, Xuống, Lưu thứ tự;
     - các dòng đăng ký route, đường dẫn, endpoint và mục sidebar.
   - E2E qua hai app: AC39.
-- [ ] Story 27: Thêm và sửa tuyến (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level heavy: một lần lưu ghi giá, slug và trạng thái của trang đang lập chỉ mục, và gắn, thôi dùng ảnh bìa · effort xhigh: một lần lưu sai làm mất bản dịch ở tab khác, làm trang đang lập chỉ mục trả 404, hay để việc dọn xóa ảnh bìa đang hiện
+- [ ] PCAR-91 Story 27: Thêm và sửa tuyến (Sub-task BE PCAR-92, FE PCAR-93) · be-dev, fe-dev (Sub-task) · level heavy: một lần lưu ghi giá, slug và trạng thái của trang đang lập chỉ mục, và gắn, thôi dùng ảnh bìa · effort xhigh: một lần lưu sai làm mất bản dịch ở tab khác, làm trang đang lập chỉ mục trả 404, hay để việc dọn xóa ảnh bìa đang hiện
   - AC40, AC41, AC42, AC43, AC44 (`GET` một tuyến, `POST`, `PUT`); ADM-ROUT02.1–ADM-ROUT02.25.
   - BE:
     - `feature/route/domain/Route.java`: entity, giá, điểm dừng có `@OrderColumn`, bản dịch;
@@ -897,7 +897,7 @@ Story 19 chờ Story 18 (cùng `layout.tsx`, header, menu mobile) và Story 11. 
     - `src/features/routes/model/route-form-schema.ts`: luật của AC41, đọc giá;
     - `routes.ts`: `GET` một tuyến, `POST`, `PUT`, lỗi 400, 409 về từng ô.
   - E2E qua hai app: AC40, AC42, AC43.
-- [ ] Story 28: Đổi slug và chuyển hướng 308 · be-dev · level heavy: URL đã lập chỉ mục · effort xhigh: chuyển hướng sai tạo vòng lặp, trỏ sang tuyến khác, hay làm Google mất trang
+- [ ] PCAR-94 Story 28: Đổi slug và chuyển hướng 308 · be-dev · level heavy: URL đã lập chỉ mục · effort xhigh: chuyển hướng sai tạo vòng lặp, trỏ sang tuyến khác, hay làm Google mất trang
   - AC30; NFR18; mục Database Changes, phần Chuyển hướng slug: `AdminRouteService`, `feature/route/repository/RouteSlugRedirectRepository.java`.
   - Test:
     - đổi slug hai lần thì cả hai slug cũ chuyển một bước;
@@ -931,7 +931,7 @@ Các item cùng sửa `routes.tsx`, `paths.ts`, `endpoints.ts`, `shell-nav.ts` m
 
 ### Phase 6: Hoàn tất
 
-- [ ] Story 29: Ngôn ngữ và accessibility của các trang mới · fe-dev · level standard · seo: USR-HOME01, USR-ROUT01, USR-ROUT02
+- [ ] PCAR-95 Story 29: Ngôn ngữ và accessibility của các trang mới · fe-dev · level standard · seo: USR-HOME01, USR-ROUT01, USR-ROUT02
   - AC33, AC34; NFR24:
     - `apps/web/e2e/routes-accessibility.spec.ts`: axe ở 4 tổ hợp theme cho danh sách, trang tuyến và trang chủ có thanh nhắn tin; không tên khóa thô ở 6 ngôn ngữ; không file font CJK;
     - `apps/admin/e2e/routes-accessibility.spec.ts`: axe ở sáng và tối cho các trang mới của admin;
