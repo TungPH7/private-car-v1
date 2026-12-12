@@ -34,9 +34,16 @@ Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn đồng ý ngày 2026
 
 | Code | Name | App | Route | Epic | State |
 |---|---|---|---|---|---|
-| USR-HOME01 | Trang chủ | web | `/{locale}` | PCAR-8 | dùng |
+| USR-HOME01 | Trang chủ | web | `/{locale}` | PCAR-8, PCAR-52 | dùng |
 | ADM-SET01 | Theme dịp lễ | admin | `/settings/holiday-theme` | PCAR-8 | dùng |
 | USR-ERR01 | Không tìm thấy trang (404) | web | `/{locale}/*` | PCAR-8 | dùng |
 | ADM-AUTH01 | Đăng nhập | admin | `/login` | PCAR-8 | dùng |
 | ADM-ERR01 | Không tìm thấy trang | admin | `*` | PCAR-8 | dùng |
 | ADM-ERR02 | Không có quyền | admin | `/access-denied` | PCAR-8 | dùng |
+| USR-ROUT01 | Danh sách tuyến | web | `/{locale}/routes` | PCAR-52 | dùng |
+| USR-ROUT02 | Trang tuyến | web | `/{locale}/routes/{slug}` | PCAR-52 | dùng |
+| ADM-ROUT01 | Tuyến xe | admin | `/routes` | PCAR-52 | dùng |
+| ADM-ROUT02 | Thêm hoặc sửa tuyến | admin | `/routes/:routeId` | PCAR-52 | dùng |
+| ADM-ROUT03 | Địa điểm | admin | `/places` | PCAR-52 | dùng |
+| ADM-ROUT04 | Thêm hoặc sửa địa điểm | admin | `/places/:placeId` | PCAR-52 | dùng |
+| ADM-SET02 | Tỷ giá | admin | `/settings/exchange-rate` | PCAR-52 | dùng |
