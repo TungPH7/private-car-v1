@@ -16,8 +16,8 @@ Epic này làm ra:
 1. **Tài liệu duyệt ở cổng ①:**
    - SPEC này. Yêu cầu phi chức năng do sa viết dưới Objective; các NFR của PCAR-8 vẫn áp cho mọi item. Mục SEO do seo viết cho các màn hình của web.
    - `design.md` do ux viết cạnh file này, gồm: thanh nhắn tin trên hero của USR-HOME01; menu chính và cột "Popular routes" của USR-HOME01; trang danh sách tuyến; trang tuyến; các trang Tuyến xe, Địa điểm và Tỷ giá của admin. ux lấy mã màn hình mới trong vùng ROUT và SET, theo `docs/design-system/screens.md`.
-2. **Tài liệu duyệt ở cổng ②,** do sa viết: `plan.md`, có lược đồ dữ liệu theo ADR-0005 (`app.locales` và các bảng bản dịch đầu tiên) và ADR cho nơi lưu ảnh (Q6).
-3. **Các item con của Epic:** chạy trên Development với dữ liệu thử, rồi lên Production sau Epic 3 "Sao lưu và khôi phục DB của Production" (NFR23 của PCAR-8; Q14).
+2. **Tài liệu duyệt ở cổng ②,** do sa viết: `plan.md`, có lược đồ dữ liệu theo ADR-0005 (`app.locales` và các bảng bản dịch đầu tiên) và ADR cho nơi lưu ảnh (quyết định "Ảnh" của story Tuyến xe trong admin).
+3. **Các item con của Epic:** chạy trên Development với dữ liệu thử, rồi lên Production sau Epic 3 "Sao lưu và khôi phục DB của Production" (NFR23 của PCAR-8; mục Quyết định chung).
 
 Thành công là khi:
 
@@ -27,15 +27,17 @@ Thành công là khi:
 
 Mục tiêu G1 (top 3 Google tự nhiên) đo sau ra mắt, như ở product.md.
 
+Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14 của SPEC. Các quyết định đó nằm dưới story liên quan, ở phần "Quyết định", và ở mục Quyết định chung.
+
 Ý tưởng bố cục cho ux nằm ở mục Constraints › Thiết kế của Epic. Chúng lấy từ các mẫu bạn chọn trên Pinterest ngày 2026-12-12, và ux chỉ lấy cách bố cục: màu, chữ và kính theo design system Lantern Drivers Web, và admin theo giao diện `cirrel`. Khi một ý tưởng khác phạm vi của SPEC này, SPEC thắng:
 
 - dải cam kết và hero đầy đủ là việc của Epic 12;
-- chip "tuyến phổ biến" chờ Q12;
+- chip "tuyến phổ biến" dưới thanh nhắn tin không làm ở Epic này (story Thanh nhắn WhatsApp ở trang chủ);
 - thẻ tuyến hiện giá của cả hai loại xe (AC13), không chỉ giá "từ".
 
 ### Thuật ngữ
 
-- **Địa điểm:** một nơi trong danh mục Địa điểm của admin (Q2), như thành phố, sân bay hay điểm tham quan. Một tuyến đi từ một địa điểm tới một địa điểm khác, và có thể dừng ở các địa điểm khác dọc đường.
+- **Địa điểm:** một nơi trong danh mục Địa điểm của admin (story Địa điểm trong admin), như thành phố, sân bay hay điểm tham quan. Một tuyến đi từ một địa điểm tới một địa điểm khác, và có thể dừng ở các địa điểm khác dọc đường.
 - **Sân bay:** địa điểm có dấu "sân bay" trong admin.
 - **Tuyến hiện ở một ngôn ngữ:** tuyến ở trạng thái Hiện, bản dịch của ngôn ngữ đó ở trạng thái Đã đăng, và tuyến có ít nhất một giá. Một tuyến không hiện ở một ngôn ngữ thì không có ở đâu trên web của ngôn ngữ đó: danh sách, footer, gợi ý của thanh nhắn tin, thẻ tuyến khác, sitemap.
 - **Nút liên hệ đã có:** các kênh liên hệ của cấu hình thương hiệu (PCAR-8), mở bằng link theo mẫu cố định, không có tin soạn sẵn.
@@ -53,6 +55,7 @@ Các quyết định bạn đã chốt ở intake, áp cho cả Epic:
 - Tuyến và giá thật do bạn nhập qua admin sau khi Epic lên Production. Không giá thật nào nằm trong code, migration hay seed.
 - Giữ nền của PCAR-8: URL và ngôn ngữ (ADR-0004), bản dịch mỗi ngôn ngữ một slug (ADR-0005), design system Liquid Glass của web, giao diện `cirrel` của admin, mobile-first, các NFR hiệu năng và các check chặn của CI.
 - SEO làm trước bằng tiếng Anh, tiếng Hàn và tiếng Pháp, cho các từ khóa "Da Nang to Hoi An private car", "Hue to Hoi An private car" và "Da Nang airport transfer".
+- **Epic 3 "Sao lưu và khôi phục DB của Production"** chưa có trên Jira: ngày 2026-12-12, space PCAR chỉ có hai Epic, PCAR-8 và PCAR-52. Bạn tạo Epic 3 bằng `/ao-intake` sau khi Epic này qua cổng ②, vì kit chỉ soạn một Epic một lúc. Epic 3 phải Done trước khi bản chứa Epic này tới cổng ⑤; Epic này không chờ Epic 3 ở các cổng trước đó (bạn đồng ý ngày 2026-12-12, Q14).
 
 ### Story: Thanh nhắn WhatsApp ở trang chủ
 
@@ -61,6 +64,14 @@ Là khách, tôi muốn nhập Từ, Đến, Thời gian đón và Số khách �
 Quyết định:
 
 - Thanh này thay thanh tìm chuyến "See prices" của thiết kế PCAR-8: nút mở WhatsApp, không dẫn tới trang giá (bạn chỉnh ở câu 1 của phỏng vấn intake). Epic này chỉ thêm thanh vào hero hiện có; hero đầy đủ là Epic 12.
+- **Khi chưa có số WhatsApp hợp lệ,** thanh không hiện, như kênh liên hệ trống ở AC31 của PCAR-8 (AC10). Vì vậy Production chưa có thanh này cho tới khi bạn cho số thật (Q3).
+- **Gợi ý của ô Từ và ô Đến** là tên các địa điểm là điểm đi hay điểm đến của các tuyến hiện ở ngôn ngữ trang, viết ở ngôn ngữ đó (AC4). Không gợi ý điểm dừng hay nơi nào khác (Q1).
+- **Ô trống:** không ô nào bắt buộc. Bấm nút luôn mở WhatsApp, và ô trống vẫn có dòng của nó trong tin, để trống cho khách điền trong chat (AC6; Q4).
+- **Số khách** mặc định là 2, từ 1 tới 20; nhóm đông hơn thì khách nói trong chat (AC8; Q4).
+- **Ô Thời gian đón** (Q5):
+  - là ô chọn ngày và giờ của trình duyệt, không cho chọn hay gửi thời điểm đã qua (AC7);
+  - giờ là giờ ở nơi đón, tức giờ Việt Nam. "Đã qua" tính theo giờ Việt Nam, không theo giờ của máy khách, vì khách ở Hàn hay ở Pháp đặt từ trước chuyến đi.
+- **Không có chip "tuyến phổ biến"** dưới thanh ở Epic này (Q12). Trang chủ là trang đo của CI: ảnh nhỏ trong màn hình đầu thêm byte, và có thể thành LCP. Chip cũng cần thêm một lựa chọn "tuyến phổ biến" trong admin. Epic 12 xét chip này cùng hero đầy đủ.
 - **Link:**
   - dựng theo mẫu `https://wa.me/<số>?text=<tin nhắn đã mã hóa URL>`;
   - số lấy từ kênh WhatsApp của cấu hình thương hiệu (NFR11 của PCAR-8);
@@ -69,10 +80,10 @@ Quyết định:
   - viết theo ngôn ngữ của trang khách đang xem;
   - tên thương hiệu lấy từ cấu hình;
   - không có giá, không có link trang;
-  - thời gian đón viết theo quy ước ngày giờ của ngôn ngữ trang, đồng hồ 24 giờ, không ghi múi giờ (Q5).
+  - thời gian đón viết theo quy ước ngày giờ của ngôn ngữ trang, đồng hồ 24 giờ, không ghi múi giờ.
 - **Dòng tóm tắt tiếng Anh:**
   - có ở cuối tin trên mọi trang trừ `/en`, để bạn đọc nhanh dù khách viết bằng tiếng gì;
-  - trang `/en` không có dòng này, vì cả tin đã là tiếng Anh (Q4);
+  - trang `/en` không có dòng này, vì cả tin đã là tiếng Anh (AC3; Q4);
   - dùng tên tiếng Anh của địa điểm khi ô khớp tên một địa điểm; không khớp thì giữ nguyên chữ khách gõ;
   - viết `{fromEn} → {toEn}` khi có cả Từ và Đến, `from {fromEn}` khi chỉ có Từ, `to {toEn}` khi chỉ có Đến;
   - phần nào trống thì bỏ cùng dấu phẩy của nó;
@@ -111,15 +122,15 @@ Tiêu chí:
   - kính của thanh theo AC28 và AC29 của PCAR-8: thành nền đặc khi máy giảm độ trong suốt, giảm chuyển động, hay là máy yếu.
 - AC2: Given trang `/vi` và cấu hình có tên thương hiệu "Lantern Drivers", When khách nhập Từ "Huế", Đến "Hội An", Thời gian đón 15/12/2026 08:00 và Số khách 2, rồi bấm "Nhắn WhatsApp", Then một tab mới mở `https://wa.me/<số WhatsApp của cấu hình>` với tham số `text` đúng bằng tin của ví dụ trên.
 - AC3: Given cùng chuyến đó, When bấm ở `/en`, Then tin là bản en của bảng và không có dòng tóm tắt. When bấm ở `/ko`, `/zh`, `/ja` hay `/fr`, Then mọi dòng trước dòng cuối viết bằng ngôn ngữ của trang và không có tên khóa thô; dòng cuối là dòng tóm tắt tiếng Anh.
-- AC4: Given có tuyến hiện ở ngôn ngữ trang, When khách gõ vào ô Từ hay ô Đến, Then ô gợi ý tên các địa điểm là điểm đi hay điểm đến của các tuyến đó, viết ở ngôn ngữ trang và khớp chữ đã gõ; ví dụ gõ "Hoi" ở `/en` thì có "Hoi An". Khách vẫn gõ được một nơi không có trong gợi ý, và tin dùng nguyên chữ đó (Q1).
+- AC4: Given có tuyến hiện ở ngôn ngữ trang, When khách gõ vào ô Từ hay ô Đến, Then ô gợi ý tên các địa điểm là điểm đi hay điểm đến của các tuyến đó, viết ở ngôn ngữ trang và khớp chữ đã gõ; ví dụ gõ "Hoi" ở `/en` thì có "Hoi An". Khách vẫn gõ được một nơi không có trong gợi ý, và tin dùng nguyên chữ đó.
 - AC5: Given ô Từ khớp một sân bay, như "Sân bay Đà Nẵng" ở `/vi` hay "da nang airport" ở `/en`, When bấm, Then tin có dòng số hiệu chuyến bay để trống, ngay sau dòng thời gian đón. Given ô Từ không khớp sân bay nào, Then tin không có dòng đó.
 - AC6: Given khách để trống ô Từ, ô Đến hay ô Thời gian đón, When bấm, Then WhatsApp vẫn mở:
   - dòng của ô trống vẫn có trong tin, để trống sau dấu hai chấm;
-  - dòng tóm tắt bỏ phần đó. Ví dụ chỉ có Đến "Hội An" và 2 khách thì dòng tóm tắt là `Private car request: to Hoi An, 2 passengers.` (Q4).
-- AC7: Given ô Thời gian đón, When khách mở bộ chọn ngày giờ, Then không chọn được thời điểm trước lúc này theo giờ Việt Nam. When khách nhập tay một thời điểm đã qua rồi bấm nút, Then ô báo lỗi bằng ngôn ngữ trang, focus về ô đó, và WhatsApp không mở (Q5).
-- AC8: Given ô Số khách, When trang tải, Then giá trị là 2. When bấm "−" hay "+", Then số đổi trong khoảng 1 tới 20; nút "−" tắt ở 1, và nút "+" tắt ở 20 (Q4).
+  - dòng tóm tắt bỏ phần đó. Ví dụ chỉ có Đến "Hội An" và 2 khách thì dòng tóm tắt là `Private car request: to Hoi An, 2 passengers.`.
+- AC7: Given ô Thời gian đón, When khách mở bộ chọn ngày giờ, Then không chọn được thời điểm trước lúc này theo giờ Việt Nam. When khách nhập tay một thời điểm đã qua rồi bấm nút, Then ô báo lỗi bằng ngôn ngữ trang, focus về ô đó, và WhatsApp không mở.
+- AC8: Given ô Số khách, When trang tải, Then giá trị là 2. When bấm "−" hay "+", Then số đổi trong khoảng 1 tới 20; nút "−" tắt ở 1, và nút "+" tắt ở 20.
 - AC9: Given ô Từ là "Huế" và ô Đến là "Hội An", When bấm nút đổi chiều ⇄, Then ô Từ là "Hội An" và ô Đến là "Huế".
-- AC10: Given kênh WhatsApp không có giá trị hợp lệ trong cấu hình, When mở trang chủ, Then thanh nhắn tin không hiện, và hero như trước Epic này (Q3; AC31 của PCAR-8).
+- AC10: Given kênh WhatsApp không có giá trị hợp lệ trong cấu hình, When mở trang chủ, Then thanh nhắn tin không hiện, và hero như trước Epic này (AC31 của PCAR-8).
 - AC11: Given web có mã GA4 và Google Ads, When bấm "Nhắn WhatsApp" và WhatsApp mở, Then:
   - web gửi một sự kiện `generate_lead` có `lead_source` là `whatsapp` và `lead_location` riêng của thanh nhắn tin; sa đặt tên giá trị này trong plan;
   - sự kiện không mang chữ khách nhập hay nội dung tin (NFR20 của PCAR-8);
@@ -137,7 +148,10 @@ Là khách, tôi muốn xem danh sách tuyến với giá xe 4 và 7 chỗ, đ�
 
 Quyết định:
 
-- Đường dẫn là `/{locale}/routes` (Q9).
+- **Đường dẫn** (Q9):
+  - `/{locale}/routes` cho danh sách, và `/{locale}/routes/{slug}` cho trang tuyến; segment `routes` giữ nguyên ở mọi ngôn ngữ;
+  - slug do bạn nhập cho từng ngôn ngữ, chỉ gồm chữ Latin thường không dấu, số và gạch ngang (ADR-0005), kể cả ở bản ko, zh, ja;
+  - seo xác nhận ở mục SEO trước cổng ①, hay đề xuất cách khác ở đó, như dịch segment ở `vi` và `fr`, vì đổi sau khi trang đã lập chỉ mục là khó.
 - Tuyến xếp theo thứ tự bạn đặt trong admin. Ở Epic này danh sách không có bộ lọc hay phân trang, vì số tuyến còn nhỏ.
 - **Menu và footer:** PCAR-8 quyết header, menu và footer chỉ link tới trang đã có, và menu chính hiện cùng Epic làm trang đầu tiên của nó. Epic này làm trang đó, nên:
   - menu chính của header desktop và menu mobile hiện mục "Routes";
@@ -169,15 +183,15 @@ Là khách, tôi muốn mở trang của một tuyến, để xem giá theo lo�
 
 Quyết định:
 
-- Đường dẫn là `/{locale}/routes/{slug}`, với slug của ngôn ngữ đó (ADR-0004, ADR-0005, Q9).
+- Đường dẫn là `/{locale}/routes/{slug}`, với slug của ngôn ngữ đó (ADR-0004, ADR-0005; quyết định "Đường dẫn" của story Danh sách tuyến).
 - **Ảnh:**
   - mỗi tuyến có một ảnh bìa, dùng ở thẻ và ở đầu trang;
   - mỗi điểm dừng dùng ảnh của địa điểm đó;
   - Epic này không có bộ ảnh nhiều tấm (Q6).
-- "Hợp cho tối đa N khách" là 3 khách với xe 4 chỗ và 6 khách với xe 7 chỗ, nằm trong chuỗi giao diện (Q8).
+- "Hợp cho tối đa N khách" là 3 khách với xe 4 chỗ và 6 khách với xe 7 chỗ, để còn chỗ cho hành lý (Q8). Số nằm trong chuỗi giao diện, không chỉnh trong admin; Epic 7 (đội xe) có thể chuyển nó vào admin.
 - **Liên hệ:**
   - trang có các nút liên hệ đã có, mở kênh như ở header, không có tin soạn sẵn: tin soạn sẵn từ trang tuyến là việc của Epic 8;
-  - trên điện thoại, một thanh cố định ở đáy màn hình giữ các nút đó (Q11).
+  - trên điện thoại, một thanh cố định ở đáy màn hình giữ các nút đó, chỉ ở trang tuyến (Q11). Thiết kế của intake có thanh này, còn "nút liên hệ nổi" của cả site là việc của Epic 8: Epic 8 thay thanh này bằng nút nổi chung.
 - **Cuối trang:**
   - có tối đa 3 thẻ tuyến khác cùng điểm đi, theo thứ tự của admin;
   - có link tới tuyến chiều ngược lại, khi tuyến đó có.
@@ -199,7 +213,7 @@ Tiêu chí:
   - link tới tuyến chiều ngược lại, khi tuyến đó hiện ở ngôn ngữ trang;
   - tối đa 3 thẻ tuyến khác cùng điểm đi;
   - dải kêu gọi với các nút liên hệ đã có.
-- AC21: Given điện thoại 390 px, When cuộn trang tuyến, Then thanh cố định ở đáy với các nút liên hệ đã có luôn thấy, và không che nội dung cuối trang. When bấm một nút liên hệ ở trang tuyến, Then kênh mở ngay, và web gửi `generate_lead` như AC36 của PCAR-8, với `lead_location` riêng cho mỗi vị trí mới; sa đặt tên các giá trị này trong plan (Q11).
+- AC21: Given điện thoại 390 px, When cuộn trang tuyến, Then thanh cố định ở đáy với các nút liên hệ đã có luôn thấy, và không che nội dung cuối trang. When bấm một nút liên hệ ở trang tuyến, Then kênh mở ngay, và web gửi `generate_lead` như AC36 của PCAR-8, với `lead_location` riêng cho mỗi vị trí mới; sa đặt tên các giá trị này trong plan.
 - AC22: Given web đã hiện danh sách tuyến và trang của một tuyến, When api không trả lời, Then hai trang đó vẫn trả 200 với dữ liệu cuối cùng web lấy được, như AC25 của PCAR-8.
 
 ### Story: Đón sân bay
@@ -249,7 +263,7 @@ Quyết định:
 - **Bản dịch thiếu:** trang tuyến chỉ có ở các ngôn ngữ có bản dịch Đã đăng (ADR-0005):
   - ngôn ngữ khác trả 404, và không có trong sitemap hay hreflang;
   - web không hiện bản tiếng Anh thay chỗ.
-- **Bộ chọn ngôn ngữ** trên trang tuyến đưa tới trang của cùng tuyến ở ngôn ngữ đã chọn, theo slug của ngôn ngữ đó. Ngôn ngữ chưa có bản dịch thì đưa tới danh sách tuyến của ngôn ngữ đó (Q10).
+- **Bộ chọn ngôn ngữ** trên trang tuyến đưa tới trang của cùng tuyến ở ngôn ngữ đã chọn, theo slug của ngôn ngữ đó. Ngôn ngữ chưa có bản dịch thì đưa tới danh sách tuyến của ngôn ngữ đó, thay vì tới trang 404 (AC28; Q10).
 - **Đổi slug:** đổi slug của một bản Đã đăng thì URL cũ chuyển 308 tới URL mới (ADR-0004). Epic này làm bảng chuyển hướng của tuyến.
 - Danh sách tuyến có ở cả 6 ngôn ngữ.
 - Theo quyết định của story CI chặn ngưỡng của PCAR-8, mỗi Epic thêm trang đích chính của nó vào các trang đo của CI; ở Epic này là trang tuyến.
@@ -295,14 +309,18 @@ Tiêu chí:
 
 Là chủ nhà xe, tôi muốn nhập mỗi địa điểm một lần, như thành phố, sân bay hay điểm tham quan, để dùng cho nhiều tuyến mà không phải gõ lại tên ở 6 ngôn ngữ. Màn hình: trang Địa điểm của admin; ux đặt mã trong vùng ROUT và chọn chỗ của nó trong sidebar.
 
-Quyết định (Q2):
+Quyết định:
 
+- **Địa điểm là một danh mục riêng của admin** (Q2). Tuyến chọn điểm đi, điểm đến và điểm dừng từ danh mục này. Nhờ vậy:
+  - gợi ý của thanh nhắn tin, việc nhận ra sân bay, link chiều ngược lại và thẻ cùng điểm đi dựa trên cùng một địa điểm;
+  - đoạn "Đón sân bay" soạn một lần cho mỗi sân bay, không phải cho mỗi tuyến;
+  - tên không phải gõ lại ở 6 ngôn ngữ cho mỗi tuyến.
 - **Một địa điểm có:**
   - tên ở cả 6 ngôn ngữ, bắt buộc;
   - dấu "sân bay";
   - một ảnh, và mô tả ngắn ở từng ngôn ngữ, không bắt buộc; web dùng chúng khi địa điểm là điểm dừng;
   - với sân bay: đoạn "Đón sân bay" ở từng ngôn ngữ, gồm đủ 3 mục hay để trống cả 3.
-- Giao diện của admin giữ tiếng Việt và tiếng Anh như PCAR-8; 6 ngôn ngữ là của nội dung. Admin không có nút dịch tự động: bạn dịch bằng AI bên ngoài rồi dán vào (Q13).
+- Giao diện của admin giữ tiếng Việt và tiếng Anh như PCAR-8; 6 ngôn ngữ là của nội dung. Admin không có nút dịch tự động: bạn dịch bằng AI bên ngoài rồi dán vào, như quyết định của PCAR-8 (Q13).
 - Địa điểm không có trang riêng trên web.
 
 Tiêu chí:
@@ -333,12 +351,16 @@ Quyết định:
   - giá gồm và giá không gồm, mỗi dòng một mục;
   - trạng thái Nháp hay Đã đăng.
 
-  seo nêu giới hạn độ dài và hướng dẫn nhập ở mục SEO. Giá gồm và giá không gồm soạn riêng cho từng tuyến (Q13).
+  seo nêu giới hạn độ dài và hướng dẫn nhập ở mục SEO.
+- **Giá gồm và giá không gồm** soạn riêng cho từng tuyến, không có danh sách chung cho mọi tuyến, vì phí cầu đường, vé tham quan và ghế trẻ em khác nhau theo tuyến (Q13). Nếu việc nhập lặp lại quá nhiều, một item sau thêm nút "chép từ tuyến khác".
 - Tuyến mới ở trạng thái Ẩn. Admin không xóa tuyến: bạn Ẩn tuyến thay cho xóa, để URL đã lập chỉ mục không mất bản ghi.
 - **Ảnh (Q6):**
+  - mỗi tuyến một ảnh bìa, và mỗi địa điểm một ảnh, dùng khi nó là điểm dừng; không có bộ ảnh nhiều tấm ở Epic này;
   - tải lên từ máy, dạng JPEG, PNG hay WebP, tối đa 10 MB;
   - web hiện bản đã thu nhỏ và nén;
-  - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm ở ngôn ngữ trang; admin không có ô nhập riêng cho nó.
+  - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm ở ngôn ngữ trang; admin không có ô nhập riêng cho nó. seo có thể đề xuất cách khác ở mục SEO;
+  - sa chọn nơi lưu và cách nén, và viết ADR trong plan. ADR tính tới đĩa VPS (ngày 2026-12-11 còn khoảng 8,4 GB trống, đã dùng 78%) và ước lượng dung lượng của MVP; không giữ file gốc khi bản nén đã đủ dùng. Epic 7 dùng lại nơi lưu này;
+  - trang Ảnh và video của admin (F10) vẫn chưa làm.
 - Mỗi lần lưu, web đổi theo trong 30 giây, không build lại, theo cách của theme dịp lễ ở PCAR-8.
 - **Sidebar:** nhãn nhóm Nội dung hiện cùng mục đầu tiên của nhóm (AC8, AC10 của PCAR-8). Epic này thêm mục "Tuyến xe" vào nhóm Nội dung, và mục "Tỷ giá" vào nhóm Cài đặt.
 
@@ -375,10 +397,11 @@ Tiêu chí:
 
 ### Story: Tỷ giá USD trong admin
 
-Là chủ nhà xe, tôi muốn đặt tỷ giá USD trong admin, để giá USD trên web theo đúng tỷ giá tôi chọn. Màn hình: trang Tỷ giá của nhóm Cài đặt (ux đặt mã trong vùng SET). Trang này không nằm trên trang Theme dịp lễ ADM-SET01 (Q7).
+Là chủ nhà xe, tôi muốn đặt tỷ giá USD trong admin, để giá USD trên web theo đúng tỷ giá tôi chọn. Màn hình: trang Tỷ giá của nhóm Cài đặt (ux đặt mã trong vùng SET).
 
 Quyết định:
 
+- Tỷ giá có một trang riêng "Tỷ giá" trong nhóm Cài đặt, với một ô và nút lưu (Q7). Intake đề xuất đặt ở ADM-SET01, nhưng ADM-SET01 là trang Theme dịp lễ, nên tỷ giá không nằm trên trang đó.
 - Tỷ giá là số đồng cho 1 USD, một số nguyên. Bạn tự cập nhật; web không gọi API tỷ giá.
 - Để trống thì web chỉ hiện VND (AC25). Production bắt đầu với tỷ giá trống, cho tới khi bạn đặt.
 
@@ -413,7 +436,7 @@ Tiêu chí:
 
 Giữ nền như README và Tech Stack của SPEC PCAR-8. SPEC này không chốt thư viện mới. sa chốt trong plan:
 
-- nơi lưu ảnh, và cách thu nhỏ và nén ảnh, có ADR (Q6);
+- nơi lưu ảnh, và cách thu nhỏ và nén ảnh, có ADR (quyết định "Ảnh" của story Tuyến xe trong admin);
 - widget của admin: chọn địa điểm, sắp thứ tự điểm dừng và tuyến, tab 6 ngôn ngữ, tải ảnh. SPEC của PCAR-8 đề xuất React Aria Components khi admin cần widget phức tạp;
 - thanh nhắn tin trên web: ưu tiên phần tử HTML gốc, như `input type="datetime-local"` và `datalist`, và ít JS phía khách, vì trang chủ là trang đo của AC39 của PCAR-8.
 
@@ -525,39 +548,15 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
 
 ## Open Questions
 
-Mình làm một mình nên chưa hỏi được bạn. Các câu dưới đây mình đề xuất câu trả lời, và SPEC đã viết theo đề xuất đó. Bạn đổi câu nào thì các AC nhắc tới câu đó đổi theo.
+Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý mọi đề xuất của Q1–Q14. Các quyết định đã ghi vào chỗ của chúng:
 
-- Q1. Gợi ý của ô Từ và ô Đến lấy từ đâu? Đề xuất: tên các địa điểm là điểm đi hay điểm đến của các tuyến hiện ở ngôn ngữ trang, viết ở ngôn ngữ đó (AC4). Không gợi ý điểm dừng hay nơi nào khác.
-- Q2. Địa điểm có là một danh mục riêng trong admin không? Đề xuất: có.
-  - Mỗi địa điểm (thành phố, sân bay, điểm tham quan) nhập một lần, với tên 6 ngôn ngữ, dấu "sân bay", ảnh, mô tả ngắn, và với sân bay, đoạn "Đón sân bay" 3 mục. Tuyến chọn điểm đi, điểm đến và điểm dừng từ danh mục này.
-  - Nhờ vậy, gợi ý của thanh nhắn tin, việc nhận ra sân bay, link chiều ngược lại và thẻ cùng điểm đi dựa trên cùng một địa điểm. Đoạn đón sân bay soạn một lần cho mỗi sân bay, không phải cho mỗi tuyến. Tên không phải gõ lại ở 6 ngôn ngữ cho mỗi tuyến.
-  - Cách khác: gõ tên điểm đi, điểm đến và điểm dừng trong từng tuyến, có một ô "điểm đón là sân bay" và đoạn đón sân bay trong từng tuyến. Admin ít màn hình hơn, nhưng bạn nhập lặp lại nhiều hơn.
-- Q3. Thanh nhắn tin làm gì khi chưa có số WhatsApp hợp lệ? Đề xuất: không hiện, như kênh liên hệ trống ở AC31 của PCAR-8 (AC10). Vì vậy Production chưa có thanh này cho tới khi bạn cho số thật.
-- Q4. Khách để trống một ô thì sao, và trang `/en` có dòng tóm tắt không? Đề xuất:
-  - không ô nào bắt buộc: bấm nút luôn mở WhatsApp, và ô trống vẫn có dòng của nó, để trống cho khách điền trong chat (AC6);
-  - Số khách mặc định là 2, từ 1 tới 20; nhóm đông hơn thì khách nói trong chat (AC8);
-  - trang `/en` không có dòng tóm tắt tiếng Anh, vì cả tin đã là tiếng Anh (AC3).
-- Q5. Ô Thời gian đón làm thế nào? Đề xuất:
-  - là ô chọn ngày và giờ của trình duyệt, không cho chọn hay gửi thời điểm đã qua (AC7);
-  - giờ là giờ ở nơi đón, tức giờ Việt Nam. "Đã qua" tính theo giờ Việt Nam, không theo giờ của máy khách, vì khách ở Hàn hay ở Pháp đặt từ trước chuyến đi;
-  - tin không ghi múi giờ.
-- Q6. Ảnh lưu ở đâu, và mỗi tuyến có bao nhiêu ảnh? Đề xuất:
-  - sa chọn nơi lưu và cách nén, và viết ADR trong plan. ADR tính tới đĩa VPS (ngày 2026-12-11 còn khoảng 8,4 GB trống, đã dùng 78%) và ước lượng dung lượng của MVP; không giữ file gốc khi bản nén đã đủ dùng. Epic 7 dùng lại nơi lưu này;
-  - mỗi tuyến một ảnh bìa, và mỗi địa điểm một ảnh, dùng khi nó là điểm dừng. Không có bộ ảnh nhiều tấm ở Epic này;
-  - ảnh tải lên là JPEG, PNG hay WebP, tối đa 10 MB;
-  - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm, không có ô nhập riêng ở 6 ngôn ngữ; seo có thể đề xuất khác ở mục SEO;
-  - trang Ảnh và video của admin (F10) vẫn chưa làm.
-- Q7. Tỷ giá đặt ở đâu trong admin? Đề xuất: một trang riêng "Tỷ giá" trong nhóm Cài đặt, có một ô (số đồng cho 1 USD) và nút lưu. Intake đề xuất đặt ở ADM-SET01, nhưng ADM-SET01 là trang Theme dịp lễ, nên mình đề xuất một trang riêng trong cùng nhóm. Ô để trống thì web chỉ hiện VND (AC45).
-- Q8. "Hợp cho tối đa N khách" ở thẻ giá là bao nhiêu? Đề xuất: 3 khách với xe 4 chỗ, 6 khách với xe 7 chỗ, để còn chỗ cho hành lý. Số nằm trong chuỗi giao diện, không chỉnh trong admin; Epic 7 (đội xe) có thể chuyển nó vào admin.
-- Q9. Đường dẫn của các trang tuyến là gì? Đề xuất:
-  - `/{locale}/routes` cho danh sách, và `/{locale}/routes/{slug}` cho trang tuyến; segment `routes` giữ nguyên ở mọi ngôn ngữ;
-  - slug do bạn nhập cho từng ngôn ngữ, chỉ gồm chữ Latin thường không dấu, số và gạch ngang (ADR-0005), kể cả ở bản ko, zh, ja;
-  - seo xác nhận, hay đề xuất cách khác ở mục SEO trước cổng ①, như dịch segment ở `vi` và `fr`, vì đổi sau khi trang đã lập chỉ mục là khó.
-- Q10. Trang tuyến làm gì ở ngôn ngữ chưa có bản dịch? Đề xuất: trả 404 theo ADR-0005. Bộ chọn ngôn ngữ trên trang tuyến đưa khách tới danh sách tuyến của ngôn ngữ đó, thay vì tới trang 404 (AC28).
-- Q11. Thanh cố định ở đáy trang tuyến trên điện thoại có làm ở Epic này không? Thiết kế của intake có thanh này, còn "nút liên hệ nổi" là việc của Epic 8. Đề xuất: làm, chỉ ở trang tuyến, với các nút liên hệ đã có, không tin soạn sẵn (AC21). Epic 8 thay nó bằng nút nổi chung của cả site.
-- Q12. Có làm hàng chip "tuyến phổ biến" dưới thanh nhắn tin không? Đề xuất: không làm ở Epic này. Trang chủ là trang đo của CI: ảnh nhỏ trong màn hình đầu thêm byte, và có thể thành LCP. Chip cũng cần thêm một lựa chọn "tuyến phổ biến" trong admin. Epic 12 xét chip này cùng hero đầy đủ.
-- Q13. Admin có nút dịch tự động không, và giá gồm, giá không gồm có một danh sách chung cho mọi tuyến không? Đề xuất: không cho cả hai ở Epic này.
-  - Bạn dịch bằng AI bên ngoài rồi dán vào 6 ngôn ngữ, như quyết định của PCAR-8.
-  - Giá gồm và không gồm soạn riêng cho từng tuyến, vì phí cầu đường, vé tham quan và ghế trẻ em khác nhau theo tuyến.
-  - Nếu việc nhập lặp lại quá nhiều, một item sau thêm nút "chép từ tuyến khác".
-- Q14. Epic 3 "Sao lưu và khôi phục DB của Production" chưa có trên Jira: ngày 2026-12-12, space PCAR chỉ có hai Epic, PCAR-8 và PCAR-52. Đề xuất: bạn tạo Epic 3 bằng `/ao-intake`, để nó Done trước khi bản chứa Epic này tới cổng ⑤. Epic này không chờ Epic 3 ở các cổng trước đó.
+- Q1 (gợi ý của ô Từ, Đến), Q3 (chưa có số WhatsApp), Q4 (ô trống, số khách, dòng tóm tắt ở `/en`), Q5 (ô Thời gian đón) và Q12 (không có chip "tuyến phổ biến"): story Thanh nhắn WhatsApp ở trang chủ.
+- Q2 (danh mục Địa điểm): story Địa điểm trong admin và story Đón sân bay.
+- Q6 (ảnh) và Q13 (giá gồm, không gồm soạn riêng cho từng tuyến): story Tuyến xe trong admin; nút dịch tự động của Q13: story Địa điểm trong admin.
+- Q7 (trang Tỷ giá riêng): story Tỷ giá USD trong admin.
+- Q8 (số khách tối đa của mỗi loại xe) và Q11 (thanh liên hệ cố định ở đáy trang tuyến): story Trang của một tuyến.
+- Q9 (đường dẫn và slug): story Danh sách tuyến. seo vẫn xác nhận ở mục SEO trước cổng ①.
+- Q10 (ngôn ngữ chưa có bản dịch): story Trang tuyến trên Google.
+- Q14 (Epic 3 chưa có trên Jira): mục Quyết định chung.
+
+Không AC nào đổi số hay đổi nội dung.
