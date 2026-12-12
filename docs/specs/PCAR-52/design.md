@@ -1,6 +1,6 @@
 # Design: Tuyến và giá: trang tuyến có SEO, giá xe 4 và 7 chỗ, thanh nhắn WhatsApp ở trang chủ
 
-> **Epic:** PCAR-52 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-52 · **Spec:** docs/specs/PCAR-52/spec.md · **Status:** Draft
+> **Epic:** PCAR-52 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-52 · **Spec:** docs/specs/PCAR-52/spec.md · **Status:** Approved 2026-12-12
 >
 > **Figma version:** none
 
