@@ -343,7 +343,7 @@ USR-ROUT01 · Danh sách tuyến · thẻ tuyến
 | |                                      |                                                 |
 | |                                      |                                                 |
 | |                                      |                                                 |
-| | [9] Huế -> Hội An                    |                                                 |
+| | [9] Huế -> Hội An                    |  Tên tuyến: H2 ở đây, H3 ở USR-ROUT02.18        |
 | | [10] ≈ 3 giờ · 120 km                |                                                 |
 | | [11] 4 chỗ         7 chỗ             |                                                 |
 | |      1.200.000 ₫   1.500.000 ₫       |                                                 |
@@ -452,7 +452,8 @@ blocks:
     content: >-
       Thẻ bo radius-xl, tỷ lệ 4:5, ẩn phần tràn, nền ld-photo khi chưa có ảnh. Chữ xếp từ dưới lên trên ảnh, padding
       space-4. Cả thẻ là một link: link nằm ở tên [9] và phủ cả thẻ bằng pseudo-element, nên thẻ có một tab stop và
-      chữ truy cập là tên tuyến. Thẻ này dùng lại ở USR-ROUT02.18.
+      chữ truy cập là tên tuyến. Thẻ này dùng lại ở USR-ROUT02.18, nên nhận cấp tiêu đề của [9] qua tham số: H2 ở danh
+      sách tuyến, H3 ở đó.
     behavior: >-
       Bấm thẻ mở USR-ROUT02 của tuyến, theo slug của ngôn ngữ trang (AC13). Rê chuột: ảnh phóng 1.03 trong dur-base với
       ease-out, chỉ bằng transform; giảm chuyển động thì không phóng. Focus: focus-ring quanh thẻ, bo theo thẻ.
@@ -481,8 +482,10 @@ blocks:
     name: Tên tuyến "Huế → Hội An"
     type: heading
     content: >-
-      H2 của thẻ: "điểm đi → điểm đến", tên địa điểm ở ngôn ngữ trang; cỡ 18px, dòng 24px, 800, màu on-blue (trắng) trên
-      lớp tối của [7]; text-wrap balance, tối đa hai dòng rồi dấu ba chấm.
+      Tiêu đề của thẻ: "điểm đi → điểm đến", tên địa điểm ở ngôn ngữ trang; cỡ 18px, dòng 24px, 800, màu on-blue (trắng)
+      trên lớp tối của [7]; text-wrap balance, tối đa hai dòng rồi dấu ba chấm. Cấp tiêu đề là tham số của thẻ: H2 ở danh
+      sách tuyến (USR-ROUT01), H3 ở "More routes from …" (USR-ROUT02.18), như mục "Cấp tiêu đề" của USR-ROUT02 trong mục
+      SEO của SPEC. Hai cấp trông giống nhau.
     ac: [AC13]
   10:
     name: Thời gian và quãng đường
@@ -547,7 +550,7 @@ blocks:
 
 ### USR-ROUT02 · Trang tuyến
 
-Trang đích của một tuyến, mobile-first. Đầu trang là ảnh bìa tràn ngang; nội dung là một tấm trượt đè lên mép dưới ảnh (trên điện thoại là chính nền trang với hai góc trên bo tròn, trên desktop là một thẻ nổi), có tên tuyến, giá "từ" ngay trong màn hình đầu, và các chip ngắn. Dưới đó là các khối theo thứ tự: giới thiệu, giá theo loại xe, giá gồm và không gồm, đón sân bay, điểm dừng, tuyến chiều ngược lại, tuyến khác cùng điểm đi, dải kêu gọi. Mọi khối đều có trong HTML của server (AC31).
+Trang đích của một tuyến, mobile-first. Đầu trang là ảnh bìa tràn ngang; nội dung là một tấm trượt đè lên mép dưới ảnh (trên điện thoại là chính nền trang với hai góc trên bo tròn, trên desktop là một thẻ nổi), có tên tuyến, giá "từ" ngay trong màn hình đầu, và các chip ngắn. Dưới đó là các khối theo thứ tự: giới thiệu (mở đầu bằng câu tóm tắt web tự dựng), giá theo loại xe, giá gồm và không gồm, đón sân bay, điểm dừng, tuyến chiều ngược lại, tuyến khác cùng điểm đi, dải kêu gọi. Mọi khối đều có trong HTML của server (AC31).
 
 Không có chữ trên ảnh bìa: tên tuyến và giá nằm trên nền trang, nên không phụ thuộc ảnh sáng hay tối. Ảnh bìa là LCP của trang (NFR4, AC32). Chuyển động trang trí chỉ có ở điểm dừng và dải kêu gọi, và luôn tắt khi máy bật giảm chuyển động.
 
@@ -570,7 +573,10 @@ USR-ROUT02 · Trang tuyến · desktop 1440 px, đầu trang
 | | [7] (4 chỗ) (7 chỗ) (Đón sân bay)                                                |         |
 | +----------------------------------------------------------------------------------+         |
 |                                                                                              |
-| [8] Giới thiệu: một đoạn do bạn soạn ở admin                                                 |
+| [8] Câu tóm tắt, web tự dựng (kiểu lead):                                                    |
+|     "Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000          |
+|     (~$46) per car, in a 4- or 7-seat car."                                                  |
+|     Đoạn giới thiệu bạn soạn ở admin (trống thì khối chỉ còn câu trên)                       |
 +----------------------------------------------------------------------------------------------+
 ```
 
@@ -604,7 +610,7 @@ USR-ROUT02 · Trang tuyến · desktop 1440 px, nội dung
 | o Hội An (điểm đến)                                                                          |
 |                                                                                              |
 | [17] Chiều ngược lại: Hội An -> Huế  >                                                       |
-| [18] MORE ROUTES FROM HUẾ, tối đa 3 thẻ                                                      |
+| [18] MORE ROUTES FROM HUẾ (H2), tối đa 3 thẻ, tên mỗi thẻ là H3                              |
 | +--------------------------+    +--------------------------+    +--------------------------+ |
 | | (ảnh)                    |    | (ảnh)                    |    | (ảnh)                    | |
 | | Huế -> Đà Nẵng           |    | Huế -> Lăng Cô           |    | Huế -> ...               | |
@@ -639,7 +645,12 @@ USR-ROUT02 · Trang tuyến · mobile 390 px, màn hình đầu
 ```text
 USR-ROUT02 · Trang tuyến · mobile 390 px, nội dung
 +--------------------------------------+
-| [8] Giới thiệu                       |
+| [8] Câu tóm tắt (web tự dựng):       |
+|     "Private car from Hue to Hoi An: |
+|     ≈ 3 hours, 120 km. Fixed price   |
+|     from ₫1,200,000 (~$46) per car,  |
+|     in a 4- or 7-seat car."          |
+|     Đoạn giới thiệu (nếu có)         |
 | [9] PRICES                           |
 | [10] 4 chỗ  1.200.000 ₫ (~$46)       |
 |      Hợp cho tối đa 3 khách          |
@@ -658,7 +669,7 @@ USR-ROUT02 · Trang tuyến · mobile 390 px, nội dung
 |      o [img] Đèo Hải Vân             |
 | [17] Chiều ngược lại >               |
 | [18] MORE ROUTES  (vuốt ngang)       |
-|      [thẻ][thẻ] ->                   |
+|      [thẻ][thẻ] ->  (tên thẻ là H3)  |
 | [19] Dải kêu gọi + nút liên hệ       |
 | [20] Footer, chừa chỗ cho thanh đáy  |
 +--------------------------------------+
@@ -737,14 +748,24 @@ blocks:
       là sân bay, như nhãn của thẻ tuyến). Xuống dòng khi không đủ chỗ, cách nhau space-2, cách [6] space-3.
     ac: [AC16, AC17]
   8:
-    name: Giới thiệu
+    name: Câu tóm tắt và giới thiệu
     type: text
     content: >-
-      Đoạn bạn soạn ở admin: body 16px/26px màu ink, rộng tối đa 68ch, nhiều đoạn thì mỗi đoạn một thẻ p cách
-      space-4. Cách [7] space-6.
+      Khối đầu tiên dưới phần tên tuyến ([3] đến [7]), cách [7] space-6, rộng tối đa 68ch, luôn hiện. Đứng đầu là câu tóm
+      tắt web tự dựng: một thẻ p kiểu lead (18px/29px) màu ink. Chữ của câu là dòng "Câu trả lời đầu trang" ở bảng chuỗi
+      cố định USR-ROUT02 trong mục SEO của SPEC; admin không có ô nhập cho câu này. Ví dụ ở en: "Private car from Hue to
+      Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car." Sau câu, cách space-4,
+      là đoạn giới thiệu bạn soạn ở admin: body 16px/26px màu ink, nhiều đoạn thì mỗi đoạn một thẻ p cách space-4. Khối
+      không bắt buộc nằm trong màn hình đầu trên điện thoại: màn hình đầu dành cho ảnh bìa, tên tuyến và giá (bạn chọn).
+    behavior: >-
+      Web điền câu từ điểm đi, điểm đến, thời gian, quãng đường, giá "từ" và các loại xe có giá; thời gian và giá viết theo
+      cùng bộ định dạng với [5] và [6]. Câu và đoạn giới thiệu đều có trong HTML của server, không cần JS.
     states:
-      đoạn giới thiệu trống: Không có khối.
-    ac: [AC31]
+      đoạn giới thiệu trống: Khối vẫn hiện, chỉ có câu tóm tắt.
+      chỉ một loại xe có giá: Câu chỉ nêu loại đó, như "in a 4-seat car." (AC16).
+      chưa có tỷ giá: Câu chỉ có giá VND, không có giá USD trong ngoặc (AC25).
+    a11y: Câu là thẻ p thường, không phải tiêu đề, và không ẩn khỏi mắt.
+    ac: [AC16, AC31]
   9:
     name: Khối giá
     type: section
@@ -854,7 +875,8 @@ blocks:
     type: list
     content: >-
       Section có H2 "More routes from Huế" (h2-sm, tên điểm đi ở ngôn ngữ trang), cách khối trên space-12. Tối đa 3 thẻ
-      USR-ROUT01.6 theo thứ tự của admin, trừ tuyến đang xem. Từ 900px lưới 3 cột, cách space-6. Dưới 900px một hàng
+      USR-ROUT01.6 theo thứ tự của admin, trừ tuyến đang xem. Tên mỗi thẻ là H3, không phải H2 như ở danh sách tuyến, vì
+      thẻ nằm dưới H2 của section này. Từ 900px lưới 3 cột, cách space-6. Dưới 900px một hàng
       vuốt ngang: scroll-snap-type x mandatory, mỗi thẻ rộng 78% khung, cách space-3, lề đầu và cuối bằng lề trang, thanh
       cuộn ẩn trên màn hình cảm ứng.
     states:
@@ -1830,6 +1852,7 @@ Các câu trả lời cho Q1, Q4 và Q5 thêm điều mà spec.md chưa nói (m�
 
 Ghi chú về các quyết định của ux (không phải câu hỏi):
 
+- Theo câu trả lời Q17 của mục SEO (bạn đồng ý ngày 2026-12-12), khối USR-ROUT02.8 mở đầu bằng câu tóm tắt web tự dựng và luôn hiện. Tên tuyến trên thẻ là H2 ở danh sách tuyến và H3 ở "More routes from …" (USR-ROUT01.9, USR-ROUT02.18).
 - Thẻ tuyến hiện giá của cả hai loại xe ở hai cột dưới tên và thời gian, thay cho "một giá ở góc dưới phải" của ý tưởng Pinterest, vì AC13 đòi giá của từng loại xe.
 - Thanh nhắn tin nằm trong dải ảnh ở đáy hero, không tràn xuống footer: dưới hero chưa có section nào (Epic 12), nên nửa tràn sẽ nằm trên nền phẳng và mất tác dụng của kính. Epic 12 có thể đẩy nó tràn xuống khi có section dưới hero.
 - Khi chưa có tuyến hiện ở ngôn ngữ trang mà đã có số WhatsApp hợp lệ, thanh nhắn tin vẫn hiện với danh sách gợi ý trống: ô Từ và Đến vẫn gõ tự do (AC4, AC6).
