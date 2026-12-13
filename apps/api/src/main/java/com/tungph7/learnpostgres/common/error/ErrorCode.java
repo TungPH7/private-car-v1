@@ -160,7 +160,20 @@ public enum ErrorCode {
   // ==== PCAR-8 Site settings ========================================
   // Mã theme không có trong app.holiday_themes. 400, không phải 404: đường dẫn có thật, chỉ giá trị
   // trong body sai (API Contract "Theme dịp lễ" của docs/specs/PCAR-8/plan.md).
-  HOLIDAY_THEME_UNKNOWN(HttpStatus.BAD_REQUEST, "Unknown holiday theme");
+  HOLIDAY_THEME_UNKNOWN(HttpStatus.BAD_REQUEST, "Unknown holiday theme"),
+
+  // ==== PCAR-52 Ảnh tải lên ==========================================
+  // API Contract "Ảnh" của docs/specs/PCAR-52/plan.md. Ba mã 400 là lỗi của ô ảnh: admin hiện
+  // chúng như lỗi 10 MB (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm cùng API tải lên.
+  // Các byte đầu không phải JPEG, PNG hay WebP: đuôi file và Content-Type không được tin.
+  IMAGE_TYPE_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Image type not supported"),
+  // Header khai trên 50 megapixel hay cạnh dài trên 10.000 px: từ chối trước khi giải mã.
+  IMAGE_DIMENSIONS_TOO_LARGE(HttpStatus.BAD_REQUEST, "Image dimensions too large"),
+  // Đúng signature nhưng không giải mã được: file hỏng, cắt cụt, hay giả dạng ảnh.
+  IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST, "Image could not be read"),
+  // Tạm thời: nơi lưu lỗi, hay chờ quá 30 giây để tới lượt xử lý. Không gì được lưu; gửi lại
+  // sau một lúc là được.
+  IMAGE_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage unavailable");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

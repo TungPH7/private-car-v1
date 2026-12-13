@@ -14,6 +14,11 @@ import org.springframework.http.HttpStatus;
  */
 public class ServiceUnavailableException extends BusinessException {
 
+  /** Khi không có lỗi gốc, như hết thời gian chờ tới lượt xử lý ảnh ({@code IMAGE_*}, PCAR-57). */
+  public ServiceUnavailableException(ErrorCode code, String detail) {
+    super(code, HttpStatus.SERVICE_UNAVAILABLE, detail, null);
+  }
+
   public ServiceUnavailableException(ErrorCode code, String detail, Throwable cause) {
     super(code, HttpStatus.SERVICE_UNAVAILABLE, detail, cause);
   }
