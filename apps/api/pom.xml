@@ -62,6 +62,9 @@
              the Spring Boot BOM to them. Approved by security in .ai-orchestrator/project.yaml (PCAR-56). -->
         <httpclient5.version>5.6.4</httpclient5.version>
         <httpcore5.version>5.4.3</httpcore5.version>
+        <!-- TwelveMonkeys ImageIO: the JPEG (CMYK, broken ICC) and WebP readers of the image normalizer (PCAR-57).
+             Approved at 3.15.3 by security in .ai-orchestrator/project.yaml; run dep-check again before moving it. -->
+        <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
     </properties>
 
     <dependencyManagement>
@@ -180,6 +183,19 @@
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>apache5-client</artifactId>
+        </dependency>
+
+        <!-- Image normalizer (PCAR-57, NFR7 and NFR13 of PCAR-52): ImageIO plugins, registered at startup with
+             ImageIO.scanForPlugins(). The JDK reads neither WebP nor CMYK JPEG. Pure Java, no native library. -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-jpeg</artifactId>
+            <version>${twelvemonkeys.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
 
         <!-- (Optional) test starter — folder 11 sẽ dùng đầy đủ -->
