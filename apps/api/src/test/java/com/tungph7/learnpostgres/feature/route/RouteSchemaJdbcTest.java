@@ -45,7 +45,8 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   /** Danh sách ngôn ngữ của web; test chạy ở {@code apps/api}. */
   private static final Path WEB_I18N = Path.of("..", "web", "src", "config", "i18n.ts");
 
-  private static final String VALID_KEY = "0123456789abcdef0123456789abcdef";
+  /** Một storage_key hợp lệ: 32 chữ hex thường. */
+  private static final String IMAGE_HEX = "0123456789abcdef0123456789abcdef";
 
   @Autowired JdbcClient jdbc;
 
@@ -335,13 +336,13 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Ảnh hợp lệ ghi được: id UUIDv7 và cột audit tự sinh, chưa gắn")
   void storesAValidImage() {
-    UUID id = insertImage(VALID_KEY);
+    UUID id = insertImage(IMAGE_HEX);
 
     Map<String, Object> row =
         jdbc.sql("SELECT * FROM app.images WHERE id = ?").param(id).query().singleRow();
     assertThat(id.version()).isEqualTo(7);
     assertThat(row)
-        .containsEntry("storage_key", VALID_KEY)
+        .containsEntry("storage_key", IMAGE_HEX)
         .containsEntry("attached_at", null)
         .containsEntry("retired_at", null)
         .containsEntry("version", 0L);
@@ -364,9 +365,9 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Hai ảnh cùng storage_key thì bị từ chối")
   void rejectsADuplicateStorageKey() {
-    insertImage(VALID_KEY);
+    insertImage(IMAGE_HEX);
 
-    assertRejectedBy("images_storage_key_unique", () -> insertImage(VALID_KEY));
+    assertRejectedBy("images_storage_key_unique", () -> insertImage(IMAGE_HEX));
   }
 
   @ParameterizedTest
@@ -387,14 +388,14 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
             jdbc.sql(
                     "INSERT INTO app.images (storage_key, content_type, width, height, byte_size)"
                         + " VALUES (?, ?, ?, ?, ?)")
-                .params(VALID_KEY, contentType, width, height, byteSize)
+                .params(IMAGE_HEX, contentType, width, height, byteSize)
                 .update());
   }
 
   @Test
   @DisplayName("Ảnh thôi dùng mà chưa từng gắn thì bị từ chối")
   void rejectsARetiredImageThatWasNeverAttached() {
-    UUID id = insertImage(VALID_KEY);
+    UUID id = insertImage(IMAGE_HEX);
 
     assertRejectedBy(
         "ck_images_retired_after_attached",
@@ -404,7 +405,7 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Ảnh đã gắn rồi thôi dùng thì ghi được")
   void acceptsAnAttachedThenRetiredImage() {
-    UUID id = insertImage(VALID_KEY);
+    UUID id = insertImage(IMAGE_HEX);
 
     jdbc.sql("UPDATE app.images SET attached_at = now(), retired_at = now() WHERE id = ?")
         .param(id)
@@ -416,7 +417,7 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Ảnh của một địa điểm không xóa được (RESTRICT)")
   void restrictsDeletingTheImageOfAPlace() {
-    UUID image = insertImage(VALID_KEY);
+    UUID image = insertImage(IMAGE_HEX);
     insertPlace(image);
 
     assertRejectedBy(
@@ -427,7 +428,7 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Ảnh bìa của một tuyến không xóa được (RESTRICT)")
   void restrictsDeletingTheCoverImageOfARoute() {
-    UUID image = insertImage(VALID_KEY);
+    UUID image = insertImage(IMAGE_HEX);
     insertRoute(insertPlace(), insertPlace(), 1, image);
 
     assertRejectedBy(
@@ -438,7 +439,7 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName("Ảnh không còn ai trỏ tới thì xóa được")
   void deletesAnImageNobodyPointsTo() {
-    UUID image = insertImage(VALID_KEY);
+    UUID image = insertImage(IMAGE_HEX);
 
     assertThat(jdbc.sql("DELETE FROM app.images WHERE id = ?").param(image).update()).isOne();
   }

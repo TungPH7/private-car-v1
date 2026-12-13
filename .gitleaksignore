@@ -1,0 +1,5 @@
+# Findings that gitleaks reports and that hold no secret. Each line is the fingerprint of one finding in one commit,
+# so it hides nothing else. reason: say why next to each line.
+
+# reason: test data, a made-up 32-hex storage_key of an image in RouteSchemaJdbcTest, renamed in the next commit (PCAR-55)
+59a9af5939e6b75cbd8fca9c284da11ba37e7b16:apps/api/src/test/java/com/tungph7/learnpostgres/feature/route/RouteSchemaJdbcTest.java:generic-api-key:48
