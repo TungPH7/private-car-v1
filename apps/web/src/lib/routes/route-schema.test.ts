@@ -12,6 +12,10 @@ import {
 // response is data from outside the web: the schemas check its shape, and a response of another shape counts as an
 // error of the api, so the page keeps its last good data (NFR3).
 
+// Made-up images: 32 lowercase hex digits, as the api stores them.
+const COVER_IMAGE_HEX = '0123456789abcdef0123456789abcdef';
+const STOP_IMAGE_HEX = 'fedcba9876543210fedcba9876543210';
+
 const hue = { id: 'place-hue', name: 'Huế', nameEn: 'Hue', isAirport: false };
 const hoiAn = { id: 'place-hoi-an', name: 'Hội An', nameEn: 'Hoi An', isAirport: false };
 
@@ -27,7 +31,7 @@ const summary = {
     { vehicleType: 'seat-4', vnd: 1_200_000 },
     { vehicleType: 'seat-7', vnd: 1_500_000 },
   ],
-  coverImage: { key: '0123456789abcdef0123456789abcdef', width: 2048, height: 1365 },
+  coverImage: { key: COVER_IMAGE_HEX, width: 2048, height: 1365 },
   alternates: [
     { locale: 'en', slug: 'hue-to-hoi-an' },
     { locale: 'vi', slug: 'hue-di-hoi-an' },
@@ -57,7 +61,7 @@ const detailResponse = {
         id: 'place-hai-van',
         name: 'Đèo Hải Vân',
         description: 'Ngắm biển.',
-        image: { key: 'fedcba9876543210fedcba9876543210', width: 1600, height: 1067 },
+        image: { key: STOP_IMAGE_HEX, width: 1600, height: 1067 },
       },
     ],
     airportPickup: null,
@@ -120,7 +124,7 @@ describe('routeListResponseSchema, GET /api/v1/routes', () => {
         routes: [
           {
             ...summary,
-            coverImage: { key: '0123456789abcdef0123456789abcdef', width: 0, height: 10 },
+            coverImage: { key: COVER_IMAGE_HEX, width: 0, height: 10 },
           },
         ],
       },
