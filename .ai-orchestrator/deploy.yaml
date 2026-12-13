@@ -31,7 +31,8 @@ apps:
     # database (docs/vps-setup.md, section 14 of the kit), the key that signs the access tokens, so they outlive a
     # restart, and the first admin account, created at start when its email has no account (docs/adr/0001). The api
     # calls the webhook of the web, APP_WEB_REVALIDATE_URL (http://web:3000/api/revalidate, by the alias of the
-    # network), with REVALIDATE_SECRET, so the web reads the brand and the holiday theme again (PCAR-35).
+    # network), with REVALIDATE_SECRET, so the web reads the brand and the holiday theme again (PCAR-35). The images go
+    # to the private S3 bucket of the environment, with the key of its own IAM user (docs/adr/0008, PCAR-52).
     env:
       [
         SPRING_PROFILES_ACTIVE,
@@ -45,6 +46,11 @@ apps:
         APP_AUTH_BOOTSTRAP_ADMIN_PASSWORD,
         REVALIDATE_SECRET,
         APP_WEB_REVALIDATE_URL,
+        APP_MEDIA_STORAGE,
+        APP_MEDIA_S3_BUCKET,
+        APP_MEDIA_S3_REGION,
+        APP_MEDIA_S3_ACCESS_KEY_ID,
+        APP_MEDIA_S3_SECRET_ACCESS_KEY,
       ]
 # One PostgreSQL container for each environment, alias db, kept apart from the deploys. Its variables come from
 # /etc/ao/secrets/private-car-v1/<environment>.db.env; the init scripts run once, on a new volume.
