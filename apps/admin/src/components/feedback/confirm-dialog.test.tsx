@@ -110,6 +110,19 @@ describe('ConfirmDialog', () => {
     expect(opener).toHaveFocus();
   });
 
+  it("closes on the browser's own close request (cancel), as on Esc", async () => {
+    const { opener } = await renderOpen();
+    const request = new Event('cancel', { cancelable: true });
+
+    act(() => {
+      dialogElement().dispatchEvent(request);
+    });
+
+    expect(request.defaultPrevented).toBe(true);
+    expect(dialogElement().open).toBe(false);
+    expect(opener).toHaveFocus();
+  });
+
   it('follows the browser when it closes the dialog by itself', async () => {
     await renderOpen();
 
