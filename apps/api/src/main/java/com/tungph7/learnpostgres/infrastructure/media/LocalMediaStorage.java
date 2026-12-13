@@ -108,6 +108,12 @@ public final class LocalMediaStorage implements MediaStorage {
     }
   }
 
+  /** Thư mục gốc, cho log lúc khởi động. */
+  @Override
+  public String toString() {
+    return "LocalMediaStorage[directory=" + directory + "]";
+  }
+
   /** File của key, sau khi kiểm key: 32 chữ hex không có dấu chấm hay gạch chéo nào. */
   private Path file(String key) {
     return images.resolve(MediaKeys.requireValid(key) + MediaKeys.EXTENSION);

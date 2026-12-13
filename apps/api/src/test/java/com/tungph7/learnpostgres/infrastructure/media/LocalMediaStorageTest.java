@@ -185,4 +185,10 @@ class LocalMediaStorageTest {
         .isAbsolute()
         .isEqualTo(Path.of("target", "media").toAbsolutePath().normalize());
   }
+
+  @Test
+  void toString_namesTheAbsoluteDirectory() {
+    assertThat(storage())
+        .hasToString("LocalMediaStorage[directory=" + dir.toAbsolutePath().normalize() + "]");
+  }
 }
