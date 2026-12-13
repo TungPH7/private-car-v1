@@ -21,8 +21,9 @@
 -- CHECK và khóa ngoại là lớp chặn thứ hai sau api (NFR10): định dạng slug, khoảng của giá, tỷ giá,
 -- quãng đường và thời gian, điểm đi khác điểm đến (AC41, AC45); khóa ngoại ON DELETE RESTRICT chặn
 -- xóa địa điểm đang là điểm đi, điểm đến hay điểm dừng (AC37), và ảnh đang được trỏ tới. Chữ tùy
--- chọn là NULL hay có chữ: api đổi ô trống thành NULL (NFR11), nên chuỗi chỉ có khoảng trắng bị từ
--- chối, và "cùng có hay cùng trống" của ba mục đón sân bay có nghĩa.
+-- chọn là NULL hay có chữ: api đổi ô trống thành NULL (NFR11), nên chuỗi mà String.strip() của
+-- Java cắt thành rỗng (dấu cách, tab, xuống dòng, U+3000…; hàm app.has_text) bị từ chối, và "cùng
+-- có hay cùng trống" của ba mục đón sân bay có nghĩa.
 --
 -- Tiền điều kiện: V2 (app.gen_uuid_v7, app.set_updated_at), V20 (app.roles, app.permissions,
 -- app.role_permissions).
@@ -129,6 +130,24 @@ COMMENT ON TABLE  app.places            IS 'Địa điểm: điểm đi, điểm
 COMMENT ON COLUMN app.places.is_airport IS 'Sân bay: trang tuyến có nó là điểm đi hiện đoạn "Đón sân bay".';
 COMMENT ON COLUMN app.places.image_id   IS 'Ảnh của điểm dừng. RESTRICT: ảnh đang được trỏ tới không bị dọn.';
 
+-- Chữ có nghĩa: còn ký tự sau khi bỏ khoảng trắng. Tập khoảng trắng là tập mà String.strip() và
+-- String.isBlank() của Java cắt (Character.isWhitespace): U+0009–U+000D, U+001C–U+0020, U+1680,
+-- U+2000–U+2006, U+2008–U+200A, U+2028, U+2029, U+205F, U+3000. Khoảng trắng không ngắt dòng
+-- (U+00A0, U+2007, U+202F) không nằm trong tập, như ở Java: api và DB theo cùng một luật (NFR11),
+-- nên chữ api nhận không bị DB từ chối. Ghi tường minh, không dùng \s hay [[:space:]], vì hai lớp
+-- đó đổi theo collation của DB. NULL cho NULL: CHECK để cột tùy chọn trống.
+CREATE FUNCTION app.has_text(content TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+AS $$
+    SELECT content ~ '[^\u0009-\u000d\u001c-\u0020\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]';
+$$;
+
+COMMENT ON FUNCTION app.has_text(TEXT) IS
+    'Chuỗi còn ký tự sau khi bỏ khoảng trắng mà String.strip() của Java cắt (dấu cách, tab, xuống dòng, U+3000…). NULL cho NULL. Dùng trong CHECK "có chữ".';
+
 CREATE TABLE app.place_translations (
     place_id        UUID            NOT NULL,
     locale          VARCHAR(8)      NOT NULL,
@@ -142,11 +161,11 @@ CREATE TABLE app.place_translations (
     CONSTRAINT place_translations_pkey PRIMARY KEY (place_id, locale),
     CONSTRAINT fk_place_translations_place  FOREIGN KEY (place_id) REFERENCES app.places (id) ON DELETE CASCADE,
     CONSTRAINT fk_place_translations_locale FOREIGN KEY (locale)   REFERENCES app.locales (code),
-    CONSTRAINT ck_place_translations_name_non_blank        CHECK (length(btrim(name)) > 0),
-    CONSTRAINT ck_place_translations_description_non_blank CHECK (length(btrim(description)) > 0),
-    CONSTRAINT ck_place_translations_pickup_non_blank      CHECK (length(btrim(pickup_where)) > 0
-                                                              AND length(btrim(pickup_wait))  > 0
-                                                              AND length(btrim(pickup_late))  > 0),
+    CONSTRAINT ck_place_translations_name_non_blank        CHECK (app.has_text(name)),
+    CONSTRAINT ck_place_translations_description_non_blank CHECK (app.has_text(description)),
+    CONSTRAINT ck_place_translations_pickup_non_blank      CHECK (app.has_text(pickup_where)
+                                                              AND app.has_text(pickup_wait)
+                                                              AND app.has_text(pickup_late)),
     CONSTRAINT ck_place_translations_pickup_all_or_none    CHECK (
         (pickup_where IS NULL AND pickup_wait IS NULL AND pickup_late IS NULL)
         OR (pickup_where IS NOT NULL AND pickup_wait IS NOT NULL AND pickup_late IS NOT NULL))
@@ -161,7 +180,8 @@ COMMENT ON COLUMN app.place_translations.pickup_late  IS 'Đón sân bay: chuy�
 -- ---------------------------------------------------------------------
 -- 4. Tuyến
 -- ---------------------------------------------------------------------
--- Phần tử của mảng chữ: không NULL, có chữ, tối đa max_length ký tự; tối đa max_items phần tử.
+-- Phần tử của mảng chữ: không NULL, có chữ (app.has_text), tối đa max_length ký tự; tối đa
+-- max_items phần tử.
 -- CHECK không chứa được truy vấn con, nên phép kiểm từng phần tử nằm trong hàm IMMUTABLE này.
 CREATE FUNCTION app.text_items_valid(items TEXT[], max_items INTEGER, max_length INTEGER)
 RETURNS BOOLEAN
@@ -176,7 +196,7 @@ AS $$
            FROM unnest(items) AS item
            WHERE item IS NULL
               OR char_length(item) > max_length
-              OR length(btrim(item)) = 0
+              OR NOT app.has_text(item)
        );
 $$;
 
@@ -265,10 +285,10 @@ CREATE TABLE app.route_translations (
         status <> 'PUBLISHED'
         OR (slug IS NOT NULL AND name IS NOT NULL AND seo_title IS NOT NULL AND seo_description IS NOT NULL)),
     CONSTRAINT ck_route_translations_published_at    CHECK (status <> 'PUBLISHED' OR published_at IS NOT NULL),
-    CONSTRAINT ck_route_translations_text_non_blank  CHECK (length(btrim(name)) > 0
-                                                         AND length(btrim(seo_title)) > 0
-                                                         AND length(btrim(seo_description)) > 0
-                                                         AND length(btrim(intro)) > 0),
+    CONSTRAINT ck_route_translations_text_non_blank  CHECK (app.has_text(name)
+                                                         AND app.has_text(seo_title)
+                                                         AND app.has_text(seo_description)
+                                                         AND app.has_text(intro)),
     CONSTRAINT ck_route_translations_included_items  CHECK (app.text_items_valid(included, 30, 200)),
     CONSTRAINT ck_route_translations_excluded_items  CHECK (app.text_items_valid(excluded, 30, 200))
 );
@@ -286,7 +306,7 @@ COMMENT ON COLUMN app.route_translations.excluded        IS 'Giá không gồm: 
 
 CREATE TABLE app.route_stops (
     route_id        UUID            NOT NULL,
-    position        SMALLINT        NOT NULL,
+    position        INTEGER         NOT NULL,
     place_id        UUID            NOT NULL,
 
     CONSTRAINT route_stops_pkey PRIMARY KEY (route_id, position),
@@ -299,7 +319,7 @@ CREATE INDEX idx_route_stops_place_id
     ON app.route_stops (place_id);
 
 COMMENT ON TABLE  app.route_stops          IS 'Điểm dừng của tuyến theo thứ tự đi, tối đa 20.';
-COMMENT ON COLUMN app.route_stops.position IS 'Thứ tự của điểm dừng, 1–20.';
+COMMENT ON COLUMN app.route_stops.position IS 'Thứ tự của điểm dừng, 1–20. INTEGER, kiểu cột mà @OrderColumn của Hibernate khớp khi ddl-auto validate; entity cần @ListIndexBase(1).';
 
 CREATE TABLE app.route_slug_redirects (
     locale          VARCHAR(8)      NOT NULL,

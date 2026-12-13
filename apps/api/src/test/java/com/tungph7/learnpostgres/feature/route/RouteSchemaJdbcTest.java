@@ -15,11 +15,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -200,6 +203,55 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
         .containsExactly(
             Map.of("code", "seat-4", "seats", 4, "position", 1),
             Map.of("code", "seat-7", "seats", 7, "position", 2));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "EN,   en-GB,   7, ck_locales_code_format",
+    "e,    x-e,     7, ck_locales_code_format",
+    "deut, de,      7, ck_locales_code_format",
+    "d3,   de,      7, ck_locales_code_format",
+    "en,   en-GB,   7, locales_pkey",
+    "de,   zh-Hans, 7, locales_language_tag_unique",
+    "de,   de,      1, locales_position_unique",
+  })
+  @DisplayName("Ngôn ngữ sai mã, trùng mã, trùng language tag hay trùng thứ tự thì bị từ chối")
+  void rejectsAnInvalidLocale(String code, String languageTag, int position, String constraint) {
+    assertRejectedBy(
+        constraint,
+        () ->
+            jdbc.sql("INSERT INTO app.locales (code, language_tag, position) VALUES (?, ?, ?)")
+                .params(code, languageTag, position)
+                .update());
+  }
+
+  @Test
+  @DisplayName("Loại xe mới, như seat-16, thêm được bằng một dòng (NFR15)")
+  void acceptsANewVehicleTypeAsOneRow() {
+    jdbc.sql("INSERT INTO app.vehicle_types (code, seats, position) VALUES ('seat-16', 16, 3)")
+        .update();
+
+    assertThat(count("SELECT count(*) FROM app.vehicle_types")).isEqualTo(3);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "Seat-16, 16, 3, ck_vehicle_types_code_format",
+    "16-seat, 16, 3, ck_vehicle_types_code_format",
+    "seat_16, 16, 3, ck_vehicle_types_code_format",
+    "seat-16,  0, 3, ck_vehicle_types_seats_positive",
+    "seat-16, -4, 3, ck_vehicle_types_seats_positive",
+    "seat-16, 16, 1, vehicle_types_position_unique",
+    "seat-4,   4, 3, vehicle_types_pkey",
+  })
+  @DisplayName("Loại xe sai mã, không có chỗ, trùng mã hay trùng thứ tự thì bị từ chối")
+  void rejectsAnInvalidVehicleType(String code, int seats, int position, String constraint) {
+    assertRejectedBy(
+        constraint,
+        () ->
+            jdbc.sql("INSERT INTO app.vehicle_types (code, seats, position) VALUES (?, ?, ?)")
+                .params(code, seats, position)
+                .update());
   }
 
   @Test
@@ -794,14 +846,84 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
         "ck_route_translations_slug_format", () -> insertDraftTranslation(route, "en", slug));
   }
 
-  @Test
-  @DisplayName("Slug 100 ký tự ghi được")
-  void acceptsASlugOfOneHundredCharacters() {
-    UUID route = insertRoute(1);
+  /**
+   * Chuỗi {@code length} ký tự cho {@code column}: slug là chữ ASCII; cột khác là chữ có dấu, nhiều
+   * byte trong UTF-8, để chắc giới hạn đếm ký tự chứ không đếm byte.
+   */
+  private static String textOfLength(String column, int length) {
+    return (column.equals("slug") ? "a" : "ồ").repeat(length);
+  }
 
-    insertDraftTranslation(route, "en", "a".repeat(100));
+  /** Ghi {@code value} vào {@code column} của một bản dịch mới, của địa điểm hay của tuyến. */
+  private void writeTranslationText(String table, String column, String value) {
+    if (table.equals("route_translations")) {
+      Map<String, Object> override = new LinkedHashMap<>();
+      override.put(column, value);
+      insertPublishedTranslation(insertRoute(1), override);
+      return;
+    }
+    boolean pickup = column.startsWith("pickup_");
+    Map<String, Object> row = new LinkedHashMap<>();
+    row.put("place_id", insertPlace());
+    row.put("name", "Hue");
+    row.put("description", null);
+    row.put("pickup_where", pickup ? "Arrival hall" : null);
+    row.put("pickup_wait", pickup ? "60 minutes" : null);
+    row.put("pickup_late", pickup ? "We track it" : null);
+    row.put(column, value);
+    jdbc.sql(
+            """
+            INSERT INTO app.place_translations (place_id, locale, name, description, pickup_where,
+                                                pickup_wait, pickup_late)
+            VALUES (:place_id, 'en', :name, :description, :pickup_where, :pickup_wait,
+                    :pickup_late)
+            """)
+        .params(row)
+        .update();
+  }
 
-    assertThat(count("SELECT count(*) FROM app.route_translations")).isOne();
+  @ParameterizedTest
+  @CsvSource({
+    "place_translations, name,            100",
+    "place_translations, description,     300",
+    "place_translations, pickup_where,    1000",
+    "place_translations, pickup_wait,     1000",
+    "place_translations, pickup_late,     1000",
+    "route_translations, slug,            100",
+    "route_translations, name,            120",
+    "route_translations, seo_title,       120",
+    "route_translations, seo_description, 320",
+    "route_translations, intro,           5000",
+  })
+  @DisplayName("Chữ dài đúng giới hạn cứng của NFR10 ghi được")
+  void acceptsTextOfTheMaximumLength(String table, String column, int max) {
+    writeTranslationText(table, column, textOfLength(column, max));
+
+    assertThat(
+            count(
+                "SELECT count(*) FROM app." + table + " WHERE char_length(" + column + ") = ?",
+                max))
+        .isOne();
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "place_translations, name,            100",
+    "place_translations, description,     300",
+    "place_translations, pickup_where,    1000",
+    "place_translations, pickup_wait,     1000",
+    "place_translations, pickup_late,     1000",
+    "route_translations, slug,            100",
+    "route_translations, name,            120",
+    "route_translations, seo_title,       120",
+    "route_translations, seo_description, 320",
+    "route_translations, intro,           5000",
+  })
+  @DisplayName("Chữ dài hơn giới hạn cứng của NFR10 một ký tự thì bị từ chối")
+  void rejectsTextOneCharacterOverTheMaximumLength(String table, String column, int max) {
+    assertThatThrownBy(() -> writeTranslationText(table, column, textOfLength(column, max + 1)))
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("character varying(" + max + ")");
   }
 
   @ParameterizedTest
@@ -871,6 +993,99 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
 
     assertRejectedBy(
         "ck_route_translations_text_non_blank", () -> insertPublishedTranslation(route, blank));
+  }
+
+  /**
+   * Chuỗi chỉ có ký tự mà {@code String.strip()} của Java cắt hết ({@code Character.isWhitespace}):
+   * tab, xuống dòng, khoảng trắng toàn khổ U+3000 của bộ gõ ja, zh, ko, và các khoảng trắng Unicode
+   * khác. Phần tử đầu là mã của ký tự, để tên của lượt test đọc được.
+   */
+  private static final List<List<String>> WHITESPACE_ONLY =
+      List.of(
+          List.of("U+0009", "\t\t"),
+          List.of("U+000A", "\n"),
+          List.of("U+0020 U+000D U+000A", " \r\n "),
+          List.of("U+000B U+000C", Character.toString(0x0B) + "\f"),
+          List.of("U+001C U+001F", Character.toString(0x1C) + Character.toString(0x1F)),
+          List.of("U+3000", "\u3000\u3000"),
+          List.of("U+1680 U+2003 U+2009 U+205F", "\u1680\u2003\u2009\u205F"),
+          List.of("U+2028 U+2029", "\u2028\u2029"));
+
+  /** Mỗi ô chữ có CHECK "có chữ", với mọi chuỗi của {@link #WHITESPACE_ONLY}. */
+  static Stream<Arguments> textFieldsWithWhitespaceOnly() {
+    List<String> fields =
+        List.of(
+            "place.name",
+            "place.description",
+            "place.pickup_wait",
+            "route.name",
+            "route.seo_title",
+            "route.seo_description",
+            "route.intro",
+            "route.included",
+            "route.excluded");
+    return fields.stream()
+        .flatMap(
+            field -> WHITESPACE_ONLY.stream().map(ws -> Arguments.of(field, ws.get(0), ws.get(1))));
+  }
+
+  @ParameterizedTest(name = "{0} = {1}")
+  @MethodSource("textFieldsWithWhitespaceOnly")
+  @DisplayName("Chữ chỉ có khoảng trắng Unicode (tab, xuống dòng, U+3000…) thì bị từ chối")
+  void rejectsTextOfOnlyUnicodeWhitespace(String field, String codePoints, String value) {
+    String column = field.substring(field.indexOf('.') + 1);
+    if (field.startsWith("place.")) {
+      UUID place = insertPlace();
+      String constraint =
+          column.startsWith("pickup_")
+              ? "ck_place_translations_pickup_non_blank"
+              : "ck_place_translations_" + column + "_non_blank";
+      assertRejectedBy(constraint, () -> writePlaceText(place, column, value));
+      return;
+    }
+    UUID route = insertRoute(1);
+    if (column.equals("included") || column.equals("excluded")) {
+      insertPublishedTranslation(route, Map.of());
+      assertRejectedBy(
+          "ck_route_translations_" + column + "_items",
+          () -> setItems(route, column, new String[] {"Tolls", value}));
+      return;
+    }
+    Map<String, Object> blank = new LinkedHashMap<>();
+    blank.put(column, value);
+    assertRejectedBy(
+        "ck_route_translations_text_non_blank", () -> insertPublishedTranslation(route, blank));
+  }
+
+  private void writePlaceText(UUID place, String column, String value) {
+    switch (column) {
+      case "name" -> insertPlaceTranslation(place, value, null, null, null);
+      case "description" ->
+          jdbc.sql(
+                  "INSERT INTO app.place_translations (place_id, locale, name, description)"
+                      + " VALUES (?, 'en', 'Hue', ?)")
+              .params(place, value)
+              .update();
+      default -> insertPlaceTranslation(place, "Da Nang Airport", "Arrival hall", value, "Late");
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\u00A0", "\u2007", "\u202F", "\tHuế\n", "\u3000東京\u3000"})
+  @DisplayName(
+      "Chữ mà String.strip() của Java không cắt thành rỗng (có chữ, hay khoảng trắng không ngắt"
+          + " dòng) ghi được nguyên vẹn, để api và DB theo cùng một luật")
+  void keepsTextThatStripDoesNotEmpty(String value) {
+    UUID route = insertRoute(1);
+    insertPublishedTranslation(route, Map.of("name", value));
+    setItems(route, "included", new String[] {value});
+
+    Map<String, Object> row =
+        jdbc.sql("SELECT name, included[1] AS item FROM app.route_translations WHERE route_id = ?")
+            .param(route)
+            .query()
+            .singleRow();
+    assertThat(row).containsEntry("name", value).containsEntry("item", value);
   }
 
   @Test
@@ -976,6 +1191,23 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
   }
 
   // ---- điểm dừng -----------------------------------------------------
+
+  @Test
+  @DisplayName(
+      "route_stops.position là INTEGER: @OrderColumn của Hibernate chỉ khớp cột integer khi"
+          + " ddl-auto validate")
+  void storesTheStopPositionAsAnInteger() {
+    assertThat(
+            jdbc.sql(
+                    """
+                    SELECT data_type FROM information_schema.columns
+                    WHERE table_schema = 'app' AND table_name = 'route_stops'
+                      AND column_name = 'position'
+                    """)
+                .query(String.class)
+                .single())
+        .isEqualTo("integer");
+  }
 
   @ParameterizedTest
   @ValueSource(ints = {0, 21})
