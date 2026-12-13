@@ -7,7 +7,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -17,6 +20,9 @@ import org.springframework.boot.Banner;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggerConfiguration;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -38,10 +44,38 @@ class MediaStorageStartupTest {
   private static final String KEY = "0123456789abcdef0123456789abcdef";
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
+  private static final LoggingSystem LOGGING =
+      LoggingSystem.get(MediaStorageStartupTest.class.getClassLoader());
+
   @Configuration(proxyBeanMethods = false)
   @EnableConfigurationProperties(MediaStorageProperties.class)
   @Import(MediaStorageConfig.class)
   static class StorageOnly {}
+
+  private Map<String, LogLevel> logLevelsBefore;
+
+  @BeforeEach
+  void rememberLogLevels() {
+    logLevelsBefore = new HashMap<>();
+    for (LoggerConfiguration logger : LOGGING.getLoggerConfigurations()) {
+      logLevelsBefore.put(logger.getName(), logger.getConfiguredLevel());
+    }
+  }
+
+  /**
+   * Spring Boot đặt mức log cho cả JVM khi khởi động, và giữ nó sau khi context đóng: trả mức cũ,
+   * để test sau không chạy với DEBUG của test này, hay của profile {@code dev}.
+   */
+  @AfterEach
+  void restoreLogLevels() {
+    for (LoggerConfiguration logger : LOGGING.getLoggerConfigurations()) {
+      String name = logger.getName();
+      LogLevel before = logLevelsBefore.get(name);
+      if (before != null || !LoggingSystem.ROOT_LOGGER_NAME.equals(name)) {
+        LOGGING.setLogLevel(name, before);
+      }
+    }
+  }
 
   private static ConfigurableApplicationContext start(String profile, String... variables) {
     var args = new ArrayList<String>(List.of("--spring.profiles.active=" + profile));
