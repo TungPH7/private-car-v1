@@ -24,8 +24,8 @@ import software.amazon.awssdk.services.s3.S3Client;
  */
 class S3MediaStorageIntegrationTest {
 
-  private static final String KEY = "0123456789abcdef0123456789abcdef";
-  private static final String OTHER_KEY = "fedcba9876543210fedcba9876543210";
+  private static final String IMAGE_HEX = "0123456789abcdef0123456789abcdef";
+  private static final String OTHER_IMAGE_HEX = "fedcba9876543210fedcba9876543210";
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
   private S3Client client;
@@ -47,87 +47,90 @@ class S3MediaStorageIntegrationTest {
 
   @Test
   void put_writesAJpegObjectAtImagesSlashKeyDotJpg() {
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    var head = client.headObject(request -> request.bucket(bucket).key("images/" + KEY + ".jpg"));
+    var head =
+        client.headObject(request -> request.bucket(bucket).key("images/" + IMAGE_HEX + ".jpg"));
     assertThat(head.contentType()).isEqualTo("image/jpeg");
     assertThat(head.contentLength()).isEqualTo(JPEG.length);
   }
 
   @Test
   void get_afterPut_returnsTheSameBytes() {
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    assertThat(storage.get(KEY)).hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
+    assertThat(storage.get(IMAGE_HEX))
+        .hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
   }
 
   @Test
   void get_whenNoObject_isEmpty() {
-    assertThat(storage.get(KEY)).isEmpty();
+    assertThat(storage.get(IMAGE_HEX)).isEmpty();
   }
 
   @Test
   void put_withAKeyThatHasAnObject_throwsAndKeepsTheObject() {
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    assertThatThrownBy(() -> storage.put(KEY, new byte[] {9}))
+    assertThatThrownBy(() -> storage.put(IMAGE_HEX, new byte[] {9}))
         .isInstanceOf(MediaStorageException.class)
         .hasMessageContaining("already exists");
-    assertThat(storage.get(KEY)).hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
+    assertThat(storage.get(IMAGE_HEX))
+        .hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
   }
 
   @Test
   void delete_removesTheObject() {
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    storage.delete(KEY);
+    storage.delete(IMAGE_HEX);
 
-    assertThat(storage.get(KEY)).isEmpty();
+    assertThat(storage.get(IMAGE_HEX)).isEmpty();
   }
 
   @Test
   void delete_whenNoObject_doesNothing() {
-    storage.delete(KEY);
+    storage.delete(IMAGE_HEX);
 
-    assertThat(storage.get(KEY)).isEmpty();
+    assertThat(storage.get(IMAGE_HEX)).isEmpty();
   }
 
   @Test
   void list_withEmptyPrefix_returnsEveryObjectSortedByKeyWithItsLastModifiedTime() {
     Instant before = Instant.now().minus(Duration.ofMinutes(1));
-    storage.put(OTHER_KEY, JPEG);
-    storage.put(KEY, JPEG);
+    storage.put(OTHER_IMAGE_HEX, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
     Instant after = Instant.now().plus(Duration.ofMinutes(1));
 
     var listed = storage.list("");
 
-    assertThat(listed).extracting(StoredMedia::key).containsExactly(KEY, OTHER_KEY);
+    assertThat(listed).extracting(StoredMedia::key).containsExactly(IMAGE_HEX, OTHER_IMAGE_HEX);
     assertThat(listed)
         .allSatisfy(media -> assertThat(media.lastModified()).isBetween(before, after));
   }
 
   @Test
   void list_withPrefix_returnsOnlyTheKeysThatStartWithIt() {
-    storage.put(KEY, JPEG);
-    storage.put(OTHER_KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
+    storage.put(OTHER_IMAGE_HEX, JPEG);
 
-    assertThat(storage.list("fed")).extracting(StoredMedia::key).containsExactly(OTHER_KEY);
-    assertThat(storage.list("01")).extracting(StoredMedia::key).containsExactly(KEY);
-    assertThat(storage.list(KEY)).extracting(StoredMedia::key).containsExactly(KEY);
+    assertThat(storage.list("fed")).extracting(StoredMedia::key).containsExactly(OTHER_IMAGE_HEX);
+    assertThat(storage.list("01")).extracting(StoredMedia::key).containsExactly(IMAGE_HEX);
+    assertThat(storage.list(IMAGE_HEX)).extracting(StoredMedia::key).containsExactly(IMAGE_HEX);
     assertThat(storage.list("9")).isEmpty();
   }
 
   @Test
   void list_skipsObjectsThatAreNotAnImageOfAValidKey() {
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
     putRaw("images/notes.txt");
-    putRaw("images/" + OTHER_KEY.toUpperCase() + ".jpg");
-    putRaw("images/" + OTHER_KEY + ".png");
-    putRaw("images/" + OTHER_KEY + ".jpg/x");
-    putRaw("other/" + OTHER_KEY + ".jpg");
-    putRaw(OTHER_KEY + ".jpg");
+    putRaw("images/" + OTHER_IMAGE_HEX.toUpperCase() + ".jpg");
+    putRaw("images/" + OTHER_IMAGE_HEX + ".png");
+    putRaw("images/" + OTHER_IMAGE_HEX + ".jpg/x");
+    putRaw("other/" + OTHER_IMAGE_HEX + ".jpg");
+    putRaw(OTHER_IMAGE_HEX + ".jpg");
 
-    assertThat(storage.list("")).extracting(StoredMedia::key).containsExactly(KEY);
+    assertThat(storage.list("")).extracting(StoredMedia::key).containsExactly(IMAGE_HEX);
   }
 
   @Test
@@ -161,15 +164,15 @@ class S3MediaStorageIntegrationTest {
 
   @Test
   void put_withNullBytes_throws() {
-    assertThatThrownBy(() -> storage.put(KEY, null)).isInstanceOf(NullPointerException.class);
+    assertThatThrownBy(() -> storage.put(IMAGE_HEX, null)).isInstanceOf(NullPointerException.class);
   }
 
   @Test
   void everyOperation_whenTheBucketDoesNotExist_throwsMediaStorageExceptionWithoutTheKeyPair() {
     try (var missing = new S3MediaStorage(S3Mock.properties("no-such-bucket-of-the-test"))) {
-      assertStorageFailure(() -> missing.put(KEY, JPEG));
-      assertStorageFailure(() -> missing.get(KEY));
-      assertStorageFailure(() -> missing.delete(KEY));
+      assertStorageFailure(() -> missing.put(IMAGE_HEX, JPEG));
+      assertStorageFailure(() -> missing.get(IMAGE_HEX));
+      assertStorageFailure(() -> missing.delete(IMAGE_HEX));
       assertStorageFailure(() -> missing.list(""));
     }
   }
@@ -184,9 +187,9 @@ class S3MediaStorageIntegrationTest {
             S3Mock.SECRET_ACCESS_KEY,
             "http://127.0.0.1:1");
     try (var down = new S3MediaStorage(unreachable)) {
-      assertStorageFailure(() -> down.put(KEY, JPEG));
-      assertStorageFailure(() -> down.get(KEY));
-      assertStorageFailure(() -> down.delete(KEY));
+      assertStorageFailure(() -> down.put(IMAGE_HEX, JPEG));
+      assertStorageFailure(() -> down.get(IMAGE_HEX));
+      assertStorageFailure(() -> down.delete(IMAGE_HEX));
       assertStorageFailure(() -> down.list(""));
     }
   }

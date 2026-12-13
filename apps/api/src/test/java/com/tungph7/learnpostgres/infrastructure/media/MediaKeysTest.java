@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class MediaKeysTest {
 
-  private static final String KEY = "0123456789abcdef0123456789abcdef";
+  private static final String IMAGE_HEX = "0123456789abcdef0123456789abcdef";
 
   @Test
   void newKey_is32LowercaseHexCharacters() {
@@ -32,7 +32,7 @@ class MediaKeysTest {
 
   @Test
   void requireValid_with32LowercaseHexCharacters_returnsTheKey() {
-    assertThat(MediaKeys.requireValid(KEY)).isEqualTo(KEY);
+    assertThat(MediaKeys.requireValid(IMAGE_HEX)).isEqualTo(IMAGE_HEX);
   }
 
   @ParameterizedTest
@@ -61,7 +61,7 @@ class MediaKeysTest {
 
   @Test
   void objectName_isTheKeyUnderImagesWithJpgExtension() {
-    assertThat(MediaKeys.objectName(KEY)).isEqualTo("images/" + KEY + ".jpg");
+    assertThat(MediaKeys.objectName(IMAGE_HEX)).isEqualTo("images/" + IMAGE_HEX + ".jpg");
   }
 
   @Test
@@ -72,7 +72,7 @@ class MediaKeysTest {
 
   @Test
   void keyOfObjectName_withObjectOfAValidKey_returnsTheKey() {
-    assertThat(MediaKeys.keyOfObjectName("images/" + KEY + ".jpg")).contains(KEY);
+    assertThat(MediaKeys.keyOfObjectName("images/" + IMAGE_HEX + ".jpg")).contains(IMAGE_HEX);
   }
 
   @ParameterizedTest

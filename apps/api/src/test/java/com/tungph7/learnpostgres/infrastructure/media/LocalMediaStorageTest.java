@@ -18,8 +18,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Thư mục ở máy của lane, CI và E2E (ADR-0008, mục "Ảnh" của plan PCAR-52, phần Nơi lưu). */
 class LocalMediaStorageTest {
 
-  private static final String KEY = "0123456789abcdef0123456789abcdef";
-  private static final String OTHER_KEY = "fedcba9876543210fedcba9876543210";
+  private static final String IMAGE_HEX = "0123456789abcdef0123456789abcdef";
+  private static final String OTHER_IMAGE_HEX = "fedcba9876543210fedcba9876543210";
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
   @TempDir Path dir;
@@ -30,90 +30,95 @@ class LocalMediaStorageTest {
 
   @Test
   void put_writesTheBytesToImagesSlashKeyDotJpgUnderTheDirectory() throws IOException {
-    storage().put(KEY, JPEG);
+    storage().put(IMAGE_HEX, JPEG);
 
-    assertThat(dir.resolve("images").resolve(KEY + ".jpg")).hasBinaryContent(JPEG);
+    assertThat(dir.resolve("images").resolve(IMAGE_HEX + ".jpg")).hasBinaryContent(JPEG);
   }
 
   @Test
   void get_afterPut_returnsTheSameBytes() {
     LocalMediaStorage storage = storage();
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    assertThat(storage.get(KEY)).hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
+    assertThat(storage.get(IMAGE_HEX))
+        .hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
   }
 
   @Test
   void get_whenNoObject_isEmpty() {
-    assertThat(storage().get(KEY)).isEmpty();
+    assertThat(storage().get(IMAGE_HEX)).isEmpty();
   }
 
   @Test
   void put_withAKeyThatHasAnObject_throwsAndKeepsTheObject() {
     LocalMediaStorage storage = storage();
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    assertThatThrownBy(() -> storage.put(KEY, new byte[] {9}))
+    assertThatThrownBy(() -> storage.put(IMAGE_HEX, new byte[] {9}))
         .isInstanceOf(MediaStorageException.class)
         .hasMessageContaining("already exists");
-    assertThat(storage.get(KEY)).hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
+    assertThat(storage.get(IMAGE_HEX))
+        .hasValueSatisfying(bytes -> assertThat(bytes).isEqualTo(JPEG));
   }
 
   @Test
   void delete_removesTheObject() {
     LocalMediaStorage storage = storage();
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
 
-    storage.delete(KEY);
+    storage.delete(IMAGE_HEX);
 
-    assertThat(storage.get(KEY)).isEmpty();
-    assertThat(dir.resolve("images").resolve(KEY + ".jpg")).doesNotExist();
+    assertThat(storage.get(IMAGE_HEX)).isEmpty();
+    assertThat(dir.resolve("images").resolve(IMAGE_HEX + ".jpg")).doesNotExist();
   }
 
   @Test
   void delete_whenNoObject_doesNothing() {
     LocalMediaStorage storage = storage();
 
-    storage.delete(KEY);
+    storage.delete(IMAGE_HEX);
 
-    assertThat(storage.get(KEY)).isEmpty();
+    assertThat(storage.get(IMAGE_HEX)).isEmpty();
   }
 
   @Test
   void list_withEmptyPrefix_returnsEveryObjectSortedByKeyWithItsLastModifiedTime()
       throws IOException {
     LocalMediaStorage storage = storage();
-    storage.put(OTHER_KEY, JPEG);
-    storage.put(KEY, JPEG);
+    storage.put(OTHER_IMAGE_HEX, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
     Instant modified = Instant.parse("2026-12-01T00:00:00Z");
-    Files.setLastModifiedTime(dir.resolve("images").resolve(KEY + ".jpg"), FileTime.from(modified));
+    Files.setLastModifiedTime(
+        dir.resolve("images").resolve(IMAGE_HEX + ".jpg"), FileTime.from(modified));
 
-    assertThat(storage.list("")).extracting(StoredMedia::key).containsExactly(KEY, OTHER_KEY);
+    assertThat(storage.list(""))
+        .extracting(StoredMedia::key)
+        .containsExactly(IMAGE_HEX, OTHER_IMAGE_HEX);
     assertThat(storage.list("").getFirst().lastModified()).isEqualTo(modified);
   }
 
   @Test
   void list_withPrefix_returnsOnlyTheKeysThatStartWithIt() {
     LocalMediaStorage storage = storage();
-    storage.put(KEY, JPEG);
-    storage.put(OTHER_KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
+    storage.put(OTHER_IMAGE_HEX, JPEG);
 
-    assertThat(storage.list("fed")).extracting(StoredMedia::key).containsExactly(OTHER_KEY);
-    assertThat(storage.list("01")).extracting(StoredMedia::key).containsExactly(KEY);
+    assertThat(storage.list("fed")).extracting(StoredMedia::key).containsExactly(OTHER_IMAGE_HEX);
+    assertThat(storage.list("01")).extracting(StoredMedia::key).containsExactly(IMAGE_HEX);
     assertThat(storage.list("9")).isEmpty();
   }
 
   @Test
   void list_skipsFilesAndFoldersThatAreNotAnObjectOfAValidKey() throws IOException {
     LocalMediaStorage storage = storage();
-    storage.put(KEY, JPEG);
+    storage.put(IMAGE_HEX, JPEG);
     Path images = dir.resolve("images");
     Files.write(images.resolve("notes.txt"), JPEG);
-    Files.write(images.resolve(OTHER_KEY.toUpperCase() + ".jpg"), JPEG);
-    Files.write(images.resolve(OTHER_KEY + ".png"), JPEG);
+    Files.write(images.resolve(OTHER_IMAGE_HEX.toUpperCase() + ".jpg"), JPEG);
+    Files.write(images.resolve(OTHER_IMAGE_HEX + ".png"), JPEG);
     Files.createDirectories(images.resolve("abcdef0123456789abcdef0123456789.jpg"));
 
-    assertThat(storage.list("")).extracting(StoredMedia::key).containsExactly(KEY);
+    assertThat(storage.list("")).extracting(StoredMedia::key).containsExactly(IMAGE_HEX);
   }
 
   @Test
@@ -154,16 +159,16 @@ class LocalMediaStorageTest {
     Path file = Files.writeString(dir.resolve("not-a-directory"), "x");
     LocalMediaStorage storage = new LocalMediaStorage(file);
 
-    assertThatThrownBy(() -> storage.put(KEY, JPEG))
+    assertThatThrownBy(() -> storage.put(IMAGE_HEX, JPEG))
         .isInstanceOf(MediaStorageException.class)
         .hasCauseInstanceOf(IOException.class);
   }
 
   @Test
   void get_whenTheObjectCannotBeRead_throwsMediaStorageException() throws IOException {
-    Files.createDirectories(dir.resolve("images").resolve(KEY + ".jpg"));
+    Files.createDirectories(dir.resolve("images").resolve(IMAGE_HEX + ".jpg"));
 
-    assertThatThrownBy(() -> storage().get(KEY))
+    assertThatThrownBy(() -> storage().get(IMAGE_HEX))
         .isInstanceOf(MediaStorageException.class)
         .hasCauseInstanceOf(IOException.class);
   }

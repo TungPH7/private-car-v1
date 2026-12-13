@@ -41,7 +41,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 @ExtendWith(OutputCaptureExtension.class)
 class MediaStorageStartupTest {
 
-  private static final String KEY = "0123456789abcdef0123456789abcdef";
+  private static final String IMAGE_HEX = "0123456789abcdef0123456789abcdef";
   private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
   private static final LoggingSystem LOGGING =
@@ -230,9 +230,9 @@ class MediaStorageStartupTest {
     String bucket = newS3MockBucket();
     try (var context = start("test", s3MockVariables(bucket, "logging.level.root=DEBUG"))) {
       MediaStorage storage = context.getBean(MediaStorage.class);
-      storage.put(KEY, JPEG);
-      assertThat(storage.get(KEY)).isPresent();
-      storage.delete(KEY);
+      storage.put(IMAGE_HEX, JPEG);
+      assertThat(storage.get(IMAGE_HEX)).isPresent();
+      storage.delete(IMAGE_HEX);
     }
 
     assertThat(output.getAll())
@@ -254,7 +254,7 @@ class MediaStorageStartupTest {
     String bucket = newS3MockBucket();
     try (var context =
         start("test", s3MockVariables(bucket, "logging.level.org.apache.hc=DEBUG"))) {
-      context.getBean(MediaStorage.class).put(KEY, JPEG);
+      context.getBean(MediaStorage.class).put(IMAGE_HEX, JPEG);
     }
 
     assertThat(output.getAll()).contains("AWS4-HMAC-SHA256").contains(S3Mock.ACCESS_KEY_ID);
