@@ -474,7 +474,7 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     expect(glass?.get('background')).toBe(
       'linear-gradient(172deg, var(--liquid-sheen) 0%, transparent 46%), var(--glass-liquid)',
     );
-    expect(glass?.get('backdrop-filter')).toBe(
+    expect(glass?.get('backdrop-filter')?.replace(/\s+/g, ' ')).toBe(
       'blur(var(--blur-liquid)) saturate(var(--liquid-saturate)) brightness(var(--liquid-brightness))',
     );
     expect(glass?.get('box-shadow')).toBe('var(--liquid-depth), var(--shadow-lg)');
