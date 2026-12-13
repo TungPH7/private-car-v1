@@ -114,11 +114,11 @@ class SiteSchemaMigrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
-  @DisplayName("DB trống: mọi migration tới V21 chạy, V21 là bản cuối, seed đủ")
+  @DisplayName("DB trống: mọi migration tới V21 chạy, seed đủ")
   void migratesAnEmptyDatabase() throws SQLException {
     withFreshDatabase(
         database -> {
-          var result = flyway(database, null, MIGRATIONS).migrate();
+          var result = flyway(database, "21", MIGRATIONS).migrate();
 
           assertThat(result.success).isTrue();
           assertThat(result.targetSchemaVersion).isEqualTo("21");
@@ -154,7 +154,7 @@ RETURNING id
                   .single();
           List<String> before = jdbc.sql(EXISTING_SCHEMA).query(String.class).list();
 
-          var result = flyway(database, null, MIGRATIONS).migrate();
+          var result = flyway(database, "21", MIGRATIONS).migrate();
 
           assertThat(result.success).isTrue();
           assertThat(result.migrationsExecuted).isOne();
