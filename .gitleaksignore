@@ -12,3 +12,8 @@ dc7be8d439b8cb868f66d52b17455821a99477bf:apps/api/src/test/java/com/tungph7/lear
 041097e86115ad18bd5d6fc1109e2e71304ce047:apps/api/src/test/java/com/tungph7/learnpostgres/infrastructure/media/S3MediaStorageIntegrationTest.java:generic-api-key:27
 041097e86115ad18bd5d6fc1109e2e71304ce047:apps/api/src/test/java/com/tungph7/learnpostgres/infrastructure/media/S3MediaStorageIntegrationTest.java:generic-api-key:28
 aa7843f1a5172956cfc7060544a7b52eb7c3f70c:apps/api/src/test/java/com/tungph7/learnpostgres/infrastructure/media/MediaStorageStartupTest.java:generic-api-key:38
+
+# reason: test data, made-up 32-hex image keys of the route schema test of the web, renamed in the next commit (PCAR-58)
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:30
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:60
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:123
