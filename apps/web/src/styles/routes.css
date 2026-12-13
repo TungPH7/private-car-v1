@@ -1,0 +1,713 @@
+/* The ld-* classes of the route list (USR-ROUT01) and the route pages (USR-ROUT02) of Epic PCAR-52, from the Design
+   System section of docs/specs/PCAR-52/design.md. Only src/app/[locale]/routes/layout.tsx imports this file: with
+   inline CSS (ADR-0007) the home page, a page CI measures, does not carry it (NFR4 of PCAR-8). Colours, sizes, radii,
+   shadows and timing come from tokens.css only; the catalogue and the markup each class expects is
+   docs/design-system/web.md. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer components {
+  /* ---------- Eyebrow with a dash: the label above a title (USR-ROUT01.2) ----------
+     The dash is decoration, drawn by ::before, so assistive technology does not read it. */
+  .ld-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--blue-text);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .ld-eyebrow::before {
+    content: '';
+    flex: none;
+    width: var(--eyebrow-dash);
+    border-top: 2px solid var(--accent);
+  }
+
+  /* ---------- Route card (USR-ROUT01.6–.11, and USR-ROUT02.18) ----------
+     A photo of 4:5 with the text from the bottom up, white on photo-shade. The whole card is one link: the link is on
+     the name, and its ::after covers the card, so the card has one tab stop named by the route. Markup:
+       <article class="ld-route-card">
+         <img class="ld-route-card__media" alt="">            (none: the card shows the placeholder gradient)
+         <span class="ld-route-card__badge ld-glass-thick">   (airport pickup only)
+         <div class="ld-route-card__body">
+           <h2 class="ld-route-card__title"><a class="ld-route-card__link">   (h3 under "More routes from …")
+           <p class="ld-route-card__meta">
+           <dl class="ld-route-card__prices"> <div class="ld-route-card__price"> dt.ld-route-card__seats,
+             dd.ld-route-card__vnd, dd.ld-route-card__usd */
+  .ld-route-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--radius-xl);
+    background: var(--photo-sea);
+    color: var(--on-blue);
+  }
+
+  .ld-route-card__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .ld-route-card:hover .ld-route-card__media {
+    transform: scale(1.03);
+  }
+
+  /* The focus ring goes round the card, with its corners */
+  .ld-route-card:has(.ld-route-card__link:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-route-card__badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    height: var(--badge-h);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    color: var(--blue-strong);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-route-card__badge svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ld-route-card__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+  }
+
+  /* NFR24 of PCAR-52: the white text reads at 4.5:1 on any photo, a white one too, from the stop of photo-shade at 40%
+     down. The shade is laid under the text, from the bottom of the card, 1 / 40% = 2.5 times as tall as the text, so
+     the top of the text is always at that stop or lower, whatever the size of the card or the length of the name. */
+  .ld-route-card__body::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    height: 250%;
+    background: var(--photo-shade);
+    pointer-events: none;
+  }
+
+  .ld-route-card__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--on-blue);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-card-title);
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .ld-route-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ld-route-card__link:focus-visible {
+    outline: 2px solid transparent;
+  }
+
+  /* The link covers the card: from the bottom of the body up past the top of the card, which clips it */
+  .ld-route-card__link::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 100vmax;
+  }
+
+  .ld-route-card__meta {
+    margin: var(--space-1) 0 0;
+    color: var(--on-blue);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  /* One column per car with a price, two at most; a single one stays on the left. The line is on-blue at 30%. */
+  .ld-route-card__prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid color-mix(in srgb, var(--on-blue) 30%, transparent);
+    color: var(--on-blue);
+  }
+
+  .ld-route-card__price {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ld-route-card__seats {
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-route-card__vnd {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-route-card__usd {
+    margin: 0;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  /* ---------- Price card and price chip (USR-ROUT02.5, .10, .11) ----------
+     A card per car with a price: the car and its seats, the price in VND, about how much in USD, and how many
+     passengers it fits. The chip is the "from" price under the name of the route below 900px. */
+  .ld-price-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ld-price-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+  }
+
+  .ld-price-card__head svg {
+    flex: none;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+    color: var(--blue-text);
+  }
+
+  .ld-price-card__vnd {
+    margin: var(--space-3) 0 0;
+    color: var(--ink);
+    font-size: var(--text-h2-sm);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-h2-sm);
+    letter-spacing: var(--tracking-h2-sm);
+  }
+
+  .ld-price-card__usd {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body);
+  }
+
+  .ld-price-card__fits {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-price-card__fits svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ld-price-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    height: var(--chip-h);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+    font-size: var(--text-caption);
+    line-height: var(--chip-h);
+    white-space: nowrap;
+  }
+
+  .ld-price-chip__label {
+    font-weight: var(--weight-semibold);
+  }
+
+  .ld-price-chip__vnd {
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+  }
+
+  /* ---------- Included and not included (USR-ROUT02.13, .14) ----------
+     Two columns in one card, a vertical line between them from 600px, a horizontal one below. A single column stays on
+     the left. A ✓ in blue-text, a ✗ in ink-muted on the list with --excluded: never colour alone, as each column has
+     its own title. */
+  .ld-checklist {
+    display: grid;
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ld-checklist__col {
+    min-width: 0;
+  }
+
+  .ld-checklist__col + .ld-checklist__col {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .ld-checklist__title {
+    margin: 0 0 var(--space-3);
+    color: var(--ink);
+    font-size: var(--text-lead);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-lead);
+  }
+
+  .ld-checklist__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-checklist__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .ld-checklist__item svg {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    margin-top: calc((var(--leading-body) - var(--icon-md)) / 2);
+    color: var(--blue-text);
+  }
+
+  .ld-checklist__list--excluded .ld-checklist__item svg {
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 600px) {
+    .ld-checklist {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ld-checklist__col:first-child {
+      padding-right: var(--space-6);
+    }
+
+    .ld-checklist__col + .ld-checklist__col {
+      margin-top: 0;
+      padding-top: 0;
+      padding-left: var(--space-6);
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  /* ---------- Steps of the airport pickup (USR-ROUT02.15) ----------
+     An ol of three steps: a circle of blue-tint with its icon (aria-hidden), "Step n", a title and the text. Three
+     columns from 900px, stacked below. */
+  .ld-steps {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-steps__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ld-steps__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--step-icon);
+    height: var(--step-icon);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+  }
+
+  .ld-steps__icon svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .ld-steps__label {
+    margin: 0;
+    color: var(--blue-text);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-eyebrow);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .ld-steps__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-steps__text {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  @media (min-width: 900px) {
+    .ld-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Stops along the way (USR-ROUT02.16) ----------
+     An ol along a dashed line on the left (dash 2, gap 8, 2px of blue-text). The start and the end are names with a
+     ring (--end); each stop has a dot of blue, a square photo, its name and its text. A car sits at the start: where the
+     browser has scroll-driven animations and the device allows motion, it drives down the line as the list scrolls
+     through the screen, by transform only. Markup:
+       <ol class="ld-timeline">
+         <li class="ld-timeline__item ld-timeline__item--end"> <p class="ld-timeline__place">
+         <li class="ld-timeline__item"> <img class="ld-timeline__photo" alt=""> <div> h3.ld-timeline__name,
+           p.ld-timeline__text
+       <span class="ld-timeline__car" aria-hidden="true"><svg> (last child of the ol's wrapper or of the ol) */
+  .ld-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-timeline::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--leading-body) / 2);
+    bottom: calc(var(--leading-body) / 2);
+    left: calc(var(--timeline-dot) / 2 - 1px);
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--blue-text) 0 2px, transparent 2px 10px);
+  }
+
+  .ld-timeline__item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+    padding-left: calc(var(--timeline-dot) + var(--space-4));
+  }
+
+  .ld-timeline__item::before {
+    content: '';
+    position: absolute;
+    top: calc((var(--leading-body) - var(--timeline-dot)) / 2);
+    left: 0;
+    width: var(--timeline-dot);
+    height: var(--timeline-dot);
+    border-radius: var(--radius-full);
+    background: var(--blue);
+  }
+
+  .ld-timeline__item--end::before {
+    border: 2px solid var(--blue-text);
+    background: var(--bg);
+  }
+
+  .ld-timeline__place {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body);
+  }
+
+  .ld-timeline__photo {
+    flex: none;
+    width: var(--stop-photo-sm);
+    height: var(--stop-photo-sm);
+    border-radius: var(--radius-md);
+    background: var(--photo-sea);
+    object-fit: cover;
+  }
+
+  .ld-timeline__name {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-lead);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-lead);
+  }
+
+  .ld-timeline__text {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  /* The car spans the height of the line, its icon at the top: a translate of 100% of its own height, less the icon,
+     moves the icon from the start to the end. */
+  .ld-timeline__car {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--timeline-dot) / 2 - var(--icon-xl) / 2);
+    width: var(--icon-xl);
+    color: var(--blue);
+    pointer-events: none;
+  }
+
+  .ld-timeline__car svg {
+    display: block;
+    width: var(--icon-xl);
+    height: var(--icon-xl);
+  }
+
+  @media (min-width: 600px) {
+    .ld-timeline__photo {
+      width: var(--stop-photo);
+      height: var(--stop-photo);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ld-timeline__car {
+        animation: ld-timeline-drive linear both;
+        animation-timeline: view();
+        animation-range: entry 100% exit 0%;
+      }
+    }
+  }
+
+  @keyframes ld-timeline-drive {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(calc(100% - var(--icon-xl)));
+    }
+  }
+
+  /* ---------- Sheet: the content over the bottom of the cover photo of a route page (USR-ROUT02.2–.7) ----------
+     Below 900px the page itself, its two top corners round, over the photo by 24px; from 900px a floating card of
+     surface on the 1200px column, over the photo by 64px. */
+  .ld-sheet {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * var(--space-6));
+    padding: var(--space-6) var(--gutter) 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  @media (min-width: 900px) {
+    .ld-sheet {
+      width: min(100% - 2 * var(--gutter), var(--content-max));
+      margin: calc(-1 * var(--space-16)) auto 0;
+      padding: var(--space-8);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  /* ---------- Call to action (USR-ROUT01.13, USR-ROUT02.19) ----------
+     A band of blue with on-blue text and the chat buttons (ld-chat). Behind the text, on the right half, a curved
+     dashed line of on-blue at 35% with a small car: an SVG with aria-hidden. Stacked below 900px, the text on the left
+     and the buttons on the right from 900px. */
+  .ld-cta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    overflow: hidden;
+    isolation: isolate;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--blue);
+    color: var(--on-blue);
+  }
+
+  .ld-cta__title {
+    margin: 0;
+    color: var(--on-blue);
+    font-size: var(--text-h2-sm);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-h2-sm);
+    letter-spacing: var(--tracking-h2-sm);
+  }
+
+  .ld-cta__text {
+    margin: var(--space-2) 0 0;
+    color: var(--on-blue);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .ld-cta__deco {
+    position: absolute;
+    inset: 0 0 0 50%;
+    z-index: -1;
+    width: 50%;
+    height: 100%;
+    color: color-mix(in srgb, var(--on-blue) 35%, transparent);
+    pointer-events: none;
+  }
+
+  .ld-cta__path {
+    fill: none;
+    stroke: currentColor;
+    stroke-dasharray: 6 8;
+    stroke-width: 2px;
+  }
+
+  .ld-cta__car {
+    color: var(--on-blue);
+  }
+
+  @media (min-width: 600px) {
+    .ld-cta {
+      padding: var(--space-8);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ld-cta {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  /* ---------- Contact bar at the bottom of a route page (USR-ROUT02.21) ----------
+     Below 900px only. Solid surface, never glass: a fixed glass would blur again on each frame of a scroll (AC40 of
+     PCAR-8). One row of the chat buttons, 44px tall, that scrolls sideways; its right edge fades while a button is
+     still out of the frame, as the padding at its end is as wide as the fade. The page keeps room for it at the bottom,
+     and keeps the focused element above it (WCAG 2.4.11). */
+  .ld-contactbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: calc(var(--contactbar-h) + env(safe-area-inset-bottom));
+    padding: 0 var(--space-10) env(safe-area-inset-bottom) var(--space-4);
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-up);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--space-10)), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - var(--space-10)), transparent);
+  }
+
+  .ld-contactbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ld-contactbar > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .ld-contactbar :is(.ld-btn, .ld-chat__btn) {
+    height: var(--tap-min);
+  }
+
+  @media (max-width: 899px) {
+    :root:has(.ld-contactbar) {
+      scroll-padding-bottom: calc(var(--contactbar-h) + env(safe-area-inset-bottom));
+    }
+
+    body:has(.ld-contactbar) {
+      padding-bottom: calc(var(--contactbar-h) + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ld-contactbar {
+      display: none;
+    }
+  }
+
+  /* Reduced motion: the photo of a route card does not zoom */
+  @media (prefers-reduced-motion: reduce) {
+    .ld-route-card:hover .ld-route-card__media {
+      transform: none;
+    }
+  }
+}
