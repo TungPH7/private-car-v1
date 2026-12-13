@@ -23,7 +23,8 @@ class ImageFormatTest {
 
   @Test
   void detect_jpegStartOfImageMarker_isJpeg() {
-    assertThat(ImageFormat.detect(bytes(0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10))).contains(ImageFormat.JPEG);
+    assertThat(ImageFormat.detect(bytes(0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10)))
+        .contains(ImageFormat.JPEG);
   }
 
   @Test

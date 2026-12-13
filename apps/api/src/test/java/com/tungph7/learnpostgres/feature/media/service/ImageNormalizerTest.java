@@ -1,0 +1,579 @@
+package com.tungph7.learnpostgres.feature.media.service;
+
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.BLACK;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.BLUE;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.CAMERA_MAKE;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.COMMENT;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.RED;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.WHITE;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.XMP_MARKER;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.ascii;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.cornerMarkers;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Semaphore;
+
+import javax.imageio.ImageIO;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import com.tungph7.learnpostgres.common.error.BusinessException;
+import com.tungph7.learnpostgres.common.error.ErrorCode;
+
+/**
+ * Chuẩn hóa ảnh tải lên (NFR7, NFR13 của PCAR-52; mục "Ảnh", phần Chuẩn hóa của plan): mọi ảnh vào
+ * là ảnh mẫu tự tạo của {@link ImageFixtures}.
+ */
+class ImageNormalizerTest {
+
+  private final ImageNormalizer normalizer = new ImageNormalizer();
+
+  // ==== Đọc mỗi định dạng ================================================
+
+  @Test
+  void normalize_jpeg_returnsAJpegOfTheSameSizeAndColors() {
+    byte[] source = ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> x < 32 ? RED : BLUE));
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.contentType()).isEqualTo("image/jpeg");
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(result.height()).isEqualTo(32);
+    BufferedImage image = decode(result);
+    assertThat(image.getWidth()).isEqualTo(64);
+    assertThat(colorAt(image, 8, 16)).isEqualTo(RED);
+    assertThat(colorAt(image, 56, 16)).isEqualTo(BLUE);
+  }
+
+  @Test
+  void normalize_png_returnsAJpegOfTheSameSizeAndColors() {
+    byte[] source = ImageFixtures.png(ImageFixtures.rgb(40, 30, (x, y) -> y < 15 ? RED : BLUE));
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(40);
+    assertThat(result.height()).isEqualTo(30);
+    BufferedImage image = decode(result);
+    assertThat(colorAt(image, 20, 4)).isEqualTo(RED);
+    assertThat(colorAt(image, 20, 26)).isEqualTo(BLUE);
+  }
+
+  @Test
+  void normalize_webp_returnsAJpegOfTheSameSizeAndColors() {
+    byte[] source =
+        ImageFixtures.webp(48, 24, false, (x, y) -> 0xFF000000 | (x < 24 ? RED : WHITE));
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(48);
+    assertThat(result.height()).isEqualTo(24);
+    BufferedImage image = decode(result);
+    assertThat(colorAt(image, 6, 12)).isEqualTo(RED);
+    assertThat(colorAt(image, 42, 12)).isEqualTo(WHITE);
+  }
+
+  // ==== Xoay theo EXIF ===================================================
+
+  /**
+   * Ảnh 64 x 32 có ô đỏ ở góc trên trái và ô xanh ở góc trên phải. Mỗi giá trị Orientation của EXIF
+   * đưa hai ô tới hai góc riêng, và Orientation 5 tới 8 đổi chiều rộng với chiều cao.
+   */
+  @ParameterizedTest(name = "Orientation {0}: red {1}, blue {2}, {3} x {4}")
+  @CsvSource({
+    "1, TOP_LEFT, TOP_RIGHT, 64, 32",
+    "2, TOP_RIGHT, TOP_LEFT, 64, 32",
+    "3, BOTTOM_RIGHT, BOTTOM_LEFT, 64, 32",
+    "4, BOTTOM_LEFT, BOTTOM_RIGHT, 64, 32",
+    "5, TOP_LEFT, BOTTOM_LEFT, 32, 64",
+    "6, TOP_RIGHT, BOTTOM_RIGHT, 32, 64",
+    "7, BOTTOM_RIGHT, TOP_RIGHT, 32, 64",
+    "8, BOTTOM_LEFT, TOP_LEFT, 32, 64"
+  })
+  void normalize_jpegWithExifOrientation_turnsTheImageUpright(
+      int orientation, Corner red, Corner blue, int width, int height) {
+    byte[] source =
+        ImageFixtures.withJpegExif(
+            ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> cornerMarkers(x, y, 64))),
+            orientation);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(width);
+    assertThat(result.height()).isEqualTo(height);
+    BufferedImage image = decode(result);
+    assertThat(red.colorIn(image)).as("red marker").isEqualTo(RED);
+    assertThat(blue.colorIn(image)).as("blue marker").isEqualTo(BLUE);
+  }
+
+  @Test
+  void normalize_pngWithExifOrientation6_turnsTheImageClockwise() {
+    byte[] source =
+        ImageFixtures.withPngExif(
+            ImageFixtures.png(ImageFixtures.rgb(64, 32, (x, y) -> cornerMarkers(x, y, 64))), 6);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(image.getWidth()).isEqualTo(32);
+    assertThat(Corner.TOP_RIGHT.colorIn(image)).isEqualTo(RED);
+    assertThat(Corner.BOTTOM_RIGHT.colorIn(image)).isEqualTo(BLUE);
+  }
+
+  @Test
+  void normalize_webpWithExifOrientation8_turnsTheImageCounterclockwise() {
+    byte[] source =
+        ImageFixtures.webpExtended(
+            64,
+            32,
+            false,
+            (x, y) -> 0xFF000000 | (x < 16 && y < 16 ? RED : WHITE),
+            null,
+            ImageFixtures.exif(8, ByteOrder.LITTLE_ENDIAN),
+            null);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(image.getWidth()).isEqualTo(32);
+    assertThat(Corner.BOTTOM_LEFT.colorIn(image)).isEqualTo(RED);
+    assertThat(Corner.TOP_LEFT.colorIn(image)).isEqualTo(WHITE);
+  }
+
+  // ==== Đổi về sRGB theo ICC ============================================
+
+  @Test
+  void normalize_cmykJpeg_convertsTheColorsToRgb() {
+    // Nửa trái cyan (C = 100%), nửa phải đen (K = 100%).
+    byte[] source = ImageFixtures.cmykJpeg(32, 16, (x, y) -> x < 16 ? 0xFF000000 : 0x000000FF);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    int cyan = image.getRGB(4, 8);
+    assertThat(red(cyan)).as("red of cyan").isLessThan(100);
+    assertThat(green(cyan)).as("green of cyan").isGreaterThan(120);
+    assertThat(blue(cyan)).as("blue of cyan").isGreaterThan(180);
+    int black = image.getRGB(28, 8);
+    assertThat(Math.max(red(black), Math.max(green(black), blue(black)))).isLessThan(70);
+  }
+
+  @Test
+  void normalize_jpegWithAnIccProfile_convertsItsColorsToSrgb() {
+    byte[] source =
+        ImageFixtures.withJpegIcc(
+            ImageFixtures.jpeg(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
+            ImageFixtures.linearRgbProfile());
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    // 128 trong RGB tuyến tính là khoảng 188 trong sRGB.
+    assertThat(green(image.getRGB(8, 8))).isBetween(182, 194);
+  }
+
+  @Test
+  void normalize_pngWithAnIccProfile_convertsItsColorsToSrgb() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
+            ImageFixtures.linearRgbProfile());
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(182, 194);
+  }
+
+  @Test
+  void normalize_webpWithAnIccProfile_convertsItsColorsToSrgb() {
+    byte[] source =
+        ImageFixtures.webpExtended(
+            16, 16, false, (x, y) -> 0xFF808080, ImageFixtures.linearRgbProfile(), null, null);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(182, 194);
+  }
+
+  @Test
+  void normalize_pngWithAProfileThatIsNotIcc_keepsItsColors() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
+            ascii("not an ICC profile"));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
+  }
+
+  // ==== Phần trong suốt ==================================================
+
+  @Test
+  void normalize_transparentPng_putsWhiteUnderTheTransparentPart() {
+    // Trái: đen trong suốt hẳn. Giữa: đen trong suốt một nửa. Phải: đỏ đặc.
+    byte[] source =
+        ImageFixtures.png(
+            ImageFixtures.argb(
+                48, 16, (x, y) -> x < 16 ? 0x00000000 : x < 32 ? 0x80000000 : 0xFF000000 | RED));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(WHITE);
+    assertThat(green(image.getRGB(24, 8))).isBetween(118, 136);
+    assertThat(colorAt(image, 40, 8)).isEqualTo(RED);
+  }
+
+  @Test
+  void normalize_transparentWebp_putsWhiteUnderTheTransparentPart() {
+    byte[] source = ImageFixtures.webp(32, 16, true, (x, y) -> x < 16 ? 0x00000000 : 0xFF000000);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(WHITE);
+    assertThat(colorAt(image, 24, 8)).isEqualTo(BLACK);
+  }
+
+  // ==== Thu nhỏ ==========================================================
+
+  @Test
+  void normalize_landscapeLargerThan2048_scalesItsLongSideTo2048() {
+    byte[] source = ImageFixtures.pngRows(3000, 1500, y -> y < 750 ? RED : BLUE);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(2048);
+    assertThat(result.height()).isEqualTo(1024);
+    BufferedImage image = decode(result);
+    assertThat(image.getWidth()).isEqualTo(2048);
+    assertThat(colorAt(image, 1024, 200)).isEqualTo(RED);
+    assertThat(colorAt(image, 1024, 800)).isEqualTo(BLUE);
+  }
+
+  @Test
+  void normalize_portraitTwiceAsTallAs2048_scalesItsLongSideTo2048() {
+    byte[] source = ImageFixtures.pngRows(1200, 4100, y -> RED);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.height()).isEqualTo(2048);
+    assertThat(result.width()).isEqualTo(599);
+  }
+
+  @Test
+  void normalize_imageOf2048OrLess_keepsItsSize() {
+    byte[] source = ImageFixtures.pngRows(2048, 10, y -> RED);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(2048);
+    assertThat(result.height()).isEqualTo(10);
+  }
+
+  @ParameterizedTest(name = "long side {0}: one pixel of every {1}")
+  @CsvSource({"1, 1", "2047, 1", "2048, 1", "4095, 1", "4096, 2", "6143, 2", "10000, 4"})
+  void subsampling_isTheLongSideOver2048RoundedDownAndAtLeastOne(int longSide, int expected) {
+    assertThat(ImageNormalizer.subsampling(longSide)).isEqualTo(expected);
+  }
+
+  // ==== Kích thước đọc từ header ==========================================
+
+  @Test
+  void normalize_jpegHeaderClaiming60Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.jpegHeaderOnly(10_000, 6_000), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_pngHeaderClaiming60Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.pngHeaderOnly(10_000, 6_000), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_webpHeaderClaiming60Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.webpHeaderOnly(10_000, 6_000), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_headerWithALongSideOver10000_isRejectedBeforeDecoding() {
+    assertRejected(ImageFixtures.pngHeaderOnly(10_001, 100), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+    assertRejected(ImageFixtures.jpegHeaderOnly(100, 10_001), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_jpegHeaderOfZeroLines_isUnreadable() {
+    assertRejected(ImageFixtures.jpegHeaderOnly(100, 0), ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  // ==== File không phải ảnh ===============================================
+
+  @Test
+  void normalize_textFileRenamedToJpg_isRejectedAsUnsupported() {
+    assertRejected(
+        "name,phone\nTest,0000\n".getBytes(StandardCharsets.UTF_8),
+        ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void normalize_gif_isRejectedAsUnsupported() {
+    assertRejected(ascii("GIF89a\u0001\0\u0001\0\0\0\0;"), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void normalize_jpegSignatureFollowedByText_isUnreadable() {
+    assertRejected(
+        ImageFixtures.concat(new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF}, ascii("hello")),
+        ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  @Test
+  void normalize_truncatedPng_isUnreadable() {
+    byte[] png = ImageFixtures.png(ImageFixtures.rgb(64, 64, (x, y) -> x * 4 << 8 | y * 4));
+    byte[] truncated = java.util.Arrays.copyOf(png, png.length / 2);
+
+    assertRejected(truncated, ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  @Test
+  void normalize_webpWithACorruptBitstream_isUnreadable() {
+    byte[] webp = ImageFixtures.webp(16, 16, false, (x, y) -> 0xFF000000 | RED);
+    webp[24] |= (byte) 0xE0; // 3 bit cao nhất: version 7 của VP8L, không có
+
+    assertRejected(webp, ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  // ==== Không metadata ===================================================
+
+  @Test
+  void normalize_jpegWithExifGpsXmpAndAComment_writesNoneOfThem() {
+    byte[] source =
+        ImageFixtures.withJpegMetadata(
+            ImageFixtures.jpeg(ImageFixtures.rgb(32, 32, (x, y) -> RED)), 1);
+    assertThat(contains(source, CAMERA_MAKE)).as("fixture has EXIF").isTrue();
+
+    assertHasNoMetadata(normalizer.normalize(source));
+  }
+
+  @Test
+  void normalize_pngWithExifGpsXmpAndText_writesNoneOfThem() {
+    byte[] source =
+        ImageFixtures.withPngMetadata(
+            ImageFixtures.png(ImageFixtures.rgb(32, 32, (x, y) -> RED)), 1);
+
+    assertHasNoMetadata(normalizer.normalize(source));
+  }
+
+  @Test
+  void normalize_webpWithExifGpsAndXmp_writesNoneOfThem() {
+    byte[] source =
+        ImageFixtures.webpExtended(
+            32,
+            32,
+            false,
+            (x, y) -> 0xFF000000 | RED,
+            null,
+            ImageFixtures.exif(1, ByteOrder.BIG_ENDIAN),
+            ImageFixtures.xmp());
+
+    assertHasNoMetadata(normalizer.normalize(source));
+  }
+
+  /** Ảnh ra chỉ có SOI, APP0 của JFIF, bảng lượng tử và Huffman, SOF, SOS và EOI. */
+  private static void assertHasNoMetadata(NormalizedImage result) {
+    byte[] jpeg = result.bytes();
+    assertThat(markersOf(jpeg))
+        .as("JPEG markers")
+        .allMatch(marker -> marker == 0xE0 || marker == 0xDB || marker == 0xC4 || isFrame(marker))
+        .contains(0xE0);
+    assertThat(contains(jpeg, "Exif")).as("EXIF").isFalse();
+    assertThat(contains(jpeg, CAMERA_MAKE)).as("camera make").isFalse();
+    assertThat(contains(jpeg, "http://ns.adobe.com/xap")).as("XMP").isFalse();
+    assertThat(contains(jpeg, XMP_MARKER)).as("XMP text").isFalse();
+    assertThat(contains(jpeg, COMMENT)).as("comment").isFalse();
+    assertThat(contains(jpeg, "ICC_PROFILE")).as("ICC").isFalse();
+  }
+
+  private static boolean isFrame(int marker) {
+    return marker == 0xC0 || marker == 0xC1 || marker == 0xC2 || marker == 0xDA;
+  }
+
+  // ==== Tối đa 2 ảnh cùng lúc ===============================================
+
+  @Test
+  void normalize_whenEverySlotIsTaken_waitsThenThrowsServiceUnavailable() {
+    Semaphore slots = new Semaphore(2);
+    slots.acquireUninterruptibly(2);
+    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofMillis(50));
+    byte[] source = ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED));
+
+    long start = System.nanoTime();
+    assertThatThrownBy(() -> busy.normalize(source))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> {
+              assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_STORAGE_UNAVAILABLE);
+              assertThat(e.getStatus().value()).isEqualTo(503);
+            });
+    assertThat(Duration.ofNanos(System.nanoTime() - start))
+        .isGreaterThanOrEqualTo(Duration.ofMillis(50));
+  }
+
+  @Test
+  void normalize_whenASlotIsFree_takesItAndGivesItBack() {
+    Semaphore slots = new Semaphore(2);
+    slots.acquireUninterruptibly(1);
+    ImageNormalizer oneFree = new ImageNormalizer(slots, Duration.ofMillis(50));
+
+    NormalizedImage result =
+        oneFree.normalize(ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED)));
+
+    assertThat(result.width()).isEqualTo(8);
+    assertThat(slots.availablePermits()).isEqualTo(1);
+  }
+
+  @Test
+  void normalize_givesItsSlotBackAfterAFailure() {
+    Semaphore slots = new Semaphore(2);
+    ImageNormalizer withSlots = new ImageNormalizer(slots, Duration.ofMillis(50));
+
+    assertThatThrownBy(() -> withSlots.normalize(ImageFixtures.pngHeaderOnly(10_000, 6_000)))
+        .isInstanceOf(BusinessException.class);
+    assertThat(slots.availablePermits()).isEqualTo(2);
+  }
+
+  @Test
+  void normalize_whenInterruptedWhileWaiting_throwsServiceUnavailableAndKeepsTheInterrupt() {
+    Semaphore slots = new Semaphore(2);
+    slots.acquireUninterruptibly(2);
+    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+    Thread.currentThread().interrupt();
+    try {
+      assertThatThrownBy(
+              () -> busy.normalize(ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED))))
+          .isInstanceOfSatisfying(
+              BusinessException.class,
+              e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_STORAGE_UNAVAILABLE));
+      assertThat(Thread.currentThread().isInterrupted()).isTrue();
+    } finally {
+      Thread.interrupted();
+    }
+  }
+
+  @Test
+  void normalize_fileThatIsNotAnImage_isRejectedWithoutWaitingForASlot() {
+    Semaphore slots = new Semaphore(2);
+    slots.acquireUninterruptibly(2);
+    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+
+    assertThatThrownBy(() -> busy.normalize(ascii("not an image")))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_TYPE_UNSUPPORTED));
+  }
+
+  // ==== Plugin của ImageIO ================================================
+
+  @Test
+  void constructor_registersTheReadersOfTwelveMonkeys() {
+    assertThat(ImageIO.getImageReadersByFormatName("webp")).hasNext();
+    assertThat(ImageIO.getImageReadersByFormatName("jpeg").next().getClass().getName())
+        .startsWith("com.twelvemonkeys.");
+  }
+
+  // ==== Hàm phụ ===========================================================
+
+  private void assertRejected(byte[] source, ErrorCode code) {
+    assertThatThrownBy(() -> normalizer.normalize(source))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> {
+              assertThat(e.getCode()).isEqualTo(code);
+              assertThat(e.getStatus().value()).isEqualTo(400);
+            });
+  }
+
+  private static BufferedImage decode(NormalizedImage result) {
+    try {
+      BufferedImage image = ImageIO.read(new ByteArrayInputStream(result.bytes()));
+      assertThat(image).as("decodable JPEG").isNotNull();
+      assertThat(image.getWidth()).isEqualTo(result.width());
+      assertThat(image.getHeight()).isEqualTo(result.height());
+      return image;
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /** Màu gần nhất trong đỏ, xanh, trắng, đen: JPEG làm lệch màu vài đơn vị. */
+  private static int colorAt(BufferedImage image, int x, int y) {
+    int rgb = image.getRGB(x, y);
+    int best = WHITE;
+    int bestDistance = Integer.MAX_VALUE;
+    for (int candidate : new int[] {RED, BLUE, WHITE, BLACK}) {
+      int distance =
+          Math.abs(red(rgb) - red(candidate))
+              + Math.abs(green(rgb) - green(candidate))
+              + Math.abs(blue(rgb) - blue(candidate));
+      if (distance < bestDistance) {
+        best = candidate;
+        bestDistance = distance;
+      }
+    }
+    assertThat(bestDistance).as("color %06x at %d,%d", rgb & 0xFFFFFF, x, y).isLessThan(90);
+    return best;
+  }
+
+  private static int red(int rgb) {
+    return (rgb >> 16) & 0xFF;
+  }
+
+  private static int green(int rgb) {
+    return (rgb >> 8) & 0xFF;
+  }
+
+  private static int blue(int rgb) {
+    return rgb & 0xFF;
+  }
+
+  /** Marker của mỗi segment trước SOS, rồi SOS: phần sau SOS là dữ liệu ảnh. */
+  private static List<Integer> markersOf(byte[] jpeg) {
+    List<Integer> markers = new ArrayList<>();
+    int pos = 2;
+    while (pos + 4 <= jpeg.length && (jpeg[pos] & 0xFF) == 0xFF) {
+      int marker = jpeg[pos + 1] & 0xFF;
+      markers.add(marker);
+      if (marker == 0xDA) {
+        break;
+      }
+      pos += 2 + (((jpeg[pos + 2] & 0xFF) << 8) | (jpeg[pos + 3] & 0xFF));
+    }
+    return markers;
+  }
+
+  private static boolean contains(byte[] bytes, String text) {
+    return new String(bytes, StandardCharsets.ISO_8859_1).contains(text);
+  }
+
+  /** Góc của ảnh ra, đọc ở giữa ô 16 x 16 của góc đó. */
+  enum Corner {
+    TOP_LEFT,
+    TOP_RIGHT,
+    BOTTOM_LEFT,
+    BOTTOM_RIGHT;
+
+    int colorIn(BufferedImage image) {
+      int x = this == TOP_LEFT || this == BOTTOM_LEFT ? 8 : image.getWidth() - 8;
+      int y = this == TOP_LEFT || this == TOP_RIGHT ? 8 : image.getHeight() - 8;
+      return colorAt(image, x, y);
+    }
+  }
+}

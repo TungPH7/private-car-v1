@@ -56,7 +56,6 @@ public enum ImageFormat {
 
   private static boolean startsWith(byte[] bytes, int offset, byte[] signature) {
     int end = offset + signature.length;
-    return bytes.length >= end
-        && Arrays.equals(bytes, offset, end, signature, 0, signature.length);
+    return bytes.length >= end && Arrays.equals(bytes, offset, end, signature, 0, signature.length);
   }
 }
