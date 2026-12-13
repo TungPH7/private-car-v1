@@ -1660,9 +1660,11 @@
   }
 
   @media (max-width: 760px) {
+    /* Stacked, each part keeps its own width: a pill stays a pill, not a full-width bar. */
     .rows__item {
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
+      justify-items: start;
     }
   }
 
@@ -1698,6 +1700,9 @@
     background: var(--glass-solid);
     color: var(--ink);
     box-shadow: var(--glow), var(--shadow-lg);
+    /* --glass-solid is not quite opaque: the blur keeps the page text behind it from showing through. */
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
   }
 
   .dialog::backdrop {
