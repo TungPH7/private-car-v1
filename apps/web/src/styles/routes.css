@@ -670,6 +670,8 @@
     background: var(--surface);
     box-shadow: var(--shadow-up);
     scroll-snap-type: x proximity;
+    /* The snapped button lines up with the padding, not with the edge of the screen */
+    scroll-padding-inline: var(--space-4) var(--space-10);
     scrollbar-width: none;
     -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--space-10)), transparent);
     mask-image: linear-gradient(to right, black calc(100% - var(--space-10)), transparent);

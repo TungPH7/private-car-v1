@@ -499,6 +499,18 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     ).toBe('repeat(4, minmax(0, 1fr)) auto');
   });
 
+  // Out of the flow, an auto end line is the edge of the grid, not the next line: each end is named.
+  it('puts the swap button on the area of From and To, both ends of each line named', () => {
+    expect(declarationsOf('.ld-search__swap')?.get('grid-row')).toBe('1 / 3');
+    expect(declarationsOf('.ld-search__swap')?.get('grid-column')).toBe('1 / 2');
+    expect(declarationsOf('.ld-search__swap', '@media (min-width: 420px)')?.get('grid-row')).toBe(
+      '1 / 2',
+    );
+    expect(
+      declarationsOf('.ld-search__swap', '@media (min-width: 420px)')?.get('grid-column'),
+    ).toBe('1 / 3');
+  });
+
   it('dims a stepper button with aria-disabled, which keeps its focus, rather than the disabled attribute', () => {
     expect(declarationsOf(".ld-stepper__btn[aria-disabled='true']")?.get('opacity')).toBe(
       'var(--disabled-opacity)',

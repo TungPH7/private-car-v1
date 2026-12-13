@@ -667,13 +667,14 @@
 
   /* The swap button sits over the line between From and To: out of the flow, in the grid area of the two fields, so
      the grid area is its containing block. Below 420px the two fields are stacked, and the button sits at the right
-     edge between them; from 420px they are side by side, and it sits on the line between the two columns. */
+     edge between them; from 420px they are side by side, and it sits on the line between the two columns. Each line is
+     named at both ends: for an element out of the flow, an auto end is the edge of the grid, not the next line. */
   .ld-search__swap {
     position: absolute;
     inset: 0;
     z-index: 1;
     grid-row: 1 / 3;
-    grid-column: 1;
+    grid-column: 1 / 2;
     margin: auto var(--space-3) auto auto;
   }
 
@@ -764,9 +765,14 @@
     }
 
     .ld-search__swap {
-      grid-row: 1;
+      grid-row: 1 / 2;
       grid-column: 1 / 3;
       margin: auto;
+    }
+
+    /* The field after the swap leaves room for the half of the button that sits over its edge */
+    .ld-search__swap + .ld-search__field {
+      padding-left: calc(var(--space-3) + var(--stepper-btn) / 2);
     }
   }
 
