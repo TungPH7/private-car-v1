@@ -73,7 +73,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
   // ---- đăng nhập ---------------------------------------------------
 
   @Test
-  void login_gives_a_token_pair_that_reads_the_profile_with_the_permissions_of_V20_and_V21()
+  void login_gives_a_token_pair_that_reads_the_profile_with_the_permissions_of_V20_to_V22()
       throws Exception {
     JsonNode pair =
         tokens(Map.of("grantType", "password", "email", EMAIL, "password", PASSWORD))
@@ -92,16 +92,23 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.id").value(admin.getId().toString()))
         .andExpect(jsonPath("$.email").value(EMAIL))
         .andExpect(jsonPath("$.role.name").value("ADMIN"))
-        .andExpect(jsonPath("$.role.permissions.length()").value(4))
-        .andExpect(jsonPath("$.role.permissions[0].name").value("holiday-theme:update"))
+        .andExpect(jsonPath("$.role.permissions.length()").value(8))
+        .andExpect(jsonPath("$.role.permissions[0].name").value("exchange-rate:manage"))
         .andExpect(jsonPath("$.role.permissions[0].method").value("PUT"))
+        .andExpect(jsonPath("$.role.permissions[0].path").value("/api/v1/admin/exchange-rate"))
+        .andExpect(jsonPath("$.role.permissions[1].name").value("holiday-theme:update"))
+        .andExpect(jsonPath("$.role.permissions[1].method").value("PUT"))
         .andExpect(
-            jsonPath("$.role.permissions[0].path").value("/api/v1/site-settings/holiday-theme"))
-        .andExpect(jsonPath("$.role.permissions[1].name").value("product:create"))
-        .andExpect(jsonPath("$.role.permissions[2].name").value("product:delete"))
-        .andExpect(jsonPath("$.role.permissions[2].method").value("DELETE"))
-        .andExpect(jsonPath("$.role.permissions[2].path").value("/api/products/{id}"))
-        .andExpect(jsonPath("$.role.permissions[3].name").value("product:update"));
+            jsonPath("$.role.permissions[1].path").value("/api/v1/site-settings/holiday-theme"))
+        .andExpect(jsonPath("$.role.permissions[2].name").value("image:upload"))
+        .andExpect(jsonPath("$.role.permissions[3].name").value("place:manage"))
+        .andExpect(jsonPath("$.role.permissions[4].name").value("product:create"))
+        .andExpect(jsonPath("$.role.permissions[5].name").value("product:delete"))
+        .andExpect(jsonPath("$.role.permissions[5].method").value("DELETE"))
+        .andExpect(jsonPath("$.role.permissions[5].path").value("/api/products/{id}"))
+        .andExpect(jsonPath("$.role.permissions[6].name").value("product:update"))
+        .andExpect(jsonPath("$.role.permissions[7].name").value("route:manage"))
+        .andExpect(jsonPath("$.role.permissions[7].path").value("/api/v1/admin/routes/{routeId}"));
   }
 
   @Test

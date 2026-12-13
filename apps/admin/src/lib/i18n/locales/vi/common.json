@@ -37,6 +37,12 @@
   "language": {
     "label": "Ngôn ngữ"
   },
+  "languageTabs": {
+    "invalid": "có lỗi"
+  },
+  "confirmDialog": {
+    "cancel": "Hủy"
+  },
   "state": {
     "loading": "Đang tải…"
   },

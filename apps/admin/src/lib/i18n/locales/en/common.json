@@ -37,6 +37,12 @@
   "language": {
     "label": "Language"
   },
+  "languageTabs": {
+    "invalid": "has errors"
+  },
+  "confirmDialog": {
+    "cancel": "Cancel"
+  },
   "state": {
     "loading": "Loading…"
   },

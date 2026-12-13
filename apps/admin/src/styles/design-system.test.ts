@@ -254,6 +254,58 @@ describe('components.css', () => {
     expect(stripComments(componentsCss)).toMatch(new RegExp(`${escaped}(?![\\w-])[^{]*\\{`));
   });
 
+  // The components the new pages of PCAR-52 share (design.md of PCAR-52, Design System, app admin, the "mới" rows).
+  it.each([
+    '.tabs',
+    '.tabs__tab',
+    '.tabs__panel',
+    '.textarea',
+    '.select',
+    '.field__suffix',
+    '.field__counter',
+    '.upload',
+    '.upload__preview',
+    '.rows',
+    '.rows__item',
+    '.btn--danger',
+    '.btn--flat',
+    '.dialog',
+    '.skeleton',
+    '.alert-summary',
+  ])('styles %s (PCAR-52)', (selector) => {
+    const escaped = selector.replace('.', '\\.');
+    expect(stripComments(componentsCss)).toMatch(new RegExp(`${escaped}(?![\\w-])[^{]*\\{`));
+  });
+
+  it('shapes .textarea and .select like .input: the same field radius, focus ring and error state', () => {
+    const css = stripComments(componentsCss);
+    for (const selector of ['textarea', 'select']) {
+      expect(css, selector).toMatch(new RegExp(`\\.${selector}\\s*[,{][^}]*`));
+      expect(css, `${selector} focus`).toMatch(new RegExp(`\\.${selector}:focus`));
+      expect(css, `${selector} invalid`).toMatch(
+        new RegExp(`\\.${selector}\\[aria-invalid='true'\\]`),
+      );
+    }
+  });
+
+  it('paints the danger button with bad and bad-soft, never the accent', () => {
+    const danger = blockOf(componentsCss, '.btn--danger');
+    expect(danger).toMatch(/var\(--bad-soft\)/);
+    expect(danger).toMatch(/var\(--bad\)/);
+    expect(danger).not.toMatch(/accent/);
+  });
+
+  it('dims the page behind .dialog like the drawer', () => {
+    expect(blockOf(componentsCss, '.dialog::backdrop')).toMatch(/var\(--scrim\)/);
+  });
+
+  it('stills the skeleton when the device asks for reduced motion', () => {
+    expect(blockOf(componentsCss, '.skeleton')).toMatch(/animation:/);
+    expect(stripComments(componentsCss)).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.skeleton\s*\{\s*animation:\s*none;/,
+    );
+  });
+
   it('styles the wall and the orbs behind the glass (ADM-SET01.18)', () => {
     expect(stripComments(componentsCss)).toMatch(/\.backdrop\s*\{[^}]*var\(--wall\)/);
   });

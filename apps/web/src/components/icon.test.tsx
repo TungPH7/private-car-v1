@@ -1,0 +1,53 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { ICON_NAMES, ICONS } from './icon';
+
+// The icons of Epic PCAR-52 (PCAR-53): the 16 icons of the Design System section of docs/specs/PCAR-52/design.md, for
+// the message bar of the home page (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02).
+describe('icon.tsx', () => {
+  it('has the 16 icons of the design, by name', () => {
+    expect(ICON_NAMES).toEqual([
+      'route',
+      'clock',
+      'ruler',
+      'users',
+      'plane',
+      'check',
+      'x',
+      'arrow-left',
+      'arrow-right',
+      'swap',
+      'minus',
+      'plus',
+      'car',
+      'calendar',
+      'flag',
+      'alert',
+    ]);
+  });
+
+  it.each(ICON_NAMES)(
+    'draws %s as an outline on the 24 grid, stroked in currentColor and hidden from assistive technology',
+    (name) => {
+      const Icon = ICONS[name];
+      const { container } = render(<Icon />);
+      const svg = container.querySelector('svg');
+
+      expect(svg).toHaveAttribute('data-icon', name);
+      expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+      expect(svg).toHaveAttribute('fill', 'none');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg?.children.length).toBeGreaterThan(0);
+    },
+  );
+
+  it('passes its props to the svg, such as the class that sets its size', () => {
+    const Icon = ICONS.swap;
+    const { container } = render(<Icon className="size" focusable="false" />);
+
+    expect(container.querySelector('svg')).toHaveClass('size');
+    expect(container.querySelector('svg')).toHaveAttribute('focusable', 'false');
+  });
+});

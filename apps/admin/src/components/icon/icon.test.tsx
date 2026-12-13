@@ -14,3 +14,27 @@ describe('Icon', () => {
     expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
   });
 });
+
+// The icons of the new pages of PCAR-52 (design.md, Design System, app admin): the sidebar items "Tuyến xe",
+// "Địa điểm" and "Tỷ giá", the add, move and remove buttons, the back link, the airport and the image upload.
+describe('Icon of PCAR-52', () => {
+  it.each([
+    'route',
+    'mapPin',
+    'banknote',
+    'plus',
+    'arrowUp',
+    'arrowDown',
+    'arrowLeft',
+    'x',
+    'plane',
+    'image',
+  ] as const)('draws %s on the same 24px stroke grid', (name) => {
+    const { container } = render(<Icon name={name} />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+    expect(svg).toHaveAttribute('stroke', 'currentColor');
+    expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
+  });
+});
