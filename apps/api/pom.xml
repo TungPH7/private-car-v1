@@ -54,6 +54,14 @@
 		     (qua springdoc) require 3.20.0. Set property này → BOM resolve 3.20.0,
 		     enforcer pass. Xem QnA-2 câu 1. -->
         <commons-lang3.version>3.20.0</commons-lang3.version>
+        <!-- AWS SDK for Java v2: the S3 client of the image storage (PCAR-56, ADR-0008). Approved at 2.59.11 in
+             .ai-orchestrator/project.yaml; run dep-check again before moving it. -->
+        <aws-sdk.version>2.59.11</aws-sdk.version>
+        <!-- apache5-client of the AWS SDK 2.59.11 needs Apache HttpClient 5.6.4 and HttpCore 5.4.3, above the
+             5.5.2 and 5.3.6 of the Spring Boot BOM, which RequireUpperBoundDeps refuses. These properties move
+             the Spring Boot BOM to them. Approved by security in .ai-orchestrator/project.yaml (PCAR-56). -->
+        <httpclient5.version>5.6.4</httpclient5.version>
+        <httpcore5.version>5.4.3</httpcore5.version>
     </properties>
 
     <dependencyManagement>
@@ -62,6 +70,13 @@
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
                 <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -144,6 +159,27 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+
+        <!-- Image storage on AWS S3 (PCAR-56, ADR-0008): the synchronous client over Apache HttpClient 5 only.
+             No netty-nio-client (async, unused) and no apache-client (HttpClient 4): one HTTP client. -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>apache5-client</artifactId>
         </dependency>
 
         <!-- (Optional) test starter — folder 11 sẽ dùng đầy đủ -->
