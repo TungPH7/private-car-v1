@@ -1,0 +1,78 @@
+import type { createFormatter } from 'next-intl';
+
+/**
+ * Prices and durations of the routes (NFR22 of the SPEC of PCAR-52, AC24, AC25). Every function takes the formatter of
+ * next-intl of the page's language, from `getFormatter()` on the server or `useFormatter()` in a component, so numbers
+ * follow the conventions of that language. The admin preview of the exchange rate uses the same formula and the same
+ * example set in its tests.
+ */
+
+/** The part of the formatter of next-intl these functions use. */
+export type RouteFormatter = Pick<ReturnType<typeof createFormatter>, 'number' | 'list'>;
+
+/**
+ * What goes before the dollar amount in every language (AC24): `~` marks the price as approximate, and `$` is the
+ * dollar. `Intl` writes USD differently by language, such as `46 US$` in Vietnamese, so the web writes it itself.
+ */
+export const APPROX_USD_PREFIX = '~$';
+
+/** What goes before a duration in every language: the time of a route is approximate. */
+export const APPROX_DURATION_PREFIX = '≈ ';
+
+const MINUTES_PER_HOUR = 60;
+
+/** A price in VND, and in USD when there is an exchange rate and the dollar amount is not 0. */
+export interface FormattedPrice {
+  readonly vnd: string;
+  readonly usd: string | null;
+}
+
+/**
+ * The dollar price of a VND price: VND divided by the rate, rounded half up, in integers, as
+ * `floor((2 × vnd + rate) / (2 × rate))`. `null` when there is no rate (AC25), or when the result is 0, so the web
+ * shows no dollar price for it.
+ */
+export function usdFromVnd(vnd: number, vndPerUsd: number | null): number | null {
+  if (vndPerUsd === null || vndPerUsd <= 0) return null;
+  const usd = Math.floor((2 * vnd + vndPerUsd) / (2 * vndPerUsd));
+  return usd > 0 ? usd : null;
+}
+
+/** A VND price in the currency format of the language, as `₫1,200,000` in English and `1.200.000 ₫` in Vietnamese. */
+export function formatVnd(format: RouteFormatter, vnd: number): string {
+  return format.number(vnd, { style: 'currency', currency: 'VND' });
+}
+
+/** A whole dollar amount as `~$` and the number in the digit groups of the language, as `~$46` or `~$1,234`. */
+export function formatApproxUsd(format: RouteFormatter, usd: number): string {
+  return `${APPROX_USD_PREFIX}${format.number(usd, { maximumFractionDigits: 0 })}`;
+}
+
+/** A VND price, with its dollar price when there is one. */
+export function formatPrice(
+  format: RouteFormatter,
+  vnd: number,
+  vndPerUsd: number | null,
+): FormattedPrice {
+  const usd = usdFromVnd(vnd, vndPerUsd);
+  return {
+    vnd: formatVnd(format, vnd),
+    usd: usd === null ? null : formatApproxUsd(format, usd),
+  };
+}
+
+/**
+ * The duration of a route in hours and minutes of the language, as `≈ 3 giờ` or `≈ 2 giờ 30 phút`: each unit in its
+ * long form, joined as a list of units, both from the CLDR data of `Intl`. A part that is 0 is left out.
+ */
+export function formatDuration(format: RouteFormatter, totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
+  const minutes = totalMinutes % MINUTES_PER_HOUR;
+  const parts: string[] = [];
+  if (hours > 0)
+    parts.push(format.number(hours, { style: 'unit', unit: 'hour', unitDisplay: 'long' }));
+  if (minutes > 0 || hours === 0) {
+    parts.push(format.number(minutes, { style: 'unit', unit: 'minute', unitDisplay: 'long' }));
+  }
+  return `${APPROX_DURATION_PREFIX}${format.list(parts, { type: 'unit', style: 'narrow' })}`;
+}

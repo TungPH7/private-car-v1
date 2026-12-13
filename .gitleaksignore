@@ -3,3 +3,8 @@
 
 # reason: test data, a made-up 32-hex storage_key of an image in RouteSchemaJdbcTest, renamed in the next commit (PCAR-55)
 59a9af5939e6b75cbd8fca9c284da11ba37e7b16:apps/api/src/test/java/com/tungph7/learnpostgres/feature/route/RouteSchemaJdbcTest.java:generic-api-key:48
+
+# reason: test data, made-up 32-hex image keys of the route schema test of the web, renamed in the next commit (PCAR-58)
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:30
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:60
+1aa97f6ce34e9e97b5bf77a19b9d74d399817a42:apps/web/src/lib/routes/route-schema.test.ts:generic-api-key:123
