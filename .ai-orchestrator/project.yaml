@@ -161,3 +161,8 @@ dependencies:
     # dep-check reads "The BSD License" of TwelveMonkeys as unknown; security checked it is BSD-3-Clause (PCAR-52).
     - { ecosystem: maven, name: com.twelvemonkeys.imageio:imageio-jpeg, range: 3.15.3, by: security, on: 2026-12-12 }
     - { ecosystem: maven, name: com.twelvemonkeys.imageio:imageio-webp, range: 3.15.3, by: security, on: 2026-12-12 }
+    # apache5-client of the AWS SDK needs these (PCAR-56). Their Apache-2.0 license is in the third parent POM,
+    # org.apache:apache:27, past the two parents dep-check reads.
+    - { ecosystem: maven, name: org.apache.httpcomponents.client5:httpclient5, range: 5.6.4, by: human, on: 2026-12-13 }
+    - { ecosystem: maven, name: org.apache.httpcomponents.core5:httpcore5, range: 5.4.3, by: human, on: 2026-12-13 }
+    - { ecosystem: maven, name: org.apache.httpcomponents.core5:httpcore5-h2, range: 5.4.3, by: human, on: 2026-12-13 }
