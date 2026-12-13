@@ -11,9 +11,10 @@ import * as z from 'zod';
 
 /**
  * The tags the webhook may refresh. `RevalidationTag` of the api holds the same list: each later Epic adds the tags of
- * its data to both.
+ * its data to both. `routes` (PCAR-52) covers every route datum; the web takes it before the api sends it, so a web
+ * rolled back to an older build still takes the two tags of PCAR-8, which the api sends in a call of their own.
  */
-export const REVALIDATION_TAGS = ['brand', 'holiday-theme'] as const;
+export const REVALIDATION_TAGS = ['brand', 'holiday-theme', 'routes'] as const;
 export type RevalidationTag = (typeof REVALIDATION_TAGS)[number];
 
 /** The most tags one call may name. */

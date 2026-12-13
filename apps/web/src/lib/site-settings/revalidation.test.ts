@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
 
+import { ROUTES_TAG } from '~/lib/routes/route-cache';
 import { SITE_SETTINGS_TAGS } from '~/lib/site-settings/get-site-settings';
 import {
   isAuthorizedRevalidation,
@@ -17,8 +18,12 @@ import {
 const SECRET = 'lantern-drivers-test-secret-0001';
 
 describe('REVALIDATION_TAGS, the allow list', () => {
-  test('holds the brand and the holiday theme', () => {
-    expect(REVALIDATION_TAGS).toEqual(['brand', 'holiday-theme']);
+  test('holds the brand, the holiday theme and the routes', () => {
+    expect(REVALIDATION_TAGS).toEqual(['brand', 'holiday-theme', 'routes']);
+  });
+
+  test('holds the tag of the cached routes, so the webhook can refresh them', () => {
+    expect(REVALIDATION_TAGS).toContain(ROUTES_TAG);
   });
 
   test('holds every tag of the cached site settings, so the webhook can refresh them', () => {
@@ -36,6 +41,10 @@ describe('parseRevalidationTags', () => {
       'holiday-theme',
       'brand',
     ]);
+  });
+
+  test('reads the routes tag, which the api sends after a route, a place or the exchange rate changes', () => {
+    expect(parseRevalidationTags({ tags: ['routes'] })).toEqual(['routes']);
   });
 
   test('refuses a tag outside the allow list', () => {

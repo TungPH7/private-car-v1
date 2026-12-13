@@ -70,6 +70,16 @@ describe('POST with the secret and tags of the allow list', () => {
     expect(revalidateTag.mock.calls).toEqual([['holiday-theme', { expire: 0 }]]);
   });
 
+  test('expires the routes tag, which the api sends in a call of its own (PCAR-52)', async () => {
+    const { POST } = await loadRoute();
+
+    const response = await POST(webhookCall({ tags: ['routes'] }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ revalidated: ['routes'] });
+    expect(revalidateTag.mock.calls).toEqual([['routes', { expire: 0 }]]);
+  });
+
   test('logs the tags it revalidated, and never the secret', async () => {
     const { POST } = await loadRoute();
     const info = vi.spyOn(await loadLogger(), 'info');
