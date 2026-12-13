@@ -15,8 +15,10 @@ Giao diện kính kiểu `cirrel` của app admin, dựng ở PCAR-10 theo mục
 | `apps/admin/src/components/theme/document-theme.tsx` | Ghi `data-mode` lên `<html>` theo store theme, gắn một lần ở `AppProvider` |
 | `apps/admin/src/features/site-settings/components/document-holiday.tsx` | Ghi `data-holiday` lên `<html>` theo `GET /api/v1/site-settings`, gắn một lần ở `AppProvider` trong `QueryClientProvider` (PCAR-41) |
 | `apps/admin/src/config/holiday-themes.ts` | Mã các theme dịp lễ admin có token: `default`, `christmas`. Mã api trả mà không có ở đây thì admin không hiện, và `data-holiday` về `default` |
-| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `info`, `logOut`, `menu`, `moon`, `sparkles`. Cỡ do class của chỗ dùng đặt |
+| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `info`, `logOut`, `menu`, `moon`, `sparkles`; PCAR-54 thêm 10 icon của các trang tuyến, địa điểm và tỷ giá (PCAR-52): `route` (mục Tuyến xe), `mapPin` (mục Địa điểm), `banknote` (mục Tỷ giá), `plus` (nút Thêm), `arrowUp`, `arrowDown` (nút Lên, Xuống), `arrowLeft` (link quay lại), `x` (nút Bỏ), `plane` (sân bay), `image` (ô tải ảnh). Hình tròn và chữ nhật của Lucide viết thành path. Cỡ do class của chỗ dùng đặt |
 | `apps/admin/src/components/form/text-field.tsx` | `TextField`: nhãn, `.input` và lỗi của một ô (`.field`, PCAR-31) |
+| `apps/admin/src/components/form/language-tabs.tsx`, `use-language-tabs.ts` | `LanguageTabs`: tab sáu ngôn ngữ của form nội dung (ADM-ROUT02.16, ADM-ROUT04.9, PCAR-54), xem mục [LanguageTabs](#languagetabs) |
+| `apps/admin/src/components/feedback/confirm-dialog.tsx`, `use-confirm-dialog.ts` | `ConfirmDialog`: hộp thoại xác nhận một việc không hoàn tác được (ADM-ROUT04.17, PCAR-54), xem mục [ConfirmDialog](#confirmdialog) |
 | `apps/admin/src/components/i18n/language-switcher.tsx` | `LanguageSwitcher`: `.seg` chọn ngôn ngữ của admin (ADM-AUTH01.7, PCAR-31) |
 | `apps/admin/src/components/feedback/error-fallback.tsx` | `ErrorFallback`: trang khi render hỏng, bố cục của ADM-ERR01 (PCAR-31) |
 | `apps/admin/src/components/shell/` | Khung của admin (PCAR-30): `sidebar.tsx`, `dark-mode-switch.tsx`, `account-menu.tsx`, `top-bar.tsx`, `nav-drawer.tsx`, `page-header.tsx`; `shell-nav.ts` là danh sách nhóm và mục của sidebar. `src/app/layouts/root-layout.tsx` ráp chúng |
@@ -178,6 +180,44 @@ Cỡ chữ là `rem`, nên theo cỡ chữ mà người dùng đặt cho trình 
 | `.auth` | `<main class="auth">` > `.card.auth__card` > `.auth__brand` (`.auth__brand-name`, `.auth__brand-tagline`), `h1.auth__title`, `form.login-form`, `.auth__lang` | Trang đăng nhập (ADM-AUTH01), không có khung: thẻ kính rộng tối đa 400px ở giữa nền tường; dưới 761px rộng hết màn hình trừ lề 14px. Các phần cách nhau 16px; wordmark như `.side__brand-name`, H1 20px 600 |
 | `.page-alone` | `<main class="page-alone">` (`ErrorFallback` với `standalone`) | Trang lỗi khi chính khung cũng hỏng: không sidebar, padding 32 28px (24 14px dưới 761px), rộng tối đa `--max` |
 | `.visually-hidden` | Ở `global.css`, `@layer utilities` | Ẩn khỏi mắt, giữ cho trình đọc màn hình và bàn phím |
+
+### Component của các trang tuyến, địa điểm và tỷ giá (PCAR-52)
+
+PCAR-54 thêm theo các mục "mới" của mục Design System, app admin, trong [design.md của PCAR-52](../specs/PCAR-52/design.md). Không thêm token nào: mọi giá trị lấy từ các token ở trên, ở cả sáng và tối.
+
+| Class | Markup | Trạng thái |
+|---|---|---|
+| `.textarea` | `<textarea class="textarea" rows>` trong `.field` | Như `.input`: nền `--input-bg`, bo `--r-field`, cao tối thiểu 42px, focus và `aria-invalid="true"` như `.input`. Cao theo `rows` (3 dòng cho Meta description, 6 cho Đoạn giới thiệu); kéo giãn theo chiều dọc |
+| `.select` | `<select class="select">` gốc trong `.field` | Như `.input`, cao 42px; mũi tên vẽ bằng gradient màu `--muted` ở cuối ô, chừa 36px. Ở chế độ forced colors dùng lại mũi tên gốc |
+| `.field__head`, `.field__counter` | `.field` > `.field__head` (`label.field__label`, `span.field__counter`), rồi ô | Bộ đếm ký tự ở cuối hàng nhãn, 12.5px 600 `--muted`, số cùng độ rộng. `--over` màu `--bad`; markup thêm chữ "Quá dài", không chỉ đổi màu. Bộ đếm là `aria-live="polite"` chỉ khi vượt giới hạn (ADM-ROUT02.20) |
+| `.field__control`, `.field__suffix` | `.field` > `.field__control` > `input.input`, `span.field__suffix[aria-hidden]` | Hậu tố "km", "phút", "₫" trong ô, bên phải, `--muted` 600; ô chừa 52px bên phải. Hậu tố ẩn khỏi trình đọc màn hình, nên đưa nó vào tên truy cập của ô, như "Quãng đường, km" (ADM-ROUT02.9) |
+| `.field__hint` | `p.field__hint` dưới ô, nối qua `aria-describedby` | Dòng gợi ý 12.5px `--muted`, như "Web hiện ≈ 3 giờ" |
+| `.tabs` | `LanguageTabs`: `.tabs` > `.tabs__list[role=tablist]` > `button.tabs__tab[role=tab]` (`span.tabs__code`, `span.tabs__mark`), rồi các `.tabs__panel[role=tabpanel]` | Thanh tab trong khung của `.seg`; tab cao 30px, mã 12.5px 700. Tab đang chọn (`aria-selected="true"`) nền `--seg-thumb` như nút đang chọn của `.seg`. Dấu trạng thái 14px: `--complete` dấu tick `--good`, `--incomplete` vòng rỗng `--muted`, `--error` icon `alertCircle` `--bad`. Thanh cuộn ngang khi không vừa, không xuống dòng; vòng focus nằm trong tab để không bị cắt. Panel có `hidden` thì ẩn |
+| `.upload` | `.upload` > `.upload__preview` (`img.upload__image`, hay `.upload__empty` > `svg.upload__empty-icon` và chữ), `.upload__body` (`.upload__actions` với `.btn` và `.btn--flat`, `p.upload__hint`) | Ảnh xem trước 160 × 120px bo `--r-md`, nền `--card-3`; chưa có ảnh thì icon `image` và chữ "Chưa có ảnh…" màu `--muted`. Dưới 761px nút và dòng giới hạn xuống dưới ảnh. Ô file gốc nằm trong `.visually-hidden`, lỗi dùng `.field__error` (ADM-ROUT02.14) |
+| `.rows` | `<ul class="rows">` trong `.card` > `li.rows__item` (`a.rows__title`, `.rows__meta`, pill…) | Mỗi dòng một hàng lưới, cột do trang đặt bằng `--rows-columns` trong CSS module của nó (mặc định `minmax(0, 1fr) auto`), padding 12px 0, vạch `--line` giữa các dòng. `.rows__title` 14px 600 `--ink`, gạch chân khi rê chuột nếu là link; `.rows__meta` 12.5px `--muted`; `.rows__item--muted` tên màu `--muted` (tuyến Ẩn). Dưới 761px mỗi dòng thành khối dọc, mỗi phần giữ bề rộng của nó |
+| `.btn--danger` | `<button class="btn btn--danger">` | Nền `--bad-soft`, chữ `--bad`, viền 1px `--bad`; rê chuột nền đậm hơn. Không dùng accent. Dùng cho "Xóa địa điểm" và nút "Xóa" của `.dialog` |
+| `.btn--flat` | `<button class="btn btn--flat">` | Nút không nền, không viền, rê chuột nền `--card-2`: "Xóa ảnh" của `.upload` |
+| `.dialog` | `ConfirmDialog`: `<dialog class="dialog" role="alertdialog">` mở bằng `showModal()` > `h2.dialog__title`, `p.dialog__desc`, `.dialog__actions` | Rộng tối đa 420px ở giữa màn hình, nền `--glass-solid` có blur, bo `--r-lg`, bóng `--shadow-lg`; lớp mờ `--scrim` như `.drawer`; hiện ra trong `--dur-base`. Nút xếp bên phải, Hủy trước |
+| `.skeleton` | `<span class="skeleton">` trong khối có `aria-busy="true"`; `.skeleton--row` cho một dòng của `.rows` | Thanh nền `--card-3`, bo `--r-sm`, cao 16px (dòng: 42px); nhấp nháy độ mờ 1.4s; đứng yên khi giảm chuyển động |
+| `.alert-summary` | `<div class="alert alert-summary" role="alert" tabindex="-1">` > `p.alert-summary__title`, `ul.alert-summary__list` > `li` > `a[href="#<id của ô>"]` | `.alert` xếp dọc: dòng đậm "Có 2 lỗi, chưa lưu.", rồi mỗi lỗi một link tới ô sai. Lưu không được thì script đưa focus vào đây; vòng focus 2px `--bad` hiện cả khi bấm chuột (ADM-ROUT02.5) |
+
+### LanguageTabs
+
+`<LanguageTabs label tabs selected onSelect renderPanel />`: mẫu Tabs của ARIA, kích hoạt tự động.
+
+- `tabs`: mỗi ngôn ngữ một mục, `value` (như `vi`, cũng là `lang` của panel), `code` (như `VI`), `name` (tên đầy đủ viết bằng chính ngôn ngữ đó, như `Tiếng Việt`), `status` (`complete` hay `incomplete`), `statusLabel` (chữ đã dịch, như "Đã đăng", "Nháp" hay "Có tên"), `invalid` (có ô sai).
+- Tên truy cập của tab: `<name>, <statusLabel>`, thêm ", có lỗi" khi `invalid`, như "Tiếng Việt, Đã đăng, có lỗi". Chữ "có lỗi" ở khóa `languageTabs.invalid` của hai file ngôn ngữ.
+- `selected` do form giữ, để tóm tắt lỗi mở đúng tab của ô sai rồi đưa focus vào ô đó.
+- Mũi tên trái, phải đổi tab và quay vòng ở hai đầu, Home về tab đầu, End về tab cuối; focus đi theo tab được chọn. Chỉ tab đang chọn có `tabindex="0"`.
+- Mọi panel nằm trong trang, panel không chọn có `hidden`, nên đổi tab không mất chữ đã nhập. Mỗi panel có `lang` của ngôn ngữ của nó, `aria-labelledby` trỏ về tab.
+
+### ConfirmDialog
+
+`<ConfirmDialog open title description confirmLabel pending onConfirm onCancel />`: hộp thoại xác nhận một việc không hoàn tác được.
+
+- Chủ của nó giữ `open`. Mở thì nhớ phần tử đang có focus (nút đã mở hộp), gọi `showModal()` và đưa focus vào nút Hủy (khóa `confirmDialog.cancel`).
+- Tab và Shift+Tab quay vòng trong hộp. Esc, nút Hủy, hay trình duyệt tự đóng hộp đều gọi `onCancel`; khi `open` thành `false` hộp đóng và focus trở về nút đã mở nó.
+- `title` là tên truy cập, `description` là mô tả truy cập. Nút xác nhận là `.btn--danger`; khi `pending` nó có `aria-disabled="true"`, vẫn nhận focus, và bấm không làm gì, để việc không chạy hai lần.
 
 Kính thành nền đặc `--glass-solid` khi trình duyệt không có `backdrop-filter` (`@supports not`) hay máy bật giảm độ trong suốt (`prefers-reduced-transparency: reduce`). Khi máy bật giảm chuyển động, mọi transition và animation kết thúc ngay.
 
