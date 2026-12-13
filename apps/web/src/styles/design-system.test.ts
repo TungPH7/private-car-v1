@@ -1,10 +1,13 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
+import { ICON_NAMES } from '~/components/icon';
 import { parseCssBlocks } from '~/testing/css-blocks';
+import { cssReachedFrom } from '~/testing/css-imports';
 
 /**
  * Guards of the "Lantern Drivers Web" design system (PCAR-9). jsdom computes no styles, so these tests read the CSS
@@ -19,6 +22,7 @@ const readText = (relativePath: string) =>
 const tokensCss = readText('./tokens.css');
 const baseCss = readText('./base.css');
 const componentsCss = readText('./components.css');
+const routesCss = readText('./routes.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
 const tokenBlocks = parseCssBlocks(tokensCss);
@@ -248,7 +252,7 @@ describe('fallback font of Zalando Sans', () => {
   });
 });
 
-describe('base.css and components.css', () => {
+describe('base.css, components.css and routes.css', () => {
   const declaredTokens = new Set(
     tokenBlocks
       .flatMap((block) => [...block.declarations.keys()])
@@ -258,6 +262,7 @@ describe('base.css and components.css', () => {
   it.each([
     ['base.css', baseCss],
     ['components.css', componentsCss],
+    ['routes.css', routesCss],
   ])('%s uses only tokens that tokens.css declares', (_file, css) => {
     const used = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name ?? '');
 
@@ -267,6 +272,7 @@ describe('base.css and components.css', () => {
   it.each([
     ['base.css', baseCss],
     ['components.css', componentsCss],
+    ['routes.css', routesCss],
   ])('%s takes every colour from a token, with no raw colour value', (_file, css) => {
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -276,6 +282,7 @@ describe('base.css and components.css', () => {
   it.each([
     ['base.css', baseCss],
     ['components.css', componentsCss],
+    ['routes.css', routesCss],
     ['tokens.css', tokensCss],
   ])('%s puts its rules in the layer order of ADR-0003', (_file, css) => {
     expect(css).toContain('@layer reset, tokens, base, components, utilities;');
@@ -324,7 +331,7 @@ describe('rim of the glass (AC28)', () => {
 
 describe('solid surface of the glass (AC29, NFR8)', () => {
   const componentBlocks = parseCssBlocks(componentsCss);
-  const GLASS = ':is(.ld-glass, .ld-glass-thick)';
+  const GLASS = ':is(.ld-glass, .ld-glass-thick, .ld-glass-liquid)';
   // Only the background and the filter change, never a size or a position, so the layout does not shift (CLS 0).
   const SOLID = new Map([
     ['background', 'var(--surface)'],
@@ -354,6 +361,243 @@ describe('solid surface of the glass (AC29, NFR8)', () => {
   });
 });
 
+// Epic PCAR-52 (PCAR-53): the tokens of the message bar of the home page (USR-HOME01.22–.29), the route list
+// (USR-ROUT01) and the route page (USR-ROUT02), from the Design System section of docs/specs/PCAR-52/design.md.
+describe('tokens of the routes and the message bar (PCAR-52)', () => {
+  const LIGHT_DEPTH =
+    'inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66, inset 0 0 22px #ffffff2e, inset 0 -12px 20px -14px #ffffffa6';
+  // Dark: the alpha of each inner line is half of the light one (proposal of ux, agreed on 2026-12-12).
+  const DARK_DEPTH =
+    'inset 0 1px 0 #ffffff73, inset 0 -1px 0 #ffffff33, inset 0 0 22px #ffffff17, inset 0 -12px 20px -14px #ffffff53';
+
+  it.each<[string, string, string]>([
+    // The light values of the liquid glass are those of the prototype of the search bar of PCAR-8. The dark glass is
+    // as opaque as --glass of the dark mode, not the #121c2e99 of the proposal: at 60% the ink of a field on hover, on
+    // the lightest stops of the hero photo, falls to 4.0:1 (see the contrast test below).
+    ['--glass-liquid', '#ffffff66', '#121c2eb8'],
+    ['--liquid-sheen', '#ffffff8c', '#ffffff1a'],
+    ['--rim', '#fffffff2', '#ffffff59'],
+    ['--blur-liquid', '12px', '12px'],
+    ['--liquid-saturate', '180%', '180%'],
+    ['--liquid-brightness', '1.08', '1'],
+    ['--liquid-depth', LIGHT_DEPTH, DARK_DEPTH],
+    [
+      '--photo-shade',
+      'linear-gradient(to top, #0e1a2bd9 0%, #0e1a2bb8 40%, transparent 78%)',
+      'linear-gradient(to top, #0e1a2bd9 0%, #0e1a2bb8 40%, transparent 78%)',
+    ],
+    ['--text-card-title', '1.125rem', '1.125rem'],
+    ['--leading-card-title', '1.5rem', '1.5rem'],
+    ['--stepper-btn', '2rem', '2rem'],
+    ['--contactbar-h', '4rem', '4rem'],
+  ])(
+    'declares %s: %s in light mode, %s in dark mode, the same in both holiday themes',
+    (name, light, dark) => {
+      for (const holiday of ['default', 'christmas'] as const) {
+        expect(tokensOf('light', holiday).get(name)?.replace(/\s+/g, ' ')).toBe(light);
+        expect(tokensOf('dark', holiday).get(name)?.replace(/\s+/g, ' ')).toBe(dark);
+      }
+    },
+  );
+
+  /** Puts a colour with an alpha channel over an opaque one, as the browser paints it. */
+  function over(top: string, bottom: string): string {
+    const alpha = top.length === 9 ? Number.parseInt(top.slice(7, 9), 16) / 255 : 1;
+    const channel = (hex: string, start: number) =>
+      Number.parseInt(hex.slice(start, start + 2), 16);
+    return `#${[1, 3, 5]
+      .map((start) =>
+        Math.round(channel(top, start) * alpha + channel(bottom, start) * (1 - alpha)),
+      )
+      .map((value) => value.toString(16).padStart(2, '0'))
+      .join('')}`;
+  }
+
+  // USR-HOME01.22: the labels and the text of the fields are ink on the liquid glass, at rest and on hover, when the
+  // field takes liquid-sheen. Behind the glass is the hero photo (each colour stop of --photo-sea), the page colour
+  // where the photo fades out, or, once a real photo comes, as bright as white.
+  it.each(COMBINATIONS)(
+    'keeps ink on the liquid glass at 4.5:1 or more, at rest and on hover, in %s mode with the %s holiday theme',
+    (mode, holiday) => {
+      const tokens = tokensOf(mode, holiday);
+      const photoStops = [...(tokens.get('--photo-sea') ?? '').matchAll(/#[0-9a-f]{6}\b/g)].map(
+        ([stop]) => stop,
+      );
+      const backdrops = [...photoStops, resolveColor(tokens, '--bg'), '#ffffff'];
+      const ink = resolveColor(tokens, '--ink');
+
+      const failing = backdrops.flatMap((backdrop) => {
+        const glass = over(resolveColor(tokens, '--glass-liquid'), backdrop);
+        const hover = over(resolveColor(tokens, '--liquid-sheen'), glass);
+        return [
+          { backdrop, state: 'rest', ratio: contrast(ink, glass) },
+          { backdrop, state: 'hover', ratio: contrast(ink, hover) },
+        ].filter(({ ratio }) => ratio < 4.5);
+      });
+
+      expect(photoStops.length).toBeGreaterThan(0);
+      expect(failing).toEqual([]);
+    },
+  );
+
+  // NFR24 of PCAR-52: the white text of a route card reads at 4.5:1 thanks to photo-shade, even on a white photo. The
+  // text of the card sits where the shade is at least the stop at 40% (see ld-route-card in routes.css).
+  it.each(COMBINATIONS)(
+    'keeps the white text of a route card at 4.5:1 on photo-shade over a white photo in %s mode with the %s theme',
+    (mode, holiday) => {
+      const tokens = tokensOf(mode, holiday);
+      const stops = [...(tokens.get('--photo-shade') ?? '').matchAll(/(#[0-9a-f]{8}) (\d+)%/g)]
+        .map(([, color, position]) => ({ color: color ?? '', position: Number(position) }))
+        .filter(({ position }) => position <= 40);
+
+      expect(stops.map(({ position }) => position)).toEqual([0, 40]);
+      for (const { color } of stops) {
+        expect(
+          contrast(resolveColor(tokens, '--on-blue'), over(color, '#ffffff')),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+});
+
+describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
+  const componentBlocks = parseCssBlocks(componentsCss);
+  const declarationsOf = (selector: string, ...media: string[]) =>
+    componentBlocks.find(
+      (candidate) =>
+        candidate.path.join(' | ') === ['@layer components', ...media, selector].join(' | '),
+    )?.declarations;
+
+  it('draws ld-glass-liquid with the liquid tokens: sheen over the glass, blur, depth inside and a lit rim', () => {
+    const glass = declarationsOf('.ld-glass-liquid');
+
+    expect(glass?.get('background')).toBe(
+      'linear-gradient(172deg, var(--liquid-sheen) 0%, transparent 46%), var(--glass-liquid)',
+    );
+    expect(glass?.get('backdrop-filter')?.replace(/\s+/g, ' ')).toBe(
+      'blur(var(--blur-liquid)) saturate(var(--liquid-saturate)) brightness(var(--liquid-brightness))',
+    );
+    expect(glass?.get('box-shadow')).toBe('var(--liquid-depth), var(--shadow-lg)');
+    expect(declarationsOf('.ld-glass-liquid::before')?.get('padding')).toBe('1.5px');
+  });
+
+  // USR-HOME01.22–.28: only ink on the liquid glass, the labels and the placeholder too, to keep 4.5:1.
+  it.each(['.ld-search__label', '.ld-search__input', '.ld-search__input::placeholder'])(
+    '%s is ink',
+    (selector) => {
+      expect(declarationsOf(selector)?.get('color')).toBe('var(--ink)');
+    },
+  );
+
+  it('lays the message bar out in one row from 900px, 2 × 2 from 420px and one column below', () => {
+    expect(declarationsOf('.ld-search')?.get('grid-template-columns')).toBe('minmax(0, 1fr)');
+    expect(
+      declarationsOf('.ld-search', '@media (min-width: 420px)')?.get('grid-template-columns'),
+    ).toBe('repeat(2, minmax(0, 1fr))');
+    expect(
+      declarationsOf('.ld-search', '@media (min-width: 900px)')?.get('grid-template-columns'),
+    ).toBe('repeat(4, minmax(0, 1fr)) auto');
+  });
+
+  // Out of the flow, an auto end line is the edge of the grid, not the next line: each end is named.
+  it('puts the swap button on the area of From and To, both ends of each line named', () => {
+    expect(declarationsOf('.ld-search__swap')?.get('grid-row')).toBe('1 / 3');
+    expect(declarationsOf('.ld-search__swap')?.get('grid-column')).toBe('1 / 2');
+    expect(declarationsOf('.ld-search__swap', '@media (min-width: 420px)')?.get('grid-row')).toBe(
+      '1 / 2',
+    );
+    expect(
+      declarationsOf('.ld-search__swap', '@media (min-width: 420px)')?.get('grid-column'),
+    ).toBe('1 / 3');
+  });
+
+  it('dims a stepper button with aria-disabled, which keeps its focus, rather than the disabled attribute', () => {
+    expect(declarationsOf(".ld-stepper__btn[aria-disabled='true']")?.get('opacity')).toBe(
+      'var(--disabled-opacity)',
+    );
+  });
+
+  it('draws the swap and the stepper buttons round, of --stepper-btn, with a touch area of --tap-min', () => {
+    const buttons = ':is(.ld-search__swap, .ld-stepper__btn)';
+
+    expect(declarationsOf(buttons)?.get('width')).toBe('var(--stepper-btn)');
+    expect(declarationsOf(buttons)?.get('height')).toBe('var(--stepper-btn)');
+    expect(declarationsOf(buttons)?.get('border-radius')).toBe('var(--radius-full)');
+    expect(declarationsOf(`${buttons}::before`)?.get('width')).toBe('var(--tap-min)');
+    expect(declarationsOf(`${buttons}::before`)?.get('height')).toBe('var(--tap-min)');
+  });
+});
+
+describe('routes.css (PCAR-52)', () => {
+  const routeBlocks = parseCssBlocks(routesCss);
+  const declarationsOf = (selector: string) =>
+    routeBlocks.find(
+      (candidate) => candidate.path.join(' | ') === ['@layer components', selector].join(' | '),
+    )?.declarations;
+
+  // The shade grows with the text of the card: its layer is 1 / 40% = 2.5 times as tall as the text, from the bottom of
+  // the card, so the top of the text is always at the stop of 40% or lower, whatever the size of the card or the length
+  // of the route name.
+  it('lays photo-shade under the text of a route card, 2.5 times as tall as the text', () => {
+    const shade = declarationsOf('.ld-route-card__body::before');
+
+    expect(shade?.get('background')).toBe('var(--photo-shade)');
+    expect(shade?.get('height')).toBe('250%');
+    expect(shade?.get('bottom')).toBe('0');
+  });
+
+  it.each(['.ld-route-card__title', '.ld-route-card__meta', '.ld-route-card__prices'])(
+    'draws the text of %s in on-blue, on the shade',
+    (selector) => {
+      expect(declarationsOf(selector)?.get('color')).toBe('var(--on-blue)');
+    },
+  );
+
+  it('zooms the photo of a route card only by transform, and not when the device asks for less motion', () => {
+    expect(declarationsOf('.ld-route-card:hover .ld-route-card__media')?.get('transform')).toBe(
+      'scale(1.03)',
+    );
+    const reduced = routeBlocks.find(
+      (block) =>
+        block.path.some((prelude) => prelude.includes('prefers-reduced-motion: reduce')) &&
+        block.path.at(-1) === '.ld-route-card:hover .ld-route-card__media',
+    );
+    expect(reduced?.declarations.get('transform')).toBe('none');
+  });
+});
+
+// NFR4 of PCAR-8: on /en the CSS loaded before the load event is 30 KB or less once compressed. With inline CSS
+// (ADR-0007) the CSS of a page is every stylesheet its layout and page import, so this follows the imports of the home
+// page and compresses them. The source is larger than the minified CSS of the build, so the real size is below this.
+describe('CSS of the home page (NFR4 of PCAR-8)', () => {
+  const srcRoot = fileURLToPath(new URL('../', import.meta.url));
+  const homeCss = cssReachedFrom(
+    [
+      fileURLToPath(new URL('../app/[locale]/layout.tsx', import.meta.url)),
+      fileURLToPath(new URL('../app/[locale]/(marketing)/page.tsx', import.meta.url)),
+    ],
+    srcRoot,
+  );
+
+  it('loads the three stylesheets of the design system', () => {
+    const names = homeCss.map((file) => file.replace(/\\/g, '/').split('/').at(-1));
+
+    expect(names).toEqual(expect.arrayContaining(['tokens.css', 'base.css', 'components.css']));
+  });
+
+  it('does not load routes.css, which only the route list and the route pages import', () => {
+    expect(
+      homeCss.filter((file) => file.replace(/\\/g, '/').endsWith('/styles/routes.css')),
+    ).toEqual([]);
+  });
+
+  it('stays within 30 KB once compressed', () => {
+    const css = homeCss.map((file) => readFileSync(file, 'utf8')).join('\n');
+
+    expect(gzipSync(css).byteLength).toBeLessThanOrEqual(30_000);
+  });
+});
+
 describe('docs/design-system/web.md', () => {
   it('lists every token of tokens.css', () => {
     const tokens = [
@@ -363,11 +607,16 @@ describe('docs/design-system/web.md', () => {
     expect(tokens.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
   });
 
-  it('lists every ld-* class of components.css', () => {
-    const classes = [
-      ...new Set([...componentsCss.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? '')),
-    ];
+  it.each([
+    ['components.css', componentsCss],
+    ['routes.css', routesCss],
+  ])('lists every ld-* class of %s', (_file, css) => {
+    const classes = [...new Set([...css.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? ''))];
 
     expect(classes.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
+  });
+
+  it('lists the 16 icons of icon.tsx by their name', () => {
+    expect(ICON_NAMES.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
   });
 });

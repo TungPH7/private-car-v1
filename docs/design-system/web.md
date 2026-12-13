@@ -1,6 +1,6 @@
 # Design system của web: Lantern Drivers Web
 
-Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
 
 ## Files
 
@@ -8,10 +8,12 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 |---|---|
 | `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. |
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
-| `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung. |
+| `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
+| `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
+| `apps/web/src/components/icon.tsx` | 16 icon của Epic tuyến và giá (mục Icons). |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
-| `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA, token chưa khai, mã màu ngoài `tokens.css`, và danh mục này. |
+| `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA (cả chữ trên kính lỏng và chữ trắng trên `--photo-shade`), token chưa khai, mã màu ngoài `tokens.css`, ngân sách CSS của trang chủ (NFR4 của PCAR-8), và danh mục này. |
 
 ## How to use
 
@@ -19,7 +21,8 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 - **Chỉ dùng token.** Component lấy màu, cỡ, bo góc, bóng và thời lượng từ `var(--…)`; không viết mã màu hay giá trị px của thiết kế. Thêm màu mới là thêm token vào `tokens.css` trước, có giá trị cho cả sáng và tối. Test `design-system.test.ts` chặn mã màu ngoài `tokens.css` và token chưa khai.
 - **Đơn vị.** Cỡ chữ, khoảng cách và chiều cao control tính bằng `rem` (1rem = 16px), để theo cỡ chữ người xem chọn; bo góc, viền, bóng và blur bằng `px`.
 - **CSS module cạnh component** giữ bố cục riêng của màn hình (header, hero, footer…), và dùng class `ld-*` cho phần mọi màn hình dùng chung.
-- **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó.
+- **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó. Icon dùng chung ở `icon.tsx` (mục Icons).
+- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` lọt vào.
 
 ## Themes
 
@@ -100,6 +103,10 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 | `--glass-thick` | #ffffffe6 | #121c2eeb | Nền của `ld-glass-thick` |
 | `--rim-low` | #ffffffb3 | #ffffff33 | Viền sáng của kính: 1px đều bốn cạnh, một màu (2026-12-08, thay cho vệt sáng trên và dưới của `--glass-edge` cũ) |
 | `--scrim` | #0e1a2b59 | #00000080 | Lớp mờ sau menu mobile |
+| `--glass-liquid` | #ffffff66 | #121c2eb8 | Nền của `ld-glass-liquid`, thanh nhắn tin (PCAR-52) |
+| `--liquid-sheen` | #ffffff8c | #ffffff1a | Ánh sáng trên kính lỏng; nền ô của thanh nhắn tin khi rê chuột, nền vòng icon và nút tròn của thanh |
+| `--rim` | #fffffff2 | #ffffff59 | Điểm sáng nhất của viền `ld-glass-liquid` (góc trên trái, góc dưới phải), vệt sáng trên vòng icon |
+| `--photo-shade` | `linear-gradient(to top, #0e1a2bd9 0%, #0e1a2bb8 40%, transparent 78%)` | Như sáng | Lớp tối dần dưới chữ trắng của thẻ tuyến (mục Route card) |
 | `--photo-sea` | Dải màu trời, biển và cát: `radial-gradient` sáng ở góc trên, rồi `linear-gradient` 180deg từ #74beff tới #e6d5b0 | Như sáng | Ảnh giữ chỗ `ld-photo` của hero, tới khi có ảnh thật (Epic F02) |
 | `--snow-near` / `--snow-mid` / `--snow-far` | #ffffffe6 / #ffffffb3 / #ffffff8c | Như sáng | Ba lớp chấm tuyết trên ảnh hero của theme Giáng sinh, từ gần tới xa (mục Hero) |
 
@@ -124,7 +131,9 @@ Chấm màu của app chat, giống nhau ở sáng và tối; logo chính thức
 | `--chat-phone` | `var(--blue)` | Call |
 | `--chat-dot-ink` | #ffffff | Icon trên các chấm khác |
 
-Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint` và `--surface`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn.
+Kính lỏng ở chế độ sáng lấy đúng prototype thanh tìm chuyến của PCAR-8. Ở chế độ tối, ux đề xuất và bạn đồng ý ngày 2026-12-12 (Q6 của design.md PCAR-52), trừ `--glass-liquid`: đề xuất là #121c2e99 (60%), nhưng ở đó chữ `--ink` của ô đang rê chuột chỉ còn 4.0:1 trên các mốc sáng của ảnh hero (#b5e0ff, #e6d5b0), dưới 4.5:1 của NFR24. Nên kính tối đục bằng `--glass` tối (#121c2eb8, 72%): ô thường ≥ 7.1:1, ô đang rê chuột ≥ 5.4:1 trên ảnh hero, và ≥ 4.7:1 kể cả trên nền trắng của một ảnh thật sau này. Bạn vẫn nhìn thanh ở chế độ tối trên Development trước khi lên Production.
+
+Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint` và `--surface`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn. Thêm hai nhóm của PCAR-52: `--ink` trên `--glass-liquid`, lúc thường và lúc rê chuột (`--liquid-sheen` phủ thêm), phủ trên từng mốc màu của `--photo-sea`, trên `--bg` (chỗ ảnh mờ hết) và trên nền trắng, ≥ 4.5:1; `--on-blue` trên các mốc 0% và 40% của `--photo-shade` phủ ảnh trắng ≥ 4.5:1 (11.1:1 và 7.0:1).
 
 ### Type
 
@@ -148,6 +157,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | label | `--text-label` 15px | `--leading-label` 20px | | 600 | Nút, link của menu |
 | eyebrow | `--text-eyebrow` 13px | `--leading-eyebrow` 18px | `--tracking-eyebrow` .08em | 700 | Nhãn viết hoa như "Error 404" |
 | caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
+| card-title | `--text-card-title` 18px | `--leading-card-title` 24px | | 800 | Tên tuyến trên thẻ tuyến; 700 cho các tiêu đề H3 của trang tuyến (PCAR-52) |
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
 | wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 
@@ -192,10 +202,15 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--shadow-sm` | 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40 |
 | `--shadow-lg` | 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52 |
 | `--shadow-blue` | 0 10px 22px -12px #0066e6, dưới nút chính |
+| `--shadow-up` | 0 -1px 2px #0e1a2b0f, 0 -20px 44px -22px #0e1a2b52: `--shadow-lg` hắt lên trên, cho thanh liên hệ cố định ở đáy trang tuyến |
+| `--liquid-depth` | Các vệt sáng bên trong kính lỏng. Sáng: inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66, inset 0 0 22px #ffffff2e, inset 0 -12px 20px -14px #ffffffa6. Tối: cùng các vệt, alpha một nửa (#ffffff73, #ffffff33, #ffffff17, #ffffff53) |
 | `--focus-ring` | Khe 2px màu `--bg` rồi vòng 2px `--blue`; mọi phần tử bấm được dùng nó khi `:focus-visible` |
 | `--blur-glass` | 18px, của `ld-glass` |
 | `--blur-thick` | 24px, của `ld-glass-thick` |
 | `--glass-saturate` | 160%, đi kèm blur |
+| `--blur-liquid` | 12px, của `ld-glass-liquid` |
+| `--liquid-saturate` | 180%, đi kèm `--blur-liquid` |
+| `--liquid-brightness` | 1.08 ở sáng, 1 ở tối (tối không làm sáng ảnh phía sau) |
 
 ### Sizes
 
@@ -216,7 +231,15 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--icon-xs` | 13px | Icon trong chấm app chat |
 | `--icon-sm` | 16px | Icon của chip, quả địa cầu |
 | `--icon-md` | 18px | Icon của nút, dấu tick của menu, icon của `ld-seg` |
-| `--icon-lg` | 20px | Icon của `ld-iconbtn` |
+| `--icon-lg` | 20px | Icon của `ld-iconbtn`, icon xe của thẻ giá, icon của `ld-steps` |
+| `--icon-xl` | 24px | Xe của `ld-timeline`, icon của trạng thái chưa có tuyến |
+| `--stepper-btn` | 32px | Nút tròn − và + của `ld-stepper`, nút đổi chiều `ld-search__swap`; vùng bấm nới ra `--tap-min` |
+| `--contactbar-h` | 64px | `ld-contactbar`, cộng `env(safe-area-inset-bottom)` |
+| `--badge-h` | 28px | Nhãn "Airport pickup" của thẻ tuyến |
+| `--step-icon` | 44px | Vòng icon của `ld-steps` |
+| `--timeline-dot` | 12px | Chấm và vòng của `ld-timeline` |
+| `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của điểm dừng |
+| `--eyebrow-dash` | 20px | Gạch accent trước `ld-eyebrow` |
 | `--press-scale` | 0.97 | Nút co lại khi nhấn |
 | `--disabled-opacity` | 0.45 | Nút bị khóa |
 
@@ -251,11 +274,43 @@ Kính bằng blur và viền sáng, không bẻ cong nền; chỉ đặt trên �
 <ul class="ld-menu ld-glass-thick">…</ul>
 ```
 
-Nền đặc (`ld-solid`; PCAR-42, AC29, NFR8): mọi `ld-glass` và `ld-glass-thick` thành nền `--surface` của theme, bỏ `backdrop-filter`. Chỉ nền và filter đổi, viền và bóng giữ nguyên, nên không gì đổi cỡ hay chỗ (CLS 0). Ba trường hợp, cùng một khai báo:
+- `ld-glass-liquid` (PCAR-52): kính trong của thanh nhắn tin, ảnh lộ ra nhiều hơn `ld-glass-thick`. Nền `--glass-liquid` có ánh `--liquid-sheen` từ góc trên trái (172deg, trong suốt từ 46%), blur `--blur-liquid` với `--liquid-saturate` và `--liquid-brightness`, không viền `border`, bóng `--liquid-depth` rồi `--shadow-lg`. Viền sáng 1.5px là `::before`: dải `--rim` → `--rim-low` → trong suốt → `--rim-low` → `--rim` theo 170deg, khoét ruột bằng `mask`. Phần tử là `position: relative` để giữ viền. Chỉ đặt chữ `--ink` lên nó.
+
+```html
+<form class="ld-search ld-glass-liquid" aria-label="Book a private car on WhatsApp">…</form>
+```
+
+Nền đặc (`ld-solid`; PCAR-42, AC29, NFR8): mọi `ld-glass`, `ld-glass-thick` và `ld-glass-liquid` thành nền `--surface` của theme, bỏ `backdrop-filter`. Chỉ nền và filter đổi, viền và bóng giữ nguyên, nên không gì đổi cỡ hay chỗ (CLS 0). Ba trường hợp, cùng một khai báo:
 
 - class `ld-solid` trên `<html>`, do script nội tuyến của `src/components/solid-surface.ts` đặt trước khung hình đầu: máy bật giảm độ trong suốt hay giảm chuyển động, `navigator.deviceMemory` ≤ 2 hay `navigator.hardwareConcurrency` ≤ 2. Trình duyệt không báo, hay báo 0, giữ kính; không đoán theo user agent, không đo FPS. `SolidSurfaceScript` (`solid-surface-script.tsx`, gắn ở `layout.tsx`) chèn script vào `<head>` của mọi response, cả tài liệu lỗi của trang 404, như `ThemeFirstFrame`;
 - `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))`: trình duyệt không có blur, kể cả bản có tiền tố của Safari cũ;
 - `@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce)`: không cần script, và theo ngay khi khách đổi cài đặt lúc trang đang mở.
+
+### Message bar: `ld-search`, `ld-stepper`
+
+Thanh nhắn tin của trang chủ (USR-HOME01.22–.29 của PCAR-52), ở `components.css` vì trang chủ dùng nó. Story "Thanh nhắn tin" dựng component; ở đây chỉ có class.
+
+- `ld-search`: form trên `ld-glass-liquid`. Dưới 420px một cột, bo `--radius-xl`, đệm `--space-2`; từ 420px lưới 2 × 2 (Từ, Đến; Thời gian đón, Số khách) và nút `ld-btn` rộng hết hàng 3; từ 900px một hàng bốn ô đều nhau rồi nút, viên thuốc `--radius-full`, đệm `--space-2 --space-2 --space-2 --space-4`, các ô cách `--space-1` với vạch `--rim-low` ở giữa khe.
+- `ld-search__field`: một ô cao tối thiểu `--control-lg`, bo `--radius-md`: `ld-search__icon` (vòng `--control-sm` nền `--liquid-sheen`, vệt `--rim` ở trên, icon `--icon-md`; ẩn ở 900–1199px như prototype), rồi `ld-search__text` chứa `ld-search__label` (13/18, `--ink`) và `ld-search__input` (15/20 600, `--ink`, không viền, placeholder `--ink` 400). Rê chuột nền `--liquid-sheen`; focus của input vẽ `--focus-ring` quanh ô; input có `aria-invalid="true"` thì ô có gạch 2px `--accent-text` ở đáy.
+- `ld-search__cell`: bọc một ô và `ld-search__error` dưới nó thành một ô của lưới, cho ô Thời gian đón. `ld-search__error`: icon `alert` `--icon-sm` màu `--accent-text` và chữ 13/18 600 `--ink`; không chiếm chỗ khi không render.
+- `ld-search__swap`: nút đổi chiều, đặt ngay sau ô Từ trong DOM. Nó ra khỏi luồng và lấy vùng lưới của ô Từ và Đến làm khung: dưới 420px nằm sát mép phải, giữa hai ô; từ 420px nằm trên vạch giữa hai cột của hàng 1, và ô Đến ngay sau nó đệm trái thêm nửa nút để icon của ô không nằm dưới nút. Dòng lưới của nút ghi đủ hai đầu (`1 / 2`, không `1`): với phần tử nằm ngoài luồng, đầu `auto` là mép của lưới chứ không phải dòng kế.
+- `ld-stepper`: nhóm `role="group"` gồm `ld-stepper__btn` (−), `ld-stepper__input` (`type="number"`, rộng 3ch, bỏ mũi tên gốc) và `ld-stepper__btn` (+). Nút ở đầu khoảng có `aria-disabled="true"`, mờ `--disabled-opacity`, vẫn giữ focus.
+- Nút tròn của thanh, `ld-search__swap` và `ld-stepper__btn`: `--stepper-btn`, nền `--liquid-sheen`, viền `--rim-low`, icon `--icon-sm`, vùng bấm `::before` nới ra `--tap-min`.
+
+```html
+<form class="ld-search ld-glass-liquid" aria-label="Book a private car on WhatsApp">
+  <label class="ld-search__field"><span class="ld-search__icon"><svg aria-hidden="true">…</svg></span>
+    <span class="ld-search__text"><span class="ld-search__label">From</span><input class="ld-search__input" list="places" /></span></label>
+  <button class="ld-search__swap" type="button" aria-label="Swap From and To"><svg aria-hidden="true">…</svg></button>
+  <label class="ld-search__field">… To …</label>
+  <div class="ld-search__cell"><label class="ld-search__field">… Pickup time …</label><p class="ld-search__error" role="alert">…</p></div>
+  <div class="ld-search__field">… <div class="ld-stepper" role="group" aria-labelledby="passengers-label">
+    <button class="ld-stepper__btn" type="button" aria-label="Fewer passengers">…</button>
+    <input class="ld-stepper__input" type="number" min="1" max="20" />
+    <button class="ld-stepper__btn" type="button" aria-label="More passengers">…</button></div></div>
+  <button class="ld-btn ld-btn--primary ld-btn--lg" type="submit">…</button>
+</form>
+```
 
 ### Button: `ld-btn`
 
@@ -386,10 +441,95 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 - Font tải ở server từ CSS2 API của Google Fonts với `text=` (`src/lib/seo/og-fonts.ts`): Zalando Sans 600, 700, 800 cho mọi ngôn ngữ, thêm Noto Sans KR, SC hay JP 600 và 700 cho `/ko`, `/zh`, `/ja`. Trình duyệt không gọi Google. Tải font lỗi thì ảnh trả 503 `no-store`.
 - Không có số đánh giá, số chuyến hay chữ của template. `og:image:alt` là chuỗi `Seo.ogImageAlt` với tên thương hiệu, do `generateMetadata` của trang chủ đặt.
 
+### Icons
+
+`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+
+| Tên | Export | Dùng ở |
+|---|---|---|
+| `route` | `RouteIcon` | Trạng thái chưa có tuyến (USR-ROUT01.12) |
+| `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6), bước "chờ bao lâu" |
+| `ruler` | `RulerIcon` | Quãng đường (USR-ROUT02.6) |
+| `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá |
+| `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup", bước chuyến bay trễ |
+| `check` | `CheckIcon` | Giá đã gồm (`ld-checklist`) |
+| `x` | `XIcon` | Giá chưa gồm (`ld-checklist__list--excluded`) |
+| `arrow-left` | `ArrowLeftIcon` | "All routes" (USR-ROUT02.3) |
+| `arrow-right` | `ArrowRightIcon` | Tuyến chiều ngược lại, link của menu mobile |
+| `swap` | `SwapIcon` | `ld-search__swap` |
+| `minus` / `plus` | `MinusIcon` / `PlusIcon` | `ld-stepper__btn` |
+| `car` | `CarIcon` | Thẻ giá, xe của `ld-timeline` và `ld-cta` |
+| `calendar` | `CalendarIcon` | Ô Thời gian đón |
+| `flag` | `FlagIcon` | Ô Đến |
+| `alert` | `AlertIcon` | `ld-search__error` |
+
+Icon ghim của ô Từ là `PinIcon` của chip hero (`home-hero.tsx`); Story dùng nó chuyển nó vào `icon.tsx` khi cần dùng chung.
+
+## Route pages: `routes.css`
+
+Các class của danh sách tuyến (USR-ROUT01) và trang tuyến (USR-ROUT02) của PCAR-52. `src/app/[locale]/routes/layout.tsx` của Story "Danh sách tuyến" import file này, sau ba file của layout gốc; trang chủ không nạp nó.
+
+### Eyebrow: `ld-eyebrow`
+
+Nhãn trên tiêu đề, kiểu eyebrow (13/18 700, viết hoa, `--tracking-eyebrow`), màu `--blue-text`, sau một gạch `--eyebrow-dash` × 2px màu `--accent` cách `--space-2`. Gạch là `::before`, nên trình đọc màn hình không đọc.
+
+### Route card: `ld-route-card`
+
+Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-photo` của thiết kế), chữ `--on-blue` xếp từ dưới lên. Dùng ở danh sách tuyến (tên là H2) và "More routes from …" (tên là H3).
+
+- `ld-route-card__media`: ảnh `object-fit: cover` phủ thẻ. Rê chuột thẻ thì ảnh phóng 1.03 trong `--dur-base`, chỉ bằng `transform`; giảm chuyển động thì không phóng.
+- `ld-route-card__badge`: nhãn "Airport pickup", dùng cùng `ld-glass-thick`: cao `--badge-h`, góc trên trái cách `--space-3`, chữ 13/18 700 `--blue-strong`, icon `plane` `--icon-sm`.
+- `ld-route-card__body`: khối chữ, đệm `--space-4`. `::before` của nó là lớp `--photo-shade`, từ đáy thẻ, cao 250% khối chữ: đỉnh chữ luôn ở mốc 40% của lớp hay thấp hơn, nơi chữ trắng ≥ 7:1 kể cả trên ảnh trắng (NFR24 của PCAR-52), dù thẻ to nhỏ hay tên dài.
+- `ld-route-card__title` (`--text-card-title`, 800, tối đa hai dòng rồi "…") chứa `ld-route-card__link`; `::after` của link phủ cả thẻ, nên cả thẻ là một link, một tab stop, và `--focus-ring` vẽ quanh thẻ.
+- `ld-route-card__meta`: thời gian và quãng đường, caption.
+- `ld-route-card__prices`: `dl` hai cột cách `--space-4`, trên vạch `--on-blue` 30% (`color-mix`). Mỗi `ld-route-card__price` có `ld-route-card__seats` (dt, 13/18 600), `ld-route-card__vnd` (dd, 16/22 700) và `ld-route-card__usd` (dd, 13/18).
+
+```html
+<article class="ld-route-card">
+  <img class="ld-route-card__media" src="…" alt="" width="800" height="1000" />
+  <span class="ld-route-card__badge ld-glass-thick"><svg aria-hidden="true">…</svg>Airport pickup</span>
+  <div class="ld-route-card__body">
+    <h2 class="ld-route-card__title"><a class="ld-route-card__link" href="/en/routes/hue-to-hoi-an">Hue → Hoi An</a></h2>
+    <p class="ld-route-card__meta">≈ 3 hours · 120 km</p>
+    <dl class="ld-route-card__prices">
+      <div class="ld-route-card__price"><dt class="ld-route-card__seats">4 seats</dt><dd class="ld-route-card__vnd">₫1,200,000</dd><dd class="ld-route-card__usd" aria-label="about 46 US dollars">~$46</dd></div>
+    </dl>
+  </div>
+</article>
+```
+
+### Price card: `ld-price-card`, `ld-price-chip`
+
+- `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`).
+- `ld-price-chip`: giá "từ" dưới tên tuyến, dưới 900px: viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
+
+### Included and not included: `ld-checklist`
+
+Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, hai `ld-checklist__col`: từ 600px hai cột ngăn bằng vạch dọc `--line`, dưới 600px xếp dọc ngăn bằng vạch ngang; một cột thì nằm bên trái. Mỗi cột có `ld-checklist__title` (H3, 18/29 700) và `ld-checklist__list` (ul) các `ld-checklist__item`: icon `--icon-md` rồi chữ body. Dấu ✓ (`check`) màu `--blue-text`; danh sách có `ld-checklist__list--excluded` thì dấu ✗ (`x`) màu `--ink-muted`.
+
+### Steps: `ld-steps`
+
+`ol` ba bước đón sân bay, ba cột từ 900px, xếp dọc dưới đó. Mỗi `ld-steps__item`: `ld-steps__icon` (vòng `--step-icon` nền `--blue-tint`, icon `--icon-lg` `--blue-strong`, `aria-hidden`), `ld-steps__label` ("Step 1", eyebrow `--blue-text`), `ld-steps__title` (18/24 700) và `ld-steps__text` (body `--ink-muted`).
+
+### Timeline: `ld-timeline`
+
+`ol` điểm dừng dọc theo nét đứt bên trái (`::before`, 2px, nét 2 cách 8, `--blue-text`). `ld-timeline__item` có chấm `--timeline-dot` màu `--blue`; `ld-timeline__item--end` (điểm đi, điểm đến) có vòng 2px `--blue-text` và `ld-timeline__place` (16/26 600). Điểm dừng có `ld-timeline__photo` (vuông `--stop-photo`, `--stop-photo-sm` dưới 600px, bo `--radius-md`, nền `--photo-sea` khi chưa có ảnh), `ld-timeline__name` (H3, 18/29 700) và `ld-timeline__text` (body `--ink-muted`). `ld-timeline__car` (`aria-hidden`) cao bằng cả danh sách, icon `car` `--icon-xl` ở đỉnh: ở trình duyệt có `animation-timeline: view()` và máy không giảm chuyển động, animation `ld-timeline-drive` dịch nó bằng `transform` từ mốc đầu tới mốc cuối theo cuộn; nơi khác xe đứng yên ở mốc đầu.
+
+### Sheet: `ld-sheet`
+
+Tấm nội dung đè lên mép dưới ảnh bìa trang tuyến: dưới 900px nền `--bg`, bo `--radius-xl` hai góc trên, đè ảnh `--space-6`, đệm theo `--gutter`; từ 900px thẻ nổi `--surface` rộng theo cột `--content-max`, bo `--radius-xl`, `--shadow-lg`, đè ảnh `--space-16`, đệm `--space-8`.
+
+### Call to action: `ld-cta`
+
+Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space-8` từ 600px); từ 900px chữ bên trái, nút bên phải. `ld-cta__title` (H2, kiểu h2-sm), `ld-cta__text` (body), rồi `ld-chat`. `ld-cta__deco` là SVG `aria-hidden` ở nửa phải, sau chữ: `ld-cta__path` là nét đứt cong (2px, 6 cách 8, `--on-blue` 35%), `ld-cta__car` là xe màu `--on-blue`.
+
+### Contact bar: `ld-contactbar`
+
+Thanh `nav` cố định ở đáy trang tuyến, chỉ dưới 900px: cao `--contactbar-h` cộng `env(safe-area-inset-bottom)`, nền `--surface` đặc (không kính, AC40 của PCAR-8), viền trên `--line`, `--shadow-up`. Một hàng nút cao `--tap-min` cách `--space-2` (nút đầu `ld-btn ld-btn--primary`, các nút sau `ld-chat__btn`), cuộn ngang với `scroll-snap` (`scroll-padding-inline` bằng đệm, để nút được căn theo đệm chứ không theo mép màn hình), ẩn thanh cuộn; mép phải mờ dần trên `--space-10`, và đệm cuối hàng cũng `--space-10`, nên nút cuối hiện rõ khi cuộn hết, và không gì bị mờ khi hàng vừa khung. Khi trang có thanh, dưới 900px `body` có đệm dưới và `:root` có `scroll-padding-bottom` bằng chiều cao thanh, để chữ cuối và phần tử đang focus không nằm sau thanh (WCAG 2.4.11).
+
 ## Not yet in the design system
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-eyebrow`, `ld-container`: bố cục của từng khối, ở CSS module của trang dùng chúng. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
-- `ld-glass-liquid`: kính của thanh tìm chuyến, Epic tuyến và giá (F03). `design.md` chưa có giá trị tối của nó.
+- `ld-container`: bố cục của từng khối, ở CSS module của trang dùng nó. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

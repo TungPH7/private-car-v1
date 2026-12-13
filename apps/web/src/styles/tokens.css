@@ -46,6 +46,20 @@
     --rim-low: #ffffffb3;
     --scrim: #0e1a2b59;
 
+    /* Liquid glass (ld-glass-liquid), the clear pane of the message bar of the home page (USR-HOME01.22 of PCAR-52):
+       more of the photo shows through than in ld-glass-thick. The light values are those of the prototype of the
+       search bar of PCAR-8; --rim is the brightest point of its lit rim, --liquid-depth its inner lines of light. */
+    --glass-liquid: #ffffff66;
+    --liquid-sheen: #ffffff8c;
+    --rim: #fffffff2;
+    --liquid-depth:
+      inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff66, inset 0 0 22px #ffffff2e,
+      inset 0 -12px 20px -14px #ffffffa6;
+
+    /* The shade under the white text of a route card (USR-ROUT01.7 of PCAR-52), the same in both modes: from the stop
+       at 40% down, white text reads at 4.5:1 or more even on a white photo (NFR24 of PCAR-52). */
+    --photo-shade: linear-gradient(to top, #0e1a2bd9 0%, #0e1a2bb8 40%, transparent 78%);
+
     /* Placeholder photo of the hero (ld-photo of the design): a gradient of sky, sea and sand, the same in both modes,
        until the real photo of Central Vietnam (Epic F02). */
     --photo-sea:
@@ -132,6 +146,9 @@
     --text-wordmark-sm: 1.125rem;
     --text-wordmark-lg: 2.5rem;
     --tracking-wordmark: -0.03em;
+    /* The name of a route card, and the H3 of the route page (PCAR-52) */
+    --text-card-title: 1.125rem;
+    --leading-card-title: 1.5rem;
 
     /* Spacing: 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 px */
     --space-1: 0.25rem;
@@ -162,6 +179,8 @@
     --shadow-sm: 0 1px 2px #0e1a2b0f, 0 8px 24px -16px #0e1a2b40;
     --shadow-lg: 0 1px 2px #0e1a2b0f, 0 20px 44px -22px #0e1a2b52;
     --shadow-blue: 0 10px 22px -12px #0066e6;
+    /* shadow-lg cast upwards, above the contact bar fixed at the bottom of a route page (USR-ROUT02.21 of PCAR-52) */
+    --shadow-up: 0 -1px 2px #0e1a2b0f, 0 -20px 44px -22px #0e1a2b52;
     /* A 2px gap in the page colour, then a 2px ring in the brand blue */
     --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue);
 
@@ -169,6 +188,10 @@
     --blur-glass: 18px;
     --blur-thick: 24px;
     --glass-saturate: 160%;
+    /* Blur of the liquid glass, with its saturation and brightness (PCAR-52) */
+    --blur-liquid: 12px;
+    --liquid-saturate: 180%;
+    --liquid-brightness: 1.08;
 
     /* Sizes */
     --control-sm: 2.5rem;
@@ -187,6 +210,18 @@
     --icon-sm: 1rem;
     --icon-md: 1.125rem;
     --icon-lg: 1.25rem;
+    --icon-xl: 1.5rem;
+    /* Sizes of Epic PCAR-52: the round buttons of the passengers and the swap of the message bar, the contact bar at the
+       bottom of a route page (plus the safe area), the airport badge of a route card, the icon circle of a step, the
+       dot of a stop and the photo of a stop (72px under 600px), the dash before an eyebrow. */
+    --stepper-btn: 2rem;
+    --contactbar-h: 4rem;
+    --badge-h: 1.75rem;
+    --step-icon: 2.75rem;
+    --timeline-dot: 0.75rem;
+    --stop-photo: 6rem;
+    --stop-photo-sm: 4.5rem;
+    --eyebrow-dash: 1.25rem;
     --press-scale: 0.97;
     --disabled-opacity: 0.45;
 
@@ -228,6 +263,17 @@
     --glass-thick: #121c2eeb;
     --rim-low: #ffffff33;
     --scrim: #00000080;
+
+    /* Liquid glass, dark: proposed by ux and agreed on 2026-12-12, with the glass as opaque as --glass of this mode
+       rather than the proposed #121c2e99, at which the ink of a field on hover fell to 4.0:1 on the lightest stops of
+       the hero photo (design-system.test.ts). No brightness; the inner lines at half the alpha of the light ones. */
+    --glass-liquid: #121c2eb8;
+    --liquid-sheen: #ffffff1a;
+    --rim: #ffffff59;
+    --liquid-depth:
+      inset 0 1px 0 #ffffff73, inset 0 -1px 0 #ffffff33, inset 0 0 22px #ffffff17,
+      inset 0 -12px 20px -14px #ffffff53;
+    --liquid-brightness: 1;
   }
 
   /* ---------- Light mode, Christmas ---------- */
