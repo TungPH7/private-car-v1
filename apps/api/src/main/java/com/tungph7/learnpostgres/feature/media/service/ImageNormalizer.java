@@ -66,8 +66,8 @@ public class ImageNormalizer {
   static final long MAX_PIXELS = 50_000_000L;
 
   /**
-   * Tối đa của WebP lossless, có alpha hay động: TwelveMonkeys giải mã các loại này ở kích thước
-   * gốc, 4 tới 5 byte mỗi điểm, rồi mới lấy mẫu. 30 MP thì một ảnh đã vượt 150 MB heap (NFR7).
+   * Tối đa của WebP có alpha hay động (lựa chọn A, comment 11020 trên PCAR-57): TwelveMonkeys giải
+   * mã alpha và frame của ảnh động ở kích thước gốc rồi mới lấy mẫu.
    */
   static final long MAX_FULL_DECODE_WEBP_PIXELS = 24_000_000L;
 
@@ -121,13 +121,10 @@ public class ImageNormalizer {
                     new BadRequestException(
                         ErrorCode.IMAGE_TYPE_UNSUPPORTED,
                         "The file is not a JPEG, PNG or WebP image."));
-    // Chỉ đọc byte, chưa giải mã: file bị từ chối không phải chờ tới lượt.
-    if (format == ImageFormat.JPEG) {
-      JpegStructure.check(bytes);
-    }
+    long maxPixels = checkStructure(format, bytes);
     acquireSlot();
     try {
-      BufferedImage image = uprightSrgb(format, bytes);
+      BufferedImage image = uprightSrgb(format, bytes, maxPixels);
       return new NormalizedImage(
           encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
     } finally {
@@ -135,9 +132,29 @@ public class ImageNormalizer {
     }
   }
 
+  /**
+   * Bước 2 của plan: đọc cấu trúc của file, chưa giải mã gì, nên file bị từ chối không phải chờ tới
+   * lượt.
+   *
+   * @return số điểm tối đa của ảnh này
+   */
+  private static long checkStructure(ImageFormat format, byte[] bytes) {
+    return switch (format) {
+      case JPEG -> {
+        JpegStructure.check(bytes);
+        yield MAX_PIXELS;
+      }
+      case PNG -> MAX_PIXELS;
+      case WEBP ->
+          WebpStructure.read(bytes).limitedTo24Megapixels()
+              ? MAX_FULL_DECODE_WEBP_PIXELS
+              : MAX_PIXELS;
+    };
+  }
+
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
-  private static BufferedImage uprightSrgb(ImageFormat format, byte[] bytes) {
-    BufferedImage decoded = decode(format, bytes);
+  private static BufferedImage uprightSrgb(ImageFormat format, byte[] bytes, long maxPixels) {
+    BufferedImage decoded = decode(format, bytes, maxPixels);
     Orientation orientation =
         ImageChunks.exif(format, bytes).map(Orientation::fromTiff).orElse(Orientation.NORMAL);
     BufferedImage upright = render(decoded, orientation);
@@ -191,16 +208,13 @@ public class ImageNormalizer {
   }
 
   /** Đọc kích thước từ header, kiểm giới hạn, rồi mới giải mã các điểm ảnh, thu nhỏ khi đọc. */
-  private static BufferedImage decode(ImageFormat format, byte[] bytes) {
+  private static BufferedImage decode(ImageFormat format, byte[] bytes, long maxPixels) {
     ImageReader reader = readerOf(format);
     try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
       reader.setInput(input);
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
-      requireAcceptableSize(width, height);
-      if (format == ImageFormat.WEBP) {
-        requireAcceptableWebpSize(bytes, width, height);
-      }
+      requireAcceptableSize(width, height, maxPixels);
       ImageReadParam param = reader.getDefaultReadParam();
       int step = subsampling(width, height, bytesPerPixel(reader.getRawImageType(0)));
       param.setSourceSubsampling(step, step, 0, 0);
@@ -225,34 +239,23 @@ public class ImageNormalizer {
     return readers.next();
   }
 
-  private static void requireAcceptableSize(int width, int height) {
+  private static void requireAcceptableSize(int width, int height, long maxPixels) {
     if (width < 1 || height < 1) {
       throw new BadRequestException(
           ErrorCode.IMAGE_UNREADABLE, "The image header gives no width or height.");
     }
-    if (Math.max(width, height) > MAX_LONG_SIDE || (long) width * height > MAX_PIXELS) {
+    if (Math.max(width, height) > MAX_LONG_SIDE || (long) width * height > maxPixels) {
       throw new BadRequestException(
           ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE,
           "The image is "
               + width
               + " x "
               + height
-              + " px: the most is 50 megapixels"
-              + " and 10000 px on the long side.");
-    }
-  }
-
-  private static void requireAcceptableWebpSize(byte[] webp, int width, int height) {
-    if ((long) width * height > MAX_FULL_DECODE_WEBP_PIXELS
-        && !ImageChunks.isOpaqueLossyWebp(webp)) {
-      throw new BadRequestException(
-          ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE,
-          "The image is "
-              + width
-              + " x "
-              + height
-              + " px: the most is 24 megapixels"
-              + " for a lossless, transparent or animated WebP.");
+              + " px: the most for it is "
+              + maxPixels / 1_000_000
+              + " megapixels and "
+              + MAX_LONG_SIDE
+              + " px on the long side.");
     }
   }
 

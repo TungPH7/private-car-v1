@@ -50,32 +50,6 @@ class ImageNormalizerMemoryTest {
     assertThat(probe(source)).isEqualTo("2048x1024");
   }
 
-  // ==== 6.000 x 4.000: WebP lớn nhất giải mã ở kích thước gốc =================
-  // WebP lossless và WebP có alpha 10.000 x 5.000 bị từ chối trước khi giải mã
-  // (ImageNormalizerTest).
-
-  @Test
-  void normalize_webpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
-    byte[] source = ImageFixtures.webp(6000, 4000, false, ImageNormalizerMemoryTest::noise);
-
-    assertThat(probe(source)).isEqualTo("2048x1365");
-  }
-
-  @Test
-  void normalize_transparentWebpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
-    byte[] source =
-        ImageFixtures.webp(6000, 4000, true, ImageNormalizerMemoryTest::transparentNoise);
-
-    assertThat(probe(source)).isEqualTo("2048x1365");
-  }
-
-  @Test
-  void normalize_transparentLossyWebpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
-    byte[] source = ImageFixtures.webpResource("lossy-alpha-6000x4000.webp");
-
-    assertThat(probe(source)).isEqualTo("2048x1365");
-  }
-
   // ==== 4.095 x 4.095: ảnh lớn nhất giải mã không lấy mẫu ======================
 
   @Test
@@ -90,31 +64,6 @@ class ImageNormalizerMemoryTest {
     BufferedImage big = new BufferedImage(4095, 4095, BufferedImage.TYPE_INT_ARGB);
 
     assertThat(probe(ImageFixtures.png(big))).isEqualTo("2048x2048");
-  }
-
-  @Test
-  void normalize_webpOf4095Square_fitsIn150MegabytesOfHeap() throws Exception {
-    byte[] source = ImageFixtures.webp(4095, 4095, false, ImageNormalizerMemoryTest::noise);
-
-    assertThat(probe(source)).isEqualTo("2048x2048");
-  }
-
-  @Test
-  void normalize_transparentWebpOf4095Square_fitsIn150MegabytesOfHeap() throws Exception {
-    byte[] source =
-        ImageFixtures.webp(4095, 4095, true, ImageNormalizerMemoryTest::transparentNoise);
-
-    assertThat(probe(source)).isEqualTo("2048x2048");
-  }
-
-  /** Đen hay trắng, đặc hay trong suốt hẳn, theo vị trí. */
-  private static int transparentNoise(int x, int y) {
-    return (x + y) % 3 == 0 ? noise(x, y) & 0x00FFFFFF : noise(x, y);
-  }
-
-  /** Đen hay trắng theo vị trí, không lặp lại theo hàng hay cột. */
-  private static int noise(int x, int y) {
-    return (x * 7 + y * 13) % 5 < 2 ? 0xFF000000 : 0xFFFFFFFF;
   }
 
   /**

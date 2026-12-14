@@ -651,6 +651,123 @@ final class ImageFixtures {
   }
 
   /**
+   * WebP lossy dạng mở rộng: VP8X với cờ của các chunk có mặt, rồi ICCP, ALPH, chunk {@code vp8},
+   * EXIF và XMP. {@code null} là không có chunk đó; {@code alpha} là dữ liệu của chunk ALPH.
+   */
+  static byte[] lossyWebpExtended(
+      int width, int height, byte[] alpha, byte[] vp8, byte[] icc, byte[] exif, byte[] xmp) {
+    int flags =
+        (icc != null ? 0x20 : 0)
+            | (alpha != null ? 0x10 : 0)
+            | (exif != null ? 0x08 : 0)
+            | (xmp != null ? 0x04 : 0);
+    byte[] body = vp8xChunk(flags, width, height);
+    if (icc != null) {
+      body = concat(body, webpChunk("ICCP", icc));
+    }
+    if (alpha != null) {
+      body = concat(body, webpChunk("ALPH", alpha));
+    }
+    body = concat(body, vp8);
+    if (exif != null) {
+      body = concat(body, webpChunk("EXIF", exif));
+    }
+    if (xmp != null) {
+      body = concat(body, webpChunk("XMP ", xmp));
+    }
+    return riff(body);
+  }
+
+  /** Chunk đầu tiên có fourCC {@code fourCc} ở cấp ngoài cùng của {@code webp}, cả header. */
+  static byte[] webpChunkOf(byte[] webp, String fourCc) {
+    int pos = 12;
+    while (pos + 8 <= webp.length) {
+      int size = ByteBuffer.wrap(webp, pos + 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+      int end = pos + 8 + size + (size & 1);
+      if (new String(webp, pos, 4, StandardCharsets.ISO_8859_1).equals(fourCc)) {
+        return Arrays.copyOfRange(webp, pos, Math.min(end, webp.length));
+      }
+      pos = end;
+    }
+    throw new IllegalArgumentException("No " + fourCc + " chunk");
+  }
+
+  /** Dữ liệu của chunk ALPH không nén (compression 0): một byte header, rồi alpha của mỗi điểm. */
+  static byte[] uncompressedAlpha(int width, int height, IntBinaryOperator alphaAt) {
+    byte[] data = new byte[1 + width * height];
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        data[1 + y * width + x] = (byte) alphaAt.applyAsInt(x, y);
+      }
+    }
+    return data;
+  }
+
+  /** WebP động: VP8X có cờ animation, ANIM, rồi các chunk ANMF {@code frames}. */
+  static byte[] animatedWebp(int width, int height, byte[]... frames) {
+    return webpOf(vp8xChunk(0x02, width, height), webpChunk("ANIM", new byte[6]), concat(frames));
+  }
+
+  /**
+   * Chunk ANMF của một frame {@code width} x {@code height} ở góc trên trái, chứa {@code chunks}.
+   */
+  static byte[] anmfChunk(int width, int height, byte[]... chunks) {
+    ByteBuffer header = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN);
+    putUint24(header, 0);
+    putUint24(header, 0);
+    putUint24(header, width - 1);
+    putUint24(header, height - 1);
+    putUint24(header, 100);
+    header.put((byte) 0);
+    return webpChunk("ANMF", concat(header.array(), concat(chunks)));
+  }
+
+  /**
+   * WebP lossless {@code width} x {@code height} như file đầu của security trên PR #63: entropy
+   * image 1 x 1 chọn nhóm prefix code {@code lastGroup}, nên decoder đọc {@code lastGroup + 1}
+   * nhóm, mỗi nhóm 5 mã một ký hiệu, dù ảnh nhỏ tới đâu.
+   */
+  static byte[] losslessWebpWithPrefixGroups(int width, int height, int lastGroup) {
+    BitWriter bits = new BitWriter();
+    bits.write(0x2F, 8);
+    bits.write(width - 1, 14);
+    bits.write(height - 1, 14);
+    bits.write(0, 1);
+    bits.write(0, 3);
+    prefixGroupStream(bits, lastGroup);
+    return riff(webpChunk("VP8L", concat(bits.toByteArray(), new byte[READER_LOOKAHEAD])));
+  }
+
+  /**
+   * Dữ liệu của chunk ALPH nén lossless (compression 1) như file thứ hai của security: image-stream
+   * của VP8L với {@code lastGroup + 1} nhóm prefix code.
+   */
+  static byte[] losslessAlphaWithPrefixGroups(int lastGroup) {
+    BitWriter bits = new BitWriter();
+    prefixGroupStream(bits, lastGroup);
+    return concat(new byte[] {1}, bits.toByteArray(), new byte[READER_LOOKAHEAD]);
+  }
+
+  /** Image-stream của VP8L: không transform, entropy image 1 x 1, rồi mọi nhóm prefix code. */
+  private static void prefixGroupStream(BitWriter bits, int lastGroup) {
+    bits.write(0, 1); // không transform
+    bits.write(0, 1); // không color cache
+    bits.write(1, 1); // có meta prefix code
+    bits.write(7, 3); // mỗi điểm của entropy image phủ 512 x 512
+    bits.write(0, 1); // entropy image: không color cache
+    simpleCode(bits, new int[] {lastGroup & 0xFF}); // green: byte thấp của số nhóm
+    simpleCode(bits, new int[] {lastGroup >> 8}); // red: byte cao
+    simpleCode(bits, new int[] {0});
+    simpleCode(bits, new int[] {0});
+    simpleCode(bits, new int[] {0});
+    for (int group = 0; group <= lastGroup; group++) {
+      for (int code = 0; code < 5; code++) {
+        simpleCode(bits, new int[] {0});
+      }
+    }
+  }
+
+  /**
    * WebP lossy viết bằng libwebp, ở {@code src/test/resources/media/webp/} (xem README ở đó):
    * ImageIO không có writer WebP, và VP8 lossy quá dài để viết bằng tay như VP8L.
    */
