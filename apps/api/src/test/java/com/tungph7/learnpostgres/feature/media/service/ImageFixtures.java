@@ -284,6 +284,160 @@ final class ImageFixtures {
     };
   }
 
+  // ==== JPEG: cấu trúc ===================================================
+
+  static final byte[] JPEG_SOI = {(byte) 0xFF, (byte) 0xD8};
+  static final byte[] JPEG_EOI = {(byte) 0xFF, (byte) 0xD9};
+
+  /** SOI rồi {@code parts}: segment, dữ liệu của scan, EOI, như test cần. */
+  static byte[] jpegOf(byte[]... parts) {
+    return concat(JPEG_SOI, concat(parts));
+  }
+
+  /** Segment {@code FF marker}, độ dài, {@code payload}. */
+  static byte[] jpegSegment(int marker, byte[] payload) {
+    int length = payload.length + 2;
+    return concat(
+        new byte[] {(byte) 0xFF, (byte) marker, (byte) (length >> 8), (byte) length}, payload);
+  }
+
+  /**
+   * Frame header {@code SOFn} 8 bit của một ảnh {@code width} x {@code height}: mỗi phần tử của
+   * {@code samplings} là một thành phần, {@code 0xHV} như {@code 0x22} cho Y của 4:2:0.
+   */
+  static byte[] jpegSof(int marker, int width, int height, int... samplings) {
+    ByteBuffer frame = ByteBuffer.allocate(6 + 3 * samplings.length);
+    frame.put((byte) 8).putShort((short) height).putShort((short) width);
+    frame.put((byte) samplings.length);
+    for (int i = 0; i < samplings.length; i++) {
+      frame.put((byte) (i + 1)).put((byte) samplings[i]).put((byte) 0);
+    }
+    return jpegSegment(marker, frame.array());
+  }
+
+  /** Scan header {@code SOS} của các thành phần 1 tới {@code components}, rồi 2 byte dữ liệu. */
+  static byte[] jpegScan(int components) {
+    ByteBuffer scan = ByteBuffer.allocate(4 + 2 * components);
+    scan.put((byte) components);
+    for (int i = 1; i <= components; i++) {
+      scan.put((byte) i).put((byte) 0);
+    }
+    scan.put((byte) 0).put((byte) 63).put((byte) 0);
+    return concat(jpegSegment(0xDA, scan.array()), new byte[] {0x12, 0x34});
+  }
+
+  /** {@code count} scan của một thành phần, nối nhau. */
+  static byte[] jpegScans(int count) {
+    byte[][] scans = new byte[count][];
+    Arrays.fill(scans, jpegScan(1));
+    return concat(scans);
+  }
+
+  /**
+   * JPEG progressive (SOF2) giải mã được, mọi hệ số bằng 0 nên ảnh đều một màu xám. Một scan DC cho
+   * mọi thành phần, rồi {@code acScans} lượt, mỗi lượt một scan AC cho mỗi thành phần, chỉ có
+   * EOBRUN. Mọi thành phần lấy mẫu 1 x 1: 1 thành phần là ảnh xám, 3 là YCbCr 4:4:4, 4 là CMYK với
+   * APP14 của Adobe.
+   */
+  static byte[] progressiveJpeg(int width, int height, int components, int acScans) {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    out.writeBytes(JPEG_SOI);
+    if (components == 4) {
+      out.writeBytes(jpegSegment(0xEE, concat(ascii("Adobe"), new byte[] {0, 100, 0, 0, 0, 0, 0})));
+    }
+    byte[] quantization = new byte[65];
+    Arrays.fill(quantization, 1, quantization.length, (byte) 1);
+    out.writeBytes(jpegSegment(0xDB, quantization));
+    int[] samplings = new int[components];
+    Arrays.fill(samplings, 0x11);
+    out.writeBytes(jpegSof(0xC2, width, height, samplings));
+    // DC 0: một mã, "0", cho hiệu số loại 0. AC 0: EOB0 tới EOB14, mã 4 bit là r.
+    byte[] dc = new byte[18];
+    dc[1] = 1;
+    out.writeBytes(jpegSegment(0xC4, dc));
+    byte[] ac = new byte[32];
+    ac[0] = 0x10;
+    ac[4] = 15;
+    for (int r = 0; r < 15; r++) {
+      ac[17 + r] = (byte) (r << 4);
+    }
+    out.writeBytes(jpegSegment(0xC4, ac));
+
+    long blocks = (long) ((width + 7) / 8) * ((height + 7) / 8);
+    out.writeBytes(progressiveScanHeader(components, 0, 0, 0));
+    JpegBits dcBits = new JpegBits();
+    for (long i = 0; i < blocks * components; i++) {
+      dcBits.write(0, 1);
+    }
+    out.writeBytes(dcBits.toByteArray());
+    for (int pass = 0; pass < acScans; pass++) {
+      for (int component = 1; component <= components; component++) {
+        out.writeBytes(progressiveScanHeader(1, component, 1, 63));
+        out.writeBytes(endOfBandRuns(blocks));
+      }
+    }
+    out.writeBytes(JPEG_EOI);
+    return out.toByteArray();
+  }
+
+  /** SOS của {@code count} thành phần từ 1, hay của thành phần {@code only} khi nó khác 0. */
+  private static byte[] progressiveScanHeader(int count, int only, int start, int end) {
+    ByteBuffer scan = ByteBuffer.allocate(4 + 2 * count);
+    scan.put((byte) count);
+    for (int i = 1; i <= count; i++) {
+      scan.put((byte) (only != 0 ? only : i)).put((byte) 0);
+    }
+    scan.put((byte) start).put((byte) end).put((byte) 0);
+    return jpegSegment(0xDA, scan.array());
+  }
+
+  /** Các EOBRUN phủ {@code blocks} block: mỗi ký hiệu EOBr phủ 2^r cộng r bit theo sau. */
+  private static byte[] endOfBandRuns(long blocks) {
+    JpegBits bits = new JpegBits();
+    long left = blocks;
+    while (left > 0) {
+      int run = (int) Math.min(left, 0x7FFF);
+      int r = 31 - Integer.numberOfLeadingZeros(run);
+      bits.write(r, 4);
+      bits.write(run - (1 << r), r);
+      left -= run;
+    }
+    return bits.toByteArray();
+  }
+
+  /** Ghi bit của JPEG: bit cao trước, byte {@code FF} thêm {@code 00}, đệm bằng bit 1. */
+  private static final class JpegBits {
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private int current;
+    private int used;
+
+    void write(int value, int count) {
+      for (int i = count - 1; i >= 0; i--) {
+        current = (current << 1) | ((value >>> i) & 1);
+        used++;
+        if (used == 8) {
+          flush();
+        }
+      }
+    }
+
+    private void flush() {
+      out.write(current);
+      if (current == 0xFF) {
+        out.write(0);
+      }
+      current = 0;
+      used = 0;
+    }
+
+    byte[] toByteArray() {
+      while (used > 0) {
+        write(1, 1);
+      }
+      return out.toByteArray();
+    }
+  }
+
   // ==== PNG: chunk ======================================================
 
   /** eXIf, iTXt XMP và tEXt, chèn sau IHDR của {@code png}. */

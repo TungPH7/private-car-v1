@@ -121,6 +121,10 @@ public class ImageNormalizer {
                     new BadRequestException(
                         ErrorCode.IMAGE_TYPE_UNSUPPORTED,
                         "The file is not a JPEG, PNG or WebP image."));
+    // Chỉ đọc byte, chưa giải mã: file bị từ chối không phải chờ tới lượt.
+    if (format == ImageFormat.JPEG) {
+      JpegStructure.check(bytes);
+    }
     acquireSlot();
     try {
       BufferedImage image = uprightSrgb(format, bytes);

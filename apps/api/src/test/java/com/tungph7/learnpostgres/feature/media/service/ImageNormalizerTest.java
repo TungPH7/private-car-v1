@@ -454,6 +454,55 @@ class ImageNormalizerTest {
     assertRejected(ImageFixtures.jpegHeaderOnly(100, 0), ErrorCode.IMAGE_UNREADABLE);
   }
 
+  // ==== Cấu trúc của JPEG (JpegStructureTest có từng ca) =======================
+
+  @Test
+  void normalize_losslessJpegOf10000By5000_isUnsupported() {
+    byte[] source =
+        ImageFixtures.jpegOf(
+            ImageFixtures.jpegSof(0xC3, 10_000, 5_000, 0x11),
+            ImageFixtures.jpegScan(1),
+            ImageFixtures.JPEG_EOI);
+
+    assertRejected(source, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void normalize_jpegOf65Scans_isUnsupported() {
+    assertRejected(ImageFixtures.progressiveJpeg(64, 64, 1, 64), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void normalize_progressiveJpegWhoseCoefficientsTakeOver64Megabytes_isTooLarge() {
+    assertRejected(
+        ImageFixtures.progressiveJpeg(4096, 2736, 3, 1), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @ParameterizedTest(name = "{0} components")
+  @CsvSource({"1", "3", "4"})
+  void normalize_progressiveJpegOf64Scans_isDecoded(int components) {
+    // 1 scan DC, rồi 63 lượt scan AC: chỉ 1 thành phần mới vừa 64 scan.
+    int acScans = components == 1 ? 63 : 1;
+    byte[] source = ImageFixtures.progressiveJpeg(64, 32, components, acScans);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(result.height()).isEqualTo(32);
+  }
+
+  @Test
+  void normalize_jpegRejectedByItsStructure_isRejectedWithoutWaitingForASlot() {
+    Semaphore slots = new Semaphore(2);
+    slots.acquireUninterruptibly(2);
+    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+
+    assertThatThrownBy(() -> busy.normalize(ImageFixtures.progressiveJpeg(64, 64, 1, 64)))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_TYPE_UNSUPPORTED));
+  }
+
   // ==== File không phải ảnh ===============================================
 
   @Test
