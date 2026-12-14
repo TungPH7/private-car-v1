@@ -258,6 +258,15 @@ class WebpStructureTest {
   }
 
   @Test
+  void read_ofAFrameWhoseLossyChunkRunsPastTheFrame_passesToTheDecoder() {
+    ByteBuffer lossy = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+    lossy.put(ascii("VP8 ")).putInt(1_000);
+    byte[] bytes = ImageFixtures.animatedWebp(64, 32, anmfChunk(64, 32, lossy.array()));
+
+    assertThat(WebpStructure.read(bytes).animated()).isTrue();
+  }
+
+  @Test
   void read_ofALossyChunkThatRunsPastTheEnd_passesToTheDecoder() {
     byte[] whole = webpOf(vp8Chunk(64, 32));
 

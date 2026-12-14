@@ -318,6 +318,24 @@ class JpegStructureTest {
         .doesNotThrowAnyException();
   }
 
+  @Test
+  void check_ofAFileThatEndsWithAMarkerOrFillBytes_keepsWhatItRead() {
+    byte[] frame = jpegSof(SOF0, 64, 64, 0x11);
+
+    assertThatCode(() -> JpegStructure.check(jpegOf(frame, new byte[] {(byte) 0xFF, (byte) 0xC4})))
+        .doesNotThrowAnyException();
+    assertThatCode(() -> JpegStructure.check(jpegOf(frame, new byte[] {(byte) 0xFF, (byte) 0xFF})))
+        .doesNotThrowAnyException();
+    assertRejected(jpegOf(new byte[] {(byte) 0xFF, (byte) 0xC4}), ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  @Test
+  void check_ofAFrameHeaderShorterThanItsFixedPart_isUnreadable() {
+    byte[] jpeg = jpegOf(jpegSegment(SOF0, new byte[5]), jpegScan(1), JPEG_EOI);
+
+    assertRejected(jpeg, ErrorCode.IMAGE_UNREADABLE);
+  }
+
   private static void assertRejected(byte[] jpeg, ErrorCode code) {
     assertThatThrownBy(() -> JpegStructure.check(jpeg))
         .isInstanceOfSatisfying(
