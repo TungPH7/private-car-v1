@@ -502,6 +502,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
 - NFR7. **Xử lý ảnh tải lên.**
   - Trên VPS, api xử lý xong một ảnh 10 MB trong ≤ 5 giây, trong cùng request lưu, tính cả lần đưa bản chuẩn hóa lên S3.
   - api giải mã ảnh ở độ phân giải thu nhỏ, như source subsampling của ImageIO, để một ảnh không chiếm quá 150 MB bộ nhớ. Container của api có 768 MB, và heap tối đa 75% của nó (`apps/api/Dockerfile`).
+  - 150 MB đó là bộ nhớ của cả process: heap, cộng bộ nhớ native mà decoder cấp ngoài heap, như bộ đệm hệ số của libjpeg. Test đo cả hai (bạn chọn ngày 2026-12-14, trên PR #63).
 - NFR8. **Đo trong CI** (AC32).
   - Stub api có một tuyến đủ các khối: hai giá, giá gồm và không gồm, đón sân bay, hai điểm dừng có ảnh.
   - Ảnh bìa của tuyến đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, không phải dải màu phẳng, để Lighthouse đo LCP với ảnh nặng như thật. Không dùng ảnh có bản quyền.
@@ -544,7 +545,21 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
 - NFR13. **Ảnh tải lên** (AC41).
   - Chỉ nhận JPEG, PNG và WebP, nhận ra theo các byte đầu của file, không theo đuôi file hay `Content-Type`. Không nhận SVG, GIF hay HEIC.
   - Tối đa 10 MB, ở multipart của Spring và ở Caddy của admin.
-  - Tối đa 50 megapixel và cạnh dài 10.000 px, đọc từ header trước khi giải mã, để một file nhỏ có kích thước khổng lồ không làm api hết bộ nhớ. Ảnh vượt thì api trả lỗi của ô ảnh, và admin hiện nó như lỗi 10 MB.
+  - Mọi giới hạn dưới đây được kiểm từ header hay cấu trúc của file, trước khi giải mã. Nhờ vậy một file nhỏ không làm api hết bộ nhớ hay chiếm CPU lâu (NFR7). Bạn chọn các giới hạn này ngày 2026-12-14, trên PR #63 của PCAR-57, sau review của reviewer và security. Giới hạn 24 megapixel của WebP là lựa chọn A (comment 11020 trên PCAR-57).
+    - **Mọi ảnh:** tối đa 50 megapixel và cạnh dài 10.000 px.
+    - **WebP:** chỉ nhận WebP lossy. Từ chối mọi WebP có chunk `VP8L` (lossless), và mọi WebP có chunk `ALPH` nén lossless (compression 1), kể cả trong một frame của WebP động.
+      - WebP lossy không alpha: tới 50 megapixel.
+      - WebP lossy có alpha không nén, và WebP động: tối đa 24 megapixel.
+    - **JPEG:** chỉ nhận SOF0, SOF1 và SOF2 (baseline, extended và progressive, mã Huffman). Mọi SOFn khác bị từ chối, như JPEG lossless.
+      - JPEG có hơn 64 scan bị từ chối.
+      - JPEG progressive bị từ chối khi bộ đệm hệ số của nó, tính từ SOF, vượt 64 MB. Plan nói cách tính, và JPEG tuần tự nhiều scan cũng tính như vậy.
+      - JPEG baseline một scan: tới 50 megapixel.
+    - **PNG:** không từ chối thêm ảnh nào. Ảnh giải mã không quá 64 MB: PNG 16 bit được giải mã ở độ phân giải nhỏ hơn PNG 8 bit cùng cỡ.
+  - Giải mã có hạn giờ, lớn hơn 5 giây của NFR7, làm lớp chặn thứ hai sau các giới hạn trên. Quá hạn thì api dừng giải mã và trả lỗi của ô ảnh. Plan đặt con số.
+  - Ảnh có profile ICC hỏng không làm api trả 500. api giữ màu như với profile không phải ICC, hay trả lỗi "không đọc được" của ô ảnh.
+  - Ảnh bị từ chối thì api trả 400 với mã lỗi của ô ảnh (API Contract "Ảnh" của plan). Admin ghi chữ lỗi chung, không nêu giới hạn nào, như "tối đa 50 MP":
+    - ảnh vượt một giới hạn kích thước: "Ảnh quá lớn.";
+    - loại ảnh không được nhận: "Định dạng ảnh không hỗ trợ.".
   - api giải mã rồi mã hóa lại mọi ảnh: xoay theo EXIF, chuyển về sRGB, rồi bỏ mọi metadata (EXIF, GPS, XMP). Ảnh chụp bằng điện thoại vì vậy không mang vị trí chụp, và file lạ giả dạng ảnh không đi qua.
   - Ảnh phục vụ với `Content-Type` của bản đã mã hóa và `X-Content-Type-Options: nosniff`, ở api và ở đường dẫn ảnh của web.
 - NFR14. **Web chỉ tối ưu ảnh của chính nó.**
@@ -1138,3 +1153,10 @@ Không AC nào đổi số. Các AC đổi nội dung theo câu Q15–Q17:
 - AC16: thêm câu tóm tắt web tự dựng, có ví dụ; câu này không bắt buộc nằm trong màn hình đầu;
 - AC29: sitemap có danh sách tuyến ở các ngôn ngữ có tuyến hiện, thay cho 6 ngôn ngữ;
 - AC46: thêm tuyến "Sân bay Đà Nẵng → Đà Nẵng", và chữ của các tuyến thử theo bảng "Ví dụ" của mục SEO.
+
+Ngày 2026-12-14, trên PR #63 của PCAR-57, bạn chọn cách sửa 4 finding High của security và các finding của reviewer, và gộp hai yêu cầu cũ trên PCAR-57 (comment 11021 gửi sa, 11022 gửi ba) vào đó. sa đã ghi theo:
+- NFR13: các giới hạn đọc từ header hay cấu trúc của file trước khi giải mã (WebP chỉ lossy, 24 megapixel khi có alpha hay động; JPEG chỉ SOF0–SOF2, tối đa 64 scan, bộ đệm hệ số tối đa 64 MB; PNG 16 bit giải mã nhỏ hơn), hạn giờ giải mã, profile ICC hỏng, và chữ lỗi chung của admin;
+- NFR7: 150 MB là bộ nhớ của cả process, không chỉ heap;
+- plan: mục "Ảnh", phần Chuẩn hóa, API Contract "Ảnh", Testing, Task 5 và dòng rủi ro về bộ nhớ.
+
+Không AC nào đổi.
