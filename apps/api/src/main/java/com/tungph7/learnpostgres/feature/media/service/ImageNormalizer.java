@@ -48,13 +48,16 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  *
  * <ol>
  *   <li>Nhận ra JPEG, PNG, WebP theo các byte đầu ({@link ImageFormat}); loại khác bị từ chối.
- *   <li>Đọc rộng và cao từ header trước khi giải mã: tối đa {@value #MAX_PIXELS} điểm và cạnh dài
- *       {@value #MAX_LONG_SIDE} px. WebP lossless, có alpha hay động thì tối đa {@value
- *       #MAX_FULL_DECODE_WEBP_PIXELS} điểm (chọn A của PCAR-57).
- *   <li>Giải mã với source subsampling {@code floor(cạnh dài / 2048)}, tối thiểu 1, nên ảnh giải mã
- *       có cạnh dài dưới 4.096 px.
+ *   <li>Đọc cấu trúc của file, chưa giải mã gì, trước khi lấy chỗ xử lý: loại SOF, số scan và bộ
+ *       đệm hệ số của JPEG ({@link JpegStructure}); chỉ WebP lossy, và WebP nào có alpha hay động
+ *       ({@link WebpStructure}).
+ *   <li>Đọc rộng và cao từ header: tối đa {@value #MAX_PIXELS} điểm và cạnh dài {@value
+ *       #MAX_LONG_SIDE} px; WebP có alpha hay động tối đa {@value #MAX_FULL_DECODE_WEBP_PIXELS}
+ *       điểm (lựa chọn A của PCAR-57).
+ *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
+ *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng.
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
- *       phần trong suốt.
+ *       phần trong suốt. Profile ICC hỏng của PNG thì giữ màu.
  *   <li>Thu nhỏ để cạnh dài ≤ {@value #TARGET_LONG_SIDE} px, rồi ghi JPEG chất lượng 0,82. Ảnh ra
  *       là ảnh mới: không EXIF, GPS, XMP, ICC hay comment nào của file vào đi theo.
  * </ol>
@@ -66,6 +69,8 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
 public class ImageNormalizer {
 
   static final long MAX_PIXELS = 50_000_000L;
+
+  private static final long PIXELS_PER_MEGAPIXEL = 1_000_000L;
 
   /**
    * Tối đa của WebP có alpha hay động (lựa chọn A, comment 11020 trên PCAR-57): TwelveMonkeys giải
@@ -289,7 +294,7 @@ public class ImageNormalizer {
               + " x "
               + height
               + " px: the most for it is "
-              + maxPixels / 1_000_000
+              + maxPixels / PIXELS_PER_MEGAPIXEL
               + " megapixels and "
               + MAX_LONG_SIDE
               + " px on the long side.");
