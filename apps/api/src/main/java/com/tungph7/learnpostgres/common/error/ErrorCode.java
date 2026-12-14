@@ -167,7 +167,8 @@ public enum ErrorCode {
   // chúng như lỗi 10 MB (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm cùng API tải lên.
   // Các byte đầu không phải JPEG, PNG hay WebP: đuôi file và Content-Type không được tin.
   IMAGE_TYPE_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Image type not supported"),
-  // Header khai trên 50 megapixel hay cạnh dài trên 10.000 px: từ chối trước khi giải mã.
+  // Header khai trên 50 megapixel hay cạnh dài trên 10.000 px, hay WebP lossless, có alpha hay động
+  // trên 24 megapixel (PCAR-57): từ chối trước khi giải mã.
   IMAGE_DIMENSIONS_TOO_LARGE(HttpStatus.BAD_REQUEST, "Image dimensions too large"),
   // Đúng signature nhưng không giải mã được: file hỏng, cắt cụt, hay giả dạng ảnh.
   IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST, "Image could not be read"),
