@@ -30,8 +30,11 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import com.tungph7.learnpostgres.common.error.BusinessException;
 import com.tungph7.learnpostgres.common.error.ErrorCode;
@@ -40,6 +43,7 @@ import com.tungph7.learnpostgres.common.error.ErrorCode;
  * Chuẩn hóa ảnh tải lên (NFR7, NFR13 của PCAR-52; mục "Ảnh", phần Chuẩn hóa của plan): mọi ảnh vào
  * là ảnh mẫu tự tạo của {@link ImageFixtures}.
  */
+@ExtendWith(OutputCaptureExtension.class)
 class ImageNormalizerTest {
 
   private final ImageNormalizer normalizer = new ImageNormalizer();
@@ -493,7 +497,8 @@ class ImageNormalizerTest {
   void normalize_jpegRejectedByItsStructure_isRejectedWithoutWaitingForASlot() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(2);
-    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+    ImageNormalizer busy =
+        new ImageNormalizer(slots, Duration.ofSeconds(30), ImageNormalizer.DECODE_DEADLINE);
 
     assertThatThrownBy(() -> busy.normalize(ImageFixtures.progressiveJpeg(64, 64, 1, 64)))
         .isInstanceOfSatisfying(
@@ -640,7 +645,8 @@ class ImageNormalizerTest {
   void normalize_whenEverySlotIsTaken_waitsThenThrowsServiceUnavailable() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(2);
-    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofMillis(50));
+    ImageNormalizer busy =
+        new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
     byte[] source = ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED));
 
     long start = System.nanoTime();
@@ -659,7 +665,8 @@ class ImageNormalizerTest {
   void normalize_whenASlotIsFree_takesItAndGivesItBack() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(1);
-    ImageNormalizer oneFree = new ImageNormalizer(slots, Duration.ofMillis(50));
+    ImageNormalizer oneFree =
+        new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
 
     NormalizedImage result =
         oneFree.normalize(ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED)));
@@ -671,7 +678,8 @@ class ImageNormalizerTest {
   @Test
   void normalize_givesItsSlotBackAfterAFailure() {
     Semaphore slots = new Semaphore(2);
-    ImageNormalizer withSlots = new ImageNormalizer(slots, Duration.ofMillis(50));
+    ImageNormalizer withSlots =
+        new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
 
     assertThatThrownBy(() -> withSlots.normalize(ImageFixtures.pngHeaderOnly(10_000, 6_000)))
         .isInstanceOf(BusinessException.class);
@@ -682,7 +690,8 @@ class ImageNormalizerTest {
   void normalize_whenInterruptedWhileWaiting_throwsServiceUnavailableAndKeepsTheInterrupt() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(2);
-    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+    ImageNormalizer busy =
+        new ImageNormalizer(slots, Duration.ofSeconds(30), ImageNormalizer.DECODE_DEADLINE);
     Thread.currentThread().interrupt();
     try {
       assertThatThrownBy(
@@ -700,12 +709,61 @@ class ImageNormalizerTest {
   void normalize_fileThatIsNotAnImage_isRejectedWithoutWaitingForASlot() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(2);
-    ImageNormalizer busy = new ImageNormalizer(slots, Duration.ofSeconds(30));
+    ImageNormalizer busy =
+        new ImageNormalizer(slots, Duration.ofSeconds(30), ImageNormalizer.DECODE_DEADLINE);
 
     assertThatThrownBy(() -> busy.normalize(ascii("not an image")))
         .isInstanceOfSatisfying(
             BusinessException.class,
             e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_TYPE_UNSUPPORTED));
+  }
+
+  // ==== Hạn giờ giải mã (lớp chặn thứ hai, sau giới hạn số scan) ===================
+
+  @Test
+  void decodeDeadline_isTenSeconds() {
+    assertThat(ImageNormalizer.DECODE_DEADLINE).isEqualTo(Duration.ofSeconds(10));
+  }
+
+  /**
+   * JPEG progressive xám 8.192 x 4.096 với 64 scan, lớn nhất mà bước kiểm cấu trúc nhận: mỗi scan
+   * là một lượt giải mã cả ảnh, nên giải mã đủ mất cỡ 2 giây. Hạn 0 thì reader dừng ngay lượt đầu.
+   */
+  @Test
+  void normalize_progressiveJpegPastTheDeadline_stopsDecodingAndIsUnreadable(
+      CapturedOutput output) {
+    Semaphore slots = new Semaphore(2);
+    ImageNormalizer hurried = new ImageNormalizer(slots, Duration.ofSeconds(30), Duration.ZERO);
+    byte[] source = ImageFixtures.progressiveJpeg(8192, 4096, 1, 63);
+
+    long start = System.nanoTime();
+    assertThatThrownBy(() -> hurried.normalize(source))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_UNREADABLE));
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+    assertThat(elapsed).isLessThan(Duration.ofSeconds(1));
+    assertThat(slots.availablePermits()).isEqualTo(2);
+    assertThat(output.getOut()).contains("WARN").contains("JPEG image of 8192 x 4096 px");
+  }
+
+  /** Ảnh dở dang không được dùng, với mọi reader, kể cả reader không dừng được giữa chừng. */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"jpeg", "png", "webp", "cmyk"})
+  void normalize_anyImagePastTheDeadline_isUnreadable(String kind) {
+    ImageNormalizer hurried =
+        new ImageNormalizer(new Semaphore(2), Duration.ofSeconds(30), Duration.ZERO);
+    BufferedImage image = ImageFixtures.rgb(64, 32, (x, y) -> RED);
+    byte[] source =
+        switch (kind) {
+          case "jpeg" -> ImageFixtures.jpeg(image);
+          case "png" -> ImageFixtures.png(image);
+          case "webp" -> ImageFixtures.webpResource("lossy-64x32.webp");
+          default -> ImageFixtures.cmykJpeg(64, 32, (x, y) -> 0xFF000000);
+        };
+
+    assertRejected(hurried, source, ErrorCode.IMAGE_UNREADABLE);
   }
 
   // ==== Plugin của ImageIO ================================================
@@ -725,6 +783,10 @@ class ImageNormalizerTest {
   // ==== Hàm phụ ===========================================================
 
   private void assertRejected(byte[] source, ErrorCode code) {
+    assertRejected(normalizer, source, code);
+  }
+
+  private static void assertRejected(ImageNormalizer normalizer, byte[] source, ErrorCode code) {
     assertThatThrownBy(() -> normalizer.normalize(source))
         .isInstanceOfSatisfying(
             BusinessException.class,

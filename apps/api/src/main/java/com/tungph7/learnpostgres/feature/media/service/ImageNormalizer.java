@@ -33,6 +33,8 @@ import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.tungph7.learnpostgres.common.error.BadRequestException;
@@ -84,6 +86,14 @@ public class ImageNormalizer {
   static final int MAX_CONCURRENT = 2;
   static final Duration MAX_WAIT = Duration.ofSeconds(30);
 
+  /**
+   * Giải mã quá hạn này thì dừng, và ảnh là {@code IMAGE_UNREADABLE}: gấp đôi 5 giây của NFR7, nên
+   * một ảnh thường trên VPS chậm vẫn qua, và một ảnh xấu giữ chỗ của nó không quá khoảng 10 giây.
+   */
+  static final Duration DECODE_DEADLINE = Duration.ofSeconds(10);
+
+  private static final Logger log = LoggerFactory.getLogger(ImageNormalizer.class);
+
   private static final int RGB_MASK_RED = 0xFF0000;
   private static final int RGB_MASK_GREEN = 0x00FF00;
   private static final int RGB_MASK_BLUE = 0x0000FF;
@@ -91,18 +101,20 @@ public class ImageNormalizer {
 
   private final Semaphore slots;
   private final Duration maxWait;
+  private final Duration decodeDeadline;
 
-  /** Bản của Spring: {@value #MAX_CONCURRENT} chỗ, chờ tối đa 30 giây. */
+  /** Bản của Spring: {@value #MAX_CONCURRENT} chỗ, chờ tối đa 30 giây, giải mã tối đa 10 giây. */
   public ImageNormalizer() {
-    this(new Semaphore(MAX_CONCURRENT, true), MAX_WAIT);
+    this(new Semaphore(MAX_CONCURRENT, true), MAX_WAIT, DECODE_DEADLINE);
   }
 
-  ImageNormalizer(Semaphore slots, Duration maxWait) {
+  ImageNormalizer(Semaphore slots, Duration maxWait, Duration decodeDeadline) {
     // Jar của Spring Boot nạp plugin bằng class loader riêng, nên ImageIO không tự thấy các reader
     // của TwelveMonkeys: quét lại một lần lúc khởi động, với class loader của app.
     ImageIO.scanForPlugins();
     this.slots = slots;
     this.maxWait = maxWait;
+    this.decodeDeadline = decodeDeadline;
   }
 
   /**
@@ -124,7 +136,7 @@ public class ImageNormalizer {
     long maxPixels = checkStructure(format, bytes);
     acquireSlot();
     try {
-      BufferedImage image = uprightSrgb(format, bytes, maxPixels);
+      BufferedImage image = uprightSrgb(format, bytes, maxPixels, decodeDeadline);
       return new NormalizedImage(
           encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
     } finally {
@@ -153,8 +165,9 @@ public class ImageNormalizer {
   }
 
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
-  private static BufferedImage uprightSrgb(ImageFormat format, byte[] bytes, long maxPixels) {
-    BufferedImage decoded = decode(format, bytes, maxPixels);
+  private static BufferedImage uprightSrgb(
+      ImageFormat format, byte[] bytes, long maxPixels, Duration deadline) {
+    BufferedImage decoded = decode(format, bytes, maxPixels, deadline);
     Orientation orientation =
         ImageChunks.exif(format, bytes).map(Orientation::fromTiff).orElse(Orientation.NORMAL);
     BufferedImage upright = render(decoded, orientation);
@@ -207,8 +220,12 @@ public class ImageNormalizer {
     }
   }
 
-  /** Đọc kích thước từ header, kiểm giới hạn, rồi mới giải mã các điểm ảnh, thu nhỏ khi đọc. */
-  private static BufferedImage decode(ImageFormat format, byte[] bytes, long maxPixels) {
+  /**
+   * Đọc kích thước từ header, kiểm giới hạn, rồi mới giải mã các điểm ảnh, thu nhỏ khi đọc, trong
+   * hạn {@code deadline}.
+   */
+  private static BufferedImage decode(
+      ImageFormat format, byte[] bytes, long maxPixels, Duration deadline) {
     ImageReader reader = readerOf(format);
     try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
       reader.setInput(input);
@@ -218,7 +235,27 @@ public class ImageNormalizer {
       ImageReadParam param = reader.getDefaultReadParam();
       int step = subsampling(width, height, bytesPerPixel(reader.getRawImageType(0)));
       param.setSourceSubsampling(step, step, 0, 0);
-      return reader.read(0, param);
+      DecodeDeadline watch = DecodeDeadline.watch(reader, deadline);
+      try {
+        BufferedImage image = reader.read(0, param);
+        if (!watch.expired()) {
+          return image;
+        }
+      } catch (IOException | RuntimeException e) {
+        if (!watch.expired()) {
+          throw e;
+        }
+      }
+      // Ảnh dở dang của reader đã bị abort không được dùng. Log không có byte nào của ảnh.
+      log.warn(
+          "Stopped decoding a {} image of {} x {} px after {} ms: over the {} s deadline",
+          format,
+          width,
+          height,
+          watch.elapsed().toMillis(),
+          deadline.toSeconds());
+      throw new BadRequestException(
+          ErrorCode.IMAGE_UNREADABLE, "Decoding the image took longer than the deadline.");
     } catch (BusinessException e) {
       throw e;
     } catch (IOException | RuntimeException e) {
