@@ -12,7 +12,9 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.corn
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBuffer;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.concurrent.Semaphore;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageTypeSpecifier;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -323,7 +326,68 @@ class ImageNormalizerTest {
   @ParameterizedTest(name = "long side {0}: one pixel of every {1}")
   @CsvSource({"1, 1", "2047, 1", "2048, 1", "4095, 1", "4096, 2", "6143, 2", "10000, 4"})
   void subsampling_isTheLongSideOver2048RoundedDownAndAtLeastOne(int longSide, int expected) {
-    assertThat(ImageNormalizer.subsampling(longSide)).isEqualTo(expected);
+    assertThat(ImageNormalizer.subsampling(longSide, 1, 3)).isEqualTo(expected);
+  }
+
+  /** Ảnh giải mã tối đa 64 MB (Medium 2 của reviewer trên PR #63): PNG 16 bit lấy mẫu thêm. */
+  @ParameterizedTest(name = "{0} x {1}, {2} bytes per pixel: one pixel of every {3}")
+  @CsvSource({
+    "4095, 4095, 4, 1", // 8 bit RGBA: 67.076.100 byte, vừa dưới 64 MB
+    "4095, 4095, 6, 2", // PNG RGB 16 bit: 100 MB ở mức 1
+    "4095, 4095, 8, 2", // PNG RGBA 16 bit: 134 MB ở mức 1
+    "3000, 3000, 8, 2",
+    "2896, 2896, 8, 1", // 67.094.528 byte
+    "10000, 5000, 8, 4",
+    "1, 1, 8, 1"
+  })
+  void subsampling_keepsTheDecodedImageWithin64Megabytes(
+      int width, int height, int bytesPerPixel, int expected) {
+    int step = ImageNormalizer.subsampling(width, height, bytesPerPixel);
+
+    assertThat(step).isEqualTo(expected);
+    long decoded = (long) ceilDiv(width, step) * ceilDiv(height, step) * bytesPerPixel;
+    assertThat(decoded).isLessThanOrEqualTo(64L * 1024 * 1024);
+  }
+
+  @Test
+  void bytesPerPixel_isTheBandsTimesTheBytesOfTheirDataType() {
+    assertThat(ImageNormalizer.bytesPerPixel(rawType(BufferedImage.TYPE_3BYTE_BGR))).isEqualTo(3);
+    assertThat(ImageNormalizer.bytesPerPixel(rawType(BufferedImage.TYPE_4BYTE_ABGR))).isEqualTo(4);
+    assertThat(ImageNormalizer.bytesPerPixel(rawType(BufferedImage.TYPE_USHORT_GRAY))).isEqualTo(2);
+    ImageTypeSpecifier rgba16 =
+        ImageTypeSpecifier.createInterleaved(
+            ColorSpace.getInstance(ColorSpace.CS_sRGB),
+            new int[] {0, 1, 2, 3},
+            DataBuffer.TYPE_USHORT,
+            true,
+            false);
+    assertThat(ImageNormalizer.bytesPerPixel(rgba16)).isEqualTo(8);
+  }
+
+  @Test
+  void bytesPerPixel_ofAReaderWithoutARawType_isEight() {
+    assertThat(ImageNormalizer.bytesPerPixel(null)).isEqualTo(8);
+  }
+
+  @ParameterizedTest(name = "alpha {0}")
+  @CsvSource({"false", "true"})
+  void normalize_png16Bit_returnsAJpegOfTheSameColors(boolean alpha) {
+    byte[] source = ImageFixtures.png16Rows(64, 32, alpha, y -> y < 16 ? RED : BLUE);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(64);
+    BufferedImage image = decode(result);
+    assertThat(colorAt(image, 32, 4)).isEqualTo(RED);
+    assertThat(colorAt(image, 32, 28)).isEqualTo(BLUE);
+  }
+
+  private static ImageTypeSpecifier rawType(int bufferedImageType) {
+    return ImageTypeSpecifier.createFromBufferedImageType(bufferedImageType);
+  }
+
+  private static int ceilDiv(int value, int divisor) {
+    return (value + divisor - 1) / divisor;
   }
 
   // ==== Kích thước đọc từ header ==========================================

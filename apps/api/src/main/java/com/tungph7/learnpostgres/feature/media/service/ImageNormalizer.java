@@ -11,7 +11,9 @@ import java.awt.color.ProfileDataException;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorConvertOp;
+import java.awt.image.DataBuffer;
 import java.awt.image.DirectColorModel;
+import java.awt.image.SampleModel;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
@@ -24,6 +26,7 @@ import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
+import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
@@ -70,6 +73,13 @@ public class ImageNormalizer {
 
   static final int MAX_LONG_SIDE = 10_000;
   static final int TARGET_LONG_SIDE = 2048;
+
+  /** Ảnh giải mã tối đa 64 MB, 64 × 2²⁰ byte (bước 4 của plan, Medium 2 của reviewer). */
+  static final long MAX_DECODED_BYTES = 64L * 1024 * 1024;
+
+  /** Số byte mỗi điểm khi reader không nói kiểu ảnh của nó: như PNG RGBA 16 bit. */
+  static final int UNKNOWN_BYTES_PER_PIXEL = 8;
+
   static final float JPEG_QUALITY = 0.82f;
   static final int MAX_CONCURRENT = 2;
   static final Duration MAX_WAIT = Duration.ofSeconds(30);
@@ -133,9 +143,30 @@ public class ImageNormalizer {
     return ImageChunks.pngIccProfile(bytes).map(p -> toSrgb(upright, p)).orElse(upright);
   }
 
-  /** Bước lấy mẫu của source subsampling: {@code floor(cạnh dài / 2048)}, tối thiểu 1. */
-  static int subsampling(int longSide) {
-    return Math.max(1, longSide / TARGET_LONG_SIDE);
+  /**
+   * Bước lấy mẫu của source subsampling: nhỏ nhất, không nhỏ hơn {@code floor(cạnh dài / 2048)} và
+   * 1, mà ảnh giải mã không quá {@link #MAX_DECODED_BYTES}. Ảnh 8 bit tới 4 band giữ {@code
+   * floor(cạnh dài / 2048)}; PNG 16 bit được lấy mẫu thêm khi cần. Không ảnh nào bị từ chối ở đây.
+   */
+  static int subsampling(int width, int height, int bytesPerPixel) {
+    int step = Math.max(1, Math.max(width, height) / TARGET_LONG_SIDE);
+    while ((long) Math.ceilDiv(width, step) * Math.ceilDiv(height, step) * bytesPerPixel
+        > MAX_DECODED_BYTES) {
+      step++;
+    }
+    return step;
+  }
+
+  /**
+   * @return số band nhân số byte của kiểu dữ liệu của {@code rawType}, hay {@value
+   *     #UNKNOWN_BYTES_PER_PIXEL} khi reader không nói kiểu ảnh
+   */
+  static int bytesPerPixel(ImageTypeSpecifier rawType) {
+    if (rawType == null) {
+      return UNKNOWN_BYTES_PER_PIXEL;
+    }
+    SampleModel model = rawType.getSampleModel();
+    return model.getNumBands() * DataBuffer.getDataTypeSize(model.getDataType()) / Byte.SIZE;
   }
 
   private void acquireSlot() {
@@ -167,7 +198,7 @@ public class ImageNormalizer {
         requireAcceptableWebpSize(bytes, width, height);
       }
       ImageReadParam param = reader.getDefaultReadParam();
-      int step = subsampling(Math.max(width, height));
+      int step = subsampling(width, height, bytesPerPixel(reader.getRawImageType(0)));
       param.setSourceSubsampling(step, step, 0, 0);
       return reader.read(0, param);
     } catch (BusinessException e) {

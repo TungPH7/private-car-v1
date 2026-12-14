@@ -345,6 +345,42 @@ final class ImageFixtures {
         pngChunk("IEND", new byte[0]));
   }
 
+  /**
+   * PNG RGB, hay RGBA đặc khi {@code alpha}, 16 bit mỗi kênh, viết theo từng dòng như {@link
+   * #pngRows}: mỗi kênh 8 bit của {@code rowColor(y)} được lặp lại ở cả hai byte.
+   */
+  static byte[] png16Rows(int width, int height, boolean alpha, IntUnaryOperator rowColor) {
+    int channels = alpha ? 4 : 3;
+    ByteArrayOutputStream pixels = new ByteArrayOutputStream();
+    Deflater deflater = new Deflater(Deflater.BEST_SPEED);
+    try (DeflaterOutputStream zip = new DeflaterOutputStream(pixels, deflater)) {
+      byte[] row = new byte[1 + width * channels * 2];
+      for (int y = 0; y < height; y++) {
+        int rgb = rowColor.applyAsInt(y);
+        int[] samples = {(rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 0xFF};
+        for (int x = 0; x < width; x++) {
+          for (int c = 0; c < channels; c++) {
+            int at = 1 + (x * channels + c) * 2;
+            row[at] = (byte) samples[c];
+            row[at + 1] = (byte) samples[c];
+          }
+        }
+        zip.write(row);
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    } finally {
+      deflater.end();
+    }
+    ByteBuffer header = ByteBuffer.allocate(13);
+    header.putInt(width).putInt(height).put((byte) 16).put((byte) (alpha ? 6 : 2)).put(new byte[3]);
+    return concat(
+        pngSignature(),
+        pngChunk("IHDR", header.array()),
+        pngChunk("IDAT", pixels.toByteArray()),
+        pngChunk("IEND", new byte[0]));
+  }
+
   private static byte[] pngSignature() {
     return new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
   }
