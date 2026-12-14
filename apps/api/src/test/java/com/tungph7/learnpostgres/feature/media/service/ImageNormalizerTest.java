@@ -558,8 +558,13 @@ class ImageNormalizerTest {
 
   // ==== Plugin của ImageIO ================================================
 
+  /**
+   * Chỉ kiểm trên classpath phẳng của test, nơi ImageIO tự thấy TwelveMonkeys. Việc {@code
+   * ImageIO.scanForPlugins()} tìm được reader trong jar của Spring Boot thì integration test của
+   * API tải ảnh lên (PCAR-59) kiểm, bằng một ảnh WebP gửi qua API.
+   */
   @Test
-  void constructor_registersTheReadersOfTwelveMonkeys() {
+  void imageIo_hasAWebpReaderAndTheJpegReaderOfTwelveMonkeysFirst() {
     assertThat(ImageIO.getImageReadersByFormatName("webp")).hasNext();
     assertThat(ImageIO.getImageReadersByFormatName("jpeg").next().getClass().getName())
         .startsWith("com.twelvemonkeys.");
