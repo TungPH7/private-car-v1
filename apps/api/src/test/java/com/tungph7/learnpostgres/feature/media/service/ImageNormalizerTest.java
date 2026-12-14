@@ -84,6 +84,19 @@ class ImageNormalizerTest {
     assertThat(colorAt(image, 42, 12)).isEqualTo(WHITE);
   }
 
+  @Test
+  void normalize_lossyWebp_returnsAJpegOfTheSameSizeAndColors() {
+    byte[] source = ImageFixtures.webpResource("lossy-64x32.webp");
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(result.height()).isEqualTo(32);
+    BufferedImage image = decode(result);
+    assertThat(colorAt(image, 8, 16)).isEqualTo(RED);
+    assertThat(colorAt(image, 56, 16)).isEqualTo(BLUE);
+  }
+
   // ==== Xoay theo EXIF ===================================================
 
   /**
@@ -241,6 +254,17 @@ class ImageNormalizerTest {
     assertThat(colorAt(image, 24, 8)).isEqualTo(BLACK);
   }
 
+  @Test
+  void normalize_transparentLossyWebp_putsWhiteUnderTheTransparentPart() {
+    // Trái: đỏ đặc. Phải: xanh trong suốt hẳn, trong chunk ALPH.
+    byte[] source = ImageFixtures.webpResource("lossy-alpha-64x32.webp");
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 16)).isEqualTo(RED);
+    assertThat(colorAt(image, 56, 16)).isEqualTo(WHITE);
+  }
+
   // ==== Thu nhỏ ==========================================================
 
   @Test
@@ -307,6 +331,39 @@ class ImageNormalizerTest {
   void normalize_headerWithALongSideOver10000_isRejectedBeforeDecoding() {
     assertRejected(ImageFixtures.pngHeaderOnly(10_001, 100), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
     assertRejected(ImageFixtures.jpegHeaderOnly(100, 10_001), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  // WebP lossless, có alpha hay động: TwelveMonkeys giải mã ở kích thước gốc, nên tối đa 24 MP.
+
+  @Test
+  void normalize_losslessWebpHeaderOver24Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(ImageFixtures.webpHeaderOnly(6001, 4000), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_losslessWebpHeaderOf10000By5000_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.webpHeaderOnly(10_000, 5_000), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_transparentLossyWebpHeaderOver24Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.webpLossyHeaderOnly(6001, 4000, true), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
+  }
+
+  @Test
+  void normalize_opaqueLossyWebpHeaderOf10000By5000_passesTheSizeCheck() {
+    // Không có dữ liệu ảnh: qua được kiểm kích thước thì mới tới lỗi giải mã.
+    assertRejected(
+        ImageFixtures.webpLossyHeaderOnly(10_000, 5_000, false), ErrorCode.IMAGE_UNREADABLE);
+  }
+
+  @Test
+  void normalize_opaqueLossyWebpHeaderClaiming60Megapixels_isRejectedBeforeDecoding() {
+    assertRejected(
+        ImageFixtures.webpLossyHeaderOnly(10_000, 6_000, false),
+        ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
   }
 
   @Test

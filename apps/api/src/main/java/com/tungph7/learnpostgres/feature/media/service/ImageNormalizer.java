@@ -42,7 +42,8 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  * <ol>
  *   <li>Nhận ra JPEG, PNG, WebP theo các byte đầu ({@link ImageFormat}); loại khác bị từ chối.
  *   <li>Đọc rộng và cao từ header trước khi giải mã: tối đa {@value #MAX_PIXELS} điểm và cạnh dài
- *       {@value #MAX_LONG_SIDE} px.
+ *       {@value #MAX_LONG_SIDE} px. WebP lossless, có alpha hay động thì tối đa {@value
+ *       #MAX_FULL_DECODE_WEBP_PIXELS} điểm (chọn A của PCAR-57).
  *   <li>Giải mã với source subsampling {@code floor(cạnh dài / 2048)}, tối thiểu 1, nên ảnh giải mã
  *       có cạnh dài dưới 4.096 px.
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
@@ -58,6 +59,13 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
 public class ImageNormalizer {
 
   static final long MAX_PIXELS = 50_000_000L;
+
+  /**
+   * Tối đa của WebP lossless, có alpha hay động: TwelveMonkeys giải mã các loại này ở kích thước
+   * gốc, 4 tới 5 byte mỗi điểm, rồi mới lấy mẫu. 30 MP thì một ảnh đã vượt 150 MB heap (NFR7).
+   */
+  static final long MAX_FULL_DECODE_WEBP_PIXELS = 24_000_000L;
+
   static final int MAX_LONG_SIDE = 10_000;
   static final int TARGET_LONG_SIDE = 2048;
   static final float JPEG_QUALITY = 0.82f;
@@ -153,6 +161,9 @@ public class ImageNormalizer {
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
       requireAcceptableSize(width, height);
+      if (format == ImageFormat.WEBP) {
+        requireAcceptableWebpSize(bytes, width, height);
+      }
       ImageReadParam param = reader.getDefaultReadParam();
       int step = subsampling(Math.max(width, height));
       param.setSourceSubsampling(step, step, 0, 0);
@@ -191,6 +202,20 @@ public class ImageNormalizer {
               + height
               + " px: the most is 50 megapixels"
               + " and 10000 px on the long side.");
+    }
+  }
+
+  private static void requireAcceptableWebpSize(byte[] webp, int width, int height) {
+    if ((long) width * height > MAX_FULL_DECODE_WEBP_PIXELS
+        && !ImageChunks.isOpaqueLossyWebp(webp)) {
+      throw new BadRequestException(
+          ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE,
+          "The image is "
+              + width
+              + " x "
+              + height
+              + " px: the most is 24 megapixels"
+              + " for a lossless, transparent or animated WebP.");
     }
   }
 

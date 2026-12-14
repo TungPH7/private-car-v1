@@ -11,8 +11,8 @@ import java.util.zip.Inflater;
 
 /**
  * Tìm các khối metadata mà {@link ImageNormalizer} cần trong container của ảnh, không giải mã ảnh:
- * khối TIFF của EXIF (để đọc Orientation) ở JPEG, PNG và WebP, và profile ICC của PNG (reader PNG
- * của JDK bỏ qua chunk {@code iCCP}).
+ * khối TIFF của EXIF (để đọc Orientation) ở JPEG, PNG và WebP, profile ICC của PNG (reader PNG của
+ * JDK bỏ qua chunk {@code iCCP}), và WebP có phải lossy không alpha (để chọn giới hạn kích thước).
  *
  * <p>File đến từ ngoài: mỗi độ dài được kiểm với phần còn lại của file trước khi đọc, và khối nào
  * hỏng thì coi như không có. Không gì ở đây được chép sang ảnh ra.
@@ -57,6 +57,13 @@ final class ImageChunks {
   private static final int WEBP_SIZE_OFFSET = 4;
   private static final int FOURCC_BYTES = 4;
   private static final byte[] WEBP_EXIF = ascii("EXIF");
+  private static final byte[] WEBP_LOSSY = ascii("VP8 ");
+  private static final byte[] WEBP_LOSSLESS = ascii("VP8L");
+  private static final byte[] WEBP_ALPHA = ascii("ALPH");
+  private static final byte[] WEBP_EXTENDED = ascii("VP8X");
+  private static final byte[] WEBP_FRAME = ascii("ANMF");
+  private static final int VP8X_ALPHA = 0x10;
+  private static final int VP8X_ANIMATION = 0x02;
 
   private ImageChunks() {}
 
@@ -77,6 +84,40 @@ final class ImageChunks {
    */
   static Optional<byte[]> pngIccProfile(byte[] png) {
     return pngChunk(png, PNG_ICC).flatMap(ImageChunks::inflateIccChunk);
+  }
+
+  /**
+   * WebP lossy không alpha: loại duy nhất mà TwelveMonkeys giải mã theo từng hàng macroblock. Nó
+   * giải mã WebP lossless (VP8L), kênh alpha (ALPH) và các frame của ảnh động ở kích thước gốc rồi
+   * mới lấy mẫu.
+   *
+   * @return {@code true} khi có chunk {@code VP8 } nguyên vẹn, và không có chunk {@code VP8L},
+   *     {@code ALPH}, {@code ANMF} hay cờ alpha, animation của {@code VP8X}; {@code false} cả khi
+   *     không đọc được tới chunk ảnh
+   */
+  static boolean isOpaqueLossyWebp(byte[] webp) {
+    boolean lossy = false;
+    long pos = WEBP_FIRST_CHUNK;
+    while (pos + WEBP_CHUNK_HEADER <= webp.length) {
+      int at = (int) pos;
+      if (isFourCc(webp, at, WEBP_LOSSLESS)
+          || isFourCc(webp, at, WEBP_ALPHA)
+          || isFourCc(webp, at, WEBP_FRAME)) {
+        return false;
+      }
+      long size = webpChunkSize(webp, at);
+      if (pos + WEBP_CHUNK_HEADER + size > webp.length) {
+        break;
+      }
+      if (isFourCc(webp, at, WEBP_EXTENDED)
+          && size > 0
+          && (webp[at + WEBP_CHUNK_HEADER] & (VP8X_ALPHA | VP8X_ANIMATION)) != 0) {
+        return false;
+      }
+      lossy |= isFourCc(webp, at, WEBP_LOSSY);
+      pos += WEBP_CHUNK_HEADER + size + (size & 1);
+    }
+    return lossy;
   }
 
   private static Optional<ByteBuffer> jpegExif(byte[] bytes) {
@@ -132,21 +173,29 @@ final class ImageChunks {
     long pos = WEBP_FIRST_CHUNK;
     while (pos + WEBP_CHUNK_HEADER <= bytes.length) {
       int at = (int) pos;
-      long size =
-          ByteBuffer.wrap(bytes, at + WEBP_SIZE_OFFSET, Integer.BYTES)
-                  .order(ByteOrder.LITTLE_ENDIAN)
-                  .getInt()
-              & INT_MASK;
+      long size = webpChunkSize(bytes, at);
       if (pos + WEBP_CHUNK_HEADER + size > bytes.length) {
         break;
       }
-      if (Arrays.equals(bytes, at, at + FOURCC_BYTES, WEBP_EXIF, 0, FOURCC_BYTES)) {
+      if (isFourCc(bytes, at, WEBP_EXIF)) {
         return Optional.of(
             withoutExifHeader(ByteBuffer.wrap(bytes, at + WEBP_CHUNK_HEADER, (int) size).slice()));
       }
       pos += WEBP_CHUNK_HEADER + size + (size & 1);
     }
     return Optional.empty();
+  }
+
+  /** Kích thước của chunk WebP ở {@code at}, little-endian, không tính header và byte đệm. */
+  private static long webpChunkSize(byte[] bytes, int at) {
+    return ByteBuffer.wrap(bytes, at + WEBP_SIZE_OFFSET, Integer.BYTES)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getInt()
+        & INT_MASK;
+  }
+
+  private static boolean isFourCc(byte[] bytes, int at, byte[] fourCc) {
+    return Arrays.equals(bytes, at, at + FOURCC_BYTES, fourCc, 0, FOURCC_BYTES);
   }
 
   /** Vài writer đặt {@code Exif\0\0} của JPEG trước khối TIFF ở PNG và WebP. */

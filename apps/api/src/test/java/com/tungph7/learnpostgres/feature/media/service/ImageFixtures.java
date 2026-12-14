@@ -379,7 +379,7 @@ final class ImageFixtures {
    * ảnh: một giá trị tốn 0 bit mỗi điểm, hai giá trị tốn 1 bit.
    */
   static byte[] webp(int width, int height, boolean alpha, IntBinaryOperator argbAt) {
-    return riff(chunk("VP8L", vp8l(width, height, alpha, argbAt)));
+    return riff(webpChunk("VP8L", vp8l(width, height, alpha, argbAt)));
   }
 
   /**
@@ -399,20 +399,16 @@ final class ImageFixtures {
             | (alpha ? 0x10 : 0)
             | (exif != null ? 0x08 : 0)
             | (xmp != null ? 0x04 : 0);
-    ByteBuffer header = ByteBuffer.allocate(10).order(ByteOrder.LITTLE_ENDIAN);
-    header.put((byte) flags).put(new byte[3]);
-    putUint24(header, width - 1);
-    putUint24(header, height - 1);
-    byte[] body = chunk("VP8X", header.array());
+    byte[] body = vp8xChunk(flags, width, height);
     if (icc != null) {
-      body = concat(body, chunk("ICCP", icc));
+      body = concat(body, webpChunk("ICCP", icc));
     }
-    body = concat(body, chunk("VP8L", vp8l(width, height, alpha, argbAt)));
+    body = concat(body, webpChunk("VP8L", vp8l(width, height, alpha, argbAt)));
     if (exif != null) {
-      body = concat(body, chunk("EXIF", exif));
+      body = concat(body, webpChunk("EXIF", exif));
     }
     if (xmp != null) {
-      body = concat(body, chunk("XMP ", xmp));
+      body = concat(body, webpChunk("XMP ", xmp));
     }
     return riff(body);
   }
@@ -425,7 +421,58 @@ final class ImageFixtures {
     bits.write(height - 1, 14);
     bits.write(0, 1);
     bits.write(0, 3);
-    return riff(chunk("VP8L", concat(bits.toByteArray(), new byte[READER_LOOKAHEAD])));
+    return riff(webpChunk("VP8L", concat(bits.toByteArray(), new byte[READER_LOOKAHEAD])));
+  }
+
+  /**
+   * WebP lossy (VP8) chỉ có header của một ảnh {@code width} x {@code height}: dạng đơn giản, hay
+   * VP8X có cờ alpha rồi chunk ALPH khi {@code alpha}. Không có dữ liệu ảnh, nên giải mã thì lỗi.
+   */
+  static byte[] webpLossyHeaderOnly(int width, int height, boolean alpha) {
+    if (!alpha) {
+      return webpOf(vp8Chunk(width, height));
+    }
+    return webpOf(
+        vp8xChunk(0x10, width, height), webpChunk("ALPH", new byte[1]), vp8Chunk(width, height));
+  }
+
+  /** RIFF và WEBP quanh các chunk đã có header. */
+  static byte[] webpOf(byte[]... chunks) {
+    return riff(concat(chunks));
+  }
+
+  /** Chunk VP8X với các cờ {@code flags} (alpha 0x10, animation 0x02) và kích thước canvas. */
+  static byte[] vp8xChunk(int flags, int width, int height) {
+    ByteBuffer header = ByteBuffer.allocate(10).order(ByteOrder.LITTLE_ENDIAN);
+    header.put((byte) flags).put(new byte[3]);
+    putUint24(header, width - 1);
+    putUint24(header, height - 1);
+    return webpChunk("VP8X", header.array());
+  }
+
+  /** Chunk {@code VP8 } chỉ có frame header của một key frame, theo RFC 6386 mục 9.1. */
+  static byte[] vp8Chunk(int width, int height) {
+    ByteBuffer frame = ByteBuffer.allocate(10).order(ByteOrder.LITTLE_ENDIAN);
+    int tag = (1 << 4) | (1 << 5); // key frame, version 0, show_frame, first partition 1 byte
+    frame.put((byte) tag).put((byte) (tag >> 8)).put((byte) (tag >> 16));
+    frame.put((byte) 0x9D).put((byte) 0x01).put((byte) 0x2A);
+    frame.putShort((short) width).putShort((short) height);
+    return webpChunk("VP8 ", concat(frame.array(), new byte[READER_LOOKAHEAD]));
+  }
+
+  /**
+   * WebP lossy viết bằng libwebp, ở {@code src/test/resources/media/webp/} (xem README ở đó):
+   * ImageIO không có writer WebP, và VP8 lossy quá dài để viết bằng tay như VP8L.
+   */
+  static byte[] webpResource(String name) {
+    try (var in = ImageFixtures.class.getResourceAsStream("/media/webp/" + name)) {
+      if (in == null) {
+        throw new IllegalArgumentException("No test image " + name);
+      }
+      return in.readAllBytes();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   private static byte[] vp8l(int width, int height, boolean alpha, IntBinaryOperator argbAt) {
@@ -493,7 +540,8 @@ final class ImageFixtures {
     return concat(header.array(), chunks);
   }
 
-  private static byte[] chunk(String fourCc, byte[] data) {
+  /** Chunk WebP: fourCC, kích thước little-endian, dữ liệu, đệm cho chẵn. */
+  static byte[] webpChunk(String fourCc, byte[] data) {
     ByteBuffer header = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
     header.put(ascii(fourCc)).putInt(data.length);
     byte[] padding = new byte[data.length & 1];

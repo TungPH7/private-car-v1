@@ -42,6 +42,40 @@ class ImageNormalizerMemoryTest {
     assertThat(probe(source)).isEqualTo("2048x1024");
   }
 
+  @Test
+  void normalize_lossyWebpOf10000By5000_fitsIn150MegabytesOfHeap() throws Exception {
+    // VP8 giải mã theo từng hàng macroblock, nên WebP lossy không alpha nhận tới 50 MP.
+    byte[] source = ImageFixtures.webpResource("lossy-10000x5000.webp");
+
+    assertThat(probe(source)).isEqualTo("2048x1024");
+  }
+
+  // ==== 6.000 x 4.000: WebP lớn nhất giải mã ở kích thước gốc =================
+  // WebP lossless và WebP có alpha 10.000 x 5.000 bị từ chối trước khi giải mã
+  // (ImageNormalizerTest).
+
+  @Test
+  void normalize_webpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
+    byte[] source = ImageFixtures.webp(6000, 4000, false, ImageNormalizerMemoryTest::noise);
+
+    assertThat(probe(source)).isEqualTo("2048x1365");
+  }
+
+  @Test
+  void normalize_transparentWebpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
+    byte[] source =
+        ImageFixtures.webp(6000, 4000, true, ImageNormalizerMemoryTest::transparentNoise);
+
+    assertThat(probe(source)).isEqualTo("2048x1365");
+  }
+
+  @Test
+  void normalize_transparentLossyWebpOf6000By4000_fitsIn150MegabytesOfHeap() throws Exception {
+    byte[] source = ImageFixtures.webpResource("lossy-alpha-6000x4000.webp");
+
+    assertThat(probe(source)).isEqualTo("2048x1365");
+  }
+
   // ==== 4.095 x 4.095: ảnh lớn nhất giải mã không lấy mẫu ======================
 
   @Test
