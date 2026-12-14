@@ -16,6 +16,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -221,6 +222,24 @@ class ImageNormalizerTest {
         ImageFixtures.withPngIcc(
             ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
             ascii("not an ICC profile"));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
+  }
+
+  /**
+   * Profile qua được {@code ICC_Profile.getInstance} nhưng LCMS không đổi được: api giữ màu như với
+   * profile không phải ICC, không trả 500 (Low của security, Medium 3 của reviewer trên PR #63).
+   */
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"no tags, 128, 0", "DeviceLink class, 12, 0x6C696E6B"})
+  void normalize_pngWithABrokenIccProfile_keepsItsColors(String broken, int at, int value) {
+    byte[] profile = ImageFixtures.linearRgbProfile();
+    ByteBuffer.wrap(profile).putInt(at, value);
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)), profile);
 
     BufferedImage image = decode(normalizer.normalize(source));
 

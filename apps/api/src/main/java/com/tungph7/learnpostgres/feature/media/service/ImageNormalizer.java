@@ -3,9 +3,11 @@ package com.tungph7.learnpostgres.feature.media.service;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.color.CMMException;
 import java.awt.color.ColorSpace;
 import java.awt.color.ICC_ColorSpace;
 import java.awt.color.ICC_Profile;
+import java.awt.color.ProfileDataException;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorConvertOp;
@@ -252,28 +254,34 @@ public class ImageNormalizer {
    * Đổi ảnh từ không gian của profile ICC của PNG sang sRGB. Reader JPEG và WebP của TwelveMonkeys
    * đã đổi khi giải mã; reader PNG của JDK bỏ qua chunk {@code iCCP}.
    *
-   * @return ảnh sRGB, hay chính {@code image} khi profile không phải RGB hay không đọc được
+   * @return ảnh sRGB, hay chính {@code image} khi profile không phải RGB, không đọc được, hay LCMS
+   *     không đổi được theo nó (như profile không có tag nào, hay lớp DeviceLink): profile hỏng thì
+   *     giữ màu, không thành lỗi 500
    */
   private static BufferedImage toSrgb(BufferedImage image, byte[] profileData) {
     Optional<ICC_Profile> profile = iccProfile(profileData);
-    if (profile.isEmpty() || profile.get().getColorSpaceType() != ColorSpace.TYPE_RGB) {
+    try {
+      if (profile.isEmpty() || profile.get().getColorSpaceType() != ColorSpace.TYPE_RGB) {
+        return image;
+      }
+      DirectColorModel model =
+          new DirectColorModel(
+              new ICC_ColorSpace(profile.get()),
+              RGB_BITS,
+              RGB_MASK_RED,
+              RGB_MASK_GREEN,
+              RGB_MASK_BLUE,
+              0,
+              false,
+              image.getRaster().getTransferType());
+      BufferedImage tagged = new BufferedImage(model, image.getRaster(), false, null);
+      BufferedImage srgb =
+          new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+      new ColorConvertOp(null).filter(tagged, srgb);
+      return srgb;
+    } catch (CMMException | ProfileDataException | IllegalArgumentException e) {
       return image;
     }
-    DirectColorModel model =
-        new DirectColorModel(
-            new ICC_ColorSpace(profile.get()),
-            RGB_BITS,
-            RGB_MASK_RED,
-            RGB_MASK_GREEN,
-            RGB_MASK_BLUE,
-            0,
-            false,
-            image.getRaster().getTransferType());
-    BufferedImage tagged = new BufferedImage(model, image.getRaster(), false, null);
-    BufferedImage srgb =
-        new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
-    new ColorConvertOp(null).filter(tagged, srgb);
-    return srgb;
   }
 
   private static Optional<ICC_Profile> iccProfile(byte[] data) {
