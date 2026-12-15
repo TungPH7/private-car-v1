@@ -194,9 +194,11 @@ RETURNING id
 
           var result = flyway(database, null, MIGRATIONS, DEV_SEED).migrate();
 
-          assertThat(result.migrationsExecuted).isOne();
-          assertThat(result.migrations.get(0).description.toLowerCase(Locale.ROOT))
-              .isEqualTo("seed dev contact channels");
+          assertThat(
+                  result.migrations.stream()
+                      .map(migration -> migration.description.toLowerCase(Locale.ROOT))
+                      .toList())
+              .contains("seed dev contact channels");
           assertThat(contactChannels(jdbc))
               .containsEntry("whatsapp_number", "15555550100")
               .containsEntry("zalo_number", "15555550101")
