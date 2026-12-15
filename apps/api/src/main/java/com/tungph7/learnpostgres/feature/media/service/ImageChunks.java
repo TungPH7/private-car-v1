@@ -2,7 +2,6 @@ package com.tungph7.learnpostgres.feature.media.service;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
@@ -11,8 +10,8 @@ import java.util.zip.Inflater;
 
 /**
  * Tìm các khối metadata mà {@link ImageNormalizer} cần trong container của ảnh, không giải mã ảnh:
- * khối TIFF của EXIF (để đọc Orientation) ở JPEG, PNG và WebP, và profile ICC của PNG (reader PNG
- * của JDK bỏ qua chunk {@code iCCP}).
+ * khối TIFF của EXIF (để đọc Orientation) ở JPEG và PNG, và profile ICC của PNG (reader PNG của JDK
+ * bỏ qua chunk {@code iCCP}).
  *
  * <p>File đến từ ngoài: mỗi độ dài được kiểm với phần còn lại của file trước khi đọc, và khối nào
  * hỏng thì coi như không có. Không gì ở đây được chép sang ảnh ra.
@@ -51,13 +50,6 @@ final class ImageChunks {
   private static final int PNG_ICC_NAME_MAX = 79;
   private static final int PNG_DEFLATE = 0;
 
-  // WebP: RIFF, kích thước, WEBP, rồi chunk = fourCC (4), kích thước LE (4), dữ liệu, đệm chẵn.
-  private static final int WEBP_FIRST_CHUNK = 12;
-  private static final int WEBP_CHUNK_HEADER = 8;
-  private static final int WEBP_SIZE_OFFSET = 4;
-  private static final int FOURCC_BYTES = 4;
-  private static final byte[] WEBP_EXIF = ascii("EXIF");
-
   private ImageChunks() {}
 
   /**
@@ -67,7 +59,6 @@ final class ImageChunks {
     return switch (format) {
       case JPEG -> jpegExif(bytes);
       case PNG -> pngChunk(bytes, PNG_EXIF).map(ImageChunks::withoutExifHeader);
-      case WEBP -> webpExif(bytes);
     };
   }
 
@@ -128,36 +119,7 @@ final class ImageChunks {
     return Optional.empty();
   }
 
-  private static Optional<ByteBuffer> webpExif(byte[] bytes) {
-    long pos = WEBP_FIRST_CHUNK;
-    while (pos + WEBP_CHUNK_HEADER <= bytes.length) {
-      int at = (int) pos;
-      long size = webpChunkSize(bytes, at);
-      if (pos + WEBP_CHUNK_HEADER + size > bytes.length) {
-        break;
-      }
-      if (isFourCc(bytes, at, WEBP_EXIF)) {
-        return Optional.of(
-            withoutExifHeader(ByteBuffer.wrap(bytes, at + WEBP_CHUNK_HEADER, (int) size).slice()));
-      }
-      pos += WEBP_CHUNK_HEADER + size + (size & 1);
-    }
-    return Optional.empty();
-  }
-
-  /** Kích thước của chunk WebP ở {@code at}, little-endian, không tính header và byte đệm. */
-  private static long webpChunkSize(byte[] bytes, int at) {
-    return ByteBuffer.wrap(bytes, at + WEBP_SIZE_OFFSET, Integer.BYTES)
-            .order(ByteOrder.LITTLE_ENDIAN)
-            .getInt()
-        & INT_MASK;
-  }
-
-  private static boolean isFourCc(byte[] bytes, int at, byte[] fourCc) {
-    return Arrays.equals(bytes, at, at + FOURCC_BYTES, fourCc, 0, FOURCC_BYTES);
-  }
-
-  /** Vài writer đặt {@code Exif\0\0} của JPEG trước khối TIFF ở PNG và WebP. */
+  /** Vài writer đặt {@code Exif\0\0} của JPEG trước khối TIFF ở PNG. */
   private static ByteBuffer withoutExifHeader(ByteBuffer data) {
     return startsWith(data, EXIF_HEADER) ? data.position(EXIF_HEADER.length).slice() : data;
   }

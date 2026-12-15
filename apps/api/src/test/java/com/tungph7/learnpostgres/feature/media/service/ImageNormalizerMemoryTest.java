@@ -60,12 +60,6 @@ class ImageNormalizerMemoryTest {
     assertFitsIn150Megabytes(source, "2048x1024");
   }
 
-  @Test
-  void normalize_opaqueLossyWebpOf10000By5000_fitsIn150Megabytes() throws Exception {
-    // VP8 giải mã theo từng hàng macroblock, nên WebP lossy không alpha nhận tới 50 MP.
-    assertFitsIn150Megabytes(ImageFixtures.webpResource("lossy-10000x5000.webp"), "2048x1024");
-  }
-
   // ==== JPEG progressive: bộ đệm hệ số lớn nhất, 64 MB ===========================
 
   @Test
@@ -106,37 +100,6 @@ class ImageNormalizerMemoryTest {
     byte[] source = ImageFixtures.png16Rows(4095, 4095, true, y -> (y * 31) & 0xFFFFFF);
 
     assertFitsIn150Megabytes(source, "2048x2048");
-  }
-
-  // ==== WebP có alpha hay động: 24 MP (lựa chọn A) ============================
-
-  /** ALPH không nén giữ 1 byte mỗi điểm, nên file 24 MP này nặng 24 MB, hơn 10 MB của API. */
-  @Test
-  void normalize_lossyWebpWithUncompressedAlphaOf6000By4000_fitsIn150Megabytes() throws Exception {
-    byte[] source =
-        ImageFixtures.lossyWebpExtended(
-            6000,
-            4000,
-            ImageFixtures.uncompressedAlpha(6000, 4000, (x, y) -> x < 3000 ? 0xFF : 0),
-            lossy6000By4000(),
-            null,
-            null,
-            null);
-
-    assertFitsIn150Megabytes(source, "2048x1365");
-  }
-
-  @Test
-  void normalize_animatedWebpOf6000By4000_fitsIn150Megabytes() throws Exception {
-    byte[] frame = ImageFixtures.anmfChunk(6000, 4000, lossy6000By4000());
-
-    assertFitsIn150Megabytes(ImageFixtures.animatedWebp(6000, 4000, frame, frame), "2048x1365");
-  }
-
-  /** Chunk {@code VP8 } 6.000 x 4.000 của một WebP do libwebp viết (README của media/webp). */
-  private static byte[] lossy6000By4000() {
-    return ImageFixtures.webpChunkOf(
-        ImageFixtures.webpResource("lossy-alpha-6000x4000.webp"), "VP8 ");
   }
 
   /**

@@ -57,7 +57,6 @@ final class MemoryProbe {
     normalizer.normalize(ImageFixtures.progressiveJpeg(16, 16, 4, 1));
     normalizer.normalize(ImageFixtures.png(ImageFixtures.argb(16, 16, (x, y) -> 0)));
     normalizer.normalize(ImageFixtures.png16Rows(16, 16, true, y -> 0));
-    normalizer.normalize(ImageFixtures.webpResource("lossy-64x32.webp"));
   }
 
   /**

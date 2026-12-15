@@ -8,8 +8,8 @@ import javax.imageio.stream.ImageInputStreamImpl;
 /**
  * {@code ImageInputStream} đọc thẳng một mảng byte, không chép và không ghi file tạm.
  *
- * <p>Khác {@code MemoryCacheImageInputStream}, nó biết độ dài của ảnh: reader WebP của
- * TwelveMonkeys dùng độ dài này để từ chối file nhỏ mà khai kích thước khổng lồ.
+ * <p>Khác {@code MemoryCacheImageInputStream}, nó không chép file vào cache của nó, và báo độ dài
+ * thật của file ở {@link #length()}.
  */
 final class ByteArrayImageInputStream extends ImageInputStreamImpl {
 

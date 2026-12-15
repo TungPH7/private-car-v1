@@ -11,6 +11,7 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.asci
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.cornerMarkers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
@@ -19,12 +20,12 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
@@ -32,7 +33,9 @@ import javax.imageio.ImageTypeSpecifier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
@@ -76,19 +79,6 @@ class ImageNormalizerTest {
     BufferedImage image = decode(result);
     assertThat(colorAt(image, 20, 4)).isEqualTo(RED);
     assertThat(colorAt(image, 20, 26)).isEqualTo(BLUE);
-  }
-
-  @Test
-  void normalize_lossyWebp_returnsAJpegOfTheSameSizeAndColors() {
-    byte[] source = ImageFixtures.webpResource("lossy-64x32.webp");
-
-    NormalizedImage result = normalizer.normalize(source);
-
-    assertThat(result.width()).isEqualTo(64);
-    assertThat(result.height()).isEqualTo(32);
-    BufferedImage image = decode(result);
-    assertThat(colorAt(image, 8, 16)).isEqualTo(RED);
-    assertThat(colorAt(image, 56, 16)).isEqualTo(BLUE);
   }
 
   // ==== Xoay theo EXIF ===================================================
@@ -137,26 +127,6 @@ class ImageNormalizerTest {
     assertThat(Corner.BOTTOM_RIGHT.colorIn(image)).isEqualTo(BLUE);
   }
 
-  @Test
-  void normalize_webpWithExifOrientation8_turnsTheImageCounterclockwise() {
-    // Nửa trái đỏ, nửa phải xanh: quay ngược chiều kim đồng hồ thì đỏ ở dưới, xanh ở trên.
-    byte[] source =
-        ImageFixtures.lossyWebpExtended(
-            64,
-            32,
-            null,
-            lossyChunk("lossy-64x32.webp"),
-            null,
-            ImageFixtures.exif(8, ByteOrder.LITTLE_ENDIAN),
-            null);
-
-    BufferedImage image = decode(normalizer.normalize(source));
-
-    assertThat(image.getWidth()).isEqualTo(32);
-    assertThat(Corner.BOTTOM_LEFT.colorIn(image)).isEqualTo(RED);
-    assertThat(Corner.TOP_LEFT.colorIn(image)).isEqualTo(BLUE);
-  }
-
   // ==== Đổi về sRGB theo ICC ============================================
 
   @Test
@@ -193,23 +163,6 @@ class ImageNormalizerTest {
         ImageFixtures.withPngIcc(
             ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
             ImageFixtures.linearRgbProfile());
-
-    BufferedImage image = decode(normalizer.normalize(source));
-
-    assertThat(green(image.getRGB(8, 8))).isBetween(182, 194);
-  }
-
-  @Test
-  void normalize_webpWithAnIccProfile_convertsItsColorsToSrgb() {
-    byte[] source =
-        ImageFixtures.lossyWebpExtended(
-            16,
-            16,
-            null,
-            lossyChunk("lossy-gray-16x16.webp"),
-            ImageFixtures.linearRgbProfile(),
-            null,
-            null);
 
     BufferedImage image = decode(normalizer.normalize(source));
 
@@ -261,30 +214,6 @@ class ImageNormalizerTest {
     assertThat(colorAt(image, 8, 8)).isEqualTo(WHITE);
     assertThat(green(image.getRGB(24, 8))).isBetween(118, 136);
     assertThat(colorAt(image, 40, 8)).isEqualTo(RED);
-  }
-
-  /**
-   * TwelveMonkeys 3.15.3 không đọc alpha không nén ("Uncompressed WebP alpha not implemented"): nó
-   * coi ảnh là đặc, nên phần trong suốt hiện màu bên dưới nó. Alpha nén thì bị từ chối (WebP ở mục
-   * dưới), nên WebP trong suốt nào cũng không có nền trắng.
-   */
-  @Test
-  void normalize_lossyWebpWithUncompressedAlpha_isDecodedAsOpaque() {
-    // Trái: đỏ đặc. Phải: xanh, alpha 0.
-    byte[] source =
-        ImageFixtures.lossyWebpExtended(
-            64,
-            32,
-            ImageFixtures.uncompressedAlpha(64, 32, (x, y) -> x < 32 ? 0xFF : 0),
-            lossyChunk("lossy-64x32.webp"),
-            null,
-            null,
-            null);
-
-    BufferedImage image = decode(normalizer.normalize(source));
-
-    assertThat(colorAt(image, 8, 16)).isEqualTo(RED);
-    assertThat(colorAt(image, 56, 16)).isEqualTo(BLUE);
   }
 
   // ==== Thu nhỏ ==========================================================
@@ -410,47 +339,6 @@ class ImageNormalizerTest {
     assertRejected(ImageFixtures.jpegHeaderOnly(100, 10_001), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
   }
 
-  // WebP có alpha hay động: TwelveMonkeys giải mã ở kích thước gốc, nên tối đa 24 MP (lựa chọn A).
-
-  @Test
-  void normalize_transparentLossyWebpHeaderOver24Megapixels_isRejectedBeforeDecoding() {
-    assertRejected(
-        ImageFixtures.webpLossyHeaderOnly(6001, 4000, true), ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
-  }
-
-  @Test
-  void normalize_animatedWebpHeaderOver24Megapixels_isRejectedBeforeDecoding() {
-    byte[] source =
-        ImageFixtures.animatedWebp(
-            6001, 4000, ImageFixtures.anmfChunk(6001, 4000, ImageFixtures.vp8Chunk(6001, 4000)));
-
-    assertRejected(source, ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
-  }
-
-  @Test
-  void normalize_animatedWebpHeaderOf24Megapixels_passesTheSizeCheck() {
-    byte[] source =
-        ImageFixtures.animatedWebp(
-            6000, 4000, ImageFixtures.anmfChunk(6000, 4000, ImageFixtures.vp8Chunk(6000, 4000)));
-
-    // Không có dữ liệu ảnh: qua được kiểm kích thước thì mới tới lỗi giải mã.
-    assertRejected(source, ErrorCode.IMAGE_UNREADABLE);
-  }
-
-  @Test
-  void normalize_opaqueLossyWebpHeaderOf10000By5000_passesTheSizeCheck() {
-    // Không có dữ liệu ảnh: qua được kiểm kích thước thì mới tới lỗi giải mã.
-    assertRejected(
-        ImageFixtures.webpLossyHeaderOnly(10_000, 5_000, false), ErrorCode.IMAGE_UNREADABLE);
-  }
-
-  @Test
-  void normalize_opaqueLossyWebpHeaderClaiming60Megapixels_isRejectedBeforeDecoding() {
-    assertRejected(
-        ImageFixtures.webpLossyHeaderOnly(10_000, 6_000, false),
-        ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE);
-  }
-
   @Test
   void normalize_jpegHeaderOfZeroLines_isUnreadable() {
     assertRejected(ImageFixtures.jpegHeaderOnly(100, 0), ErrorCode.IMAGE_UNREADABLE);
@@ -569,52 +457,62 @@ class ImageNormalizerTest {
     assertRejected(truncated, ErrorCode.IMAGE_UNREADABLE);
   }
 
-  @Test
-  void normalize_webpWithACorruptBitstream_isUnreadable() {
-    byte[] webp = ImageFixtures.webpResource("lossy-64x32.webp");
-    webp[20] |= 1; // bit thấp nhất của frame tag: inter frame, không có trong WebP
+  // ==== WebP: không nhận ở dạng nào (bước 1) ===================================
 
-    assertRejected(webp, ErrorCode.IMAGE_UNREADABLE);
+  /**
+   * Mọi WebP ra {@code IMAGE_TYPE_UNSUPPORTED} theo các byte đầu, trước khi gọi reader nào (NFR13;
+   * chọn ngày 2026-12-15 trên PR #63). Bước 1 chỉ đọc 12 byte đầu, nên các file này chỉ cần đúng
+   * dạng RIFF và chunk: WebP lossy chỉ có frame header của VP8.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("webpFiles")
+  void normalize_anyWebp_isUnsupportedWithoutDecoding(String kind, byte[] webp) {
+    assertThat(new String(webp, 8, 4, StandardCharsets.ISO_8859_1)).isEqualTo("WEBP");
+
+    assertRejectedWithoutAReader(webp, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
   }
 
-  // ==== Cấu trúc của WebP (WebpStructureTest có từng ca) =======================
-
-  @Test
-  void normalize_losslessWebp_isUnsupported() {
-    assertRejected(
-        ImageFixtures.webp(48, 24, false, (x, y) -> 0xFF000000 | RED),
-        ErrorCode.IMAGE_TYPE_UNSUPPORTED);
-    assertRejected(ImageFixtures.webpHeaderOnly(10_000, 6_000), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
-  }
-
-  /** Hai file của security trên PR #63, tự tạo lại: mỗi file nêu 65.536 nhóm prefix code. */
-  @Test
-  void normalize_theWebpBombsOfTheSecurityReview_areUnsupported() {
-    assertRejected(
-        ImageFixtures.losslessWebpWithPrefixGroups(64, 64, 65_535),
-        ErrorCode.IMAGE_TYPE_UNSUPPORTED);
-    assertRejected(
-        ImageFixtures.lossyWebpExtended(
-            64,
-            32,
-            ImageFixtures.losslessAlphaWithPrefixGroups(65_535),
-            lossyChunk("lossy-64x32.webp"),
-            null,
-            null,
-            null),
-        ErrorCode.IMAGE_TYPE_UNSUPPORTED);
-  }
-
-  @Test
-  void normalize_lossyWebpWithTheLosslessAlphaOfLibwebp_isUnsupported() {
-    assertRejected(
-        ImageFixtures.webpResource("lossy-alpha-64x32.webp"), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
-  }
-
-  @Test
-  void normalize_webpWithoutAnImageChunk_isUnreadable() {
-    assertRejected(
-        ImageFixtures.webpOf(ImageFixtures.vp8xChunk(0, 64, 32)), ErrorCode.IMAGE_UNREADABLE);
+  static Stream<Arguments> webpFiles() {
+    byte[] lossy = ImageFixtures.vp8Chunk(64, 32);
+    byte[] frame = ImageFixtures.anmfChunk(64, 32, lossy);
+    byte[] opaque = ImageFixtures.uncompressedAlpha(64, 32, (x, y) -> 0xFF);
+    return Stream.of(
+        arguments("lossy", ImageFixtures.webpOf(lossy)),
+        arguments("lossless", ImageFixtures.webp(48, 24, false, (x, y) -> 0xFF000000 | RED)),
+        arguments(
+            "lossless with alpha",
+            ImageFixtures.webp(48, 24, true, (x, y) -> x < 24 ? 0 : 0xFF000000 | RED)),
+        arguments(
+            "lossy with uncompressed alpha",
+            ImageFixtures.lossyWebpWithAlpha(64, 32, opaque, lossy)),
+        arguments("animated", ImageFixtures.animatedWebp(64, 32, frame, frame)),
+        // Vòng 1 của security: mỗi file nêu 65.536 nhóm prefix code.
+        arguments(
+            "security 1: VP8L 64 x 64 with 65,536 prefix code groups",
+            ImageFixtures.losslessWebpWithPrefixGroups(64, 64, 65_535)),
+        arguments(
+            "security 1: ALPH compression 1 with 65,536 prefix code groups",
+            ImageFixtures.lossyWebpWithAlpha(
+                64, 32, ImageFixtures.losslessAlphaWithPrefixGroups(65_535), lossy)),
+        // Vòng 2 của security và của reviewer.
+        arguments(
+            "security 2: VP8L header running past the end of its ANMF",
+            ImageFixtures.animatedWebpWithAChunkPastItsFrame(65_535)),
+        arguments(
+            "security 2: 3,400 ALPH chunks in a 4,095 x 4,095 canvas",
+            ImageFixtures.webpOf(
+                ImageFixtures.vp8xChunk(0x10, 4095, 4095),
+                lossy,
+                ImageFixtures.repeat(ImageFixtures.webpChunk("ALPH", new byte[1]), 3400))),
+        arguments(
+            "security 2: VP8 frame of 16,383 x 16,383 in a 64 x 64 canvas",
+            ImageFixtures.webpOf(
+                ImageFixtures.vp8xChunk(0, 64, 64), ImageFixtures.vp8Chunk(16_383, 16_383))),
+        arguments(
+            "reviewer 2: 80 VP8 chunks in a 10,000 x 5,000 canvas",
+            ImageFixtures.webpOf(
+                ImageFixtures.vp8xChunk(0, 10_000, 5_000),
+                ImageFixtures.repeat(ImageFixtures.vp8Chunk(10_000, 5_000), 80))));
   }
 
   // ==== Không metadata ===================================================
@@ -634,22 +532,6 @@ class ImageNormalizerTest {
     byte[] source =
         ImageFixtures.withPngMetadata(
             ImageFixtures.png(ImageFixtures.rgb(32, 32, (x, y) -> RED)), 1);
-
-    assertHasNoMetadata(normalizer.normalize(source));
-  }
-
-  @Test
-  void normalize_webpWithExifGpsAndXmp_writesNoneOfThem() {
-    byte[] source =
-        ImageFixtures.lossyWebpExtended(
-            64,
-            32,
-            null,
-            lossyChunk("lossy-64x32.webp"),
-            null,
-            ImageFixtures.exif(1, ByteOrder.BIG_ENDIAN),
-            ImageFixtures.xmp());
-    assertThat(contains(source, CAMERA_MAKE)).as("fixture has EXIF").isTrue();
 
     assertHasNoMetadata(normalizer.normalize(source));
   }
@@ -782,9 +664,9 @@ class ImageNormalizerTest {
     assertThat(output.getOut()).contains("WARN").contains("JPEG image of 8192 x 4096 px");
   }
 
-  /** Ảnh dở dang không được dùng, với mọi reader, kể cả reader không dừng được giữa chừng. */
+  /** Ảnh dở dang không được dùng, với mọi reader. */
   @ParameterizedTest(name = "{0}")
-  @CsvSource({"jpeg", "png", "webp", "cmyk"})
+  @CsvSource({"jpeg", "png", "cmyk"})
   void normalize_anyImagePastTheDeadline_isUnreadable(String kind) {
     ImageNormalizer hurried =
         new ImageNormalizer(new Semaphore(2), Duration.ofSeconds(30), Duration.ZERO);
@@ -793,7 +675,6 @@ class ImageNormalizerTest {
         switch (kind) {
           case "jpeg" -> ImageFixtures.jpeg(image);
           case "png" -> ImageFixtures.png(image);
-          case "webp" -> ImageFixtures.webpResource("lossy-64x32.webp");
           default -> ImageFixtures.cmykJpeg(64, 32, (x, y) -> 0xFF000000);
         };
 
@@ -803,13 +684,16 @@ class ImageNormalizerTest {
   // ==== Plugin của ImageIO ================================================
 
   /**
-   * Chỉ kiểm trên classpath phẳng của test, nơi ImageIO tự thấy TwelveMonkeys. Việc {@code
-   * ImageIO.scanForPlugins()} tìm được reader trong jar của Spring Boot thì integration test của
-   * API tải ảnh lên (PCAR-59) kiểm, bằng một ảnh WebP gửi qua API.
+   * api không cài {@code imageio-webp}: không reader WebP nào được đăng ký, nên không file nào được
+   * giải mã như WebP. Chỉ kiểm trên classpath phẳng của test, nơi ImageIO tự thấy TwelveMonkeys.
+   * Việc {@code ImageIO.scanForPlugins()} tìm được reader JPEG của TwelveMonkeys trong jar của
+   * Spring Boot thì integration test của API tải ảnh lên (PCAR-59) kiểm, bằng một JPEG CMYK gửi qua
+   * API.
    */
   @Test
-  void imageIo_hasAWebpReaderAndTheJpegReaderOfTwelveMonkeysFirst() {
-    assertThat(ImageIO.getImageReadersByFormatName("webp")).hasNext();
+  void imageIo_hasNoWebpReaderAndTheJpegReaderOfTwelveMonkeysFirst() {
+    assertThat(ImageIO.getImageReadersByFormatName("webp")).isExhausted();
+    assertThat(ImageIO.getImageReadersByMIMEType("image/webp")).isExhausted();
     assertThat(ImageIO.getImageReadersByFormatName("jpeg").next().getClass().getName())
         .startsWith("com.twelvemonkeys.");
   }
@@ -839,11 +723,6 @@ class ImageNormalizerTest {
               assertThat(e.getCode()).isEqualTo(code);
               assertThat(e.getStatus().value()).isEqualTo(400);
             });
-  }
-
-  /** Chunk {@code VP8 } của một WebP lossy do libwebp viết, trong {@code media/webp/}. */
-  private static byte[] lossyChunk(String resource) {
-    return ImageFixtures.webpChunkOf(ImageFixtures.webpResource(resource), "VP8 ");
   }
 
   private static BufferedImage decode(NormalizedImage result) {

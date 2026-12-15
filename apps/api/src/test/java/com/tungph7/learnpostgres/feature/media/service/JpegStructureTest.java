@@ -7,6 +7,7 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.jpeg
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.jpegScans;
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.jpegSegment;
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.jpegSof;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.repeat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -252,12 +253,6 @@ class JpegStructureTest {
 
   private static byte[] comments(int count) {
     return repeat(jpegSegment(0xFE, ImageFixtures.ascii("test")), count);
-  }
-
-  private static byte[] repeat(byte[] part, int count) {
-    byte[][] parts = new byte[count][];
-    Arrays.fill(parts, part);
-    return concat(parts);
   }
 
   // ==== Bộ đệm hệ số (High 3 của security, Medium 1 của reviewer) ===========

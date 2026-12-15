@@ -190,47 +190,6 @@ class ImageChunksTest {
     assertThat(ImageChunks.pngIccProfile(png)).isEmpty();
   }
 
-  // ==== WebP ============================================================
-
-  @Test
-  void exif_ofAWebp_isItsExifChunk() {
-    byte[] webp =
-        ImageFixtures.webpExtended(
-            8, 8, false, (x, y) -> 0xFF000000, null, TIFF, ImageFixtures.xmp());
-
-    assertThat(ImageChunks.exif(ImageFormat.WEBP, webp))
-        .map(ImageChunksTest::bytesOf)
-        .contains(TIFF);
-  }
-
-  @Test
-  void exif_ofAWebpWithTheJpegExifHeader_dropsTheHeader() {
-    byte[] webp =
-        ImageFixtures.webpExtended(
-            8, 8, false, (x, y) -> 0xFF000000, null, concat(ascii("Exif\0\0"), TIFF), null);
-
-    assertThat(ImageChunks.exif(ImageFormat.WEBP, webp))
-        .map(ImageChunksTest::bytesOf)
-        .contains(TIFF);
-  }
-
-  @Test
-  void exif_ofAWebpWithoutExif_isEmpty() {
-    byte[] webp = ImageFixtures.webp(8, 8, false, (x, y) -> 0xFF000000);
-
-    assertThat(ImageChunks.exif(ImageFormat.WEBP, webp)).isEmpty();
-  }
-
-  @Test
-  void exif_ofAWebpWhoseChunkSizeRunsPastTheEnd_isEmpty() {
-    ByteBuffer webp = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN);
-    webp.put(ascii("RIFF")).putInt(16).put(ascii("WEBP")).put(ascii("EXIF")).putInt(1000);
-
-    assertThat(ImageChunks.exif(ImageFormat.WEBP, webp.array())).isEmpty();
-  }
-
-  // ==== WebP lossy không alpha ===========================================
-
   private static byte[] deflate(int size) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (DeflaterOutputStream zip = new DeflaterOutputStream(out)) {

@@ -164,17 +164,17 @@ public enum ErrorCode {
 
   // ==== PCAR-52 Ảnh tải lên ==========================================
   // API Contract "Ảnh" của docs/specs/PCAR-52/plan.md. Ba mã 400 là lỗi của ô ảnh: admin hiện chữ
-  // lỗi chung, không nêu giới hạn nào (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm cùng API tải
-  // lên. Mọi giới hạn được kiểm từ header hay cấu trúc của file, trước khi giải mã.
-  // Các byte đầu không phải JPEG, PNG hay WebP (đuôi file và Content-Type không được tin); JPEG có
-  // SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu tiên hay từ đó
-  // tới EOI; WebP có chunk VP8L, hay chunk ALPH nén.
+  // của mỗi mã, không ghi con số của giới hạn nào (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm
+  // cùng API tải lên. Mọi giới hạn được kiểm từ header hay cấu trúc của file, trước khi giải mã.
+  // Các byte đầu không phải JPEG hay PNG, kể cả mọi WebP (đuôi file và Content-Type không được
+  // tin); JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu
+  // tiên hay từ đó tới EOI.
   IMAGE_TYPE_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Image type not supported"),
-  // Trên 50 megapixel hay cạnh dài trên 10.000 px; WebP có alpha hay WebP động trên 24 megapixel;
-  // JPEG progressive, hay tuần tự nhiều scan, có bộ đệm hệ số trên 64 MB.
+  // Trên 50 megapixel hay cạnh dài trên 10.000 px; JPEG progressive, hay tuần tự nhiều scan, có bộ
+  // đệm hệ số trên 64 MB.
   IMAGE_DIMENSIONS_TOO_LARGE(HttpStatus.BAD_REQUEST, "Image dimensions too large"),
   // Đúng signature nhưng không giải mã được: file hỏng, cắt cụt, hay giả dạng ảnh; không đọc được
-  // cấu trúc tới SOF của JPEG hay chunk ảnh của WebP; giải mã quá 10 giây.
+  // cấu trúc tới SOF của JPEG; giải mã quá 10 giây.
   IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST, "Image could not be read"),
   // Tạm thời: nơi lưu lỗi, hay chờ quá 30 giây để tới lượt xử lý. Không gì được lưu; gửi lại
   // sau một lúc là được.

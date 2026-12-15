@@ -14,8 +14,9 @@ import javax.imageio.event.IIOReadUpdateListener;
  * <p>Khi đã quá hạn, lần gọi lại kế tiếp của reader gọi {@link ImageReader#abort()} trên chính
  * thread giải mã. Reader JPEG của JDK, mà TwelveMonkeys dùng, ném {@code IllegalStateException} khi
  * {@code abort()} đến từ một thread khác trong lúc nó đang đọc, nên không dùng thread hẹn giờ.
- * Reader JPEG và PNG gọi lại mỗi hàng ảnh và dừng khi được abort; reader WebP của TwelveMonkeys gọi
- * lại mỗi hàng macroblock nhưng không dừng, nên với nó hạn giờ chỉ bảo ảnh dở dang không được dùng.
+ * Reader JPEG và PNG gọi lại mỗi hàng ảnh và dừng khi được abort. Một reader không dừng được thì
+ * hạn giờ chỉ bảo ảnh dở dang không được dùng: vì vậy api không nhận WebP, mà reader của
+ * TwelveMonkeys không dừng giữa chừng.
  */
 final class DecodeDeadline implements IIOReadProgressListener, IIOReadUpdateListener {
 

@@ -47,13 +47,12 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  * mục "Ảnh", phần Chuẩn hóa của plan).
  *
  * <ol>
- *   <li>Nhận ra JPEG, PNG, WebP theo các byte đầu ({@link ImageFormat}); loại khác bị từ chối.
- *   <li>Đọc cấu trúc của file, chưa giải mã gì, trước khi lấy chỗ xử lý: loại SOF, số scan và bộ
- *       đệm hệ số của JPEG ({@link JpegStructure}); chỉ WebP lossy, và WebP nào có alpha hay động
- *       ({@link WebpStructure}).
+ *   <li>Nhận ra JPEG và PNG theo các byte đầu ({@link ImageFormat}); mọi loại khác, kể cả WebP, bị
+ *       từ chối.
+ *   <li>Đọc cấu trúc của JPEG, chưa giải mã gì, trước khi lấy chỗ xử lý: loại SOF, số scan, số
+ *       marker segment và bộ đệm hệ số ({@link JpegStructure}).
  *   <li>Đọc rộng và cao từ header: tối đa {@value #MAX_PIXELS} điểm và cạnh dài {@value
- *       #MAX_LONG_SIDE} px; WebP có alpha hay động tối đa {@value #MAX_FULL_DECODE_WEBP_PIXELS}
- *       điểm (lựa chọn A của PCAR-57).
+ *       #MAX_LONG_SIDE} px.
  *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
  *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng.
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
@@ -63,7 +62,8 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  * </ol>
  *
  * <p>Tối đa {@value #MAX_CONCURRENT} ảnh xử lý cùng lúc, để api không hết bộ nhớ (container 768
- * MB). Request khác chờ tối đa 30 giây rồi nhận 503 {@code IMAGE_STORAGE_UNAVAILABLE}.
+ * MB). Request khác chờ tối đa 30 giây rồi nhận 503 {@code IMAGE_STORAGE_UNAVAILABLE}. Reader chỉ
+ * được lấy sau khi có chỗ, nên file bị bước 1 và 2 từ chối không tới reader nào.
  */
 @Service
 public class ImageNormalizer {
@@ -71,12 +71,6 @@ public class ImageNormalizer {
   static final long MAX_PIXELS = 50_000_000L;
 
   private static final long PIXELS_PER_MEGAPIXEL = 1_000_000L;
-
-  /**
-   * Tối đa của WebP có alpha hay động (lựa chọn A, comment 11020 trên PCAR-57): TwelveMonkeys giải
-   * mã alpha và frame của ảnh động ở kích thước gốc rồi mới lấy mẫu.
-   */
-  static final long MAX_FULL_DECODE_WEBP_PIXELS = 24_000_000L;
 
   static final int MAX_LONG_SIDE = 10_000;
   static final int TARGET_LONG_SIDE = 2048;
@@ -136,12 +130,14 @@ public class ImageNormalizer {
             .orElseThrow(
                 () ->
                     new BadRequestException(
-                        ErrorCode.IMAGE_TYPE_UNSUPPORTED,
-                        "The file is not a JPEG, PNG or WebP image."));
-    long maxPixels = checkStructure(format, bytes);
+                        ErrorCode.IMAGE_TYPE_UNSUPPORTED, "The file is not a JPEG or PNG image."));
+    if (format == ImageFormat.JPEG) {
+      // Bước 2 của plan: chưa giải mã gì, nên file bị từ chối không phải chờ tới lượt.
+      JpegStructure.check(bytes);
+    }
     acquireSlot();
     try {
-      BufferedImage image = uprightSrgb(format, bytes, maxPixels, decodeDeadline);
+      BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
       return new NormalizedImage(
           encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
     } finally {
@@ -149,30 +145,9 @@ public class ImageNormalizer {
     }
   }
 
-  /**
-   * Bước 2 của plan: đọc cấu trúc của file, chưa giải mã gì, nên file bị từ chối không phải chờ tới
-   * lượt.
-   *
-   * @return số điểm tối đa của ảnh này
-   */
-  private static long checkStructure(ImageFormat format, byte[] bytes) {
-    return switch (format) {
-      case JPEG -> {
-        JpegStructure.check(bytes);
-        yield MAX_PIXELS;
-      }
-      case PNG -> MAX_PIXELS;
-      case WEBP ->
-          WebpStructure.read(bytes).limitedTo24Megapixels()
-              ? MAX_FULL_DECODE_WEBP_PIXELS
-              : MAX_PIXELS;
-    };
-  }
-
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
-  private static BufferedImage uprightSrgb(
-      ImageFormat format, byte[] bytes, long maxPixels, Duration deadline) {
-    BufferedImage decoded = decode(format, bytes, maxPixels, deadline);
+  private static BufferedImage uprightSrgb(ImageFormat format, byte[] bytes, Duration deadline) {
+    BufferedImage decoded = decode(format, bytes, deadline);
     Orientation orientation =
         ImageChunks.exif(format, bytes).map(Orientation::fromTiff).orElse(Orientation.NORMAL);
     BufferedImage upright = render(decoded, orientation);
@@ -229,14 +204,13 @@ public class ImageNormalizer {
    * Đọc kích thước từ header, kiểm giới hạn, rồi mới giải mã các điểm ảnh, thu nhỏ khi đọc, trong
    * hạn {@code deadline}.
    */
-  private static BufferedImage decode(
-      ImageFormat format, byte[] bytes, long maxPixels, Duration deadline) {
+  private static BufferedImage decode(ImageFormat format, byte[] bytes, Duration deadline) {
     ImageReader reader = readerOf(format);
     try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
       reader.setInput(input);
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
-      requireAcceptableSize(width, height, maxPixels);
+      requireAcceptableSize(width, height);
       ImageReadParam param = reader.getDefaultReadParam();
       int step = subsampling(width, height, bytesPerPixel(reader.getRawImageType(0)));
       param.setSourceSubsampling(step, step, 0, 0);
@@ -281,20 +255,20 @@ public class ImageNormalizer {
     return readers.next();
   }
 
-  private static void requireAcceptableSize(int width, int height, long maxPixels) {
+  private static void requireAcceptableSize(int width, int height) {
     if (width < 1 || height < 1) {
       throw new BadRequestException(
           ErrorCode.IMAGE_UNREADABLE, "The image header gives no width or height.");
     }
-    if (Math.max(width, height) > MAX_LONG_SIDE || (long) width * height > maxPixels) {
+    if (Math.max(width, height) > MAX_LONG_SIDE || (long) width * height > MAX_PIXELS) {
       throw new BadRequestException(
           ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE,
           "The image is "
               + width
               + " x "
               + height
-              + " px: the most for it is "
-              + maxPixels / PIXELS_PER_MEGAPIXEL
+              + " px: the most is "
+              + MAX_PIXELS / PIXELS_PER_MEGAPIXEL
               + " megapixels and "
               + MAX_LONG_SIDE
               + " px on the long side.");
@@ -331,8 +305,8 @@ public class ImageNormalizer {
   }
 
   /**
-   * Đổi ảnh từ không gian của profile ICC của PNG sang sRGB. Reader JPEG và WebP của TwelveMonkeys
-   * đã đổi khi giải mã; reader PNG của JDK bỏ qua chunk {@code iCCP}.
+   * Đổi ảnh từ không gian của profile ICC của PNG sang sRGB. Reader JPEG của TwelveMonkeys đã đổi
+   * khi giải mã; reader PNG của JDK bỏ qua chunk {@code iCCP}.
    *
    * @return ảnh sRGB, hay chính {@code image} khi profile không phải RGB, không đọc được, hay LCMS
    *     không đổi được theo nó (như profile không có tag nào, hay lớp DeviceLink): profile hỏng thì

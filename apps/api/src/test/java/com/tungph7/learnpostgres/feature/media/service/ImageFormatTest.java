@@ -6,7 +6,10 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 
-/** Định dạng ảnh theo các byte đầu, không theo đuôi file hay Content-Type (NFR13 của PCAR-52). */
+/**
+ * Định dạng ảnh theo các byte đầu, không theo đuôi file hay Content-Type (NFR13 của PCAR-52): chỉ
+ * JPEG và PNG.
+ */
 class ImageFormatTest {
 
   private static byte[] bytes(int... values) {
@@ -33,9 +36,17 @@ class ImageFormatTest {
         .contains(ImageFormat.PNG);
   }
 
+  /** api không nhận WebP ở dạng nào (NFR13 của PCAR-52, chọn ngày 2026-12-15 trên PR #63). */
   @Test
-  void detect_riffContainerOfWebp_isWebp() {
-    assertThat(ImageFormat.detect(ascii("RIFF$\0\0\0WEBPVP8L"))).contains(ImageFormat.WEBP);
+  void detect_riffContainerOfWebp_isEmpty() {
+    assertThat(ImageFormat.detect(ascii("RIFF$\0\0\0WEBPVP8 "))).isEmpty();
+    assertThat(ImageFormat.detect(ascii("RIFF$\0\0\0WEBPVP8L"))).isEmpty();
+    assertThat(ImageFormat.detect(ascii("RIFF$\0\0\0WEBPVP8X"))).isEmpty();
+  }
+
+  @Test
+  void imageFormats_areJpegAndPngOnly() {
+    assertThat(ImageFormat.values()).containsExactly(ImageFormat.JPEG, ImageFormat.PNG);
   }
 
   @Test
