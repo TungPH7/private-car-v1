@@ -5,8 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Chạy trong JVM con của {@link ImageNormalizerMemoryTest}: chuẩn hóa file ở {@code args[0]}, rồi
- * in hai dòng:
+ * Chạy trong JVM con của {@link ImageNormalizerMemoryTest}: chuẩn hóa file ở {@code args[0]}, hay
+ * chỉ chạy các bước sau bước 2 khi {@code args[1]} là {@value #SKIP_STRUCTURE_CHECK}, rồi in hai
+ * dòng:
  *
  * <ol>
  *   <li>rộng x cao của ảnh ra;
@@ -23,6 +24,12 @@ final class MemoryProbe {
 
   static final int OUT_OF_MEMORY = 3;
 
+  /**
+   * {@code args[1]} này bỏ qua bước 1 và 2 của {@link ImageNormalizer}: chỉ chạy các bước sau chúng
+   * ({@link ImageNormalizer#normalizeChecked}), để thử lớp chặn thứ hai với file mà bước 2 từ chối.
+   */
+  static final String SKIP_STRUCTURE_CHECK = "--skip-structure-check";
+
   private static final Path STATUS = Path.of("/proc/self/status");
   private static final Path CLEAR_REFS = Path.of("/proc/self/clear_refs");
   private static final long KIBIBYTE = 1024;
@@ -31,13 +38,17 @@ final class MemoryProbe {
 
   public static void main(String[] args) throws IOException {
     byte[] bytes = Files.readAllBytes(Path.of(args[0]));
+    boolean skipStructureCheck = args.length > 1 && SKIP_STRUCTURE_CHECK.equals(args[1]);
     ImageNormalizer normalizer = new ImageNormalizer();
     warmUp(normalizer);
     System.gc();
     resetPeakResidentSize();
     long residentBefore = statusKibibytes("VmRSS:");
     try {
-      NormalizedImage image = normalizer.normalize(bytes);
+      NormalizedImage image =
+          skipStructureCheck
+              ? normalizer.normalizeChecked(ImageFormat.detect(bytes).orElseThrow(), bytes)
+              : normalizer.normalize(bytes);
       long peakResident = statusKibibytes("VmHWM:");
       System.out.println(image.width() + "x" + image.height());
       System.out.println(

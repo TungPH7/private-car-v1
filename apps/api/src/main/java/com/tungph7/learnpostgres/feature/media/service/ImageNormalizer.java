@@ -140,12 +140,21 @@ public class ImageNormalizer {
     }
     acquireSlot();
     try {
-      BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
-      return new NormalizedImage(
-          encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
+      return normalizeChecked(format, bytes);
     } finally {
       slots.release();
     }
+  }
+
+  /**
+   * Bước 3 tới 6, cho một file đã qua bước 1 và 2, khi đã có chỗ xử lý. {@code
+   * ImageNormalizerMemoryTest} gọi thẳng hàm này để thử lớp chặn sau bước 2, như {@code
+   * ignoreMetadata} của reader PNG, với file mà bước 2 từ chối.
+   */
+  NormalizedImage normalizeChecked(ImageFormat format, byte[] bytes) {
+    BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
+    return new NormalizedImage(
+        encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
   }
 
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
@@ -210,7 +219,12 @@ public class ImageNormalizer {
   private static BufferedImage decode(ImageFormat format, byte[] bytes, Duration deadline) {
     ImageReader reader = readerOf(format);
     try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
-      reader.setInput(input);
+      // ignoreMetadata: reader PNG bỏ qua zTXt và iTXt, mà không có cờ này nó giải nén mỗi chunk
+      // tới
+      // 256 KiB và giữ trong metadata, trước lần gọi lại đầu tiên (High của security vòng 3 trên PR
+      // #63). Lớp thứ hai, sau giới hạn chunk của PngStructure. Reader JPEG không đổi kết quả:
+      // TwelveMonkeys tự đọc segment của nó.
+      reader.setInput(input, false, true);
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
       requireAcceptableSize(width, height);

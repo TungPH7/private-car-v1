@@ -216,6 +216,54 @@ class ImageNormalizerTest {
     assertThat(colorAt(image, 40, 8)).isEqualTo(RED);
   }
 
+  /**
+   * Reader PNG vẫn đọc tRNS khi {@code ignoreMetadata} (PCAR-97): ở PNG bảng màu, nó đọc cả
+   * metadata; ở PNG RGB và xám, nó chỉ đọc tRNS.
+   */
+  @Test
+  void normalize_palettePngWithATransparentColor_putsWhiteUnderIt() {
+    int[] palette = {0xFF000000 | RED, 0x00000000};
+    byte[] source = ImageFixtures.palettePng(32, 16, palette, (x, y) -> x < 16 ? 0 : 1);
+    assertThat(new String(source, StandardCharsets.ISO_8859_1)).contains("PLTE", "tRNS");
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(RED);
+    assertThat(colorAt(image, 24, 8)).isEqualTo(WHITE);
+  }
+
+  @Test
+  void normalize_rgbPngWithATransparentColorKey_putsWhiteUnderThatColor() {
+    byte[] key = {0, 0, 0, 0, 0, (byte) 0xFF}; // xanh 0000FF, 16 bit mỗi kênh
+    byte[] source =
+        ImageFixtures.withPngChunk(
+            ImageFixtures.pngRows(16, 16, y -> y < 8 ? RED : BLUE), "tRNS", key);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 4)).isEqualTo(RED);
+    assertThat(colorAt(image, 8, 12)).isEqualTo(WHITE);
+  }
+
+  @Test
+  void normalize_grayPng_keepsItsGray() {
+    BufferedImage gray = new BufferedImage(16, 16, BufferedImage.TYPE_BYTE_GRAY);
+    gray.getRaster().setSamples(0, 0, 16, 16, 0, new int[16 * 16]);
+    gray.getRaster().setSamples(0, 8, 16, 8, 0, filled(16 * 8, 200));
+
+    BufferedImage image = decode(normalizer.normalize(ImageFixtures.png(gray)));
+
+    assertThat(green(image.getRGB(8, 4))).isLessThan(8);
+    assertThat(green(image.getRGB(8, 12))).isBetween(196, 204);
+    assertThat(red(image.getRGB(8, 12))).isEqualTo(blue(image.getRGB(8, 12)));
+  }
+
+  private static int[] filled(int length, int value) {
+    int[] samples = new int[length];
+    java.util.Arrays.fill(samples, value);
+    return samples;
+  }
+
   // ==== Thu nhỏ ==========================================================
 
   @Test
