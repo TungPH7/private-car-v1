@@ -8,16 +8,22 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.pngC
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.pngRows;
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.pngWithChunksBeforeItsImageData;
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.repeat;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.withImageDataInChunks;
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.withPngChunks;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.withPngChunksAfterItsImageData;
+import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.withoutPngEnd;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import javax.imageio.stream.ImageInputStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,8 +33,9 @@ import com.tungph7.learnpostgres.common.error.BusinessException;
 import com.tungph7.learnpostgres.common.error.ErrorCode;
 
 /**
- * Cấu trúc chunk của PNG, đọc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa của plan PCAR-52, bước
- * 2; PCAR-97): tối đa 64 chunk trước IDAT đầu tiên. Mọi file là PNG tự tạo, không có ảnh của ai.
+ * Cấu trúc chunk của PNG, đọc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa của plan PCAR-52, bước 2
+ * và 4; PCAR-97): tối đa 64 chunk trước IDAT đầu tiên, và reader chỉ nhận phần file tới hết dãy
+ * IDAT đầu tiên, rồi IEND. Mọi file là PNG tự tạo, không có ảnh của ai.
  */
 class PngStructureTest {
 
@@ -131,7 +138,149 @@ class PngStructureTest {
     assertRejected(withoutImageData, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
   }
 
+  // ==== Phần file mà reader PNG nhận: tới hết dãy IDAT đầu tiên, rồi IEND ==================
+
+  @Test
+  void imageDataEnd_ofAnOrdinaryPng_isTheEndOfItsImageDataChunk() {
+    byte[] png = pngRows(8, 8, y -> RED);
+
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(png.length - END.length);
+  }
+
+  /** Ảnh thật có nhiều IDAT liền nhau: reader cần cả dãy. */
+  @Test
+  void imageDataEnd_ofSeveralImageDataChunksInARow_isTheEndOfTheLast() {
+    byte[] png = withImageDataInChunks(pngRows(8, 8, y -> RED), 3);
+
+    assertThat(chunkTypes(png)).containsExactly("IHDR", "IDAT", "IDAT", "IDAT", "IEND");
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(png.length - END.length);
+  }
+
+  /** Như file 10 MB của security, nhưng các chunk tEXt nằm sau IDAT, nên qua bước kiểm. */
+  @Test
+  void imageDataEnd_ofThousandsOfChunksAfterTheImageData_isTheEndOfTheImageData() {
+    byte[] rgb = pngRows(8, 8, y -> RED);
+    byte[] png = withPngChunksAfterItsImageData(rgb, repeat(emptyTextChunk(), 740_000));
+
+    assertThatCode(() -> PngStructure.check(png)).doesNotThrowAnyException();
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(rgb.length - END.length);
+  }
+
+  /** Reader chỉ đọc dãy IDAT đầu tiên: IDAT sau một chunk khác không mang gì nó cần. */
+  @Test
+  void imageDataEnd_ofImageDataChunksSplitByAnotherChunk_isTheEndOfTheFirstRun() {
+    byte[] rgb = pngRows(8, 8, y -> RED);
+    byte[] png =
+        withPngChunksAfterItsImageData(
+            rgb, concat(emptyTextChunk(), pngChunk("IDAT", new byte[] {1, 2})));
+
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(rgb.length - END.length);
+  }
+
+  /** Chunk sau dãy IDAT không được đọc, kể cả khi nó hỏng. */
+  @Test
+  void imageDataEnd_ofAChunkAfterTheImageDataRunningPastTheEnd_isTheEndOfTheImageData() {
+    byte[] rgb = pngRows(8, 8, y -> RED);
+    byte[] broken = pngChunk("tEXt", ascii("a\0"));
+    ByteBuffer.wrap(broken).putInt(0, 0x7FFF_FFFF);
+
+    assertThat(PngStructure.imageDataEnd(withPngChunksAfterItsImageData(rgb, broken)))
+        .hasValue(rgb.length - END.length);
+  }
+
+  @Test
+  void imageDataEnd_ofAPngEndingRightAfterItsImageData_isTheEndOfTheFile() {
+    byte[] png = withoutPngEnd(pngRows(8, 8, y -> RED));
+
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(png.length);
+  }
+
+  @Test
+  void imageDataEnd_ofAPngEndingFewerThanEightBytesAfterItsImageData_isTheEndOfTheImageData() {
+    byte[] withoutEnd = withoutPngEnd(pngRows(8, 8, y -> RED));
+    byte[] png = concat(withoutEnd, new byte[] {0, 0, 0, 0, 'I', 'E', 'N'});
+
+    assertThat(PngStructure.imageDataEnd(png)).hasValue(withoutEnd.length);
+  }
+
+  // ==== Cấu trúc hỏng tới hết dãy IDAT: cả file tới reader, như trước ===================
+
+  @Test
+  void imageDataEnd_ofAPngWithoutImageData_isEmpty() {
+    assertThat(PngStructure.imageDataEnd(ImageFixtures.pngHeaderOnly(8, 8))).isEmpty();
+  }
+
+  @Test
+  void imageDataEnd_ofAnImageDataChunkRunningPastTheEnd_isEmpty() {
+    byte[] png = pngRows(8, 8, y -> RED);
+
+    assertThat(PngStructure.imageDataEnd(Arrays.copyOf(png, png.length - END.length - 5)))
+        .isEmpty();
+  }
+
+  @ParameterizedTest(name = "length {0}")
+  @ValueSource(ints = {0x7FFF_FFFF, 0x8000_0000, 0xFFFF_FFFF})
+  void imageDataEnd_ofAChunkBeforeTheImageDataRunningPastTheEnd_isEmpty(int length) {
+    byte[] chunk = pngChunk("tEXt", ascii("a\0"));
+    ByteBuffer.wrap(chunk).putInt(0, length);
+
+    assertThat(PngStructure.imageDataEnd(withPngChunks(pngRows(8, 8, y -> RED), chunk))).isEmpty();
+  }
+
+  @Test
+  void imageDataEnd_ofASignatureAlone_isEmpty() {
+    assertThat(PngStructure.imageDataEnd(Arrays.copyOf(pngRows(8, 8, y -> RED), 8))).isEmpty();
+  }
+
+  // ==== Luồng của reader ==================================================
+
+  @Test
+  void readerInput_isTheFileUpToTheEndOfItsImageDataThenAnEndChunk() throws IOException {
+    byte[] rgb = pngRows(8, 8, y -> RED);
+    byte[] png = withPngChunksAfterItsImageData(rgb, repeat(emptyTextChunk(), 10));
+
+    assertThat(readAll(PngStructure.readerInput(png))).isEqualTo(rgb);
+  }
+
+  @Test
+  void readerInput_ofAPngWithoutAnEndChunk_endsWithOne() throws IOException {
+    byte[] rgb = pngRows(8, 8, y -> RED);
+
+    assertThat(readAll(PngStructure.readerInput(withoutPngEnd(rgb)))).isEqualTo(rgb);
+  }
+
+  @Test
+  void readerInput_ofABrokenPng_isTheWholeFile() throws IOException {
+    byte[] png = pngRows(8, 8, y -> RED);
+    byte[] truncated = Arrays.copyOf(png, png.length - END.length - 5);
+
+    assertThat(readAll(PngStructure.readerInput(truncated))).isEqualTo(truncated);
+  }
+
   // ==== Hàm phụ ===========================================================
+
+  /** IEND của mọi PNG: độ dài 0, kiểu, CRC. */
+  private static final byte[] END = pngChunk("IEND", new byte[0]);
+
+  private static byte[] readAll(ImageInputStream input) throws IOException {
+    try (input) {
+      byte[] bytes = new byte[(int) input.length()];
+      input.readFully(bytes);
+      assertThat(input.read()).isEqualTo(-1);
+      return bytes;
+    }
+  }
+
+  /** Kiểu của mọi chunk, đi theo độ dài của chúng. */
+  private static List<String> chunkTypes(byte[] png) {
+    List<String> types = new ArrayList<>();
+    int pos = 8;
+    while (pos + 8 <= png.length) {
+      types.add(new String(png, pos + 4, 4, StandardCharsets.US_ASCII));
+      pos += 12 + ByteBuffer.wrap(png, pos, 4).getInt();
+    }
+    return types;
+  }
 
   /** Kiểu của các chunk từ sau chữ ký tới IDAT đầu tiên, đi theo độ dài của chúng. */
   private static List<String> chunkTypesBeforeTheImageData(byte[] png) {

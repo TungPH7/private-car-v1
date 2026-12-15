@@ -55,7 +55,9 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  *   <li>Đọc rộng và cao từ header: tối đa {@value #MAX_PIXELS} điểm và cạnh dài {@value
  *       #MAX_LONG_SIDE} px.
  *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
- *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng.
+ *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng. Reader PNG bỏ qua
+ *       metadata, và chỉ nhận phần file tới hết dãy IDAT đầu tiên, rồi một IEND ({@link
+ *       PngStructure#readerInput}).
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
  *       phần trong suốt. Profile ICC hỏng của PNG, hay có multiProcessElements ({@link
  *       IccProfiles}), thì giữ màu; JPEG có profile như vậy đã bị bước 2 từ chối.
@@ -224,12 +226,11 @@ public class ImageNormalizer {
    */
   private static BufferedImage decode(ImageFormat format, byte[] bytes, Duration deadline) {
     ImageReader reader = readerOf(format);
-    try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
+    try (ImageInputStream input = readerInput(format, bytes)) {
       // ignoreMetadata: reader PNG bỏ qua zTXt và iTXt, mà không có cờ này nó giải nén mỗi chunk
-      // tới
-      // 256 KiB và giữ trong metadata, trước lần gọi lại đầu tiên (High của security vòng 3 trên PR
-      // #63). Lớp thứ hai, sau giới hạn chunk của PngStructure. Reader JPEG không đổi kết quả:
-      // TwelveMonkeys tự đọc segment của nó.
+      // tới 256 KiB và giữ trong metadata, trước lần gọi lại đầu tiên (High của security vòng 3
+      // trên PR #63). Lớp thứ hai, sau giới hạn chunk của PngStructure. Reader JPEG không đổi kết
+      // quả: TwelveMonkeys tự đọc segment của nó.
       reader.setInput(input, false, true);
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
@@ -268,6 +269,17 @@ public class ImageNormalizer {
     } finally {
       reader.dispose();
     }
+  }
+
+  /**
+   * Reader PNG chỉ nhận phần file tới hết dãy IDAT đầu tiên, rồi một IEND ({@link
+   * PngStructure#readerInput}): chunk sau đó không tới reader nào, nên PNG bảng màu không giữ chúng
+   * trên heap (PCAR-97). EXIF và {@code iCCP} vẫn đọc từ cả file ({@link ImageChunks}).
+   */
+  private static ImageInputStream readerInput(ImageFormat format, byte[] bytes) {
+    return format == ImageFormat.PNG
+        ? PngStructure.readerInput(bytes)
+        : new ByteArrayImageInputStream(bytes);
   }
 
   private static ImageReader readerOf(ImageFormat format) {

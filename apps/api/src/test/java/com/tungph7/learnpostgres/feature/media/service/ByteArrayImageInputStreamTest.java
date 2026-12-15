@@ -59,4 +59,64 @@ class ByteArrayImageInputStreamTest {
 
     assertThatThrownBy(stream::read).isInstanceOf(IOException.class);
   }
+
+  // ==== Phần đầu của một mảng, rồi một mảng khác (reader PNG, PCAR-97) ====================
+
+  @Test
+  void length_ofTheStartOfAnArrayThenATail_isTheirSum() {
+    ByteArrayImageInputStream stream =
+        new ByteArrayImageInputStream(new byte[] {1, 2, 3, 4}, 2, new byte[] {9});
+
+    assertThat(stream.length()).isEqualTo(3);
+  }
+
+  @Test
+  void read_ofTheStartOfAnArrayThenATail_returnsBothThenMinusOne() throws IOException {
+    ByteArrayImageInputStream stream =
+        new ByteArrayImageInputStream(new byte[] {1, 2, 3}, 2, new byte[] {(byte) 0xFF});
+
+    assertThat(stream.read()).isEqualTo(1);
+    assertThat(stream.read()).isEqualTo(2);
+    assertThat(stream.read()).isEqualTo(0xFF);
+    assertThat(stream.read()).isEqualTo(-1);
+  }
+
+  @Test
+  void readIntoABuffer_acrossTheStartAndTheTail_copiesBothThenMinusOne() throws IOException {
+    ByteArrayImageInputStream stream =
+        new ByteArrayImageInputStream(new byte[] {1, 2, 3, 4}, 3, new byte[] {8, 9});
+    byte[] buffer = new byte[6];
+    stream.seek(1);
+
+    assertThat(stream.read(buffer, 1, 5)).isEqualTo(4);
+    assertThat(buffer).containsExactly(0, 2, 3, 8, 9, 0);
+    assertThat(stream.read(buffer, 0, 1)).isEqualTo(-1);
+  }
+
+  @Test
+  void readIntoABuffer_withinTheStart_readsNothingOfTheTail() throws IOException {
+    ByteArrayImageInputStream stream =
+        new ByteArrayImageInputStream(new byte[] {1, 2, 3, 4}, 3, new byte[] {9});
+    byte[] buffer = new byte[3];
+
+    assertThat(stream.read(buffer, 0, 3)).isEqualTo(3);
+    assertThat(buffer).containsExactly(1, 2, 3);
+  }
+
+  @Test
+  void readIntoABuffer_withinTheTail_readsFromTheTail() throws IOException {
+    ByteArrayImageInputStream stream =
+        new ByteArrayImageInputStream(new byte[] {1, 2, 3, 4}, 2, new byte[] {8, 9});
+    byte[] buffer = new byte[2];
+    stream.seek(3);
+
+    assertThat(stream.read(buffer, 0, 2)).isEqualTo(1);
+    assertThat(buffer).containsExactly(9, 0);
+  }
+
+  @Test
+  void new_withAStartLongerThanTheArray_throws() {
+    assertThatThrownBy(() -> new ByteArrayImageInputStream(new byte[] {1}, 2, new byte[0]))
+        .isInstanceOf(IndexOutOfBoundsException.class);
+  }
 }

@@ -59,6 +59,9 @@ final class ImageFixtures {
   /** Số byte 0 mà mỗi chunk chữ nén của security vòng 3 giải nén ra: 256 KiB + 1 KiB. */
   static final int SECURITY_TEXT_BYTES = 263_168;
 
+  /** IEND: độ dài 0, kiểu và CRC. */
+  private static final int PNG_END_CHUNK_BYTES = 12;
+
   private ImageFixtures() {}
 
   // ==== Ảnh mẫu ======================================================
@@ -728,6 +731,44 @@ final class ImageFixtures {
         Arrays.copyOfRange(png, 0, afterHeader),
         chunks,
         Arrays.copyOfRange(png, afterHeader, png.length));
+  }
+
+  /** Chèn {@code chunks} ngay trước IEND, chunk cuối của {@code png}: sau dữ liệu ảnh. */
+  static byte[] withPngChunksAfterItsImageData(byte[] png, byte[] chunks) {
+    int end = png.length - PNG_END_CHUNK_BYTES;
+    return concat(
+        Arrays.copyOfRange(png, 0, end), chunks, Arrays.copyOfRange(png, end, png.length));
+  }
+
+  /** {@code png} không có IEND, chunk cuối của nó: file dừng ngay sau dữ liệu ảnh. */
+  static byte[] withoutPngEnd(byte[] png) {
+    return Arrays.copyOf(png, png.length - PNG_END_CHUNK_BYTES);
+  }
+
+  /**
+   * {@code png} với dữ liệu của mỗi chunk IDAT chia ra {@code parts} chunk IDAT liền nhau, gần bằng
+   * nhau, như ảnh thật có nhiều IDAT. Các chunk khác giữ nguyên.
+   */
+  static byte[] withImageDataInChunks(byte[] png, int parts) {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    out.writeBytes(Arrays.copyOf(png, 8));
+    int pos = 8;
+    while (pos < png.length) {
+      int length = ByteBuffer.wrap(png, pos, 4).getInt();
+      String type = new String(png, pos + 4, 4, StandardCharsets.US_ASCII);
+      if (type.equals("IDAT")) {
+        byte[] data = Arrays.copyOfRange(png, pos + 8, pos + 8 + length);
+        for (int i = 0; i < parts; i++) {
+          out.writeBytes(
+              pngChunk(
+                  "IDAT", Arrays.copyOfRange(data, length * i / parts, length * (i + 1) / parts)));
+        }
+      } else {
+        out.writeBytes(Arrays.copyOfRange(png, pos, pos + 12 + length));
+      }
+      pos += 12 + length;
+    }
+    return out.toByteArray();
   }
 
   /**

@@ -23,6 +23,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -610,6 +611,103 @@ class ImageNormalizerTest {
             "palette with 3,000 zTXt",
             ImageFixtures.withPngChunks(
                 palette, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))));
+  }
+
+  // ==== Chunk sau dữ liệu ảnh của PNG: reader chỉ nhận phần file tới hết dãy IDAT (PCAR-97) ====
+
+  /**
+   * File của comment 11042 trên PCAR-97: qua bước 2, vì các chunk nằm sau IDAT. Bộ nhớ của nó thì
+   * {@link ImageNormalizerMemoryTest} đo.
+   */
+  @Test
+  void normalize_palettePngWithTenMegabytesOfTextChunksAfterItsImageData_isDecoded() {
+    byte[] palette = ImageFixtures.palettePng(8, 8, new int[] {0xFF000000 | RED}, (x, y) -> 0);
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            palette, ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 740_000));
+    assertThat(source.length).isBetween(10_000_000, 10 * 1024 * 1024);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(8);
+    assertThat(colorAt(decode(result), 4, 4)).isEqualTo(RED);
+  }
+
+  /**
+   * Chunk sau dãy IDAT không tới reader nào (bạn chọn ngày 2026-12-16 trên PR #65). Ở head {@code
+   * ce35026}, reader của PNG bảng màu đọc chúng tới IEND, nên một chunk hỏng ở đó, hay thiếu IEND,
+   * làm ảnh thành {@code IMAGE_UNREADABLE}. Reader của PNG RGB và xám đã dừng ở IDAT đầu tiên.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("palettePngsBrokenAfterTheirImageData")
+  void normalize_palettePngBrokenAfterItsImageData_isDecoded(String kind, byte[] source) {
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(RED);
+    assertThat(colorAt(image, 24, 8)).isEqualTo(WHITE);
+  }
+
+  static Stream<Arguments> palettePngsBrokenAfterTheirImageData() {
+    int[] palette = {0xFF000000 | RED, 0x00000000};
+    byte[] png = ImageFixtures.palettePng(32, 16, palette, (x, y) -> x < 16 ? 0 : 1);
+    byte[] pastTheEnd = ImageFixtures.pngChunk("tEXt", ascii("a\0"));
+    ByteBuffer.wrap(pastTheEnd).putInt(0, 0x7FFF_FFFF);
+    return Stream.of(
+        arguments("without IEND", ImageFixtures.withoutPngEnd(png)),
+        arguments(
+            "with a chunk running past the end",
+            ImageFixtures.withPngChunksAfterItsImageData(png, pastTheEnd)));
+  }
+
+  /** Reader nhận cả dãy IDAT liền nhau, nên mọi hàng của ảnh được giải mã. */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("pngsOfARedHalfAndABlueHalf")
+  void normalize_pngWithItsImageDataInSeveralChunks_decodesEveryRow(String kind, byte[] png) {
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            ImageFixtures.withImageDataInChunks(png, 3),
+            ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 100));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 2)).isEqualTo(RED);
+    assertThat(colorAt(image, 8, 29)).isEqualTo(BLUE);
+  }
+
+  static Stream<Arguments> pngsOfARedHalfAndABlueHalf() {
+    int[] palette = {0xFF000000 | RED, 0xFF000000 | BLUE};
+    return Stream.of(
+        arguments("RGB", ImageFixtures.pngRows(16, 32, y -> y < 16 ? RED : BLUE)),
+        arguments("palette", ImageFixtures.palettePng(16, 32, palette, (x, y) -> y < 16 ? 0 : 1)));
+  }
+
+  /**
+   * EXIF Orientation vẫn được đọc từ file gốc ({@link ImageChunks}), kể cả khi eXIf nằm sau IDAT,
+   * ngoài phần file mà reader nhận.
+   */
+  @Test
+  void normalize_palettePngWithExifAfterItsImageData_turnsTheImageClockwise() {
+    int[] palette = {0xFF000000 | WHITE, 0xFF000000 | RED, 0xFF000000 | BLUE};
+    byte[] png =
+        ImageFixtures.palettePng(
+            64,
+            32,
+            palette,
+            (x, y) ->
+                switch (cornerMarkers(x, y, 64)) {
+                  case RED -> 1;
+                  case BLUE -> 2;
+                  default -> 0;
+                });
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            png, ImageFixtures.pngChunk("eXIf", ImageFixtures.exif(6, ByteOrder.LITTLE_ENDIAN)));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(image.getWidth()).isEqualTo(32);
+    assertThat(Corner.TOP_RIGHT.colorIn(image)).isEqualTo(RED);
+    assertThat(Corner.BOTTOM_RIGHT.colorIn(image)).isEqualTo(BLUE);
   }
 
   @Test

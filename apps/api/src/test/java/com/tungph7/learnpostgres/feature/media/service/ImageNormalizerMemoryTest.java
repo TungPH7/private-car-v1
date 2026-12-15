@@ -47,6 +47,12 @@ class ImageNormalizerMemoryTest {
   private static final List<String> JVM_OPTIONS =
       List.of("-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-Djava.awt.headless=true");
 
+  /**
+   * Heap dưới 80 MB, mức mà PNG bảng màu có hàng trăm nghìn chunk sau IDAT đã hết heap ở head
+   * {@code ce35026} của PR #65.
+   */
+  private static final long HEAP_BELOW_THE_OLD_NEED_MEGABYTES = 48;
+
   @TempDir Path dir;
 
   private String testName;
@@ -146,6 +152,51 @@ class ImageNormalizerMemoryTest {
             "palette with 3,000 zTXt",
             ImageFixtures.withPngChunks(
                 palette, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))));
+  }
+
+  // ==== Chunk sau dữ liệu ảnh của PNG: reader chỉ nhận phần file tới hết dãy IDAT (PCAR-97) ====
+
+  /**
+   * PNG bảng màu 8 x 8 nặng 10,4 MB, có khoảng 740.000 chunk tEXt rỗng, hay 870.000 chunk lạ, sau
+   * IDAT: qua bước 2, vì các chunk nằm sau IDAT (comment 11042 trên PCAR-97).
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("palettePngsWithTenMegabytesOfChunksAfterTheirImageData")
+  void normalize_palettePngWithTenMegabytesOfChunksAfterItsImageData_fitsIn150Megabytes(
+      String kind, byte[] source) throws Exception {
+    assertFitsIn150Megabytes(source, "8x8");
+  }
+
+  /**
+   * Ở head {@code ce35026}, reader của PNG bảng màu đọc mọi chunk sau IDAT tới IEND và giữ chúng
+   * trên heap: các file này hết heap ở 80 MB và vừa 96 MB. Nay reader chỉ nhận phần file tới hết
+   * dãy IDAT, rồi IEND, nên cả lần chuẩn hóa vừa {@value #HEAP_BELOW_THE_OLD_NEED_MEGABYTES} MB.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("palettePngsWithTenMegabytesOfChunksAfterTheirImageData")
+  void normalize_palettePngWithTenMegabytesOfChunksAfterItsImageData_needsLessThan80Megabytes(
+      String kind, byte[] source) throws Exception {
+    Path file = dir.resolve("source.bin");
+    Files.write(file, source);
+
+    Probe probe = probe(file, HEAP_BELOW_THE_OLD_NEED_MEGABYTES, List.of());
+
+    assertThat(probe.size()).isEqualTo("8x8");
+  }
+
+  static Stream<Arguments> palettePngsWithTenMegabytesOfChunksAfterTheirImageData() {
+    byte[] palette =
+        ImageFixtures.palettePng(8, 8, new int[] {0xFF000000 | ImageFixtures.RED}, (x, y) -> 0);
+    return Stream.of(
+        Arguments.arguments(
+            "740,000 empty tEXt",
+            ImageFixtures.withPngChunksAfterItsImageData(
+                palette, ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 740_000))),
+        Arguments.arguments(
+            "870,000 unknown chunks",
+            ImageFixtures.withPngChunksAfterItsImageData(
+                palette,
+                ImageFixtures.repeat(ImageFixtures.pngChunk("abCd", new byte[0]), 870_000))));
   }
 
   private void assertFitsIn150Megabytes(byte[] source, String size)
