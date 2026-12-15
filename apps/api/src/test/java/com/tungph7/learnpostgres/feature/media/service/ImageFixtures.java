@@ -6,6 +6,7 @@ import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
 import java.awt.image.ComponentColorModel;
 import java.awt.image.DataBuffer;
+import java.awt.image.IndexColorModel;
 import java.awt.image.WritableRaster;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -48,6 +49,9 @@ final class ImageFixtures {
 
   static final String XMP_MARKER = "TEST-XMP-MARKER";
   static final String COMMENT = "TEST-COMMENT";
+
+  /** Số byte 0 mà mỗi chunk chữ nén của security vòng 3 giải nén ra: 256 KiB + 1 KiB. */
+  static final int SECURITY_TEXT_BYTES = 263_168;
 
   private ImageFixtures() {}
 
@@ -468,11 +472,69 @@ final class ImageFixtures {
 
   /** Chèn chunk {@code type} ngay sau IHDR. */
   static byte[] withPngChunk(byte[] png, String type, byte[] data) {
+    return withPngChunks(png, pngChunk(type, data));
+  }
+
+  /** Chèn {@code chunks}, các chunk đã có độ dài, kiểu và CRC, ngay sau IHDR. */
+  static byte[] withPngChunks(byte[] png, byte[] chunks) {
     int afterHeader = 8 + 4 + 4 + 13 + 4;
     return concat(
         Arrays.copyOfRange(png, 0, afterHeader),
-        pngChunk(type, data),
+        chunks,
         Arrays.copyOfRange(png, afterHeader, png.length));
+  }
+
+  /**
+   * PNG RGB 8 x 8 đỏ, có đúng {@code chunks} chunk trước IDAT đầu tiên, kể cả IHDR: IHDR, rồi các
+   * chunk tEXt rỗng của {@link #emptyTextChunk()}.
+   */
+  static byte[] pngWithChunksBeforeItsImageData(int chunks) {
+    return withPngChunks(pngRows(8, 8, y -> RED), repeat(emptyTextChunk(), chunks - 1));
+  }
+
+  /**
+   * Chunk tEXt của file 10 MB của security vòng 3 trên PR #63: tên {@code a}, chữ rỗng, 14 byte cả
+   * độ dài, kiểu và CRC.
+   */
+  static byte[] emptyTextChunk() {
+    return pngChunk("tEXt", ascii("a\0"));
+  }
+
+  /**
+   * Chunk zTXt của security vòng 3 trên PR #63: tên {@code a}, nén deflate (0), dữ liệu zlib của
+   * {@value #SECURITY_TEXT_BYTES} byte 0. Reader PNG của JDK giải nén mỗi chunk như vậy tới 256 KiB
+   * khi nó đọc metadata.
+   */
+  static byte[] zeroFilledZtxtChunk() {
+    return pngChunk("zTXt", concat(ascii("a\0\0"), deflate(new byte[SECURITY_TEXT_BYTES])));
+  }
+
+  /**
+   * Chunk iTXt nén của security vòng 3: tên {@code a}, cờ nén 1, deflate (0), không ngôn ngữ, không
+   * tên dịch, rồi dữ liệu zlib của {@value #SECURITY_TEXT_BYTES} byte 0.
+   */
+  static byte[] zeroFilledCompressedItxtChunk() {
+    return pngChunk(
+        "iTXt", concat(ascii("a\0\u0001\0\0\0"), deflate(new byte[SECURITY_TEXT_BYTES])));
+  }
+
+  /**
+   * PNG bảng màu 8 bit {@code width} x {@code height}, viết bằng ImageIO: chunk PLTE với các màu
+   * {@code argbPalette}, và tRNS khi một màu trong đó không đặc. Điểm {@code (x, y)} là màu số
+   * {@code indexAt(x, y)}.
+   */
+  static byte[] palettePng(int width, int height, int[] argbPalette, IntBinaryOperator indexAt) {
+    IndexColorModel palette =
+        new IndexColorModel(8, argbPalette.length, argbPalette, 0, true, -1, DataBuffer.TYPE_BYTE);
+    BufferedImage image =
+        new BufferedImage(width, height, BufferedImage.TYPE_BYTE_INDEXED, palette);
+    WritableRaster raster = image.getRaster();
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        raster.setSample(x, y, 0, indexAt.applyAsInt(x, y));
+      }
+    }
+    return png(image);
   }
 
   /** Signature, IHDR của một ảnh RGB 8 bit {@code width} x {@code height}, rồi IEND. */
@@ -556,7 +618,8 @@ final class ImageFixtures {
     return pngChunk("IHDR", header.array());
   }
 
-  private static byte[] pngChunk(String type, byte[] data) {
+  /** Chunk PNG: độ dài, kiểu {@code type}, {@code data}, rồi CRC. */
+  static byte[] pngChunk(String type, byte[] data) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (DataOutputStream chunk = new DataOutputStream(out)) {
       byte[] name = ascii(type);

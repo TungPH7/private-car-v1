@@ -415,6 +415,56 @@ class ImageNormalizerTest {
     return jpeg;
   }
 
+  // ==== Cấu trúc của PNG (PngStructureTest có từng ca) ========================
+
+  @Test
+  void normalize_pngWith64ChunksBeforeItsImageData_isDecoded() {
+    NormalizedImage result =
+        normalizer.normalize(ImageFixtures.pngWithChunksBeforeItsImageData(64));
+
+    assertThat(result.width()).isEqualTo(8);
+    assertThat(colorAt(decode(result), 4, 4)).isEqualTo(RED);
+  }
+
+  @Test
+  void normalize_pngWith65ChunksBeforeItsImageData_isUnsupportedWithoutDecoding() {
+    assertRejectedWithoutAReader(
+        ImageFixtures.pngWithChunksBeforeItsImageData(65), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /**
+   * Các file của security vòng 3 trên PR #63, tự tạo lại: bị từ chối ở bước 2, trước khi lấy chỗ xử
+   * lý. Lớp thứ hai, {@code ignoreMetadata}, thì {@link ImageNormalizerMemoryTest} thử với chúng.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("pngsWithThousandsOfTextChunks")
+  void normalize_pngWithThousandsOfTextChunks_isUnsupportedWithoutDecoding(
+      String kind, byte[] png) {
+    assertRejectedWithoutAReader(png, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  static Stream<Arguments> pngsWithThousandsOfTextChunks() {
+    byte[] rgb = ImageFixtures.pngRows(8, 8, y -> RED);
+    byte[] palette = ImageFixtures.palettePng(8, 8, new int[] {0xFF000000 | RED}, (x, y) -> 0);
+    return Stream.of(
+        arguments(
+            "10 MB of 740,000 empty tEXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 740_000))),
+        arguments(
+            "RGB with 3,000 zTXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))),
+        arguments(
+            "RGB with 3,000 compressed iTXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.zeroFilledCompressedItxtChunk(), 3000))),
+        arguments(
+            "palette with 3,000 zTXt",
+            ImageFixtures.withPngChunks(
+                palette, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))));
+  }
+
   @Test
   void normalize_jpegRejectedByItsStructure_isRejectedWithoutWaitingForASlot() {
     Semaphore slots = new Semaphore(2);

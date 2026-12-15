@@ -49,8 +49,9 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  * <ol>
  *   <li>Nhận ra JPEG và PNG theo các byte đầu ({@link ImageFormat}); mọi loại khác, kể cả WebP, bị
  *       từ chối.
- *   <li>Đọc cấu trúc của JPEG, chưa giải mã gì, trước khi lấy chỗ xử lý: loại SOF, số scan, số
- *       marker segment và bộ đệm hệ số ({@link JpegStructure}).
+ *   <li>Đọc cấu trúc của file, chưa giải mã gì, trước khi lấy chỗ xử lý. JPEG: loại SOF, số scan,
+ *       số marker segment và bộ đệm hệ số ({@link JpegStructure}). PNG: số chunk trước IDAT đầu
+ *       tiên ({@link PngStructure}).
  *   <li>Đọc rộng và cao từ header: tối đa {@value #MAX_PIXELS} điểm và cạnh dài {@value
  *       #MAX_LONG_SIDE} px.
  *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
@@ -131,9 +132,11 @@ public class ImageNormalizer {
                 () ->
                     new BadRequestException(
                         ErrorCode.IMAGE_TYPE_UNSUPPORTED, "The file is not a JPEG or PNG image."));
+    // Bước 2 của plan: chưa giải mã gì, nên file bị từ chối không phải chờ tới lượt.
     if (format == ImageFormat.JPEG) {
-      // Bước 2 của plan: chưa giải mã gì, nên file bị từ chối không phải chờ tới lượt.
       JpegStructure.check(bytes);
+    } else {
+      PngStructure.check(bytes);
     }
     acquireSlot();
     try {
