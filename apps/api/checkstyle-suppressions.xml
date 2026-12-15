@@ -16,4 +16,8 @@
     <!-- UuidV7 — bit-shift/mask theo RFC 9562 §5.7. Số literal khớp spec đọc rõ
          hơn extract thành constant (8/16/24/40/0x0F/0x70/0x3F/0x80...). -->
     <suppress files=".*[\\/]UuidV7\.java$" checks="MagicNumber"/>
+    <!-- DecodeDeadline nghe IIOReadUpdateListener của ImageIO: chữ ký 9 và 10 tham số do interface
+         của JDK đặt. Listener này gọi lại mỗi hàng ảnh, nên hạn giờ giải mã chạy suốt mọi lượt
+         của JPEG progressive, khi IIOReadProgressListener thưa dần. -->
+    <suppress files=".*[\\/]DecodeDeadline\.java$" checks="ParameterNumber"/>
 </suppressions>

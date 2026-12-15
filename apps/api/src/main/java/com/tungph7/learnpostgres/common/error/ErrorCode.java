@@ -160,7 +160,25 @@ public enum ErrorCode {
   // ==== PCAR-8 Site settings ========================================
   // Mã theme không có trong app.holiday_themes. 400, không phải 404: đường dẫn có thật, chỉ giá trị
   // trong body sai (API Contract "Theme dịp lễ" của docs/specs/PCAR-8/plan.md).
-  HOLIDAY_THEME_UNKNOWN(HttpStatus.BAD_REQUEST, "Unknown holiday theme");
+  HOLIDAY_THEME_UNKNOWN(HttpStatus.BAD_REQUEST, "Unknown holiday theme"),
+
+  // ==== PCAR-52 Ảnh tải lên ==========================================
+  // API Contract "Ảnh" của docs/specs/PCAR-52/plan.md. Ba mã 400 là lỗi của ô ảnh: admin hiện chữ
+  // của mỗi mã, không ghi con số của giới hạn nào (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm
+  // cùng API tải lên. Mọi giới hạn được kiểm từ header hay cấu trúc của file, trước khi giải mã.
+  // Các byte đầu không phải JPEG hay PNG, kể cả mọi WebP (đuôi file và Content-Type không được
+  // tin); JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu
+  // tiên hay từ đó tới EOI.
+  IMAGE_TYPE_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Image type not supported"),
+  // Trên 50 megapixel hay cạnh dài trên 10.000 px; JPEG progressive, hay tuần tự nhiều scan, có bộ
+  // đệm hệ số trên 64 MB.
+  IMAGE_DIMENSIONS_TOO_LARGE(HttpStatus.BAD_REQUEST, "Image dimensions too large"),
+  // Đúng signature nhưng không giải mã được: file hỏng, cắt cụt, hay giả dạng ảnh; không đọc được
+  // cấu trúc tới SOF của JPEG; giải mã quá 10 giây.
+  IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST, "Image could not be read"),
+  // Tạm thời: nơi lưu lỗi, hay chờ quá 30 giây để tới lượt xử lý. Không gì được lưu; gửi lại
+  // sau một lúc là được.
+  IMAGE_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage unavailable");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

@@ -108,13 +108,37 @@ Theo [ADR-0008](../../adr/0008-images-on-aws-s3.md):
 - Gắn là `UPDATE … SET attached_at = now() WHERE id = ? AND attached_at IS NULL`. 0 dòng, khi ảnh đã bị dọn, thì 400 ở ô ảnh, và admin báo chọn lại ảnh.
 - Ảnh cũ của tuyến hay địa điểm đó, và ảnh của địa điểm bị xóa, thì `retired_at = now()`.
 
-**Chuẩn hóa** (NFR7, NFR13; Task 5):
-1. Nhận ra JPEG, PNG, WebP theo các byte đầu; loại khác bị từ chối.
-2. Đọc rộng và cao từ header trước khi giải mã: tối đa 50 megapixel và cạnh dài 10.000 px.
-3. Giải mã với source subsampling bằng `floor(cạnh dài / 2048)`, tối thiểu 1, nên ảnh đã giải mã có cạnh dài dưới 4.096 px.
-4. Xoay theo EXIF Orientation, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới phần trong suốt.
-5. Thu nhỏ để cạnh dài ≤ 2.048 px, rồi ghi JPEG chất lượng 0,82, không metadata.
+**Chuẩn hóa** (NFR7, NFR13; Task 5). Bước 1 tới 3 chỉ đọc byte của file, chưa giải mã gì. Bước 1 và 2 chạy trước khi lấy chỗ của semaphore, nên file bị chúng từ chối không chờ tới lượt. Các giới hạn của bước 1 tới 3 do bạn chọn ngày 2026-12-14 và 2026-12-15 trên PR #63, theo review vòng 1 và vòng 2 của reviewer và security. "High n của security" dưới đây là finding của vòng 1, trừ chỗ ghi "vòng 2". "64 MB" dưới đây là 64 × 2²⁰ = 67.108.864 byte.
+
+1. Nhận ra JPEG (`FF D8 FF`) và PNG (chữ ký 8 byte) theo các byte đầu. Mọi loại khác: 400 `IMAGE_TYPE_UNSUPPORTED`, trước khi gọi reader nào. Trong đó có mọi WebP (`RIFF`, 4 byte độ dài, rồi `WEBP`): lossy, lossless, có alpha hay động.
+   - Lý do bỏ WebP (bạn chọn ngày 2026-12-15): reader WebP của TwelveMonkeys giải mã mọi chunk ảnh có trong file, theo cỡ ghi trong chính chunk đó, và không dừng được giữa chừng, kể cả khi quá hạn giờ. Giới hạn đọc từ cấu trúc vì vậy không chặn được hết việc của nó, và mỗi vòng review tìm thêm một cách lách: vòng 2 có chunk con vắt qua cuối `ANMF`, hàng nghìn chunk `ALPH`, và chunk `VP8 ` lớn hơn canvas (High 2 và High 3 của security vòng 2, High của reviewer vòng 2).
+   - api không cài `imageio-webp`, nên không có reader WebP nào được đăng ký. Reader được chọn theo định dạng của bước này (`ImageIO.getImageReadersByFormatName`), không theo cách ImageIO dò nội dung file.
+2. Đọc cấu trúc của file.
+   - **JPEG.** Đi theo độ dài của từng segment tới SOS đầu tiên, nên thumbnail trong APP1 không được đọc như ảnh. Sau mỗi SOS, trong dữ liệu entropy, một `FF` theo sau bởi byte khác `00`, `FF` và `D0`–`D7` là một marker. Đọc tới EOI đầu tiên, hay tới hết file. Ảnh gắn sau EOI, như ảnh thứ hai của file MPO, không được tính: decoder chỉ đọc ảnh đầu.
+     - SOF đầu tiên phải là SOF0, SOF1 hay SOF2. SOF3, SOF5–SOF7, SOF9–SOF11 và SOF13–SOF15 (lossless, hierarchical, mã số học): 400 `IMAGE_TYPE_UNSUPPORTED`. Lý do: TwelveMonkeys giải mã SOF3 ở kích thước gốc, không qua source subsampling, nên một JPEG lossless 50 MP chiếm 280 tới 520 MB heap (High 1 của security). Không có SOF trước SOS: 400 `IMAGE_UNREADABLE`.
+     - Hơn 64 SOS: 400 `IMAGE_TYPE_UNSUPPORTED`. JPEG progressive thường có ≤ 20 scan. Mỗi scan tốn khoảng 52 ms với ảnh 50 MP, và thời gian tăng theo số scan (High 4 của security).
+     - **Số marker segment.** Segment là mỗi marker có 2 byte độ dài mà bước kiểm đi qua, như APPn, COM, DQT, DHT, DRI và SOF. Không đếm SOS, đã có giới hạn riêng ở trên; RSTn và TEM, không có độ dài; và marker lạ mà bước kiểm bỏ qua như byte rác trước SOS đầu tiên, như TwelveMonkeys làm.
+       - Hơn 64 segment trước SOS đầu tiên, hay hơn 64 segment từ SOS đầu tiên tới EOI: 400 `IMAGE_TYPE_UNSUPPORTED`, như giới hạn số scan (High 1 của security vòng 2).
+       - Lý do: trước SOS đầu tiên, TwelveMonkeys giữ mọi segment trên heap khi đọc rộng và cao, và mỗi DHT, kể cả DHT rỗng 4 byte, thành một bảng khoảng 55 KB. File 48 KB với 12.000 DHT rỗng làm JVM thoát; file 10 MB với 2,5 triệu COM rỗng lên 537 MB heap. Với 64 segment, các bảng đó chiếm tối đa khoảng 3,6 MB. Sau SOS đầu tiên, libjpeg đọc từng segment giữa các scan; giới hạn ở đó giữ việc này trong một mức biết trước, như giới hạn số scan.
+       - Vì sao 64: file thật có khoảng 5 tới 30 segment trước SOS đầu tiên, kể cả các chunk APP2 của profile ICC. Giữa các scan, encoder thường ghi một DHT trước mỗi scan, nên JPEG 64 scan cần tối đa 63 segment sau SOS đầu tiên.
+       - Không có giới hạn riêng cho DHT hay DQT: giới hạn chung đã giữ bộ nhớ của chúng nhỏ.
+     - **Bộ đệm hệ số.** Với SOF2, hay SOF0, SOF1 có hơn một SOS, libjpeg của JDK giữ hệ số của cả ảnh gốc ở bộ nhớ native, ngoài heap, và source subsampling không làm bộ đệm này nhỏ đi. Đọc từ SOF rộng `W`, cao `H`, và với mỗi thành phần `i` hệ số lấy mẫu `Hi`, `Vi`; `Hmax`, `Vmax` là lớn nhất của chúng. Bộ đệm là tổng, qua các thành phần, của `roundUp(ceil(W·Hi / (8·Hmax)), Hi) × roundUp(ceil(H·Vi / (8·Vmax)), Vi)` block, nhân 128 byte mỗi block. Trên 64 MB: 400 `IMAGE_DIMENSIONS_TOO_LARGE` (High 3 của security, Medium 1 của reviewer).
+       - Mức đó ứng với khoảng 22 MP ở 4:2:0, 11 MP ở 4:4:4, 8 MP ở CMYK và 33 MP ở ảnh xám.
+       - JPEG tuần tự nhiều scan, mỗi thành phần một scan, cũng dùng bộ đệm này trong libjpeg (`has_multiple_scans`), nên tính như JPEG progressive.
+       - JPEG baseline một scan được giải mã theo từng hàng MCU, chỉ thêm khoảng 13 MB native với ảnh 50 MP, nên vẫn nhận tới 50 MP.
+   - **PNG.** Đọc IHDR như trước.
+3. Kích thước, từ header: tối đa 50 MP và cạnh dài 10.000 px; vượt: 400 `IMAGE_DIMENSIONS_TOO_LARGE`.
+4. Giải mã với source subsampling. Mức `s` là số nhỏ nhất, không nhỏ hơn `max(1, floor(cạnh dài / 2048))`, sao cho `ceil(W / s) × ceil(H / s) × số byte mỗi điểm ≤ 64 MB` (Medium 2 của reviewer).
+   - Số byte mỗi điểm lấy từ `SampleModel` của `reader.getRawImageType(0)`: số band × số bit của kiểu dữ liệu / 8. Khi nó là `null`, tính 8 byte.
+   - Ảnh 8 bit, tới 4 band, giữ mức `floor(cạnh dài / 2048)` như trước, vì 4.095² × 4 byte vừa dưới 64 MB. PNG 16 bit, 6 hay 8 byte mỗi điểm, được lấy mẫu thêm khi cần, như PNG RGBA 16 bit 4.095² ở mức 2. Không từ chối ảnh nào ở bước này.
+   - **Hạn giờ: 10 giây.** Giải mã quá 10 giây thì gọi `ImageReader.abort()`. Ảnh dở dang không được dùng: api trả 400 `IMAGE_UNREADABLE`, và log WARN với định dạng, rộng, cao và thời gian, không có byte ảnh. Đây là lớp chặn thứ hai, sau giới hạn số scan (High 4 của security).
+     - 10 giây gấp đôi 5 giây của NFR7, nên một ảnh thường trên VPS chậm vẫn qua. Mỗi ảnh xấu giữ một chỗ của semaphore tối đa khoảng 10 giây, nên request thứ ba vẫn tới lượt trong 30 giây chờ của nó.
+     - `abort()` có thể được gọi từ một thread hẹn giờ, hay từ một `IIOReadProgressListener` trên chính thread giải mã khi đã quá hạn. Test với hạn rất nhỏ chứng minh giải mã dừng thật, ít nhất với JPEG progressive. Nếu một reader không dừng được, be-dev ghi lại trong PR: giới hạn của bước 2 vẫn là lớp chặn chính.
+5. Xoay theo EXIF Orientation, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới phần trong suốt.
+   - Lỗi khi đổi theo profile ICC của PNG (`CMMException`, `ProfileDataException`, `IllegalArgumentException`) không thành 500. api giữ màu như với profile không phải ICC, hay trả 400 `IMAGE_UNREADABLE`; bạn nhận cả hai cách, và test ghi rõ cách đã chọn (Low của security, Medium 3 của reviewer).
+6. Thu nhỏ để cạnh dài ≤ 2.048 px, rồi ghi JPEG chất lượng 0,82, không metadata.
 - Tối đa 2 ảnh xử lý cùng lúc (semaphore). Request thứ ba chờ tối đa 30 giây, rồi nhận 503.
+- **Bộ nhớ** (NFR7): 150 MB của một ảnh là bộ nhớ của cả process. Ngân sách 64 MB của bước 2 và bước 4 để phần còn lại cho heap của JVM, file vào và ảnh ra.
 - TwelveMonkeys đăng ký plugin qua `ImageIO.scanForPlugins()` lúc khởi động, vì jar của Spring Boot không để ImageIO tự thấy plugin.
 
 **Nơi lưu** (Task 4): interface `MediaStorage` (`put`, `get`, `delete`, `list`), hai bản:
@@ -345,7 +369,7 @@ Kiểm sau lần deploy đầu có Task 7: tải một ảnh lên qua admin, hay
 - **Unit (TDD):**
   - web: dựng tin (mỗi ngôn ngữ, sân bay, ô trống, 1 khách, tên tiếng Anh), khớp sân bay, giờ đón, USD với bộ ví dụ của NFR22, viết thời gian và giá theo ngôn ngữ, schema zod của API, bản tốt cuối cùng;
   - admin: luật kiểm của form tuyến, địa điểm, tỷ giá; đọc giá "1.200.000", "1,200,000"; xem trước USD (cùng bộ ví dụ của NFR22);
-  - api: chuẩn hóa ảnh với ảnh mẫu tự tạo: mỗi định dạng, EXIF xoay, CMYK, PNG trong suốt, ảnh 50 MP, header nói dối kích thước, file giả dạng ảnh, ảnh có GPS ra không còn EXIF.
+  - api: chuẩn hóa ảnh với ảnh mẫu tự tạo bằng code, không dùng ảnh của ai: JPEG và PNG, EXIF xoay, CMYK, PNG trong suốt, ảnh 50 MP, header nói dối kích thước, file giả dạng ảnh, mọi dạng WebP bị từ chối, ảnh có GPS ra không còn EXIF; mỗi giới hạn của mục "Ảnh", phần Chuẩn hóa, có ca của nó (Task 5). Test bộ nhớ đo cả bộ nhớ của process, không chỉ heap, và dừng JVM con nào chạy quá hạn.
 - **Integration của api** (Testcontainers Postgres; S3Mock qua `GenericContainer("adobe/s3mock:5.2.3")`):
   - mỗi CHECK và khóa ngoại của V22, migration trên DB trống và trên DB ở V21;
   - API công khai: chỉ tuyến hiện, chỉ bản Đã đăng trong `alternates`, slug cũ trả slug đang dùng, 400 với locale hay slug sai;
@@ -479,12 +503,24 @@ interface UploadedImage extends ImageRef {
 
 | Mã | `code` | Khi nào |
 |---|---|---|
-| 400 | `IMAGE_TYPE_UNSUPPORTED` | các byte đầu không phải JPEG, PNG hay WebP |
-| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | trên 50 megapixel hay cạnh dài trên 10.000 px |
-| 400 | `IMAGE_UNREADABLE` | không giải mã được |
+| 400 | `IMAGE_TYPE_UNSUPPORTED` | các byte đầu không phải JPEG hay PNG, kể cả mọi WebP; JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu tiên hay từ SOS đầu tiên tới EOI (mục "Ảnh", phần Chuẩn hóa) |
+| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | trên 50 megapixel hay cạnh dài trên 10.000 px; JPEG progressive hay tuần tự nhiều scan có bộ đệm hệ số trên 64 MB |
+| 400 | `IMAGE_UNREADABLE` | không giải mã được; không đọc được cấu trúc tới SOF của JPEG; giải mã quá 10 giây |
 | 413 | `IMAGE_TOO_LARGE` | file trên 10 MB (`spring.servlet.multipart.max-file-size: 10MB`, `max-request-size: 11MB`, `server.tomcat.max-swallow-size: 12MB` để client nhận được 413). Caddy của admin chặn trên 11 MB, cũng bằng 413 |
 | 401, 403 | có sẵn | thiếu token, thiếu quyền |
 | 503 | `IMAGE_STORAGE_UNAVAILABLE` | S3 lỗi, hay chờ quá 30 giây để tới lượt xử lý; không gì được lưu |
+
+Chữ của admin (NFR13; bạn chọn ngày 2026-12-15):
+
+| `code` | Chữ ở ô ảnh |
+|---|---|
+| `IMAGE_TYPE_UNSUPPORTED` | Định dạng ảnh không hỗ trợ. Chỉ nhận JPEG và PNG. Hãy lưu lại ảnh dạng JPEG rồi tải lên. |
+| `IMAGE_DIMENSIONS_TOO_LARGE` | Ảnh quá lớn. Hãy thu nhỏ ảnh còn cạnh dài khoảng 3.000 px rồi tải lên. |
+| `IMAGE_UNREADABLE` | Không đọc được ảnh, file có thể bị hỏng. Hãy mở ảnh và lưu lại dạng JPEG rồi tải lên. |
+
+- Dòng hướng dẫn, luôn hiện dưới ô chọn ảnh: "JPEG hoặc PNG, tối đa 10 MB. Nên dùng ảnh có cạnh dài khoảng 3.000 px; hệ thống tự thu nhỏ về 2.048 px."
+- Chữ lỗi không ghi con số như "tối đa 50 MP": một mã gồm nhiều giới hạn, và JPEG progressive có thể bị từ chối dưới 50 MP.
+- Đây là chữ tiếng Việt; chữ tiếng Anh của admin dịch cùng nghĩa.
 
 `GET /api/v1/media/{key}.jpg` (Task 7), không cần token. 200 `image/jpeg` với `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`, `Content-Length`. 404 khi key sai định dạng hay không có.
 
@@ -662,13 +698,27 @@ Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, k
     - profile `staging` và `prod` không khởi động khi thiếu biến hay chọn `local`;
     - log và `toString` không có secret.
 - [ ] PCAR-57 Task 5: Chuẩn hóa ảnh tải lên · be-dev · level heavy: api giải mã file lạ ngay trên server · effort xhigh: sai một bước là ảnh 50 MP làm api hết bộ nhớ, file giả dạng ảnh đi qua, hay ảnh còn vị trí GPS của người chụp
-  - NFR7, NFR13; mục "Ảnh", phần Chuẩn hóa. `feature/media/service/ImageNormalizer.java`, `ImageFormat.java` (các byte đầu), `NormalizedImage.java`; `pom.xml` (`imageio-jpeg`, `imageio-webp` của TwelveMonkeys). Thư viện mới: TwelveMonkeys ImageIO.
-  - Test với ảnh mẫu tự tạo:
-    - đọc mỗi định dạng; xoay theo EXIF; CMYK; PNG trong suốt;
-    - ảnh 10.000 × 5.000 của mỗi định dạng giải mã dưới 150 MB, đo bằng heap của test;
+  - NFR7, NFR13; mục "Ảnh", phần Chuẩn hóa. `feature/media/service/ImageNormalizer.java`, `ImageFormat.java` (các byte đầu), `JpegStructure.java` (cấu trúc của JPEG), `DecodeDeadline.java` (hạn giờ), `NormalizedImage.java`; `pom.xml` (`imageio-jpeg` của TwelveMonkeys). Thư viện mới: TwelveMonkeys ImageIO.
+  - api không nhận WebP (bạn chọn ngày 2026-12-15, vòng 3 của PR #63). Gỡ mọi phần chỉ dành cho WebP: đọc cấu trúc của WebP (`WebpStructure`), dependency `imageio-webp`, file thử WebP ở `src/test/resources/media/webp/`, các ca WebP của test bộ nhớ, và phần làm nóng reader WebP của `MemoryProbe`.
+  - Test với ảnh mẫu tự tạo bằng code, không dùng ảnh của ai:
+    - đọc JPEG và PNG; xoay theo EXIF; CMYK; PNG trong suốt;
     - header nói 60 MP thì bị từ chối trước khi giải mã;
     - file văn bản đổi đuôi `.jpg` bị từ chối;
-    - ảnh ra không còn EXIF, GPS hay XMP.
+    - ảnh ra không còn EXIF, GPS hay XMP;
+    - WebP (bước 1): WebP lossy, lossless, có alpha và động, cùng các file WebP của security ở vòng 1 và vòng 2 (VP8L nêu 65.535 nhóm, `ALPH` compression 1, chunk con vắt qua cuối `ANMF`, hàng nghìn chunk `ALPH`, chunk `VP8 ` lớn hơn canvas), đều ra `IMAGE_TYPE_UNSUPPORTED` mà không reader nào được gọi. Các file này dựng bằng code: bước 1 chỉ đọc các byte đầu;
+    - JPEG (bước 2):
+      - header SOF3 10.000 × 5.000, và một SOFn khác, ra `IMAGE_TYPE_UNSUPPORTED`;
+      - 65 SOS bị từ chối, 64 SOS qua bước kiểm; SOS trong thumbnail của APP1 hay sau EOI không được đếm;
+      - 65 segment trước SOS đầu tiên bị từ chối, 64 qua bước kiểm; 65 segment từ SOS đầu tiên tới EOI bị từ chối, 64 qua. Gồm các file của security vòng 2: SOI, 12.000 DHT rỗng (`FF C4 00 02`), rồi một JPEG xám 8 × 8 (48 KB); và một file nhiều COM rỗng (`FF FE 00 02`). Cả hai ra `IMAGE_TYPE_UNSUPPORTED` mà không reader nào được gọi;
+      - SOF2, và SOF0 nhiều scan, có bộ đệm hệ số trên 64 MB ra `IMAGE_DIMENSIONS_TOO_LARGE`; SOF0 một scan 10.000 × 5.000 thì qua;
+    - hạn giờ: với hạn rất nhỏ, giải mã dừng thật, api trả `IMAGE_UNREADABLE`, và chỗ của semaphore được trả;
+    - PNG có `iCCP` hỏng, như số tag đặt về 0 hay lớp DeviceLink, không ra 500;
+  - `ImageNormalizerMemoryTest`: mỗi ca chạy trong JVM con có `-Xms` bằng `-Xmx`, `-XX:+AlwaysPreTouch -XX:+UseG1GC`, và đo cả bộ nhớ của process (NFR7).
+    - Lần 1, heap 150 MB: ảnh ra đúng cỡ. Heap đã nằm sẵn trong bộ nhớ trước lần chuẩn hóa, nên phần tăng của `VmHWM` so với `VmRSS` ngay trước lần đó, đọc ở `/proc/self/status`, là bộ nhớ ngoài heap N của lần chuẩn hóa.
+    - Lần 2, khi đo được N: chuẩn hóa lại cùng file trong một JVM con có heap 150 MB trừ N. Ca đạt khi cả hai lần không hết heap và ra ảnh đúng cỡ: heap mà ảnh cần cộng bộ nhớ ngoài heap không quá 150 MB. Test không dùng "heap đã dùng" của JVM, vì nó gồm cả rác chưa dọn.
+    - Phần đo process chạy trên CI Linux. Ở máy không có `/proc`, như Windows, chỉ lần 1 chạy.
+    - Hạn 180 giây của mỗi JVM con có tác dụng thật: output của JVM con ghi ra file, test chờ JVM con với hạn đó, rồi mới đọc file. Quá hạn thì test dừng hẳn JVM con và fail, không để build treo (Low của reviewer vòng 2).
+    - Các ca: JPEG baseline và PNG 10.000 × 5.000; JPEG progressive 4:4:4 và CMYK ở cỡ lớn nhất vừa 64 MB bộ đệm hệ số; JPEG, PNG trong suốt, PNG RGB 16 bit và PNG RGBA 16 bit 4.095 × 4.095.
 - [ ] PCAR-58 Task 6: Lớp dữ liệu tuyến của web · fe-dev · level standard
   - AC22 (unit), AC24, AC25 (hàm tiền), NFR1, NFR3, NFR22; mục "Dữ liệu tuyến trên web", API Contract "Tuyến công khai":
     - `src/lib/routes/route-schema.ts`;
@@ -947,8 +997,9 @@ Các item cùng sửa `routes.tsx`, `paths.ts`, `endpoints.ts`, `shell-nav.ts` m
 
 - maven software.amazon.awssdk:bom@2.59.11: BOM của AWS SDK for Java v2 (Apache-2.0), ghim bản của mọi module SDK. Bản 2.59.11 phát hành ngày 2026-11-27. Bản mới nhất 2.60.4 mới phát hành được 1 ngày, chưa đủ 14 ngày mà `dep-check` đòi. Cài ở Task 4.
 - maven software.amazon.awssdk:s3@2.59.11: client S3 đồng bộ cho nơi lưu ảnh (NFR19, ADR-0008). Bỏ `netty-nio-client` khỏi dependency. Không gói nào có sẵn nói được với S3. Cài ở Task 4.
-- maven com.twelvemonkeys.imageio:imageio-jpeg@3.15.3: đọc JPEG CMYK và JPEG có ICC hỏng của điện thoại, mà ImageIO của JDK đọc lỗi (BSD-3-Clause). Cài ở Task 5.
-- maven com.twelvemonkeys.imageio:imageio-webp@3.15.3: đọc WebP; ImageIO của JDK không đọc được WebP (BSD-3-Clause). Java thuần, không thư viện native. Cài ở Task 5.
+- maven com.twelvemonkeys.imageio:imageio-jpeg@3.15.3: đọc JPEG CMYK và JPEG có ICC hỏng của điện thoại, mà ImageIO của JDK đọc lỗi (BSD-3-Clause). Java thuần, không thư viện native. Cài ở Task 5.
+
+`imageio-webp` 3.15.3 không còn trong danh sách: api không nhận WebP (NFR13, bạn chọn ngày 2026-12-15). Dòng của nó trong `dependencies.approved` của `project.yaml` không hại gì; gỡ hay giữ là việc của bạn.
 
 Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration test của api, qua `GenericContainer` của Testcontainers 2.0.5 có sẵn, nên không có dependency Maven hay npm nào. `dep-check` chỉ kiểm npm và Maven, nên image này không có dòng trong danh sách trên: bạn duyệt nó cùng plan ở cổng ②. Dùng ở Task 4.
 
@@ -960,7 +1011,7 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 | Thanh nhắn tin thêm JS và CSS vào trang chủ, một trang đo; TBT của `/ja` chỉ còn khoảng 75–145 ms trước khi đỏ (plan PCAR-8) | High | Thanh là HTML của server, một client component, ≤ 10 KB JS; CSS của trang tuyến không nạp ở trang chủ; Story 20 và Story 21 chạy `perf:lighthouse` trước khi mở PR |
 | Bạn chưa tạo bucket và khóa của Staging hay Production khi bản lên đó | High | api của Staging và Production từ chối khởi động thay vì lưu ảnh vào container; checkpoint Nền và Hoàn tất nhắc; deployer giữ bản cũ khi bản mới không khỏe |
 | Khóa AWS lộ qua log, PR hay comment | High | Khóa chỉ ở file secrets; properties che secret; log của SDK ở WARN; IAM user chỉ có quyền trên `images/*` của bucket môi trường mình, không xóa được phiên bản cũ; đổi khóa theo ADR-0008 |
-| Ảnh lạ làm api hết bộ nhớ (container 768 MB) | High | Giới hạn 10 MB, 50 MP, 10.000 px đọc từ header; subsampling; tối đa 2 ảnh cùng lúc; test đo heap ở Task 5 |
+| Ảnh lạ làm api hết bộ nhớ (container 768 MB) hay chiếm CPU lâu (VPS 2 CPU) | High | Mọi giới hạn đọc từ header hay cấu trúc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa): 10 MB, chỉ JPEG và PNG, 50 MP, 10.000 px; JPEG chỉ SOF0–SOF2, tối đa 64 scan, tối đa 64 marker segment trước SOS đầu tiên và 64 sau nó, bộ đệm hệ số tối đa 64 MB. Ảnh giải mã tối đa 64 MB; hạn giờ giải mã 10 giây; tối đa 2 ảnh cùng lúc; test đo bộ nhớ của cả process ở Task 5. Một lỗi chưa ai biết của decoder vẫn có thể làm api thoát (`-XX:+ExitOnOutOfMemoryError`). Docker khởi động lại nó (`--restart unless-stopped`), nhưng api mất 130–170 giây để lên lại. Nếu chuyện đó xảy ra, bước sau là giải mã trong một process con có heap và hạn giờ riêng (cách (b) của security trên PR #63) |
 | Việc dọn xóa ảnh đang dùng | High | Khóa ngoại `RESTRICT` chặn xóa dòng của ảnh còn được trỏ tới; xóa dòng trước, object sau; versioning giữ phiên bản cũ 30 ngày; Task 8 effort xhigh |
 | Web chạy bản cũ (rollback) trong khi api gửi tag `routes` | Medium | api gửi `routes` trong request riêng, nên `brand` và `holiday-theme` vẫn làm mới; lỗi 400 của `routes` được log, và cache tự hết sau 15 phút |
 | Tomcat ngắt kết nối với file quá lớn, nên admin không nhận 413 | Medium | `server.tomcat.max-swallow-size: 12MB`; Caddy chặn trên 11 MB; admin kiểm 10 MB trước khi gửi |
@@ -973,7 +1024,21 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-12 bạn đồng ý đề xuất của Q1: Task 1, Task 2, Task 7 và Task 10 giữ là Task. Quyết định đã ghi ở đầu mục Task List.
+Plan không còn câu hỏi mở.
+
+Ngày 2026-12-12 bạn đồng ý đề xuất của Q1: Task 1, Task 2, Task 7 và Task 10 giữ là Task. Quyết định đã ghi ở đầu mục Task List.
+
+Ngày 2026-12-14, trên PR #63 của PCAR-57, bạn chọn cách sửa các finding của security và reviewer về ảnh tải lên. Đã ghi: NFR7 và NFR13 của SPEC; mục "Ảnh", phần Chuẩn hóa; API Contract "Ảnh"; Testing; Task 5; dòng rủi ro về bộ nhớ. Hạn giờ giải mã là 10 giây, con số bạn để sa đặt. sa thêm hai điều để giữ ý của lựa chọn đó:
+- JPEG tuần tự nhiều scan cũng tính bộ đệm hệ số như JPEG progressive, vì libjpeg giữ cùng bộ đệm đó cho nó. JPEG baseline một scan vẫn nhận tới 50 MP. Bạn giữ điều này ngày 2026-12-15;
+- WebP mà cấu trúc không đọc được tới chunk ảnh bị từ chối với `IMAGE_UNREADABLE`. Điều này không còn từ ngày 2026-12-15, vì api không nhận WebP.
+
+Ngày 2026-12-15, trên PR #63, sau review vòng 2 ở head 26df218 (reviewer: 1 High, 3 Low; security: 3 High), bạn chọn:
+- **Bỏ WebP:** api chỉ nhận JPEG và PNG; mọi WebP ra `IMAGE_TYPE_UNSUPPORTED` theo các byte đầu, không giải mã. Lựa chọn A (24 MP cho WebP có alpha hay động) và mọi giới hạn riêng của WebP không còn. Việc này đóng High 2, High 3 của security và High của reviewer.
+- **Giới hạn số marker segment của JPEG,** trước SOS đầu tiên và giữa các scan, với `IMAGE_TYPE_UNSUPPORTED` (High 1 của security). Bạn để sa đặt con số: 64 cho mỗi phần.
+- **Chữ của admin** cho `IMAGE_TYPE_UNSUPPORTED`, `IMAGE_DIMENSIONS_TOO_LARGE` và `IMAGE_UNREADABLE`, và dòng hướng dẫn dưới ô chọn ảnh. Đây cũng là câu trả lời của Q2 (chữ khi api trả `IMAGE_UNREADABLE`).
+- **Ba finding Low của reviewer:** hạn 180 giây của test bộ nhớ có tác dụng thật; câu về cách một ca bộ nhớ đạt theo đúng cách test làm; mô tả PR #63 theo head (việc của be-dev).
+
+Đã ghi: NFR13 và Tech Stack của SPEC; mục "Ảnh", phần Chuẩn hóa; API Contract "Ảnh"; Testing; Task 5; New Libraries; dòng rủi ro về bộ nhớ.
 
 Cũng ngày đó, bạn đổi AWS SDK for Java v2 từ 2.60.4 sang 2.59.11, vì bản 2.60.4 chưa đủ 14 ngày. Đã ghi: New Libraries, và dòng "Nơi lưu ảnh" của Tech Stack trong SPEC.
 

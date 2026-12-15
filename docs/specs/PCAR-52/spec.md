@@ -502,6 +502,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
 - NFR7. **Xử lý ảnh tải lên.**
   - Trên VPS, api xử lý xong một ảnh 10 MB trong ≤ 5 giây, trong cùng request lưu, tính cả lần đưa bản chuẩn hóa lên S3.
   - api giải mã ảnh ở độ phân giải thu nhỏ, như source subsampling của ImageIO, để một ảnh không chiếm quá 150 MB bộ nhớ. Container của api có 768 MB, và heap tối đa 75% của nó (`apps/api/Dockerfile`).
+  - 150 MB đó là bộ nhớ của cả process: heap, cộng bộ nhớ native mà decoder cấp ngoài heap, như bộ đệm hệ số của libjpeg. Test đo cả hai (bạn chọn ngày 2026-12-14, trên PR #63).
 - NFR8. **Đo trong CI** (AC32).
   - Stub api có một tuyến đủ các khối: hai giá, giá gồm và không gồm, đón sân bay, hai điểm dừng có ảnh.
   - Ảnh bìa của tuyến đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, không phải dải màu phẳng, để Lighthouse đo LCP với ảnh nặng như thật. Không dùng ảnh có bản quyền.
@@ -542,9 +543,26 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Ô Từ và ô Đến tối đa 100 ký tự (`maxlength`), nên link dài nhất, với chữ CJK, dưới 8 KB, trong giới hạn của mọi trình duyệt.
   - Chữ khách nhập không rời trình duyệt theo đường nào khác: không gửi tới web, api, log, GA4 hay Google Ads (NFR20 của PCAR-8).
 - NFR13. **Ảnh tải lên** (AC41).
-  - Chỉ nhận JPEG, PNG và WebP, nhận ra theo các byte đầu của file, không theo đuôi file hay `Content-Type`. Không nhận SVG, GIF hay HEIC.
+  - Chỉ nhận JPEG và PNG, nhận ra theo các byte đầu của file, không theo đuôi file hay `Content-Type`. Mọi loại khác bị từ chối trước khi api gọi reader nào: WebP ở mọi dạng (lossy, lossless, có alpha, động), SVG, GIF, HEIC.
+    - Bạn bỏ WebP ngày 2026-12-15, trên PR #63 của PCAR-57, sau review vòng 2. Lý do: reader WebP của TwelveMonkeys giải mã mọi chunk ảnh có trong file, theo cỡ ghi trong chính chunk đó, và không dừng được giữa chừng. Vì vậy giới hạn đọc từ cấu trúc không chặn được hết việc của nó, và mỗi vòng review tìm thêm một cách lách.
   - Tối đa 10 MB, ở multipart của Spring và ở Caddy của admin.
-  - Tối đa 50 megapixel và cạnh dài 10.000 px, đọc từ header trước khi giải mã, để một file nhỏ có kích thước khổng lồ không làm api hết bộ nhớ. Ảnh vượt thì api trả lỗi của ô ảnh, và admin hiện nó như lỗi 10 MB.
+  - Mọi giới hạn dưới đây được kiểm từ header hay cấu trúc của file, trước khi giải mã. Nhờ vậy một file nhỏ không làm api hết bộ nhớ hay chiếm CPU lâu (NFR7). Bạn chọn các giới hạn này ngày 2026-12-14 và 2026-12-15, trên PR #63 của PCAR-57, sau review của reviewer và security.
+    - **Mọi ảnh:** tối đa 50 megapixel và cạnh dài 10.000 px.
+    - **JPEG:** chỉ nhận SOF0, SOF1 và SOF2 (baseline, extended và progressive, mã Huffman). Mọi SOFn khác bị từ chối, như JPEG lossless.
+      - JPEG có hơn 64 scan bị từ chối.
+      - Số marker segment có giới hạn, cả trước scan đầu tiên và giữa các scan; quá thì bị từ chối như JPEG quá 64 scan. Plan đặt con số.
+      - JPEG progressive bị từ chối khi bộ đệm hệ số của nó, tính từ SOF, vượt 64 MB. Plan nói cách tính. JPEG tuần tự nhiều scan cũng tính như vậy; bạn giữ điều này ngày 2026-12-15.
+      - JPEG baseline một scan: tới 50 megapixel.
+    - **PNG:** không từ chối thêm ảnh nào. Ảnh giải mã không quá 64 MB: PNG 16 bit được giải mã ở độ phân giải nhỏ hơn PNG 8 bit cùng cỡ.
+  - Giải mã có hạn giờ, lớn hơn 5 giây của NFR7, làm lớp chặn thứ hai sau các giới hạn trên. Quá hạn thì api dừng giải mã và trả lỗi của ô ảnh. Plan đặt con số.
+  - Ảnh có profile ICC hỏng không làm api trả 500. api giữ màu như với profile không phải ICC, hay trả lỗi "không đọc được" của ô ảnh.
+  - Ảnh bị từ chối thì api trả 400 với mã lỗi của ô ảnh (API Contract "Ảnh" của plan). Admin hiện các chữ sau, bạn chọn ngày 2026-12-15:
+    - dòng hướng dẫn, luôn hiện dưới ô chọn ảnh: "JPEG hoặc PNG, tối đa 10 MB. Nên dùng ảnh có cạnh dài khoảng 3.000 px; hệ thống tự thu nhỏ về 2.048 px.";
+    - loại ảnh không được nhận (`IMAGE_TYPE_UNSUPPORTED`): "Định dạng ảnh không hỗ trợ. Chỉ nhận JPEG và PNG. Hãy lưu lại ảnh dạng JPEG rồi tải lên.";
+    - ảnh vượt một giới hạn kích thước (`IMAGE_DIMENSIONS_TOO_LARGE`): "Ảnh quá lớn. Hãy thu nhỏ ảnh còn cạnh dài khoảng 3.000 px rồi tải lên.";
+    - ảnh không đọc được (`IMAGE_UNREADABLE`): "Không đọc được ảnh, file có thể bị hỏng. Hãy mở ảnh và lưu lại dạng JPEG rồi tải lên.".
+
+    Chữ lỗi không ghi con số như "tối đa 50 MP": một mã gồm nhiều giới hạn, và JPEG progressive có thể bị từ chối dưới 50 MP.
   - api giải mã rồi mã hóa lại mọi ảnh: xoay theo EXIF, chuyển về sRGB, rồi bỏ mọi metadata (EXIF, GPS, XMP). Ảnh chụp bằng điện thoại vì vậy không mang vị trí chụp, và file lạ giả dạng ảnh không đi qua.
   - Ảnh phục vụ với `Content-Type` của bản đã mã hóa và `X-Content-Type-Options: nosniff`, ở api và ở đường dẫn ảnh của web.
 - NFR14. **Web chỉ tối ưu ảnh của chính nó.**
@@ -644,7 +662,7 @@ Giữ nền như README và Tech Stack của SPEC PCAR-8: web Next.js 16.4.6 (ne
 | Thanh nhắn tin của web | `input type="datetime-local"`, `datalist`, `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'`; số và tiền qua formatter của next-intl | Có sẵn trong trình duyệt và next-intl 4.13.0 | Không cài gì | Không thêm JS cho trang đo (NFR4). Bộ chọn ngày giờ tự dựng là Task riêng, nếu bạn thấy ô gốc chưa đẹp (câu Q10 của `design.md`) |
 | Ảnh trên web | `next/image`, với sharp mà Next kéo vào lockfile như optional dependency | Next 16.4.6, sharp 0.35.5 | Không cài gì | Item đầu tiên phục vụ ảnh kiểm image Docker của web có sharp; thiếu thì sharp 0.35.5 vào New Libraries |
 | Widget của admin | HTML gốc: `select`, `<dialog>`, `input type="file"`, `URL.createObjectURL` cho ảnh xem trước. Tab 6 ngôn ngữ và nút Lên, Xuống viết trong admin theo mẫu của ARIA | Không gói | Không cài gì | `design.md` chọn select gốc, và nút Lên, Xuống thay kéo thả, nên Epic này không có combobox, bộ chọn ngày hay kéo thả để cần React Aria Components (1.23.0). Nó vẫn là đề xuất của SPEC PCAR-8 cho widget phức tạp sau này |
-| Đọc và thu nhỏ ảnh ở api | ImageIO của JDK 21 (đọc JPEG, PNG; ghi JPEG), cộng TwelveMonkeys ImageIO: `com.twelvemonkeys.imageio:imageio-webp` và `com.twelvemonkeys.imageio:imageio-jpeg` | 3.15.3, giấy phép BSD | `apps/api`, ở item đầu tiên tải ảnh; vào New Libraries của plan | ImageIO không đọc được WebP, và đọc lỗi một số JPEG của điện thoại (CMYK, ICC hỏng). TwelveMonkeys là Java thuần, không thêm thư viện native vào image Alpine của api. Không chọn libvips hay libwebp qua JNI, vì cần thư viện native |
+| Đọc và thu nhỏ ảnh ở api | ImageIO của JDK 21 (đọc JPEG, PNG; ghi JPEG), cộng TwelveMonkeys ImageIO: `com.twelvemonkeys.imageio:imageio-jpeg` | 3.15.3, giấy phép BSD | `apps/api`, ở item đầu tiên tải ảnh; vào New Libraries của plan | ImageIO đọc lỗi một số JPEG của điện thoại (CMYK, ICC hỏng). TwelveMonkeys là Java thuần, không thêm thư viện native vào image Alpine của api. Không chọn libvips qua JNI, vì cần thư viện native. api không nhận WebP (NFR13), nên không cài `imageio-webp`; bạn bỏ nó ngày 2026-12-15 |
 | Nơi lưu ảnh | AWS S3, một bucket mỗi môi trường, qua AWS SDK for Java v2: BOM `software.amazon.awssdk:bom` và module `software.amazon.awssdk:s3`. Client đồng bộ, với `apache5-client` mặc định của SDK; bỏ `netty-nio-client`, chỉ client async cần, khỏi dependency | 2.59.11, phát hành ngày 2026-11-27; giấy phép Apache-2.0. Không dùng bản mới nhất 2.60.4: nó mới phát hành được 1 ngày, mà `dep-check` đòi ít nhất 14 ngày. Bạn chọn bản này ở cổng ② | `apps/api`, ở item đầu tiên lưu ảnh; vào New Libraries của plan | Bạn chọn S3 ngày 2026-12-12 (NFR19). Dùng SDK chính thức của AWS. Không dùng Spring Cloud AWS: api chỉ cần vài lệnh S3, và nó thêm một lớp cấu hình |
 | Nơi lưu ảnh ở máy, CI và E2E | Một thư mục ở máy, chọn bằng biến môi trường (NFR19) | Không gói | Không cài gì | Lane và E2E chạy không cần tài khoản AWS, và không thêm cổng nào cho lane |
 | Kho S3 giả cho test của api | S3Mock của Adobe, image Docker `adobe/s3mock`, chạy bằng `GenericContainer` của Testcontainers 2.0.5 có sẵn | 5.2.3; giấy phép Apache-2.0 | Chỉ trong test của `apps/api`; vào New Libraries của plan, để bạn duyệt cùng SDK | Integration test của code S3 không cần tài khoản AWS. Testcontainers chọn cổng ngẫu nhiên, nên các lane chạy song song không đụng nhau |
@@ -1138,3 +1156,17 @@ Không AC nào đổi số. Các AC đổi nội dung theo câu Q15–Q17:
 - AC16: thêm câu tóm tắt web tự dựng, có ví dụ; câu này không bắt buộc nằm trong màn hình đầu;
 - AC29: sitemap có danh sách tuyến ở các ngôn ngữ có tuyến hiện, thay cho 6 ngôn ngữ;
 - AC46: thêm tuyến "Sân bay Đà Nẵng → Đà Nẵng", và chữ của các tuyến thử theo bảng "Ví dụ" của mục SEO.
+
+Ngày 2026-12-14, trên PR #63 của PCAR-57, bạn chọn cách sửa 4 finding High của security và các finding của reviewer, và gộp hai yêu cầu cũ trên PCAR-57 (comment 11021 gửi sa, 11022 gửi ba) vào đó. sa đã ghi theo:
+- NFR13: các giới hạn đọc từ header hay cấu trúc của file trước khi giải mã (WebP chỉ lossy, 24 megapixel khi có alpha hay động; JPEG chỉ SOF0–SOF2, tối đa 64 scan, bộ đệm hệ số tối đa 64 MB; PNG 16 bit giải mã nhỏ hơn), hạn giờ giải mã, profile ICC hỏng, và chữ lỗi chung của admin;
+- NFR7: 150 MB là bộ nhớ của cả process, không chỉ heap;
+- plan: mục "Ảnh", phần Chuẩn hóa, API Contract "Ảnh", Testing, Task 5 và dòng rủi ro về bộ nhớ.
+
+Không AC nào đổi.
+
+Ngày 2026-12-15, trên PR #63 của PCAR-57, sau review vòng 2, bạn bỏ WebP, thêm giới hạn số marker segment của JPEG, và chọn chữ của admin cho ảnh bị từ chối. sa đã ghi theo:
+- NFR13: chỉ JPEG và PNG; giới hạn marker segment; dòng hướng dẫn dưới ô chọn ảnh và chữ của ba mã lỗi. WebP chỉ lossy và 24 megapixel của ngày 2026-12-14 không còn;
+- Tech Stack: dòng "Đọc và thu nhỏ ảnh ở api" bỏ `imageio-webp`;
+- plan: mục "Ảnh", phần Chuẩn hóa, API Contract "Ảnh", Testing, Task 5, New Libraries, dòng rủi ro về bộ nhớ, và Open Questions (câu Q2 đã trả lời).
+
+Còn ghi WebP, ở phần không phải của sa: quyết định "Ảnh" và AC41 của story Tuyến xe trong admin, và ADM-ROUT02.14, ADM-ROUT04.8 của `design.md`. Comment của sa trên PCAR-52 nêu chúng, để bạn quyết từng chỗ. Tới khi sửa, NFR13 thắng chữ cũ.
