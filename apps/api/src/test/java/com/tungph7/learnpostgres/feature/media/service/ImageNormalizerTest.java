@@ -223,6 +223,43 @@ class ImageNormalizerTest {
     assertThat(green(decode(result).getRGB(32, 32))).isBetween(124, 132);
   }
 
+  /**
+   * JPEG của security vòng 3: TwelveMonkeys đổi màu theo profile của APP2 sau lần gọi lại cuối của
+   * reader, nên hạn giờ không thấy, và LCMS tốn 42 giây. Bước 2 từ chối nó (PCAR-97).
+   */
+  @Test
+  void normalize_jpegWithAMultiProcessElementsProfile_isUnsupportedWithoutDecoding() {
+    byte[] source =
+        ImageFixtures.withJpegIccSegments(
+            ImageFixtures.jpeg(ImageFixtures.rgb(64, 64, (x, y) -> 0x808080)),
+            ImageFixtures.multiProcessElementsProfile(32_000));
+
+    assertRejectedWithoutAReader(source, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /**
+   * Profile CMYK của file vẫn được dùng: profile mẫu đổi chỗ cyan và magenta, nên ảnh ra khác hẳn
+   * với "Generic CMYK" mà TwelveMonkeys dùng khi không có profile. Profile chia 3 segment APP2.
+   */
+  @Test
+  void normalize_cmykJpegWithAnIccProfile_convertsItsColorsWithThatProfile() {
+    byte[] profile = ImageFixtures.swappedCyanMagentaCmykProfile();
+    // Nửa trái cyan (C = 100%), nửa phải magenta (M = 100%).
+    byte[] cmyk = ImageFixtures.cmykJpeg(32, 16, (x, y) -> x < 16 ? 0xFF000000 : 0x00FF0000);
+    byte[] source =
+        ImageFixtures.withJpegSegments(
+            cmyk, 0xE2, ImageFixtures.jpegIccPayloads(profile, profile.length / 3 + 1));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    int cyanInk = image.getRGB(4, 8);
+    assertThat(red(cyanInk)).as("red of C 100%").isGreaterThan(180);
+    assertThat(green(cyanInk)).as("green of C 100%").isLessThan(80);
+    int magentaInk = image.getRGB(28, 8);
+    assertThat(red(magentaInk)).as("red of M 100%").isLessThan(80);
+    assertThat(green(magentaInk)).as("green of M 100%").isGreaterThan(180);
+  }
+
   @Test
   void normalize_pngWithAnSrgbProfile_keepsItsColors() {
     byte[] source =

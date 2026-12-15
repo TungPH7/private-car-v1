@@ -12,7 +12,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,6 +36,7 @@ class JpegStructureTest {
   private static final int SOF2 = 0xC2;
   private static final int SOF3 = 0xC3;
   private static final int APP1 = 0xE1;
+  private static final int APP2 = 0xE2;
   private static final long SIXTY_FOUR_MEGABYTES = 64L * 1024 * 1024;
 
   // ==== Loại SOF (High 1 của security) ====================================
@@ -253,6 +256,109 @@ class JpegStructureTest {
 
   private static byte[] comments(int count) {
     return repeat(jpegSegment(0xFE, ImageFixtures.ascii("test")), count);
+  }
+
+  // ==== Profile ICC trong APP2 (High của security vòng 3, PCAR-97) =====================
+
+  /**
+   * File của security vòng 3 trên PR #63: JPEG 64 x 64, profile 252 KB với tag D2B0 kiểu
+   * multiProcessElements 32.000 phần tử trong 4 segment APP2. TwelveMonkeys đổi màu theo nó sau lần
+   * gọi lại cuối của reader, và LCMS tốn 42 giây.
+   */
+  @Test
+  void check_ofTheJpegOfSecurityWithAMultiProcessElementsProfile_isUnsupported() {
+    byte[] jpeg =
+        ImageFixtures.withJpegIccSegments(
+            smallJpeg(), ImageFixtures.multiProcessElementsProfile(32_000));
+
+    assertThat(jpeg.length).isBetween(250_000, 265_000);
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void check_ofAJpegWithAMultiProcessElementsProfileInOneSegment_isUnsupported() {
+    byte[] jpeg =
+        ImageFixtures.withJpegIcc(smallJpeg(), ImageFixtures.multiProcessElementsProfile(16));
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /**
+   * TwelveMonkeys 3.15.3 ghép các segment theo số thứ tự của chúng, không theo thứ tự trong file.
+   * Ghép theo thứ tự trong file thì bảng tag là rác, nên chỉ cách ghép theo số thấy tag D2B0.
+   */
+  @Test
+  void check_ofAMultiProcessElementsProfileWhoseSegmentsAreOutOfOrder_isUnsupported() {
+    List<byte[]> payloads =
+        ImageFixtures.jpegIccPayloads(
+            ImageFixtures.multiProcessElementsProfile(32_000),
+            ImageFixtures.MAX_ICC_BYTES_PER_SEGMENT);
+    List<byte[]> shuffled =
+        List.of(payloads.get(2), payloads.get(0), payloads.get(3), payloads.get(1));
+    byte[] inFileOrder =
+        concat(
+            shuffled.stream().map(p -> Arrays.copyOfRange(p, 14, p.length)).toArray(byte[][]::new));
+    assertThat(IccProfiles.tagTable(inFileOrder))
+        .isNotEqualTo(IccProfiles.TagTable.MULTI_PROCESS_ELEMENTS);
+
+    byte[] jpeg = ImageFixtures.withJpegSegments(smallJpeg(), APP2, shuffled);
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** Profile thường, như profile CMYK lớn của máy in, thường chia nhiều segment. */
+  @Test
+  void check_ofAnOrdinaryProfileInSeveralSegments_passes() {
+    byte[] profile = ImageFixtures.swappedCyanMagentaCmykProfile();
+    byte[] jpeg =
+        ImageFixtures.withJpegSegments(
+            smallJpeg(), APP2, ImageFixtures.jpegIccPayloads(profile, profile.length / 3 + 1));
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  /**
+   * Profile có bảng tag không đọc được: TwelveMonkeys bỏ qua nó như mọi profile hỏng, như trước.
+   */
+  @Test
+  void check_ofAProfileWhoseTagTableIsUnreadable_passes() {
+    byte[] profile = Arrays.copyOf(ImageFixtures.linearRgbProfile(), 200);
+    ByteBuffer.wrap(profile).putInt(128, 1000);
+
+    assertThatCode(() -> JpegStructure.check(ImageFixtures.withJpegIcc(smallJpeg(), profile)))
+        .doesNotThrowAnyException();
+  }
+
+  /** Chỉ segment APP2 bắt đầu bằng {@code ICC_PROFILE\0} là profile ICC, như với TwelveMonkeys. */
+  @Test
+  void check_ofAnotherApp2SegmentHoldingAMultiProcessElementsProfile_passes() {
+    byte[] profile = ImageFixtures.multiProcessElementsProfile(16);
+    byte[] jpeg =
+        ImageFixtures.withJpegSegment(
+            smallJpeg(), APP2, concat(ImageFixtures.ascii("FPXR\0\0\u0001\u0001"), profile));
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  /**
+   * TwelveMonkeys chỉ đọc profile trong các segment trước SOS đầu tiên, và libjpeg của JDK không
+   * thấy segment APP2 nào: TwelveMonkeys lọc chúng trước khi đưa file cho nó.
+   */
+  @Test
+  void check_doesNotLookForAnIccProfileAfterTheFirstScan() {
+    byte[] icc =
+        jpegSegment(
+            APP2,
+            concat(
+                ImageFixtures.ascii("ICC_PROFILE\0\u0001\u0001"),
+                ImageFixtures.multiProcessElementsProfile(16)));
+    byte[] jpeg = jpegOf(jpegSof(SOF0, 64, 64, 0x11), jpegScan(1), icc, JPEG_EOI);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  private static byte[] smallJpeg() {
+    return ImageFixtures.jpeg(ImageFixtures.rgb(64, 64, (x, y) -> ImageFixtures.RED));
   }
 
   // ==== Bộ đệm hệ số (High 3 của security, Medium 1 của reviewer) ===========

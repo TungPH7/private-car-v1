@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.zip.CRC32;
@@ -264,23 +265,28 @@ final class ImageFixtures {
   }
 
   /**
-   * Profile CMYK v2 lớp output, PCS XYZ, chỉ có A2B0 kiểu {@code mft2} với lưới 2 điểm mỗi kênh. Nó
-   * đổi chỗ cyan và magenta, để test thấy profile được dùng: C 100% ra màu magenta, M 100% ra cyan.
+   * Profile CMYK v2 lớp output, PCS XYZ, với A2B0 và B2A0 kiểu {@code mft2}, lưới 2 điểm mỗi kênh.
+   * A2B0 đổi chỗ cyan và magenta, để test thấy profile được dùng: C 100% ra màu magenta, M 100% ra
+   * cyan. B2A0 chỉ để LCMS nối được profile theo cả hai chiều, như TwelveMonkeys kiểm: mọi màu ra
+   * CMYK 0, trừ XYZ 0 ra K 100%.
    */
   static byte[] swappedCyanMagentaCmykProfile() {
     Map<String, byte[]> tags = new LinkedHashMap<>();
     tags.put("wtpt", xyz(D50));
     tags.put(
         "A2B0",
-        cmykToXyzLut(
-            (c, m, y, k) ->
-                new double[] {(1 - m) * (1 - k), (1 - c) * (1 - k), (1 - y) * (1 - k)}));
+        lut16(
+            4,
+            3,
+            cmyk -> {
+              double ink = 1 - cmyk[3];
+              return pcsXyz(
+                  new double[] {(1 - cmyk[1]) * ink, (1 - cmyk[0]) * ink, (1 - cmyk[2]) * ink});
+            }));
+    tags.put(
+        "B2A0",
+        lut16(3, 4, xyz -> new int[] {0, 0, 0, xyz[0] + xyz[1] + xyz[2] == 0 ? 0xFFFF : 0}));
     return iccProfile("prtr", "CMYK", ICC_V2, tags);
-  }
-
-  /** Màu RGB tuyến tính của một góc CMYK, mỗi kênh 0 hay 1. */
-  interface CmykCorner {
-    double[] linearRgb(int c, int m, int y, int k);
   }
 
   /**
@@ -376,44 +382,51 @@ final class ImageFixtures {
   }
 
   /**
-   * Tag kiểu {@code mft2} từ CMYK sang XYZ: lưới 2 điểm mỗi kênh, bảng vào và ra tuyến tính, ma
-   * trận đơn vị. Mỗi góc của lưới là XYZ (D50) của màu RGB tuyến tính {@code corner}.
+   * Tag kiểu {@code mft2} (lut16): lưới 2 điểm mỗi kênh vào, bảng vào và ra tuyến tính, ma trận đơn
+   * vị. Góc của lưới có mỗi kênh vào 0 hay 1, kênh vào đầu đổi chậm nhất, và ra các giá trị 16 bit
+   * {@code corner(góc)}.
    */
-  private static byte[] cmykToXyzLut(CmykCorner corner) {
-    ByteBuffer tag = ByteBuffer.allocate(52 + 4 * 2 * 2 + 16 * 3 * 2 + 3 * 2 * 2);
-    tag.put(ascii("mft2")).putInt(0).put((byte) 4).put((byte) 3).put((byte) 2).put((byte) 0);
+  private static byte[] lut16(int inputs, int outputs, Function<int[], int[]> corner) {
+    int corners = 1 << inputs;
+    ByteBuffer tag = ByteBuffer.allocate(52 + (inputs + corners * outputs + outputs) * 2 * 2);
+    tag.put(ascii("mft2")).putInt(0);
+    tag.put((byte) inputs).put((byte) outputs).put((byte) 2).put((byte) 0);
     for (int i = 0; i < 9; i++) {
       tag.putInt(i % 4 == 0 ? s15Fixed16(1) : 0);
     }
     tag.putShort((short) 2).putShort((short) 2);
-    for (int channel = 0; channel < 4; channel++) {
+    for (int channel = 0; channel < inputs; channel++) {
       tag.putShort((short) 0).putShort((short) 0xFFFF);
     }
-    for (int c = 0; c < 2; c++) {
-      for (int m = 0; m < 2; m++) {
-        for (int y = 0; y < 2; y++) {
-          for (int k = 0; k < 2; k++) {
-            double[] rgb = corner.linearRgb(c, m, y, k);
-            for (double[] row : SRGB_TO_XYZ_ROWS) {
-              double value = row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2];
-              tag.putShort((short) Math.min(0xFFFF, Math.round(value * 0x8000)));
-            }
-          }
-        }
+    for (int index = 0; index < corners; index++) {
+      int[] point = new int[inputs];
+      for (int channel = 0; channel < inputs; channel++) {
+        point[channel] = (index >> (inputs - 1 - channel)) & 1;
+      }
+      for (int value : corner.apply(point)) {
+        tag.putShort((short) value);
       }
     }
-    for (int channel = 0; channel < 3; channel++) {
+    for (int channel = 0; channel < outputs; channel++) {
       tag.putShort((short) 0).putShort((short) 0xFFFF);
     }
     return tag.array();
   }
 
-  /** Ma trận từ RGB tuyến tính sang XYZ (D50) của sRGB, theo hàng X, Y, Z. */
-  private static final double[][] SRGB_TO_XYZ_ROWS = {
-    {SRGB_COLORANTS[0][0], SRGB_COLORANTS[1][0], SRGB_COLORANTS[2][0]},
-    {SRGB_COLORANTS[0][1], SRGB_COLORANTS[1][1], SRGB_COLORANTS[2][1]},
-    {SRGB_COLORANTS[0][2], SRGB_COLORANTS[1][2], SRGB_COLORANTS[2][2]}
-  };
+  /**
+   * XYZ (D50) của màu RGB tuyến tính {@code rgb}, mã hóa PCS XYZ 16 bit của lut16: 1,0 là 0x8000.
+   */
+  private static int[] pcsXyz(double[] rgb) {
+    int[] encoded = new int[3];
+    for (int i = 0; i < 3; i++) {
+      double value = 0;
+      for (int primary = 0; primary < 3; primary++) {
+        value += SRGB_COLORANTS[primary][i] * rgb[primary];
+      }
+      encoded[i] = (int) Math.min(0xFFFF, Math.round(value * 0x8000));
+    }
+    return encoded;
+  }
 
   private static int s15Fixed16(double value) {
     return (int) Math.round(value * 0x10000);
