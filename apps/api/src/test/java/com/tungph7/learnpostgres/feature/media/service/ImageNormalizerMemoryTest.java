@@ -4,13 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,20 +17,29 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Bộ nhớ của một ảnh (NFR7 của PCAR-52): 150 MB là bộ nhớ của cả process, heap cộng bộ nhớ native
- * mà decoder cấp ngoài heap, như bộ đệm hệ số của libjpeg.
+ * Bộ nhớ của một ảnh (NFR7 của PCAR-52): 150 MB là bộ nhớ của cả process, heap cộng bộ nhớ ngoài
+ * heap mà decoder cấp, như bộ đệm hệ số của libjpeg.
  *
- * <p>Mỗi ảnh chuẩn hóa trong một JVM con {@code -Xms150m -Xmx150m -XX:+AlwaysPreTouch} và G1
- * ({@link MemoryProbe}). Ca đạt khi không hết heap, và, ở máy có {@code /proc} như CI Linux, ảnh
- * vẫn chuẩn hóa được trong heap 150 MB trừ phần tăng của {@code VmHWM} đo được: heap mà ảnh cần
- * cộng bộ nhớ native không quá 150 MB. Ở máy không có {@code /proc}, như Windows, phần đo process
- * được bỏ qua, và phần heap vẫn chạy.
+ * <p>Mỗi ca chuẩn hóa ảnh trong JVM con có {@code -Xms} bằng {@code -Xmx}, {@code
+ * -XX:+AlwaysPreTouch} và G1 ({@link MemoryProbe}):
+ *
+ * <ol>
+ *   <li>Lần 1, heap 150 MB: ảnh ra đúng cỡ. Ở máy có {@code /proc}, như CI Linux, lần này cũng đo
+ *       bộ nhớ ngoài heap N của lần chuẩn hóa.
+ *   <li>Lần 2, khi đo được N: chuẩn hóa lại cùng file trong heap 150 MB trừ N. Ca đạt khi cả hai
+ *       lần không hết heap và ra ảnh đúng cỡ: heap mà ảnh cần cộng N không quá 150 MB. Ở máy không
+ *       có {@code /proc}, như Windows, chỉ lần 1 chạy.
+ * </ol>
+ *
+ * <p>Mỗi JVM con có hạn {@value #PROBE_TIMEOUT_SECONDS} giây ({@link ChildJvm}): quá hạn thì nó bị
+ * dừng và ca fail, không để build treo.
  */
 class ImageNormalizerMemoryTest {
 
   private static final long BUDGET_MEGABYTES = 150;
   private static final long MEGABYTE = 1024 * 1024;
   private static final long PROBE_TIMEOUT_SECONDS = 180;
+  private static final Duration PROBE_TIMEOUT = Duration.ofSeconds(PROBE_TIMEOUT_SECONDS);
   private static final List<String> JVM_OPTIONS =
       List.of("-XX:+AlwaysPreTouch", "-XX:+UseG1GC", "-Djava.awt.headless=true");
 
@@ -131,24 +139,24 @@ class ImageNormalizerMemoryTest {
     assertThat(probe(file, heapMegabytes).size()).isEqualTo(size);
   }
 
-  /** Chuẩn hóa {@code file} trong một JVM con có heap {@code heapMegabytes} MB. */
-  private static Probe probe(Path file, long heapMegabytes)
-      throws IOException, InterruptedException {
-    Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-    List<String> command = new ArrayList<>(List.of(java.toString()));
-    command.add("-Xms" + heapMegabytes + "m");
-    command.add("-Xmx" + heapMegabytes + "m");
-    command.addAll(JVM_OPTIONS);
-    command.addAll(
-        List.of(
-            "-cp",
-            System.getProperty("java.class.path"),
-            MemoryProbe.class.getName(),
-            file.toString()));
-    Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-    String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    assertThat(process.waitFor(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)).as("probe ended").isTrue();
-    assertThat(process.exitValue())
+  /**
+   * Chuẩn hóa {@code file} trong một JVM con có heap {@code heapMegabytes} MB, trong hạn {@value
+   * #PROBE_TIMEOUT_SECONDS} giây.
+   */
+  private Probe probe(Path file, long heapMegabytes) throws IOException, InterruptedException {
+    List<String> options = new ArrayList<>();
+    options.add("-Xms" + heapMegabytes + "m");
+    options.add("-Xmx" + heapMegabytes + "m");
+    options.addAll(JVM_OPTIONS);
+    ChildJvm.Result result =
+        ChildJvm.run(
+            options,
+            MemoryProbe.class,
+            List.of(file.toString()),
+            dir.resolve("probe-" + heapMegabytes + "m.txt"),
+            PROBE_TIMEOUT);
+    String output = result.output();
+    assertThat(result.exitCode())
         .as("exit code with a %d MB heap; output:%n%s", heapMegabytes, output)
         .isZero();
     List<String> lines = output.strip().lines().toList();
