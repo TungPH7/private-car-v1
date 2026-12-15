@@ -12,6 +12,10 @@ import com.tungph7.learnpostgres.common.error.ErrorCode;
  *       lấy mẫu (High 1 của security trên PR #63);
  *   <li>tối đa {@value #MAX_SCANS} scan: mỗi scan của JPEG progressive là một lượt giải mã cả ảnh
  *       (High 4);
+ *   <li>tối đa {@value #MAX_SEGMENTS} marker segment trước SOS đầu tiên, và {@value #MAX_SEGMENTS}
+ *       từ đó tới EOI: TwelveMonkeys giữ mọi segment trước SOS đầu tiên trên heap, và mỗi DHT, dù
+ *       rỗng, thành một bảng khoảng 55 KB (High 1 của security vòng 2). Không đếm SOS, đã có giới
+ *       hạn riêng; RSTn và TEM, không có độ dài; và marker lạ bị bỏ qua như byte rác;
  *   <li>bộ đệm hệ số tối đa 64 MB khi libjpeg cần nó: JPEG progressive, hay tuần tự nhiều scan.
  *       libjpeg giữ hệ số của cả ảnh gốc ở bộ nhớ native, ngoài heap, và source subsampling không
  *       làm bộ đệm này nhỏ đi (High 3, Medium 1 của reviewer).
@@ -32,6 +36,12 @@ import com.tungph7.learnpostgres.common.error.ErrorCode;
 final class JpegStructure {
 
   static final int MAX_SCANS = 64;
+
+  /**
+   * Tối đa của marker segment trước SOS đầu tiên, và từ SOS đầu tiên tới EOI. Segment là mỗi marker
+   * có độ dài, trừ SOS (High 1 của security vòng 2 trên PR #63).
+   */
+  static final int MAX_SEGMENTS = 64;
 
   /** 64 MB, 64 × 2²⁰ byte. */
   static final long MAX_COEFFICIENT_BYTES = 64L * 1024 * 1024;
@@ -81,9 +91,10 @@ final class JpegStructure {
   private JpegStructure() {}
 
   /**
-   * @throws BadRequestException {@code IMAGE_TYPE_UNSUPPORTED} với SOF khác SOF0, SOF1, SOF2 hay
-   *     hơn {@value #MAX_SCANS} scan; {@code IMAGE_DIMENSIONS_TOO_LARGE} khi bộ đệm hệ số vượt 64
-   *     MB; {@code IMAGE_UNREADABLE} khi không có SOF trước SOS, hay SOF mà libjpeg từ chối
+   * @throws BadRequestException {@code IMAGE_TYPE_UNSUPPORTED} với SOF khác SOF0, SOF1, SOF2, hơn
+   *     {@value #MAX_SCANS} scan, hay hơn {@value #MAX_SEGMENTS} marker segment trước SOS đầu tiên
+   *     hay từ đó tới EOI; {@code IMAGE_DIMENSIONS_TOO_LARGE} khi bộ đệm hệ số vượt 64 MB; {@code
+   *     IMAGE_UNREADABLE} khi không có SOF trước SOS, hay SOF mà libjpeg từ chối
    */
   static void check(byte[] jpeg) {
     int[] samplings = null;
@@ -91,6 +102,7 @@ final class JpegStructure {
     int height = 0;
     boolean progressive = false;
     int scans = 0;
+    int segments = 0;
     boolean firstScanHasEveryComponent = true;
 
     int pos = FIRST_MARKER;
@@ -116,15 +128,7 @@ final class JpegStructure {
       }
       int payload = pos + LENGTH_BYTES;
       int end = Math.min(pos + length, jpeg.length);
-      if (isFrame(marker)) {
-        requireSupportedFrame(marker);
-        if (samplings == null) {
-          samplings = samplingsOf(jpeg, payload, end);
-          height = uint16(jpeg, payload + LINES_OFFSET);
-          width = uint16(jpeg, payload + SAMPLES_OFFSET);
-          progressive = marker == SOF2;
-        }
-      } else if (marker == SOS) {
+      if (marker == SOS) {
         if (samplings == null) {
           throw unreadable("The JPEG has a scan before its frame header.");
         }
@@ -133,8 +137,21 @@ final class JpegStructure {
           throw new BadRequestException(
               ErrorCode.IMAGE_TYPE_UNSUPPORTED, "The JPEG has more than " + MAX_SCANS + " scans.");
         }
-        if (scans == 1 && payload < end) {
-          firstScanHasEveryComponent = unsigned(jpeg[payload]) >= samplings.length;
+        if (scans == 1) {
+          segments = 0;
+          firstScanHasEveryComponent =
+              payload >= end || unsigned(jpeg[payload]) >= samplings.length;
+        }
+      } else {
+        segments = oneMoreSegment(segments, scans > 0);
+        if (isFrame(marker)) {
+          requireSupportedFrame(marker);
+          if (samplings == null) {
+            samplings = samplingsOf(jpeg, payload, end);
+            height = uint16(jpeg, payload + LINES_OFFSET);
+            width = uint16(jpeg, payload + SAMPLES_OFFSET);
+            progressive = marker == SOF2;
+          }
         }
       }
       pos = end;
@@ -153,6 +170,22 @@ final class JpegStructure {
                 + " bytes of coefficients to decode its scans: the most is 64 MB.");
       }
     }
+  }
+
+  /**
+   * @param segments số segment đã đếm trong phần hiện tại của file: trước SOS đầu tiên, hay từ nó
+   * @return {@code segments + 1}, khi nó không quá {@value #MAX_SEGMENTS}
+   */
+  private static int oneMoreSegment(int segments, boolean inScans) {
+    if (segments >= MAX_SEGMENTS) {
+      throw new BadRequestException(
+          ErrorCode.IMAGE_TYPE_UNSUPPORTED,
+          "The JPEG has more than "
+              + MAX_SEGMENTS
+              + " marker segments "
+              + (inScans ? "from its first scan to its end." : "before its first scan."));
+    }
+    return segments + 1;
   }
 
   /**

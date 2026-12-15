@@ -167,7 +167,8 @@ public enum ErrorCode {
   // lỗi chung, không nêu giới hạn nào (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm cùng API tải
   // lên. Mọi giới hạn được kiểm từ header hay cấu trúc của file, trước khi giải mã.
   // Các byte đầu không phải JPEG, PNG hay WebP (đuôi file và Content-Type không được tin); JPEG có
-  // SOF khác SOF0, SOF1, SOF2, hay hơn 64 scan; WebP có chunk VP8L, hay chunk ALPH nén.
+  // SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu tiên hay từ đó
+  // tới EOI; WebP có chunk VP8L, hay chunk ALPH nén.
   IMAGE_TYPE_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Image type not supported"),
   // Trên 50 megapixel hay cạnh dài trên 10.000 px; WebP có alpha hay WebP động trên 24 megapixel;
   // JPEG progressive, hay tuần tự nhiều scan, có bộ đệm hệ số trên 64 MB.

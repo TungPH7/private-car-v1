@@ -23,7 +23,8 @@ import com.tungph7.learnpostgres.common.error.ErrorCode;
 
 /**
  * Cấu trúc của JPEG, đọc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa của plan PCAR-52, bước 2):
- * loại SOF, số scan và bộ đệm hệ số. Mọi file là header tự tạo, không có ảnh của ai.
+ * loại SOF, số scan, số marker segment và bộ đệm hệ số. Mọi file là header tự tạo, không có ảnh của
+ * ai.
  */
 class JpegStructureTest {
 
@@ -161,6 +162,102 @@ class JpegStructureTest {
     byte[] jpeg = jpegOf(jpegSof(SOF2, 64, 64, 0x11), jpegScans(64), fill, jpegScan(1), JPEG_EOI);
 
     assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  // ==== Số marker segment (High 1 của security vòng 2) =========================
+
+  @Test
+  void check_of64SegmentsBeforeTheFirstScan_passes() {
+    byte[] jpeg = jpegOf(jpegSof(SOF0, 64, 64, 0x11), comments(63), jpegScan(1), JPEG_EOI);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void check_of65SegmentsBeforeTheFirstScan_isUnsupported() {
+    byte[] jpeg = jpegOf(jpegSof(SOF0, 64, 64, 0x11), comments(64), jpegScan(1), JPEG_EOI);
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  @Test
+  void check_of64SegmentsFromTheFirstScanToTheEnd_passes() {
+    byte[] jpeg = jpegOf(jpegSof(SOF0, 64, 64, 0x11), jpegScan(1), comments(64), JPEG_EOI);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void check_of65SegmentsFromTheFirstScanToTheEnd_isUnsupported() {
+    byte[] jpeg = jpegOf(jpegSof(SOF0, 64, 64, 0x11), jpegScan(1), comments(65), JPEG_EOI);
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** Encoder thường ghi một DHT trước mỗi scan: JPEG 64 scan thì 63 DHT sau SOS đầu tiên. */
+  @Test
+  void check_of64ScansEachAfterAHuffmanTable_passes() {
+    byte[] table = jpegSegment(0xC4, new byte[17]);
+    byte[] scans = jpegScan(1);
+    for (int i = 1; i < 64; i++) {
+      scans = concat(scans, table, jpegScan(1));
+    }
+    byte[] jpeg = jpegOf(jpegSof(SOF2, 64, 64, 0x11), comments(63), scans, JPEG_EOI);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  /**
+   * Trong dữ liệu của scan, RSTn, TEM và {@code FF 00} không phải marker; trước SOS đầu tiên,
+   * marker lạ bị bỏ qua như byte rác. Không cái nào là segment.
+   */
+  @Test
+  void check_doesNotCountRestartMarkersStuffedBytesOrSkippedMarkersAsSegments() {
+    byte[] junk = repeat(new byte[] {(byte) 0xFF, 0x02}, 100);
+    byte[] data =
+        repeat(new byte[] {(byte) 0xFF, (byte) 0xD5, (byte) 0xFF, 0x01, (byte) 0xFF, 0}, 100);
+    byte[] jpeg =
+        jpegOf(junk, jpegSof(SOF0, 64, 64, 0x11), comments(63), jpegScan(1), data, JPEG_EOI);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void check_doesNotCountTheSegmentsOfAThumbnailInApp1OrOfAnImageAfterTheEnd() {
+    byte[] thumbnail = jpegOf(jpegSof(SOF0, 160, 120, 0x11), comments(100), jpegScan(1), JPEG_EOI);
+    byte[] exif = jpegSegment(APP1, concat(ImageFixtures.ascii("Exif\0\0"), thumbnail));
+    byte[] jpeg =
+        jpegOf(exif, jpegSof(SOF0, 64, 64, 0x11), comments(62), jpegScan(1), JPEG_EOI, thumbnail);
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  /** File của security vòng 2: 48 KB, làm JVM của api thoát vì hết heap. */
+  @Test
+  void check_ofTwelveThousandEmptyHuffmanTables_isUnsupported() {
+    byte[] jpeg = ImageFixtures.jpegAfterEmptySegments(0xC4, 12_000);
+
+    assertThat(jpeg.length).isBetween(48_000, 49_000);
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** File của security vòng 2: 10 MB, lên 537 MB heap khi TwelveMonkeys đọc rộng và cao. */
+  @Test
+  void check_ofTenMegabytesOfEmptyComments_isUnsupported() {
+    byte[] jpeg = ImageFixtures.jpegAfterEmptySegments(0xFE, 2_500_000);
+
+    assertThat(jpeg.length).isGreaterThan(10_000_000);
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  private static byte[] comments(int count) {
+    return repeat(jpegSegment(0xFE, ImageFixtures.ascii("test")), count);
+  }
+
+  private static byte[] repeat(byte[] part, int count) {
+    byte[][] parts = new byte[count][];
+    Arrays.fill(parts, part);
+    return concat(parts);
   }
 
   // ==== Bộ đệm hệ số (High 3 của security, Medium 1 của reviewer) ===========

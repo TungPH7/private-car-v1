@@ -326,6 +326,22 @@ final class ImageFixtures {
     return concat(jpegSegment(0xDA, scan.array()), new byte[] {0x12, 0x34});
   }
 
+  /**
+   * Như hai file của security ở vòng 2 trên PR #63: SOI, {@code count} segment rỗng {@code FF
+   * marker 00 02}, rồi các segment và scan của một JPEG xám 8 x 8 do ImageIO viết.
+   */
+  static byte[] jpegAfterEmptySegments(int marker, int count) {
+    byte[] empty = {(byte) 0xFF, (byte) marker, 0, 2};
+    byte[] gray = jpeg(new BufferedImage(8, 8, BufferedImage.TYPE_BYTE_GRAY));
+    ByteArrayOutputStream out = new ByteArrayOutputStream(count * empty.length + gray.length);
+    out.writeBytes(JPEG_SOI);
+    for (int i = 0; i < count; i++) {
+      out.writeBytes(empty);
+    }
+    out.write(gray, JPEG_SOI.length, gray.length - JPEG_SOI.length);
+    return out.toByteArray();
+  }
+
   /** {@code count} scan của một thành phần, nối nhau. */
   static byte[] jpegScans(int count) {
     byte[][] scans = new byte[count][];

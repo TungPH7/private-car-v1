@@ -494,6 +494,40 @@ class ImageNormalizerTest {
   }
 
   @Test
+  void normalize_jpegWith64SegmentsBeforeItsFirstScan_isDecoded() {
+    NormalizedImage result = normalizer.normalize(jpegWithSegmentsBeforeItsScan(64));
+
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(colorAt(decode(result), 32, 16)).isEqualTo(RED);
+  }
+
+  @Test
+  void normalize_jpegWith65SegmentsBeforeItsFirstScan_isUnsupportedWithoutDecoding() {
+    assertRejectedWithoutAReader(
+        jpegWithSegmentsBeforeItsScan(65), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** Hai file của security vòng 2 trên PR #63, tự tạo lại: 48 KB và 10 MB. */
+  @ParameterizedTest(name = "{1} empty segments FF {0}")
+  @CsvSource({"C4, 12000", "FE, 2500000"})
+  void normalize_jpegWithThousandsOfEmptySegments_isUnsupportedWithoutDecoding(
+      String marker, int count) {
+    byte[] source = ImageFixtures.jpegAfterEmptySegments(Integer.parseInt(marker, 16), count);
+
+    assertRejectedWithoutAReader(source, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** JPEG của ImageIO, với COM chèn thêm cho đủ {@code segments} segment trước SOS. */
+  private static byte[] jpegWithSegmentsBeforeItsScan(int segments) {
+    byte[] jpeg = ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> RED));
+    int written = markersOf(jpeg).size() - 1; // trừ SOS
+    for (int i = written; i < segments; i++) {
+      jpeg = ImageFixtures.withJpegSegment(jpeg, 0xFE, ascii("test"));
+    }
+    return jpeg;
+  }
+
+  @Test
   void normalize_jpegRejectedByItsStructure_isRejectedWithoutWaitingForASlot() {
     Semaphore slots = new Semaphore(2);
     slots.acquireUninterruptibly(2);
@@ -784,6 +818,17 @@ class ImageNormalizerTest {
 
   private void assertRejected(byte[] source, ErrorCode code) {
     assertRejected(normalizer, source, code);
+  }
+
+  /**
+   * Mọi chỗ xử lý đều bận, và không chờ chỗ nào: reader chỉ được lấy sau khi có chỗ, nên lỗi {@code
+   * code}, không phải 503, là file bị từ chối trước khi gọi reader nào.
+   */
+  private static void assertRejectedWithoutAReader(byte[] source, ErrorCode code) {
+    ImageNormalizer busy =
+        new ImageNormalizer(new Semaphore(0), Duration.ZERO, ImageNormalizer.DECODE_DEADLINE);
+
+    assertRejected(busy, source, code);
   }
 
   private static void assertRejected(ImageNormalizer normalizer, byte[] source, ErrorCode code) {
