@@ -57,7 +57,8 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
  *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng.
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
- *       phần trong suốt. Profile ICC hỏng của PNG thì giữ màu.
+ *       phần trong suốt. Profile ICC hỏng của PNG, hay có multiProcessElements ({@link
+ *       IccProfiles}), thì giữ màu; JPEG có profile như vậy đã bị bước 2 từ chối.
  *   <li>Thu nhỏ để cạnh dài ≤ {@value #TARGET_LONG_SIDE} px, rồi ghi JPEG chất lượng 0,82. Ảnh ra
  *       là ảnh mới: không EXIF, GPS, XMP, ICC hay comment nào của file vào đi theo.
  * </ol>
@@ -166,7 +167,12 @@ public class ImageNormalizer {
     if (format != ImageFormat.PNG) {
       return upright;
     }
-    return ImageChunks.pngIccProfile(bytes).map(p -> toSrgb(upright, p)).orElse(upright);
+    // Profile có multiProcessElements, hay có bảng tag không đọc được, thì giữ màu như không có
+    // profile: LCMS không dừng được giữa chừng, và toSrgb chạy ngoài hạn giờ giải mã (PCAR-97).
+    return ImageChunks.pngIccProfile(bytes)
+        .filter(p -> IccProfiles.tagTable(p) == IccProfiles.TagTable.ORDINARY)
+        .map(p -> toSrgb(upright, p))
+        .orElse(upright);
   }
 
   /**

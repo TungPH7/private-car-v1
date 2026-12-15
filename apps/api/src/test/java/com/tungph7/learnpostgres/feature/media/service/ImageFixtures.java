@@ -15,7 +15,12 @@ import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
@@ -220,6 +225,200 @@ final class ImageFixtures {
     return ICC_Profile.getInstance(ColorSpace.CS_LINEAR_RGB).getData();
   }
 
+  // ==== Profile ICC dựng bằng code ======================================
+
+  /** Colorant của sRGB, đã đổi về D50: rXYZ, gXYZ, bXYZ. */
+  static final double[][] SRGB_COLORANTS = {
+    {0.4361, 0.2225, 0.0139}, {0.3851, 0.7169, 0.0971}, {0.1431, 0.0606, 0.7141}
+  };
+
+  /** Colorant của Display P3, đã đổi về D50 như profile Display P3 của Apple. */
+  static final double[][] DISPLAY_P3_COLORANTS = {
+    {0.5151, 0.2412, -0.0011}, {0.2920, 0.6922, 0.0419}, {0.1571, 0.0666, 0.7841}
+  };
+
+  private static final double[] D50 = {0.9642, 1.0, 0.8249};
+  private static final int ICC_V4 = 0x0430_0000;
+  private static final int ICC_V2 = 0x0210_0000;
+
+  /**
+   * Profile display RGB v4 như của security vòng 3 trên PR #63: matrix/TRC của sRGB với đường cong
+   * tuyến tính, và tag {@code D2B0} kiểu multiProcessElements ({@code mpet}) có {@code elements}
+   * phần tử {@code matf} 3 x 3 đơn vị. Mọi vị trí trong bảng của nó trỏ cùng một ma trận, nên mỗi
+   * phần tử chỉ tốn 8 byte.
+   */
+  static byte[] multiProcessElementsProfile(int elements) {
+    Map<String, byte[]> tags = displayRgbTags(SRGB_COLORANTS, linearCurve());
+    tags.put("D2B0", multiProcessElements(elements));
+    return iccProfile("mntr", "RGB ", ICC_V4, tags);
+  }
+
+  /** Profile display RGB v4 có colorant {@code colorants} và đường cong {@code curve} chung. */
+  static byte[] displayRgbProfile(double[][] colorants, byte[] curve) {
+    return iccProfile("mntr", "RGB ", ICC_V4, displayRgbTags(colorants, curve));
+  }
+
+  /** Display P3: colorant của P3 và đường cong của sRGB, như profile của Apple. */
+  static byte[] displayP3Profile() {
+    return displayRgbProfile(DISPLAY_P3_COLORANTS, srgbCurve());
+  }
+
+  /**
+   * Profile CMYK v2 lớp output, PCS XYZ, chỉ có A2B0 kiểu {@code mft2} với lưới 2 điểm mỗi kênh. Nó
+   * đổi chỗ cyan và magenta, để test thấy profile được dùng: C 100% ra màu magenta, M 100% ra cyan.
+   */
+  static byte[] swappedCyanMagentaCmykProfile() {
+    Map<String, byte[]> tags = new LinkedHashMap<>();
+    tags.put("wtpt", xyz(D50));
+    tags.put(
+        "A2B0",
+        cmykToXyzLut(
+            (c, m, y, k) ->
+                new double[] {(1 - m) * (1 - k), (1 - c) * (1 - k), (1 - y) * (1 - k)}));
+    return iccProfile("prtr", "CMYK", ICC_V2, tags);
+  }
+
+  /** Màu RGB tuyến tính của một góc CMYK, mỗi kênh 0 hay 1. */
+  interface CmykCorner {
+    double[] linearRgb(int c, int m, int y, int k);
+  }
+
+  /**
+   * Profile ICC: header 128 byte, số tag, bảng tag, rồi dữ liệu của mỗi tag, căn 4 byte. Tag dùng
+   * chung một mảng dữ liệu thì chung offset, như rTRC, gTRC và bTRC của nhiều profile thật.
+   */
+  static byte[] iccProfile(
+      String deviceClass, String colorSpace, int version, Map<String, byte[]> tags) {
+    int tableEnd = 128 + 4 + 12 * tags.size();
+    Map<byte[], Integer> offsets = new IdentityHashMap<>();
+    ByteArrayOutputStream data = new ByteArrayOutputStream();
+    for (byte[] tag : tags.values()) {
+      if (!offsets.containsKey(tag)) {
+        offsets.put(tag, tableEnd + data.size());
+        data.writeBytes(tag);
+        data.writeBytes(new byte[(4 - tag.length % 4) % 4]);
+      }
+    }
+    ByteBuffer profile = ByteBuffer.allocate(tableEnd + data.size());
+    profile.putInt(profile.capacity()).putInt(0).putInt(version);
+    profile.put(ascii(deviceClass)).put(ascii(colorSpace)).put(ascii("XYZ "));
+    profile.position(36);
+    profile.put(ascii("acsp"));
+    profile.position(68);
+    for (double value : D50) {
+      profile.putInt(s15Fixed16(value));
+    }
+    profile.position(128);
+    profile.putInt(tags.size());
+    for (Map.Entry<String, byte[]> tag : tags.entrySet()) {
+      profile
+          .put(ascii(tag.getKey()))
+          .putInt(offsets.get(tag.getValue()))
+          .putInt(tag.getValue().length);
+    }
+    profile.put(data.toByteArray());
+    return profile.array();
+  }
+
+  private static Map<String, byte[]> displayRgbTags(double[][] colorants, byte[] curve) {
+    Map<String, byte[]> tags = new LinkedHashMap<>();
+    tags.put("wtpt", xyz(D50));
+    tags.put("rXYZ", xyz(colorants[0]));
+    tags.put("gXYZ", xyz(colorants[1]));
+    tags.put("bXYZ", xyz(colorants[2]));
+    tags.put("rTRC", curve);
+    tags.put("gTRC", curve);
+    tags.put("bTRC", curve);
+    return tags;
+  }
+
+  /** Tag kiểu {@code XYZ }: một giá trị XYZ. */
+  static byte[] xyz(double[] value) {
+    ByteBuffer tag = ByteBuffer.allocate(20);
+    tag.put(ascii("XYZ ")).putInt(0);
+    for (double component : value) {
+      tag.putInt(s15Fixed16(component));
+    }
+    return tag.array();
+  }
+
+  /** Tag kiểu {@code curv} không có điểm nào: đường cong đồng nhất, tuyến tính. */
+  static byte[] linearCurve() {
+    return ByteBuffer.allocate(12).put(ascii("curv")).putInt(0).putInt(0).array();
+  }
+
+  /** Tag kiểu {@code para}, hàm số 3: đường cong của sRGB. */
+  static byte[] srgbCurve() {
+    ByteBuffer tag = ByteBuffer.allocate(32);
+    tag.put(ascii("para")).putInt(0).putShort((short) 3).putShort((short) 0);
+    for (double parameter : new double[] {2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045}) {
+      tag.putInt(s15Fixed16(parameter));
+    }
+    return tag.array();
+  }
+
+  /**
+   * Tag kiểu multiProcessElements: 3 kênh vào, 3 kênh ra, {@code elements} phần tử, mọi vị trí trỏ
+   * cùng một phần tử {@code matf} 3 x 3 đơn vị, offset tính từ đầu tag.
+   */
+  static byte[] multiProcessElements(int elements) {
+    int matrixAt = 16 + 8 * elements;
+    ByteBuffer tag = ByteBuffer.allocate(matrixAt + 60);
+    tag.put(ascii("mpet")).putInt(0).putShort((short) 3).putShort((short) 3).putInt(elements);
+    for (int i = 0; i < elements; i++) {
+      tag.putInt(matrixAt).putInt(60);
+    }
+    tag.put(ascii("matf")).putInt(0).putShort((short) 3).putShort((short) 3);
+    for (float value : new float[] {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}) {
+      tag.putFloat(value);
+    }
+    return tag.array();
+  }
+
+  /**
+   * Tag kiểu {@code mft2} từ CMYK sang XYZ: lưới 2 điểm mỗi kênh, bảng vào và ra tuyến tính, ma
+   * trận đơn vị. Mỗi góc của lưới là XYZ (D50) của màu RGB tuyến tính {@code corner}.
+   */
+  private static byte[] cmykToXyzLut(CmykCorner corner) {
+    ByteBuffer tag = ByteBuffer.allocate(52 + 4 * 2 * 2 + 16 * 3 * 2 + 3 * 2 * 2);
+    tag.put(ascii("mft2")).putInt(0).put((byte) 4).put((byte) 3).put((byte) 2).put((byte) 0);
+    for (int i = 0; i < 9; i++) {
+      tag.putInt(i % 4 == 0 ? s15Fixed16(1) : 0);
+    }
+    tag.putShort((short) 2).putShort((short) 2);
+    for (int channel = 0; channel < 4; channel++) {
+      tag.putShort((short) 0).putShort((short) 0xFFFF);
+    }
+    for (int c = 0; c < 2; c++) {
+      for (int m = 0; m < 2; m++) {
+        for (int y = 0; y < 2; y++) {
+          for (int k = 0; k < 2; k++) {
+            double[] rgb = corner.linearRgb(c, m, y, k);
+            for (double[] row : SRGB_TO_XYZ_ROWS) {
+              double value = row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2];
+              tag.putShort((short) Math.min(0xFFFF, Math.round(value * 0x8000)));
+            }
+          }
+        }
+      }
+    }
+    for (int channel = 0; channel < 3; channel++) {
+      tag.putShort((short) 0).putShort((short) 0xFFFF);
+    }
+    return tag.array();
+  }
+
+  /** Ma trận từ RGB tuyến tính sang XYZ (D50) của sRGB, theo hàng X, Y, Z. */
+  private static final double[][] SRGB_TO_XYZ_ROWS = {
+    {SRGB_COLORANTS[0][0], SRGB_COLORANTS[1][0], SRGB_COLORANTS[2][0]},
+    {SRGB_COLORANTS[0][1], SRGB_COLORANTS[1][1], SRGB_COLORANTS[2][1]},
+    {SRGB_COLORANTS[0][2], SRGB_COLORANTS[1][2], SRGB_COLORANTS[2][2]}
+  };
+
+  private static int s15Fixed16(double value) {
+    return (int) Math.round(value * 0x10000);
+  }
+
   // ==== JPEG: segment ===================================================
 
   /** EXIF, XMP và một COM, chèn sau SOI và APP0 của {@code jpeg}. */
@@ -236,6 +435,40 @@ final class ImageFixtures {
 
   static byte[] withJpegIcc(byte[] jpeg, byte[] profile) {
     return withJpegSegment(jpeg, 0xE2, concat(ascii("ICC_PROFILE\0"), new byte[] {1, 1}, profile));
+  }
+
+  /** Byte của profile tối đa trong một segment APP2: 65.535 trừ độ dài (2) và 14 byte đầu. */
+  static final int MAX_ICC_BYTES_PER_SEGMENT = 65_519;
+
+  /**
+   * Payload của các segment APP2 {@code ICC_PROFILE} chứa {@code profile}, mỗi segment tối đa
+   * {@code bytesPerSegment} byte của profile: {@code ICC_PROFILE\0}, số thứ tự từ 1, tổng số
+   * segment, rồi phần của profile.
+   */
+  static List<byte[]> jpegIccPayloads(byte[] profile, int bytesPerSegment) {
+    int count = Math.ceilDiv(profile.length, bytesPerSegment);
+    List<byte[]> payloads = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      byte[] part =
+          Arrays.copyOfRange(
+              profile, i * bytesPerSegment, Math.min(profile.length, (i + 1) * bytesPerSegment));
+      payloads.add(concat(ascii("ICC_PROFILE\0"), new byte[] {(byte) (i + 1), (byte) count}, part));
+    }
+    return payloads;
+  }
+
+  /** {@code profile} trong các segment APP2 theo thứ tự, mỗi segment lớn nhất có thể. */
+  static byte[] withJpegIccSegments(byte[] jpeg, byte[] profile) {
+    return withJpegSegments(jpeg, 0xE2, jpegIccPayloads(profile, MAX_ICC_BYTES_PER_SEGMENT));
+  }
+
+  /** Chèn các segment {@code FF marker} với {@code payloads}, theo thứ tự đó, sau SOI và APP0. */
+  static byte[] withJpegSegments(byte[] jpeg, int marker, List<byte[]> payloads) {
+    byte[] result = jpeg;
+    for (int i = payloads.size() - 1; i >= 0; i--) {
+      result = withJpegSegment(result, marker, payloads.get(i));
+    }
+    return result;
   }
 
   /** Chèn segment {@code FF marker} sau SOI, và sau APP0 (JFIF) khi có. */

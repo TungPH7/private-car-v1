@@ -11,9 +11,12 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.asci
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.cornerMarkers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.awt.color.ColorSpace;
+import java.awt.color.ICC_ColorSpace;
+import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBuffer;
 import java.io.ByteArrayInputStream;
@@ -31,6 +34,7 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -197,6 +201,64 @@ class ImageNormalizerTest {
     BufferedImage image = decode(normalizer.normalize(source));
 
     assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
+  }
+
+  /**
+   * Profile của security vòng 3 trên PR #63: tag D2B0 kiểu multiProcessElements, 32.000 phần tử.
+   * LCMS tốn 29,7 giây với nó, trong code native mà hạn giờ giải mã không dừng được. api không dùng
+   * profile như vậy, và giữ màu như không có profile (PCAR-97).
+   */
+  @Test
+  @Timeout(10)
+  void normalize_pngWithAMultiProcessElementsProfile_keepsItsColorsWithinTenSeconds() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(64, 64, (x, y) -> 0x808080)),
+            ImageFixtures.multiProcessElementsProfile(32_000));
+    assertThat(source.length).isLessThan(16_000);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(green(decode(result).getRGB(32, 32))).isBetween(124, 132);
+  }
+
+  @Test
+  void normalize_pngWithAnSrgbProfile_keepsItsColors() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
+            ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData());
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
+  }
+
+  @Test
+  void normalize_pngWithADisplayP3Profile_convertsItsColorsToSrgb() {
+    int p3 = 0xC86432; // 200, 100, 50 trong Display P3
+    byte[] profile = ImageFixtures.displayP3Profile();
+    int expected = srgbOf(profile, p3);
+    assertThat(red(expected) - red(p3)).as("the profile changes the colors").isGreaterThan(8);
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> p3)), profile);
+
+    int actual = decode(normalizer.normalize(source)).getRGB(8, 8);
+
+    assertThat(red(actual)).isCloseTo(red(expected), within(4));
+    assertThat(green(actual)).isCloseTo(green(expected), within(4));
+    assertThat(blue(actual)).isCloseTo(blue(expected), within(4));
+  }
+
+  /** Màu sRGB của {@code rgb} trong không gian của {@code profile}, theo LCMS của JDK. */
+  private static int srgbOf(byte[] profile, int rgb) {
+    ICC_ColorSpace space = new ICC_ColorSpace(ICC_Profile.getInstance(profile));
+    float[] srgb = space.toRGB(new float[] {red(rgb) / 255f, green(rgb) / 255f, blue(rgb) / 255f});
+    return Math.round(srgb[0] * 255) << 16
+        | Math.round(srgb[1] * 255) << 8
+        | Math.round(srgb[2] * 255);
   }
 
   // ==== Phần trong suốt ==================================================
