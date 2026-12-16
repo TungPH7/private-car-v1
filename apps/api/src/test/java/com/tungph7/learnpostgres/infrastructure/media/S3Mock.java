@@ -13,13 +13,13 @@ import software.amazon.awssdk.services.s3.S3Client;
  * test class, như {@code AbstractContainerBaseTest}, Ryuk dọn khi JVM thoát. S3Mock không kiểm chữ
  * ký, nên cặp khóa của test là chuỗi thử, không phải khóa AWS.
  */
-final class S3Mock {
+public final class S3Mock {
 
   /** Cặp khóa thử: S3Mock nhận mọi khóa. Không phải khóa AWS thật. */
-  static final String ACCESS_KEY_ID = "test-only-access-key-id-of-s3mock";
+  public static final String ACCESS_KEY_ID = "test-only-access-key-id-of-s3mock";
 
-  static final String SECRET_ACCESS_KEY = "test-only-secret-of-s3mock-0123456789abcdef";
-  static final String REGION = "ap-southeast-1";
+  public static final String SECRET_ACCESS_KEY = "test-only-secret-of-s3mock-0123456789abcdef";
+  public static final String REGION = "ap-southeast-1";
 
   private static final int HTTP_PORT = 9090;
 
@@ -36,7 +36,7 @@ final class S3Mock {
   private S3Mock() {}
 
   /** URL http của S3Mock, cho {@code app.media.s3.endpoint}. */
-  static String endpoint() {
+  public static String endpoint() {
     return "http://" + CONTAINER.getHost() + ":" + CONTAINER.getMappedPort(HTTP_PORT);
   }
 
@@ -51,5 +51,15 @@ final class S3Mock {
     String bucket = "media-test-" + UUID.randomUUID();
     client.createBucket(request -> request.bucket(bucket));
     return bucket;
+  }
+
+  /**
+   * Một bucket mới, tạo bằng một client riêng rồi đóng client: cho test của package khác, như test
+   * tích hợp của API ảnh, đặt vào {@code app.media.s3.bucket} trước khi context khởi động.
+   */
+  public static String newBucket() {
+    try (S3Client client = S3MediaStorage.newClient(properties("unused"))) {
+      return newBucket(client);
+    }
   }
 }
