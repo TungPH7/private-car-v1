@@ -479,6 +479,16 @@ class AdminRouteIntegrationTest extends AbstractContainerBaseTest {
     assertThat(idsByPosition()).isEqualTo(order);
   }
 
+  @Test
+  void apiDocs_declareTheStatusesOfBothOperations() throws Exception {
+    JsonNode paths = read(get("/v3/api-docs")).get("paths");
+
+    assertThat(paths.get(ROUTES_PATH).get("get").get("responses").propertyNames())
+        .contains("200", "401", "403");
+    assertThat(paths.get(ORDER_PATH).get("put").get("responses").propertyNames())
+        .contains("204", "400", "401", "403", "409");
+  }
+
   // ============================================================
   // Helpers
   // ============================================================
