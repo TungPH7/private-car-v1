@@ -66,6 +66,23 @@ public class SecurityConfig {
   static final String IMAGE_UPLOAD = "image:upload";
 
   /**
+   * Tuyến của admin (AC44, NFR9 và NFR10 của PCAR-52): mọi method của các path này đòi {@link
+   * #ROUTE_MANAGE}, kể cả {@code GET}, vì danh sách có tuyến Ẩn và bản Nháp. Matcher từng path,
+   * không {@code /api/v1/admin/**}, và đứng trước {@code /api/**} còn mở: đặt sau thì ai cũng đổi
+   * được thứ tự tuyến. Path dưới {@code route-order}, như dấu {@code /} ở cuối, không có handler,
+   * nhưng vẫn đóng.
+   */
+  static final String[] ADMIN_ROUTE_PATHS = {
+    "/api/v1/admin/routes",
+    "/api/v1/admin/routes/**",
+    "/api/v1/admin/route-order",
+    "/api/v1/admin/route-order/**"
+  };
+
+  /** Quyền của V22 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String ROUTE_MANAGE = "route:manage";
+
+  /**
    * Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. Khi {@code
    * /api/**} đóng, path này vẫn mở.
    */
@@ -188,6 +205,11 @@ public class SecurityConfig {
         // Đọc theo key: chỉ GET, không cần token.
         .requestMatchers(HttpMethod.GET, MEDIA_PATHS)
         .permitAll()
+
+        // === Tuyến của admin (AC44 của PCAR-52): phải đứng trước /api/** còn mở ở dưới ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_ROUTE_PATHS)
+        .hasAuthority(ROUTE_MANAGE)
 
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATH)
