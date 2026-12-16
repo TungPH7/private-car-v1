@@ -93,7 +93,10 @@ export function useMessageBarForm(whatsAppHref: string): MessageBarFormState {
       return;
     }
     setPassengerCount(clampPassengers(passengersText, passengers));
-    if (isPickupTimePast(pickupTime, Date.now())) {
+    // The value the field holds now: an autofill may set it with no input event, which the state never hears of.
+    const pickupValue = pickupRef.current?.value ?? pickupTime;
+    if (pickupValue !== pickupTime) setPickupTime(pickupValue);
+    if (isPickupTimePast(pickupValue, Date.now())) {
       setPickupTimePast(true);
       pickupRef.current?.focus();
       return;

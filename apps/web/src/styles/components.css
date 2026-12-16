@@ -633,6 +633,8 @@
     font-size: var(--text-label);
     font-weight: var(--weight-semibold);
     line-height: var(--leading-label);
+    /* A placeholder or a value wider than the field ends in an ellipsis, as the values of the prototype of PCAR-8 */
+    text-overflow: ellipsis;
   }
 
   /* The ring is on the field around it */

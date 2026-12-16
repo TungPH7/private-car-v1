@@ -1,0 +1,661 @@
+import { type ChildProcess } from 'node:child_process';
+import { dirname } from 'node:path';
+
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+
+import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
+import { test } from './support/fixtures';
+import {
+  buildWeb,
+  startStubApi,
+  startWeb,
+  type StubApi,
+  type StubPorts,
+  STUB_REVALIDATE_SECRET,
+} from './support/stub-site';
+
+// Epic PCAR-52, Story PCAR-76. The message bar of the home page (USR-HOME01.22–.29): the fields From, To, Pickup time
+// and Passengers, the swap button and the button "Message on WhatsApp" in the hero (AC1); the places of the visible
+// routes as suggestions of From and To (AC4); the pickup time checked against now in Vietnam, whatever the time zone of
+// the device (AC7); passengers from 1 to 20 (AC8); the swap of From and To (AC9); no bar when WhatsApp has no valid
+// number (AC10); and the bar used by touch, mouse and keyboard in Chromium, Firefox and WebKit (AC12). In this Story the
+// button opens https://wa.me/<number>; the message and its event come with Story PCAR-77.
+//
+// The tests on the seed are tagged @local: they need an api with the data of the dev profile (PCAR-61): WhatsApp
+// 15555550100 and the routes of R__seed_dev_routes.sql. AC10 runs on a web of its own, on a stub api the test drives.
+
+const WHATSAPP_URL = 'https://wa.me/15555550100';
+const FORM_NAME = 'Book a private car on WhatsApp';
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
+/** The places of the visible routes of the seed in English: the origins and destinations, each once. */
+const SEED_PLACES_EN = ['Da Nang', 'Hoi An', 'Da Nang Airport', 'Hue'];
+
+/** Vietnam is UTC+7 all year. */
+const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/** Now in Vietnam, moved by some minutes, as a value of datetime-local. */
+const vietnamTime = (minutes = 0) =>
+  new Date(Date.now() + VIETNAM_OFFSET_MS + minutes * 60_000).toISOString().slice(0, 16);
+
+const messageBar = (page: Page) => page.getByRole('form', { name: FORM_NAME });
+
+/** WhatsApp opens in a new tab: here it answers a page of this test, so nothing leaves the machine. */
+async function stubWhatsApp(context: BrowserContext) {
+  await context.route('https://wa.me/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }),
+  );
+}
+
+/** Opens a page and waits for hydration, when the button of the bar sends the form. */
+async function openHome(page: Page, path = '/en', timeout = 60_000) {
+  const response = await page.goto(path);
+  expect(response?.status()).toBe(200);
+  await expect(messageBar(page).locator('button[type="submit"]')).toHaveCount(1, { timeout });
+}
+
+/** The URLs of the tabs this context opens from now on. */
+function openedTabs(context: BrowserContext): string[] {
+  const urls: string[] = [];
+  context.on('page', (tab) => {
+    void tab.waitForLoadState('commit').then(() => urls.push(tab.url()));
+  });
+  return urls;
+}
+
+/** The sum of the layout shifts of the page since it started to load: CLS 0 is none at all. */
+async function watchLayoutShifts(page: Page) {
+  await page.addInitScript(() => {
+    const record = window as unknown as { __layoutShift: number };
+    record.__layoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as {
+        value: number;
+        hadRecentInput: boolean;
+      }[]) {
+        if (!entry.hadRecentInput) record.__layoutShift += entry.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+}
+
+const layoutShift = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __layoutShift: number }).__layoutShift);
+
+/** What the engine computes for the surface of the bar. */
+const surfaceOf = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return {
+      backdropFilter: style.backdropFilter || style.getPropertyValue('-webkit-backdrop-filter'),
+      backgroundColor: style.backgroundColor,
+      backgroundImage: style.backgroundImage,
+      rect: { x, y, width, height },
+    };
+  });
+
+test.describe('the message bar on the seed @local', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  test.beforeEach(async ({ context }) => {
+    await stubWhatsApp(context);
+  });
+
+  test.describe('AC1 at 390 px', () => {
+    test.use({ viewport: PHONE });
+
+    test('AC1 shows every field and the button in the hero, under the lead, with no shift of the layout', async ({
+      page,
+    }) => {
+      await watchLayoutShifts(page);
+      await openHome(page);
+      const bar = messageBar(page);
+      const hero = page.locator('main section').first();
+
+      await expect(hero.getByRole('form', { name: FORM_NAME })).toBeVisible();
+      await expect(bar.getByRole('combobox', { name: 'From' })).toBeVisible();
+      await expect(bar.getByRole('combobox', { name: 'To' })).toBeVisible();
+      await expect(bar.getByLabel('Pickup time (VN time)')).toBeVisible();
+      await expect(bar.getByRole('spinbutton', { name: 'Passengers' })).toBeVisible();
+      await expect(bar.getByRole('button', { name: 'Message on WhatsApp' })).toBeVisible();
+
+      // In the flow, space-6 under the lead, the width of the hero inside its 16px gutters, and nothing wider.
+      const lead = await page.getByText(/^Airport transfers/).boundingBox();
+      const box = await bar.boundingBox();
+      expect(box?.y ?? 0).toBeGreaterThanOrEqual((lead?.y ?? 0) + (lead?.height ?? 0) + 24);
+      expect(box?.x).toBe(16);
+      expect(box?.width).toBe(358);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      // One column below 420px: the four fields one under the other.
+      const fields = await bar
+        .locator('.ld-search__field')
+        .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().x));
+      expect(new Set(fields).size).toBe(1);
+
+      await page.waitForTimeout(1_000);
+      expect(await layoutShift(page)).toBe(0);
+    });
+
+    test('AC1 keeps the lead off the photo: the band at the bottom of the hero starts under it', async ({
+      page,
+    }) => {
+      await openHome(page);
+      const hero = page.locator('main section').first();
+      const heroBox = await hero.boundingBox();
+      const leadBox = await page.getByText(/^Airport transfers/).boundingBox();
+      // The band of the photo is transparent from --band-top above the bottom of the hero, as the mask of the photo says.
+      const bandTopPx = await hero.evaluate((element) => {
+        const probe = document.createElement('div');
+        probe.style.position = 'absolute';
+        probe.style.height = 'var(--band-top)';
+        element.append(probe);
+        const height = probe.getBoundingClientRect().height;
+        probe.remove();
+        return height;
+      });
+      expect(bandTopPx).toBeGreaterThan(0);
+      const leadBottom = (leadBox?.y ?? 0) + (leadBox?.height ?? 0);
+      expect(leadBottom).toBeLessThanOrEqual(
+        (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - bandTopPx,
+      );
+    });
+  });
+
+  test.describe('AC1 at 1440 px', () => {
+    test.use({ viewport: DESKTOP });
+
+    test('AC1 lies the bar on the band at the bottom of the hero, one row, with no shift of the layout', async ({
+      page,
+    }) => {
+      await watchLayoutShifts(page);
+      await openHome(page);
+      const bar = messageBar(page);
+      const heroBox = await page.locator('main section').first().boundingBox();
+      const box = await bar.boundingBox();
+
+      // space-10 above the bottom of the hero; 16px outside the column of the text, which starts at 152px.
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(
+        (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - 40,
+      );
+      expect(box?.x).toBe(136);
+      expect(box?.width).toBe(1168);
+      // One row: the four fields and the button share a line.
+      const tops = await bar
+        .locator(':scope > .ld-search__field, :scope > .ld-search__cell, :scope > .ld-btn')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const rect = element.getBoundingClientRect();
+            return Math.round(rect.y + rect.height / 2);
+          }),
+        );
+      expect(tops).toHaveLength(5);
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+      // The text of the hero stays above the band of the photo, 300px above the bottom.
+      const lead = await page.getByText(/^Airport transfers/).boundingBox();
+      expect((lead?.y ?? 0) + (lead?.height ?? 0)).toBeLessThanOrEqual(
+        (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - 300,
+      );
+
+      await page.waitForTimeout(1_000);
+      expect(await layoutShift(page)).toBe(0);
+    });
+
+    test('AC1 writes the bar in the language of the page', async ({ page }) => {
+      await openHome(page, '/vi');
+      const bar = page.getByRole('form', { name: 'Đặt xe riêng qua WhatsApp' });
+
+      await expect(bar.getByRole('combobox', { name: 'Từ' })).toHaveAttribute(
+        'placeholder',
+        'Thành phố, sân bay hoặc khách sạn',
+      );
+      await expect(bar.getByRole('combobox', { name: 'Đến' })).toBeVisible();
+      await expect(bar.getByLabel('Thời gian đón (giờ VN)')).toBeVisible();
+      await expect(bar.getByRole('spinbutton', { name: 'Số khách' })).toBeVisible();
+      await expect(bar.getByRole('button', { name: 'Đổi chỗ Từ và Đến' })).toBeVisible();
+      await expect(
+        bar.getByRole('button', { name: 'Nhắn WhatsApp (mở trong tab mới)' }),
+      ).toBeVisible();
+    });
+
+    test('AC1 turns the glass of the bar into the solid surface when the device asks for less motion, moving nothing', async ({
+      page,
+    }) => {
+      await page.addInitScript(() => window.localStorage.setItem('theme', 'light'));
+      await openHome(page);
+      const bar = messageBar(page);
+      const glass = await surfaceOf(bar);
+      expect(glass.backdropFilter).toMatch(/blur\(12px\)/);
+
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+
+      const solid = await surfaceOf(bar);
+      expect(solid.backdropFilter).toBe('none');
+      expect(solid.backgroundColor).toBe('rgb(255, 255, 255)');
+      expect(solid.backgroundImage).toBe('none');
+      expect(solid.rect).toEqual(glass.rect);
+    });
+
+    test('AC1 turns the glass of the bar solid on a weak device, from the first frame', async ({
+      page,
+    }) => {
+      await page.addInitScript(() => window.localStorage.setItem('theme', 'dark'));
+      await page.addInitScript(() =>
+        Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2 }),
+      );
+      await openHome(page);
+
+      await expect(page.locator('html')).toHaveClass(/\bld-solid\b/);
+      const solid = await surfaceOf(messageBar(page));
+      expect(solid.backdropFilter).toBe('none');
+      expect(solid.backgroundColor).toBe('rgb(18, 28, 46)');
+    });
+  });
+
+  test('AC1 sends the bar in the HTML of the server, its button a link to WhatsApp', async ({
+    request,
+  }) => {
+    const response = await request.get('/en');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+
+    expect(html).toContain(`aria-label="${FORM_NAME}"`);
+    for (const label of [
+      'From',
+      'To',
+      'Pickup time (VN time)',
+      'Passengers',
+      'Message on WhatsApp',
+    ]) {
+      expect(html).toContain(`>${label}<`);
+    }
+    expect(html).toMatch(
+      new RegExp(`<a [^>]*href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer"`),
+    );
+    for (const place of SEED_PLACES_EN) expect(html).toContain(`<option value="${place}">`);
+    // The message bar is a form, not a search (USR-HOME01.22).
+    expect(html).not.toContain('role="search"');
+  });
+
+  test('AC4 suggests the places of the visible routes in From and To, and "Hoi" finds "Hoi An"', async ({
+    page,
+  }) => {
+    await openHome(page);
+    const from = messageBar(page).getByRole('combobox', { name: 'From' });
+    const to = messageBar(page).getByRole('combobox', { name: 'To' });
+    const listId = await from.getAttribute('list');
+    expect(await to.getAttribute('list')).toBe(listId);
+    const options = await page
+      .locator(`datalist[id="${listId}"] option`)
+      .evaluateAll((elements) => elements.map((option) => (option as HTMLOptionElement).value));
+    expect(options).toEqual(SEED_PLACES_EN);
+
+    await from.fill('Hoi');
+    // The browser shows the options that hold what the guest typed.
+    const typed = (await from.inputValue()).toLowerCase();
+    expect(options.filter((option) => option.toLowerCase().includes(typed))).toEqual(['Hoi An']);
+  });
+
+  test('AC4 suggests the places in the language of the page', async ({ page }) => {
+    await openHome(page, '/vi');
+    const from = page.getByRole('combobox', { name: 'Từ' });
+    const options = await page
+      .locator(`datalist[id="${await from.getAttribute('list')}"] option`)
+      .evaluateAll((elements) => elements.map((option) => (option as HTMLOptionElement).value));
+
+    expect(options).toEqual(expect.arrayContaining(['Đà Nẵng', 'Hội An', 'Sân bay Đà Nẵng']));
+    expect(options).not.toContain('Hoi An');
+  });
+
+  test('AC4 takes a place that is not in the suggestions, word for word', async ({ page }) => {
+    await openHome(page);
+    const from = messageBar(page).getByRole('combobox', { name: 'From' });
+
+    await from.fill('Four Seasons The Nam Hai');
+
+    await expect(from).toHaveValue('Four Seasons The Nam Hai');
+  });
+
+  test('AC4 picks a suggestion with the arrow keys and Enter, without opening WhatsApp', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page);
+    const from = messageBar(page).getByRole('combobox', { name: 'From' });
+
+    await from.click();
+    await from.pressSequentially('Hoi');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+
+    await expect(from).toHaveValue('Hoi An');
+    await page.waitForTimeout(500);
+    expect(tabs).toEqual([]);
+  });
+
+  for (const timezoneId of ['Asia/Ho_Chi_Minh', 'Asia/Seoul', 'Europe/Paris']) {
+    test.describe(`AC7 on a device in ${timezoneId}`, () => {
+      test.use({ timezoneId, viewport: DESKTOP });
+
+      test(`AC7 ${timezoneId} lets the picker start at now in Vietnam`, async ({ page }) => {
+        await openHome(page);
+        const pickup = messageBar(page).getByLabel('Pickup time (VN time)');
+
+        await pickup.focus();
+
+        const min = await pickup.getAttribute('min');
+        expect([vietnamTime(-1), vietnamTime(0), vietnamTime(1)]).toContain(min);
+      });
+
+      test(`AC7 ${timezoneId} refuses a time typed before now in Vietnam, in the language of the page`, async ({
+        page,
+        context,
+      }) => {
+        const tabs = openedTabs(context);
+        await openHome(page, '/vi');
+        const pickup = page.getByLabel('Thời gian đón (giờ VN)');
+
+        await pickup.fill(vietnamTime(-5));
+        await page.getByRole('button', { name: /Nhắn WhatsApp/ }).click();
+
+        await expect(page.getByRole('alert')).toHaveText(
+          'Thời gian đón đã qua. Hãy chọn thời gian muộn hơn (giờ Việt Nam).',
+        );
+        await expect(pickup).toBeFocused();
+        await expect(pickup).toHaveAttribute('aria-invalid', 'true');
+        await page.waitForTimeout(500);
+        expect(tabs).toEqual([]);
+      });
+
+      test(`AC7 ${timezoneId} takes a time later than now in Vietnam, even when it has passed where the device is`, async ({
+        page,
+        context,
+      }) => {
+        const tabs = openedTabs(context);
+        await openHome(page);
+
+        // 90 minutes from now in Vietnam has passed in Seoul (UTC+9) and is hours ahead in Paris.
+        await messageBar(page).getByLabel('Pickup time (VN time)').fill(vietnamTime(90));
+        await messageBar(page)
+          .getByRole('button', { name: /Message on WhatsApp/ })
+          .click();
+
+        await expect.poll(() => tabs).toEqual([WHATSAPP_URL]);
+        await expect(page.getByRole('alert')).toHaveCount(0);
+      });
+    });
+  }
+
+  test('AC7 hides the error once the guest picks a later time', async ({ page }) => {
+    await openHome(page);
+    const pickup = messageBar(page).getByLabel('Pickup time (VN time)');
+    await pickup.fill(vietnamTime(-60));
+    await messageBar(page)
+      .getByRole('button', { name: /Message on WhatsApp/ })
+      .click();
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    await pickup.fill(vietnamTime(24 * 60));
+
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(pickup).not.toHaveAttribute('aria-invalid');
+  });
+
+  test('AC8 starts at 2 passengers, and goes from 1 to 20 with "−" and "+", each off at its end', async ({
+    page,
+  }) => {
+    await openHome(page);
+    const bar = messageBar(page);
+    const count = bar.getByRole('spinbutton', { name: 'Passengers' });
+    const fewer = bar.getByRole('button', { name: 'Fewer passengers' });
+    const more = bar.getByRole('button', { name: 'More passengers' });
+
+    await expect(count).toHaveValue('2');
+    await fewer.click();
+    await expect(count).toHaveValue('1');
+    await expect(fewer).toHaveAttribute('aria-disabled', 'true');
+    await fewer.click();
+    await expect(count).toHaveValue('1');
+    await expect(fewer).toBeFocused();
+
+    for (let press = 0; press < 20; press += 1) await more.click();
+    await expect(count).toHaveValue('20');
+    await expect(more).toHaveAttribute('aria-disabled', 'true');
+    await expect(fewer).toHaveAttribute('aria-disabled', 'false');
+  });
+
+  test('AC8 brings a number typed out of the range back to 20 when the guest leaves the field', async ({
+    page,
+  }) => {
+    await openHome(page);
+    const count = messageBar(page).getByRole('spinbutton', { name: 'Passengers' });
+
+    await count.fill('45');
+    await count.blur();
+
+    await expect(count).toHaveValue('20');
+  });
+
+  test('AC9 swaps "Huế" and "Hội An" with the swap button', async ({ page }) => {
+    await openHome(page, '/vi');
+    const from = page.getByRole('combobox', { name: 'Từ' });
+    const to = page.getByRole('combobox', { name: 'Đến' });
+    await from.fill('Huế');
+    await to.fill('Hội An');
+
+    await page.getByRole('button', { name: 'Đổi chỗ Từ và Đến' }).click();
+
+    await expect(from).toHaveValue('Hội An');
+    await expect(to).toHaveValue('Huế');
+  });
+
+  test('AC12 Enter in From moves on to To, and Enter in Passengers opens WhatsApp', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page);
+    const bar = messageBar(page);
+
+    await bar.getByRole('combobox', { name: 'From' }).fill('Hue');
+    await bar.getByRole('combobox', { name: 'From' }).press('Enter');
+    await expect(bar.getByRole('combobox', { name: 'To' })).toBeFocused();
+    await page.waitForTimeout(500);
+    expect(tabs).toEqual([]);
+
+    await bar.getByRole('spinbutton', { name: 'Passengers' }).press('Enter');
+    await expect.poll(() => tabs).toEqual([WHATSAPP_URL]);
+  });
+});
+
+for (const engine of Object.keys(ENGINES) as Engine[]) {
+  test.describe(`AC12 ${engine} @local`, () => {
+    test.describe.configure({ timeout: 180_000 });
+
+    for (const viewport of [PHONE, DESKTOP]) {
+      test(`AC12 ${engine} at ${viewport.width}px: every field by keyboard, mouse or touch, then WhatsApp opens`, async ({}, testInfo) => {
+        const browser = await ENGINES[engine].launch();
+        try {
+          const { baseURL, httpCredentials } = testInfo.project.use;
+          const context = await newEngineContext(browser, {
+            viewport,
+            ...(baseURL ? { baseURL } : {}),
+            ...(httpCredentials ? { httpCredentials } : {}),
+          });
+          await stubWhatsApp(context);
+          const tabs = openedTabs(context);
+          const page = await context.newPage();
+          const errors = collectErrors(page);
+          // Three engines run at once on the dev server: hydration may take longer than in the other tests.
+          await openHome(page, '/en', 90_000);
+          const bar = messageBar(page);
+
+          // Every field has a name that assistive technology reads.
+          const from = bar.getByRole('combobox', { name: 'From' });
+          const to = bar.getByRole('combobox', { name: 'To' });
+          const pickup = bar.getByLabel('Pickup time (VN time)');
+          const count = bar.getByRole('spinbutton', { name: 'Passengers' });
+          const more = bar.getByRole('button', { name: 'More passengers' });
+          const submit = bar.getByRole('button', {
+            name: 'Message on WhatsApp (opens in a new tab)',
+          });
+          await expect(bar.getByRole('group', { name: 'Passengers' })).toBeVisible();
+
+          // Mouse or touch to the first field, then the keyboard: Tab goes From, swap, To.
+          await from.click();
+          await page.keyboard.type('Hue');
+          await page.keyboard.press('Tab');
+          await expect(bar.getByRole('button', { name: 'Swap From and To' })).toBeFocused();
+          await page.keyboard.press('Tab');
+          await expect(to).toBeFocused();
+          await page.keyboard.type('Hoi An');
+          await pickup.fill(vietnamTime(24 * 60));
+          await more.click();
+          await expect(count).toHaveValue('3');
+          await more.focus();
+          await page.keyboard.press('Enter');
+          await expect(count).toHaveValue('4');
+          await expect(from).toHaveValue('Hue');
+          await expect(to).toHaveValue('Hoi An');
+
+          // On a phone, every control takes a touch of 44px at least: the round buttons through their ::before.
+          if (viewport.width < 900) {
+            for (const field of await bar.locator('.ld-search__field').all()) {
+              expect((await field.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+            }
+            expect((await submit.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+            const touchAreas = await bar
+              .locator('.ld-search__swap, .ld-stepper__btn')
+              .evaluateAll((buttons) =>
+                buttons.map((button) => {
+                  const before = getComputedStyle(button, '::before');
+                  return Math.min(
+                    Number.parseFloat(before.width),
+                    Number.parseFloat(before.height),
+                  );
+                }),
+              );
+            expect(touchAreas).toHaveLength(3);
+            for (const size of touchAreas) expect(size).toBeGreaterThanOrEqual(44);
+          }
+
+          await submit.focus();
+          await page.keyboard.press('Enter');
+
+          await expect.poll(() => tabs, { timeout: 15_000 }).toEqual([WHATSAPP_URL]);
+          expect(errors).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      });
+    }
+  });
+}
+
+// A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
+const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
+const PORTS: StubPorts = { web: 3064 + OFFSET, api: 3065 + OFFSET };
+const WEB_URL = `http://localhost:${PORTS.web}`;
+
+/** The configuration of the stub api, with the WhatsApp value of each step. */
+const settingsWith = (whatsapp: string | undefined) => ({
+  brandName: 'Lantern Drivers',
+  holidayTheme: 'default',
+  contactChannels:
+    whatsapp === undefined ? { phone: '15555550102' } : { whatsapp, phone: '15555550102' },
+  updatedAt: '2026-12-16T10:00:00Z',
+});
+
+test.describe('AC10 and AC4 on a stub api @local', () => {
+  test.describe.configure({ mode: 'serial', timeout: 300_000 });
+  test.use({ viewport: PHONE });
+
+  let api: StubApi | undefined;
+  let web: ChildProcess | undefined;
+
+  test.beforeAll(async () => {
+    const testInfo = test.info();
+    testInfo.setTimeout(900_000);
+    const webDir = dirname(testInfo.project.testDir);
+    api = await startStubApi(PORTS.api);
+    api.setMode({ kind: 'answer', body: settingsWith(undefined) });
+    api.setRouteListMode({
+      kind: 'answer',
+      bodyOf: (locale) => ({ locale, vndPerUsd: null, localesWithRoutes: [], routes: [] }),
+    });
+    await buildWeb(webDir);
+    web = await startWeb(webDir, PORTS);
+  });
+
+  test.afterAll(async () => {
+    web?.kill();
+    await api?.close();
+  });
+
+  /** Calls the webhook of the web as the api does when the settings change: the tag `brand`, with the secret. */
+  async function revalidateSettings(page: Page): Promise<void> {
+    const webhook = await page.request.post(`${WEB_URL}/api/revalidate`, {
+      headers: { authorization: `Bearer ${STUB_REVALIDATE_SECRET}` },
+      data: { tags: ['brand'] },
+    });
+    expect(webhook.status()).toBe(200);
+  }
+
+  /** Waits until /en shows the bar, or does not, as the web reads the api again after the webhook. */
+  async function expectBar(page: Page, count: 0 | 1): Promise<void> {
+    await expect
+      .poll(
+        async () => {
+          await page.goto(`${WEB_URL}/en`);
+          return messageBar(page).count();
+        },
+        { timeout: 30_000, intervals: [1_000] },
+      )
+      .toBe(count);
+  }
+
+  /** The hero of PCAR-8 with no bar: text from 300px, the lead above the band of 380px at the bottom. */
+  async function expectHeroAsBefore(page: Page) {
+    const hero = page.locator('main section').first();
+    const heroBox = await hero.boundingBox();
+    expect(heroBox?.height).toBe(844);
+    expect((await page.getByText('Da Nang · Hoi An · Hue').boundingBox())?.y).toBe(300);
+    const lead = await page.getByText(/^Airport transfers/).boundingBox();
+    expect((lead?.y ?? 0) + (lead?.height ?? 0)).toBeLessThanOrEqual(844 - 380);
+    await expect(hero.locator('[data-message-bar]')).toBeHidden();
+  }
+
+  test('AC10 shows no bar, and the hero as before the Epic, when WhatsApp has no value', async ({
+    page,
+  }) => {
+    await expectBar(page, 0);
+
+    await expectHeroAsBefore(page);
+  });
+
+  test('AC10 shows no bar when the value of WhatsApp is no E.164 number', async ({ page }) => {
+    api?.setMode({ kind: 'answer', body: settingsWith('+84 905 123 456') });
+    await revalidateSettings(page);
+    await page.waitForTimeout(2_000);
+
+    await expectBar(page, 0);
+    await expectHeroAsBefore(page);
+  });
+
+  test('AC4 shows the bar with no suggestion when the language has no visible route', async ({
+    page,
+  }) => {
+    api?.setMode({ kind: 'answer', body: settingsWith('15555550100') });
+    await revalidateSettings(page);
+
+    await expectBar(page, 1);
+    const from = messageBar(page).getByRole('combobox', { name: 'From' });
+    await expect(
+      page.locator(`datalist[id="${await from.getAttribute('list')}"] option`),
+    ).toHaveCount(0);
+    await from.fill('Hoi An');
+    await expect(from).toHaveValue('Hoi An');
+  });
+});

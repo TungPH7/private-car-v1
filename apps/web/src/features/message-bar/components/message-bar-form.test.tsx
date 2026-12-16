@@ -58,6 +58,17 @@ describe('<MessageBarForm />', () => {
     );
   });
 
+  it('gives every field a name, as the browser expects of a form field', () => {
+    const { container } = renderForm();
+
+    expect(Array.from(container.querySelectorAll('input')).map((input) => input.name)).toEqual([
+      'from',
+      'to',
+      'pickup-time',
+      'passengers',
+    ]);
+  });
+
   it('AC1 shows the placeholder of the places and the button in the language of the page', () => {
     renderForm('vi');
 
@@ -203,6 +214,21 @@ describe('<MessageBarForm />', () => {
       expect(pickup).toHaveFocus();
       expect(pickup).toHaveAttribute('aria-invalid', 'true');
       expect(pickup).toHaveAttribute('aria-describedby', alert.id);
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    it('checks the time the field holds when the form is sent, even one set with no input event', async () => {
+      const { user } = renderForm();
+      const pickup = screen.getByLabelText<HTMLInputElement>('Pickup time (VN time)');
+      // As an autofill or a tool may do: the value of the element changes, and React hears nothing.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(
+        pickup,
+        '2026-12-15T08:00',
+      );
+
+      await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+      expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(open).not.toHaveBeenCalled();
     });
 

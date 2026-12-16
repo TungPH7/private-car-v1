@@ -21,6 +21,14 @@ import { PASSENGERS_MAX, PASSENGERS_MIN } from '~/features/message-bar/model/pas
 
 import styles from './message-bar.module.css';
 
+/** The names of the fields, which the browser and its tools use to tell them apart; the form is never sent to a server. */
+const FIELD_NAMES = {
+  from: 'from',
+  to: 'to',
+  pickupTime: 'pickup-time',
+  passengers: 'passengers',
+} as const;
+
 /** The longest From or To, so the link to WhatsApp stays short (NFR12 of PCAR-52). */
 const PLACE_MAX_LENGTH = 100;
 
@@ -74,6 +82,7 @@ export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
           <input
             className="ld-search__input"
             type="text"
+            name={FIELD_NAMES.from}
             list={placesId}
             value={form.from}
             onChange={form.onFromChange}
@@ -105,6 +114,7 @@ export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
             ref={toRef}
             className="ld-search__input"
             type="text"
+            name={FIELD_NAMES.to}
             list={placesId}
             value={form.to}
             onChange={form.onToChange}
@@ -134,6 +144,7 @@ export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
               ref={pickupRef}
               className="ld-search__input"
               type="datetime-local"
+              name={FIELD_NAMES.pickupTime}
               value={form.pickupTime}
               min={form.pickupMin}
               onFocus={form.onPickupFocus}
@@ -174,6 +185,7 @@ export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
               id={passengersId}
               className="ld-stepper__input"
               type="number"
+              name={FIELD_NAMES.passengers}
               inputMode="numeric"
               min={PASSENGERS_MIN}
               max={PASSENGERS_MAX}
