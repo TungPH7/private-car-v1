@@ -1,15 +1,15 @@
 // The Lighthouse CI config of one preset of `perf:lighthouse` (PCAR-32), built from the thresholds of AC39 of PCAR-8 that
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
-// - the pages /en and /ja of the perf server (serve.mjs), 3 runs of each;
+// - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja and the route page of the stub api
+//   (AC32 of PCAR-52), 3 runs of each, none of them warmed up first;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
 // - the audits that only pass or fail (Crawling & Indexing, Content best practices, Accessibility) required in all 3 runs,
 //   each asserted by name, so a failing run names the audit that fell.
+const { MEASURED_PATHS } = require('./measured-pages.cjs');
 const { PERF_WEB_URL } = require('./perf-ports.cjs');
 
-/** The pages measured: English, and Japanese, whose text uses the fonts of the system (AC16). */
-const MEASURED_PATHS = ['/en', '/ja'];
 const NUMBER_OF_RUNS = 3;
 /** The folder `lhci collect` writes to; each preset keeps its reports in a folder of its own inside it. */
 const REPORT_DIR = '.lighthouseci';

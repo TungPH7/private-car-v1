@@ -35,10 +35,14 @@ describe.each([
   { preset: 'mobile', config: mobile, reportDir: '.lighthouseci/mobile' },
   { preset: 'desktop', config: desktop, reportDir: '.lighthouseci/desktop' },
 ])('the $preset config', ({ config, reportDir }) => {
-  test('measures /en and /ja of the measurement server on the loopback address, 3 runs each', () => {
+  test('AC32 measures /en, /ja and the route page of the measurement server on the loopback address, 3 runs each', () => {
     const urls = config.ci.collect.url.map((url) => new URL(url));
 
-    expect(urls.map((url) => url.pathname)).toEqual(['/en', '/ja']);
+    expect(urls.map((url) => url.pathname)).toEqual([
+      '/en',
+      '/ja',
+      '/en/routes/da-nang-airport-to-hoi-an',
+    ]);
     expect(urls.every((url) => url.hostname === '127.0.0.1')).toBe(true);
     expect(config.ci.collect.numberOfRuns).toBe(3);
   });

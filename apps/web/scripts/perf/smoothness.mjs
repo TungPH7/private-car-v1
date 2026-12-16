@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
+import measuredPages from './measured-pages.cjs';
 import { startMeasureServer } from './serve.mjs';
 import {
   analyzeFrames,
@@ -28,7 +29,8 @@ import {
 
 export const TRACE_DIR = '.perf-traces';
 export const RUNS = 3;
-export const PAGES = ['/en', '/ja'];
+/** The pages of measured-pages.cjs: /en, /ja and the route page of the stub api (AC32 of PCAR-52). */
+export const PAGES = measuredPages.MEASURED_PATHS;
 /** The categories of NFR2: the timeline and the frames of DevTools. */
 export const TRACE_CATEGORIES = [
   'devtools.timeline',
