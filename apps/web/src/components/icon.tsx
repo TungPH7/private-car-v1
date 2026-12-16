@@ -169,6 +169,28 @@ export function AlertIcon(props: IconProps) {
   );
 }
 
+/** A place: the chip of the hero (USR-HOME01.9) and the field From of the message bar (USR-HOME01.23). */
+export function PinIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="pin" {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.3" />
+    </svg>
+  );
+}
+
+/**
+ * A chat bubble: "Chat with us" (USR-HOME01.6), the chat buttons of the footer, and the button of the message bar
+ * (USR-HOME01.29). One place, so the official logos of the chat apps of Epic 8 replace it once.
+ */
+export function ChatIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="chat" {...props}>
+      <path d="M20 11.5a8 8 0 0 1-11.8 7l-4.2 1.3 1.3-4A8 8 0 1 1 20 11.5z" />
+    </svg>
+  );
+}
+
 /** Every icon by its name in design.md, for the catalogue of docs/design-system/web.md and its tests. */
 export const ICONS = {
   route: RouteIcon,
@@ -187,6 +209,8 @@ export const ICONS = {
   calendar: CalendarIcon,
   flag: FlagIcon,
   alert: AlertIcon,
+  pin: PinIcon,
+  chat: ChatIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

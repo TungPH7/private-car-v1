@@ -179,6 +179,48 @@
   line-height: var(--leading-lead);
 }
 
+/* USR-HOME01.22 of PCAR-52: the message bar, which the page gives the hero. Below 900px it is in the flow under the
+   lead, space-6 under it at least, and goes down onto the band of the photo at the bottom of the hero when the screen
+   has room. When the bar renders nothing (AC10) its box is empty and takes no room: the hero is as before. */
+.bar {
+  position: relative;
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.bar:empty {
+  display: none;
+}
+
+/* With the bar, below 900px: the bottom padding of the prototype, and the band of the photo moves down to lie under the
+   bar only, so the lead never lies on the photo (4.5:1 of the muted lead on the sea). The band is transparent where the
+   lead ends at the lowest, the padding, the bar and the space-6 above it, and comes in over 160px as in the prototype.
+   The height of the bar is that of ld-search with no error: five rows of control-lg below 420px, three from 420px; an
+   error under the pickup time makes the bar taller, which only moves the lead further up. */
+@media (max-width: 899px) {
+  .hero:has(.bar:not(:empty)) {
+    --message-bar-h: calc(5 * var(--control-lg) + 4 * var(--space-1) + 2 * var(--space-2));
+    --band-top: calc(var(--space-6) + var(--message-bar-h) + var(--space-6));
+
+    padding-bottom: var(--space-6);
+  }
+
+  .hero:has(.bar:not(:empty)) .photo {
+    -webkit-mask-image:
+      linear-gradient(to bottom, black 12.5rem, transparent 20.625rem),
+      linear-gradient(to top, black calc(var(--band-top) - 10rem), transparent var(--band-top));
+    mask-image:
+      linear-gradient(to bottom, black 12.5rem, transparent 20.625rem),
+      linear-gradient(to top, black calc(var(--band-top) - 10rem), transparent var(--band-top));
+  }
+}
+
+@media (min-width: 420px) and (max-width: 899px) {
+  .hero:has(.bar:not(:empty)) {
+    --message-bar-h: calc(3 * var(--control-lg) + 2 * var(--space-1) + 2 * var(--space-2));
+  }
+}
+
 @media (min-width: 900px) {
   .hero {
     /* The x of the text: 32px inside the 1200px column, at least 24px from the edges of the screen. */
@@ -202,6 +244,18 @@
     font-size: var(--text-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
+  }
+
+  /* The message bar on the band of the photo, space-10 above the bottom of the hero, its edges 16px outside the column
+     of the text, as the prototype of PCAR-8. Out of the flow: the hero keeps its padding, so the text stays above the
+     band, and an error under the pickup time grows the bar upwards, into the band. */
+  .bar {
+    position: absolute;
+    right: calc(var(--hero-x) - var(--space-4));
+    bottom: var(--space-10);
+    left: calc(var(--hero-x) - var(--space-4));
+    margin: 0;
+    padding: 0;
   }
 }
 

@@ -6,6 +6,20 @@
     "title": "<accent>베트남 중부</accent> 기사 포함 차량",
     "lead": "공항 픽업·샌딩, 하이반 고개, 당일 투어를 4인승 또는 7인승 차량으로. 요금은 차량당 고정이며, 원하는 곳 어디서든 멈출 수 있습니다."
   },
+  "MessageBar": {
+    "formLabel": "WhatsApp으로 전용 차량 예약",
+    "from": "출발",
+    "to": "도착",
+    "placePlaceholder": "도시, 공항 또는 호텔",
+    "swap": "출발과 도착 바꾸기",
+    "pickupTime": "픽업 시간 (베트남 시간)",
+    "pickupTimePast": "픽업 시간이 지났습니다. 더 늦은 시간을 선택하세요 (베트남 시간).",
+    "passengers": "인원",
+    "fewerPassengers": "인원 줄이기",
+    "morePassengers": "인원 늘리기",
+    "submit": "WhatsApp으로 메시지 보내기",
+    "opensInNewTab": "(새 탭에서 열림)"
+  },
   "Routes": {
     "metaTitle": "다낭 호이안 후에 단독 차량 노선",
     "metaDescription": "다낭, 호이안, 후에를 잇는 4인승·7인승 단독 차량, 차량당 고정 요금. 노선별 VND·USD 요금을 보고 메시지로 예약하세요.",

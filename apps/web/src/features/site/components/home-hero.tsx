@@ -2,25 +2,9 @@ import { type ReactNode } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import styles from './home-hero.module.css';
+import { PinIcon } from '~/components/icon';
 
-/** The pin of the chip, an outline icon of the design system: aria-hidden, stroke in currentColor. */
-function PinIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
-      <circle cx="12" cy="9.8" r="2.3" />
-    </svg>
-  );
-}
+import styles from './home-hero.module.css';
 
 /** The highlighted words of the H1, which each language marks with `<accent>`: blue, on one line, underlined. */
 function Accent(chunks: ReactNode) {
@@ -40,13 +24,21 @@ function WordBreak() {
   return <wbr />;
 }
 
+interface HomeHeroProps {
+  /**
+   * The message bar of PCAR-52 (USR-HOME01.22), which the page composes: it may render nothing, when WhatsApp has no
+   * valid number (AC10), and then the hero is as it was before.
+   */
+  messageBar?: ReactNode;
+}
+
 /**
- * The hero of the home page (USR-HOME01.9 to USR-HOME01.12): one screen tall, edge to edge, its text in the 1200px
- * column, under the header of the layout. A synchronous server component, so the H1, the LCP of the page (NFR4), is in
- * the HTML of the server and waits for no JavaScript. The rating chip [8] and the search bar [13] of the design come
- * with their Epics (F07, F03), so they are not here.
+ * The hero of the home page (USR-HOME01.9 to USR-HOME01.12, and USR-HOME01.22 of PCAR-52): one screen tall, edge to
+ * edge, its text in the 1200px column, under the header of the layout. A synchronous server component, so the H1, the
+ * LCP of the page (NFR4), is in the HTML of the server and waits for no JavaScript. The rating chip [8] of the design
+ * comes with its Epic (F07); the message bar of PCAR-52 takes the place of the search bar [13].
  */
-export function HomeHero() {
+export function HomeHero({ messageBar }: HomeHeroProps = {}) {
   const t = useTranslations('Home');
 
   return (
@@ -65,6 +57,12 @@ export function HomeHero() {
         {/* USR-HOME01.11 */}
         <p className={styles.lead}>{t('lead')}</p>
       </div>
+      {/* USR-HOME01.22: empty when the bar renders nothing, and then it takes no room (AC10). */}
+      {messageBar ? (
+        <div className={styles.bar} data-message-bar>
+          {messageBar}
+        </div>
+      ) : null}
     </section>
   );
 }
