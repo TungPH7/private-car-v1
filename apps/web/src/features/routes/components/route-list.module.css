@@ -1,0 +1,73 @@
+/* The cards of the route list (USR-ROUT01.5) and its state with no route (USR-ROUT01.12) of
+   docs/specs/PCAR-52/design.md. The card itself is ld-route-card of routes.css. */
+
+/* One column below 600px, two from 600px, three from 900px: a card keeps the size of its column, so one or two routes
+   stay on the left at the size of the grid of three. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+/* USR-ROUT01.12: on the left, as the text of the page. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* The route icon, 24px in blue-strong, in a circle of 56px of blue-tint, decoration only. */
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: var(--control-lg);
+  height: var(--control-lg);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--blue-tint);
+  color: var(--blue-strong);
+}
+
+.emptyIcon svg {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
+/* The H2 in the h2-sm style. */
+.emptyTitle {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+}
+
+.emptyText {
+  max-width: 35rem;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+/* The chat buttons, ld-chat of size md, 24px under the text. */
+.emptyChat {
+  margin-top: var(--space-6);
+}
