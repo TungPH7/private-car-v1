@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 
-import { formatApproxUsd, formatDuration, formatVnd, usdFromVnd } from '~/lib/routes/money';
+import { useRoutePrice } from '~/features/routes/components/use-route-price';
+import { formatDistance, formatDuration } from '~/lib/routes/money';
 import { type RouteSummary, type VehicleType } from '~/lib/routes/route-schema';
 
 /**
@@ -40,28 +41,16 @@ export interface RouteCardText {
 export function useRouteCard(route: RouteSummary, vndPerUsd: number | null): RouteCardText {
   const t = useTranslations('Routes');
   const format = useFormatter();
-
-  const distance = format.number(route.distanceKm, {
-    style: 'unit',
-    unit: 'kilometer',
-    unitDisplay: 'short',
-  });
+  const priceOf = useRoutePrice(vndPerUsd);
 
   return {
     title: `${route.origin.name}${ROUTE_ARROW}${route.destination.name}`,
-    meta: `${formatDuration(format, route.durationMinutes)}${META_SEPARATOR}${distance}`,
+    meta: `${formatDuration(format, route.durationMinutes)}${META_SEPARATOR}${formatDistance(format, route.distanceKm)}`,
     badge: route.origin.isAirport ? t('airportPickup') : null,
-    prices: route.prices.map(({ vehicleType, vnd }) => {
-      const usd = usdFromVnd(vnd, vndPerUsd);
-      return {
-        vehicleType,
-        label: t(`vehicle.${vehicleType}`),
-        vnd: formatVnd(format, vnd),
-        usd:
-          usd === null
-            ? null
-            : { text: formatApproxUsd(format, usd), label: t('usdLabel', { usd }) },
-      };
-    }),
+    prices: route.prices.map(({ vehicleType, vnd }) => ({
+      vehicleType,
+      label: t(`vehicle.${vehicleType}`),
+      ...priceOf(vnd),
+    })),
   };
 }

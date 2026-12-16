@@ -76,3 +76,8 @@ export function formatDuration(format: RouteFormatter, totalMinutes: number): st
   }
   return `${APPROX_DURATION_PREFIX}${format.list(parts, { type: 'unit', style: 'narrow' })}`;
 }
+
+/** The distance of a route in kilometres of the language, as `120 km` in English or `1.250 km` in Vietnamese. */
+export function formatDistance(format: RouteFormatter, km: number): string {
+  return format.number(km, { style: 'unit', unit: 'kilometer', unitDisplay: 'short' });
+}
