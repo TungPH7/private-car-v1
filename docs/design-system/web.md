@@ -11,6 +11,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/components/icon.tsx` | 16 icon của Epic tuyến và giá (mục Icons). |
+| `apps/web/src/components/media-image.tsx` | Ảnh của api qua `next/image`, và ảnh giữ chỗ `ld-photo` khi chưa có ảnh (mục Image of the api, PCAR-62). |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
 | `apps/web/src/styles/design-system.test.ts` | Kiểm bốn tổ hợp theme, tương phản WCAG AA (cả chữ trên kính lỏng và chữ trắng trên `--photo-shade`), token chưa khai, mã màu ngoài `tokens.css`, ngân sách CSS của trang chủ (NFR4 của PCAR-8), và danh mục này. |
@@ -465,6 +466,17 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 Icon ghim của ô Từ là `PinIcon` của chip hero (`home-hero.tsx`); Story dùng nó chuyển nó vào `icon.tsx` khi cần dùng chung.
 
+### Image of the api: `MediaImage`
+
+`apps/web/src/components/media-image.tsx` (PCAR-62; NFR5, NFR14 của SPEC PCAR-52): mọi ảnh tuyến và địa điểm trên web, như ảnh bìa (USR-ROUT02.2), ảnh của thẻ tuyến (USR-ROUT01.7, USR-ROUT02.18) và ảnh điểm dừng (USR-ROUT02.16). Không dùng `<img>` hay `next/image` trực tiếp cho ảnh của api.
+
+- Nhận `image` (`ImageRef` của `route-schema.ts`, hay `null`), `alt`, `sizes`, `className` và `priority`. `className` là class của khung, như `ld-route-card__media` hay `ld-timeline__photo`: nó đặt cỡ cả ảnh lẫn ảnh giữ chỗ, nên hai thứ cùng tỷ lệ.
+- Có ảnh: `next/image` với `src` là `/media/<key>.jpg` (`mediaPath()` của `src/lib/media/media-url.ts`), `width` và `height` của api, `sizes` của trang. Trình duyệt tải WebP từ `/_next/image` của chính web.
+- `priority` cho đúng một ảnh mỗi trang, ảnh bìa của trang tuyến hay ảnh của thẻ đầu ở danh sách: `fetchpriority="high"`, không lazy. Mọi ảnh khác lazy.
+- Không có ảnh: một `span` `aria-hidden` có class của khung và nền `--photo-sea` (`ld-photo` của thiết kế), ở `media-image.module.css`.
+- `alt` theo bảng chuỗi của mục SEO: ảnh bìa có chữ, ảnh điểm dừng và ảnh của thẻ là `''`.
+- `og:image` và `ImageObject` của JSON-LD không qua component này: chúng dùng URL tuyệt đối `mediaUrl()` của `media-url.ts`, trỏ thẳng bản chuẩn hóa.
+
 ## Route pages: `routes.css`
 
 Các class của danh sách tuyến (USR-ROUT01) và trang tuyến (USR-ROUT02) của PCAR-52. `src/app/[locale]/routes/layout.tsx` của Story "Danh sách tuyến" import file này, sau ba file của layout gốc; trang chủ không nạp nó.
@@ -531,5 +543,5 @@ Thanh `nav` cố định ở đáy trang tuyến, chỉ dưới 900px: cao `--co
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
-- `ld-container`: bố cục của từng khối, ở CSS module của trang dùng nó. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
+- `ld-container`: bố cục của từng khối, ở CSS module của trang dùng nó. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-photo` của ảnh tuyến và địa điểm ở CSS module của `MediaImage` (mục Image of the api), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
 - Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).

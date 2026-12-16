@@ -14,6 +14,9 @@ import { buildSecurityHeaders } from './src/config/security-headers';
 // above.
 import { buildExperimental } from './src/config/next-experimental';
 
+// The `images` block (PCAR-62): relative import, as above.
+import { imagesConfig } from './src/config/images';
+
 // `NEXT_BUILD_LOW_MEM=1`: the opt-in low-memory build, one static-generation worker instead of (cores − 1) (folder 12;
 // see src/config/next-experimental.ts). Not set: a real build keeps the default parallelism.
 const lowMemBuild = process.env.NEXT_BUILD_LOW_MEM === '1';
@@ -46,13 +49,9 @@ const nextConfig: NextConfig = {
   // show as before (docs: next-config-js/devIndicators).
   devIndicators: { position: 'bottom-right' },
 
-  // ⭐ Folder 20 — next/image: allowlist host ảnh REMOTE được tối ưu (bảo mật phía SERVER). Trình duyệt
-  // CHỈ thấy `/_next/image?...` (same-origin) — optimizer FETCH host remote ở SERVER rồi proxy về → nên
-  // CSP `img-src 'self'` (folder 19) VẪN ĐỦ, KHÔNG phải nới host (song song "thắng lợi BFF" connect-src).
-  // picsum.photos = ảnh placeholder demo (backend trả URL ảnh giả example.com). Ảnh CDN THẬT → thêm host vào đây.
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'picsum.photos' }],
-  },
+  // next/image optimizes the images on the host of the web only, /media/** of src/app/media/[file]/route.ts: no remote
+  // host, no SVG, WebP only, cached for a year (NFR5, NFR14 of PCAR-52; see src/config/images.ts).
+  images: imagesConfig,
 
   // Metadata never streams: by default Next 16 streams it to the end of `<body>` for every browser but the bots it
   // knows to read HTML only. Matching every user agent keeps the title, canonical, hreflang and Open Graph tags in the
@@ -75,7 +74,6 @@ const nextConfig: NextConfig = {
 
   // Các tuỳ chọn còn lại bật dần theo đúng folder dạy nó:
   //   • reactCompiler         → folder 20 (performance — cần babel-plugin-react-compiler)
-  //   • images.remotePatterns → folder 20 (next/image)
   //   • typedRoutes           → folder 08 (routing, nếu muốn <Link> type-safe)
   // Turbopack là bundler MẶC ĐỊNH của Next 16 (dev + build) → không cần khai báo gì;
   // muốn quay lại webpack thì chạy `next build --webpack`.
