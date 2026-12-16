@@ -48,6 +48,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.tungph7.learnpostgres.AbstractContainerBaseTest;
 import com.tungph7.learnpostgres.feature.auth.AuthFixtures;
@@ -101,6 +103,7 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
   @Autowired MockMvc mockMvc;
   @Autowired ObjectMapper json;
   @Autowired JdbcClient jdbc;
+  @Autowired PlatformTransactionManager transactionManager;
   @Autowired UserAccountRepository users;
   @Autowired RefreshTokenRepository refreshTokens;
   @Autowired PasswordEncoder passwordEncoder;
@@ -130,9 +133,14 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
 
   @AfterEach
   void removeImagesAndAccounts() {
-    jdbc.sql("DELETE FROM app.images WHERE created_by = :admin")
-        .param("admin", admin.getId().toString())
-        .update();
+    // Hikari chạy với auto-commit tắt: ngoài transaction, lệnh xóa không được commit, và dòng ảnh
+    // còn lại làm hỏng test sau, như RouteSchemaJdbcTest.seedsNoRoutePlacePriceOrImage.
+    new TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status ->
+                jdbc.sql("DELETE FROM app.images WHERE created_by = :admin")
+                    .param("admin", admin.getId().toString())
+                    .update());
     for (StoredMedia object : storage.list("")) {
       storage.delete(object.key());
     }

@@ -173,7 +173,7 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
 
   /** 404 / 409 / 503 chỉ khai ở đúng những thao tác ném chúng, body là ProblemDetail. */
   @Test
-  @DisplayName("404 ở 3 thao tác trên bảng, 409 ở ANALYZE / VACUUM, 503 chỉ ở EXPLAIN")
+  @DisplayName("404 ở 3 thao tác trên bảng, 409 ở ANALYZE / VACUUM, 503 ở EXPLAIN và tải ảnh lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
@@ -185,7 +185,7 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
             "409",
             List.of("post /tables/{name}/analyze", "post /tables/{name}/vacuum"),
             "503",
-            List.of("post /search/products/explain"));
+            List.of("post /search/products/explain", "post /images"));
 
     expected.forEach(
         (code, operations) -> {
