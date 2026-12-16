@@ -2,6 +2,7 @@ package com.tungph7.learnpostgres.feature.media.service;
 
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,21 +63,31 @@ public class ImageService {
    *     quá lâu để tới lượt xử lý, và không dòng nào được ghi
    */
   public UploadedImageResponse upload(UUID uploadedBy, byte[] file) {
+    long start = System.nanoTime();
     NormalizedImage image = normalizer.normalize(file);
+    long normalized = System.nanoTime();
     String key = MediaKeys.newKey();
     put(key, image.bytes());
+    long stored = System.nanoTime();
     UUID id =
         Objects.requireNonNull(
             transactions.execute(status -> repository.insertUnattached(key, image, uploadedBy)));
-    // Không ghi key: ai biết key thì đọc được ảnh. Id đủ để tìm dòng.
+    // Không ghi key: ai biết key thì đọc được ảnh. Id đủ để tìm dòng. Hai thời gian cho biết phần
+    // nào của NFR7 tốn giờ: chuẩn hóa, hay đưa lên nơi lưu.
     log.info(
-        "Image {} uploaded by {}: {} x {} px, {} bytes",
+        "Image {} uploaded by {}: {} x {} px, {} bytes; normalized in {} ms, stored in {} ms",
         id,
         uploadedBy,
         image.width(),
         image.height(),
-        image.bytes().length);
+        image.bytes().length,
+        millis(normalized - start),
+        millis(stored - normalized));
     return new UploadedImageResponse(id, key, image.width(), image.height());
+  }
+
+  private static long millis(long nanos) {
+    return TimeUnit.NANOSECONDS.toMillis(nanos);
   }
 
   /**

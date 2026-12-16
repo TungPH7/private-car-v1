@@ -16,10 +16,13 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -37,6 +40,7 @@ import com.tungph7.learnpostgres.infrastructure.media.MediaStorageException;
  * tạm của {@link LocalMediaStorage}, và bảng {@code app.images} là mock. Ghi dòng thật trên
  * Postgres có ở {@code ImageIntegrationTest}.
  */
+@ExtendWith(OutputCaptureExtension.class)
 class ImageServiceTest {
 
   private static final UUID ADMIN = UUID.fromString("0193d5b2-7c00-7000-8000-000000000001");
@@ -79,6 +83,28 @@ class ImageServiceTest {
     assertThat(recorded.getValue().width()).isEqualTo(300);
     assertThat(recorded.getValue().height()).isEqualTo(200);
     assertThat(recorded.getValue().contentType()).isEqualTo("image/jpeg");
+  }
+
+  /**
+   * NFR7 đo cả request; log cho biết phần nào tốn giờ, như lần chuẩn hóa hay lần đưa lên S3 (QA
+   * fail của PCAR-59). Không có key: ai biết key thì đọc được ảnh.
+   */
+  @Test
+  void upload_aJpeg_logsHowLongNormalizingAndStoringTook(CapturedOutput output) {
+    LocalMediaStorage storage = new LocalMediaStorage(folder);
+    when(repository.insertUnattached(anyString(), any(), eq(ADMIN))).thenReturn(IMAGE_ID);
+
+    UploadedImageResponse uploaded = service(storage).upload(ADMIN, jpeg(300, 200));
+
+    assertThat(output.getOut())
+        .containsPattern(
+            "Image "
+                + IMAGE_ID
+                + " uploaded by "
+                + ADMIN
+                + ": 300 x 200 px, \\d+ bytes;"
+                + " normalized in \\d+ ms, stored in \\d+ ms")
+        .doesNotContain(uploaded.key());
   }
 
   @Test
