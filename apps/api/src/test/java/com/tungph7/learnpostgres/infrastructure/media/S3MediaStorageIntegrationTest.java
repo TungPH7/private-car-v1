@@ -138,6 +138,11 @@ class S3MediaStorageIntegrationTest {
     assertThat(storage.list("")).isEmpty();
   }
 
+  @Test
+  void isDedicatedToOneDatabase_isTrue_becauseOnlyTheApiOfItsEnvironmentWritesTheBucket() {
+    assertThat(storage.isDedicatedToOneDatabase()).isTrue();
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {

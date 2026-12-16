@@ -37,6 +37,9 @@ app:
       enabled: false
   errors:
     base-url: "about:blank"
+  media:
+    cleanup:
+      enabled: false
   logging:
     correlation-id-header: "X-Correlation-Id"
     correlation-id-mdc-key: "correlationId"

@@ -93,6 +93,15 @@ public final class LocalMediaStorage implements MediaStorage {
     }
   }
 
+  /**
+   * Các lane có thể dùng chung một thư mục ({@code APP_MEDIA_LOCAL_DIR}), mỗi lane một database:
+   * object không có dòng ở database này có thể là ảnh của lane khác.
+   */
+  @Override
+  public boolean isDedicatedToOneDatabase() {
+    return false;
+  }
+
   private Optional<StoredMedia> storedMedia(Path path, String keyPrefix) {
     String objectName = MediaKeys.OBJECT_PREFIX + path.getFileName();
     return MediaKeys.keyOfObjectName(objectName)
