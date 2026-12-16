@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 
 import {
   ADMIN_PROFILE,
+  ADMIN_ROUTES,
   apiTokenPair,
   HOLIDAY_THEMES,
   holidayThemeSelection,
@@ -23,6 +24,8 @@ export const handlers = [
     const { code } = (await request.json()) as { code: string };
     return HttpResponse.json(holidayThemeSelection(code));
   }),
+  http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
+  http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
   // Not the API: Caddy, or the dev server, answers it (src/config/runtime-config.ts).
   http.get('*/runtime-config.json', () => HttpResponse.json({ webUrl: 'http://localhost:3000' })),
 ];

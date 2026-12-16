@@ -14,6 +14,8 @@ interface SidebarProps {
   brandName: string;
   /** The account block of the foot, or nothing when no one is signed in. */
   account: ReactNode;
+  /** Whether the account signed in holds a permission of a module: an item of a page behind one shows only then. */
+  hasModule: (module: string) => boolean;
   /** An extra class, such as the one that lays the sidebar out in the mobile drawer. */
   className?: string;
 }
@@ -21,7 +23,7 @@ interface SidebarProps {
 // ADM-SET01.1: the glass sidebar of the admin. The wordmark (.2), the groups of the navigation that have a page (.5,
 // .6), and at its foot the dark mode switch (.7) and the account block (.8). The design system lays it out: full from
 // 1280px, a rail of icons at 761–1279px, and hidden below 761px, where the drawer (.19) shows it.
-export function Sidebar({ brandName, account, className }: SidebarProps) {
+export function Sidebar({ brandName, account, hasModule, className }: SidebarProps) {
   const { t } = useTranslation();
 
   return (
@@ -33,7 +35,7 @@ export function Sidebar({ brandName, account, className }: SidebarProps) {
         </Link>
       </div>
       <nav className="side__nav">
-        {visibleNavGroups().map((group) => (
+        {visibleNavGroups(hasModule).map((group) => (
           <NavGroup key={group.id} group={group} />
         ))}
       </nav>

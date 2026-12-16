@@ -41,10 +41,10 @@ test('AC8 opens / in the frame of ADM-SET01 on a desktop of 1440 px', async ({ p
   const wordmark = sidebar.getByRole('link', { name: /Lantern Drivers/ });
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toContainText('Quản trị nội dung');
-  // Only the Settings group: the label of Content stays hidden until its first page (AC10).
-  await expect(sidebar.getByRole('group')).toHaveCount(1);
+  // The Content group, with its first page since PCAR-88 (AC38 of PCAR-52), then the Settings group (AC10).
+  await expect(sidebar.getByRole('group')).toHaveCount(2);
+  await expect(sidebar.getByRole('group', { name: 'Nội dung' })).toBeVisible();
   await expect(sidebar.getByRole('group', { name: 'Cài đặt' })).toBeVisible();
-  await expect(sidebar.getByText('Nội dung', { exact: true })).toHaveCount(0);
   await expect(sidebar.getByRole('link', { name: 'Theme dịp lễ' })).toHaveAttribute(
     'aria-current',
     'page',
