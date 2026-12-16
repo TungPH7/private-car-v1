@@ -515,7 +515,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Chỉ trả tuyến Hiện có ít nhất một giá, và bản dịch Đã đăng. Danh sách slug của các ngôn ngữ khác, cho hreflang và bộ chọn ngôn ngữ, chỉ có bản Đã đăng.
   - Không trả trường của admin: trạng thái Nháp, tuyến Ẩn, `updated_by`.
   - Slug và mã ngôn ngữ được kiểm định dạng trước khi truy vấn; ngôn ngữ phải có trong `app.locales`.
-  - **Ảnh** (NFR19): `GET` một ảnh theo key, không cần token, vì ảnh nào trên web cũng công khai, và admin đọc ảnh qua cùng đường. api chỉ nhận key đúng định dạng mà plan đặt, chỉ đọc bucket của môi trường mình, và trả 404 khi key sai hay không có. Ảnh của tuyến Ẩn vẫn đọc được khi biết key: ảnh không phải dữ liệu riêng, và key không đoán được.
+  - **Ảnh** (NFR19): `GET` một ảnh theo key, không cần token, vì ảnh nào trên web cũng công khai, và admin đọc ảnh qua cùng đường. api chỉ nhận key đúng định dạng mà plan đặt, chỉ đọc bucket của môi trường mình, và trả 404 khi key sai hay không có. Đường dẫn có `..`, `%2F` hay `%2E` bị chặn với 400 trước khi tới phần đọc ảnh, nên nơi lưu ảnh không được gọi. Ảnh của tuyến Ẩn vẫn đọc được khi biết key: ảnh không phải dữ liệu riêng, và key không đoán được.
 - NFR10. **API ghi của admin** (AC44).
   - Dưới `/api/v1/admin/`, token như ADR-0001. Mỗi nhóm việc có một quyền riêng (tuyến, địa điểm, ảnh, tỷ giá), thêm bằng migration và gán cho vai trò `ADMIN`. Matcher của chúng đứng trước `/api/**`. Thiếu token là 401, thiếu quyền là 403, đều trả problem+json, và không gì đổi. Plan đặt tên quyền.
   - api kiểm mọi trường ở biên, theo đúng luật của AC41 và AC45, dù admin đã kiểm.
@@ -1180,3 +1180,13 @@ Ngày 2026-12-16, trên PR #65 của PCAR-97, bạn chọn cách (b) cho chunk n
 - plan: mục "Ảnh", phần Chuẩn hóa (bước 2, 4 và 5), API Contract "Ảnh" (dòng 400 `IMAGE_TYPE_UNSUPPORTED`), Testing, Task List (dòng PCAR-97), dòng rủi ro về bộ nhớ, và Open Questions.
 
 Không AC nào đổi.
+
+Ngày 2026-12-16, trên PR #66 của PCAR-59 (Task 7), bạn giữ những gì PR #66 làm và cho ghi vào SPEC và plan (comment 11050 trên PCAR-59; ba ghi vào PCAR-59 ở comment 11051):
+- quyền `image:upload` áp cho mọi method của `/api/v1/admin/images` và các path dưới nó, như quyền của tuyến và địa điểm, nên `GET` hay `PUT` không token cũng trả 401;
+- đường dẫn đọc ảnh có `..`, `%2F` hay `%2E` bị Spring Security chặn với 400 trước khi tới controller, không gọi nơi lưu ảnh; key sai định dạng tới được controller vẫn trả 404.
+
+sa đã ghi theo:
+- NFR9: ý "Ảnh" thêm 400 cho đường dẫn có `..`, `%2F` hay `%2E`;
+- plan: bảng "Quyền của admin" (dòng `image:upload`), API Contract "Ảnh" (câu của `GET /api/v1/media/{key}.jpg`), Task List (dòng PCAR-59), và Open Questions.
+
+Không AC nào đổi: AC44 vẫn là 401 và 403.
