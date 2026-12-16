@@ -52,7 +52,7 @@ class PublicRouteIntegrationTest extends AbstractContainerBaseTest {
   private static final String PATH = "/api/v1/routes";
 
   private static final UUID COVER = UUID.fromString("01970000-0000-7000-8000-00000000e001");
-  private static final String COVER_KEY = "0123456789abcdef0123456789abcdef";
+  private static final String COVER_HEX = "0123456789abcdef0123456789abcdef";
 
   private static final UUID AIRPORT = UUID.fromString("01970000-0000-7000-8000-00000000e101");
   private static final UUID HOI_AN = UUID.fromString("01970000-0000-7000-8000-00000000e102");
@@ -87,7 +87,7 @@ class PublicRouteIntegrationTest extends AbstractContainerBaseTest {
                   VALUES (:id, :key, 'image/jpeg', 2048, 1365, 1000, now())
                   """)
               .param("id", COVER)
-              .param("key", COVER_KEY)
+              .param("key", COVER_HEX)
               .update();
           place(AIRPORT, true, "Da Nang Airport", "Sân bay Đà Nẵng");
           place(HOI_AN, false, "Hoi An", "Hội An");
@@ -243,7 +243,7 @@ class PublicRouteIntegrationTest extends AbstractContainerBaseTest {
 
     JsonNode cover = route.get("coverImage");
     assertThat(cover.propertyNames()).containsExactlyInAnyOrder("key", "width", "height");
-    assertThat(cover.get("key").asString()).isEqualTo(COVER_KEY);
+    assertThat(cover.get("key").asString()).isEqualTo(COVER_HEX);
     assertThat(cover.get("width").asInt()).isEqualTo(2048);
     assertThat(cover.get("height").asInt()).isEqualTo(1365);
   }
