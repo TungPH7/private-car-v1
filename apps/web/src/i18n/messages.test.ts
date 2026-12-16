@@ -36,6 +36,7 @@ const SAMPLE_VALUES = {
   locale: 'xx',
   language: 'Language name',
   brand: 'Brand name',
+  usd: 46,
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };

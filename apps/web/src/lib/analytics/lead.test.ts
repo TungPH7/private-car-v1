@@ -58,6 +58,17 @@ describe('trackLead', () => {
     expect(lastCommand()?.[2]).toEqual({ lead_source: 'kakaotalk', lead_location: 'mobile_menu' });
   });
 
+  it.each(['routes_empty', 'routes_cta'] as const)(
+    'Epic PCAR-52 names %s, a place of the chat buttons of the list of routes (USR-ROUT01.12, .13)',
+    (location) => {
+      const tag = startedTag();
+
+      trackLead('whatsapp', location, tag);
+
+      expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: location });
+    },
+  );
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 
