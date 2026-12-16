@@ -6,6 +6,19 @@
     "title": "Thuê xe riêng có tài xế khắp <accent>miền Trung</accent>",
     "lead": "Đón tiễn sân bay, qua đèo Hải Vân và tour trong ngày bằng xe 4 hoặc 7 chỗ, giá cố định theo xe và dừng ở bất cứ đâu bạn muốn."
   },
+  "RoutePage": {
+    "allRoutes": "Tất cả tuyến",
+    "from": "từ",
+    "summary": "Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}.",
+    "coverAlt": "Tuyến xe riêng từ {from} đến {to}",
+    "pricesTitle": "Giá xe {from} đi {to}",
+    "priceNote": "Giá tính theo xe, không tính theo người.",
+    "fits": {
+      "seat-4": "Hợp cho tối đa 3 khách",
+      "seat-7": "Hợp cho tối đa 6 khách"
+    },
+    "bookByChat": "Đặt xe qua chat"
+  },
   "Routes": {
     "metaTitle": "Tuyến xe riêng: Đà Nẵng, Hội An, Huế",
     "metaDescription": "Giá cố định theo xe cho xe riêng 4 chỗ và 7 chỗ giữa Đà Nẵng, Hội An và Huế, có đón sân bay. Xem giá VND kèm USD của từng tuyến rồi nhắn tin để đặt xe.",

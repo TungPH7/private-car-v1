@@ -19,9 +19,16 @@ export type LeadSource = ContactChannel | 'wechat';
 /**
  * Where the visitor clicked: "Chat with us" of the header, the mobile menu, or the chat buttons of the footer; on the
  * list of routes, the chat buttons of the state with no route (`routes_empty`, USR-ROUT01.12) and of the call to action
- * under the cards (`routes_cta`, USR-ROUT01.13), as the plan of PCAR-52 names them ("`lead_location` mới").
+ * under the cards (`routes_cta`, USR-ROUT01.13); on a route page, the chat buttons beside the prices (`route_prices`,
+ * USR-ROUT02.12), as the plan of PCAR-52 names them ("`lead_location` mới").
  */
-export type LeadLocation = 'header' | 'mobile_menu' | 'footer' | 'routes_empty' | 'routes_cta';
+export type LeadLocation =
+  | 'header'
+  | 'mobile_menu'
+  | 'footer'
+  | 'routes_empty'
+  | 'routes_cta'
+  | 'route_prices';
 
 /** Sends the `generate_lead` of a click on a contact channel; nothing when the page has no GA4 or Google Ads ID (AC37). */
 export function trackLead(
