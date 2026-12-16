@@ -41,7 +41,7 @@ class ImageServiceTest {
 
   private static final UUID ADMIN = UUID.fromString("0193d5b2-7c00-7000-8000-000000000001");
   private static final UUID IMAGE_ID = UUID.fromString("0193d5b2-7c00-7000-8000-0000000000aa");
-  private static final String STORED_KEY = "0123456789abcdef0123456789abcdef";
+  private static final String STORED_HEX = "0123456789abcdef0123456789abcdef";
 
   @TempDir Path folder;
 
@@ -160,16 +160,16 @@ class ImageServiceTest {
   void read_aStoredKey_givesItsBytes() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
     byte[] bytes = jpeg(16, 16);
-    storage.put(STORED_KEY, bytes);
+    storage.put(STORED_HEX, bytes);
 
-    assertThat(service(storage).read(STORED_KEY)).isEqualTo(bytes);
+    assertThat(service(storage).read(STORED_HEX)).isEqualTo(bytes);
   }
 
   @Test
   void read_aWellFormedKeyWithNoImage_isNotFound() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
 
-    assertThatThrownBy(() -> service(storage).read(STORED_KEY))
+    assertThatThrownBy(() -> service(storage).read(STORED_HEX))
         .isInstanceOfSatisfying(
             BusinessException.class,
             e -> {
@@ -205,10 +205,10 @@ class ImageServiceTest {
   @Test
   void read_whenTheStorageFails_isUnavailable() {
     MediaStorage storage = mock(MediaStorage.class);
-    when(storage.get(STORED_KEY))
+    when(storage.get(STORED_HEX))
         .thenThrow(new MediaStorageException("Cannot read the image", new RuntimeException()));
 
-    assertThatThrownBy(() -> service(storage).read(STORED_KEY))
+    assertThatThrownBy(() -> service(storage).read(STORED_HEX))
         .isInstanceOfSatisfying(
             BusinessException.class,
             e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_STORAGE_UNAVAILABLE));
