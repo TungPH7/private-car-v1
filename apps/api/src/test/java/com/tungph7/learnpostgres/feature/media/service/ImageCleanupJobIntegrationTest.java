@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -368,6 +370,59 @@ class ImageCleanupJobIntegrationTest extends AbstractContainerBaseTest {
 
     assertThat(s3.get(orphan)).isPresent();
     assertThat(report.orphanObjects()).isZero();
+  }
+
+  // ---- điều kiện được kiểm lại lúc xóa ----------------------------------
+
+  @Test
+  void deleteIfUnattachedCreatedBefore_anImageAttachedSinceItWasFound_keepsItsRow() {
+    Image image = unattached(local, "25 hours");
+    Instant cutoff = Instant.now().minus(Duration.ofHours(24));
+    assertThat(repository.findUnattachedCreatedBefore(cutoff, 10)).contains(image.id());
+    transactions.executeWithoutResult(
+        status ->
+            jdbc.sql("UPDATE app.images SET attached_at = now() WHERE id = :id")
+                .param("id", image.id())
+                .update());
+
+    Optional<String> deleted =
+        transactions.execute(
+            status -> repository.deleteIfUnattachedCreatedBefore(image.id(), cutoff));
+
+    assertThat(deleted).isEmpty();
+    assertThat(rowExists(image)).isTrue();
+  }
+
+  @Test
+  void deleteIfRetiredBefore_anImageInUseAgainSinceItWasFound_keepsItsRow() {
+    Image image = retired(local, "31 days");
+    Instant cutoff = Instant.now().minus(Duration.ofDays(30));
+    assertThat(repository.findRetiredBefore(cutoff, 10)).contains(image.id());
+    transactions.executeWithoutResult(
+        status ->
+            jdbc.sql("UPDATE app.images SET retired_at = NULL WHERE id = :id")
+                .param("id", image.id())
+                .update());
+
+    Optional<String> deleted =
+        transactions.execute(status -> repository.deleteIfRetiredBefore(image.id(), cutoff));
+
+    assertThat(deleted).isEmpty();
+    assertThat(rowExists(image)).isTrue();
+  }
+
+  @Test
+  void deleteIfUnattachedCreatedBefore_aRowStillMatching_givesItsKey() {
+    Image image = unattached(local, "25 hours");
+
+    Optional<String> deleted =
+        transactions.execute(
+            status ->
+                repository.deleteIfUnattachedCreatedBefore(
+                    image.id(), Instant.now().minus(Duration.ofHours(24))));
+
+    assertThat(deleted).contains(image.key());
+    assertThat(rowExists(image)).isFalse();
   }
 
   @Test
