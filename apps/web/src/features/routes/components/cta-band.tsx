@@ -5,6 +5,8 @@ import { ContactLink } from '~/features/site/components/contact-link';
 import { type LeadLocation } from '~/lib/analytics/lead';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
+import styles from './cta-band.module.css';
+
 export interface CtaBandProps {
   /** The H2 of the band, in the language of the page. */
   readonly title: string;
@@ -16,18 +18,23 @@ export interface CtaBandProps {
   readonly location: LeadLocation;
 }
 
-/** The curved dashed road behind the text, on the right half of the band, and the small car standing on it. */
+/**
+ * The curved dashed road behind the text, on the right half of the band, and the small car standing at its end. The road
+ * stretches with the band, its stroke kept at 2px and its dashes at 6 and 8; the car is an icon of its own, so it keeps
+ * its shape on any size of band.
+ */
 function CtaDecoration() {
   return (
-    <svg
-      className="ld-cta__deco"
-      viewBox="0 0 400 200"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path className="ld-cta__path" d="M-20 170C80 160 120 60 220 80S330 170 420 40" />
-      <CarIcon className="ld-cta__car" x="206" y="52" width="28" height="28" />
-    </svg>
+    <div className="ld-cta__deco" aria-hidden="true">
+      <svg className={styles.road} viewBox="0 0 400 200" preserveAspectRatio="none">
+        <path
+          className="ld-cta__path"
+          d="M0 180C100 170 140 90 220 100S300 50 400 50"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <CarIcon className={`ld-cta__car ${styles.car}`} />
+    </div>
   );
 }
 
