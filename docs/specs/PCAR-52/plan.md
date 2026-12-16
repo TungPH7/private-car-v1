@@ -108,7 +108,7 @@ Theo [ADR-0008](../../adr/0008-images-on-aws-s3.md):
 - Gắn là `UPDATE … SET attached_at = now() WHERE id = ? AND attached_at IS NULL`. 0 dòng, khi ảnh đã bị dọn, thì 400 ở ô ảnh, và admin báo chọn lại ảnh.
 - Ảnh cũ của tuyến hay địa điểm đó, và ảnh của địa điểm bị xóa, thì `retired_at = now()`.
 
-**Chuẩn hóa** (NFR7, NFR13; Task 5). Bước 1 tới 3 chỉ đọc byte của file, chưa giải mã gì. Bước 1 và 2 chạy trước khi lấy chỗ của semaphore, nên file bị chúng từ chối không chờ tới lượt. Các giới hạn của bước 1 tới 3 do bạn chọn ngày 2026-12-14 và 2026-12-15 trên PR #63, theo review vòng 1 và vòng 2 của reviewer và security. "High n của security" dưới đây là finding của vòng 1, trừ chỗ ghi "vòng 2". "64 MB" dưới đây là 64 × 2²⁰ = 67.108.864 byte.
+**Chuẩn hóa** (NFR7, NFR13; Task 5, Task 30). Bước 1 tới 3 chỉ đọc byte của file, chưa giải mã gì. Bước 1 và 2 chạy trước khi lấy chỗ của semaphore, nên file bị chúng từ chối không chờ tới lượt. Các giới hạn của bước 1 tới 3 do bạn chọn ngày 2026-12-14 và 2026-12-15 trên PR #63, theo review vòng 1 và vòng 2 của reviewer và security. Giới hạn chunk của PNG, profile ICC có tag kiểu `mpet`, và phần file mà reader PNG nhận, bạn chọn ngày 2026-12-16 trên PR #65 của PCAR-97, theo review vòng 3 của security trên PR #63 (head `72551ec`). "High n của security" dưới đây là finding của vòng 1, trừ chỗ ghi "vòng 2"; finding của vòng 3 ghi theo mã, như `ecdf16f7`. "64 MB" dưới đây là 64 × 2²⁰ = 67.108.864 byte.
 
 1. Nhận ra JPEG (`FF D8 FF`) và PNG (chữ ký 8 byte) theo các byte đầu. Mọi loại khác: 400 `IMAGE_TYPE_UNSUPPORTED`, trước khi gọi reader nào. Trong đó có mọi WebP (`RIFF`, 4 byte độ dài, rồi `WEBP`): lossy, lossless, có alpha hay động.
    - Lý do bỏ WebP (bạn chọn ngày 2026-12-15): reader WebP của TwelveMonkeys giải mã mọi chunk ảnh có trong file, theo cỡ ghi trong chính chunk đó, và không dừng được giữa chừng, kể cả khi quá hạn giờ. Giới hạn đọc từ cấu trúc vì vậy không chặn được hết việc của nó, và mỗi vòng review tìm thêm một cách lách: vòng 2 có chunk con vắt qua cuối `ANMF`, hàng nghìn chunk `ALPH`, và chunk `VP8 ` lớn hơn canvas (High 2 và High 3 của security vòng 2, High của reviewer vòng 2).
@@ -126,16 +126,33 @@ Theo [ADR-0008](../../adr/0008-images-on-aws-s3.md):
        - Mức đó ứng với khoảng 22 MP ở 4:2:0, 11 MP ở 4:4:4, 8 MP ở CMYK và 33 MP ở ảnh xám.
        - JPEG tuần tự nhiều scan, mỗi thành phần một scan, cũng dùng bộ đệm này trong libjpeg (`has_multiple_scans`), nên tính như JPEG progressive.
        - JPEG baseline một scan được giải mã theo từng hàng MCU, chỉ thêm khoảng 13 MB native với ảnh 50 MP, nên vẫn nhận tới 50 MP.
-   - **PNG.** Đọc IHDR như trước.
+     - **Profile ICC** (`JpegStructure`, `IccProfiles`). Ghép profile từ các segment APP2 `ICC_PROFILE` trước SOS đầu tiên theo hai cách: theo thứ tự trong file, và theo số thứ tự như TwelveMonkeys 3.15.3 ghép (segment số n vào chỗ n, segment sau đè segment trước cùng số, dừng ở chỗ trống đầu tiên).
+       - Đọc bảng tag theo độ dài, kiểm mọi số đếm, offset và độ dài với phần còn lại của profile. Mọi tag đọc được đều được xem, nên một tag hỏng không giấu được tag `D2B0` sau nó.
+       - Một trong hai profile có tag kiểu `mpet`, hay tag `D2B0`–`D2B3`, `B2D0`–`B2D3`: 400 `IMAGE_TYPE_UNSUPPORTED`.
+       - Lý do: LCMS đọc các tag này trước `A2Bx`, và một `mpet` hàng chục nghìn phần tử giữ một lõi CPU hàng chục giây trong code native. TwelveMonkeys đổi màu sau lần gọi lại cuối của reader, nên hạn giờ không dừng được việc đó: JPEG 64 × 64 với profile 32.000 phần tử tốn 42 giây (`df7cffe6` của security vòng 3).
+       - Profile có bảng tag không đọc được thì để TwelveMonkeys bỏ qua, như trước.
+   - **PNG** (`PngStructure`). Đi theo độ dài của từng chunk, từ sau chữ ký tới IDAT đầu tiên. Mỗi độ dài được kiểm với phần còn lại của file.
+     - Hơn 64 chunk trước IDAT đầu tiên: 400 `IMAGE_TYPE_UNSUPPORTED`, như giới hạn số marker segment của JPEG (bạn nêu ngày 2026-12-15, comment 11038 trên PCAR-97).
+     - Mọi loại chunk đều được đếm, kể cả IHDR, IEND và chunk lạ. IDAT không được đếm, vì ảnh thật có thể có hàng nghìn chunk IDAT. Việc đếm không dừng ở IEND, vì với `ignoreMetadata` reader đi tìm IDAT qua cả IEND.
+     - Chunk vắt qua cuối file thì dừng đếm. Reader thấy PNG hỏng và trả 400 `IMAGE_UNREADABLE`, như trước.
+     - Lý do: reader PNG của JDK 21 đọc mọi chunk trước IDAT đầu tiên trước lần gọi lại đầu tiên của nó, nên hạn giờ không chặn được việc đó. Với PNG bảng màu, kể cả khi có `ignoreMetadata`, nó giữ mỗi tEXt và mỗi chunk lạ trên heap: file 10 MB gồm khoảng 740.000 chunk tEXt rỗng lên khoảng 139 MB đỉnh heap (security vòng 3).
+     - Chunk sau IDAT đầu tiên không được đếm: reader chỉ nhận phần file tới hết dãy IDAT (bước 4).
 3. Kích thước, từ header: tối đa 50 MP và cạnh dài 10.000 px; vượt: 400 `IMAGE_DIMENSIONS_TOO_LARGE`.
 4. Giải mã với source subsampling. Mức `s` là số nhỏ nhất, không nhỏ hơn `max(1, floor(cạnh dài / 2048))`, sao cho `ceil(W / s) × ceil(H / s) × số byte mỗi điểm ≤ 64 MB` (Medium 2 của reviewer).
    - Số byte mỗi điểm lấy từ `SampleModel` của `reader.getRawImageType(0)`: số band × số bit của kiểu dữ liệu / 8. Khi nó là `null`, tính 8 byte.
    - Ảnh 8 bit, tới 4 band, giữ mức `floor(cạnh dài / 2048)` như trước, vì 4.095² × 4 byte vừa dưới 64 MB. PNG 16 bit, 6 hay 8 byte mỗi điểm, được lấy mẫu thêm khi cần, như PNG RGBA 16 bit 4.095² ở mức 2. Không từ chối ảnh nào ở bước này.
+   - **Reader PNG.** Hai lớp chặn thứ hai, sau giới hạn chunk của bước 2:
+     - `reader.setInput(input, false, true)` (`ignoreMetadata`): reader PNG không giải nén zTXt và iTXt. Không có cờ này, nó giải nén mỗi chunk tới 256 KiB và giữ trong metadata, trước lần gọi lại đầu tiên: 2.000 chunk zTXt (570 KB) làm JVM thoát (`ecdf16f7` của security vòng 3). Reader JPEG không đổi kết quả: TwelveMonkeys tự đọc segment của nó.
+     - Reader PNG chỉ nhận phần file tới hết dữ liệu ảnh: từ đầu file tới hết dãy IDAT đầu tiên, tức các IDAT liền nhau từ IDAT đầu tiên, rồi một IEND. Chunk sau đó không tới reader nào, nên không ảnh nào bị từ chối thêm vì chúng. PNG hỏng, như IDAT vắt qua cuối file, vẫn ra 400 `IMAGE_UNREADABLE` như trước.
+     - Lý do: với PNG bảng màu, reader PNG của JDK 21 đọc metadata tới IEND, kể cả các chunk sau IDAT, và giữ mỗi tEXt và mỗi chunk lạ dù có `ignoreMetadata`. Ở head `ce35026` của PR #65, PNG bảng màu 8 × 8 nặng 10,4 MB, có khoảng 740.000 chunk tEXt rỗng sau IDAT, qua bước 2 và cần 80 tới 96 MB heap để giải mã (comment 11042 trên PCAR-97).
+     - Ảnh ra không đổi, vì chunk sau IDAT không mang điểm ảnh: PNG đặt PLTE, tRNS và iCCP trước IDAT đầu tiên. EXIF Orientation và profile `iCCP` vẫn được đọc từ file gốc (`ImageChunks`), như trước.
+     - Bạn chọn cách này, cách (b) của comment 11042, ngày 2026-12-16 trên PR #65. Cách (a), đếm thêm chunk sau IDAT, sẽ từ chối thêm một loại file.
    - **Hạn giờ: 10 giây.** Giải mã quá 10 giây thì gọi `ImageReader.abort()`. Ảnh dở dang không được dùng: api trả 400 `IMAGE_UNREADABLE`, và log WARN với định dạng, rộng, cao và thời gian, không có byte ảnh. Đây là lớp chặn thứ hai, sau giới hạn số scan (High 4 của security).
      - 10 giây gấp đôi 5 giây của NFR7, nên một ảnh thường trên VPS chậm vẫn qua. Mỗi ảnh xấu giữ một chỗ của semaphore tối đa khoảng 10 giây, nên request thứ ba vẫn tới lượt trong 30 giây chờ của nó.
      - `abort()` có thể được gọi từ một thread hẹn giờ, hay từ một `IIOReadProgressListener` trên chính thread giải mã khi đã quá hạn. Test với hạn rất nhỏ chứng minh giải mã dừng thật, ít nhất với JPEG progressive. Nếu một reader không dừng được, be-dev ghi lại trong PR: giới hạn của bước 2 vẫn là lớp chặn chính.
 5. Xoay theo EXIF Orientation, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới phần trong suốt.
    - Lỗi khi đổi theo profile ICC của PNG (`CMMException`, `ProfileDataException`, `IllegalArgumentException`) không thành 500. api giữ màu như với profile không phải ICC, hay trả 400 `IMAGE_UNREADABLE`; bạn nhận cả hai cách, và test ghi rõ cách đã chọn (Low của security, Medium 3 của reviewer).
+   - Profile của chunk `iCCP` được đọc bảng tag như ở bước 2 (`IccProfiles`). Profile có tag kiểu `mpet`, hay tag `D2B0`–`D2B3`, `B2D0`–`B2D3`, hay có bảng tag không đọc được, thì không được dùng: api giữ màu như ảnh không có profile, và không gọi LCMS, vì bước này chạy ngoài hạn giờ. PNG 64 × 64 với profile 32.000 phần tử tốn 29,7 giây (`df7cffe6` của security vòng 3).
 6. Thu nhỏ để cạnh dài ≤ 2.048 px, rồi ghi JPEG chất lượng 0,82, không metadata.
 - Tối đa 2 ảnh xử lý cùng lúc (semaphore). Request thứ ba chờ tối đa 30 giây, rồi nhận 503.
 - **Bộ nhớ** (NFR7): 150 MB của một ảnh là bộ nhớ của cả process. Ngân sách 64 MB của bước 2 và bước 4 để phần còn lại cho heap của JVM, file vào và ảnh ra.
@@ -369,7 +386,7 @@ Kiểm sau lần deploy đầu có Task 7: tải một ảnh lên qua admin, hay
 - **Unit (TDD):**
   - web: dựng tin (mỗi ngôn ngữ, sân bay, ô trống, 1 khách, tên tiếng Anh), khớp sân bay, giờ đón, USD với bộ ví dụ của NFR22, viết thời gian và giá theo ngôn ngữ, schema zod của API, bản tốt cuối cùng;
   - admin: luật kiểm của form tuyến, địa điểm, tỷ giá; đọc giá "1.200.000", "1,200,000"; xem trước USD (cùng bộ ví dụ của NFR22);
-  - api: chuẩn hóa ảnh với ảnh mẫu tự tạo bằng code, không dùng ảnh của ai: JPEG và PNG, EXIF xoay, CMYK, PNG trong suốt, ảnh 50 MP, header nói dối kích thước, file giả dạng ảnh, mọi dạng WebP bị từ chối, ảnh có GPS ra không còn EXIF; mỗi giới hạn của mục "Ảnh", phần Chuẩn hóa, có ca của nó (Task 5). Test bộ nhớ đo cả bộ nhớ của process, không chỉ heap, và dừng JVM con nào chạy quá hạn.
+  - api: chuẩn hóa ảnh với ảnh mẫu tự tạo bằng code, không dùng ảnh của ai: JPEG và PNG, EXIF xoay, CMYK, PNG trong suốt, ảnh 50 MP, header nói dối kích thước, file giả dạng ảnh, mọi dạng WebP bị từ chối, ảnh có GPS ra không còn EXIF, PNG có hàng nghìn chunk trước hay sau IDAT, profile ICC có tag kiểu `mpet`; mỗi giới hạn và mỗi lớp chặn của mục "Ảnh", phần Chuẩn hóa, có ca của nó (Task 5, Task 30). Test bộ nhớ đo cả bộ nhớ của process, không chỉ heap, và dừng JVM con nào chạy quá hạn.
 - **Integration của api** (Testcontainers Postgres; S3Mock qua `GenericContainer("adobe/s3mock:5.2.3")`):
   - mỗi CHECK và khóa ngoại của V22, migration trên DB trống và trên DB ở V21;
   - API công khai: chỉ tuyến hiện, chỉ bản Đã đăng trong `alternates`, slug cũ trả slug đang dùng, 400 với locale hay slug sai;
@@ -503,7 +520,7 @@ interface UploadedImage extends ImageRef {
 
 | Mã | `code` | Khi nào |
 |---|---|---|
-| 400 | `IMAGE_TYPE_UNSUPPORTED` | các byte đầu không phải JPEG hay PNG, kể cả mọi WebP; JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu tiên hay từ SOS đầu tiên tới EOI (mục "Ảnh", phần Chuẩn hóa) |
+| 400 | `IMAGE_TYPE_UNSUPPORTED` | các byte đầu không phải JPEG hay PNG, kể cả mọi WebP; JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu tiên hay từ SOS đầu tiên tới EOI; JPEG có profile ICC với tag kiểu `mpet`, hay tag `D2B0`–`D2B3`, `B2D0`–`B2D3`; PNG có hơn 64 chunk trước IDAT đầu tiên, kể cả IHDR (mục "Ảnh", phần Chuẩn hóa) |
 | 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | trên 50 megapixel hay cạnh dài trên 10.000 px; JPEG progressive hay tuần tự nhiều scan có bộ đệm hệ số trên 64 MB |
 | 400 | `IMAGE_UNREADABLE` | không giải mã được; không đọc được cấu trúc tới SOF của JPEG; giải mã quá 10 giây |
 | 413 | `IMAGE_TOO_LARGE` | file trên 10 MB (`spring.servlet.multipart.max-file-size: 10MB`, `max-request-size: 11MB`, `server.tomcat.max-swallow-size: 12MB` để client nhận được 413). Caddy của admin chặn trên 11 MB, cũng bằng 413 |
@@ -719,6 +736,16 @@ Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, k
     - Phần đo process chạy trên CI Linux. Ở máy không có `/proc`, như Windows, chỉ lần 1 chạy.
     - Hạn 180 giây của mỗi JVM con có tác dụng thật: output của JVM con ghi ra file, test chờ JVM con với hạn đó, rồi mới đọc file. Quá hạn thì test dừng hẳn JVM con và fail, không để build treo (Low của reviewer vòng 2).
     - Các ca: JPEG baseline và PNG 10.000 × 5.000; JPEG progressive 4:4:4 và CMYK ở cỡ lớn nhất vừa 64 MB bộ đệm hệ số; JPEG, PNG trong suốt, PNG RGB 16 bit và PNG RGBA 16 bit 4.095 × 4.095.
+- [ ] PCAR-97 Task 30: Ảnh tải lên: tối đa 64 chunk trước IDAT của PNG, bỏ qua metadata của PNG và từ chối profile ICC có mpet · be-dev · level heavy: api giải mã file lạ ngay trên server, như Task 5 · effort xhigh: Task đọc bảng tag ICC và cấu trúc chunk từ byte do người khác viết; sai một bước thì một file vài KB lại giữ CPU nhiều phút, hay làm api thoát
+  - Thêm sau cổng ②: bạn duyệt trực tiếp ngày 2026-12-15 (comment 11030 trên PCAR-52, 11038 trên PCAR-97), và chọn cách (b) cho chunk sau IDAT ngày 2026-12-16 trên PR #65. Task sửa hai finding High của security vòng 3 trên PR #63 (`ecdf16f7`, `df7cffe6`), mà bạn chấp nhận tới 2027-01-15. Nó phải merge trước Task 7, trước khi `POST /api/v1/admin/images` mở.
+  - NFR7, NFR13; mục "Ảnh", phần Chuẩn hóa, bước 2, 4 và 5. `feature/media/service/PngStructure.java` (chunk trước IDAT), `IccProfiles.java` (bảng tag ICC), `JpegStructure.java` (profile ICC của các segment APP2), `ImageNormalizer.java` (`ignoreMetadata`, phần file tới hết dãy IDAT, profile của `iCCP`).
+  - Test với file tự tạo bằng code, không dùng ảnh của ai:
+    - PNG RGB 8 × 8 có đúng 64 chunk trước IDAT, kể cả IHDR, qua bước kiểm và ra ảnh đúng. Cùng file với 65 chunk, và file 10 MB của security gồm khoảng 740.000 chunk tEXt rỗng trước IDAT: `IMAGE_TYPE_UNSUPPORTED`, không reader nào được gọi, không lấy chỗ của semaphore;
+    - PNG RGB 8 × 8 có 3.000 zTXt, cùng file với iTXt nén, và PNG bảng màu có 3.000 zTXt: bị bước 2 từ chối. Gọi thẳng bước 3 tới 6, trong JVM con heap 150 MB, cả ba ra ảnh đúng nhờ `ignoreMetadata`;
+    - PNG bảng màu 10,4 MB có khoảng 740.000 chunk chữ sau IDAT: ra ảnh đúng trong JVM con heap 150 MB, và không còn cần 80–96 MB heap như ở head `ce35026`;
+    - PNG RGB, RGBA, xám, và bảng màu có trong suốt, ra ảnh như trước; EXIF Orientation và profile `iCCP` vẫn được đọc từ file gốc;
+    - PNG 64 × 64 có profile với `D2B0` 32.000 phần tử `matf`: ra ảnh, giữ màu như không có profile, trong hạn 10 giây của test. JPEG 64 × 64 có profile đó trong APP2, kể cả khi các segment không theo thứ tự số: `IMAGE_TYPE_UNSUPPORTED`, không reader nào được gọi, không lấy chỗ của semaphore;
+    - profile ICC thường vẫn được dùng như trước: sRGB và Display P3 của PNG, CMYK của JPEG trong nhiều segment APP2.
 - [ ] PCAR-58 Task 6: Lớp dữ liệu tuyến của web · fe-dev · level standard
   - AC22 (unit), AC24, AC25 (hàm tiền), NFR1, NFR3, NFR22; mục "Dữ liệu tuyến trên web", API Contract "Tuyến công khai":
     - `src/lib/routes/route-schema.ts`;
@@ -727,7 +754,7 @@ Bốn item sau đổi giao diện hay thêm API công khai mà vẫn là Task, k
     - `src/lib/site-settings/revalidation.ts`: thêm `routes` vào danh sách cho phép.
   - Viết theo hợp đồng, với fetch giả trong test; không cần api.
 
-Task 1, Task 2 và Task 6 build cùng lúc, ba lane fe-dev. Task 3 và Task 4 build cùng lúc, hai lane be-dev. Task 5 chờ Task 4, vì cả hai sửa `pom.xml`.
+Task 1, Task 2 và Task 6 build cùng lúc, ba lane fe-dev. Task 3 và Task 4 build cùng lúc, hai lane be-dev. Task 5 chờ Task 4, vì cả hai sửa `pom.xml`. Task 30 chờ Task 5, vì nó sửa `ImageNormalizer.java` và `JpegStructure.java` của Task 5.
 
 ### Checkpoint: Nền
 
@@ -757,7 +784,7 @@ Task 1, Task 2 và Task 6 build cùng lúc, ba lane fe-dev. Task 3 và Task 4 bu
     - `/media/../x.jpg`, key hoa, key 31 ký tự, có query: đều 404 mà không gọi api;
     - `/media/<key>.jpg` không có `X-Robots-Tag: noindex` khi cờ lập chỉ mục bật.
 
-Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task 5. Task 8 chờ Task 7. Task 10 chờ Task 7 và Task 9, để E2E của nó đọc ảnh thử qua api.
+Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task 5. Task 7 chờ cả Task 30. Task 8 chờ Task 7. Task 10 chờ Task 7 và Task 9, để E2E của nó đọc ảnh thử qua api.
 
 ### Checkpoint: Ảnh và dữ liệu thử
 
@@ -1011,7 +1038,7 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 | Thanh nhắn tin thêm JS và CSS vào trang chủ, một trang đo; TBT của `/ja` chỉ còn khoảng 75–145 ms trước khi đỏ (plan PCAR-8) | High | Thanh là HTML của server, một client component, ≤ 10 KB JS; CSS của trang tuyến không nạp ở trang chủ; Story 20 và Story 21 chạy `perf:lighthouse` trước khi mở PR |
 | Bạn chưa tạo bucket và khóa của Staging hay Production khi bản lên đó | High | api của Staging và Production từ chối khởi động thay vì lưu ảnh vào container; checkpoint Nền và Hoàn tất nhắc; deployer giữ bản cũ khi bản mới không khỏe |
 | Khóa AWS lộ qua log, PR hay comment | High | Khóa chỉ ở file secrets; properties che secret; log của SDK ở WARN; IAM user chỉ có quyền trên `images/*` của bucket môi trường mình, không xóa được phiên bản cũ; đổi khóa theo ADR-0008 |
-| Ảnh lạ làm api hết bộ nhớ (container 768 MB) hay chiếm CPU lâu (VPS 2 CPU) | High | Mọi giới hạn đọc từ header hay cấu trúc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa): 10 MB, chỉ JPEG và PNG, 50 MP, 10.000 px; JPEG chỉ SOF0–SOF2, tối đa 64 scan, tối đa 64 marker segment trước SOS đầu tiên và 64 sau nó, bộ đệm hệ số tối đa 64 MB. Ảnh giải mã tối đa 64 MB; hạn giờ giải mã 10 giây; tối đa 2 ảnh cùng lúc; test đo bộ nhớ của cả process ở Task 5. Một lỗi chưa ai biết của decoder vẫn có thể làm api thoát (`-XX:+ExitOnOutOfMemoryError`). Docker khởi động lại nó (`--restart unless-stopped`), nhưng api mất 130–170 giây để lên lại. Nếu chuyện đó xảy ra, bước sau là giải mã trong một process con có heap và hạn giờ riêng (cách (b) của security trên PR #63) |
+| Ảnh lạ làm api hết bộ nhớ (container 768 MB) hay chiếm CPU lâu (VPS 2 CPU) | High | Mọi giới hạn đọc từ header hay cấu trúc trước khi giải mã (mục "Ảnh", phần Chuẩn hóa): 10 MB, chỉ JPEG và PNG, 50 MP, 10.000 px; JPEG chỉ SOF0–SOF2, tối đa 64 scan, tối đa 64 marker segment trước SOS đầu tiên và 64 sau nó, bộ đệm hệ số tối đa 64 MB, không có profile ICC với tag kiểu `mpet`; PNG tối đa 64 chunk trước IDAT đầu tiên. Reader PNG bỏ qua metadata và chỉ nhận phần file tới hết dãy IDAT; profile `iCCP` có tag kiểu `mpet` không được dùng, nên LCMS không giữ CPU ngoài hạn giờ. Ảnh giải mã tối đa 64 MB; hạn giờ giải mã 10 giây; tối đa 2 ảnh cùng lúc; test đo bộ nhớ của cả process ở Task 5 và Task 30. Một lỗi chưa ai biết của decoder vẫn có thể làm api thoát (`-XX:+ExitOnOutOfMemoryError`). Docker khởi động lại nó (`--restart unless-stopped`), nhưng api mất 130–170 giây để lên lại. Nếu chuyện đó xảy ra, bước sau là giải mã trong một process con có heap và hạn giờ riêng (cách (b) của security trên PR #63) |
 | Việc dọn xóa ảnh đang dùng | High | Khóa ngoại `RESTRICT` chặn xóa dòng của ảnh còn được trỏ tới; xóa dòng trước, object sau; versioning giữ phiên bản cũ 30 ngày; Task 8 effort xhigh |
 | Web chạy bản cũ (rollback) trong khi api gửi tag `routes` | Medium | api gửi `routes` trong request riêng, nên `brand` và `holiday-theme` vẫn làm mới; lỗi 400 của `routes` được log, và cache tự hết sau 15 phút |
 | Tomcat ngắt kết nối với file quá lớn, nên admin không nhận 413 | Medium | `server.tomcat.max-swallow-size: 12MB`; Caddy chặn trên 11 MB; admin kiểm 10 MB trước khi gửi |
@@ -1041,6 +1068,12 @@ Ngày 2026-12-15, trên PR #63, sau review vòng 2 ở head 26df218 (reviewer: 1
 Đã ghi: NFR13 và Tech Stack của SPEC; mục "Ảnh", phần Chuẩn hóa; API Contract "Ảnh"; Testing; Task 5; New Libraries; dòng rủi ro về bộ nhớ.
 
 Cũng ngày đó, bạn đổi AWS SDK for Java v2 từ 2.60.4 sang 2.59.11, vì bản 2.60.4 chưa đủ 14 ngày. Đã ghi: New Libraries, và dòng "Nơi lưu ảnh" của Tech Stack trong SPEC.
+
+Ngày 2026-12-16, trên PR #65 của PCAR-97 (Task 30), bạn chọn:
+- **Chunk sau IDAT của PNG:** cách (b) của comment 11042 trên PCAR-97. Reader PNG chỉ nhận phần file tới hết dãy IDAT, rồi một IEND; không ảnh nào bị từ chối thêm.
+- **Ghi vào SPEC và plan những gì PR #65 làm,** theo comment 11043: giới hạn 64 chunk trước IDAT đầu tiên của PNG, kể cả IHDR (bạn nêu ngày 2026-12-15, comment 11038); profile ICC có tag kiểu `mpet`, với PNG giữ màu và JPEG bị từ chối (comment 11030 trên PCAR-52); reader PNG bỏ qua metadata.
+
+Đã ghi: NFR13 của SPEC; mục "Ảnh", phần Chuẩn hóa (bước 2, 4 và 5); API Contract "Ảnh"; Testing; Task List (dòng Task 30, và thứ tự build ở Phase 1 và Phase 2); dòng rủi ro về bộ nhớ. Task 30 không có trong plan ở cổng ②: ba tạo nó ngày 2026-12-15, theo comment 11030.
 
 Các điểm `design.md` và SPEC để sa chốt, đã chốt trong plan:
 

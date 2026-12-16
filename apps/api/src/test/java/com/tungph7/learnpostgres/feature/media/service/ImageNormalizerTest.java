@@ -11,15 +11,19 @@ import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.asci
 import static com.tungph7.learnpostgres.feature.media.service.ImageFixtures.cornerMarkers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.awt.color.ColorSpace;
+import java.awt.color.ICC_ColorSpace;
+import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBuffer;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -31,6 +35,7 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -199,6 +204,101 @@ class ImageNormalizerTest {
     assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
   }
 
+  /**
+   * Profile của security vòng 3 trên PR #63: tag D2B0 kiểu multiProcessElements, 32.000 phần tử.
+   * LCMS tốn 29,7 giây với nó, trong code native mà hạn giờ giải mã không dừng được. api không dùng
+   * profile như vậy, và giữ màu như không có profile (PCAR-97).
+   */
+  @Test
+  @Timeout(10)
+  void normalize_pngWithAMultiProcessElementsProfile_keepsItsColorsWithinTenSeconds() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(64, 64, (x, y) -> 0x808080)),
+            ImageFixtures.multiProcessElementsProfile(32_000));
+    assertThat(source.length).isLessThan(16_000);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(64);
+    assertThat(green(decode(result).getRGB(32, 32))).isBetween(124, 132);
+  }
+
+  /**
+   * JPEG của security vòng 3: TwelveMonkeys đổi màu theo profile của APP2 sau lần gọi lại cuối của
+   * reader, nên hạn giờ không thấy, và LCMS tốn 42 giây. Bước 2 từ chối nó (PCAR-97).
+   */
+  @Test
+  void normalize_jpegWithAMultiProcessElementsProfile_isUnsupportedWithoutDecoding() {
+    byte[] source =
+        ImageFixtures.withJpegIccSegments(
+            ImageFixtures.jpeg(ImageFixtures.rgb(64, 64, (x, y) -> 0x808080)),
+            ImageFixtures.multiProcessElementsProfile(32_000));
+
+    assertRejectedWithoutAReader(source, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /**
+   * Profile CMYK của file vẫn được dùng: profile mẫu đổi chỗ cyan và magenta, nên ảnh ra khác hẳn
+   * với "Generic CMYK" mà TwelveMonkeys dùng khi không có profile. Profile chia 3 segment APP2.
+   */
+  @Test
+  void normalize_cmykJpegWithAnIccProfile_convertsItsColorsWithThatProfile() {
+    byte[] profile = ImageFixtures.swappedCyanMagentaCmykProfile();
+    // Nửa trái cyan (C = 100%), nửa phải magenta (M = 100%).
+    byte[] cmyk = ImageFixtures.cmykJpeg(32, 16, (x, y) -> x < 16 ? 0xFF000000 : 0x00FF0000);
+    byte[] source =
+        ImageFixtures.withJpegSegments(
+            cmyk, 0xE2, ImageFixtures.jpegIccPayloads(profile, profile.length / 3 + 1));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    int cyanInk = image.getRGB(4, 8);
+    assertThat(red(cyanInk)).as("red of C 100%").isGreaterThan(180);
+    assertThat(green(cyanInk)).as("green of C 100%").isLessThan(80);
+    int magentaInk = image.getRGB(28, 8);
+    assertThat(red(magentaInk)).as("red of M 100%").isLessThan(80);
+    assertThat(green(magentaInk)).as("green of M 100%").isGreaterThan(180);
+  }
+
+  @Test
+  void normalize_pngWithAnSrgbProfile_keepsItsColors() {
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> 0x808080)),
+            ICC_Profile.getInstance(ColorSpace.CS_sRGB).getData());
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(green(image.getRGB(8, 8))).isBetween(124, 132);
+  }
+
+  @Test
+  void normalize_pngWithADisplayP3Profile_convertsItsColorsToSrgb() {
+    int p3 = 0xC86432; // 200, 100, 50 trong Display P3
+    byte[] profile = ImageFixtures.displayP3Profile();
+    int expected = srgbOf(profile, p3);
+    assertThat(red(expected) - red(p3)).as("the profile changes the colors").isGreaterThan(8);
+    byte[] source =
+        ImageFixtures.withPngIcc(
+            ImageFixtures.png(ImageFixtures.rgb(16, 16, (x, y) -> p3)), profile);
+
+    int actual = decode(normalizer.normalize(source)).getRGB(8, 8);
+
+    assertThat(red(actual)).isCloseTo(red(expected), within(4));
+    assertThat(green(actual)).isCloseTo(green(expected), within(4));
+    assertThat(blue(actual)).isCloseTo(blue(expected), within(4));
+  }
+
+  /** Màu sRGB của {@code rgb} trong không gian của {@code profile}, theo LCMS của JDK. */
+  private static int srgbOf(byte[] profile, int rgb) {
+    ICC_ColorSpace space = new ICC_ColorSpace(ICC_Profile.getInstance(profile));
+    float[] srgb = space.toRGB(new float[] {red(rgb) / 255f, green(rgb) / 255f, blue(rgb) / 255f});
+    return Math.round(srgb[0] * 255) << 16
+        | Math.round(srgb[1] * 255) << 8
+        | Math.round(srgb[2] * 255);
+  }
+
   // ==== Phần trong suốt ==================================================
 
   @Test
@@ -214,6 +314,54 @@ class ImageNormalizerTest {
     assertThat(colorAt(image, 8, 8)).isEqualTo(WHITE);
     assertThat(green(image.getRGB(24, 8))).isBetween(118, 136);
     assertThat(colorAt(image, 40, 8)).isEqualTo(RED);
+  }
+
+  /**
+   * Reader PNG vẫn đọc tRNS khi {@code ignoreMetadata} (PCAR-97): ở PNG bảng màu, nó đọc cả
+   * metadata; ở PNG RGB và xám, nó chỉ đọc tRNS.
+   */
+  @Test
+  void normalize_palettePngWithATransparentColor_putsWhiteUnderIt() {
+    int[] palette = {0xFF000000 | RED, 0x00000000};
+    byte[] source = ImageFixtures.palettePng(32, 16, palette, (x, y) -> x < 16 ? 0 : 1);
+    assertThat(new String(source, StandardCharsets.ISO_8859_1)).contains("PLTE", "tRNS");
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(RED);
+    assertThat(colorAt(image, 24, 8)).isEqualTo(WHITE);
+  }
+
+  @Test
+  void normalize_rgbPngWithATransparentColorKey_putsWhiteUnderThatColor() {
+    byte[] key = {0, 0, 0, 0, 0, (byte) 0xFF}; // xanh 0000FF, 16 bit mỗi kênh
+    byte[] source =
+        ImageFixtures.withPngChunk(
+            ImageFixtures.pngRows(16, 16, y -> y < 8 ? RED : BLUE), "tRNS", key);
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 4)).isEqualTo(RED);
+    assertThat(colorAt(image, 8, 12)).isEqualTo(WHITE);
+  }
+
+  @Test
+  void normalize_grayPng_keepsItsGray() {
+    BufferedImage gray = new BufferedImage(16, 16, BufferedImage.TYPE_BYTE_GRAY);
+    gray.getRaster().setSamples(0, 0, 16, 16, 0, new int[16 * 16]);
+    gray.getRaster().setSamples(0, 8, 16, 8, 0, filled(16 * 8, 200));
+
+    BufferedImage image = decode(normalizer.normalize(ImageFixtures.png(gray)));
+
+    assertThat(green(image.getRGB(8, 4))).isLessThan(8);
+    assertThat(green(image.getRGB(8, 12))).isBetween(196, 204);
+    assertThat(red(image.getRGB(8, 12))).isEqualTo(blue(image.getRGB(8, 12)));
+  }
+
+  private static int[] filled(int length, int value) {
+    int[] samples = new int[length];
+    java.util.Arrays.fill(samples, value);
+    return samples;
   }
 
   // ==== Thu nhỏ ==========================================================
@@ -413,6 +561,153 @@ class ImageNormalizerTest {
       jpeg = ImageFixtures.withJpegSegment(jpeg, 0xFE, ascii("test"));
     }
     return jpeg;
+  }
+
+  // ==== Cấu trúc của PNG (PngStructureTest có từng ca) ========================
+
+  @Test
+  void normalize_pngWith64ChunksBeforeItsImageData_isDecoded() {
+    NormalizedImage result =
+        normalizer.normalize(ImageFixtures.pngWithChunksBeforeItsImageData(64));
+
+    assertThat(result.width()).isEqualTo(8);
+    assertThat(colorAt(decode(result), 4, 4)).isEqualTo(RED);
+  }
+
+  @Test
+  void normalize_pngWith65ChunksBeforeItsImageData_isUnsupportedWithoutDecoding() {
+    assertRejectedWithoutAReader(
+        ImageFixtures.pngWithChunksBeforeItsImageData(65), ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /**
+   * Các file của security vòng 3 trên PR #63, tự tạo lại: bị từ chối ở bước 2, trước khi lấy chỗ xử
+   * lý. Lớp thứ hai, {@code ignoreMetadata}, thì {@link ImageNormalizerMemoryTest} thử với chúng.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("pngsWithThousandsOfTextChunks")
+  void normalize_pngWithThousandsOfTextChunks_isUnsupportedWithoutDecoding(
+      String kind, byte[] png) {
+    assertRejectedWithoutAReader(png, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  static Stream<Arguments> pngsWithThousandsOfTextChunks() {
+    byte[] rgb = ImageFixtures.pngRows(8, 8, y -> RED);
+    byte[] palette = ImageFixtures.palettePng(8, 8, new int[] {0xFF000000 | RED}, (x, y) -> 0);
+    return Stream.of(
+        arguments(
+            "10 MB of 740,000 empty tEXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 740_000))),
+        arguments(
+            "RGB with 3,000 zTXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))),
+        arguments(
+            "RGB with 3,000 compressed iTXt",
+            ImageFixtures.withPngChunks(
+                rgb, ImageFixtures.repeat(ImageFixtures.zeroFilledCompressedItxtChunk(), 3000))),
+        arguments(
+            "palette with 3,000 zTXt",
+            ImageFixtures.withPngChunks(
+                palette, ImageFixtures.repeat(ImageFixtures.zeroFilledZtxtChunk(), 3000))));
+  }
+
+  // ==== Chunk sau dữ liệu ảnh của PNG: reader chỉ nhận phần file tới hết dãy IDAT (PCAR-97) ====
+
+  /**
+   * File của comment 11042 trên PCAR-97: qua bước 2, vì các chunk nằm sau IDAT. Bộ nhớ của nó thì
+   * {@link ImageNormalizerMemoryTest} đo.
+   */
+  @Test
+  void normalize_palettePngWithTenMegabytesOfTextChunksAfterItsImageData_isDecoded() {
+    byte[] palette = ImageFixtures.palettePng(8, 8, new int[] {0xFF000000 | RED}, (x, y) -> 0);
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            palette, ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 740_000));
+    assertThat(source.length).isBetween(10_000_000, 10 * 1024 * 1024);
+
+    NormalizedImage result = normalizer.normalize(source);
+
+    assertThat(result.width()).isEqualTo(8);
+    assertThat(colorAt(decode(result), 4, 4)).isEqualTo(RED);
+  }
+
+  /**
+   * Chunk sau dãy IDAT không tới reader nào (bạn chọn ngày 2026-12-16 trên PR #65). Ở head {@code
+   * ce35026}, reader của PNG bảng màu đọc chúng tới IEND, nên một chunk hỏng ở đó, hay thiếu IEND,
+   * làm ảnh thành {@code IMAGE_UNREADABLE}. Reader của PNG RGB và xám đã dừng ở IDAT đầu tiên.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("palettePngsBrokenAfterTheirImageData")
+  void normalize_palettePngBrokenAfterItsImageData_isDecoded(String kind, byte[] source) {
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 8)).isEqualTo(RED);
+    assertThat(colorAt(image, 24, 8)).isEqualTo(WHITE);
+  }
+
+  static Stream<Arguments> palettePngsBrokenAfterTheirImageData() {
+    int[] palette = {0xFF000000 | RED, 0x00000000};
+    byte[] png = ImageFixtures.palettePng(32, 16, palette, (x, y) -> x < 16 ? 0 : 1);
+    byte[] pastTheEnd = ImageFixtures.pngChunk("tEXt", ascii("a\0"));
+    ByteBuffer.wrap(pastTheEnd).putInt(0, 0x7FFF_FFFF);
+    return Stream.of(
+        arguments("without IEND", ImageFixtures.withoutPngEnd(png)),
+        arguments(
+            "with a chunk running past the end",
+            ImageFixtures.withPngChunksAfterItsImageData(png, pastTheEnd)));
+  }
+
+  /** Reader nhận cả dãy IDAT liền nhau, nên mọi hàng của ảnh được giải mã. */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("pngsOfARedHalfAndABlueHalf")
+  void normalize_pngWithItsImageDataInSeveralChunks_decodesEveryRow(String kind, byte[] png) {
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            ImageFixtures.withImageDataInChunks(png, 3),
+            ImageFixtures.repeat(ImageFixtures.emptyTextChunk(), 100));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(colorAt(image, 8, 2)).isEqualTo(RED);
+    assertThat(colorAt(image, 8, 29)).isEqualTo(BLUE);
+  }
+
+  static Stream<Arguments> pngsOfARedHalfAndABlueHalf() {
+    int[] palette = {0xFF000000 | RED, 0xFF000000 | BLUE};
+    return Stream.of(
+        arguments("RGB", ImageFixtures.pngRows(16, 32, y -> y < 16 ? RED : BLUE)),
+        arguments("palette", ImageFixtures.palettePng(16, 32, palette, (x, y) -> y < 16 ? 0 : 1)));
+  }
+
+  /**
+   * EXIF Orientation vẫn được đọc từ file gốc ({@link ImageChunks}), kể cả khi eXIf nằm sau IDAT,
+   * ngoài phần file mà reader nhận.
+   */
+  @Test
+  void normalize_palettePngWithExifAfterItsImageData_turnsTheImageClockwise() {
+    int[] palette = {0xFF000000 | WHITE, 0xFF000000 | RED, 0xFF000000 | BLUE};
+    byte[] png =
+        ImageFixtures.palettePng(
+            64,
+            32,
+            palette,
+            (x, y) ->
+                switch (cornerMarkers(x, y, 64)) {
+                  case RED -> 1;
+                  case BLUE -> 2;
+                  default -> 0;
+                });
+    byte[] source =
+        ImageFixtures.withPngChunksAfterItsImageData(
+            png, ImageFixtures.pngChunk("eXIf", ImageFixtures.exif(6, ByteOrder.LITTLE_ENDIAN)));
+
+    BufferedImage image = decode(normalizer.normalize(source));
+
+    assertThat(image.getWidth()).isEqualTo(32);
+    assertThat(Corner.TOP_RIGHT.colorIn(image)).isEqualTo(RED);
+    assertThat(Corner.BOTTOM_RIGHT.colorIn(image)).isEqualTo(BLUE);
   }
 
   @Test

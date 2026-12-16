@@ -6,6 +6,7 @@ import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
 import java.awt.image.ComponentColorModel;
 import java.awt.image.DataBuffer;
+import java.awt.image.IndexColorModel;
 import java.awt.image.WritableRaster;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -14,8 +15,14 @@ import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.zip.CRC32;
@@ -48,6 +55,12 @@ final class ImageFixtures {
 
   static final String XMP_MARKER = "TEST-XMP-MARKER";
   static final String COMMENT = "TEST-COMMENT";
+
+  /** Số byte 0 mà mỗi chunk chữ nén của security vòng 3 giải nén ra: 256 KiB + 1 KiB. */
+  static final int SECURITY_TEXT_BYTES = 263_168;
+
+  /** IEND: độ dài 0, kiểu và CRC. */
+  private static final int PNG_END_CHUNK_BYTES = 12;
 
   private ImageFixtures() {}
 
@@ -216,6 +229,212 @@ final class ImageFixtures {
     return ICC_Profile.getInstance(ColorSpace.CS_LINEAR_RGB).getData();
   }
 
+  // ==== Profile ICC dựng bằng code ======================================
+
+  /** Colorant của sRGB, đã đổi về D50: rXYZ, gXYZ, bXYZ. */
+  static final double[][] SRGB_COLORANTS = {
+    {0.4361, 0.2225, 0.0139}, {0.3851, 0.7169, 0.0971}, {0.1431, 0.0606, 0.7141}
+  };
+
+  /** Colorant của Display P3, đã đổi về D50 như profile Display P3 của Apple. */
+  static final double[][] DISPLAY_P3_COLORANTS = {
+    {0.5151, 0.2412, -0.0011}, {0.2920, 0.6922, 0.0419}, {0.1571, 0.0666, 0.7841}
+  };
+
+  private static final double[] D50 = {0.9642, 1.0, 0.8249};
+  private static final int ICC_V4 = 0x0430_0000;
+  private static final int ICC_V2 = 0x0210_0000;
+
+  /**
+   * Profile display RGB v4 như của security vòng 3 trên PR #63: matrix/TRC của sRGB với đường cong
+   * tuyến tính, và tag {@code D2B0} kiểu multiProcessElements ({@code mpet}) có {@code elements}
+   * phần tử {@code matf} 3 x 3 đơn vị. Mọi vị trí trong bảng của nó trỏ cùng một ma trận, nên mỗi
+   * phần tử chỉ tốn 8 byte.
+   */
+  static byte[] multiProcessElementsProfile(int elements) {
+    Map<String, byte[]> tags = displayRgbTags(SRGB_COLORANTS, linearCurve());
+    tags.put("D2B0", multiProcessElements(elements));
+    return iccProfile("mntr", "RGB ", ICC_V4, tags);
+  }
+
+  /** Profile display RGB v4 có colorant {@code colorants} và đường cong {@code curve} chung. */
+  static byte[] displayRgbProfile(double[][] colorants, byte[] curve) {
+    return iccProfile("mntr", "RGB ", ICC_V4, displayRgbTags(colorants, curve));
+  }
+
+  /** Display P3: colorant của P3 và đường cong của sRGB, như profile của Apple. */
+  static byte[] displayP3Profile() {
+    return displayRgbProfile(DISPLAY_P3_COLORANTS, srgbCurve());
+  }
+
+  /**
+   * Profile CMYK v2 lớp output, PCS XYZ, với A2B0 và B2A0 kiểu {@code mft2}, lưới 2 điểm mỗi kênh.
+   * A2B0 đổi chỗ cyan và magenta, để test thấy profile được dùng: C 100% ra màu magenta, M 100% ra
+   * cyan. B2A0 chỉ để LCMS nối được profile theo cả hai chiều, như TwelveMonkeys kiểm: mọi màu ra
+   * CMYK 0, trừ XYZ 0 ra K 100%.
+   */
+  static byte[] swappedCyanMagentaCmykProfile() {
+    Map<String, byte[]> tags = new LinkedHashMap<>();
+    tags.put("wtpt", xyz(D50));
+    tags.put(
+        "A2B0",
+        lut16(
+            4,
+            3,
+            cmyk -> {
+              double ink = 1 - cmyk[3];
+              return pcsXyz(
+                  new double[] {(1 - cmyk[1]) * ink, (1 - cmyk[0]) * ink, (1 - cmyk[2]) * ink});
+            }));
+    tags.put(
+        "B2A0",
+        lut16(3, 4, xyz -> new int[] {0, 0, 0, xyz[0] + xyz[1] + xyz[2] == 0 ? 0xFFFF : 0}));
+    return iccProfile("prtr", "CMYK", ICC_V2, tags);
+  }
+
+  /**
+   * Profile ICC: header 128 byte, số tag, bảng tag, rồi dữ liệu của mỗi tag, căn 4 byte. Tag dùng
+   * chung một mảng dữ liệu thì chung offset, như rTRC, gTRC và bTRC của nhiều profile thật.
+   */
+  static byte[] iccProfile(
+      String deviceClass, String colorSpace, int version, Map<String, byte[]> tags) {
+    int tableEnd = 128 + 4 + 12 * tags.size();
+    Map<byte[], Integer> offsets = new IdentityHashMap<>();
+    ByteArrayOutputStream data = new ByteArrayOutputStream();
+    for (byte[] tag : tags.values()) {
+      if (!offsets.containsKey(tag)) {
+        offsets.put(tag, tableEnd + data.size());
+        data.writeBytes(tag);
+        data.writeBytes(new byte[(4 - tag.length % 4) % 4]);
+      }
+    }
+    ByteBuffer profile = ByteBuffer.allocate(tableEnd + data.size());
+    profile.putInt(profile.capacity()).putInt(0).putInt(version);
+    profile.put(ascii(deviceClass)).put(ascii(colorSpace)).put(ascii("XYZ "));
+    profile.position(36);
+    profile.put(ascii("acsp"));
+    profile.position(68);
+    for (double value : D50) {
+      profile.putInt(s15Fixed16(value));
+    }
+    profile.position(128);
+    profile.putInt(tags.size());
+    for (Map.Entry<String, byte[]> tag : tags.entrySet()) {
+      profile
+          .put(ascii(tag.getKey()))
+          .putInt(offsets.get(tag.getValue()))
+          .putInt(tag.getValue().length);
+    }
+    profile.put(data.toByteArray());
+    return profile.array();
+  }
+
+  private static Map<String, byte[]> displayRgbTags(double[][] colorants, byte[] curve) {
+    Map<String, byte[]> tags = new LinkedHashMap<>();
+    tags.put("wtpt", xyz(D50));
+    tags.put("rXYZ", xyz(colorants[0]));
+    tags.put("gXYZ", xyz(colorants[1]));
+    tags.put("bXYZ", xyz(colorants[2]));
+    tags.put("rTRC", curve);
+    tags.put("gTRC", curve);
+    tags.put("bTRC", curve);
+    return tags;
+  }
+
+  /** Tag kiểu {@code XYZ }: một giá trị XYZ. */
+  static byte[] xyz(double[] value) {
+    ByteBuffer tag = ByteBuffer.allocate(20);
+    tag.put(ascii("XYZ ")).putInt(0);
+    for (double component : value) {
+      tag.putInt(s15Fixed16(component));
+    }
+    return tag.array();
+  }
+
+  /** Tag kiểu {@code curv} không có điểm nào: đường cong đồng nhất, tuyến tính. */
+  static byte[] linearCurve() {
+    return ByteBuffer.allocate(12).put(ascii("curv")).putInt(0).putInt(0).array();
+  }
+
+  /** Tag kiểu {@code para}, hàm số 3: đường cong của sRGB. */
+  static byte[] srgbCurve() {
+    ByteBuffer tag = ByteBuffer.allocate(32);
+    tag.put(ascii("para")).putInt(0).putShort((short) 3).putShort((short) 0);
+    for (double parameter : new double[] {2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045}) {
+      tag.putInt(s15Fixed16(parameter));
+    }
+    return tag.array();
+  }
+
+  /**
+   * Tag kiểu multiProcessElements: 3 kênh vào, 3 kênh ra, {@code elements} phần tử, mọi vị trí trỏ
+   * cùng một phần tử {@code matf} 3 x 3 đơn vị, offset tính từ đầu tag.
+   */
+  static byte[] multiProcessElements(int elements) {
+    int matrixAt = 16 + 8 * elements;
+    ByteBuffer tag = ByteBuffer.allocate(matrixAt + 60);
+    tag.put(ascii("mpet")).putInt(0).putShort((short) 3).putShort((short) 3).putInt(elements);
+    for (int i = 0; i < elements; i++) {
+      tag.putInt(matrixAt).putInt(60);
+    }
+    tag.put(ascii("matf")).putInt(0).putShort((short) 3).putShort((short) 3);
+    for (float value : new float[] {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}) {
+      tag.putFloat(value);
+    }
+    return tag.array();
+  }
+
+  /**
+   * Tag kiểu {@code mft2} (lut16): lưới 2 điểm mỗi kênh vào, bảng vào và ra tuyến tính, ma trận đơn
+   * vị. Góc của lưới có mỗi kênh vào 0 hay 1, kênh vào đầu đổi chậm nhất, và ra các giá trị 16 bit
+   * {@code corner(góc)}.
+   */
+  private static byte[] lut16(int inputs, int outputs, Function<int[], int[]> corner) {
+    int corners = 1 << inputs;
+    ByteBuffer tag = ByteBuffer.allocate(52 + (inputs + corners * outputs + outputs) * 2 * 2);
+    tag.put(ascii("mft2")).putInt(0);
+    tag.put((byte) inputs).put((byte) outputs).put((byte) 2).put((byte) 0);
+    for (int i = 0; i < 9; i++) {
+      tag.putInt(i % 4 == 0 ? s15Fixed16(1) : 0);
+    }
+    tag.putShort((short) 2).putShort((short) 2);
+    for (int channel = 0; channel < inputs; channel++) {
+      tag.putShort((short) 0).putShort((short) 0xFFFF);
+    }
+    for (int index = 0; index < corners; index++) {
+      int[] point = new int[inputs];
+      for (int channel = 0; channel < inputs; channel++) {
+        point[channel] = (index >> (inputs - 1 - channel)) & 1;
+      }
+      for (int value : corner.apply(point)) {
+        tag.putShort((short) value);
+      }
+    }
+    for (int channel = 0; channel < outputs; channel++) {
+      tag.putShort((short) 0).putShort((short) 0xFFFF);
+    }
+    return tag.array();
+  }
+
+  /**
+   * XYZ (D50) của màu RGB tuyến tính {@code rgb}, mã hóa PCS XYZ 16 bit của lut16: 1,0 là 0x8000.
+   */
+  private static int[] pcsXyz(double[] rgb) {
+    int[] encoded = new int[3];
+    for (int i = 0; i < 3; i++) {
+      double value = 0;
+      for (int primary = 0; primary < 3; primary++) {
+        value += SRGB_COLORANTS[primary][i] * rgb[primary];
+      }
+      encoded[i] = (int) Math.min(0xFFFF, Math.round(value * 0x8000));
+    }
+    return encoded;
+  }
+
+  private static int s15Fixed16(double value) {
+    return (int) Math.round(value * 0x10000);
+  }
+
   // ==== JPEG: segment ===================================================
 
   /** EXIF, XMP và một COM, chèn sau SOI và APP0 của {@code jpeg}. */
@@ -232,6 +451,40 @@ final class ImageFixtures {
 
   static byte[] withJpegIcc(byte[] jpeg, byte[] profile) {
     return withJpegSegment(jpeg, 0xE2, concat(ascii("ICC_PROFILE\0"), new byte[] {1, 1}, profile));
+  }
+
+  /** Byte của profile tối đa trong một segment APP2: 65.535 trừ độ dài (2) và 14 byte đầu. */
+  static final int MAX_ICC_BYTES_PER_SEGMENT = 65_519;
+
+  /**
+   * Payload của các segment APP2 {@code ICC_PROFILE} chứa {@code profile}, mỗi segment tối đa
+   * {@code bytesPerSegment} byte của profile: {@code ICC_PROFILE\0}, số thứ tự từ 1, tổng số
+   * segment, rồi phần của profile.
+   */
+  static List<byte[]> jpegIccPayloads(byte[] profile, int bytesPerSegment) {
+    int count = Math.ceilDiv(profile.length, bytesPerSegment);
+    List<byte[]> payloads = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      byte[] part =
+          Arrays.copyOfRange(
+              profile, i * bytesPerSegment, Math.min(profile.length, (i + 1) * bytesPerSegment));
+      payloads.add(concat(ascii("ICC_PROFILE\0"), new byte[] {(byte) (i + 1), (byte) count}, part));
+    }
+    return payloads;
+  }
+
+  /** {@code profile} trong các segment APP2 theo thứ tự, mỗi segment lớn nhất có thể. */
+  static byte[] withJpegIccSegments(byte[] jpeg, byte[] profile) {
+    return withJpegSegments(jpeg, 0xE2, jpegIccPayloads(profile, MAX_ICC_BYTES_PER_SEGMENT));
+  }
+
+  /** Chèn các segment {@code FF marker} với {@code payloads}, theo thứ tự đó, sau SOI và APP0. */
+  static byte[] withJpegSegments(byte[] jpeg, int marker, List<byte[]> payloads) {
+    byte[] result = jpeg;
+    for (int i = payloads.size() - 1; i >= 0; i--) {
+      result = withJpegSegment(result, marker, payloads.get(i));
+    }
+    return result;
   }
 
   /** Chèn segment {@code FF marker} sau SOI, và sau APP0 (JFIF) khi có. */
@@ -468,11 +721,107 @@ final class ImageFixtures {
 
   /** Chèn chunk {@code type} ngay sau IHDR. */
   static byte[] withPngChunk(byte[] png, String type, byte[] data) {
+    return withPngChunks(png, pngChunk(type, data));
+  }
+
+  /** Chèn {@code chunks}, các chunk đã có độ dài, kiểu và CRC, ngay sau IHDR. */
+  static byte[] withPngChunks(byte[] png, byte[] chunks) {
     int afterHeader = 8 + 4 + 4 + 13 + 4;
     return concat(
         Arrays.copyOfRange(png, 0, afterHeader),
-        pngChunk(type, data),
+        chunks,
         Arrays.copyOfRange(png, afterHeader, png.length));
+  }
+
+  /** Chèn {@code chunks} ngay trước IEND, chunk cuối của {@code png}: sau dữ liệu ảnh. */
+  static byte[] withPngChunksAfterItsImageData(byte[] png, byte[] chunks) {
+    int end = png.length - PNG_END_CHUNK_BYTES;
+    return concat(
+        Arrays.copyOfRange(png, 0, end), chunks, Arrays.copyOfRange(png, end, png.length));
+  }
+
+  /** {@code png} không có IEND, chunk cuối của nó: file dừng ngay sau dữ liệu ảnh. */
+  static byte[] withoutPngEnd(byte[] png) {
+    return Arrays.copyOf(png, png.length - PNG_END_CHUNK_BYTES);
+  }
+
+  /**
+   * {@code png} với dữ liệu của mỗi chunk IDAT chia ra {@code parts} chunk IDAT liền nhau, gần bằng
+   * nhau, như ảnh thật có nhiều IDAT. Các chunk khác giữ nguyên.
+   */
+  static byte[] withImageDataInChunks(byte[] png, int parts) {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    out.writeBytes(Arrays.copyOf(png, 8));
+    int pos = 8;
+    while (pos < png.length) {
+      int length = ByteBuffer.wrap(png, pos, 4).getInt();
+      String type = new String(png, pos + 4, 4, StandardCharsets.US_ASCII);
+      if (type.equals("IDAT")) {
+        byte[] data = Arrays.copyOfRange(png, pos + 8, pos + 8 + length);
+        for (int i = 0; i < parts; i++) {
+          out.writeBytes(
+              pngChunk(
+                  "IDAT", Arrays.copyOfRange(data, length * i / parts, length * (i + 1) / parts)));
+        }
+      } else {
+        out.writeBytes(Arrays.copyOfRange(png, pos, pos + 12 + length));
+      }
+      pos += 12 + length;
+    }
+    return out.toByteArray();
+  }
+
+  /**
+   * PNG RGB 8 x 8 đỏ, có đúng {@code chunks} chunk trước IDAT đầu tiên, kể cả IHDR: IHDR, rồi các
+   * chunk tEXt rỗng của {@link #emptyTextChunk()}.
+   */
+  static byte[] pngWithChunksBeforeItsImageData(int chunks) {
+    return withPngChunks(pngRows(8, 8, y -> RED), repeat(emptyTextChunk(), chunks - 1));
+  }
+
+  /**
+   * Chunk tEXt của file 10 MB của security vòng 3 trên PR #63: tên {@code a}, chữ rỗng, 14 byte cả
+   * độ dài, kiểu và CRC.
+   */
+  static byte[] emptyTextChunk() {
+    return pngChunk("tEXt", ascii("a\0"));
+  }
+
+  /**
+   * Chunk zTXt của security vòng 3 trên PR #63: tên {@code a}, nén deflate (0), dữ liệu zlib của
+   * {@value #SECURITY_TEXT_BYTES} byte 0. Reader PNG của JDK giải nén mỗi chunk như vậy tới 256 KiB
+   * khi nó đọc metadata.
+   */
+  static byte[] zeroFilledZtxtChunk() {
+    return pngChunk("zTXt", concat(ascii("a\0\0"), deflate(new byte[SECURITY_TEXT_BYTES])));
+  }
+
+  /**
+   * Chunk iTXt nén của security vòng 3: tên {@code a}, cờ nén 1, deflate (0), không ngôn ngữ, không
+   * tên dịch, rồi dữ liệu zlib của {@value #SECURITY_TEXT_BYTES} byte 0.
+   */
+  static byte[] zeroFilledCompressedItxtChunk() {
+    return pngChunk(
+        "iTXt", concat(ascii("a\0\u0001\0\0\0"), deflate(new byte[SECURITY_TEXT_BYTES])));
+  }
+
+  /**
+   * PNG bảng màu 8 bit {@code width} x {@code height}, viết bằng ImageIO: chunk PLTE với các màu
+   * {@code argbPalette}, và tRNS khi một màu trong đó không đặc. Điểm {@code (x, y)} là màu số
+   * {@code indexAt(x, y)}.
+   */
+  static byte[] palettePng(int width, int height, int[] argbPalette, IntBinaryOperator indexAt) {
+    IndexColorModel palette =
+        new IndexColorModel(8, argbPalette.length, argbPalette, 0, true, -1, DataBuffer.TYPE_BYTE);
+    BufferedImage image =
+        new BufferedImage(width, height, BufferedImage.TYPE_BYTE_INDEXED, palette);
+    WritableRaster raster = image.getRaster();
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        raster.setSample(x, y, 0, indexAt.applyAsInt(x, y));
+      }
+    }
+    return png(image);
   }
 
   /** Signature, IHDR của một ảnh RGB 8 bit {@code width} x {@code height}, rồi IEND. */
@@ -556,7 +905,8 @@ final class ImageFixtures {
     return pngChunk("IHDR", header.array());
   }
 
-  private static byte[] pngChunk(String type, byte[] data) {
+  /** Chunk PNG: độ dài, kiểu {@code type}, {@code data}, rồi CRC. */
+  static byte[] pngChunk(String type, byte[] data) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (DataOutputStream chunk = new DataOutputStream(out)) {
       byte[] name = ascii(type);

@@ -49,14 +49,18 @@ import com.tungph7.learnpostgres.common.error.ServiceUnavailableException;
  * <ol>
  *   <li>Nhận ra JPEG và PNG theo các byte đầu ({@link ImageFormat}); mọi loại khác, kể cả WebP, bị
  *       từ chối.
- *   <li>Đọc cấu trúc của JPEG, chưa giải mã gì, trước khi lấy chỗ xử lý: loại SOF, số scan, số
- *       marker segment và bộ đệm hệ số ({@link JpegStructure}).
+ *   <li>Đọc cấu trúc của file, chưa giải mã gì, trước khi lấy chỗ xử lý. JPEG: loại SOF, số scan,
+ *       số marker segment và bộ đệm hệ số ({@link JpegStructure}). PNG: số chunk trước IDAT đầu
+ *       tiên ({@link PngStructure}).
  *   <li>Đọc rộng và cao từ header: tối đa {@value #MAX_PIXELS} điểm và cạnh dài {@value
  *       #MAX_LONG_SIDE} px.
  *   <li>Giải mã với source subsampling: ít nhất {@code floor(cạnh dài / 2048)}, và đủ để ảnh giải
- *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng.
+ *       mã không quá 64 MB. Giải mã quá {@link #DECODE_DEADLINE} thì dừng. Reader PNG bỏ qua
+ *       metadata, và chỉ nhận phần file tới hết dãy IDAT đầu tiên, rồi một IEND ({@link
+ *       PngStructure#readerInput}).
  *   <li>Xoay theo Orientation của EXIF, đổi về sRGB theo ICC (kể cả JPEG CMYK), phủ nền trắng dưới
- *       phần trong suốt. Profile ICC hỏng của PNG thì giữ màu.
+ *       phần trong suốt. Profile ICC hỏng của PNG, hay có multiProcessElements ({@link
+ *       IccProfiles}), thì giữ màu; JPEG có profile như vậy đã bị bước 2 từ chối.
  *   <li>Thu nhỏ để cạnh dài ≤ {@value #TARGET_LONG_SIDE} px, rồi ghi JPEG chất lượng 0,82. Ảnh ra
  *       là ảnh mới: không EXIF, GPS, XMP, ICC hay comment nào của file vào đi theo.
  * </ol>
@@ -131,18 +135,29 @@ public class ImageNormalizer {
                 () ->
                     new BadRequestException(
                         ErrorCode.IMAGE_TYPE_UNSUPPORTED, "The file is not a JPEG or PNG image."));
+    // Bước 2 của plan: chưa giải mã gì, nên file bị từ chối không phải chờ tới lượt.
     if (format == ImageFormat.JPEG) {
-      // Bước 2 của plan: chưa giải mã gì, nên file bị từ chối không phải chờ tới lượt.
       JpegStructure.check(bytes);
+    } else {
+      PngStructure.check(bytes);
     }
     acquireSlot();
     try {
-      BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
-      return new NormalizedImage(
-          encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
+      return normalizeChecked(format, bytes);
     } finally {
       slots.release();
     }
+  }
+
+  /**
+   * Bước 3 tới 6, cho một file đã qua bước 1 và 2, khi đã có chỗ xử lý. {@code
+   * ImageNormalizerMemoryTest} gọi thẳng hàm này để thử lớp chặn sau bước 2, như {@code
+   * ignoreMetadata} của reader PNG, với file mà bước 2 từ chối.
+   */
+  NormalizedImage normalizeChecked(ImageFormat format, byte[] bytes) {
+    BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
+    return new NormalizedImage(
+        encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
   }
 
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
@@ -154,7 +169,12 @@ public class ImageNormalizer {
     if (format != ImageFormat.PNG) {
       return upright;
     }
-    return ImageChunks.pngIccProfile(bytes).map(p -> toSrgb(upright, p)).orElse(upright);
+    // Profile có multiProcessElements, hay có bảng tag không đọc được, thì giữ màu như không có
+    // profile: LCMS không dừng được giữa chừng, và toSrgb chạy ngoài hạn giờ giải mã (PCAR-97).
+    return ImageChunks.pngIccProfile(bytes)
+        .filter(p -> IccProfiles.tagTable(p) == IccProfiles.TagTable.ORDINARY)
+        .map(p -> toSrgb(upright, p))
+        .orElse(upright);
   }
 
   /**
@@ -206,8 +226,12 @@ public class ImageNormalizer {
    */
   private static BufferedImage decode(ImageFormat format, byte[] bytes, Duration deadline) {
     ImageReader reader = readerOf(format);
-    try (ImageInputStream input = new ByteArrayImageInputStream(bytes)) {
-      reader.setInput(input);
+    try (ImageInputStream input = readerInput(format, bytes)) {
+      // ignoreMetadata: reader PNG bỏ qua zTXt và iTXt, mà không có cờ này nó giải nén mỗi chunk
+      // tới 256 KiB và giữ trong metadata, trước lần gọi lại đầu tiên (High của security vòng 3
+      // trên PR #63). Lớp thứ hai, sau giới hạn chunk của PngStructure. Reader JPEG không đổi kết
+      // quả: TwelveMonkeys tự đọc segment của nó.
+      reader.setInput(input, false, true);
       int width = reader.getWidth(0);
       int height = reader.getHeight(0);
       requireAcceptableSize(width, height);
@@ -245,6 +269,17 @@ public class ImageNormalizer {
     } finally {
       reader.dispose();
     }
+  }
+
+  /**
+   * Reader PNG chỉ nhận phần file tới hết dãy IDAT đầu tiên, rồi một IEND ({@link
+   * PngStructure#readerInput}): chunk sau đó không tới reader nào, nên PNG bảng màu không giữ chúng
+   * trên heap (PCAR-97). EXIF và {@code iCCP} vẫn đọc từ cả file ({@link ImageChunks}).
+   */
+  private static ImageInputStream readerInput(ImageFormat format, byte[] bytes) {
+    return format == ImageFormat.PNG
+        ? PngStructure.readerInput(bytes)
+        : new ByteArrayImageInputStream(bytes);
   }
 
   private static ImageReader readerOf(ImageFormat format) {

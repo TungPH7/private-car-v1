@@ -1,5 +1,12 @@
 package com.tungph7.learnpostgres.feature.media.service;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
 import com.tungph7.learnpostgres.common.error.BadRequestException;
 import com.tungph7.learnpostgres.common.error.ErrorCode;
 
@@ -18,7 +25,11 @@ import com.tungph7.learnpostgres.common.error.ErrorCode;
  *       hạn riêng; RSTn và TEM, không có độ dài; và marker lạ bị bỏ qua như byte rác;
  *   <li>bộ đệm hệ số tối đa 64 MB khi libjpeg cần nó: JPEG progressive, hay tuần tự nhiều scan.
  *       libjpeg giữ hệ số của cả ảnh gốc ở bộ nhớ native, ngoài heap, và source subsampling không
- *       làm bộ đệm này nhỏ đi (High 3, Medium 1 của reviewer).
+ *       làm bộ đệm này nhỏ đi (High 3, Medium 1 của reviewer);
+ *   <li>profile ICC của các segment APP2 {@code ICC_PROFILE} trước SOS đầu tiên không có
+ *       multiProcessElements ({@link IccProfiles}): TwelveMonkeys đổi màu theo nó sau lần gọi lại
+ *       cuối của reader, nên hạn giờ giải mã không dừng được LCMS (High của security vòng 3,
+ *       PCAR-97). Profile có bảng tag không đọc được thì để TwelveMonkeys bỏ qua, như trước.
  * </ul>
  *
  * <p>Đọc tới EOI đầu tiên: ảnh gắn sau đó, như ảnh thứ hai của file MPO, không được giải mã.
@@ -75,8 +86,16 @@ final class JpegStructure {
   private static final int SOS = 0xDA;
   private static final int EXP = 0xDF;
   private static final int APP0 = 0xE0;
+  private static final int APP2 = 0xE2;
   private static final int APP15 = 0xEF;
   private static final int COM = 0xFE;
+
+  // Segment APP2 của profile ICC: ICC_PROFILE\0, số thứ tự (1), tổng số segment (1), rồi profile.
+  private static final byte[] ICC_IDENTIFIER = "ICC_PROFILE\0".getBytes(StandardCharsets.US_ASCII);
+  private static final int ICC_HEADER_BYTES = ICC_IDENTIFIER.length + 2;
+
+  /** Số thứ tự của segment là 1 byte: tối đa 255 chỗ. */
+  private static final int MAX_ICC_CHUNKS = 255;
 
   // Frame header: P (1), Y (2), X (2), Nf (1), rồi mỗi thành phần C (1), H << 4 | V (1), Tq (1).
   private static final int FRAME_HEADER_BYTES = 6;
@@ -92,9 +111,10 @@ final class JpegStructure {
 
   /**
    * @throws BadRequestException {@code IMAGE_TYPE_UNSUPPORTED} với SOF khác SOF0, SOF1, SOF2, hơn
-   *     {@value #MAX_SCANS} scan, hay hơn {@value #MAX_SEGMENTS} marker segment trước SOS đầu tiên
-   *     hay từ đó tới EOI; {@code IMAGE_DIMENSIONS_TOO_LARGE} khi bộ đệm hệ số vượt 64 MB; {@code
-   *     IMAGE_UNREADABLE} khi không có SOF trước SOS, hay SOF mà libjpeg từ chối
+   *     {@value #MAX_SCANS} scan, hơn {@value #MAX_SEGMENTS} marker segment trước SOS đầu tiên hay
+   *     từ đó tới EOI, hay profile ICC có multiProcessElements; {@code IMAGE_DIMENSIONS_TOO_LARGE}
+   *     khi bộ đệm hệ số vượt 64 MB; {@code IMAGE_UNREADABLE} khi không có SOF trước SOS, hay SOF
+   *     mà libjpeg từ chối
    */
   static void check(byte[] jpeg) {
     int[] samplings = null;
@@ -104,6 +124,7 @@ final class JpegStructure {
     int scans = 0;
     int segments = 0;
     boolean firstScanHasEveryComponent = true;
+    List<IccChunk> iccChunks = new ArrayList<>();
 
     int pos = FIRST_MARKER;
     while (true) {
@@ -144,6 +165,9 @@ final class JpegStructure {
         }
       } else {
         segments = oneMoreSegment(segments, scans > 0);
+        if (scans == 0 && marker == APP2 && pos + length <= jpeg.length) {
+          IccChunk.of(jpeg, payload, end).ifPresent(iccChunks::add);
+        }
         if (isFrame(marker)) {
           requireSupportedFrame(marker);
           if (samplings == null) {
@@ -160,6 +184,7 @@ final class JpegStructure {
     if (samplings == null) {
       throw unreadable("The JPEG has no frame header.");
     }
+    requireNoMultiProcessElements(jpeg, iccChunks);
     if (progressive || scans > 1 || !firstScanHasEveryComponent) {
       long coefficients = coefficientBytes(width, height, samplings);
       if (coefficients > MAX_COEFFICIENT_BYTES) {
@@ -186,6 +211,74 @@ final class JpegStructure {
               + (inScans ? "from its first scan to its end." : "before its first scan."));
     }
     return segments + 1;
+  }
+
+  /**
+   * Từ chối file khi profile ICC của các segment APP2 {@code ICC_PROFILE} có multiProcessElements,
+   * với một trong hai cách ghép các segment: theo thứ tự trong file, và theo số thứ tự như
+   * TwelveMonkeys 3.15.3 ghép ({@code JPEGImageReader.getEmbeddedICCProfile}). Ở đó, segment số n
+   * vào chỗ n, segment sau đè segment trước cùng số, và profile dừng ở chỗ trống đầu tiên.
+   */
+  private static void requireNoMultiProcessElements(byte[] jpeg, List<IccChunk> chunks) {
+    if (chunks.isEmpty()) {
+      return;
+    }
+    List<IccChunk> numbered = inNumberOrder(chunks);
+    for (List<IccChunk> order :
+        numbered.equals(chunks) ? List.of(chunks) : List.of(chunks, numbered)) {
+      if (IccProfiles.tagTable(join(jpeg, order)) == IccProfiles.TagTable.MULTI_PROCESS_ELEMENTS) {
+        throw new BadRequestException(
+            ErrorCode.IMAGE_TYPE_UNSUPPORTED,
+            "The JPEG has an ICC profile with multiProcessElements, or D2Bx or B2Dx tags.");
+      }
+    }
+  }
+
+  private static List<IccChunk> inNumberOrder(List<IccChunk> chunks) {
+    IccChunk[] slots = new IccChunk[MAX_ICC_CHUNKS];
+    for (IccChunk chunk : chunks) {
+      if (chunk.number() >= 1) {
+        slots[chunk.number() - 1] = chunk;
+      }
+    }
+    List<IccChunk> numbered = new ArrayList<>();
+    for (IccChunk slot : slots) {
+      if (slot == null) {
+        break;
+      }
+      numbered.add(slot);
+    }
+    return numbered;
+  }
+
+  private static byte[] join(byte[] jpeg, List<IccChunk> chunks) {
+    ByteArrayOutputStream profile = new ByteArrayOutputStream();
+    for (IccChunk chunk : chunks) {
+      profile.write(jpeg, chunk.from(), chunk.to() - chunk.from());
+    }
+    return profile.toByteArray();
+  }
+
+  /**
+   * Phần profile ICC của một segment APP2: {@code ICC_PROFILE\0}, số thứ tự (1 byte), tổng số
+   * segment (1 byte), rồi các byte từ {@code from} tới trước {@code to} của file.
+   */
+  private record IccChunk(int number, int from, int to) {
+
+    /**
+     * @return phần profile của segment có payload từ {@code payload} tới trước {@code end}, hay
+     *     rỗng khi nó không phải segment {@code ICC_PROFILE}, hay ngắn hơn 14 byte
+     */
+    static Optional<IccChunk> of(byte[] jpeg, int payload, int end) {
+      int identifierEnd = payload + ICC_IDENTIFIER.length;
+      if (end - payload < ICC_HEADER_BYTES
+          || !Arrays.equals(
+              jpeg, payload, identifierEnd, ICC_IDENTIFIER, 0, ICC_IDENTIFIER.length)) {
+        return Optional.empty();
+      }
+      return Optional.of(
+          new IccChunk(unsigned(jpeg[identifierEnd]), payload + ICC_HEADER_BYTES, end));
+    }
   }
 
   /**

@@ -546,16 +546,20 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Chỉ nhận JPEG và PNG, nhận ra theo các byte đầu của file, không theo đuôi file hay `Content-Type`. Mọi loại khác bị từ chối trước khi api gọi reader nào: WebP ở mọi dạng (lossy, lossless, có alpha, động), SVG, GIF, HEIC.
     - Bạn bỏ WebP ngày 2026-12-15, trên PR #63 của PCAR-57, sau review vòng 2. Lý do: reader WebP của TwelveMonkeys giải mã mọi chunk ảnh có trong file, theo cỡ ghi trong chính chunk đó, và không dừng được giữa chừng. Vì vậy giới hạn đọc từ cấu trúc không chặn được hết việc của nó, và mỗi vòng review tìm thêm một cách lách.
   - Tối đa 10 MB, ở multipart của Spring và ở Caddy của admin.
-  - Mọi giới hạn dưới đây được kiểm từ header hay cấu trúc của file, trước khi giải mã. Nhờ vậy một file nhỏ không làm api hết bộ nhớ hay chiếm CPU lâu (NFR7). Bạn chọn các giới hạn này ngày 2026-12-14 và 2026-12-15, trên PR #63 của PCAR-57, sau review của reviewer và security.
+  - Mọi giới hạn dưới đây được kiểm từ header hay cấu trúc của file, trước khi giải mã. Nhờ vậy một file nhỏ không làm api hết bộ nhớ hay chiếm CPU lâu (NFR7). Bạn chọn các giới hạn này ngày 2026-12-14 và 2026-12-15, trên PR #63 của PCAR-57, sau review của reviewer và security. Giới hạn chunk của PNG, và phần file mà reader PNG nhận, bạn chọn ngày 2026-12-16, trên PR #65 của PCAR-97.
     - **Mọi ảnh:** tối đa 50 megapixel và cạnh dài 10.000 px.
     - **JPEG:** chỉ nhận SOF0, SOF1 và SOF2 (baseline, extended và progressive, mã Huffman). Mọi SOFn khác bị từ chối, như JPEG lossless.
       - JPEG có hơn 64 scan bị từ chối.
       - Số marker segment có giới hạn, cả trước scan đầu tiên và giữa các scan; quá thì bị từ chối như JPEG quá 64 scan. Plan đặt con số.
       - JPEG progressive bị từ chối khi bộ đệm hệ số của nó, tính từ SOF, vượt 64 MB. Plan nói cách tính. JPEG tuần tự nhiều scan cũng tính như vậy; bạn giữ điều này ngày 2026-12-15.
       - JPEG baseline một scan: tới 50 megapixel.
-    - **PNG:** không từ chối thêm ảnh nào. Ảnh giải mã không quá 64 MB: PNG 16 bit được giải mã ở độ phân giải nhỏ hơn PNG 8 bit cùng cỡ.
+    - **PNG:** tối đa 64 chunk trước IDAT đầu tiên, kể cả IHDR; quá thì bị từ chối với `IMAGE_TYPE_UNSUPPORTED`, như JPEG quá 64 scan. Ảnh giải mã không quá 64 MB: PNG 16 bit được giải mã ở độ phân giải nhỏ hơn PNG 8 bit cùng cỡ.
+      - Lớp chặn thứ hai: reader PNG bỏ qua metadata, và chỉ nhận phần file tới hết dữ liệu ảnh, tức tới cuối dãy IDAT, rồi một IEND. Chunk sau đó không tới reader nào, nên không ảnh nào bị từ chối thêm vì chúng. EXIF và profile ICC vẫn được đọc từ file gốc, như trước.
   - Giải mã có hạn giờ, lớn hơn 5 giây của NFR7, làm lớp chặn thứ hai sau các giới hạn trên. Quá hạn thì api dừng giải mã và trả lỗi của ô ảnh. Plan đặt con số.
   - Ảnh có profile ICC hỏng không làm api trả 500. api giữ màu như với profile không phải ICC, hay trả lỗi "không đọc được" của ô ảnh.
+  - Profile ICC có tag kiểu multiProcessElements (`mpet`), hay tag `D2B0`–`D2B3` hoặc `B2D0`–`B2D3`, không được dùng. LCMS đổi màu theo các tag này trong code native, mà hạn giờ giải mã không dừng được: với một profile 32.000 phần tử, PNG 64 × 64 giữ một lõi CPU 29,7 giây, JPEG 64 × 64 giữ 42 giây. Bạn chọn ngày 2026-12-16, trên PR #65 của PCAR-97.
+    - PNG giữ màu như ảnh không có profile.
+    - JPEG bị từ chối với `IMAGE_TYPE_UNSUPPORTED` trước khi api lấy chỗ xử lý, như JPEG quá 64 scan.
   - Ảnh bị từ chối thì api trả 400 với mã lỗi của ô ảnh (API Contract "Ảnh" của plan). Admin hiện các chữ sau, bạn chọn ngày 2026-12-15:
     - dòng hướng dẫn, luôn hiện dưới ô chọn ảnh: "JPEG hoặc PNG, tối đa 10 MB. Nên dùng ảnh có cạnh dài khoảng 3.000 px; hệ thống tự thu nhỏ về 2.048 px.";
     - loại ảnh không được nhận (`IMAGE_TYPE_UNSUPPORTED`): "Định dạng ảnh không hỗ trợ. Chỉ nhận JPEG và PNG. Hãy lưu lại ảnh dạng JPEG rồi tải lên.";
@@ -1170,3 +1174,9 @@ Ngày 2026-12-15, trên PR #63 của PCAR-57, sau review vòng 2, bạn bỏ Web
 - plan: mục "Ảnh", phần Chuẩn hóa, API Contract "Ảnh", Testing, Task 5, New Libraries, dòng rủi ro về bộ nhớ, và Open Questions (câu Q2 đã trả lời).
 
 Còn ghi WebP, ở phần không phải của sa: quyết định "Ảnh" và AC41 của story Tuyến xe trong admin, và ADM-ROUT02.14, ADM-ROUT04.8 của `design.md`. Comment của sa trên PCAR-52 nêu chúng, để bạn quyết từng chỗ. Tới khi sửa, NFR13 thắng chữ cũ.
+
+Ngày 2026-12-16, trên PR #65 của PCAR-97, bạn chọn cách (b) cho chunk nằm sau IDAT của PNG (comment 11042 trên PCAR-97): reader PNG chỉ nhận phần file tới hết dãy IDAT, rồi một IEND. Cùng lúc, bạn cho ghi vào SPEC và plan những gì PR #65 làm, theo comment 11043: giới hạn 64 chunk trước IDAT đầu tiên của PNG (bạn nêu ngày 2026-12-15, comment 11038 trên PCAR-97), và profile ICC có tag kiểu `mpet` (comment 11030 trên PCAR-52). sa đã ghi theo:
+- NFR13: ý PNG (giới hạn chunk; reader PNG bỏ qua metadata và chỉ nhận phần file tới hết dãy IDAT), và ý về profile ICC có tag kiểu `mpet`;
+- plan: mục "Ảnh", phần Chuẩn hóa (bước 2, 4 và 5), API Contract "Ảnh" (dòng 400 `IMAGE_TYPE_UNSUPPORTED`), Testing, Task List (dòng PCAR-97), dòng rủi ro về bộ nhớ, và Open Questions.
+
+Không AC nào đổi.
