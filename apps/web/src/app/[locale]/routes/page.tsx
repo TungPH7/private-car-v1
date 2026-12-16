@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 
 import { isLocale } from '~/config/i18n';
 import { CtaBand } from '~/features/routes/components/cta-band';
@@ -28,6 +29,9 @@ const TITLE_ID = 'routes-title';
  * noindex of the page are Story PCAR-72, "SEO của danh sách tuyến và sitemap".
  */
 export default async function RoutesPage({ params }: { params: Promise<{ locale: string }> }) {
+  // Request time before any read of the routes (ADR-0002): the page and its layout render side by side, so without it
+  // `next build` would try the list in a prerender, with no api to read.
+  await connection();
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
