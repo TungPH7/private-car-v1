@@ -1,0 +1,16 @@
+/* The decoration of the call to action (USR-ROUT01.13): the road fills the right half of the band (ld-cta__deco of
+   routes.css), and ends level at a quarter of its height, 15% from its right edge to its end; the car stands on it
+   there, its wheels on the line. */
+.road {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.car {
+  position: absolute;
+  top: calc(25% - var(--icon-xl));
+  right: 7.5%;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}

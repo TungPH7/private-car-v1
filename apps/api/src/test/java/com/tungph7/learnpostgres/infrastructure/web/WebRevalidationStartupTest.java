@@ -19,8 +19,8 @@ import com.tungph7.learnpostgres.infrastructure.web.FakeWebServer.Status;
 /**
  * Khởi động thật của Spring Boot, với {@code application.yml} của api: {@code
  * ApplicationReadyEvent} gọi webhook của web, với URL và secret đọc từ {@code
- * APP_WEB_REVALIDATE_URL} và {@code REVALIDATE_SECRET} (NFR5). Không cần DB: context chỉ có client
- * và cấu hình của nó.
+ * APP_WEB_REVALIDATE_URL} và {@code REVALIDATE_SECRET} (NFR5), rồi gọi lần nữa với tag {@code
+ * routes} của PCAR-52. Không cần DB: context chỉ có client và cấu hình của nó.
  */
 class WebRevalidationStartupTest {
 
@@ -33,9 +33,11 @@ class WebRevalidationStartupTest {
   static class ClientOnly {}
 
   @Test
-  @DisplayName("api sẵn sàng thì gọi webhook với brand và holiday-theme, Bearer REVALIDATE_SECRET")
-  void applicationReady_callsWebhookWithBrandAndHolidayTheme() throws Exception {
-    try (FakeWebServer web = FakeWebServer.start(new Status(200));
+  @DisplayName(
+      "api sẵn sàng thì gọi webhook với brand và holiday-theme, rồi routes trong request riêng,"
+          + " Bearer REVALIDATE_SECRET")
+  void applicationReady_callsWebhookWithBrandAndThemeThenWithRoutes() throws Exception {
+    try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(200));
         ConfigurableApplicationContext context =
             new SpringApplicationBuilder(ClientOnly.class)
                 .web(WebApplicationType.NONE)
@@ -44,18 +46,23 @@ class WebRevalidationStartupTest {
                     "--spring.profiles.active=test",
                     "--APP_WEB_REVALIDATE_URL=" + web.url(),
                     "--REVALIDATE_SECRET=" + SECRET)) {
-      web.awaitAnswers(1);
+      web.awaitAnswers(2);
 
       assertThat(context.isRunning()).isTrue();
       assertThat(web.requests())
-          .singleElement()
-          .isEqualTo(
+          .containsExactly(
               new ReceivedRequest(
                   "POST",
                   "/api/revalidate",
                   "Bearer " + SECRET,
                   "application/json",
-                  "{\"tags\":[\"brand\",\"holiday-theme\"]}"));
+                  "{\"tags\":[\"brand\",\"holiday-theme\"]}"),
+              new ReceivedRequest(
+                  "POST",
+                  "/api/revalidate",
+                  "Bearer " + SECRET,
+                  "application/json",
+                  "{\"tags\":[\"routes\"]}"));
     }
   }
 }

@@ -1,0 +1,66 @@
+/* The top of the route list (USR-ROUT01.2–.4 of docs/specs/PCAR-52/design.md): the label, the H1 12px under it, the
+   description 16px under the H1. */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* USR-ROUT01.3: the one H1, in the h2-sm style under 600px and the h2 style from 600px, balanced on two lines at most.
+   Korean, Japanese and Chinese take a tracking of 0 and a weight of 700 from the tokens (base.css). */
+.title {
+  margin: var(--space-3) 0 0;
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  text-wrap: balance;
+}
+
+/* Japanese and Chinese break only where their message puts a <wbr>, between words, as Korean does at its spaces. */
+.title:is(:lang(ja), :lang(zh)) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* The highlighted words: blue-bright, large text only, on one line, with a curved underline in the accent colour. */
+.accent {
+  position: relative;
+  color: var(--blue-bright);
+  white-space: nowrap;
+}
+
+.accent svg {
+  position: absolute;
+  bottom: -0.17em;
+  left: 0;
+  width: 100%;
+  height: 0.3em;
+  overflow: visible;
+}
+
+.accent path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* USR-ROUT01.4: the lead style, 560px wide at most, in rem so that it follows the font size the visitor picks. */
+.lead {
+  max-width: 35rem;
+  margin: var(--space-4) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+@media (min-width: 600px) {
+  .title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+}

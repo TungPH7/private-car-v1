@@ -41,7 +41,8 @@ import com.tungph7.learnpostgres.common.logging.LoggingProperties;
  *
  * <ul>
  *   <li>Lúc {@link ApplicationReadyEvent}: tag {@code brand} và {@code holiday-theme}, để cấu hình
- *       đổi bằng migration hiện trên web trong 30 giây.
+ *       đổi bằng migration hiện trên web trong 30 giây; rồi tag {@code routes} của PCAR-52 trong
+ *       một request riêng ({@link #STARTUP_REQUESTS}).
  *   <li>Story "Theme dịp lễ": gọi {@link #revalidate} với {@link RevalidationTag#HOLIDAY_THEME} sau
  *       khi transaction đổi theme commit.
  * </ul>
@@ -74,6 +75,16 @@ public class WebRevalidationClient {
 
   /** Độ dài tối thiểu của secret chung, tính bằng byte UTF-8 (NFR12). */
   static final int MIN_SECRET_BYTES = 32;
+
+  /**
+   * Các request lúc khởi động, gửi lần lượt. Webhook của web trả 400 cho cả request khi có một tag
+   * lạ, nên {@code routes} đi riêng: một bản web cũ, như sau rollback, vẫn nhận hai tag của PCAR-8
+   * (mục "Làm mới web: một tag routes" của plan PCAR-52).
+   */
+  static final List<List<RevalidationTag>> STARTUP_REQUESTS =
+      List.of(
+          List.of(RevalidationTag.BRAND, RevalidationTag.HOLIDAY_THEME),
+          List.of(RevalidationTag.ROUTES));
 
   private static final Logger log = LoggerFactory.getLogger(WebRevalidationClient.class);
 
@@ -117,21 +128,42 @@ public class WebRevalidationClient {
     executor.setVirtualThreads(true);
   }
 
-  /** Mỗi lần api khởi động: web lấy lại cấu hình thương hiệu và theme đang lưu. */
+  /** Mỗi lần api khởi động: web lấy lại cấu hình thương hiệu, theme và tuyến đang lưu. */
   @EventListener(ApplicationReadyEvent.class)
   public void onApplicationReady() {
     revalidateOnStartup();
   }
 
-  CompletableFuture<Outcome> revalidateOnStartup() {
+  /**
+   * Gửi lần lượt các request của {@link #STARTUP_REQUESTS}: request sau đi khi request trước đã
+   * xong, dù nó thành công hay không.
+   *
+   * @return một kết quả cho mỗi request, theo thứ tự gửi
+   */
+  CompletableFuture<List<Outcome>> revalidateOnStartup() {
     if (!configurationProblems.isEmpty()) {
       log.error(
           "Web revalidation is off: {}. The api will not call the webhook of web, whose cache"
               + " expires on its own after 15 minutes",
           String.join("; ", configurationProblems));
-      return CompletableFuture.completedFuture(Outcome.SKIPPED);
+      return CompletableFuture.completedFuture(
+          STARTUP_REQUESTS.stream().map(tags -> Outcome.SKIPPED).toList());
     }
-    return revalidate(RevalidationTag.BRAND, RevalidationTag.HOLIDAY_THEME);
+    CompletableFuture<List<Outcome>> outcomes = CompletableFuture.completedFuture(List.of());
+    for (List<RevalidationTag> tags : STARTUP_REQUESTS) {
+      outcomes =
+          outcomes.thenCompose(
+              done ->
+                  revalidate(tags.toArray(RevalidationTag[]::new))
+                      .thenApply(outcome -> append(done, outcome)));
+    }
+    return outcomes;
+  }
+
+  private static List<Outcome> append(List<Outcome> outcomes, Outcome outcome) {
+    var all = new ArrayList<>(outcomes);
+    all.add(outcome);
+    return List.copyOf(all);
   }
 
   /**

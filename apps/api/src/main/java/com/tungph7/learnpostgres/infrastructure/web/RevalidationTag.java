@@ -9,7 +9,12 @@ public enum RevalidationTag {
   /** Cấu hình thương hiệu: tên thương hiệu và kênh liên hệ. */
   BRAND("brand"),
   /** Theme dịp lễ đang dùng. */
-  HOLIDAY_THEME("holiday-theme");
+  HOLIDAY_THEME("holiday-theme"),
+  /**
+   * Mọi dữ liệu tuyến (PCAR-52): tuyến, địa điểm, giá, bản dịch, thứ tự, chuyển hướng slug và tỷ
+   * giá.
+   */
+  ROUTES("routes");
 
   private final String value;
 

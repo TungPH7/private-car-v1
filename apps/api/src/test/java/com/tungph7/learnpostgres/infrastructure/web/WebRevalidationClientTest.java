@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -57,7 +58,7 @@ class WebRevalidationClientTest {
         TEST_FIRST_RETRY_DELAY);
   }
 
-  private static Outcome await(CompletableFuture<Outcome> outcome) throws Exception {
+  private static <T> T await(CompletableFuture<T> outcome) throws Exception {
     return outcome.get(WAIT_SECONDS, TimeUnit.SECONDS);
   }
 
@@ -344,9 +345,9 @@ class WebRevalidationClientTest {
         throws Exception {
       String shortSecret = "short-test-secret";
       try (FakeWebServer web = FakeWebServer.start()) {
-        Outcome outcome = await(client(web.url(), shortSecret).revalidateOnStartup());
+        List<Outcome> outcomes = await(client(web.url(), shortSecret).revalidateOnStartup());
 
-        assertThat(outcome).isEqualTo(Outcome.SKIPPED);
+        assertThat(outcomes).containsExactly(Outcome.SKIPPED, Outcome.SKIPPED);
         assertThat(web.requests()).isEmpty();
       }
 
@@ -380,16 +381,49 @@ class WebRevalidationClientTest {
   class Startup {
 
     @Test
-    @DisplayName("đủ cấu hình: gọi webhook với brand và holiday-theme")
-    void revalidateOnStartup_whenConfigured_revalidatesBrandAndHolidayTheme() throws Exception {
-      try (FakeWebServer web = FakeWebServer.start(new Status(200))) {
-        Outcome outcome = await(client(web.url(), SECRET).revalidateOnStartup());
+    @DisplayName(
+        "đủ cấu hình: brand và holiday-theme trong một request, rồi routes trong request riêng")
+    void revalidateOnStartup_whenConfigured_revalidatesBrandAndThemeThenRoutesApart()
+        throws Exception {
+      try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(200))) {
+        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
 
-        assertThat(outcome).isEqualTo(Outcome.REVALIDATED);
+        assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REVALIDATED);
         assertThat(web.requests())
-            .singleElement()
             .extracting(ReceivedRequest::body)
-            .isEqualTo("{\"tags\":[\"brand\",\"holiday-theme\"]}");
+            .containsExactly("{\"tags\":[\"brand\",\"holiday-theme\"]}", "{\"tags\":[\"routes\"]}");
+      }
+    }
+
+    @Test
+    @DisplayName("web cũ trả 400 cho routes: log ERROR, brand và holiday-theme vẫn được làm mới")
+    void revalidateOnStartup_whenAnOldWebRejectsRoutes_logsItAndKeepsBrandAndTheme(
+        CapturedOutput output) throws Exception {
+      try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(400))) {
+        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
+
+        assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REJECTED);
+        assertThat(web.requests()).hasSize(2);
+      }
+
+      assertThat(output.getAll().lines().filter(line -> line.contains("tags [routes] failed")))
+          .singleElement()
+          .satisfies(line -> assertThat(line).contains("ERROR").contains("correlationId="));
+      // Mã của web nằm trong exception in ngay dưới dòng đó.
+      assertThat(output.getAll()).contains("400 Bad Request").doesNotContain(SECRET);
+    }
+
+    @Test
+    @DisplayName("brand và holiday-theme bị từ chối: vẫn gửi routes")
+    void revalidateOnStartup_whenBrandAndThemeAreRejected_stillSendsRoutes() throws Exception {
+      try (FakeWebServer web = FakeWebServer.start(new Status(400), new Status(200))) {
+        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
+
+        assertThat(outcomes).containsExactly(Outcome.REJECTED, Outcome.REVALIDATED);
+        assertThat(web.requests())
+            .extracting(ReceivedRequest::body)
+            .last()
+            .isEqualTo("{\"tags\":[\"routes\"]}");
       }
     }
   }

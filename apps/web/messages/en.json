@@ -6,6 +6,23 @@
     "title": "Private car with driver across <accent>Central Vietnam</accent>",
     "lead": "Airport transfers, the Hai Van Pass and day trips in a 4- or 7-seat car, with a fixed price per car and stops wherever you like."
   },
+  "Routes": {
+    "metaTitle": "Private car routes: Da Nang, Hoi An, Hue",
+    "metaDescription": "Fixed price per car on every route between Da Nang, Hoi An and Hue, in 4- or 7-seat cars. See prices in VND and USD, then message us to book your ride.",
+    "eyebrow": "Routes",
+    "title": "Private car routes across <accent>Central Vietnam</accent>",
+    "lead": "Fixed prices per car for private rides around Da Nang, Hoi An and Hue, in 4-seat and 7-seat cars. Choose a route to see what the price includes.",
+    "airportPickup": "Airport pickup",
+    "vehicle": {
+      "seat-4": "4 seats",
+      "seat-7": "7 seats"
+    },
+    "usdLabel": "about {usd} US dollars",
+    "emptyTitle": "No routes yet",
+    "emptyText": "Routes are coming soon. Message us with your trip.",
+    "ctaTitle": "Can't find your route?",
+    "ctaText": "Message us with where you want to go."
+  },
   "Seo": {
     "ogImageAlt": "{brand}: private car with driver across Central Vietnam",
     "home": "Home"
