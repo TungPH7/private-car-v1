@@ -3,9 +3,10 @@ import { type ParseKeys } from 'i18next';
 import { type IconName } from '@/components/icon/icon';
 import { paths } from '@/config/paths';
 
-// The navigation of the sidebar (ADM-SET01.5, ADM-SET01.6): a group per area, an item per page that exists. A group
-// with no item is not shown at all, label included, so Content stays hidden until its first page (AC10). A new page
-// of the admin adds its item here.
+// The navigation of the sidebar (ADM-SET01.5, ADM-SET01.6): a group per area, an item per page that exists. An item of a
+// page behind a module of permissions shows only to an account with a permission of that module, as RequireModule guards
+// the page. A group with no item left is not shown at all, label included, so Content stays hidden until its first page
+// (AC10). A new page of the admin adds its item here.
 
 type TranslationKey = ParseKeys;
 
@@ -14,6 +15,8 @@ export interface ShellNavItem {
   to: string;
   labelKey: TranslationKey;
   icon: IconName;
+  /** The module of permissions the page needs, as its RequireModule in src/app/routes.tsx; none for every account. */
+  module?: string;
 }
 
 export interface ShellNavGroup {
@@ -23,7 +26,20 @@ export interface ShellNavGroup {
 }
 
 export const SHELL_NAV: readonly ShellNavGroup[] = [
-  { id: 'content', labelKey: 'shell.groups.content', items: [] },
+  {
+    id: 'content',
+    labelKey: 'shell.groups.content',
+    // ADM-ROUT01.1 (AC38): Routes first, Places right under it.
+    items: [
+      {
+        id: 'routes',
+        to: paths.routes.getHref(),
+        labelKey: 'nav.routes',
+        icon: 'route',
+        module: 'route',
+      },
+    ],
+  },
   {
     id: 'settings',
     labelKey: 'shell.groups.settings',
@@ -38,8 +54,17 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
   },
 ];
 
-export function visibleNavGroups(groups: readonly ShellNavGroup[] = SHELL_NAV): ShellNavGroup[] {
-  return groups.filter((group) => group.items.length > 0);
+/** The groups and items the account may open: `hasModule` tells whether it holds a permission of a module. */
+export function visibleNavGroups(
+  hasModule: (module: string) => boolean,
+  groups: readonly ShellNavGroup[] = SHELL_NAV,
+): ShellNavGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.module === undefined || hasModule(item.module)),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 const TRAILING_SLASHES = /\/+$/;

@@ -14,6 +14,11 @@ export const paths = {
     path: '/',
     getHref: () => '/',
   },
+  /** The Routes page (ADM-ROUT01): every route, its prices and its order on the web. */
+  routes: {
+    path: '/routes',
+    getHref: () => '/routes',
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',
