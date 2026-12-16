@@ -41,7 +41,7 @@ public final class S3Mock {
   }
 
   /** Properties {@code s3} trỏ vào S3Mock, với bucket cho sẵn. */
-  static MediaStorageProperties.S3 properties(String bucket) {
+  public static MediaStorageProperties.S3 properties(String bucket) {
     return new MediaStorageProperties.S3(
         bucket, REGION, ACCESS_KEY_ID, SECRET_ACCESS_KEY, endpoint());
   }
