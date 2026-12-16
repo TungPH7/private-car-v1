@@ -526,6 +526,12 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     expect(declarationsOf(`${buttons}::before`)?.get('width')).toBe('var(--tap-min)');
     expect(declarationsOf(`${buttons}::before`)?.get('height')).toBe('var(--tap-min)');
   });
+
+  // A width in ch follows the glyph "0" of the font: when the web font replaces its fallback, the number grew and the
+  // "+" after it moved by 3px, a layout shift of the message bar (PCAR-76, AC1).
+  it('gives the number of the stepper a width of the spacing scale, which no font changes', () => {
+    expect(declarationsOf('.ld-stepper__input')?.get('width')).toBe('var(--space-8)');
+  });
 });
 
 describe('routes.css (PCAR-52)', () => {
@@ -616,7 +622,7 @@ describe('docs/design-system/web.md', () => {
     expect(classes.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
   });
 
-  it('lists the 16 icons of icon.tsx by their name', () => {
+  it('lists every icon of icon.tsx by its name', () => {
     expect(ICON_NAMES.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
   });
 });

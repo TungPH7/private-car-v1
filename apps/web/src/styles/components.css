@@ -735,7 +735,8 @@
   }
 
   .ld-stepper__input {
-    width: 3ch;
+    /* The spacing scale, not ch: a width in ch changes when the web font replaces its fallback, and moves the "+" */
+    width: var(--space-8);
     padding: 0;
     border: 0;
     border-radius: var(--radius-xs);
