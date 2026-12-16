@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
  * Quá hạn thì JVM con bị dừng hẳn ({@code destroyForcibly}), và lần chạy ném {@link TimedOut}: test
  * fail, build không treo (Low của reviewer vòng 2 trên PR #63).
  */
-final class ChildJvm {
+public final class ChildJvm {
 
   /** Chờ JVM con đã bị dừng thoát hẳn, để không còn process nào sau test. */
   private static final Duration STOP_WAIT = Duration.ofSeconds(30);
@@ -23,10 +23,10 @@ final class ChildJvm {
   private ChildJvm() {}
 
   /** JVM con đã thoát: mã thoát và output của nó, cả stdout và stderr. */
-  record Result(int exitCode, String output) {}
+  public record Result(int exitCode, String output) {}
 
   /** JVM con chạy quá hạn, và đã bị dừng. */
-  static final class TimedOut extends AssertionError {
+  public static final class TimedOut extends AssertionError {
 
     private static final long serialVersionUID = 1L;
 
@@ -55,7 +55,7 @@ final class ChildJvm {
    * @param output file nhận stdout và stderr của JVM con
    * @throws TimedOut khi JVM con chạy quá {@code timeout}; nó đã bị dừng
    */
-  static Result run(
+  public static Result run(
       List<String> jvmOptions, Class<?> mainClass, List<String> args, Path output, Duration timeout)
       throws IOException, InterruptedException {
     List<String> command = new ArrayList<>();

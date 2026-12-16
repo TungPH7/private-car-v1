@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.http.SdkHttpMethod;
 import software.amazon.awssdk.identity.spi.AwsCredentialsIdentity;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -216,6 +217,56 @@ class S3MediaStorageIntegrationTest {
     try (S3Client configured = S3MediaStorage.newClient(aws)) {
       assertThat(configured.serviceClientConfiguration().endpointOverride()).isEmpty();
     }
+  }
+
+  // ============================================================
+  // warmUp (QA fail của PCAR-59)
+  // ============================================================
+
+  @Test
+  void warmUp_listsTheBucketAndRehearsesAPut_withoutWritingAnything() {
+    storage.warmUp();
+
+    assertThat(client.listObjectsV2(request -> request.bucket(bucket)).contents()).isEmpty();
+  }
+
+  @Test
+  void warmUp_whenS3CannotBeReached_throwsMediaStorageExceptionWithoutTheKeyPair() {
+    var unreachable =
+        new MediaStorageProperties.S3(
+            bucket,
+            S3Mock.REGION,
+            S3Mock.ACCESS_KEY_ID,
+            S3Mock.SECRET_ACCESS_KEY,
+            "http://127.0.0.1:1");
+    try (S3MediaStorage down = new S3MediaStorage(unreachable)) {
+      assertStorageFailure(down::warmUp);
+    }
+  }
+
+  @Test
+  void rehearsePut_buildsTheSignedPutObjectOfAnUploadWithItsChecksumAndBody() {
+    S3MediaStorage.Rehearsal rehearsal = S3MediaStorage.rehearsePut(S3Mock.properties(bucket));
+
+    var request = rehearsal.request();
+    assertThat(request.method()).isEqualTo(SdkHttpMethod.PUT);
+    assertThat(request.encodedPath()).contains("/images/").endsWith(".jpg");
+    assertThat(request.firstMatchingHeader("If-None-Match")).contains("*");
+    assertThat(request.firstMatchingHeader("Content-Type")).contains("image/jpeg");
+    assertThat(request.firstMatchingHeader("x-amz-trailer")).isPresent();
+    assertThat(rehearsal.bodyBytes()).isPositive();
+  }
+
+  @Test
+  void rehearsePut_signsWithAKeyPairOfItsOwn_neverTheKeyPairOfTheProperties() {
+    S3MediaStorage.Rehearsal rehearsal = S3MediaStorage.rehearsePut(S3Mock.properties(bucket));
+
+    assertThat(rehearsal.request().firstMatchingHeader("Authorization"))
+        .hasValueSatisfying(
+            authorization ->
+                assertThat(authorization)
+                    .contains("Credential=" + S3MediaStorage.REHEARSAL_ACCESS_KEY_ID + "/")
+                    .doesNotContain(S3Mock.ACCESS_KEY_ID));
   }
 
   @Test

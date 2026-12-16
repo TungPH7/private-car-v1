@@ -29,6 +29,13 @@ class LocalMediaStorageTest {
   }
 
   @Test
+  void warmUp_writesNothing() {
+    storage().warmUp();
+
+    assertThat(dir).isEmptyDirectory();
+  }
+
+  @Test
   void put_writesTheBytesToImagesSlashKeyDotJpgUnderTheDirectory() throws IOException {
     storage().put(IMAGE_HEX, JPEG);
 
