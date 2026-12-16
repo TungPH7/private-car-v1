@@ -6,6 +6,19 @@
     "title": "<accent>ベトナム中部</accent>を<wbr></wbr>運転手付き<wbr></wbr>専用車で",
     "lead": "空港送迎、ハイヴァン峠越え、日帰りツアーを4人乗りまたは7人乗りの車で。料金は車両ごとの定額で、好きな場所で自由に停まれます。"
   },
+  "RouteDetails": {
+    "includedTitle": "料金に含まれるもの",
+    "included": "含まれるもの",
+    "excluded": "含まれないもの",
+    "pickupTitle": "{airport}でのお出迎え",
+    "pickupStep": "ステップ{step}",
+    "pickup": {
+      "whereDriverWaits": "ドライバーの待機場所",
+      "howLongWeWait": "待ち時間",
+      "ifFlightIsLate": "フライトが遅れた場合"
+    },
+    "stopsTitle": "途中の立ち寄り先"
+  },
   "RoutePage": {
     "allRoutes": "すべてのルート",
     "from": "最安",

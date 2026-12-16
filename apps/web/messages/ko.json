@@ -6,6 +6,19 @@
     "title": "<accent>베트남 중부</accent> 기사 포함 차량",
     "lead": "공항 픽업·샌딩, 하이반 고개, 당일 투어를 4인승 또는 7인승 차량으로. 요금은 차량당 고정이며, 원하는 곳 어디서든 멈출 수 있습니다."
   },
+  "RouteDetails": {
+    "includedTitle": "요금 포함 사항",
+    "included": "포함",
+    "excluded": "불포함",
+    "pickupTitle": "{airport} 픽업",
+    "pickupStep": "{step}단계",
+    "pickup": {
+      "whereDriverWaits": "기사가 기다리는 곳",
+      "howLongWeWait": "대기 시간",
+      "ifFlightIsLate": "항공편이 지연되면"
+    },
+    "stopsTitle": "가는 길의 정차 지점"
+  },
   "RoutePage": {
     "allRoutes": "전체 노선",
     "from": "최저가",
