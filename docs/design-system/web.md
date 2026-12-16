@@ -444,7 +444,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52 và icon ghim, mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -463,8 +463,9 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
+| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
 
-Icon ghim của ô Từ là `PinIcon` của chip hero (`home-hero.tsx`); Story dùng nó chuyển nó vào `icon.tsx` khi cần dùng chung.
+Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh tìm chuyến (USR-HOME01.22–.29) dùng icon này từ đây.
 
 ### Image of the api: `MediaImage`
 

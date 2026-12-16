@@ -169,6 +169,19 @@ export function AlertIcon(props: IconProps) {
   );
 }
 
+/**
+ * A place: the chip of the hero of the home page, and the first step of the airport pickup of a route page, where the
+ * driver waits (USR-ROUT02.15). Out of the 16 icons of the design, which names it as the pin of the chip of the hero.
+ */
+export function PinIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="pin" {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.3" />
+    </svg>
+  );
+}
+
 /** Every icon by its name in design.md, for the catalogue of docs/design-system/web.md and its tests. */
 export const ICONS = {
   route: RouteIcon,
@@ -187,6 +200,7 @@ export const ICONS = {
   calendar: CalendarIcon,
   flag: FlagIcon,
   alert: AlertIcon,
+  pin: PinIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
