@@ -131,6 +131,28 @@ describe('a failure of the api', () => {
     await expect(readMedia(KEY, 20)).resolves.toEqual({ status: 'failed' });
   });
 
+  test('is failed when the body of the image breaks off, so a part of an image is never served', async () => {
+    apiAnswering(
+      () =>
+        new HttpResponse(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(JPEG_BYTES.slice(0, 4));
+              controller.error(new Error('connection reset'));
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'image/jpeg' } },
+        ),
+    );
+    const warn = vi.spyOn(logger, 'warn');
+
+    await expect(readMedia(KEY)).resolves.toEqual({ status: 'failed' });
+    const [message, fields] = warn.mock.calls[0] ?? [];
+    expect(message).toBe('media.read-failed');
+    expect(fields).toMatchObject({ key: KEY, status: 200 });
+    expect(typeof fields?.error).toBe('string');
+  });
+
   test('logs a warning with the key and the status, never the bytes', async () => {
     apiAnswering(() => HttpResponse.json({ code: 'ERROR' }, { status: 503 }));
     const warn = vi.spyOn(logger, 'warn');

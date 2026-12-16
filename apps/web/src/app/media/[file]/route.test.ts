@@ -94,7 +94,7 @@ describe('an image the api has', () => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG_BYTES);
   });
 
-  test('answers image/jpeg cached for a year, with nosniff and the length of the bytes', async () => {
+  test('answers image/jpeg cached for a year, with nosniff', async () => {
     apiAnswering(apiImage);
 
     const response = await visit(FILE);
@@ -102,7 +102,6 @@ describe('an image the api has', () => {
     expect(response.headers.get('content-type')).toBe('image/jpeg');
     expect(response.headers.get('cache-control')).toBe(CACHE_FOR_A_YEAR);
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(response.headers.get('content-length')).toBe(String(JPEG_BYTES.byteLength));
   });
 
   test('passes on no header of the api, its X-Robots-Tag noindex included', async () => {
@@ -112,7 +111,6 @@ describe('an image the api has', () => {
 
     expect([...response.headers.keys()].sort()).toEqual([
       'cache-control',
-      'content-length',
       'content-type',
       'x-content-type-options',
     ]);
@@ -175,7 +173,7 @@ describe('a file name of another format or a query', () => {
   test.each([
     ['a query', '?w=640'],
     ['a query of the path of the api', '?path=/actuator/env'],
-    ['an empty query', '?'],
+    ['a name with no value', '?v'],
   ])('answers 404 for a valid name with %s, without calling the api', async (_case, query) => {
     const calls = apiAnswering(apiImage);
 

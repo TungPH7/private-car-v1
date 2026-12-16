@@ -15,7 +15,9 @@ import { readMedia } from '~/lib/media/read-media';
  *   and a failure of the api is never cached.
  *
  * `proxy.ts` skips every path with a dot, so these paths do not go through the routing of languages. Next answers HEAD
- * with this GET without the body, and every other method with 405.
+ * with this GET without the body, and every other method with 405. Next 16 drops the `Content-Length` of every
+ * response of a route handler (`FORBIDDEN_HEADERS` of `next/dist/server/send-response.js`) and sends the body chunked,
+ * so the image goes without it.
  */
 
 const IMAGE_HEADERS = {
@@ -32,9 +34,12 @@ function notFound(): Response {
   return new Response(null, { status: 404, headers: NOT_FOUND_HEADERS });
 }
 
-/** Whether the URL has a query, even an empty one: an image has one URL only. */
+/**
+ * Whether the URL has a query: an image has one URL only. Next drops a lone `?` before the handler runs, which leaves
+ * the same URL.
+ */
 function hasQuery(request: Request): boolean {
-  return request.url.includes('?');
+  return new URL(request.url).search !== '';
 }
 
 export async function GET(
@@ -48,10 +53,7 @@ export async function GET(
   const read = await readMedia(key);
   switch (read.status) {
     case 'found':
-      return new Response(read.bytes, {
-        status: 200,
-        headers: { ...IMAGE_HEADERS, 'Content-Length': String(read.bytes.byteLength) },
-      });
+      return new Response(read.bytes, { status: 200, headers: IMAGE_HEADERS });
     case 'not-found':
       return notFound();
     case 'failed':
