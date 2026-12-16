@@ -25,17 +25,22 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -85,6 +90,10 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
   private static final int TEN_MB = 10 * 1024 * 1024;
 
   private static final String IMMUTABLE = "public, max-age=31536000, immutable";
+
+  /** Các method có thể ghi ảnh: các ca 401 và 403 gửi kèm một JPEG cho chúng. */
+  private static final Set<HttpMethod> WRITING_METHODS =
+      Set.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH);
 
   private static final String BUCKET = S3Mock.newBucket();
 
@@ -451,34 +460,30 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
     expectRejected(upload("Bearer not-a-token", jpeg(64, 64)), 401, "UNAUTHENTICATED");
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"GET", "POST", "PUT", "PATCH", "DELETE"})
-  void everyMethodOfTheUploadPath_withoutAToken_is401(String method) throws Exception {
-    mockMvc
-        .perform(request(HttpMethod.valueOf(method), UPLOAD))
-        .andExpect(status().isUnauthorized())
-        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+  /**
+   * Mọi method của path tải lên và của path dưới nó ({@code /**} của matcher image:upload). Chỉ
+   * POST của path gốc có handler: các ca còn lại không có bộ lọc thì rơi vào {@code /api/**} mở.
+   */
+  static Stream<Arguments> everyMethodOfTheUploadPaths() {
+    return Stream.of(UPLOAD, UPLOAD + "/", UPLOAD + "/x")
+        .flatMap(
+            path ->
+                Stream.of("GET", "POST", "PUT", "PATCH", "DELETE")
+                    .map(method -> Arguments.of(HttpMethod.valueOf(method), path)));
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"GET", "POST", "PUT", "PATCH", "DELETE"})
-  void everyMethodOfTheUploadPath_withoutImageUpload_is403(String method) throws Exception {
-    mockMvc
-        .perform(
-            request(HttpMethod.valueOf(method), UPLOAD).header("Authorization", customerBearer))
-        .andExpect(status().isForbidden())
-        .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+  @ParameterizedTest(name = "{0} {1}")
+  @MethodSource("everyMethodOfTheUploadPaths")
+  void everyMethodOfTheUploadPath_withoutAToken_is401AndSavesNothing(HttpMethod method, String path)
+      throws Exception {
+    expectRejected(withAnImage(method, path, null), 401, "UNAUTHENTICATED");
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"/api/v1/admin/images/", "/api/v1/admin/images/x"})
-  void upload_underTheUploadPath_withoutAToken_is401(String path) throws Exception {
-    mockMvc
-        .perform(
-            multipart(path).file(new MockMultipartFile("file", "a.jpg", "image/jpeg", jpeg(8, 8))))
-        .andExpect(status().isUnauthorized());
-
-    verify(storage, never()).put(anyString(), any());
+  @ParameterizedTest(name = "{0} {1}")
+  @MethodSource("everyMethodOfTheUploadPaths")
+  void everyMethodOfTheUploadPath_withoutImageUpload_is403AndSavesNothing(
+      HttpMethod method, String path) throws Exception {
+    expectRejected(withAnImage(method, path, customerBearer), 403, "ACCESS_DENIED");
   }
 
   // ============================================================
@@ -492,6 +497,23 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
       request.header("Authorization", authorization);
     }
     return request;
+  }
+
+  /**
+   * Một request tới {@code path}. POST, PUT và PATCH mang một JPEG trong phần {@code file} như một
+   * lần tải lên, vì đó là các method có thể ghi ảnh nếu bộ lọc để lọt.
+   */
+  private static RequestBuilder withAnImage(HttpMethod method, String path, String authorization) {
+    HttpHeaders headers = new HttpHeaders();
+    if (authorization != null) {
+      headers.set(HttpHeaders.AUTHORIZATION, authorization);
+    }
+    if (WRITING_METHODS.contains(method)) {
+      return multipart(method, path)
+          .file(new MockMultipartFile("file", "photo.jpg", "image/jpeg", jpeg(8, 8)))
+          .headers(headers);
+    }
+    return request(method, path).headers(headers);
   }
 
   private void expectRejected(RequestBuilder request, int status, String code) throws Exception {
