@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -54,6 +55,22 @@ public class SecurityConfig {
   /** Quyền của V21 cho ADMIN, cũng là authority trong claim scope của access token. */
   static final String HOLIDAY_THEME_UPDATE = "holiday-theme:update";
 
+  /**
+   * Tải ảnh lên (AC44, NFR10 của PCAR-52): mọi method của path này, và của mọi path dưới nó, đòi
+   * {@link #IMAGE_UPLOAD}. Matcher đứng trước {@code /api/**} còn mở: đặt sau thì ai cũng tải file
+   * lên bucket được. Path dưới nó, như dấu {@code /} ở cuối, không có handler, nhưng vẫn đóng.
+   */
+  static final String[] IMAGE_UPLOAD_PATHS = {"/api/v1/admin/images", "/api/v1/admin/images/**"};
+
+  /** Quyền của V22 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String IMAGE_UPLOAD = "image:upload";
+
+  /**
+   * Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. Khi {@code
+   * /api/**} đóng, path này vẫn mở.
+   */
+  static final String MEDIA_PATHS = "/api/v1/media/**";
+
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
 
@@ -87,72 +104,7 @@ public class SecurityConfig {
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter))
                     .authenticationEntryPoint(problemHandler)
                     .accessDeniedHandler(problemHandler))
-        .authorizeHttpRequests(
-            auth ->
-                auth
-                    // === Probe & monitoring ===
-                    // liveness: HEALTHCHECK của apps/api/Dockerfile. Chỉ đúng hai probe, không
-                    // /actuator/health/**, để các component khác (db, diskSpace...) vẫn đóng.
-                    .requestMatchers(
-                        "/actuator/health",
-                        "/actuator/health/liveness",
-                        "/actuator/health/readiness",
-                        "/actuator/info")
-                    .permitAll()
-
-                    // === API documentation ===
-                    .requestMatchers(
-                        "/v3/api-docs/**",
-                        "/v3/api-docs.yaml",
-                        "/swagger-ui/**",
-                        "/swagger-ui.html")
-                    .permitAll()
-
-                    // === robots.txt: gốc, không version (ADR-0006), chặn mọi crawler (AC35) ===
-                    .requestMatchers("/robots.txt")
-                    .permitAll()
-
-                    // === Spring error dispatch (bypass auth tránh recursion) ===
-                    .requestMatchers("/error")
-                    .permitAll()
-
-                    // === Đăng nhập, làm mới, đăng xuất ===
-                    // Hai nhóm này phải đứng trước matcher /api/** còn mở ở dưới.
-                    .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
-                    .permitAll()
-
-                    // === Cài đặt site và danh mục theme dịp lễ: đọc công khai (NFR10) ===
-                    // Chỉ GET: PUT .../holiday-theme đóng theo quyền, không lọt qua matcher này.
-                    .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH, HOLIDAY_THEMES_PATH)
-                    .permitAll()
-
-                    // === Đổi theme dịp lễ (AC26): phải đứng trước /api/** còn mở ở dưới ===
-                    .requestMatchers(HOLIDAY_THEME_SELECTION_PATH)
-                    .hasAuthority(HOLIDAY_THEME_UPDATE)
-
-                    // === Tài khoản đang đăng nhập ===
-                    .requestMatchers(CURRENT_USER_PATHS)
-                    .authenticated()
-
-                    // === Sản phẩm: đọc mở cho mọi người, ghi theo quyền ===
-                    .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/products")
-                    .hasAuthority(PRODUCT_CREATE)
-                    .requestMatchers(HttpMethod.PUT, "/api/products/**")
-                    .hasAuthority(PRODUCT_UPDATE)
-                    .requestMatchers(HttpMethod.DELETE, "/api/products/**")
-                    .hasAuthority(PRODUCT_DELETE)
-
-                    // === Phần còn lại của API (/api/v1/**) ===
-                    // Còn mở như trước PCAR-4; đóng bằng quyền ở một Task sau, trước khi
-                    // Production bỏ basic auth (production_auth của deployer).
-                    .requestMatchers("/api/**")
-                    .permitAll()
-
-                    // === Catch-all ===
-                    .anyRequest()
-                    .denyAll()) // an toàn: deny tất cả không match
+        .authorizeHttpRequests(SecurityConfig::authorizeRequests)
         // 401/403 → problem+json
         .exceptionHandling(
             eh -> eh.authenticationEntryPoint(problemHandler).accessDeniedHandler(problemHandler))
@@ -176,6 +128,84 @@ public class SecurityConfig {
                                     .SAME_ORIGIN))
                     .addHeaderWriter(new StaticHeadersWriter(X_ROBOTS_TAG, NOINDEX_NOFOLLOW)))
         .build();
+  }
+
+  /**
+   * Luật của từng đường dẫn. Luật đầu tiên khớp thắng: matcher theo quyền phải đứng trước {@code
+   * /api/**} còn mở, và {@code anyRequest()} cuối cùng từ chối mọi đường dẫn khác.
+   */
+  private static void authorizeRequests(
+      AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry
+          auth) {
+    auth
+        // === Probe & monitoring ===
+        // liveness: HEALTHCHECK của apps/api/Dockerfile. Chỉ đúng hai probe, không
+        // /actuator/health/**, để các component khác (db, diskSpace...) vẫn đóng.
+        .requestMatchers(
+            "/actuator/health",
+            "/actuator/health/liveness",
+            "/actuator/health/readiness",
+            "/actuator/info")
+        .permitAll()
+
+        // === API documentation ===
+        .requestMatchers(
+            "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html")
+        .permitAll()
+
+        // === robots.txt: gốc, không version (ADR-0006), chặn mọi crawler (AC35) ===
+        .requestMatchers("/robots.txt")
+        .permitAll()
+
+        // === Spring error dispatch (bypass auth tránh recursion) ===
+        .requestMatchers("/error")
+        .permitAll()
+
+        // === Đăng nhập, làm mới, đăng xuất ===
+        // Hai nhóm này phải đứng trước matcher /api/** còn mở ở dưới.
+        .requestMatchers(HttpMethod.POST, TOKEN_PATHS)
+        .permitAll()
+
+        // === Cài đặt site và danh mục theme dịp lễ: đọc công khai (NFR10) ===
+        // Chỉ GET: PUT .../holiday-theme đóng theo quyền, không lọt qua matcher này.
+        .requestMatchers(HttpMethod.GET, SITE_SETTINGS_PATH, HOLIDAY_THEMES_PATH)
+        .permitAll()
+
+        // === Đổi theme dịp lễ (AC26): phải đứng trước /api/** còn mở ở dưới ===
+        .requestMatchers(HOLIDAY_THEME_SELECTION_PATH)
+        .hasAuthority(HOLIDAY_THEME_UPDATE)
+
+        // === Ảnh (AC44, NFR9 của PCAR-52): phải đứng trước /api/** còn mở ở dưới ===
+        // Tải lên: mọi method đòi quyền, kể cả method không có handler.
+        .requestMatchers(IMAGE_UPLOAD_PATHS)
+        .hasAuthority(IMAGE_UPLOAD)
+        // Đọc theo key: chỉ GET, không cần token.
+        .requestMatchers(HttpMethod.GET, MEDIA_PATHS)
+        .permitAll()
+
+        // === Tài khoản đang đăng nhập ===
+        .requestMatchers(CURRENT_USER_PATHS)
+        .authenticated()
+
+        // === Sản phẩm: đọc mở cho mọi người, ghi theo quyền ===
+        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**")
+        .permitAll()
+        .requestMatchers(HttpMethod.POST, "/api/products")
+        .hasAuthority(PRODUCT_CREATE)
+        .requestMatchers(HttpMethod.PUT, "/api/products/**")
+        .hasAuthority(PRODUCT_UPDATE)
+        .requestMatchers(HttpMethod.DELETE, "/api/products/**")
+        .hasAuthority(PRODUCT_DELETE)
+
+        // === Phần còn lại của API (/api/v1/**) ===
+        // Còn mở như trước PCAR-4; đóng bằng quyền ở một Task sau, trước khi
+        // Production bỏ basic auth (production_auth của deployer).
+        .requestMatchers("/api/**")
+        .permitAll()
+
+        // === Catch-all ===
+        .anyRequest()
+        .denyAll(); // an toàn: deny tất cả không match
   }
 
   @Bean

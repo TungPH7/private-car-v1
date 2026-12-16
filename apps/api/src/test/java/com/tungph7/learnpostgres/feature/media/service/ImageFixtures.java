@@ -43,10 +43,10 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
  * WebP lossless có bitstream VP8L với các prefix code "simple", mỗi kênh màu một hay hai giá trị;
  * WebP lossy chỉ có frame header của VP8.
  */
-final class ImageFixtures {
+public final class ImageFixtures {
 
   static final int WHITE = 0xFFFFFF;
-  static final int RED = 0xFF0000;
+  public static final int RED = 0xFF0000;
   static final int BLUE = 0x0000FF;
   static final int BLACK = 0x000000;
 
@@ -67,7 +67,7 @@ final class ImageFixtures {
   // ==== Ảnh mẫu ======================================================
 
   /** Ảnh RGB {@code width} x {@code height}, màu mỗi điểm theo {@code rgbAt(x, y)}. */
-  static BufferedImage rgb(int width, int height, IntBinaryOperator rgbAt) {
+  public static BufferedImage rgb(int width, int height, IntBinaryOperator rgbAt) {
     BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
@@ -102,11 +102,11 @@ final class ImageFixtures {
     return WHITE;
   }
 
-  static byte[] jpeg(BufferedImage image) {
+  public static byte[] jpeg(BufferedImage image) {
     return write(image, "jpeg");
   }
 
-  static byte[] png(BufferedImage image) {
+  public static byte[] png(BufferedImage image) {
     return write(image, "png");
   }
 
@@ -444,7 +444,7 @@ final class ImageFixtures {
     return withJpegExif(result, orientation);
   }
 
-  static byte[] withJpegExif(byte[] jpeg, int orientation) {
+  public static byte[] withJpegExif(byte[] jpeg, int orientation) {
     return withJpegSegment(
         jpeg, 0xE1, concat(ascii("Exif\0\0"), exif(orientation, ByteOrder.BIG_ENDIAN)));
   }
@@ -825,7 +825,7 @@ final class ImageFixtures {
   }
 
   /** Signature, IHDR của một ảnh RGB 8 bit {@code width} x {@code height}, rồi IEND. */
-  static byte[] pngHeaderOnly(int width, int height) {
+  public static byte[] pngHeaderOnly(int width, int height) {
     return concat(pngSignature(), pngHeader(width, height), pngChunk("IEND", new byte[0]));
   }
 

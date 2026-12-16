@@ -45,7 +45,7 @@ Package mới dưới `com.tungph7.learnpostgres`:
 |---|---|---|---|
 | `route:manage` | `route` | `PUT /api/v1/admin/routes/{routeId}` | mọi method của `/api/v1/admin/routes`, `/api/v1/admin/routes/**`, `/api/v1/admin/route-order` |
 | `place:manage` | `place` | `PUT /api/v1/admin/places/{placeId}` | mọi method của `/api/v1/admin/places`, `/api/v1/admin/places/**` |
-| `image:upload` | `image` | `POST /api/v1/admin/images` | `POST /api/v1/admin/images` |
+| `image:upload` | `image` | `POST /api/v1/admin/images` | mọi method của `/api/v1/admin/images`, `/api/v1/admin/images/**` |
 | `exchange-rate:manage` | `exchange-rate` | `PUT /api/v1/admin/exchange-rate` | mọi method của `/api/v1/admin/exchange-rate` |
 
 - Bảng `app.permissions` giữ một method và một path mỗi dòng. Dòng của quyền ghi thao tác ghi chính của nhóm; `SecurityConfig` kiểm quyền cho mọi method trên các path của nhóm, kể cả `GET`, vì API admin trả tuyến Ẩn và bản Nháp (NFR9).
@@ -539,7 +539,7 @@ Chữ của admin (NFR13; bạn chọn ngày 2026-12-15):
 - Chữ lỗi không ghi con số như "tối đa 50 MP": một mã gồm nhiều giới hạn, và JPEG progressive có thể bị từ chối dưới 50 MP.
 - Đây là chữ tiếng Việt; chữ tiếng Anh của admin dịch cùng nghĩa.
 
-`GET /api/v1/media/{key}.jpg` (Task 7), không cần token. 200 `image/jpeg` với `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`, `Content-Length`. 404 khi key sai định dạng hay không có.
+`GET /api/v1/media/{key}.jpg` (Task 7), không cần token. 200 `image/jpeg` với `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`, `Content-Length`. 404 khi key sai định dạng hay không có. Đường dẫn có `..`, `%2F` hay `%2E`, như `/api/v1/media/../x.jpg` hay `/api/v1/media/..%2Fx.jpg`, bị Spring Security chặn với 400 trước khi tới controller, và nơi lưu ảnh không được gọi. Key sai định dạng mà tới được controller vẫn trả 404.
 
 `GET /media/{key}.jpg` của web (Task 10): cùng body và header; 404 với `Cache-Control: public, max-age=60`; 502 với `no-store` khi api lỗi.
 
@@ -766,7 +766,7 @@ Task 1, Task 2 và Task 6 build cùng lúc, ba lane fe-dev. Task 3 và Task 4 bu
 ### Phase 2: Ảnh và dữ liệu thử
 
 - [ ] PCAR-59 Task 7: API tải ảnh lên và đọc ảnh · be-dev · level heavy: một endpoint ghi nhận file từ ngoài, một endpoint đọc công khai không cần token · effort xhigh: matcher sai thì ai cũng tải file lên bucket được; kiểm key sai thì đọc được object ngoài `images/`
-  - AC44 (`POST /api/v1/admin/images`), NFR9, NFR13; API Contract "Ảnh": `feature/media/controller/ImageController.java`, `feature/media/service/ImageService.java` (chuẩn hóa, đưa lên nơi lưu, ghi dòng chưa gắn), `feature/media/repository/ImageRepository.java`, `SecurityConfig` (matcher `image:upload`; `GET /api/v1/media/**` mở), `ErrorCode` (các mã `IMAGE_*`); `application.yml` (multipart, `max-swallow-size`).
+  - AC44 (mọi method của `/api/v1/admin/images` và path dưới nó), NFR9, NFR13; API Contract "Ảnh": `feature/media/controller/ImageController.java`, `feature/media/service/ImageService.java` (chuẩn hóa, đưa lên nơi lưu, ghi dòng chưa gắn), `feature/media/repository/ImageRepository.java`, `SecurityConfig` (matcher `image:upload` cho mọi method của `/api/v1/admin/images`, `/api/v1/admin/images/**`; `GET /api/v1/media/**` mở), `ErrorCode` (các mã `IMAGE_*`); `application.yml` (multipart, `max-swallow-size`).
 - [ ] PCAR-60 Task 8: Dọn ảnh · be-dev · level heavy: xóa object trên bucket của Production · effort xhigh: một truy vấn sai xóa ảnh đang hiện trên web, và versioning chỉ giữ phiên bản cũ 30 ngày
   - NFR17, NFR20; mục "Ảnh", phần Dọn. `feature/media/service/ImageCleanupJob.java`, `ImageRepository` (truy vấn ảnh chưa gắn quá 24 giờ, thôi dùng quá 30 ngày), `MediaStorage` (`list`), `application.yml` (lịch chạy).
   - Test: ảnh đang dùng không bao giờ bị xóa, kể cả khi `retired_at` bị đặt nhầm (khóa ngoại chặn); ảnh chưa gắn 23 giờ còn, 25 giờ mất; object không có dòng chỉ bị xóa với S3.
@@ -1074,6 +1074,12 @@ Ngày 2026-12-16, trên PR #65 của PCAR-97 (Task 30), bạn chọn:
 - **Ghi vào SPEC và plan những gì PR #65 làm,** theo comment 11043: giới hạn 64 chunk trước IDAT đầu tiên của PNG, kể cả IHDR (bạn nêu ngày 2026-12-15, comment 11038); profile ICC có tag kiểu `mpet`, với PNG giữ màu và JPEG bị từ chối (comment 11030 trên PCAR-52); reader PNG bỏ qua metadata.
 
 Đã ghi: NFR13 của SPEC; mục "Ảnh", phần Chuẩn hóa (bước 2, 4 và 5); API Contract "Ảnh"; Testing; Task List (dòng Task 30, và thứ tự build ở Phase 1 và Phase 2); dòng rủi ro về bộ nhớ. Task 30 không có trong plan ở cổng ②: ba tạo nó ngày 2026-12-15, theo comment 11030.
+
+Ngày 2026-12-16, trên PR #66 của PCAR-59 (Task 7), bạn giữ hai điểm PR #66 làm khác plan, và cho ghi chúng vào SPEC và plan (comment 11050 trên PCAR-59; ba ghi vào PCAR-59 ở comment 11051):
+- **Quyền `image:upload`** áp cho mọi method của `/api/v1/admin/images` và `/api/v1/admin/images/**`, như `route:manage` và `place:manage`, thay cho chỉ `POST`. `GET`, `PUT`, `PATCH`, `DELETE` không token trả 401, thiếu quyền trả 403.
+- **Đường dẫn đọc ảnh có `..`, `%2F` hay `%2E`** bị tường lửa của Spring Security chặn với 400 trước khi tới controller, thay cho 404 của controller; nơi lưu ảnh không được gọi. Key sai định dạng tới được controller vẫn trả 404.
+
+Đã ghi: NFR9 của SPEC; bảng "Quyền của admin" (dòng `image:upload`); API Contract "Ảnh" (câu của `GET /api/v1/media/{key}.jpg`); Task List (dòng PCAR-59). Không AC nào đổi. Ca `/media/../x.jpg` ở dòng PCAR-62 là về đường dẫn `/media` của web, không phải của api, nên giữ nguyên. Web chỉ gọi api với key đã khớp `^[0-9a-f]{32}\.jpg$`, nên không gửi tới api đường dẫn nào mà tường lửa chặn.
 
 Các điểm `design.md` và SPEC để sa chốt, đã chốt trong plan:
 

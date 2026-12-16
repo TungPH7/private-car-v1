@@ -153,6 +153,10 @@ class DashboardOpenApiIntegrationTest extends AbstractContainerBaseTest {
   void serviceUnavailableOnlyWhereTheViewIsRead() {
     List<String> withServiceUnavailable = new ArrayList<>();
     for (Map.Entry<String, JsonNode> path : paths.properties()) {
+      // Chỉ path của dashboard: API khác, như đọc ảnh (PCAR-59), có 503 của riêng nó.
+      if (!path.getKey().startsWith(DASHBOARD)) {
+        continue;
+      }
       JsonNode unavailable = path.getValue().path("get").path("responses").path("503");
       if (!unavailable.isMissingNode()) {
         withServiceUnavailable.add(path.getKey());

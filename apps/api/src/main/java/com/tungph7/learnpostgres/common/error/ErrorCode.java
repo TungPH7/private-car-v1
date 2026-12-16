@@ -164,8 +164,8 @@ public enum ErrorCode {
 
   // ==== PCAR-52 Ảnh tải lên ==========================================
   // API Contract "Ảnh" của docs/specs/PCAR-52/plan.md. Ba mã 400 là lỗi của ô ảnh: admin hiện chữ
-  // của mỗi mã, không ghi con số của giới hạn nào (NFR13). IMAGE_TOO_LARGE (413, multipart) thêm
-  // cùng API tải lên. Mọi giới hạn được kiểm từ header hay cấu trúc của file, trước khi giải mã.
+  // của mỗi mã, không ghi con số của giới hạn nào (NFR13). Mọi giới hạn được kiểm từ header hay
+  // cấu trúc của file, trước khi giải mã.
   // Các byte đầu không phải JPEG hay PNG, kể cả mọi WebP (đuôi file và Content-Type không được
   // tin); JPEG có SOF khác SOF0, SOF1, SOF2, hơn 64 scan, hay hơn 64 marker segment trước SOS đầu
   // tiên hay từ đó tới EOI.
@@ -176,6 +176,9 @@ public enum ErrorCode {
   // Đúng signature nhưng không giải mã được: file hỏng, cắt cụt, hay giả dạng ảnh; không đọc được
   // cấu trúc tới SOF của JPEG; giải mã quá 10 giây.
   IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST, "Image could not be read"),
+  // File trên 10 MB: multipart của Spring từ chối trước khi controller chạy
+  // (spring.servlet.multipart.max-file-size), và Caddy của admin chặn trên 11 MB, cũng bằng 413.
+  IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Image file too large"),
   // Tạm thời: nơi lưu lỗi, hay chờ quá 30 giây để tới lượt xử lý. Không gì được lưu; gửi lại
   // sau một lúc là được.
   IMAGE_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage unavailable");

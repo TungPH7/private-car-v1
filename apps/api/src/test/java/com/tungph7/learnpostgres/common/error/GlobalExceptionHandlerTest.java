@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.CannotAcquireLockException;
@@ -30,6 +32,9 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.tungph7.learnpostgres.common.logging.LoggingProperties;
@@ -474,6 +479,53 @@ class GlobalExceptionHandlerTest {
                 assertThat(error)
                     .containsEntry("field", null)
                     .containsEntry("message", "from phải trước to"));
+  }
+
+  // ============================================================
+  // Multipart (API tải ảnh lên, PCAR-59)
+  // ============================================================
+
+  /** File trên {@code spring.servlet.multipart.max-file-size}: 413 của API Contract "Ảnh". */
+  @Test
+  void handleMaxUploadSize_returns_413_image_too_large() {
+    MaxUploadSizeExceededException ex =
+        new MaxUploadSizeExceededException(-1, new IllegalStateException("exceeds its maximum"));
+
+    ResponseEntity<ProblemDetail> resp = handler.handleMaxUploadSize(ex, request());
+
+    assertProblem(resp, HttpStatus.CONTENT_TOO_LARGE, ErrorCode.IMAGE_TOO_LARGE);
+    assertThat(resp.getBody().getDetail()).isEqualTo("The file is over 10 MB.");
+  }
+
+  /** Thiếu phần {@code file}: lỗi kiểm dữ liệu của trường đó, không phải 500. */
+  @Test
+  void handleMissingPart_returns_400_validation_failed_on_that_part() {
+    MissingServletRequestPartException ex = new MissingServletRequestPartException("file");
+
+    ResponseEntity<ProblemDetail> resp = handler.handleMissingPart(ex, request());
+
+    assertProblem(resp, HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED);
+    Map<String, Object> missingFile = new LinkedHashMap<>();
+    missingFile.put("field", "file");
+    missingFile.put("rejectedValue", null);
+    missingFile.put("message", "is required");
+    assertThat(resp.getBody().getProperties().get("errors"))
+        .asInstanceOf(InstanceOfAssertFactories.LIST)
+        .containsExactly(missingFile);
+  }
+
+  /** Body multipart không đọc được, như thiếu boundary: lỗi của client, không phải 500. */
+  @Test
+  void handleMultipart_returns_400_malformed_request() {
+    MultipartException ex =
+        new MultipartException(
+            "Failed to parse multipart servlet request", new IllegalStateException("no boundary"));
+
+    ResponseEntity<ProblemDetail> resp = handler.handleMultipart(ex, request());
+
+    assertProblem(resp, HttpStatus.BAD_REQUEST, ErrorCode.MALFORMED_REQUEST);
+    assertThat(resp.getBody().getDetail())
+        .isEqualTo("The multipart/form-data body could not be read.");
   }
 
   @Test

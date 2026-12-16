@@ -37,6 +37,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -370,6 +373,54 @@ public class GlobalExceptionHandler {
             "No resource at %s.".formatted(request.getRequestURI()),
             request);
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+  }
+
+  /**
+   * File tải lên trên {@code spring.servlet.multipart.max-file-size}, hay request trên {@code
+   * max-request-size} (API Contract "Ảnh" của docs/specs/PCAR-52/plan.md). Spring đọc multipart
+   * trước khi chọn controller, nên lỗi tới đây mà không qua controller nào; {@code
+   * server.tomcat.max-swallow-size} để client nhận được response thay vì kết nối bị cắt.
+   */
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ProblemDetail> handleMaxUploadSize(
+      MaxUploadSizeExceededException ex, HttpServletRequest request) {
+    log.warn("Upload over the size limit at {}: {}", request.getRequestURI(), rootMessage(ex));
+    ProblemDetail body =
+        problemFactory.from(
+            ErrorCode.IMAGE_TOO_LARGE,
+            HttpStatus.CONTENT_TOO_LARGE,
+            "The file is over 10 MB.",
+            request);
+    return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(body);
+  }
+
+  /**
+   * Request multipart thiếu một phần bắt buộc, như {@code file} của API tải ảnh lên. Lớp này không
+   * kế thừa {@link MissingRequestValueException}: thiếu handler thì nó thành 500.
+   */
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  public ResponseEntity<ProblemDetail> handleMissingPart(
+      MissingServletRequestPartException ex, HttpServletRequest request) {
+    log.warn("Missing request part '{}' at {}", ex.getRequestPartName(), request.getRequestURI());
+    return validationFailed(
+        List.of(validationError(ex.getRequestPartName(), null, "is required")), request);
+  }
+
+  /**
+   * Body {@code multipart/form-data} không đọc được, như thiếu boundary hay bị cắt giữa chừng. Lỗi
+   * của client, không phải 500. {@link MaxUploadSizeExceededException} có handler riêng ở trên.
+   */
+  @ExceptionHandler(MultipartException.class)
+  public ResponseEntity<ProblemDetail> handleMultipart(
+      MultipartException ex, HttpServletRequest request) {
+    log.warn("Unreadable multipart body at {}: {}", request.getRequestURI(), rootMessage(ex));
+    ProblemDetail body =
+        problemFactory.from(
+            ErrorCode.MALFORMED_REQUEST,
+            HttpStatus.BAD_REQUEST,
+            "The multipart/form-data body could not be read.",
+            request);
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
   }
 
   // =================================================================
