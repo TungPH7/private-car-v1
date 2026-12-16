@@ -68,7 +68,7 @@ spring:
   task:
     scheduling:
       pool:
-        size: 2
+        size: 3
   data:
     web:
       pageable:
@@ -115,6 +115,9 @@ app:
     base-url: "${APP_ERRORS_BASE_URL:https://docs.example.com/errors}"
   media:
     storage: "${APP_MEDIA_STORAGE:local}"
+    cleanup:
+      enabled: "${APP_MEDIA_CLEANUP_ENABLED:true}"
+      cron: "${APP_MEDIA_CLEANUP_CRON:0 0 * * * *}"
     local-dir: "${APP_MEDIA_LOCAL_DIR:target/media}"
     s3:
       bucket: "${APP_MEDIA_S3_BUCKET:}"

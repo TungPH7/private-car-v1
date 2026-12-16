@@ -20,3 +20,8 @@ aa7843f1a5172956cfc7060544a7b52eb7c3f70c:apps/api/src/test/java/com/tungph7/lear
 
 # reason: test data, the made-up 32-hex image key STORED_KEY of ImageServiceTest, renamed STORED_HEX in 5274143 (PCAR-59)
 0178d6dbd80150b9b2b383d7832a12b859b9d73e:apps/api/src/test/java/com/tungph7/learnpostgres/feature/media/service/ImageServiceTest.java:generic-api-key:44
+
+# reason: test data, made-up 32-hex image keys FIRST_KEY and SECOND_KEY of ImageCleanupJobTest, renamed FIRST_HEX and
+# SECOND_HEX in the next commit (PCAR-60)
+65d864c057724a11af4b13cb864fe3eed48e2005:apps/api/src/test/java/com/tungph7/learnpostgres/feature/media/service/ImageCleanupJobTest.java:generic-api-key:48
+65d864c057724a11af4b13cb864fe3eed48e2005:apps/api/src/test/java/com/tungph7/learnpostgres/feature/media/service/ImageCleanupJobTest.java:generic-api-key:49

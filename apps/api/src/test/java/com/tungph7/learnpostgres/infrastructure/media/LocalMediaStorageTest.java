@@ -133,6 +133,11 @@ class LocalMediaStorageTest {
     assertThat(storage().list("")).isEmpty();
   }
 
+  @Test
+  void isDedicatedToOneDatabase_isFalse_becauseLanesMayShareTheFolder() {
+    assertThat(storage().isDedicatedToOneDatabase()).isFalse();
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {

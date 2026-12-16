@@ -1,5 +1,13 @@
 package com.tungph7.learnpostgres.feature.media.repository;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -13,6 +21,9 @@ import com.tungph7.learnpostgres.feature.media.service.NormalizedImage;
  */
 @Repository
 public class ImageRepository {
+
+  /** Số key mỗi truy vấn {@code IN} của {@link #findStorageKeysAmong}. */
+  public static final int KEYS_PER_QUERY = 500;
 
   private final JdbcClient jdbc;
 
@@ -47,5 +58,115 @@ public class ImageRepository {
         .param("uploadedBy", uploadedBy.toString())
         .query(UUID.class)
         .single();
+  }
+
+  // ---- dọn (NFR20; mục "Ảnh" của plan PCAR-52, phần Dọn) ----------------
+
+  /**
+   * Id của tối đa {@code limit} ảnh chưa gắn, tải lên trước {@code cutoff}, cũ nhất trước. Đọc theo
+   * index {@code images (attached_at, created_at)}.
+   */
+  public List<UUID> findUnattachedCreatedBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            """
+            SELECT id
+            FROM app.images
+            WHERE attached_at IS NULL
+              AND created_at < :cutoff
+            ORDER BY created_at
+            LIMIT :limit
+            """)
+        .param("cutoff", utc(cutoff))
+        .param("limit", limit)
+        .query(UUID.class)
+        .list();
+  }
+
+  /**
+   * Id của tối đa {@code limit} ảnh thôi dùng trước {@code cutoff}, cũ nhất trước. Bảng nhỏ (mỗi
+   * tuyến và địa điểm một ảnh, cộng ảnh cũ của 30 ngày), nên không cần index trên {@code
+   * retired_at}.
+   */
+  public List<UUID> findRetiredBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            """
+            SELECT id
+            FROM app.images
+            WHERE retired_at < :cutoff
+            ORDER BY retired_at
+            LIMIT :limit
+            """)
+        .param("cutoff", utc(cutoff))
+        .param("limit", limit)
+        .query(UUID.class)
+        .list();
+  }
+
+  /**
+   * Xóa dòng của ảnh {@code id} khi nó vẫn chưa gắn và tải lên trước {@code cutoff}: điều kiện được
+   * kiểm lại lúc xóa, nên ảnh vừa được gắn sau lần tìm không bị xóa.
+   *
+   * @return key của ảnh đã xóa; rỗng khi không còn dòng nào khớp, như khi bản api khác vừa xóa nó
+   * @throws org.springframework.dao.DataIntegrityViolationException khi tuyến hay địa điểm còn trỏ
+   *     tới ảnh: khóa ngoại {@code ON DELETE RESTRICT} chặn, và transaction phải rollback
+   */
+  public Optional<String> deleteIfUnattachedCreatedBefore(UUID id, Instant cutoff) {
+    return jdbc.sql(
+            """
+            DELETE FROM app.images
+            WHERE id = :id
+              AND attached_at IS NULL
+              AND created_at < :cutoff
+            RETURNING storage_key
+            """)
+        .param("id", id)
+        .param("cutoff", utc(cutoff))
+        .query(String.class)
+        .optional();
+  }
+
+  /**
+   * Xóa dòng của ảnh {@code id} khi nó vẫn thôi dùng từ trước {@code cutoff}, kiểm lại lúc xóa.
+   *
+   * @return key của ảnh đã xóa; rỗng khi không còn dòng nào khớp
+   * @throws org.springframework.dao.DataIntegrityViolationException khi tuyến hay địa điểm còn trỏ
+   *     tới ảnh, dù {@code retired_at} có giá trị
+   */
+  public Optional<String> deleteIfRetiredBefore(UUID id, Instant cutoff) {
+    return jdbc.sql(
+            """
+            DELETE FROM app.images
+            WHERE id = :id
+              AND retired_at < :cutoff
+            RETURNING storage_key
+            """)
+        .param("id", id)
+        .param("cutoff", utc(cutoff))
+        .query(String.class)
+        .optional();
+  }
+
+  /** Các key trong {@code storageKeys} có dòng {@code app.images}. Hỏi theo từng lô. */
+  public Set<String> findStorageKeysAmong(Collection<String> storageKeys) {
+    List<String> keys = List.copyOf(storageKeys);
+    Set<String> found = new HashSet<>();
+    for (int from = 0; from < keys.size(); from += KEYS_PER_QUERY) {
+      List<String> batch = keys.subList(from, Math.min(from + KEYS_PER_QUERY, keys.size()));
+      found.addAll(
+          jdbc.sql("SELECT storage_key FROM app.images WHERE storage_key IN (:keys)")
+              .param("keys", batch)
+              .query(String.class)
+              .list());
+    }
+    return found;
+  }
+
+  /** {@code true} khi bảng có ít nhất một ảnh, ở bất kỳ trạng thái nào. */
+  public boolean existsAny() {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM app.images)").query(Boolean.class).single();
+  }
+
+  private static OffsetDateTime utc(Instant instant) {
+    return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
   }
 }
