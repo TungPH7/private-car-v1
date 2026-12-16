@@ -1,0 +1,47 @@
+{
+  "title": "Tuyến xe",
+  "description": "Quản lý tuyến, giá và thứ tự hiện trên web. Tuyến Ẩn không có trên web ở mọi ngôn ngữ.",
+  "list": {
+    "title": "Danh sách tuyến",
+    "hint": "Thứ tự ở đây là thứ tự trên web.",
+    "loading": "Đang tải danh sách tuyến"
+  },
+  "route": {
+    "name": "{{origin}} → {{destination}}"
+  },
+  "prices": {
+    "label": "Giá theo xe",
+    "seat-4": "4 chỗ",
+    "seat-7": "7 chỗ",
+    "none": "Chưa có"
+  },
+  "visibility": {
+    "visible": "Hiện",
+    "hidden": "Ẩn"
+  },
+  "published": {
+    "label": "Đã đăng ở {{languages}}",
+    "none": "Chưa đăng"
+  },
+  "move": {
+    "up": "Chuyển tuyến {{name}} lên",
+    "down": "Chuyển tuyến {{name}} xuống",
+    "position": "{{name}}: vị trí {{position}} trên {{count}}"
+  },
+  "save": {
+    "submit": "Lưu thứ tự",
+    "saving": "Đang lưu…"
+  },
+  "empty": {
+    "title": "Chưa có tuyến nào",
+    "description": "Thêm tuyến đầu tiên để khách thấy giá trên web. Mỗi tuyến cần hai địa điểm, nên thêm địa điểm trước nếu chưa có."
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được danh sách tuyến. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "saveFailed": "Chưa lưu được thứ tự. Kiểm tra mạng rồi bấm Lưu thứ tự lần nữa.",
+    "forbidden": "Tài khoản này không có quyền đổi thứ tự tuyến.",
+    "stale": "Danh sách tuyến vừa đổi ở nơi khác, nên thứ tự chưa được lưu. Tải lại danh sách rồi xếp lại.",
+    "reload": "Tải lại danh sách"
+  }
+}
