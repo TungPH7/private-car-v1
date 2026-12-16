@@ -1,7 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { cpSync, existsSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // A web of its own, built and started next to the one Playwright runs, with its API_URL on a stub api the test drives.
@@ -10,6 +11,9 @@ import { join } from 'node:path';
 // the secret of the revalidation webhook of the web (PCAR-35). A second `next dev` cannot run in the same folder (Next locks its build
 // folder), so this builds once and runs the standalone server, as the Dockerfile does. `next build` keeps `.next/dev`,
 // so the dev server of the other tests runs on. Ports move with AO_PORT_OFFSET, like those of the other apps.
+//
+// Two spec files may each start a stub site at the same time, in two workers (Epic PCAR-52: the route list on its own
+// ports): the first one builds, the others wait for that build and run their own server of it, on their own ports.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 export const STUB_WEB_PORT = 3060 + OFFSET;
@@ -18,36 +22,76 @@ export const STUB_WEB_URL = `http://localhost:${STUB_WEB_PORT}`;
 /** The secret of the revalidation webhook of this web, new for each run: the test calls the webhook as the api does. */
 export const STUB_REVALIDATE_SECRET = randomBytes(32).toString('hex');
 
-/** What the stub api does with `GET /api/v1/site-settings`: hold the request with no answer, or answer this body. */
+/** The ports of a stub site: the standalone web, and the stub api it reads. */
+export interface StubPorts {
+  readonly web: number;
+  readonly api: number;
+}
+
+const DEFAULT_PORTS: StubPorts = { web: STUB_WEB_PORT, api: STUB_API_PORT };
+
+/** What the stub api does with a request: hold it with no answer, or answer this body. */
 export type StubApiMode = { kind: 'hang' } | { kind: 'answer'; body: unknown };
 
+/**
+ * What the stub api does with `GET /api/v1/routes?locale=`: hold the request with no answer, or answer the body of the
+ * locale of the request. Until a test sets it, the route list answers 404, as any other path does.
+ */
+export type StubRouteListMode =
+  | { kind: 'hang' }
+  | { kind: 'answer'; bodyOf: (locale: string) => unknown };
+
 export interface StubApi {
+  /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
+  /** The mode of `GET /api/v1/routes?locale=`. */
+  setRouteListMode(mode: StubRouteListMode): void;
   close(): Promise<void>;
 }
 
-/** Starts the stub api; it holds every request until a test gives it a body to answer. */
-export async function startStubApi(): Promise<StubApi> {
+const SITE_SETTINGS_PATH = '/api/v1/site-settings';
+const ROUTE_LIST_PATH = '/api/v1/routes';
+
+/**
+ * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
+ * answer, and answers 404 for the route list until a test sets its mode.
+ */
+export async function startStubApi(port: number = STUB_API_PORT): Promise<StubApi> {
   let mode: StubApiMode = { kind: 'hang' };
+  let routeListMode: StubRouteListMode | undefined;
   const held = new Set<ServerResponse>();
-  const server: Server = createServer((request, response) => {
-    if (request.url !== '/api/v1/site-settings') {
-      response.writeHead(404).end();
-      return;
-    }
-    if (mode.kind === 'hang') {
-      held.add(response);
-      response.on('close', () => held.delete(response));
-      return;
-    }
+
+  const hold = (response: ServerResponse) => {
+    held.add(response);
+    response.on('close', () => held.delete(response));
+  };
+  const answer = (response: ServerResponse, body: unknown) => {
     response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' });
-    response.end(JSON.stringify(mode.body));
+    response.end(JSON.stringify(body));
+  };
+
+  const server: Server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', `http://localhost:${port}`);
+    if (url.pathname === SITE_SETTINGS_PATH) {
+      if (mode.kind === 'hang') hold(response);
+      else answer(response, mode.body);
+      return;
+    }
+    if (url.pathname === ROUTE_LIST_PATH && routeListMode !== undefined) {
+      if (routeListMode.kind === 'hang') hold(response);
+      else answer(response, routeListMode.bodyOf(url.searchParams.get('locale') ?? ''));
+      return;
+    }
+    response.writeHead(404).end();
   });
-  await new Promise<void>((resolve) => server.listen(STUB_API_PORT, resolve));
+  await new Promise<void>((resolve) => server.listen(port, resolve));
 
   return {
     setMode(next) {
       mode = next;
+    },
+    setRouteListMode(next) {
+      routeListMode = next;
     },
     close() {
       for (const response of held) response.destroy();
@@ -76,50 +120,89 @@ function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
   });
 }
 
-function webEnv(): NodeJS.ProcessEnv {
+function webEnv(ports: StubPorts = DEFAULT_PORTS): NodeJS.ProcessEnv {
   return {
     ...process.env,
     NEXT_TELEMETRY_DISABLED: '1',
-    API_URL: `http://localhost:${STUB_API_PORT}`,
-    SITE_URL: STUB_WEB_URL,
+    API_URL: `http://localhost:${ports.api}`,
+    SITE_URL: `http://localhost:${ports.web}`,
     REVALIDATE_SECRET: STUB_REVALIDATE_SECRET,
-    PORT: String(STUB_WEB_PORT),
+    PORT: String(ports.web),
     HOSTNAME: 'localhost',
   };
 }
 
 /**
- * Builds the web in `webDir` with `next build`, which keeps the `.next/dev` of the running dev server, then copies
- * `.next/static` and `public` next to the standalone server, as the Dockerfile does: the standalone output leaves them
- * out, and without them the page has no CSS.
+ * The lock and the mark of the build of this run of Playwright, outside `.next`, which `next build` rewrites. Every
+ * worker of a run is a child of the same runner, so the pid of its parent names the run.
  */
-export async function buildWeb(webDir: string): Promise<void> {
-  const next = join(webDir, 'node_modules', 'next', 'dist', 'bin', 'next');
-  await run(process.execPath, [next, 'build'], webDir, { ...webEnv(), NODE_ENV: 'production' });
-  const standalone = join(webDir, '.next', 'standalone', 'apps', 'web');
-  cpSync(join(webDir, '.next', 'static'), join(standalone, '.next', 'static'), { recursive: true });
-  if (existsSync(join(webDir, 'public'))) {
-    cpSync(join(webDir, 'public'), join(standalone, 'public'), { recursive: true });
+function buildFilesOf(webDir: string): { lock: string; done: string } {
+  const folder = createHash('sha256').update(webDir).digest('hex').slice(0, 12);
+  const name = `ao-stub-web-${folder}-${process.ppid}`;
+  return { lock: join(tmpdir(), `${name}.lock`), done: join(tmpdir(), `${name}.done`) };
+}
+
+/** Takes the lock of the build: a folder, which only one process can create. */
+function tryLock(lock: string): boolean {
+  try {
+    mkdirSync(lock);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-/** Starts the standalone server of the build, and resolves once it answers. */
-export async function startWeb(webDir: string): Promise<ChildProcess> {
+/**
+ * Builds the web in `webDir` with `next build`, which keeps the `.next/dev` of the running dev server, then copies
+ * `.next/static` and `public` next to the standalone server, as the Dockerfile does: the standalone output leaves them
+ * out, and without them the page has no CSS. Once per run: a worker that finds the build of the run done, or under
+ * way in another worker, waits for it rather than building again in the same folder.
+ */
+export async function buildWeb(webDir: string): Promise<void> {
+  const { lock, done } = buildFilesOf(webDir);
+  for (;;) {
+    if (existsSync(done)) return;
+    if (tryLock(lock)) break;
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  try {
+    if (existsSync(done)) return;
+    const next = join(webDir, 'node_modules', 'next', 'dist', 'bin', 'next');
+    await run(process.execPath, [next, 'build'], webDir, { ...webEnv(), NODE_ENV: 'production' });
+    const standalone = join(webDir, '.next', 'standalone', 'apps', 'web');
+    cpSync(join(webDir, '.next', 'static'), join(standalone, '.next', 'static'), {
+      recursive: true,
+    });
+    if (existsSync(join(webDir, 'public'))) {
+      cpSync(join(webDir, 'public'), join(standalone, 'public'), { recursive: true });
+    }
+    writeFileSync(done, '');
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+/** Starts the standalone server of the build on its port, and resolves once it answers. */
+export async function startWeb(
+  webDir: string,
+  ports: StubPorts = DEFAULT_PORTS,
+): Promise<ChildProcess> {
+  const url = `http://localhost:${ports.web}`;
   const server = join(webDir, '.next', 'standalone', 'apps', 'web', 'server.js');
   const child = spawn(process.execPath, [server], {
     cwd: webDir,
-    env: { ...webEnv(), NODE_ENV: 'production' },
+    env: { ...webEnv(ports), NODE_ENV: 'production' },
     stdio: 'ignore',
   });
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     try {
-      await fetch(`${STUB_WEB_URL}/robots.txt`);
+      await fetch(`${url}/robots.txt`);
       return child;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
   child.kill();
-  throw new Error(`the standalone web did not answer on ${STUB_WEB_URL}`);
+  throw new Error(`the standalone web did not answer on ${url}`);
 }
