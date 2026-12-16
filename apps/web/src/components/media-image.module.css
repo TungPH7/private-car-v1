@@ -1,0 +1,7 @@
+/* The ld-photo placeholder of the design, in the box of a missing image (docs/specs/PCAR-52/design.md: USR-ROUT01.7,
+   USR-ROUT02.2, USR-ROUT02.16): the gradient of --photo-sea. The class of the box, given by the page, sizes the
+   placeholder as it sizes the image, so both have the same ratio. */
+.photo {
+  display: block;
+  background: var(--photo-sea);
+}
