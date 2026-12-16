@@ -45,8 +45,8 @@ class ImageCleanupJobTest {
   private static final Instant NOW = Instant.parse("2026-12-16T10:00:00Z");
   private static final UUID FIRST_ID = UUID.fromString("0193d5b2-7c00-7000-8000-0000000000a1");
   private static final UUID SECOND_ID = UUID.fromString("0193d5b2-7c00-7000-8000-0000000000a2");
-  private static final String FIRST_KEY = "0123456789abcdef0123456789abcdef";
-  private static final String SECOND_KEY = "fedcba9876543210fedcba9876543210";
+  private static final String FIRST_HEX = "0123456789abcdef0123456789abcdef";
+  private static final String SECOND_HEX = "fedcba9876543210fedcba9876543210";
 
   private final ImageRepository repository = mock(ImageRepository.class);
   private final MediaStorage storage = mock(MediaStorage.class);
@@ -110,12 +110,12 @@ class ImageCleanupJobTest {
     when(repository.deleteIfRetiredBefore(FIRST_ID, retiredCutoff()))
         .thenThrow(new DataIntegrityViolationException("fk_routes_cover_image"));
     when(repository.deleteIfRetiredBefore(SECOND_ID, retiredCutoff()))
-        .thenReturn(Optional.of(SECOND_KEY));
+        .thenReturn(Optional.of(SECOND_HEX));
 
     ImageCleanupJob.Report report = job().cleanUp();
 
-    verify(storage, never()).delete(FIRST_KEY);
-    verify(storage).delete(SECOND_KEY);
+    verify(storage, never()).delete(FIRST_HEX);
+    verify(storage).delete(SECOND_HEX);
     assertThat(report.keptInUse()).isEqualTo(1);
     assertThat(report.retiredRows()).isEqualTo(1);
   }
@@ -127,16 +127,16 @@ class ImageCleanupJobTest {
     when(repository.findUnattachedCreatedBefore(any(), anyInt()))
         .thenReturn(List.of(FIRST_ID, SECOND_ID));
     when(repository.deleteIfUnattachedCreatedBefore(FIRST_ID, unattachedCutoff()))
-        .thenReturn(Optional.of(FIRST_KEY));
+        .thenReturn(Optional.of(FIRST_HEX));
     when(repository.deleteIfUnattachedCreatedBefore(SECOND_ID, unattachedCutoff()))
-        .thenReturn(Optional.of(SECOND_KEY));
-    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_KEY, null))
+        .thenReturn(Optional.of(SECOND_HEX));
+    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_HEX, null))
         .when(storage)
-        .delete(FIRST_KEY);
+        .delete(FIRST_HEX);
 
     ImageCleanupJob.Report report = job().cleanUp();
 
-    verify(storage).delete(SECOND_KEY);
+    verify(storage).delete(SECOND_HEX);
     assertThat(report.unattachedRows()).isEqualTo(2);
     assertThat(report.objects()).isEqualTo(1);
     assertThat(report.failedObjects()).isEqualTo(1);
@@ -147,7 +147,7 @@ class ImageCleanupJobTest {
     when(storage.isDedicatedToOneDatabase()).thenReturn(true);
     when(repository.findUnattachedCreatedBefore(any(), anyInt())).thenReturn(List.of(FIRST_ID));
     when(repository.deleteIfUnattachedCreatedBefore(FIRST_ID, unattachedCutoff()))
-        .thenReturn(Optional.of(FIRST_KEY));
+        .thenReturn(Optional.of(FIRST_HEX));
     when(storage.list("")).thenThrow(new MediaStorageException("Cannot list the images", null));
 
     ImageCleanupJob.Report report = job().cleanUp();
@@ -161,16 +161,16 @@ class ImageCleanupJobTest {
     Instant old = NOW.minus(Duration.ofHours(25));
     when(storage.isDedicatedToOneDatabase()).thenReturn(true);
     when(storage.list(""))
-        .thenReturn(List.of(new StoredMedia(FIRST_KEY, old), new StoredMedia(SECOND_KEY, old)));
+        .thenReturn(List.of(new StoredMedia(FIRST_HEX, old), new StoredMedia(SECOND_HEX, old)));
     when(repository.findStorageKeysAmong(anyCollection())).thenReturn(Set.of());
     when(repository.existsAny()).thenReturn(true);
-    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_KEY, null))
+    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_HEX, null))
         .when(storage)
-        .delete(FIRST_KEY);
+        .delete(FIRST_HEX);
 
     ImageCleanupJob.Report report = job().cleanUp();
 
-    verify(storage).delete(SECOND_KEY);
+    verify(storage).delete(SECOND_HEX);
     assertThat(report.orphanObjects()).isEqualTo(1);
     assertThat(report.failedObjects()).isEqualTo(1);
   }
@@ -191,9 +191,9 @@ class ImageCleanupJobTest {
     Instant old = NOW.minus(Duration.ofDays(400));
     when(storage.isDedicatedToOneDatabase()).thenReturn(true);
     when(storage.list(""))
-        .thenReturn(List.of(new StoredMedia(FIRST_KEY, old), new StoredMedia(SECOND_KEY, old)));
+        .thenReturn(List.of(new StoredMedia(FIRST_HEX, old), new StoredMedia(SECOND_HEX, old)));
     when(repository.findStorageKeysAmong(anyCollection()))
-        .thenReturn(Set.of(FIRST_KEY, SECOND_KEY));
+        .thenReturn(Set.of(FIRST_HEX, SECOND_HEX));
 
     ImageCleanupJob.Report report = job().cleanUp();
 
@@ -204,7 +204,7 @@ class ImageCleanupJobTest {
   @Test
   void cleanUp_withAnObjectExactly24HoursOld_keepsIt() {
     when(storage.isDedicatedToOneDatabase()).thenReturn(true);
-    when(storage.list("")).thenReturn(List.of(new StoredMedia(FIRST_KEY, unattachedCutoff())));
+    when(storage.list("")).thenReturn(List.of(new StoredMedia(FIRST_HEX, unattachedCutoff())));
 
     job().cleanUp();
 
@@ -218,10 +218,10 @@ class ImageCleanupJobTest {
   void cleanUp_logsTheCountsButNoKey(CapturedOutput output) {
     when(repository.findUnattachedCreatedBefore(any(), anyInt())).thenReturn(List.of(FIRST_ID));
     when(repository.deleteIfUnattachedCreatedBefore(FIRST_ID, unattachedCutoff()))
-        .thenReturn(Optional.of(FIRST_KEY));
-    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_KEY, null))
+        .thenReturn(Optional.of(FIRST_HEX));
+    doThrow(new MediaStorageException("Cannot delete the image " + FIRST_HEX, null))
         .when(storage)
-        .delete(FIRST_KEY);
+        .delete(FIRST_HEX);
 
     job().cleanUp();
 
@@ -229,7 +229,7 @@ class ImageCleanupJobTest {
         .contains("Image cleanup: deleted 1 unattached and 0 retired rows")
         .contains("1 could not be deleted")
         .contains(FIRST_ID.toString())
-        .doesNotContain(FIRST_KEY);
+        .doesNotContain(FIRST_HEX);
   }
 
   // ---- lịch chạy ---------------------------------------------------------
