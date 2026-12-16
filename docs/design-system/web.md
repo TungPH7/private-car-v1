@@ -472,7 +472,7 @@ Icon ghim của ô Từ là `PinIcon` của chip hero (`home-hero.tsx`); Story d
 
 - Nhận `image` (`ImageRef` của `route-schema.ts`, hay `null`), `alt`, `sizes`, `className` và `priority`. `className` là class của khung, như `ld-route-card__media` hay `ld-timeline__photo`: nó đặt cỡ cả ảnh lẫn ảnh giữ chỗ, nên hai thứ cùng tỷ lệ.
 - Có ảnh: `next/image` với `src` là `/media/<key>.jpg` (`mediaPath()` của `src/lib/media/media-url.ts`), `width` và `height` của api, `sizes` của trang. Trình duyệt tải WebP từ `/_next/image` của chính web.
-- `priority` cho đúng một ảnh mỗi trang, ảnh bìa của trang tuyến hay ảnh của thẻ đầu ở danh sách: `fetchpriority="high"`, không lazy. Mọi ảnh khác lazy.
+- `priority` cho đúng một ảnh mỗi trang, ảnh bìa của trang tuyến hay ảnh của thẻ đầu ở danh sách: `fetchpriority="high"`, không lazy. `eager` cho ảnh tải ngay mà không ưu tiên cao: ảnh của thẻ thứ hai ở danh sách tuyến (mục SEO của SPEC PCAR-52, USR-ROUT01: thẻ thứ ba trở đi lazy; PCAR-65). Mọi ảnh khác lazy.
 - Không có ảnh: một `span` `aria-hidden` có class của khung và nền `--photo-sea` (`ld-photo` của thiết kế), ở `media-image.module.css`.
 - `alt` theo bảng chuỗi của mục SEO: ảnh bìa có chữ, ảnh điểm dừng và ảnh của thẻ là `''`.
 - `og:image` và `ImageObject` của JSON-LD không qua component này: chúng dùng URL tuyệt đối `mediaUrl()` của `media-url.ts`, trỏ thẳng bản chuẩn hóa.
