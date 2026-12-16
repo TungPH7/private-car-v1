@@ -72,10 +72,10 @@ public class SecurityConfig {
   static final String MEDIA_PATHS = "/api/v1/media/**";
 
   /**
-   * Danh sách tuyến: công khai (NFR9 của PCAR-52), chỉ {@code GET}. Khi {@code /api/**} đóng, path
-   * này vẫn mở.
+   * Danh sách tuyến và trang tuyến theo slug: công khai (NFR9 của PCAR-52), chỉ {@code GET}. Khi
+   * {@code /api/**} đóng, hai path này vẫn mở. Mẫu thứ hai khớp đúng một đoạn: slug.
    */
-  static final String PUBLIC_ROUTES_PATH = "/api/v1/routes";
+  static final String[] PUBLIC_ROUTES_PATHS = {"/api/v1/routes", "/api/v1/routes/*"};
 
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
@@ -190,7 +190,7 @@ public class SecurityConfig {
         .permitAll()
 
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
-        .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATH)
+        .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATHS)
         .permitAll()
 
         // === Tài khoản đang đăng nhập ===

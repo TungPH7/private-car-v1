@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { type Locale, locales } from '~/config/i18n';
 import {
   formatApproxUsd,
+  formatDistance,
   formatDuration,
   formatPrice,
   formatVnd,
@@ -144,5 +145,17 @@ describe('formatDuration, hours and minutes of the language', () => {
 
   test('writes the longest duration of the api, 2,880 minutes, as 48 hours', () => {
     expect(formatDuration(formatterOf('en'), 2880)).toBe('≈ 48 hours');
+  });
+});
+
+describe('formatDistance, kilometres of the language', () => {
+  test.each([
+    ['en', 120, '120 km'],
+    ['vi', 1250, '1.250 km'],
+    ['en', 1250, '1,250 km'],
+  ] as const)('writes %s %i km as %s', (locale, km, expected) => {
+    const text = formatDistance(formatterOf(locale), km).replace(/[\u00a0\u202f]/g, ' ');
+
+    expect(text).toBe(expected);
   });
 });

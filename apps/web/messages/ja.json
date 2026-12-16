@@ -6,6 +6,19 @@
     "title": "<accent>ベトナム中部</accent>を<wbr></wbr>運転手付き<wbr></wbr>専用車で",
     "lead": "空港送迎、ハイヴァン峠越え、日帰りツアーを4人乗りまたは7人乗りの車で。料金は車両ごとの定額で、好きな場所で自由に停まれます。"
   },
+  "RoutePage": {
+    "allRoutes": "すべてのルート",
+    "from": "最安",
+    "summary": "{from}から{to}までの専用車：{duration}、{distance}km。1台あたりの定額料金は{price}から、{vehicles, select, both {4人乗りまたは7人乗りの車} four {4人乗りの車} other {7人乗りの車}}をご利用いただけます。",
+    "coverAlt": "{from}から{to}までの専用車ルート",
+    "pricesTitle": "料金：{from}から{to}",
+    "priceNote": "料金は1人あたりではなく、1台あたりです。",
+    "fits": {
+      "seat-4": "最大3名まで",
+      "seat-7": "最大6名まで"
+    },
+    "bookByChat": "チャットで予約"
+  },
   "Routes": {
     "metaTitle": "ダナン ホイアン フエ 専用車ルート",
     "metaDescription": "ダナン、ホイアン、フエを結ぶ4人乗り・7人乗りの専用車、車両ごとの定額料金。ルートごとにVNDとUSDの料金を確認し、メッセージで予約。",
