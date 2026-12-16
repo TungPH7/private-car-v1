@@ -43,6 +43,17 @@ public interface MediaStorage {
   List<StoredMedia> list(String keyPrefix);
 
   /**
+   * Chạy trước các thao tác của lần tải ảnh lên, lúc api sẵn sàng, để lần tải đầu không phải nạp
+   * class và mở kết nối (QA fail của PCAR-59). Không ghi và không xóa gì. Bản mặc định đọc danh
+   * sách ảnh của một key mới, nên không thấy ảnh nào.
+   *
+   * @throws MediaStorageException khi nơi lưu lỗi
+   */
+  default void warmUp() {
+    list(MediaKeys.newKey());
+  }
+
+  /**
    * {@code true} khi chỉ database của api này ghi vào nơi lưu, như bucket S3 của một môi trường:
    * object không có dòng {@code app.images} nào là object bỏ lại, và việc dọn xóa được nó.
    *
