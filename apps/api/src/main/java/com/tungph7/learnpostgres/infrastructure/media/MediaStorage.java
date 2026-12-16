@@ -41,4 +41,15 @@ public interface MediaStorage {
    * @throws MediaStorageException khi nơi lưu lỗi
    */
   List<StoredMedia> list(String keyPrefix);
+
+  /**
+   * {@code true} khi chỉ database của api này ghi vào nơi lưu, như bucket S3 của một môi trường:
+   * object không có dòng {@code app.images} nào là object bỏ lại, và việc dọn xóa được nó.
+   *
+   * <p>Mặc định {@code false}: nơi lưu mà api khác có thể ghi vào, như thư mục ở máy mà các lane
+   * dùng chung, giữ mọi object không có dòng, vì dòng của nó có thể nằm ở database khác.
+   */
+  default boolean isDedicatedToOneDatabase() {
+    return false;
+  }
 }

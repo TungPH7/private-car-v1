@@ -124,6 +124,15 @@ public final class S3MediaStorage implements MediaStorage, AutoCloseable {
     }
   }
 
+  /**
+   * Bucket của một môi trường, chỉ api của môi trường đó ghi (ADR-0008): object không có dòng là
+   * object bỏ lại.
+   */
+  @Override
+  public boolean isDedicatedToOneDatabase() {
+    return true;
+  }
+
   private static Optional<StoredMedia> storedMedia(S3Object object) {
     return MediaKeys.keyOfObjectName(object.key())
         .map(key -> new StoredMedia(key, object.lastModified()));
