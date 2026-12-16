@@ -1,9 +1,11 @@
 /* The route list of the Routes page (ADM-ROUT01.5–.13). The card, the rows, the pills, the buttons and the skeleton are
    those of components.css; this module lays a row out at each width. Colours and sizes come from tokens.css. */
 
-/* ADM-ROUT01.6 from 1280px: one line, Up and Down | cover and name | prices | Visible or Hidden | languages. */
+/* ADM-ROUT01.6 from 1280px: one line, Up and Down | cover and name | prices | Visible or Hidden | languages. Each row
+   is a grid of its own, so every column but the name has a fixed width, for the columns of all rows to line up; the
+   languages column fits the six pills on one line. */
 .rows {
-  --rows-columns: auto minmax(0, 1fr) minmax(150px, auto) auto minmax(0, 220px);
+  --rows-columns: 74px minmax(0, 1fr) 176px 96px 340px;
 }
 
 .rows > li {
@@ -81,12 +83,13 @@
 .amount {
   color: var(--ink);
   font-size: var(--fs-base);
-  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
+/* A pill keeps its own width in its column. */
 .visibility {
   grid-area: visibility;
+  justify-self: start;
 }
 
 /* ADM-ROUT01.11: a pill per published language. */
@@ -142,7 +145,7 @@
 /* The rail, 761–1279px: prices and languages go to a line under the name. */
 @media (max-width: 1279px) {
   .rows {
-    --rows-columns: auto minmax(0, 1fr) auto;
+    --rows-columns: 74px minmax(0, 1fr) 340px;
   }
 
   .rows > li {
