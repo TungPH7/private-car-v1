@@ -19,6 +19,21 @@ export interface MediaImageProps {
    * route list. It has `fetchpriority="high"` and is not lazy; every other image is lazy.
    */
   readonly priority?: boolean;
+  /**
+   * Loads at once, not lazy, with no fetch priority: the image of the second card of the route list. The SEO section of
+   * the SPEC of PCAR-52 makes the cards lazy from the third one on, and gives `fetchpriority="high"` to the first one
+   * only. Ignored with `priority`.
+   */
+  readonly eager?: boolean;
+}
+
+/** How the image loads: first and with high priority, at once, or lazy, the default of next/image. */
+function loadingOf(
+  priority: boolean,
+  eager: boolean,
+): { loading?: 'eager'; fetchPriority?: 'high' } {
+  if (priority) return { loading: 'eager', fetchPriority: 'high' };
+  return eager ? { loading: 'eager' } : {};
 }
 
 /**
@@ -28,7 +43,14 @@ export interface MediaImageProps {
  * in the widths `sizes` calls for. The `width` and `height` of the api are always there, so the page does not shift.
  * Without an image, the box shows the `ld-photo` placeholder, which assistive technology does not read.
  */
-export function MediaImage({ image, alt, sizes, className, priority = false }: MediaImageProps) {
+export function MediaImage({
+  image,
+  alt,
+  sizes,
+  className,
+  priority = false,
+  eager = false,
+}: MediaImageProps) {
   if (image === null) {
     const classes = [styles.photo, className].filter(Boolean).join(' ');
     return <span className={classes} aria-hidden="true" />;
@@ -42,7 +64,7 @@ export function MediaImage({ image, alt, sizes, className, priority = false }: M
       height={image.height}
       sizes={sizes}
       className={className}
-      {...(priority ? { loading: 'eager', fetchPriority: 'high' } : {})}
+      {...loadingOf(priority, eager)}
     />
   );
 }

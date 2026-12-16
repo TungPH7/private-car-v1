@@ -75,6 +75,15 @@ describe('an image of the api', () => {
     expect(image).not.toHaveAttribute('loading', 'lazy');
   });
 
+  test('NFR5 loads at once with eager, not lazy, but with no fetch priority: the second card of the route list', () => {
+    render(<MediaImage image={COVER} alt={ALT} sizes={SIZES} eager />);
+
+    const image = screen.getByRole('img', { name: ALT });
+
+    expect(image).toHaveAttribute('loading', 'eager');
+    expect(image).not.toHaveAttribute('fetchpriority');
+  });
+
   test('keeps an empty alt for a decorative image, such as a stop beside its name', () => {
     const { container } = render(<MediaImage image={COVER} alt="" sizes="96px" />);
 
