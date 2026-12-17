@@ -67,6 +67,7 @@
     "distance": "Quãng đường",
     "duration": "Thời gian",
     "durationOnWeb": "Web hiện ≈ {{duration}}",
+    "withUnit": "{{field}}, {{unit}}",
     "units": {
       "km": "km",
       "minutes": "phút",

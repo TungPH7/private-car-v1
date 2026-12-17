@@ -115,6 +115,11 @@
   font-size: var(--fs-base);
 }
 
+/* ADM-ROUT02.17: Nháp | Đã đăng as wide as its two buttons, not as the field. */
+.statusSeg {
+  justify-self: start;
+}
+
 /* ADM-ROUT02.18: the fixed "/vi/routes/" in muted before the slug; below 761px it goes above the field. */
 .slug {
   display: flex;

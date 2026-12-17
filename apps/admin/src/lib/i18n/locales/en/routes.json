@@ -67,6 +67,7 @@
     "distance": "Distance",
     "duration": "Duration",
     "durationOnWeb": "The web shows ≈ {{duration}}",
+    "withUnit": "{{field}}, {{unit}}",
     "units": {
       "km": "km",
       "minutes": "min",

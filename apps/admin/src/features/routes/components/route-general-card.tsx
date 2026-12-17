@@ -63,7 +63,10 @@ export function RouteGeneralCard({ form, places }: RouteGeneralCardProps) {
     );
   }
 
-  /** A whole number field with its unit inside its end; the unit is in its accessible name, as "Quãng đường, km". */
+  /**
+   * A whole number field with its unit inside its end. The unit is hidden from screen readers, so the field names it:
+   * "Quãng đường, km" (ADM-ROUT02.9), an aria-label that reads the same in every browser.
+   */
   function numberField(field: GeneralTextField | VehicleType, unit: string, unitName: string) {
     const isPrice = field === 'seat-4' || field === 'seat-7';
     const name: RouteField = isPrice ? `prices.${field}` : field;
@@ -82,7 +85,6 @@ export function RouteGeneralCard({ form, places }: RouteGeneralCardProps) {
       <div className="field">
         <label className="field__label" htmlFor={id}>
           {text.labelOf(name)}
-          <span className="visually-hidden">, {unitName}</span>
         </label>
         <div className="field__control">
           <input
@@ -91,6 +93,7 @@ export function RouteGeneralCard({ form, places }: RouteGeneralCardProps) {
             type="text"
             inputMode="numeric"
             autoComplete="off"
+            aria-label={t('form.withUnit', { field: text.labelOf(name), unit: unitName })}
             value={isPrice ? form.values.prices[field] : form.values[field]}
             aria-invalid={error !== undefined || undefined}
             aria-describedby={describedBy(

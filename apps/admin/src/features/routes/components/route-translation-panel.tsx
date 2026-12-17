@@ -111,7 +111,7 @@ export function RouteTranslationPanel({ form, locale }: RouteTranslationPanelPro
           {t('form.status')}
         </span>
         <div
-          className="seg"
+          className={`seg ${styles['statusSeg'] ?? ''}`}
           role="group"
           aria-labelledby={statusLabelId}
           aria-describedby={statusHintId}
