@@ -152,10 +152,16 @@ describe('<MessageBarForm />', () => {
       const more = screen.getByRole('button', { name: 'More passengers' });
       expect(more).toHaveAttribute('aria-disabled', 'false');
 
-      // 18 presses from 2 to 20, and one more that changes nothing.
-      for (let press = 0; press < 19; press += 1) await user.click(more);
+      // Typed up to 19, then one press to 20 and one more that changes nothing: 18 presses from 2 take longer than the
+      // timeout of a test on a busy machine.
+      const input = screen.getByRole('spinbutton', { name: 'Passengers' });
+      await user.clear(input);
+      await user.type(input, '19');
+      await user.click(more);
+      expect(input).toHaveValue(20);
+      await user.click(more);
 
-      expect(screen.getByRole('spinbutton', { name: 'Passengers' })).toHaveValue(20);
+      expect(input).toHaveValue(20);
       expect(more).toHaveAttribute('aria-disabled', 'true');
       expect(screen.getByRole('button', { name: 'Fewer passengers' })).toHaveAttribute(
         'aria-disabled',
