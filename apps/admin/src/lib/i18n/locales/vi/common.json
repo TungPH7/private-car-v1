@@ -81,6 +81,9 @@
       "evening": "Chào buổi tối"
     },
     "savedAt": "Đã lưu lúc {{time}} · web cập nhật sau vài giây",
+    "notice": {
+      "placeDeleted": "Đã xóa địa điểm"
+    },
     "viewOnWeb": "Xem trên web (mở tab mới)",
     "openMenu": "Mở menu",
     "account": {
