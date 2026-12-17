@@ -209,16 +209,20 @@ export async function buildWeb(webDir: string): Promise<void> {
   }
 }
 
-/** Starts the standalone server of the build on its port, and resolves once it answers. */
+/**
+ * Starts the standalone server of the build on its port, and resolves once it answers. `extraEnv` adds variables the
+ * server reads at request time, such as `SITE_INDEXING: 'true'` for a test of an indexed host (Epic PCAR-52, AC14).
+ */
 export async function startWeb(
   webDir: string,
   ports: StubPorts = DEFAULT_PORTS,
+  extraEnv: Readonly<Record<string, string>> = {},
 ): Promise<ChildProcess> {
   const url = `http://localhost:${ports.web}`;
   const server = join(webDir, '.next', 'standalone', 'apps', 'web', 'server.js');
   const child = spawn(process.execPath, [server], {
     cwd: webDir,
-    env: { ...webEnv(ports), NODE_ENV: 'production' },
+    env: { ...webEnv(ports), ...extraEnv, NODE_ENV: 'production' },
     stdio: 'ignore',
   });
   const deadline = Date.now() + 60_000;
