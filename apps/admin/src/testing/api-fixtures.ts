@@ -262,10 +262,13 @@ export const DA_NANG_AIRPORT = {
   updatedAt: '2026-12-16T03:42:00Z',
 };
 
+/** A made-up 32-hex image key, as the api names a stored image. */
+const IMAGE_HEX = 'fedcba9876543210fedcba9876543210';
+
 /** `POST /api/v1/admin/images` (API Contract "Ảnh"): the image the api made of an upload, not attached yet. */
 export const UPLOADED_IMAGE = {
   id: '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10',
-  key: 'fedcba9876543210fedcba9876543210',
+  key: IMAGE_HEX,
   width: 2048,
   height: 1365,
 };

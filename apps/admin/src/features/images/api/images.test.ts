@@ -8,9 +8,12 @@ import { imageSrcOf, uploadImage } from './images';
 // The upload of an image (API Contract "Ảnh" of docs/specs/PCAR-52/plan.md): POST /api/v1/admin/images, with
 // image:upload, as multipart/form-data with one part "file" → 201 UploadedImage.
 
+/** A made-up 32-hex image key, as the api names a stored image. */
+const IMAGE_HEX = 'fedcba9876543210fedcba9876543210';
+
 const UPLOADED = {
   id: '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10',
-  key: 'fedcba9876543210fedcba9876543210',
+  key: IMAGE_HEX,
   width: 2048,
   height: 1365,
 };
@@ -87,8 +90,6 @@ describe('uploadImage', () => {
 
 describe('imageSrcOf', () => {
   it('is the normalized JPEG of the key, read through the api of the admin', () => {
-    expect(imageSrcOf('fedcba9876543210fedcba9876543210')).toBe(
-      'http://localhost:3000/v1/media/fedcba9876543210fedcba9876543210.jpg',
-    );
+    expect(imageSrcOf(IMAGE_HEX)).toBe(`http://localhost:3000/v1/media/${IMAGE_HEX}.jpg`);
   });
 });
