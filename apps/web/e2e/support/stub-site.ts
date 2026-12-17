@@ -16,11 +16,6 @@ import { join } from 'node:path';
 // ports): the first one builds, the others wait for that build and run their own server of it, on their own ports.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
-export const STUB_WEB_PORT = 3060 + OFFSET;
-export const STUB_API_PORT = 3061 + OFFSET;
-export const STUB_WEB_URL = `http://localhost:${STUB_WEB_PORT}`;
-/** The secret of the revalidation webhook of this web, new for each run: the test calls the webhook as the api does. */
-export const STUB_REVALIDATE_SECRET = randomBytes(32).toString('hex');
 
 /** The ports of a stub site: the standalone web, and the stub api it reads. */
 export interface StubPorts {
@@ -28,7 +23,26 @@ export interface StubPorts {
   readonly api: number;
 }
 
-const DEFAULT_PORTS: StubPorts = { web: STUB_WEB_PORT, api: STUB_API_PORT };
+/** The web on `web`, and its stub api on the next port, both moved by AO_PORT_OFFSET. */
+const portsFrom = (web: number): StubPorts => ({ web: web + OFFSET, api: web + 1 + OFFSET });
+
+/**
+ * The ports of the stub site of each spec file, a pair of its own: the workers of Playwright run spec files at the same
+ * time, and a stub api on a port already in use fails with EADDRINUSE (PCAR-98). A new spec file with a stub site takes
+ * the next free pair here.
+ */
+export const STUB_SITE_PORTS = {
+  siteSettings: portsFrom(3060),
+  routeList: portsFrom(3062),
+  routePage: portsFrom(3064),
+  routeListSeo: portsFrom(3066),
+  messageBar: portsFrom(3068),
+} as const satisfies Readonly<Record<string, StubPorts>>;
+
+const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
+export const STUB_WEB_URL = `http://localhost:${DEFAULT_PORTS.web}`;
+/** The secret of the revalidation webhook of this web, new for each run: the test calls the webhook as the api does. */
+export const STUB_REVALIDATE_SECRET = randomBytes(32).toString('hex');
 
 /** What the stub api does with a request: hold it with no answer, or answer this body. */
 export type StubApiMode = { kind: 'hang' } | { kind: 'answer'; body: unknown };
@@ -68,7 +82,7 @@ const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
  * answer, and answers 404 for the route list until a test sets its mode.
  */
-export async function startStubApi(port: number = STUB_API_PORT): Promise<StubApi> {
+export async function startStubApi(port: number = DEFAULT_PORTS.api): Promise<StubApi> {
   let mode: StubApiMode = { kind: 'hang' };
   let routeListMode: StubRouteListMode | undefined;
   let routeMode: StubRouteMode | undefined;
