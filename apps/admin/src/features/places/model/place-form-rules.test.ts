@@ -273,10 +273,16 @@ describe('placeFieldErrorsOf', () => {
     ]);
   });
 
-  it('keeps an error of a field the form does not show, such as the image, as an error of no field', () => {
+  it('puts an error of the image on the image field, as an image that can no longer be used', () => {
+    expect(placeFieldErrorsOf([{ field: 'imageId', rejectedValue: 'nope' }])).toEqual([
+      { field: 'imageId', locale: null, error: PLACE_ERROR.image },
+    ]);
+  });
+
+  it('keeps an error of a field the form does not show as an error of no field', () => {
     expect(
       placeFieldErrorsOf([
-        { field: 'imageId', rejectedValue: 'nope' },
+        { field: 'version', rejectedValue: null },
         { field: 'translations.xx.name', rejectedValue: '' },
       ]),
     ).toEqual([

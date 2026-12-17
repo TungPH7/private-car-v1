@@ -3,23 +3,11 @@ import { type ChangeEvent, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/icon/icon';
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/features/images/model/image-file-rules';
+import { ACCEPTED_IMAGE_TYPES } from '@/features/images/model/image-file-rules';
 
 import styles from './image-upload.module.css';
 import { type ImageUploadField } from './use-image-upload';
-
-/** The long side the field suggests, and the one the api scales an image down to (NFR13, section "Ảnh" of the plan). */
-const SUGGESTED_LONG_SIDE_PX = 3000;
-const NORMALIZED_LONG_SIDE_PX = 2048;
-const BYTES_PER_MB = 1024 * 1024;
-const MAX_MB = MAX_IMAGE_BYTES / BYTES_PER_MB;
-
-/** The numbers the words of the field name, formatted in the language of the admin. */
-const LIMITS = {
-  mb: MAX_MB,
-  suggested: SUGGESTED_LONG_SIDE_PX,
-  normalized: NORMALIZED_LONG_SIDE_PX,
-} as const;
+import { useImageText } from './use-image-text';
 
 interface ImageUploadProps {
   upload: ImageUploadField;
@@ -39,6 +27,7 @@ interface ImageUploadProps {
 // use-image-upload.ts holds the logic, so the cover of a route reuses both.
 export function ImageUpload({ upload, label, description, emptyText, buttonId }: ImageUploadProps) {
   const { t } = useTranslation();
+  const text = useImageText();
   const labelId = useId();
   const descriptionId = useId();
   const hintId = useId();
@@ -109,7 +98,7 @@ export function ImageUpload({ upload, label, description, emptyText, buttonId }:
             ) : null}
           </div>
           <p id={hintId} className="upload__hint">
-            {t('imageUpload.hint', LIMITS)}
+            {text.hint}
           </p>
           <p className="upload__hint" role="status">
             {state.kind === 'uploading' ? t('imageUpload.uploading') : null}
@@ -117,7 +106,7 @@ export function ImageUpload({ upload, label, description, emptyText, buttonId }:
           {error === null ? null : (
             <p id={errorId} className="field__error" role="alert">
               <Icon name="alertCircle" className="field__error-icon" />
-              {t(`imageUpload.errors.${error}`, LIMITS)}
+              {text.errorOf(error)}
             </p>
           )}
         </div>

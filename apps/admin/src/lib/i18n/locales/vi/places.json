@@ -32,6 +32,9 @@
     "isAirport": "Đây là sân bay",
     "isAirportHint": "Tuyến đi từ sân bay này có nhãn Đón sân bay, đoạn Đón sân bay, và thanh nhắn tin ở trang chủ hỏi số hiệu chuyến bay.",
     "airportOffWarning": "Các tuyến đi từ đây sẽ mất nhãn và đoạn Đón sân bay.",
+    "image": "Ảnh",
+    "imageDescription": "Hiện ở điểm dừng của trang tuyến. Không bắt buộc.",
+    "imageEmpty": "Chưa có ảnh",
     "content": "Nội dung theo ngôn ngữ",
     "tabStatus": {
       "complete": "Đã có tên",
@@ -54,7 +57,8 @@
   "summary": {
     "title_one": "Có {{count}} lỗi, chưa lưu.",
     "title_other": "Có {{count}} lỗi, chưa lưu.",
-    "item": "{{language}}, {{field}}: {{message}}"
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
   },
   "fieldErrors": {
     "nameRequired": "Nhập tên {{language}}.",
@@ -62,6 +66,7 @@
     "descriptionTooLong": "Mô tả ngắn dài tối đa {{max, number}} ký tự.",
     "pickupIncomplete": "Nhập đủ cả 3 mục, hay xóa hết chữ của ngôn ngữ này.",
     "pickupTooLong": "Mỗi mục dài tối đa {{max, number}} ký tự.",
+    "image": "Chọn ảnh khác, hay xóa ảnh này.",
     "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
   },
   "languages": {

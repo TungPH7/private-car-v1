@@ -57,6 +57,7 @@
       "unreadable": "The image cannot be read; the file may be damaged. Open the image, save it again as a JPEG, then upload it.",
       "forbidden": "This account may not upload images.",
       "unavailable": "The image cannot be stored right now. Choose it again in a few minutes.",
+      "gone": "The chosen image can no longer be used. Choose it again.",
       "failed": "The image was not uploaded. Check the network, then choose the image again."
     }
   },

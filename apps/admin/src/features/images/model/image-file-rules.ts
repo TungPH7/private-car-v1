@@ -23,6 +23,8 @@ export const IMAGE_ERROR = {
   forbidden: 'forbidden',
   /** The storage of the images is down, or the api waited too long for its turn: nothing was stored. */
   unavailable: 'unavailable',
+  /** The api no longer has the image, as one left unsaved for 24 hours (NFR20): choose it again. */
+  gone: 'gone',
   /** No answer, or one the contract does not name. */
   failed: 'failed',
 } as const;

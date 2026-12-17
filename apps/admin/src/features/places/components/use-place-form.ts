@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router';
 
 import { type ContentLocale } from '@/config/content-locales';
 import { paths } from '@/config/paths';
+import { useImageUpload } from '@/features/images/components/use-image-upload';
+import { IMAGE_ERROR } from '@/features/images/model/image-file-rules';
 import {
   type AdminPlace,
   adminPlaceQueryOptions,
@@ -17,6 +19,8 @@ import {
 } from '@/features/places/api/places';
 import {
   emptyPlaceForm,
+  IMAGE_FIELD,
+  IMAGE_FIELD_ERROR,
   type PlaceErrorCode,
   type PlaceField,
   type PlaceFieldError,
@@ -31,7 +35,7 @@ import { getApiAuth } from '@/lib/api/auth-bridge';
 import { useSaveStatus } from '@/stores/ui/use-save-status';
 
 // The logic of the place form (ADM-ROUT04.5–.16): the values of the 6 languages, the airport switch, the tab in view,
-// the errors of the fields and their summary, and the save with what a failed one says. place-form.tsx only lays it out;
+// the image field (.8), the errors of the fields and their summary, and the save with what a failed one says. place-form.tsx only lays it out;
 // the rules themselves are in model/place-form-rules.ts.
 
 const HTTP_UNAUTHORIZED = 401;
@@ -87,6 +91,8 @@ export function usePlaceForm(place: AdminPlace | null) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const save = useSavePlace();
+  // The image uploads the moment it is chosen; the save only sends its id (section "Ảnh" of the plan).
+  const image = useImageUpload(place?.image ?? null);
   const { savedAt, markSaved } = useSaveStatus();
   const baseId = useId();
   const [values, setValues] = useState<PlaceFormValues>(() =>
@@ -117,9 +123,11 @@ export function usePlaceForm(place: AdminPlace | null) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (save.isPending) return;
+    // Save is held while the image uploads (ADM-ROUT04.8).
+    if (save.isPending || image.isUploading) return;
     const found = validatePlaceForm(values);
-    if (found.length > 0) {
+    // A refused image keeps the place from being saved until another is chosen or it is removed (AC41).
+    if (found.length > 0 || image.error !== null) {
       save.reset();
       showErrors(found);
       return;
@@ -128,8 +136,7 @@ export function usePlaceForm(place: AdminPlace | null) {
     save.mutate(
       {
         placeId: place?.id ?? null,
-        // The image the place has stays: the image field is the Story "Ảnh của địa điểm trong admin".
-        input: placeInputOf(values, place?.image?.id ?? null),
+        input: placeInputOf(values, image.imageId),
         version: place?.version ?? 0,
       },
       {
@@ -137,14 +144,22 @@ export function usePlaceForm(place: AdminPlace | null) {
           markSaved(saved.updatedAt);
           // A new place moves to its own URL, where the form opens on it (ADM-ROUT04.2).
           if (place === null) void navigate(paths.place.getHref(saved.id), { replace: true });
-          else setValues(placeFormOf(saved));
+          else {
+            setValues(placeFormOf(saved));
+            image.reset(saved.image);
+          }
         },
         onError: (error) => {
           // Signed out, or the session ended: sign in again, then the admin comes back to this page.
           if (isApiError(error) && error.status === HTTP_UNAUTHORIZED)
             getApiAuth().onUnauthorized();
           const fieldErrors = validationErrorsOf(error);
-          if (fieldErrors) showErrors(placeFieldErrorsOf(fieldErrors));
+          if (fieldErrors) {
+            const found = placeFieldErrorsOf(fieldErrors);
+            // The api no longer has the image, as one left unsaved for 24 hours: the field asks to choose it again.
+            if (found.some((entry) => entry.field === IMAGE_FIELD)) image.reject(IMAGE_ERROR.gone);
+            showErrors(found.filter((entry) => entry.field !== IMAGE_FIELD));
+          }
         },
       },
     );
@@ -161,6 +176,7 @@ export function usePlaceForm(place: AdminPlace | null) {
     setErrors([]);
     setChecking(false);
     setValues(placeFormOf(fresh));
+    image.reset(fresh.image);
   }
 
   /** The id of the field of `part` in `locale`, and of its error message. */
@@ -170,6 +186,10 @@ export function usePlaceForm(place: AdminPlace | null) {
 
   /** From a link of the error summary: the tab of the field, then the focus on it. */
   function goToField(error: PlaceFieldError) {
+    if (error.field === IMAGE_FIELD) {
+      document.getElementById(idOf(IMAGE_FIELD))?.focus();
+      return;
+    }
     if (error.field === null || error.locale === null) return;
     const { locale } = error;
     flushSync(() => setTab(locale));
@@ -189,7 +209,8 @@ export function usePlaceForm(place: AdminPlace | null) {
       place !== null && place.isAirport && place.usedByRoutes.length > 0 && !values.isAirport,
     tab,
     selectTab: setTab,
-    errors,
+    // The image comes first, as in the form; its error stays in the summary until the field is right again.
+    errors: checking && image.error !== null ? [IMAGE_FIELD_ERROR, ...errors] : errors,
     errorOf,
     localeHasErrors: (locale: ContentLocale) => errors.some((error) => error.locale === locale),
     idOf,
@@ -197,6 +218,9 @@ export function usePlaceForm(place: AdminPlace | null) {
     summaryRef,
     submit,
     isSaving: save.isPending,
+    /** Save does nothing while the place saves or its image uploads. */
+    isSaveHeld: save.isPending || image.isUploading,
+    image,
     saveErrorKey: save.isError ? saveErrorKey(save.error) : null,
     reload,
     savedAt,

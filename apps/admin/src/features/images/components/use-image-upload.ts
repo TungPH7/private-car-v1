@@ -80,6 +80,12 @@ export function useImageUpload(saved: SavedImage | null) {
     setState({ kind: 'empty' });
   }
 
+  /** Marks the image refused after the fact, as when a save finds the api no longer has it. */
+  function reject(error: ImageErrorCode) {
+    stop();
+    setState({ kind: 'rejected', error });
+  }
+
   /** The field of `image`, as after a save. */
   function reset(image: SavedImage | null) {
     stop();
@@ -94,6 +100,7 @@ export function useImageUpload(saved: SavedImage | null) {
     error: state.kind === 'rejected' ? state.error : null,
     choose,
     remove,
+    reject,
     reset,
   };
 }

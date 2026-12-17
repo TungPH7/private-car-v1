@@ -57,6 +57,7 @@
       "unreadable": "Không đọc được ảnh, file có thể bị hỏng. Hãy mở ảnh và lưu lại dạng JPEG rồi tải lên.",
       "forbidden": "Tài khoản này không có quyền tải ảnh lên.",
       "unavailable": "Chưa lưu được ảnh lúc này. Hãy chọn lại ảnh sau ít phút.",
+      "gone": "Ảnh đã chọn không còn dùng được. Hãy chọn lại ảnh.",
       "failed": "Chưa tải được ảnh lên. Kiểm tra mạng rồi chọn lại ảnh."
     }
   },
