@@ -2,8 +2,10 @@ import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import enCommon from '@/lib/i18n/locales/en/common.json';
+import enExchangeRate from '@/lib/i18n/locales/en/exchange-rate.json';
 import enRoutes from '@/lib/i18n/locales/en/routes.json';
 import viCommon from '@/lib/i18n/locales/vi/common.json';
+import viExchangeRate from '@/lib/i18n/locales/vi/exchange-rate.json';
 import viRoutes from '@/lib/i18n/locales/vi/routes.json';
 
 // A synchronous test i18n instance: real resources inline (no lazy backend, no
@@ -13,12 +15,12 @@ export const testI18n: i18n = i18next.createInstance();
 
 void testI18n.use(initReactI18next).init({
   resources: {
-    en: { common: enCommon, routes: enRoutes },
-    vi: { common: viCommon, routes: viRoutes },
+    en: { common: enCommon, 'exchange-rate': enExchangeRate, routes: enRoutes },
+    vi: { common: viCommon, 'exchange-rate': viExchangeRate, routes: viRoutes },
   },
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'routes'],
+  ns: ['common', 'exchange-rate', 'routes'],
   defaultNS: 'common',
   interpolation: { escapeValue: false },
   react: { useSuspense: false },

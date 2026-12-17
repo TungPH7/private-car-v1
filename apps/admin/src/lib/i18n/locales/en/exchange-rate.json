@@ -1,0 +1,27 @@
+{
+  "title": "Exchange rate",
+  "description": "Set the USD exchange rate so the web shows an approximate dollar price next to the VND price. The web calls no exchange rate API; you update it here.",
+  "card": {
+    "title": "USD exchange rate"
+  },
+  "field": {
+    "label": "1 USD =",
+    "suffix": "₫",
+    "unit": "dong"
+  },
+  "preview": {
+    "example": "Example: {{vnd}} ≈ {{usd}}",
+    "none": "No exchange rate: the web shows VND prices only."
+  },
+  "note": "Dong for 1 USD, a whole number from {{min}} to {{max}}. Leave it empty and the web shows VND prices only.",
+  "save": "Save",
+  "saving": "Saving…",
+  "errors": {
+    "invalid": "Enter a whole number from {{min}} to {{max}}.",
+    "saveFailed": "The exchange rate was not saved. Check the network, then press Save again.",
+    "forbidden": "This account may not change the exchange rate.",
+    "conflict": "The exchange rate was changed elsewhere. Reload the page, then enter it again.",
+    "loadFailed": "The exchange rate did not load. Check the network, then try again.",
+    "retry": "Try again"
+  }
+}

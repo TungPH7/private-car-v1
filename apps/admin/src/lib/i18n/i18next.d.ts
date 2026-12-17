@@ -1,6 +1,8 @@
 import 'i18next';
 
 import type common from './locales/en/common.json';
+import type exchangeRate from './locales/en/exchange-rate.json';
+import type exchangeRate from './locales/en/exchange-rate.json';
 import type routes from './locales/en/routes.json';
 
 // Type-safe translation keys: `t('nav.login')` is checked against the English
@@ -12,6 +14,8 @@ declare module 'i18next' {
     defaultNS: 'common';
     resources: {
       common: typeof common;
+      'exchange-rate': typeof exchangeRate;
+      'exchange-rate': typeof exchangeRate;
       routes: typeof routes;
     };
   }
