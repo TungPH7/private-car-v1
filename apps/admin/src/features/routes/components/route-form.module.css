@@ -1,0 +1,177 @@
+/* The form of a route (ADM-ROUT02.5–.25). The cards, the fields, the selects, the switch, the segmented control, the
+   tabs, the alerts and the buttons are those of components.css; this module lays the form out. Colours and sizes come
+   from tokens.css. */
+
+.form {
+  display: grid;
+  gap: var(--gap);
+}
+
+/* ADM-ROUT02.6: one column below 761px; from 761px two, origin | destination, km | minutes, 4 seats | 7 seats. */
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 761px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+/* ADM-ROUT02.13: the label and its hint on the left, the switch on the right, set apart from the fields by a line. */
+.switchRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.switchText {
+  display: grid;
+  gap: 4px;
+  max-width: 70ch;
+}
+
+/* ADM-ROUT02.15: the stops, a row each: its number, the select, then Up, Down and Remove. */
+.stops {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.stopNumber {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stopField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stopActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+}
+
+/* 34px buttons with a 44px target, as ADM-ROUT01.7. */
+.stopButton {
+  position: relative;
+}
+
+.stopButton::after {
+  position: absolute;
+  inset: -5px;
+  content: '';
+}
+
+.stopButton[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stopButton[aria-disabled='true']:hover {
+  background: var(--glass);
+}
+
+.addStop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.addStop [aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+}
+
+/* ADM-ROUT02.18: the fixed "/vi/routes/" in muted before the slug; below 761px it goes above the field. */
+.slug {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slugPrefix {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .slug {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+}
+
+/* ADM-ROUT02.25: Save, then what a failed save says, then the save status line below 761px. */
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.saveError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The save status line of ADM-SET01.10 is in the top bar from 761px; below, it is here. An empty one takes no room. */
+.status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  /* ADM-ROUT02.25: Save as wide as the page. */
+  .actions {
+    justify-items: stretch;
+  }
+
+  .save {
+    width: 100%;
+  }
+
+  .status {
+    display: flex;
+  }
+}

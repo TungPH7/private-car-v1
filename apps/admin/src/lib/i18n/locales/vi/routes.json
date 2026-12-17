@@ -1,6 +1,7 @@
 {
   "title": "Tuyến xe",
   "description": "Quản lý tuyến, giá và thứ tự hiện trên web. Tuyến Ẩn không có trên web ở mọi ngôn ngữ.",
+  "add": "Thêm tuyến",
   "list": {
     "title": "Danh sách tuyến",
     "hint": "Thứ tự ở đây là thứ tự trên web.",
@@ -35,7 +36,8 @@
   },
   "empty": {
     "title": "Chưa có tuyến nào",
-    "description": "Thêm tuyến đầu tiên để khách thấy giá trên web. Mỗi tuyến cần hai địa điểm, nên thêm địa điểm trước nếu chưa có."
+    "description": "Thêm tuyến đầu tiên để khách thấy giá trên web. Mỗi tuyến cần hai địa điểm, nên thêm địa điểm trước nếu chưa có.",
+    "addPlace": "Thêm địa điểm"
   },
   "errors": {
     "loadFailed": "Chưa tải được danh sách tuyến. Kiểm tra mạng rồi thử lại.",
@@ -44,5 +46,123 @@
     "forbidden": "Tài khoản này không có quyền đổi thứ tự tuyến.",
     "stale": "Danh sách tuyến vừa đổi ở nơi khác, nên thứ tự chưa được lưu. Tải lại danh sách rồi xếp lại.",
     "reload": "Tải lại danh sách"
+  },
+  "form": {
+    "back": "Tuyến xe",
+    "addTitle": "Thêm tuyến",
+    "editTitle": "Sửa tuyến: {{name}}",
+    "editFallback": "Sửa tuyến",
+    "description": "Giá và điểm dừng dùng chung cho mọi ngôn ngữ; chữ nhập riêng cho từng ngôn ngữ ở thẻ cuối.",
+    "loading": "Đang tải tuyến",
+    "loadFailed": "Chưa tải được tuyến. Kiểm tra mạng rồi thử lại.",
+    "notFound": "Không có tuyến này.",
+    "placesFailed": "Chưa tải được danh sách địa điểm, nên chưa chọn được điểm đi, điểm đến hay điểm dừng. Kiểm tra mạng rồi thử lại.",
+    "general": "Thông tin chung",
+    "origin": "Điểm đi",
+    "destination": "Điểm đến",
+    "choosePlace": "Chọn địa điểm",
+    "addPlace": "Thêm địa điểm",
+    "noPlaces": "Chưa có địa điểm.",
+    "noPlacesLink": "Thêm địa điểm trước.",
+    "distance": "Quãng đường",
+    "duration": "Thời gian",
+    "durationOnWeb": "Web hiện ≈ {{duration}}",
+    "units": {
+      "km": "km",
+      "minutes": "phút",
+      "vnd": "₫",
+      "vndName": "đồng"
+    },
+    "price": {
+      "seat-4": "Giá xe 4 chỗ",
+      "seat-7": "Giá xe 7 chỗ"
+    },
+    "priceHint": "Để trống thì loại xe này không hiện trên web.",
+    "isVisible": "Hiện trên web",
+    "isVisibleHint": "Tuyến Ẩn không có trên web ở mọi ngôn ngữ. Admin không xóa tuyến: muốn gỡ tuyến, chuyển sang Ẩn.",
+    "cover": "Ảnh bìa",
+    "coverField": "Ảnh",
+    "coverDescription": "Hiện ở thẻ tuyến và đầu trang tuyến. Không bắt buộc, kể cả khi tuyến Hiện.",
+    "coverEmpty": "Chưa có ảnh: web hiện dải màu thay ảnh",
+    "stops": "Điểm dừng",
+    "stopsHint": "Theo thứ tự đi từ điểm đi tới điểm đến.",
+    "stopsEmpty": "Chưa có điểm dừng",
+    "stopNumber": "Điểm dừng {{number}}",
+    "addStop": "Thêm điểm dừng",
+    "stopsFull": "Đã đủ {{max}} điểm dừng.",
+    "moveStopUp": "Chuyển {{name}} lên",
+    "moveStopDown": "Chuyển {{name}} xuống",
+    "removeStop": "Bỏ {{name}}",
+    "content": "Nội dung theo ngôn ngữ",
+    "tabStatus": {
+      "PUBLISHED": "Đã đăng",
+      "DRAFT": "Nháp"
+    },
+    "status": "Bản dịch",
+    "statusHint": "Chỉ bản Đã đăng có trên web.",
+    "slug": "Slug",
+    "slugHint": "Chữ thường không dấu, số và gạch ngang.",
+    "slugRedirect": "Đổi slug thì URL cũ tự chuyển sang URL mới.",
+    "name": "Tên tuyến (tiêu đề H1 của trang)",
+    "namePlaceholder": "Ví dụ Huế → Hội An",
+    "seoTitle": "Title (hiện trên Google)",
+    "seoDescription": "Meta description",
+    "counter": "{{count, number}}/{{max, number}}",
+    "tooLong": "Quá dài",
+    "counterOver": "{{field}}: quá dài, nên tối đa {{max, number}} ký tự.",
+    "intro": "Đoạn giới thiệu",
+    "introHint": "Không bắt buộc. Dòng trống tách đoạn.",
+    "included": "Giá đã gồm",
+    "excluded": "Giá không gồm",
+    "linesPlaceholder": "Mỗi dòng một mục. Ví dụ: xăng và tài xế.",
+    "linesHint": "Để trống thì phần này không hiện trên web.",
+    "save": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "summary": {
+    "title_one": "Có {{count}} lỗi, chưa lưu.",
+    "title_other": "Có {{count}} lỗi, chưa lưu.",
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "originRequired": "Chọn điểm đi.",
+    "destinationRequired": "Chọn điểm đến.",
+    "sameAsOrigin": "Điểm đến phải khác điểm đi.",
+    "placeGone": "Địa điểm này không còn. Chọn địa điểm khác.",
+    "distanceRequired": "Nhập quãng đường bằng km.",
+    "distanceOutOfRange": "Nhập quãng đường bằng km, số nguyên từ {{min, number}} đến {{max, number}}.",
+    "durationRequired": "Nhập thời gian bằng phút.",
+    "durationOutOfRange": "Nhập thời gian bằng phút, số nguyên từ {{min, number}} đến {{max, number}}.",
+    "priceNotNumber": "Giá phải là một số.",
+    "priceOutOfRange": "Nhập giá từ {{min, number}} đến {{max, number}} ₫.",
+    "visibleNeedsPrice": "Tuyến Hiện cần ít nhất một giá.",
+    "stopRequired": "Chọn địa điểm, hay bỏ điểm dừng này.",
+    "tooManyStops": "Tối đa {{max, number}} điểm dừng.",
+    "slugRequired": "Nhập slug.",
+    "slugFormat": "Slug chỉ có chữ thường không dấu, số và gạch ngang.",
+    "slugTaken": "Slug này đã có ở tuyến khác.",
+    "nameRequired": "Nhập tên tuyến.",
+    "seoTitleRequired": "Nhập title.",
+    "seoDescriptionRequired": "Nhập meta description.",
+    "tooLong": "Dài tối đa {{max, number}} ký tự.",
+    "tooManyLines": "Tối đa {{max, number}} dòng.",
+    "lineTooLong": "Mỗi dòng dài tối đa {{max, number}} ký tự.",
+    "image": "Chọn ảnh khác, hay xóa ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "languages": {
+    "en": "Tiếng Anh",
+    "vi": "Tiếng Việt",
+    "ko": "Tiếng Hàn",
+    "zh": "Tiếng Trung",
+    "ja": "Tiếng Nhật",
+    "fr": "Tiếng Pháp"
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được tuyến. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa tuyến.",
+    "conflict": "Tuyến này đã được sửa ở nơi khác sau khi bạn mở form, nên chưa lưu. Tải lại để xem bản mới rồi sửa lại.",
+    "reload": "Tải lại tuyến"
   }
 }
