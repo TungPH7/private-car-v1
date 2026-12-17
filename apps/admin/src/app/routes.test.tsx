@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/app/routes';
 import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
-import { ROUTE_ADMIN_PROFILE } from '@/testing/api-fixtures';
+import { EXCHANGE_RATE_ADMIN_PROFILE, ROUTE_ADMIN_PROFILE } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
@@ -261,6 +261,60 @@ describe('routes of the admin', () => {
       signedIn();
 
       const { router } = renderAt('/routes');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the Exchange rate page (ADM-SET02)', () => {
+    function managesExchangeRate() {
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(EXCHANGE_RATE_ADMIN_PROFILE)));
+    }
+
+    it('opens at /settings/exchange-rate for an account that manages the rate, with its title and its card', async () => {
+      signedIn();
+      managesExchangeRate();
+
+      renderAt('/settings/exchange-rate');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Exchange rate' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Set the USD exchange rate so the web shows an approximate dollar price next to the VND price. The web calls no exchange rate API; you update it here.',
+        ),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('region', { name: 'USD exchange rate' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Exchange rate')).toBeInTheDocument();
+    });
+
+    it('AC38 adds Exchange rate under Holiday theme in the Settings group, marked as the page in view', async () => {
+      signedIn();
+      managesExchangeRate();
+
+      renderAt('/settings/exchange-rate');
+
+      await screen.findByRole('heading', { level: 1, name: 'Exchange rate' });
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(
+        within(navigation)
+          .getAllByRole('group')
+          .map((group) => group.textContent),
+      ).toEqual(['SettingsHoliday themeExchange rate']);
+      expect(within(navigation).getByRole('link', { name: 'Exchange rate' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('sends an account that does not manage the rate to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/settings/exchange-rate');
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'No access' }),

@@ -20,6 +20,8 @@ export const API_ENDPOINTS = {
   adminRoutes: '/v1/admin/routes',
   /** PUT: the order of every route on the web → 204; needs route:manage. */
   routeOrder: '/v1/admin/route-order',
+  /** GET, PUT: the USD exchange rate of the web; needs exchange-rate:manage (API Contract "Tỷ giá"). */
+  adminExchangeRate: '/v1/admin/exchange-rate',
 } as const;
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

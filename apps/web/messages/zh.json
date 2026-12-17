@@ -59,6 +59,16 @@
       "seat-4": "最多可乘3人",
       "seat-7": "最多可乘6人"
     },
+    "offer": {
+      "seat-4": {
+        "name": "4座车",
+        "description": "按车计价。最多可乘3人。"
+      },
+      "seat-7": {
+        "name": "7座车",
+        "description": "按车计价。最多可乘6人。"
+      }
+    },
     "bookByChat": "通过聊天预订"
   },
   "Routes": {

@@ -9,8 +9,14 @@ import { type RouteDetail } from '~/lib/routes/route-schema';
 
 import styles from './route-hero.module.css';
 
-/** The cover spans the screen at every size (USR-ROUT02.2), so the browser picks its width from the screen. */
-const COVER_SIZES = '100vw';
+/**
+ * The width the browser asks for the cover, which spans the screen at every size (USR-ROUT02.2): the whole screen on a
+ * phone and a tablet; 80% of it from 900px, where the cover is a 460px band. On a 1350px desktop the browser then picks
+ * the 1080px image instead of the 1920px one, so the LCP image weighs about a third: the plan of PCAR-52 shrinks the
+ * `sizes` of the cover on desktop when the route page misses the desktop thresholds of AC39 (table of risks). The image
+ * is stretched by at most 1.25 times, as `object-fit: cover` already crops it to the band.
+ */
+const COVER_SIZES = '(min-width: 900px) 80vw, 100vw';
 
 /** The key of the chip of the airport pickup, which has the plane icon of the badge of the route cards. */
 const AIRPORT_CHIP = 'airport-pickup';

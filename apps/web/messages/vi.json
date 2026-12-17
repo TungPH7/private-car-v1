@@ -59,6 +59,16 @@
       "seat-4": "Hợp cho tối đa 3 khách",
       "seat-7": "Hợp cho tối đa 6 khách"
     },
+    "offer": {
+      "seat-4": {
+        "name": "Xe 4 chỗ",
+        "description": "Giá tính theo xe. Hợp cho tối đa 3 khách."
+      },
+      "seat-7": {
+        "name": "Xe 7 chỗ",
+        "description": "Giá tính theo xe. Hợp cho tối đa 6 khách."
+      }
+    },
     "bookByChat": "Đặt xe qua chat"
   },
   "Routes": {

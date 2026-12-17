@@ -465,7 +465,7 @@ Tiêu chí:
 
 ### Non-functional requirements
 
-Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này; NFR của PCAR-8 ghi rõ "của PCAR-8", và vẫn áp cho mọi item. Check chặn trong CI vẫn là AC39–AC41 của PCAR-8, với trang đo mới của AC32. Plan nói cách làm ở cổng ②.
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này; NFR của PCAR-8 ghi rõ "của PCAR-8", và vẫn áp cho mọi item. Check chặn trong CI vẫn là AC39–AC41 của PCAR-8, với trang đo mới của AC32, trừ ngưỡng LCP của trang tuyến ở NFR8. Plan nói cách làm ở cổng ②.
 
 #### Performance
 
@@ -507,6 +507,11 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Stub api có một tuyến đủ các khối: hai giá, giá gồm và không gồm, đón sân bay, hai điểm dừng có ảnh.
   - Ảnh bìa của tuyến đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, không phải dải màu phẳng, để Lighthouse đo LCP với ảnh nặng như thật. Không dùng ảnh có bản quyền.
   - Stub đã có số WhatsApp, nên trang chủ `/en` và `/ja` được đo cùng thanh nhắn tin.
+  - **Ngưỡng LCP của trang tuyến** (khác AC39 của PCAR-8). Riêng trang tuyến được đo, `/en/routes/<slug>`, có LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, thay cho 2 s và 0,5 s. `/en`, `/ja` và mọi trang khác giữ 2 s và 0,5 s. Mọi ngưỡng khác của AC39 áp cho trang tuyến như mọi trang.
+    - Lý do: ảnh bìa là LCP của trang tuyến. Throttling mô phỏng của Lighthouse (Lantern) tính khoảng 240 KB JS của Next và React, tải và chạy trước một LCP là ảnh, còn `/en` và `/ja` có LCP là chữ, vẽ cùng lúc với FCP. Trong trace quan sát được, ảnh bìa vẽ ở khoảng 125 ms. Trên CI, 3 lần đo cho 2,71–3,22 s ở mobile và 0,77–0,90 s ở desktop.
+    - Bạn quyết ngày 2026-12-17, trên PCAR-69 (comment 11092). PR #73 đặt ngưỡng này trong `PAGE_THRESHOLDS` của `apps/web/scripts/perf/lighthouse-config.cjs`, kèm lý do.
+    - Xem lại với số CrUX khi site đã lên Production. Mục tiêu với khách thật vẫn là LCP dưới 2,5 s của mục SEO.
+    - Điểm Performance của trang tuyến ở desktop vẫn là 1, không có ngưỡng thấp hơn. Bạn quyết ngày 2026-12-17, trên PR #80 của PCAR-73, thay cho 0,97 của comment 11107 trên PCAR-73: commit 088b1fe của PR #80 thu nhỏ `sizes` của ảnh bìa trên desktop, và trang tuyến đạt 1 lại, với LCP desktop 713–765 ms trên CI.
 
 #### Security
 
@@ -1190,3 +1195,9 @@ sa đã ghi theo:
 - plan: bảng "Quyền của admin" (dòng `image:upload`), API Contract "Ảnh" (câu của `GET /api/v1/media/{key}.jpg`), Task List (dòng PCAR-59), và Open Questions.
 
 Không AC nào đổi: AC44 vẫn là 401 và 403.
+
+Ngày 2026-12-17, trên PCAR-69 (comment 11092), bạn nới ngưỡng LCP của riêng trang tuyến: mobile ≤ 3,5 s, desktop ≤ 1 s, thay cho 2 s và 0,5 s; PR #73 đã áp ngưỡng đó. Cùng ngày, trên PR #80 của PCAR-73, bạn giữ điểm Performance 1 ở desktop cho trang tuyến, thay cho 0,97 của comment 11107 trên PCAR-73, vì commit 088b1fe của PR #80 đưa điểm về 1. sa đã ghi theo:
+- câu đầu mục Non-functional requirements, và NFR8: ý "Ngưỡng LCP của trang tuyến";
+- plan: mục "Measuring speed and smoothness", Task List (dòng PCAR-69), dòng rủi ro về ảnh bìa của trang tuyến, và Open Questions.
+
+AC32 vẫn ghi trang tuyến được đo "cùng các ngưỡng đó". Đó là phần của ba; comment của sa trên PCAR-52 nêu nó, để bạn quyết. Tới khi sửa, NFR8 thắng chữ cũ. Không AC nào đổi số.

@@ -1,4 +1,6 @@
-import { type Graph, type Thing, type WithContext } from 'schema-dts';
+import { type Thing, type WithContext } from 'schema-dts';
+
+import { type SiteGraph } from '~/lib/seo/structured-data';
 
 /**
  * Render MỘT khối structured data: `<script type="application/ld+json">`. A page of the web renders one, holding its
@@ -16,7 +18,7 @@ import { type Graph, type Thing, type WithContext } from 'schema-dts';
  *  - vẫn chốt XSS: `.replace(/</g, '\\u003c')` chặn chuỗi con `</script>` thoát khỏi thẻ
  *    (khuyến nghị của Next/OWASP cho mọi dữ liệu nhúng vào `<script>`).
  */
-export function JsonLd<T extends Thing>({ data }: { data: WithContext<T> | Graph }) {
+export function JsonLd<T extends Thing>({ data }: { data: WithContext<T> | SiteGraph }) {
   return (
     <script
       type="application/ld+json"

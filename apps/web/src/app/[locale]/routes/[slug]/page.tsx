@@ -1,8 +1,12 @@
+import type { Metadata, ResolvingMetadata } from 'next';
+
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { connection } from 'next/server';
 
-import { isLocale } from '~/config/i18n';
+import { JsonLd } from '~/components/seo/json-ld';
+import { env } from '~/config/env/server';
+import { isLocale, type Locale } from '~/config/i18n';
 import { AirportPickup } from '~/features/routes/components/airport-pickup';
 import { Checklist } from '~/features/routes/components/checklist';
 import { ContactBar } from '~/features/routes/components/contact-bar';
@@ -13,16 +17,81 @@ import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
 import { RouteHero } from '~/features/routes/components/route-hero';
 import { RouteStops } from '~/features/routes/components/route-stops';
 import { RouteSummary } from '~/features/routes/components/route-summary';
-import { getRoute } from '~/lib/routes/get-route';
+import { getRoute, type RouteLookup } from '~/lib/routes/get-route';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import { findMoreRoutes, findReturnTrip } from '~/lib/routes/route-links';
-import { buildContactLinks } from '~/lib/site-settings/contact-links';
+import { type RouteDetailResponse } from '~/lib/routes/route-schema';
+import { routeHref, routeHrefs, routeWebPageLd } from '~/lib/routes/route-seo';
+import { localizedPathname } from '~/lib/seo/alternates';
+import { buildPageMetadata } from '~/lib/seo/metadata';
+import { routeShareImage } from '~/lib/seo/share-image';
+import { siteGraphLd } from '~/lib/seo/structured-data';
+import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
 import styles from './page.module.css';
 
 // The page blocks with its layout, which reads the env at request time (ADR-0002): no instant-navigation validation.
 export const instant = false;
+
+/**
+ * The route of a lookup that found it, at the slug of the URL:
+ *  - a slug the api does not know, a hidden route or a language with no published translation: the 404 page,
+ *    USR-ERR01, with a 404 status and noindex, and no canonical or hreflang (AC27);
+ *  - an old slug, which the api answers with the route at its current slug: a 308 to the URL of the current slug, in
+ *    the same language (AC30, NFR18), before the first byte, as no `<Suspense>` wraps the page (ADR-0002).
+ */
+function foundAtSlug(locale: Locale, slug: string, lookup: RouteLookup): RouteDetailResponse {
+  if (lookup.status === 'not-found') notFound();
+  const { route } = lookup.data;
+  if (route.slug !== slug) permanentRedirect(localizedPathname(locale, routeHref(route.slug)));
+  return lookup.data;
+}
+
+/**
+ * The metadata of a route page (USR-ROUT02 of the SEO section of the SPEC of PCAR-52; AC26): the title and the meta
+ * description of the translation, the title joined to the brand by the template of the layout; the canonical of the
+ * page itself, and hreflang to each published translation by its own slug, with `x-default` to the `/en` version
+ * when there is one; and the Open Graph of the page, whose image is the cover of the route with its alt, or the shared
+ * image of the language of PCAR-8 with its own alt for a route with no cover. A route the page answers with a 404 or a
+ * 308 has the metadata of that answer instead. While the web has never read the route, the page itself answers 500
+ * with noindex (NFR3), and this adds nothing to the metadata of the layout.
+ */
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string; slug: string }> },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  // Request time before any read of the env or of the route (ADR-0002).
+  await connection();
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const [lookup, t, tSeo, { brandName }, { openGraph }] = await Promise.all([
+    getRoute(locale, slug),
+    getTranslations({ locale, namespace: 'RoutePage' }),
+    getTranslations({ locale, namespace: 'Seo' }),
+    getSiteSettings(),
+    parent,
+  ]);
+  if (lookup === null) return {};
+  const { route } = foundAtSlug(locale, slug, lookup);
+  const shareImage = routeShareImage({
+    cover: route.coverImage,
+    coverAlt: t('coverAlt', { from: route.origin.name, to: route.destination.name }),
+    siteImages: openGraph?.images,
+    siteImageAlt: tSeo('ogImageAlt', { brand: brandName }),
+  });
+  return buildPageMetadata({
+    locale,
+    brandName,
+    title: route.seoTitle,
+    description: route.seoDescription,
+    pathname: routeHref(route.slug),
+    hrefs: routeHrefs(route),
+    images: shareImage.images,
+    imageAlt: shareImage.alt,
+    indexing: env.SITE_INDEXING,
+  });
+}
 
 /**
  * The page of a route `/{locale}/routes/{slug}` (USR-ROUT02 of docs/specs/PCAR-52/design.md): the cover and the top of
@@ -38,9 +107,10 @@ export const instant = false;
  *
  * The route comes from the cache of the web, or from the last good page of that language and slug when the api fails
  * (AC22). A slug the api does not know, a hidden route or a language with no published translation is `not-found`: the
- * 404 page of Lantern Drivers, USR-ERR01, with a 404 status and noindex (AC27). When the web has never read the route,
- * the page throws, so `error.tsx` answers 500 with noindex (NFR3). The title, meta description, JSON-LD, canonical,
- * hreflang and the 308 of an old slug are Story PCAR-73, "SEO của trang tuyến".
+ * 404 page of Lantern Drivers, USR-ERR01, with a 404 status and noindex (AC27), and an old slug answers 308 to the
+ * current one (AC30). When the web has never read the route, the page throws, so `error.tsx` answers 500 with noindex
+ * (NFR3). Its title, meta description, canonical, hreflang and Open Graph are `generateMetadata` above, and its JSON-LD
+ * is the one graph below (USR-ROUT02 of the SEO section of the SPEC, Story PCAR-73).
  */
 export default async function RoutePage({
   params,
@@ -53,24 +123,43 @@ export default async function RoutePage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [lookup, list, settings, t] = await Promise.all([
+  const [lookup, list, settings, t, tPage, tRoutes, tSeo] = await Promise.all([
     getRoute(locale, slug),
     getRouteList(locale),
     getSiteSettings(),
     getTranslations({ locale, namespace: 'RouteEnd' }),
+    getTranslations({ locale, namespace: 'RoutePage' }),
+    getTranslations({ locale, namespace: 'Routes' }),
+    getTranslations({ locale, namespace: 'Seo' }),
   ]);
   if (lookup === null) {
     throw new Error(`Route page: the web has never read the route ${locale}/${slug}`);
   }
-  if (lookup.status === 'not-found') notFound();
 
-  const { route, vndPerUsd } = lookup.data;
+  const { route, vndPerUsd } = foundAtSlug(locale, slug, lookup);
   // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
   const contactLinks = buildContactLinks(settings.contactChannels);
   const otherRoutes = list?.routes ?? [];
 
   return (
     <>
+      {/* USR-ROUT02 "Technical": the one JSON-LD of the page, a @graph of the Organization, the WebSite, the WebPage of
+          the translation, the BreadcrumbList Home → Routes → the route, the ImageObject of the cover when there is one,
+          and the Product with one Offer per car with a price, in VND as the page shows it (AC26, AC31). */}
+      <JsonLd
+        data={siteGraphLd({
+          brandName: settings.brandName,
+          telephone: telephoneOf(settings.contactChannels),
+          webPage: routeWebPageLd(locale, route, {
+            home: tSeo('home'),
+            routes: tRoutes('eyebrow'),
+            offer: (vehicleType) => ({
+              name: tPage(`offer.${vehicleType}.name`),
+              description: tPage(`offer.${vehicleType}.description`),
+            }),
+          }),
+        })}
+      />
       {/* The cover lies behind the glass header, as the photo of the hero of the home page does (USR-ROUT02.1). */}
       <main>
         {/* USR-ROUT02.2–.7 */}
