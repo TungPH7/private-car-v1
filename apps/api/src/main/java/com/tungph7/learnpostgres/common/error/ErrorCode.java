@@ -186,7 +186,11 @@ public enum ErrorCode {
   // ==== PCAR-52 Tuyến của admin =====================================
   // PUT /api/v1/admin/route-order: tập tuyến của body khác tập trong DB, như khi một tuyến vừa
   // được thêm ở tab khác. Không gì đổi; admin tải lại danh sách rồi đổi thứ tự lại.
-  ROUTE_ORDER_STALE(HttpStatus.CONFLICT, "Route order is stale");
+  ROUTE_ORDER_STALE(HttpStatus.CONFLICT, "Route order is stale"),
+  // POST, PUT /api/v1/admin/routes: slug của một bản dịch đang là slug của tuyến khác ở cùng ngôn
+  // ngữ, kể cả bản Nháp, hay lần lưu đua nhau bị UNIQUE (locale, slug) chặn. Body có locale và
+  // slug, để admin báo lỗi ở ô slug của tab đó. Không gì được lưu.
+  ROUTE_SLUG_TAKEN(HttpStatus.CONFLICT, "Route slug already in use");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;
