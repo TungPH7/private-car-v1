@@ -28,7 +28,7 @@ export const API_ENDPOINTS = {
   adminExchangeRate: '/v1/admin/exchange-rate',
 } as const;
 
-/** GET: one place of the admin; PUT: saves it, with the version the form read. Needs place:manage. */
+/** GET: one place of the admin; PUT: saves it, with the version the form read; DELETE: deletes it. Needs place:manage. */
 export function adminPlacePath(placeId: string): string {
   return `${API_ENDPOINTS.adminPlaces}/${encodeURIComponent(placeId)}`;
 }

@@ -90,5 +90,19 @@
     "forbidden": "This account may not edit places.",
     "conflict": "This place was saved elsewhere after you opened the form, so it was not saved. Reload it to see the new version, then edit it again.",
     "reload": "Reload the place"
+  },
+  "delete": {
+    "title": "Delete place",
+    "description": "Only a place no route uses can be deleted.",
+    "button": "Delete place",
+    "confirmTitle": "Delete \"{{name}}\"?",
+    "confirmDescription": "This cannot be undone.",
+    "confirm": "Delete",
+    "inUse": "\"{{name}}\" was not deleted: it is used on {{routes}}.",
+    "route": "{{origin}} → {{destination}}",
+    "errors": {
+      "failed": "The place was not deleted. Check the network, then try again.",
+      "forbidden": "This account may not delete places."
+    }
   }
 }

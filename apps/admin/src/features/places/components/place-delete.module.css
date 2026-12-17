@@ -1,0 +1,12 @@
+/* The delete area of a place (ADM-ROUT04.17, .18): a .card under the form, its button and its message. The card, the
+   button and the alert are those of components.css; colours and sizes come from tokens.css. */
+
+.area {
+  margin-top: var(--gap);
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}

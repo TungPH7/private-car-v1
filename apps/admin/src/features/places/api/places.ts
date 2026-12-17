@@ -16,6 +16,8 @@ import { adminPlacePath, API_ENDPOINTS } from '@/lib/api/endpoints';
 
 /** The code of a 409 of PUT: the place was saved somewhere else since the form read it. */
 export const OPTIMISTIC_LOCK_CONFLICT = 'OPTIMISTIC_LOCK_CONFLICT';
+/** The code of a 409 of DELETE: routes use the place, as their origin, destination or stop (AC37). */
+export const PLACE_IN_USE = 'PLACE_IN_USE';
 /** The code of a 400 whose `errors` name each wrong field. */
 export const VALIDATION_FAILED = 'VALIDATION_FAILED';
 
@@ -68,6 +70,9 @@ const routeRefSchema = z.object({
   destination: localized(z.string()),
 });
 
+/** A route that uses a place, named by its origin and destination in the 6 languages. */
+export type RouteRef = z.infer<typeof routeRefSchema>;
+
 const adminPlaceSchema = z.object({
   id: z.string(),
   isAirport: z.boolean(),
@@ -107,6 +112,11 @@ const validationBodySchema = z.object({
   errors: z.array(z.object({ field: z.string(), rejectedValue: z.unknown() })),
 });
 
+const placeInUseBodySchema = z.object({
+  code: z.literal(PLACE_IN_USE),
+  routes: z.array(routeRefSchema),
+});
+
 export const adminPlacesKeys = {
   all: ['admin-places'] as const,
   list: () => [...adminPlacesKeys.all, 'list'] as const,
@@ -129,6 +139,10 @@ export function updatePlace(placeId: string, input: UpdatePlaceInput): Promise<A
   return api.put(adminPlacePath(placeId), input, { schema: adminPlaceSchema });
 }
 
+export function deletePlace(placeId: string): Promise<void> {
+  return api.delete<void>(adminPlacePath(placeId));
+}
+
 /** Whether a failed save was refused because the place was saved elsewhere since the form read it. */
 export function isPlaceConflict(error: unknown): boolean {
   return (
@@ -141,6 +155,13 @@ export function validationErrorsOf(error: unknown): ApiFieldError[] | null {
   if (!isApiError(error) || error.status !== HTTP_BAD_REQUEST) return null;
   const body = validationBodySchema.safeParse(error.details);
   return body.success ? body.data.errors : null;
+}
+
+/** The routes that kept a place from being deleted, from a 409 PLACE_IN_USE, or null for any other failure. */
+export function routesUsingPlaceOf(error: unknown): RouteRef[] | null {
+  if (!isApiError(error) || error.status !== HTTP_CONFLICT) return null;
+  const body = placeInUseBodySchema.safeParse(error.details);
+  return body.success ? body.data.routes : null;
 }
 
 export function adminPlacesQueryOptions() {
@@ -195,6 +216,20 @@ export function useSavePlace() {
     meta: { skipGlobalError: true },
     onSuccess: (place) => {
       queryClient.setQueryData(adminPlacesKeys.detail(place.id), place);
+      void queryClient.invalidateQueries({ queryKey: adminPlacesKeys.list() });
+    },
+  });
+}
+
+/** Deletes a place (ADM-ROUT04.17). Once deleted, the cache forgets it, and the list reloads. */
+export function useDeletePlace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deletePlace,
+    // The delete area shows its own message of a failed delete, so no toast on top of it.
+    meta: { skipGlobalError: true },
+    onSuccess: (_nothing, placeId) => {
+      queryClient.removeQueries({ queryKey: adminPlacesKeys.detail(placeId) });
       void queryClient.invalidateQueries({ queryKey: adminPlacesKeys.list() });
     },
   });
