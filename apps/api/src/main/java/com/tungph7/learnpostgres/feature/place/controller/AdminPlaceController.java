@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,8 +31,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Địa điểm của admin (API Contract "Địa điểm của admin" của docs/specs/PCAR-52/plan.md; AC35, AC36,
- * AC44): danh sách, một địa điểm, thêm và sửa. {@code SecurityConfig} đòi quyền {@code
- * place:manage} cho mọi method của các path này, kể cả {@code GET}. Xóa là Story "Xóa địa điểm".
+ * AC37, AC44): danh sách, một địa điểm, thêm, sửa và xóa. {@code SecurityConfig} đòi quyền {@code
+ * place:manage} cho mọi method của các path này, kể cả {@code GET}.
  *
  * <p>Body không có ràng buộc Bean Validation: {@code PlaceService} kiểm mọi ô trong một lần, để
  * {@code field} của lỗi là đường dẫn của request, như {@code translations.vi.name}.
@@ -161,5 +162,35 @@ public class AdminPlaceController {
       @PathVariable UUID placeId,
       @RequestBody UpdatePlaceInput input) {
     return places.update(UUID.fromString(jwt.getSubject()), placeId, input);
+  }
+
+  @DeleteMapping("/{placeId}")
+  @Operation(
+      summary = "Delete a place no route uses",
+      description =
+          "Needs the permission place:manage. A place that is the origin, the destination or a"
+              + " stop of a route is not deleted, and the answer names those routes. Otherwise the"
+              + " place and its translations are deleted, and its image is retired, in one"
+              + " transaction. After the commit, the web is asked to revalidate the routes.")
+  @ApiResponse(responseCode = "204", description = "Deleted")
+  @ApiResponse(
+      responseCode = "404",
+      description = "RESOURCE_NOT_FOUND: no place has this id",
+      content =
+          @Content(
+              mediaType = PROBLEM_JSON,
+              schema = @Schema(ref = "#/components/schemas/ProblemDetail")))
+  @ApiResponse(
+      responseCode = "409",
+      description =
+          "PLACE_IN_USE: routes[] are the routes that use the place, each with its id and the"
+              + " names of its origin and destination in the six languages. Nothing is deleted.",
+      content =
+          @Content(
+              mediaType = PROBLEM_JSON,
+              schema = @Schema(ref = "#/components/schemas/ProblemDetail")))
+  public ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID placeId) {
+    places.delete(UUID.fromString(jwt.getSubject()), placeId);
+    return ResponseEntity.noContent().build();
   }
 }

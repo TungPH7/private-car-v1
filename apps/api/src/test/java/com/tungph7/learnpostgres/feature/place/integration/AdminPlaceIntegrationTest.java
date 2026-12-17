@@ -3,6 +3,7 @@ package com.tungph7.learnpostgres.feature.place.integration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -60,6 +61,7 @@ import com.tungph7.learnpostgres.feature.auth.repository.UserAccountRepository;
 import com.tungph7.learnpostgres.feature.auth.service.TokenService;
 import com.tungph7.learnpostgres.feature.media.repository.ImageRepository;
 import com.tungph7.learnpostgres.feature.media.service.ImageFixtures;
+import com.tungph7.learnpostgres.feature.place.repository.PlaceQueryRepository;
 import com.tungph7.learnpostgres.infrastructure.media.MediaStorage;
 import com.tungph7.learnpostgres.infrastructure.media.S3Mock;
 import com.tungph7.learnpostgres.infrastructure.media.StoredMedia;
@@ -71,10 +73,11 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * API địa điểm của admin end-to-end trên Postgres thật (API Contract "Địa điểm của admin" của
- * docs/specs/PCAR-52/plan.md, trừ {@code DELETE}; AC35, AC36, AC44, NFR10, NFR11, NFR17): bảng của
- * V22, quyền {@code place:manage} của SecurityConfig, token thật, hình JSON của hợp đồng, và ảnh
- * tải lên S3Mock rồi gắn vào địa điểm. Webhook của web là mock: test kiểm api nhờ web làm mới tag
- * {@code routes} đúng lúc. Bảng ảnh là spy, để giả một lỗi giữa chừng của lần lưu.
+ * docs/specs/PCAR-52/plan.md; AC35, AC36, AC37, AC44, NFR10, NFR11, NFR17): bảng của V22, quyền
+ * {@code place:manage} của SecurityConfig, token thật, hình JSON của hợp đồng, và ảnh tải lên
+ * S3Mock rồi gắn vào địa điểm. Webhook của web là mock: test kiểm api nhờ web làm mới tag {@code
+ * routes} đúng lúc. Bảng ảnh là spy, để giả một lỗi giữa chừng của lần lưu; phần đọc địa điểm là
+ * spy, để giả một tuyến được lưu giữa lúc kiểm và lúc xóa.
  *
  * <p>Mỗi test có cùng bộ dữ liệu thử, tạo trước test và xóa sau test:
  *
@@ -140,6 +143,7 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
 
   @MockitoBean WebRevalidationClient webRevalidation;
   @MockitoSpyBean ImageRepository images;
+  @MockitoSpyBean PlaceQueryRepository queries;
 
   private UserAccount admin;
 
@@ -674,6 +678,113 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   }
 
   // ============================================================
+  // DELETE /api/v1/admin/places/{placeId} (AC37)
+  // ============================================================
+
+  @Test
+  @DisplayName(
+      "AC37 delete of a place no route uses gives 204 and deletes it with its translations")
+  void delete_aPlaceNoRouteUses_gives204AndDeletesItWithItsTranslations() throws Exception {
+    mockMvc
+        .perform(remove(UNUSED))
+        .andExpect(status().isNoContent())
+        .andExpect(content().string(""));
+
+    assertThat(placeColumn(UNUSED, "id")).isNull();
+    assertThat(translationCount(UNUSED)).isZero();
+    mockMvc.perform(getOne(UNUSED, adminBearer)).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void delete_retiresTheImageOfThePlace() throws Exception {
+    UUID image = UUID.fromString(upload().get("id").asString());
+    UUID place = created(body(false, image, sixNames("Test place", null), null));
+
+    mockMvc.perform(remove(place)).andExpect(status().isNoContent());
+
+    assertThat(placeColumn(place, "id")).isNull();
+    assertThat(attachedAt(image)).isNotNull();
+    assertThat(retiredAt(image)).isNotNull();
+    assertThat(imageColumn(image, "updated_by")).isEqualTo(admin.getId().toString());
+  }
+
+  @Test
+  void delete_leavesTheImagesOfTheOtherPlacesAndRoutes() throws Exception {
+    List<Object> before = imageStates();
+
+    mockMvc.perform(remove(UNUSED)).andExpect(status().isNoContent());
+
+    assertThat(imageStates()).isEqualTo(before);
+  }
+
+  @Test
+  void delete_asksTheWebToRevalidateTheRoutesAfterTheCommit() throws Exception {
+    mockMvc.perform(remove(UNUSED)).andExpect(status().isNoContent());
+
+    verify(webRevalidation, times(1)).revalidate(RevalidationTag.ROUTES);
+  }
+
+  static Stream<Arguments> placesInUse() {
+    return Stream.of(
+        Arguments.of("the origin", AIRPORT, List.of(AIRPORT_TO_HOI_AN)),
+        Arguments.of("the destination", HOI_AN, List.of(AIRPORT_TO_HOI_AN, HUE_TO_HOI_AN)),
+        Arguments.of("a stop", HAI_VAN, List.of(HUE_TO_HOI_AN)));
+  }
+
+  @ParameterizedTest(name = "AC37 delete of {0} of a route gives PLACE_IN_USE with its routes")
+  @MethodSource("placesInUse")
+  void delete_aPlaceARouteUses_givesPlaceInUseWithTheRoutesAndChangesNothing(
+      String use, UUID place, List<UUID> routes) throws Exception {
+    JsonNode refs = expectPlaceInUseAndNothingChanged(place);
+
+    assertThat(ids(refs)).containsExactlyElementsOf(routes.stream().map(UUID::toString).toList());
+  }
+
+  @Test
+  void delete_aPlaceInUse_namesEachRouteByItsOriginAndDestinationInTheSixLanguages()
+      throws Exception {
+    JsonNode first = expectPlaceInUseAndNothingChanged(AIRPORT).get(0);
+
+    assertThat(first.propertyNames()).containsExactlyInAnyOrder("id", "origin", "destination");
+    assertThat(first.get("origin").propertyNames()).containsExactlyElementsOf(LOCALES);
+    assertThat(first.get("origin").get("vi").asString()).isEqualTo("Sân bay Đà Nẵng");
+    assertThat(first.get("destination").get("en").asString()).isEqualTo("Hoi An");
+  }
+
+  @Test
+  void delete_aPlaceInUse_keepsItsImage() throws Exception {
+    expectPlaceInUseAndNothingChanged(AIRPORT);
+
+    assertThat(retiredAt(AIRPORT_IMAGE)).isNull();
+    assertThat(placeColumn(AIRPORT, "image_id")).isEqualTo(AIRPORT_IMAGE.toString());
+  }
+
+  @Test
+  @DisplayName("AC37 a route that takes the place between the check and the delete gives 409")
+  void delete_whenARouteTakesThePlaceAfterTheCheck_givesPlaceInUseWithTheRoutes() throws Exception {
+    // Lần kiểm không thấy tuyến nào, như khi một tuyến được lưu ngay sau đó: khóa ngoại của tuyến
+    // chặn lệnh xóa, và api đọc lại các tuyến cho câu trả lời.
+    doReturn(List.of()).doCallRealMethod().when(queries).usedByRoutes(HOI_AN);
+
+    JsonNode refs = expectPlaceInUseAndNothingChanged(HOI_AN);
+
+    assertThat(ids(refs)).containsExactly(AIRPORT_TO_HOI_AN.toString(), HUE_TO_HOI_AN.toString());
+  }
+
+  @Test
+  void delete_anUnknownPlace_isNotFound() throws Exception {
+    expectProblemAndNothingChanged(remove(id("e1ff")), 404, "RESOURCE_NOT_FOUND");
+  }
+
+  @Test
+  void delete_aMalformedId_givesABadRequest() throws Exception {
+    mockMvc
+        .perform(delete(PLACES_PATH + "/not-a-uuid").header("Authorization", adminBearer))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+  }
+
+  // ============================================================
   // 401, 403 (AC44): mọi method, kể cả GET
   // ============================================================
 
@@ -739,6 +850,8 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
         .contains("200", "401", "403", "404");
     assertThat(one.get("put").get("responses").propertyNames())
         .contains("200", "400", "401", "403", "404", "409");
+    assertThat(one.get("delete").get("responses").propertyNames())
+        .contains("204", "401", "403", "404", "409");
   }
 
   // ============================================================
@@ -765,6 +878,10 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
         .header("Authorization", adminBearer)
         .contentType(MediaType.APPLICATION_JSON)
         .content(body);
+  }
+
+  private MockHttpServletRequestBuilder remove(UUID place) {
+    return delete(PLACES_PATH + "/" + place).header("Authorization", adminBearer);
   }
 
   private MockHttpServletRequestBuilder request(String method, String path, String authorization) {
@@ -870,6 +987,32 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
 
     assertThat(snapshot()).isEqualTo(before);
     verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
+  }
+
+  /**
+   * 409 {@code PLACE_IN_USE}, và không gì đổi: địa điểm, bản dịch, ảnh, tuyến và điểm dừng.
+   *
+   * @return {@code routes} của response
+   */
+  private JsonNode expectPlaceInUseAndNothingChanged(UUID place) throws Exception {
+    List<Object> before = snapshot();
+    List<String> routesBefore = routeStates();
+
+    String body =
+        mockMvc
+            .perform(remove(place))
+            .andExpect(status().isConflict())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.code").value("PLACE_IN_USE"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+    assertThat(snapshot()).isEqualTo(before);
+    assertThat(routeStates()).isEqualTo(routesBefore);
+    verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
+    return json.readTree(body).get("routes");
   }
 
   // ============================================================
@@ -1039,6 +1182,29 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
             .query(String.class)
             .list());
     rows.addAll(imageStates());
+    return rows;
+  }
+
+  private List<String> routeStates() {
+    List<String> rows = new ArrayList<>();
+    rows.addAll(
+        jdbc.sql(
+                """
+                SELECT concat_ws('|', id, origin_place_id, destination_place_id, version)
+                FROM app.routes WHERE id IN (:ids) ORDER BY id
+                """)
+            .param("ids", ROUTES)
+            .query(String.class)
+            .list());
+    rows.addAll(
+        jdbc.sql(
+                """
+                SELECT concat_ws('|', route_id, position, place_id)
+                FROM app.route_stops WHERE route_id IN (:ids) ORDER BY route_id, position
+                """)
+            .param("ids", ROUTES)
+            .query(String.class)
+            .list());
     return rows;
   }
 

@@ -155,7 +155,7 @@ public class PlaceQueryRepository {
    * Tuyến dùng địa điểm, theo {@code position}, tức thứ tự trên web, với tên điểm đi và điểm đến ở
    * cả 6 ngôn ngữ: tên của ngôn ngữ đó, hay tên tiếng Anh khi chưa có bản dịch đó.
    */
-  private List<RouteRef> usedByRoutes(UUID place) {
+  public List<RouteRef> usedByRoutes(UUID place) {
     Map<UUID, RouteNames> routes = new LinkedHashMap<>();
     jdbc.sql(
             """
