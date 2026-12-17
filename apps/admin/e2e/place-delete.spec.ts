@@ -58,7 +58,8 @@ async function addPlace(page: Page, name: string) {
   }
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole('banner').getByRole('status')).toHaveText(SAVED_AT);
+  // In the top bar from 761px, under Save below (ADM-SET01.10).
+  await expect(page.getByRole('status').filter({ hasText: SAVED_AT })).toBeVisible();
 }
 
 test('AC37 does not delete a place that routes use: no dialog, and the page names the routes, at 1440 px', async ({
@@ -104,36 +105,48 @@ test('AC37 shows the message of a place in use under its button on a phone of 39
   ).toBe(true);
 });
 
-test('AC37 deletes a place no route uses once the dialog is confirmed, and Places says so @local', async ({
-  page,
-  baseURL,
-}) => {
-  await page.setViewportSize(DESKTOP);
-  const errors = collectErrors(page);
-  await signIn(page, baseURL);
-  // A place of its own, which no route uses, with a name of its own.
-  const name = `E2E xóa ${String(Date.now())}`;
-  await addPlace(page, name);
-  const area = deleteArea(page);
-  const deleteButton = area.getByRole('button', { name: 'Xóa địa điểm' });
+for (const [where, viewport] of [
+  ['at 1440 px', DESKTOP],
+  ['on a phone of 390 px', PHONE],
+] as const) {
+  test(`AC37 deletes a place no route uses once the dialog is confirmed, and Places says so, ${where} @local`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize(viewport);
+    const errors = collectErrors(page);
+    await signIn(page, baseURL);
+    // A place of its own, which no route uses, with a name of its own.
+    const name = `E2E xóa ${String(Date.now())}`;
+    await addPlace(page, name);
+    const area = deleteArea(page);
+    const deleteButton = area.getByRole('button', { name: 'Xóa địa điểm' });
+    // The delete area closes the page: the owner scrolls down to it.
+    await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
 
-  // Esc closes the dialog, deletes nothing, and gives the focus back to the button.
-  await deleteButton.click();
-  const dialog = page.getByRole('alertdialog', { name: `Xóa "${name} Tiếng Việt"?` });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Không hoàn tác được.');
-  await expect(dialog.getByRole('button', { name: 'Hủy' })).toBeFocused();
-  expect((await scanWcag(page)).violations).toEqual([]);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(deleteButton).toBeFocused();
+    // Esc closes the dialog, deletes nothing, and gives the focus back to the button.
+    await deleteButton.click();
+    const dialog = page.getByRole('alertdialog', { name: `Xóa "${name} Tiếng Việt"?` });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Không hoàn tác được.');
+    // Over the page as it is scrolled, whole, not at the top of the document.
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole('button', { name: 'Hủy' })).toBeFocused();
+    expect((await scanWcag(page)).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(deleteButton).toBeFocused();
 
-  await deleteButton.click();
-  await dialog.getByRole('button', { name: 'Xóa', exact: true }).click();
+    await deleteButton.click();
+    await dialog.getByRole('button', { name: 'Xóa', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/places$/);
-  await expect(page.getByRole('banner').getByRole('status')).toHaveText('Đã xóa địa điểm');
-  await expect(placeRows(page).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: `${name} Tiếng Việt`, exact: true })).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
+    await expect(page).toHaveURL(/\/places$/);
+    // In the top bar from 761px, under the title of the page below (ADM-SET01.10).
+    await expect(page.getByRole('status').filter({ hasText: 'Đã xóa địa điểm' })).toBeVisible();
+    await expect(placeRows(page).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: `${name} Tiếng Việt`, exact: true })).toHaveCount(
+      0,
+    );
+    expect(errors).toEqual([]);
+  });
+}

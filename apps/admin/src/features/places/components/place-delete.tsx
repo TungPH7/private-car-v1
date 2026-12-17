@@ -30,40 +30,43 @@ export function PlaceDelete({ place }: PlaceDeleteProps) {
   const name = place.translations[locale].name;
 
   return (
-    <section className={`card ${styles['area'] ?? ''}`} aria-labelledby={titleId}>
-      <div className="card__head">
-        <div>
-          <h2 id={titleId} className="card__title">
-            {t('delete.title')}
-          </h2>
-          <p className="card__desc">{t('delete.description')}</p>
+    <>
+      <section className={`card ${styles['area'] ?? ''}`} aria-labelledby={titleId}>
+        <div className="card__head">
+          <div>
+            <h2 id={titleId} className="card__title">
+              {t('delete.title')}
+            </h2>
+            <p className="card__desc">{t('delete.description')}</p>
+          </div>
         </div>
-      </div>
-      <div className={styles['body']}>
-        <button type="button" className="btn btn--danger" onClick={area.requestDelete}>
-          {t('delete.button')}
-        </button>
+        <div className={styles['body']}>
+          <button type="button" className="btn btn--danger" onClick={area.requestDelete}>
+            {t('delete.button')}
+          </button>
 
-        {area.blockingRoutes ? (
-          <p className="alert" role="alert">
-            <Icon name="alertCircle" className="alert__icon" />
-            {t('delete.inUse', {
-              name,
-              routes: routeNames(area.blockingRoutes, locale, (origin, destination) =>
-                t('delete.route', { origin, destination }),
-              ),
-            })}
-          </p>
-        ) : null}
+          {area.blockingRoutes ? (
+            <p className="alert" role="alert">
+              <Icon name="alertCircle" className="alert__icon" />
+              {t('delete.inUse', {
+                name,
+                routes: routeNames(area.blockingRoutes, locale, (origin, destination) =>
+                  t('delete.route', { origin, destination }),
+                ),
+              })}
+            </p>
+          ) : null}
 
-        {area.errorKey ? (
-          <p className="alert" role="alert">
-            <Icon name="alertCircle" className="alert__icon" />
-            {t(DELETE_ERROR_KEY[area.errorKey])}
-          </p>
-        ) : null}
-      </div>
+          {area.errorKey ? (
+            <p className="alert" role="alert">
+              <Icon name="alertCircle" className="alert__icon" />
+              {t(DELETE_ERROR_KEY[area.errorKey])}
+            </p>
+          ) : null}
+        </div>
+      </section>
 
+      {/* Outside the card: .card > * would make it relative, and a modal dialog must stay fixed over the page. */}
       <ConfirmDialog
         open={area.confirmOpen}
         title={t('delete.confirmTitle', { name })}
@@ -73,6 +76,6 @@ export function PlaceDelete({ place }: PlaceDeleteProps) {
         onConfirm={area.confirmDelete}
         onCancel={area.cancelDelete}
       />
-    </section>
+    </>
   );
 }
