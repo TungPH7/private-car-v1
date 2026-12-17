@@ -4,6 +4,7 @@ import { Icon } from '@/components/icon/icon';
 import { CONTENT_LOCALE_NAMES } from '@/config/content-locales';
 import { type AdminRouteListItem, VEHICLE_TYPE } from '@/features/routes/api/routes';
 import { formatVnd } from '@/lib/i18n/format-money';
+import { formatDistance, formatDuration } from '@/lib/i18n/format-route-length';
 import { useLocale } from '@/lib/i18n/use-locale';
 
 import styles from './route-list.module.css';
@@ -22,7 +23,7 @@ export interface RouteRowProps {
   onMove: (id: string, step: Move) => void;
 }
 
-// ADM-ROUT01.6–.11: Up and Down, the cover and the name, the price of each car, Visible or Hidden, and the published
+// ADM-ROUT01.6–.11: Up and Down, the cover, the name and its distance and duration, the price of each car, Visible or Hidden, and the published
 // languages. The row is not a link, so the buttons are not inside one.
 export function RouteRow({ route, name, isFirst, isLast, onMove }: RouteRowProps) {
   const { t } = useTranslation(NS);
@@ -62,7 +63,15 @@ export function RouteRow({ route, name, isFirst, isLast, onMove }: RouteRowProps
             <Icon name="image" className={styles['coverIcon'] ?? ''} />
           </span>
         )}
-        <span className="rows__title">{name}</span>
+        <span className={styles['names']}>
+          <span className="rows__title">{name}</span>
+          <span className="rows__meta">
+            {t('route.length', {
+              distance: formatDistance(route.distanceKm, locale),
+              duration: formatDuration(route.durationMinutes, locale),
+            })}
+          </span>
+        </span>
       </div>
 
       <ul className={styles['prices']} aria-label={t('prices.label')}>

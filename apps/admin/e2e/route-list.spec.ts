@@ -13,6 +13,8 @@ const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 /** The hidden route of the seed of Development (R__seed_dev_routes.sql of the api). */
 const HIDDEN_ROUTE = 'Huế → Đà Nẵng';
+/** "120 km · 3 giờ" under the name of a route (ADM-ROUT01.8): kilometres, then hours and minutes in Vietnamese. */
+const ROUTE_LENGTH = /^[\d.]+ km · (\d+ giờ( \d+ phút)?|\d+ phút)$/;
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'vi');`);
@@ -86,6 +88,8 @@ test('AC39 shows every route on a row with its names, its two prices, Visible or
   const rows = routeRows(page);
   for (const row of await rows.all()) {
     await expect(row.locator('.rows__title')).toHaveText(/^.+ → .+$/);
+    // ADM-ROUT01.8: the distance, then the duration, under the name.
+    await expect(row.getByText(ROUTE_LENGTH)).toBeVisible();
     await expect(row.getByRole('list', { name: 'Giá theo xe' }).getByRole('listitem')).toHaveText([
       /^4 chỗ/,
       /^7 chỗ/,
@@ -117,10 +121,12 @@ test('AC39 stacks each route as a block on a phone of 390 px, with nothing wider
 
   const first = routeRows(page).first();
   const title = await first.locator('.rows__title').boundingBox();
+  const length = await first.getByText(ROUTE_LENGTH).boundingBox();
   const prices = await first.getByRole('list', { name: 'Giá theo xe' }).boundingBox();
   const moves = await first.getByRole('button', { name: /xuống$/ }).boundingBox();
-  // The name, then the prices under it, then Up and Down last.
-  expect(title && prices && prices.y >= title.y + title.height).toBe(true);
+  // The name, its distance and duration under it, then the prices, then Up and Down last.
+  expect(title && length && length.y >= title.y + title.height).toBe(true);
+  expect(length && prices && prices.y >= length.y + length.height).toBe(true);
   expect(prices && moves && moves.y >= prices.y + prices.height).toBe(true);
   expect(
     await page.evaluate<boolean>(

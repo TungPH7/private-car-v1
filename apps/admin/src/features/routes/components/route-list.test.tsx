@@ -124,6 +124,23 @@ describe('RouteList', () => {
     expect(within(routeList).getAllByText(/1\.200\.000\s₫/)).toHaveLength(1);
   });
 
+  it('writes the distance, then the duration, under the name of each route', async () => {
+    await renderList();
+
+    expect(within(row(HUE_HOI_AN)).getByText('120 km · 3 hours')).toBeInTheDocument();
+    expect(within(row(DA_NANG_HOI_AN)).getByText('30 km · 45 minutes')).toBeInTheDocument();
+    expect(within(row(HUE_DA_NANG)).getByText('100 km · 2 hours 30 minutes')).toBeInTheDocument();
+  });
+
+  it('writes the distance and the duration in Vietnamese when the admin speaks it', async () => {
+    await testI18n.changeLanguage('vi');
+    renderWithProviders(<RouteList />);
+    const routeList = await screen.findByRole('list', { name: 'Danh sách tuyến' });
+
+    expect(within(routeList).getByText('120 km · 3 giờ')).toBeInTheDocument();
+    expect(within(routeList).getByText('100 km · 2 giờ 30 phút')).toBeInTheDocument();
+  });
+
   it('shows three skeleton rows while the routes load', async () => {
     answerRoutes(async () => {
       await delay('infinite');

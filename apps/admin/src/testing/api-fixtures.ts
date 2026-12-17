@@ -59,8 +59,9 @@ function placeName(en: string, vi: string) {
 
 /**
  * `GET /api/v1/admin/routes` (API Contract "Tuyến của admin" of the plan of PCAR-52): every route by position. Huế →
- * Hội An is visible in three languages; Đà Nẵng → Hội An is hidden, published in English only, with no price of the
- * 7-seat car; Huế → Đà Nẵng has no cover and no published language.
+ * Hội An is visible in three languages, 120 km in 3 hours; Đà Nẵng → Hội An is hidden, published in English only, with
+ * no price of the 7-seat car, 30 km in 45 minutes; Huế → Đà Nẵng has no cover and no published language, 100 km in 2
+ * hours 30 minutes.
  */
 export const ADMIN_ROUTES = {
   routes: [
@@ -69,6 +70,8 @@ export const ADMIN_ROUTES = {
       position: 1,
       origin: placeName('Hue', 'Huế'),
       destination: placeName('Hoi An', 'Hội An'),
+      distanceKm: 120,
+      durationMinutes: 180,
       prices: [
         { vehicleType: 'seat-4', vnd: 1200000 },
         { vehicleType: 'seat-7', vnd: 1500000 },
@@ -82,6 +85,8 @@ export const ADMIN_ROUTES = {
       position: 2,
       origin: placeName('Da Nang', 'Đà Nẵng'),
       destination: placeName('Hoi An', 'Hội An'),
+      distanceKm: 30,
+      durationMinutes: 45,
       prices: [{ vehicleType: 'seat-4', vnd: 800000 }],
       isVisible: false,
       publishedLocales: ['en'],
@@ -92,6 +97,8 @@ export const ADMIN_ROUTES = {
       position: 3,
       origin: placeName('Hue', 'Huế'),
       destination: placeName('Da Nang', 'Đà Nẵng'),
+      distanceKm: 100,
+      durationMinutes: 150,
       prices: [
         { vehicleType: 'seat-4', vnd: 1100000 },
         { vehicleType: 'seat-7', vnd: 1400000 },

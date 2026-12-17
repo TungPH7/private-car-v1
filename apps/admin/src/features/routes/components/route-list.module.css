@@ -64,6 +64,13 @@
   height: 18px;
 }
 
+/* ADM-ROUT01.8: the name, then "120 km · 3 giờ" under it. A long name wraps rather than pushing the columns. */
+.names {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
 /* ADM-ROUT01.9: a line per car, its label in muted then its price. */
 .prices {
   display: grid;

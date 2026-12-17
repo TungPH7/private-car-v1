@@ -12,6 +12,8 @@ function route(id: string): AdminRouteListItem {
     position: 1,
     origin: name,
     destination: name,
+    distanceKm: 120,
+    durationMinutes: 180,
     prices: [],
     isVisible: true,
     publishedLocales: [],
