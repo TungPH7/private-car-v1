@@ -1,5 +1,8 @@
 package com.tungph7.learnpostgres.feature.media.service;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -7,6 +10,8 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 
 import com.tungph7.learnpostgres.common.error.BadRequestException;
@@ -36,6 +41,10 @@ import com.tungph7.learnpostgres.infrastructure.media.MediaStorageException;
 public class ImageService {
 
   private static final Logger log = LoggerFactory.getLogger(ImageService.class);
+
+  /** Lỗi ở ô ảnh khi ảnh được chọn không gắn được: admin báo chọn lại ảnh. */
+  static final String NOT_ATTACHABLE =
+      "must be an image just uploaded, or the current image; choose the image again";
 
   private final ImageNormalizer normalizer;
   private final MediaStorage storage;
@@ -107,6 +116,52 @@ public class ImageService {
       throw new ServiceUnavailableException(
           ErrorCode.IMAGE_STORAGE_UNAVAILABLE, "The image storage could not be read.", e);
     }
+  }
+
+  /**
+   * Đổi ảnh của một tuyến hay địa điểm, trong transaction lưu của nó (NFR17; mục "Ảnh" của plan,
+   * phần Gắn và thôi dùng): gắn ảnh được chọn, rồi cho ảnh cũ thôi dùng. Transaction rollback thì
+   * cả hai không còn: ảnh mới lại là ảnh chưa gắn, ảnh cũ vẫn đang dùng. Object của ảnh cũ chỉ bị
+   * xóa bởi việc dọn, sau khi transaction đã commit, nên không lần lưu lỗi nào làm mất ảnh đang
+   * hiện.
+   *
+   * <p>Chỉ nhận ảnh chưa gắn, hay ảnh đang là {@code current}: ảnh đã gắn ở chỗ khác, đã thôi dùng
+   * hay đã bị dọn bị từ chối, và việc dọn không bao giờ xóa một ảnh đang hiện.
+   *
+   * @param current ảnh đang gắn; {@code null}: chưa có ảnh
+   * @param chosen ảnh của lần lưu; {@code null}: bỏ ảnh
+   * @param field tên của ô ảnh trong request, như {@code imageId} hay {@code coverImageId}
+   * @param savedBy tài khoản đang lưu
+   * @throws BadRequestException {@code VALIDATION_FAILED} ở {@code field} khi không gắn được {@code
+   *     chosen}; không ảnh nào đổi
+   */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void replace(UUID current, UUID chosen, String field, UUID savedBy) {
+    if (Objects.equals(current, chosen)) {
+      return;
+    }
+    if (chosen != null) {
+      if (!repository.attach(chosen, savedBy)) {
+        throw notAttachable(field, chosen);
+      }
+      log.info("Image {} attached by {}", chosen, savedBy);
+    }
+    if (current != null) {
+      repository.retire(current, savedBy);
+      log.info("Image {} retired by {}", current, savedBy);
+    }
+  }
+
+  /** Cùng hình {@code errors[]} với lỗi Bean Validation của {@code GlobalExceptionHandler}. */
+  private static BadRequestException notAttachable(String field, UUID chosen) {
+    Map<String, Object> error = new LinkedHashMap<>();
+    error.put("field", field);
+    error.put("rejectedValue", chosen.toString());
+    error.put("message", NOT_ATTACHABLE);
+    var exception =
+        new BadRequestException(ErrorCode.VALIDATION_FAILED, "Validation failed for 1 field(s).");
+    exception.putProperty("errors", List.of(error));
+    return exception;
   }
 
   private void put(String key, byte[] jpeg) {

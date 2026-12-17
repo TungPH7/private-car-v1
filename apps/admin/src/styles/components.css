@@ -301,17 +301,18 @@
     color: var(--ink);
   }
 
-  .nav-item[aria-current='page'] {
+  /* The page in view, or a child page of it (aria-current="true", ADM-ROUT01.1). */
+  .nav-item:is([aria-current='page'], [aria-current='true']) {
     background: var(--accent-grad);
     color: var(--accent-ink);
     box-shadow: 0 8px 14px -6px var(--accent-glow);
   }
 
-  .nav-item[aria-current='page'] .nav-item__icon {
+  .nav-item:is([aria-current='page'], [aria-current='true']) .nav-item__icon {
     color: inherit;
   }
 
-  .nav-item[aria-current='page'] .nav-item__count {
+  .nav-item:is([aria-current='page'], [aria-current='true']) .nav-item__count {
     background: var(--accent-count-bg);
     color: var(--accent-ink);
   }
@@ -1067,10 +1068,58 @@
     font-size: var(--fs-base);
   }
 
+  /* With the main action of the page at the right of the title, such as "Thêm địa điểm" (ADM-ROUT01.4, ADM-ROUT03.4). */
+  .page-head--action {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .page-head__main {
+    min-width: 0;
+  }
+
+  .page-head__action {
+    flex: none;
+  }
+
   @media (max-width: 760px) {
     .page-head {
       margin: 6px 0 16px;
     }
+
+    /* The action goes under the description, as wide as the page. */
+    .page-head--action {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .page-head__action > .btn {
+      width: 100%;
+    }
+  }
+
+  /* ---------- Back link .back-link (ADM-ROUT02.3, ADM-ROUT04.3): the way back to the list, above the H1 ---------- */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--accent-text);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .back-link__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
   }
 
   /* ---------- Drawer .drawer (ADM-SET01.19): the sidebar in a modal <dialog> from the left, over a dimmed page ---------- */

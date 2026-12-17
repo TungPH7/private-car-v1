@@ -60,6 +60,50 @@ public class ImageRepository {
         .single();
   }
 
+  // ---- gắn và thôi dùng (mục "Ảnh" của plan PCAR-52, phần Gắn và thôi dùng) ----
+
+  /**
+   * Gắn ảnh {@code id} khi nó còn chưa gắn, trong transaction đang chạy. Một câu lệnh vừa kiểm vừa
+   * ghi: hai lần lưu cùng gắn một ảnh thì lần sau chờ khóa dòng của lần trước, rồi không khớp; việc
+   * dọn chờ lần gắn commit, rồi không xóa ảnh đã gắn.
+   *
+   * @param attachedBy tài khoản đang lưu, ghi vào {@code updated_by}
+   * @return {@code false} khi không có ảnh chưa gắn nào mang id đó: ảnh đã gắn ở đâu đó, đã thôi
+   *     dùng, đã bị dọn, hay chưa từng có
+   */
+  public boolean attach(UUID id, UUID attachedBy) {
+    return jdbc.sql(
+                """
+                UPDATE app.images
+                SET attached_at = now(), updated_by = :attachedBy
+                WHERE id = :id
+                  AND attached_at IS NULL
+                """)
+            .param("id", id)
+            .param("attachedBy", attachedBy.toString())
+            .update()
+        == 1;
+  }
+
+  /**
+   * Cho ảnh {@code id} thôi dùng, trong transaction đang chạy: việc dọn xóa nó sau 30 ngày (NFR20).
+   * Ảnh đã thôi dùng giữ {@code retired_at} cũ.
+   *
+   * @param retiredBy tài khoản đang lưu, ghi vào {@code updated_by}
+   */
+  public void retire(UUID id, UUID retiredBy) {
+    jdbc.sql(
+            """
+            UPDATE app.images
+            SET retired_at = now(), updated_by = :retiredBy
+            WHERE id = :id
+              AND retired_at IS NULL
+            """)
+        .param("id", id)
+        .param("retiredBy", retiredBy.toString())
+        .update();
+  }
+
   // ---- dọn (NFR20; mục "Ảnh" của plan PCAR-52, phần Dọn) ----------------
 
   /**

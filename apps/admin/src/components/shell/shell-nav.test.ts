@@ -20,6 +20,21 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items.map((item) => item.to)).toEqual(['/routes']);
   });
 
+  it('AC38 puts Places right under Routes in the Content group, for an account that manages both', () => {
+    const groups = visibleNavGroups((module) => module === 'route' || module === 'place');
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/routes', 'nav.routes', 'route'],
+      ['/places', 'nav.places', 'mapPin'],
+    ]);
+  });
+
+  it('shows Places only to an account with a permission of the place module', () => {
+    const groups = visibleNavGroups((module) => module === 'place');
+
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/places']);
+  });
+
   it('AC38 adds Exchange rate under Holiday theme, for an account that manages the exchange rate', () => {
     const groups = visibleNavGroups((module) => module === 'exchange-rate');
 
@@ -46,5 +61,11 @@ describe('the navigation of the sidebar', () => {
     expect(navItemAt('/routes')?.labelKey).toBe('nav.routes');
     expect(navItemAt('/settings/exchange-rate')?.labelKey).toBe('nav.exchangeRate');
     expect(navItemAt('/login')).toBeUndefined();
+  });
+
+  it('gives a child page the item of its parent, such as the form of a place under Places', () => {
+    expect(navItemAt('/places/new')?.labelKey).toBe('nav.places');
+    expect(navItemAt('/places/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10')?.labelKey).toBe('nav.places');
+    expect(navItemAt('/placesx')).toBeUndefined();
   });
 });

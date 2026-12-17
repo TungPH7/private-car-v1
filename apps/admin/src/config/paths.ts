@@ -19,6 +19,17 @@ export const paths = {
     path: '/routes',
     getHref: () => '/routes',
   },
+  /** The Places page (ADM-ROUT03): every place, with its airport mark and the number of routes using it. */
+  places: {
+    path: '/places',
+    getHref: () => '/places',
+  },
+  /** The form of one place (ADM-ROUT04); `new` as the id is the empty form of a new place. */
+  place: {
+    path: '/places/:placeId',
+    newId: 'new',
+    getHref: (placeId: string) => `/places/${encodeURIComponent(placeId)}`,
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',

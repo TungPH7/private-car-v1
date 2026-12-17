@@ -2,6 +2,7 @@
   "nav": {
     "exchangeRate": "Exchange rate",
     "holidayTheme": "Holiday theme",
+    "places": "Places",
     "routes": "Routes"
   },
   "holidayTheme": {

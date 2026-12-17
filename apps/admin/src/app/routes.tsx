@@ -62,6 +62,31 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="place" />,
+                    children: [
+                      {
+                        path: paths.places.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { PlaceListRoute } =
+                            await import('@/app/routes/places/place-list-route');
+                          return { Component: PlaceListRoute };
+                        },
+                      },
+                      {
+                        // One route for /places/new and /places/:placeId, so the form stays mounted when a new place,
+                        // once saved, moves to its own URL.
+                        path: paths.place.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { PlaceEditRoute } =
+                            await import('@/app/routes/places/place-edit-route');
+                          return { Component: PlaceEditRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,
                     lazy: async () => {

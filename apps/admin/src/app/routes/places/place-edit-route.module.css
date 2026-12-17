@@ -1,0 +1,7 @@
+/* The page of a place (ADM-ROUT04) when the place did not load: the message, then "Try again" beside or under it. */
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

@@ -83,6 +83,17 @@ public class SecurityConfig {
   static final String ROUTE_MANAGE = "route:manage";
 
   /**
+   * Địa điểm của admin (AC44, NFR10 của PCAR-52): mọi method của các path này đòi {@link
+   * #PLACE_MANAGE}, kể cả {@code GET}. Matcher từng path, không {@code /api/v1/admin/**}, và đứng
+   * trước {@code /api/**} còn mở: đặt sau thì ai cũng sửa được địa điểm. Path dưới nó mà không có
+   * handler, như dấu {@code /} ở cuối, vẫn đóng.
+   */
+  static final String[] ADMIN_PLACE_PATHS = {"/api/v1/admin/places", "/api/v1/admin/places/**"};
+
+  /** Quyền của V22 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String PLACE_MANAGE = "place:manage";
+
+  /**
    * Tỷ giá USD của admin (AC44, NFR10 của PCAR-52): mọi method của path này đòi {@link
    * #EXCHANGE_RATE_MANAGE}, kể cả {@code GET}. Matcher đứng trước {@code /api/**} còn mở: đặt sau
    * thì ai cũng đổi được tỷ giá. Path dưới nó, như dấu {@code /} ở cuối, không có handler, nhưng
@@ -223,6 +234,11 @@ public class SecurityConfig {
         // Mọi method đòi quyền, kể cả GET và method không có handler.
         .requestMatchers(ADMIN_ROUTE_PATHS)
         .hasAuthority(ROUTE_MANAGE)
+
+        // === Địa điểm của admin (AC44 của PCAR-52): phải đứng trước /api/** còn mở ở dưới ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_PLACE_PATHS)
+        .hasAuthority(PLACE_MANAGE)
 
         // === Tỷ giá của admin (AC44 của PCAR-52): phải đứng trước /api/** còn mở ở dưới ===
         // Mọi method đòi quyền, kể cả GET và method không có handler.

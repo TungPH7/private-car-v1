@@ -38,6 +38,13 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
         icon: 'route',
         module: 'route',
       },
+      {
+        id: 'places',
+        to: paths.places.getHref(),
+        labelKey: 'nav.places',
+        icon: 'mapPin',
+        module: 'place',
+      },
     ],
   },
   {
@@ -77,11 +84,24 @@ export function visibleNavGroups(
 
 const TRAILING_SLASHES = /\/+$/;
 
-/** The item of the page at `pathname`, or undefined for a page outside the navigation, such as sign-in. */
+/** Whether `pathname` is the page of `to` (`page`), one of its child pages (`child`), such as /places/new, or neither. */
+export function navMatch(pathname: string, to: string): 'page' | 'child' | null {
+  const path = pathname.replace(TRAILING_SLASHES, '') || '/';
+  if (path === to) return 'page';
+  return path.startsWith(`${to}/`) ? 'child' : null;
+}
+
+/**
+ * The item of the page at `pathname`, or of its parent for a child page (ADM-ROUT01.1: the form of a place belongs to
+ * Places), or undefined for a page outside the navigation, such as sign-in.
+ */
 export function navItemAt(
   pathname: string,
   groups: readonly ShellNavGroup[] = SHELL_NAV,
 ): ShellNavItem | undefined {
-  const path = pathname.replace(TRAILING_SLASHES, '') || '/';
-  return groups.flatMap((group) => group.items).find((item) => item.to === path);
+  const items = groups.flatMap((group) => group.items);
+  return (
+    items.find((item) => navMatch(pathname, item.to) === 'page') ??
+    items.find((item) => navMatch(pathname, item.to) === 'child')
+  );
 }

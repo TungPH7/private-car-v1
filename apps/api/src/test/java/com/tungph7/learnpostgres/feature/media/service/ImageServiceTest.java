@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -15,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.UUID;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -238,5 +240,76 @@ class ImageServiceTest {
         .isInstanceOfSatisfying(
             BusinessException.class,
             e -> assertThat(e.getCode()).isEqualTo(ErrorCode.IMAGE_STORAGE_UNAVAILABLE));
+  }
+
+  // ============================================================
+  // replace: gắn và thôi dùng (mục "Ảnh" của plan, phần Gắn và thôi dùng; NFR17)
+  // ============================================================
+
+  private static final UUID CURRENT = UUID.fromString("0193d5b2-7c00-7000-8000-0000000000c1");
+  private static final UUID CHOSEN = UUID.fromString("0193d5b2-7c00-7000-8000-0000000000c2");
+
+  @Test
+  void replace_keepingTheCurrentImage_changesNoImage() {
+    service(mock(MediaStorage.class)).replace(CURRENT, CURRENT, "imageId", ADMIN);
+
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void replace_withoutAnImageBeforeOrAfter_changesNoImage() {
+    service(mock(MediaStorage.class)).replace(null, null, "imageId", ADMIN);
+
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void replace_anUnattachedImageOnAPlaceWithoutImage_attachesIt() {
+    when(repository.attach(CHOSEN, ADMIN)).thenReturn(true);
+
+    service(mock(MediaStorage.class)).replace(null, CHOSEN, "imageId", ADMIN);
+
+    verify(repository).attach(CHOSEN, ADMIN);
+    verify(repository, never()).retire(any(), any());
+  }
+
+  @Test
+  void replace_theCurrentImageWithANewOne_attachesTheNewOneAndRetiresTheCurrentOne() {
+    when(repository.attach(CHOSEN, ADMIN)).thenReturn(true);
+
+    service(mock(MediaStorage.class)).replace(CURRENT, CHOSEN, "coverImageId", ADMIN);
+
+    verify(repository).attach(CHOSEN, ADMIN);
+    verify(repository).retire(CURRENT, ADMIN);
+  }
+
+  @Test
+  void replace_theCurrentImageWithNone_retiresTheCurrentOne() {
+    service(mock(MediaStorage.class)).replace(CURRENT, null, "imageId", ADMIN);
+
+    verify(repository).retire(CURRENT, ADMIN);
+    verify(repository, never()).attach(any(), any());
+  }
+
+  @Test
+  void replace_withAnImageThatCannotBeAttached_isRejectedAtTheFieldAndRetiresNothing() {
+    when(repository.attach(CHOSEN, ADMIN)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> service(mock(MediaStorage.class)).replace(CURRENT, CHOSEN, "imageId", ADMIN))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> {
+              assertThat(e.getCode()).isEqualTo(ErrorCode.VALIDATION_FAILED);
+              assertThat(e.getStatus().value()).isEqualTo(400);
+              assertThat(e.getProperties().get("errors"))
+                  .asInstanceOf(InstanceOfAssertFactories.LIST)
+                  .singleElement()
+                  .asInstanceOf(InstanceOfAssertFactories.MAP)
+                  .containsEntry("field", "imageId")
+                  .containsEntry("rejectedValue", CHOSEN.toString())
+                  .containsEntry("message", ImageService.NOT_ATTACHABLE);
+            });
+    verify(repository, never()).retire(any(), any());
   }
 }
