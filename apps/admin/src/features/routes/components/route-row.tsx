@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Icon } from '@/components/icon/icon';
 import { CONTENT_LOCALE_NAMES } from '@/config/content-locales';
+import { paths } from '@/config/paths';
 import { type AdminRouteListItem, VEHICLE_TYPE } from '@/features/routes/api/routes';
 import { formatVnd } from '@/lib/i18n/format-money';
 import { formatDistance, formatDuration } from '@/lib/i18n/format-route-length';
@@ -64,7 +66,10 @@ export function RouteRow({ route, name, isFirst, isLast, onMove }: RouteRowProps
           </span>
         )}
         <span className={styles['names']}>
-          <span className="rows__title">{name}</span>
+          {/* ADM-ROUT01.8: only the name is a link, so Up and Down are not inside one. */}
+          <Link className="rows__title" to={paths.route.getHref(route.id)}>
+            {name}
+          </Link>
           <span className="rows__meta">
             {t('route.length', {
               distance: formatDistance(route.distanceKm, locale),

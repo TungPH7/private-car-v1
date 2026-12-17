@@ -123,6 +123,26 @@
   color: var(--muted);
 }
 
+/* ADM-ROUT01.13: "Thêm tuyến", then the link "Thêm địa điểm"; below 761px the button is as wide as the card. */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .emptyActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .emptyActions > a {
+    text-align: center;
+  }
+}
+
 .loadError,
 .saveError {
   display: flex;

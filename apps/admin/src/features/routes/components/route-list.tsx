@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
 import { Icon } from '@/components/icon/icon';
 import { paths } from '@/config/paths';
@@ -25,7 +25,8 @@ function useRouteName() {
 }
 
 // The route list of the Routes page (ADM-ROUT01.5–.13): a card with one row per route, hidden ones included, in the
-// order of the web; Up and Down on each row, and "Save order" once the order differs from the saved one. Below 761px
+// order of the web, the name of each opening its form (ADM-ROUT02); Up and Down on each row, and "Save order" once the
+// order differs from the saved one. Below 761px
 // the save status line (ADM-SET01.10) shows under the list; from 761px it is in the top bar. use-route-list.ts holds
 // the logic.
 export function RouteList() {
@@ -50,6 +51,13 @@ export function RouteList() {
               {t('empty.title')}
             </h2>
             <p className="card__desc">{t('empty.description')}</p>
+            <div className={styles['emptyActions']}>
+              <Link className="btn btn--primary" to={paths.route.getHref(paths.route.newId)}>
+                <Icon name="plus" className="btn__icon" />
+                {t('add')}
+              </Link>
+              <Link to={paths.places.getHref()}>{t('empty.addPlace')}</Link>
+            </div>
           </div>
         ) : (
           <div className="card__head">
