@@ -140,18 +140,18 @@ class AdminRouteIntegrationTest extends AbstractContainerBaseTest {
           place(DA_NANG, false, "Da Nang", "Đà Nẵng");
           place(HUE, false, "Hue", "Huế");
 
-          route(AIRPORT_TO_HOI_AN, AIRPORT, HOI_AN, 2, true, COVER);
+          route(AIRPORT_TO_HOI_AN, AIRPORT, HOI_AN, 2, true, COVER, 30, 45);
           translation(AIRPORT_TO_HOI_AN, "vi", "PUBLISHED", "test-admin-san-bay-den-hoi-an");
           translation(AIRPORT_TO_HOI_AN, "fr", "DRAFT", "test-admin-aeroport-a-hoi-an");
           translation(AIRPORT_TO_HOI_AN, "en", "PUBLISHED", "test-admin-airport-to-hoi-an");
           price(AIRPORT_TO_HOI_AN, "seat-7", 1_500_000);
           price(AIRPORT_TO_HOI_AN, "seat-4", 1_200_000);
 
-          route(DA_NANG_TO_HUE, DA_NANG, HUE, 1, true, null);
+          route(DA_NANG_TO_HUE, DA_NANG, HUE, 1, true, null, 120, 180);
           translation(DA_NANG_TO_HUE, "en", "PUBLISHED", "test-admin-da-nang-to-hue");
           price(DA_NANG_TO_HUE, "seat-4", 1_313_000);
 
-          route(HIDDEN, HUE, DA_NANG, 3, false, null);
+          route(HIDDEN, HUE, DA_NANG, 3, false, null, 100, 120);
           translation(HIDDEN, "en", "DRAFT", "test-admin-hue-to-da-nang");
         });
   }
@@ -193,12 +193,28 @@ class AdminRouteIntegrationTest extends AbstractContainerBaseTest {
             "position",
             "origin",
             "destination",
+            "distanceKm",
+            "durationMinutes",
             "prices",
             "isVisible",
             "publishedLocales",
             "coverImage");
     assertThat(route.get("position").asInt()).isEqualTo(position(AIRPORT_TO_HOI_AN));
     assertThat(route.get("isVisible").asBoolean()).isTrue();
+  }
+
+  @Test
+  void list_givesTheDistanceInKmAndTheDurationInMinutesOfEachRoute() throws Exception {
+    JsonNode body = read(list(adminBearer));
+
+    JsonNode airportToHoiAn = routeOf(body, AIRPORT_TO_HOI_AN);
+    assertThat(airportToHoiAn.get("distanceKm").isInt()).isTrue();
+    assertThat(airportToHoiAn.get("distanceKm").asInt()).isEqualTo(30);
+    assertThat(airportToHoiAn.get("durationMinutes").isInt()).isTrue();
+    assertThat(airportToHoiAn.get("durationMinutes").asInt()).isEqualTo(45);
+    JsonNode daNangToHue = routeOf(body, DA_NANG_TO_HUE);
+    assertThat(daNangToHue.get("distanceKm").asInt()).isEqualTo(120);
+    assertThat(daNangToHue.get("durationMinutes").asInt()).isEqualTo(180);
   }
 
   @Test
@@ -574,16 +590,25 @@ class AdminRouteIntegrationTest extends AbstractContainerBaseTest {
   }
 
   private void route(
-      UUID id, UUID origin, UUID destination, int order, boolean visible, UUID cover) {
+      UUID id,
+      UUID origin,
+      UUID destination,
+      int order,
+      boolean visible,
+      UUID cover,
+      int distanceKm,
+      int durationMinutes) {
     jdbc.sql(
             """
             INSERT INTO app.routes (id, origin_place_id, destination_place_id, distance_km,
                                     duration_minutes, is_visible, position, cover_image_id)
-            VALUES (:id, :origin, :destination, 100, 120, :visible, :position, :cover)
+            VALUES (:id, :origin, :destination, :distance, :duration, :visible, :position, :cover)
             """)
         .param("id", id)
         .param("origin", origin)
         .param("destination", destination)
+        .param("distance", distanceKm)
+        .param("duration", durationMinutes)
         .param("visible", visible)
         // Xa các position mà test khác có thể dùng.
         .param("position", 80_000 + order)

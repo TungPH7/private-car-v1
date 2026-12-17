@@ -38,7 +38,7 @@ public class AdminRouteQueryRepository {
     List<RouteRow> rows =
         jdbc.sql(
                 """
-                SELECT r.id, r.position, r.is_visible,
+                SELECT r.id, r.position, r.distance_km, r.duration_minutes, r.is_visible,
                        i.storage_key AS cover_key, i.width AS cover_width, i.height AS cover_height
                 FROM app.routes r
                 LEFT JOIN app.images i ON i.id = r.cover_image_id
@@ -61,6 +61,8 @@ public class AdminRouteQueryRepository {
                   row.position(),
                   placeNames.origin(),
                   placeNames.destination(),
+                  row.distanceKm(),
+                  row.durationMinutes(),
                   prices.getOrDefault(row.id(), List.of()),
                   row.isVisible(),
                   published.getOrDefault(row.id(), List.of()),
@@ -188,11 +190,22 @@ public class AdminRouteQueryRepository {
             ? null
             : new ImageRef(coverKey, rs.getInt("cover_width"), rs.getInt("cover_height"));
     return new RouteRow(
-        rs.getObject("id", UUID.class), rs.getInt("position"), rs.getBoolean("is_visible"), cover);
+        rs.getObject("id", UUID.class),
+        rs.getInt("position"),
+        rs.getInt("distance_km"),
+        rs.getInt("duration_minutes"),
+        rs.getBoolean("is_visible"),
+        cover);
   }
 
   /** Một dòng của truy vấn tuyến, trước khi có tên địa điểm, giá và bản Đã đăng. */
-  private record RouteRow(UUID id, int position, boolean isVisible, ImageRef coverImage) {}
+  private record RouteRow(
+      UUID id,
+      int position,
+      int distanceKm,
+      int durationMinutes,
+      boolean isVisible,
+      ImageRef coverImage) {}
 
   /** Tên điểm đi và điểm đến của một tuyến, theo ngôn ngữ. */
   private record PlaceNames(Map<String, String> origin, Map<String, String> destination) {
