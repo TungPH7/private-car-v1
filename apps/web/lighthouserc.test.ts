@@ -8,7 +8,9 @@ import desktop from './lighthouserc.desktop.cjs';
 // Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; each score
 // and metric compared on its own median over the 3 runs, and the audits that only pass or fail required in all 3 runs.
 // The route page has no meta description until PCAR-73 adds it, so its meta-description audit and its SEO score are
-// left out of the assertions of that page alone (decided by the human on 2026-12-17).
+// left out of the assertions of that page alone (decided by the human on 2026-12-17). Its LCP has a threshold of its
+// own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before its cover image paints
+// (decided by the human on 2026-12-17); /en and /ja keep those of AC39.
 
 const MEDIAN = 'median';
 const PESSIMISTIC = 'pessimistic';
@@ -163,19 +165,37 @@ describe('the mobile config', () => {
     expect(mobile.ci.collect.settings).toEqual({ throttlingMethod: 'simulate' });
   });
 
-  test.each(
-    onEveryPage<[string, Record<string, number>]>([
+  test.each([
+    ...onEveryPage<[string, Record<string, number>]>([
       ['categories:performance', { minScore: 0.9 }],
       ['first-contentful-paint', { maxNumericValue: 900 }],
-      ['largest-contentful-paint', { maxNumericValue: 2000 }],
       ['total-blocking-time', { maxNumericValue: 300 }],
       ['cumulative-layout-shift', { maxNumericValue: 0 }],
       ['speed-index', { maxNumericValue: 1100 }],
     ]),
-  )('AC39 asserts on %s %j on its median over the 3 runs', (path, [name, threshold]) => {
+    ...HOME_PATHS.map((path): [string, [string, Record<string, number>]] => [
+      path,
+      ['largest-contentful-paint', { maxNumericValue: 2000 }],
+    ]),
+  ])('AC39 asserts on %s %j on its median over the 3 runs', (path, [name, threshold]) => {
     expect(assertionOf(mobile, path, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },
+    ]);
+  });
+
+  test('asserts an LCP of at most 3.5 s on the route page, on its median over the 3 runs', () => {
+    expect(assertionOf(mobile, ROUTE_PATH, 'largest-contentful-paint')).toEqual([
+      'error',
+      { maxNumericValue: 3500, aggregationMethod: MEDIAN },
+    ]);
+  });
+
+  test('asserts the LCP of AC39 on any other URL, such as one the route page would redirect to', () => {
+    const redirected = `${urlOf(mobile, ROUTE_PATH)}/redirected`;
+
+    expect(assertionsAt(mobile, redirected, 'largest-contentful-paint')).toEqual([
+      ['error', { maxNumericValue: 2000, aggregationMethod: MEDIAN }],
     ]);
   });
 });
@@ -188,19 +208,37 @@ describe('the desktop config', () => {
     });
   });
 
-  test.each(
-    onEveryPage<[string, Record<string, number>]>([
+  test.each([
+    ...onEveryPage<[string, Record<string, number>]>([
       ['categories:performance', { minScore: 1 }],
       ['first-contentful-paint', { maxNumericValue: 300 }],
-      ['largest-contentful-paint', { maxNumericValue: 500 }],
       ['total-blocking-time', { maxNumericValue: 10 }],
       ['cumulative-layout-shift', { maxNumericValue: 0.001 }],
       ['speed-index', { maxNumericValue: 400 }],
     ]),
-  )('AC39 asserts on %s %j on its median over the 3 runs', (path, [name, threshold]) => {
+    ...HOME_PATHS.map((path): [string, [string, Record<string, number>]] => [
+      path,
+      ['largest-contentful-paint', { maxNumericValue: 500 }],
+    ]),
+  ])('AC39 asserts on %s %j on its median over the 3 runs', (path, [name, threshold]) => {
     expect(assertionOf(desktop, path, name)).toEqual([
       'error',
       { ...threshold, aggregationMethod: MEDIAN },
+    ]);
+  });
+
+  test('asserts an LCP of at most 1 s on the route page, on its median over the 3 runs', () => {
+    expect(assertionOf(desktop, ROUTE_PATH, 'largest-contentful-paint')).toEqual([
+      'error',
+      { maxNumericValue: 1000, aggregationMethod: MEDIAN },
+    ]);
+  });
+
+  test('asserts the LCP of AC39 on any other URL, such as one the route page would redirect to', () => {
+    const redirected = `${urlOf(desktop, ROUTE_PATH)}/redirected`;
+
+    expect(assertionsAt(desktop, redirected, 'largest-contentful-paint')).toEqual([
+      ['error', { maxNumericValue: 500, aggregationMethod: MEDIAN }],
     ]);
   });
 });

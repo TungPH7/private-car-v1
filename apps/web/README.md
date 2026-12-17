@@ -370,7 +370,9 @@ pnpm e2e:report            # xem báo cáo
 (hay đặt `PERF_WEB_PORT`, `PERF_API_PORT`).
 Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Riêng trang tuyến tạm không assert audit
 `meta-description` và điểm SEO, tới khi PCAR-73 thêm meta description và xóa mục đó trong `WAIVERS` của
-`scripts/perf/lighthouse-config.cjs`; báo cáo vẫn ghi hai số này. Báo cáo HTML, JSON và kết quả assert của
+`scripts/perf/lighthouse-config.cjs`; báo cáo vẫn ghi hai số này. LCP của trang tuyến có ngưỡng riêng, mobile 3,5 s
+và desktop 1 s, trong `PAGE_THRESHOLDS` cùng file: Lighthouse tính cả JS của Next và React trước khi vẽ ảnh bìa, phần
+tử LCP của trang; `/en`, `/ja` giữ ngưỡng của AC39. Xem lại khi có số CrUX của Production. Báo cáo HTML, JSON và kết quả assert của
 mỗi preset nằm ở `.lighthouseci/mobile/` và `.lighthouseci/desktop/`. Cần Google Chrome trên máy (hay `CHROME_PATH`).
 
 **Đo độ mượt (AC40):** `pnpm build && pnpm perf:smoothness` dùng cùng server đo (`scripts/perf/serve.mjs`, cùng cổng),
