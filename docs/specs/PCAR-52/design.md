@@ -1600,7 +1600,8 @@ blocks:
     content: >-
       Như ADM-ROUT02.14, nhãn "Ảnh", mô tả "Hiện ở điểm dừng của trang tuyến. Không bắt buộc." Không có ô chữ thay thế.
     behavior: Như ADM-ROUT02.14.
-    validation: Như ADM-ROUT02.14 (JPEG hoặc PNG, tối đa 10 MB, chữ lỗi theo mã của api); dòng của tóm tắt lỗi là "Ảnh: <chữ lỗi>".
+    validation: >-
+      Như ADM-ROUT02.14 (JPEG hoặc PNG, tối đa 10 MB, chữ lỗi theo mã của api); dòng của tóm tắt lỗi là "Ảnh: <chữ lỗi>".
     ac: [AC19, AC35]
   9:
     name: Thẻ "Nội dung theo ngôn ngữ" và các tab
