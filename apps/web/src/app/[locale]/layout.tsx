@@ -16,6 +16,7 @@ import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
+import { selectPopularRoutes } from '~/features/site/model/popular-routes';
 import { findChatWithUsLink } from '~/features/site/model/site';
 import { googleTagIdsOf } from '~/lib/analytics/gtag';
 import { GtagLoader } from '~/lib/analytics/gtag-loader';
@@ -100,10 +101,12 @@ export default async function LocaleLayout({
   // The brand and the contact channels of the configuration (AC30), or the last good ones, or the defaults of the web
   // when the api fails (AC25). A channel with no value or a malformed one has no link anywhere (AC31).
   // The visible routes of the language, read beside them, for the language switcher on the page of a route (AC28): the
-  // slug of each route in the languages it is published in. A list the web has never read counts as no route, so every
-  // page still answers 200 (NFR3).
+  // slug of each route in the languages it is published in; and for the column "Popular routes" of the footer, the
+  // first five (AC15 of PCAR-52). A list the web has never read counts as no route, so every page still answers 200
+  // (NFR3) and the footer has no column (AC14).
   const [settings, routeList] = await Promise.all([getSiteSettings(), getRouteList(locale)]);
   const routeSlugs = buildRouteSlugMap(routeList);
+  const popularRoutes = selectPopularRoutes(routeList);
   const contactLinks = buildContactLinks(settings.contactChannels);
   // The IDs of GA4 and Google Ads of the environment, read at request time and already checked by the env schema: a
   // malformed one counts as missing (NFR15). Empty on Development and Staging, and on Production until the Privacy page.
@@ -141,8 +144,8 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <NextIntlClientProvider>
             {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
-                value (AC4), the theme button from 900px (AC19), and the language switcher, which keeps the page of a
-                route (AC28). */}
+                value (AC4), the main menu with "Routes" (AC15), the theme button from 900px (AC19), and the language
+                switcher, which keeps the page of a route (AC28). */}
             <SiteHeader
               brandName={settings.brandName}
               chatLink={findChatWithUsLink(contactLinks)}
@@ -150,10 +153,11 @@ export default async function LocaleLayout({
             />
             {/* The brand for the client components under the layout, such as the title of error.tsx. */}
             <BrandNameProvider brandName={settings.brandName}>{children}</BrandNameProvider>
-            {/* app → feature: composition root ghép feature `site`. */}
+            {/* app → feature: composition root ghép feature `site`. USR-HOME01.16: the column "Popular routes". */}
             <SiteFooter
               brandName={settings.brandName}
               contactLinks={contactLinks}
+              popularRoutes={popularRoutes}
               year={copyrightYear}
             />
           </NextIntlClientProvider>
