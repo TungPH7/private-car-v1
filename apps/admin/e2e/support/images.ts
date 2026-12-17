@@ -65,7 +65,7 @@ export function photoPng(name = 'photo.png', width = 480, height = 320): FilePay
 
 /**
  * A valid PNG 10,001 px wide: above the 10,000 px of a long side, which the api reads from the header before it decodes
- * anything, and refuses with 400 IMAGE_DIMENSIONS_TOO_LARGE. Only 30 KB, so the field sends it.
+ * anything, and refuses with 400 IMAGE_DIMENSIONS_TOO_LARGE. A few hundred bytes once deflated, so the field sends it.
  */
 export function tooWidePng(): FilePayload {
   const width = 10_001;
