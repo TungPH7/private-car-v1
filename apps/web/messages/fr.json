@@ -37,6 +37,16 @@
       "seat-4": "Jusqu’à 3 passagers",
       "seat-7": "Jusqu’à 6 passagers"
     },
+    "offer": {
+      "seat-4": {
+        "name": "Voiture de 4 places",
+        "description": "Prix par voiture. Jusqu’à 3 passagers."
+      },
+      "seat-7": {
+        "name": "Voiture de 7 places",
+        "description": "Prix par voiture. Jusqu’à 6 passagers."
+      }
+    },
     "bookByChat": "Réserver par chat"
   },
   "Routes": {

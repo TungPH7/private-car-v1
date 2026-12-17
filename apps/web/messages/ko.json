@@ -37,6 +37,16 @@
       "seat-4": "최대 3명 탑승",
       "seat-7": "최대 6명 탑승"
     },
+    "offer": {
+      "seat-4": {
+        "name": "4인승 차량",
+        "description": "차량당 요금. 최대 3명 탑승."
+      },
+      "seat-7": {
+        "name": "7인승 차량",
+        "description": "차량당 요금. 최대 6명 탑승."
+      }
+    },
     "bookByChat": "채팅으로 예약"
   },
   "Routes": {
