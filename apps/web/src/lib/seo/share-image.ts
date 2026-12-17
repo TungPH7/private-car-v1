@@ -1,3 +1,7 @@
+import { mediaUrl } from '~/lib/media/media-url';
+import { type ImageRef } from '~/lib/routes/route-schema';
+import { type OpenGraphImages } from '~/lib/seo/metadata';
+
 /**
  * The shared image of every page of the web, `og:image` (Story "Ảnh chia sẻ theo ngôn ngữ" of PCAR-8; SEO section of
  * the SPEC, "Open Graph và Twitter card"; AC32): a PNG drawn at request time by `[locale]/opengraph-image.tsx`, in the
@@ -51,4 +55,40 @@ export function shareImageUnavailable(): Response {
     status: 503,
     headers: { 'Cache-Control': 'no-store', 'Retry-After': String(RETRY_AFTER_SECONDS) },
   });
+}
+
+/** The image of the Open Graph of a page, `og:image`, and its alt, `og:image:alt`. */
+export interface PageShareImage {
+  images: OpenGraphImages | undefined;
+  alt: string;
+}
+
+/**
+ * The image of the Open Graph of a route page (SEO section of the SPEC of PCAR-52, "Ảnh chia sẻ (Open Graph)" and
+ * USR-ROUT02):
+ *  - the cover of the route when it has one: the normalized image itself at its fixed and absolute URL on the host of
+ *    the web, `{SITE_URL}/media/<key>.jpg` (NFR14), never a URL of the bucket or a signed URL, with the width and height
+ *    of the api, and the alt of the cover, "Private car route from {from} to {to}";
+ *  - otherwise the shared image of the language of PCAR-8, which Next resolves for the parent segment, with its alt.
+ */
+export function routeShareImage({
+  cover,
+  coverAlt,
+  siteImages,
+  siteImageAlt,
+}: {
+  /** The cover of the route, from the api. */
+  cover: ImageRef | null;
+  /** The alt of the cover in the language of the page. */
+  coverAlt: string;
+  /** The shared image of the parent segments, `(await parent).openGraph?.images`. */
+  siteImages: OpenGraphImages | undefined;
+  /** The alt of the shared image in the language of the page, with the brand of the configuration. */
+  siteImageAlt: string;
+}): PageShareImage {
+  if (cover === null) return { images: siteImages, alt: siteImageAlt };
+  return {
+    images: [{ url: mediaUrl(cover.key), width: cover.width, height: cover.height }],
+    alt: coverAlt,
+  };
 }

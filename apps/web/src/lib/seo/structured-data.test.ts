@@ -173,6 +173,168 @@ describe('siteGraphLd', () => {
     for (const reference of references ?? []) expect(ids).toContain(reference);
   });
 
+  // Epic PCAR-52, the route page (USR-ROUT02 "Technical"): WebPage with mainEntity → Product, breadcrumb →
+  // BreadcrumbList Home → Routes → the route, primaryImageOfPage → ImageObject; Product with one Offer per car with a
+  // price, in VND only, and no availability, rating or review.
+  const ROUTE_URL = `${ORIGIN}/en/routes/da-nang-to-hoi-an`;
+  const ROUTE_DESCRIPTION =
+    'Da Nang to Hoi An by private car: about 1 hour, 30 km. Fixed price per car in a 4- or 7-seat car, with a local driver. Message us to book your ride today.';
+  const ROUTE_EN = {
+    url: ROUTE_URL,
+    name: 'Da Nang to Hoi An Private Car with Driver',
+    description: ROUTE_DESCRIPTION,
+    inLanguage: 'en',
+    breadcrumb: [
+      { name: 'Home', url: `${ORIGIN}/en` },
+      { name: 'Routes', url: `${ORIGIN}/en/routes` },
+      { name: 'Da Nang to Hoi An private car', url: ROUTE_URL },
+    ],
+    primaryImage: { url: `${ORIGIN}/media/${'a'.repeat(32)}.jpg`, width: 1200, height: 630 },
+    product: {
+      name: 'Da Nang to Hoi An private car',
+      description: ROUTE_DESCRIPTION,
+      offers: [
+        {
+          name: '4-seat car',
+          description: 'Price per car. Fits up to 3 passengers.',
+          priceVnd: 1_200_000,
+        },
+        {
+          name: '7-seat car',
+          description: 'Price per car. Fits up to 6 passengers.',
+          priceVnd: 1_500_000,
+        },
+      ],
+    },
+  };
+
+  test('gives the route page /en of Da Nang → Hoi An the graph of the SPEC, word for word', () => {
+    const coverUrl = ROUTE_EN.primaryImage.url;
+
+    expect(
+      parsed(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }))['@graph'].slice(2),
+    ).toEqual([
+      {
+        '@type': 'WebPage',
+        '@id': `${ROUTE_URL}#webpage`,
+        url: ROUTE_URL,
+        name: 'Da Nang to Hoi An Private Car with Driver',
+        description: ROUTE_DESCRIPTION,
+        inLanguage: 'en',
+        isPartOf: { '@id': `${ORIGIN}/#website` },
+        breadcrumb: { '@id': `${ROUTE_URL}#breadcrumb` },
+        mainEntity: { '@id': `${ROUTE_URL}#product` },
+        primaryImageOfPage: { '@id': `${ROUTE_URL}#primaryimage` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${ROUTE_URL}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/en` },
+          { '@type': 'ListItem', position: 2, name: 'Routes', item: `${ORIGIN}/en/routes` },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'Da Nang to Hoi An private car',
+            item: ROUTE_URL,
+          },
+        ],
+      },
+      {
+        '@type': 'ImageObject',
+        '@id': `${ROUTE_URL}#primaryimage`,
+        url: coverUrl,
+        width: 1200,
+        height: 630,
+      },
+      {
+        '@type': 'Product',
+        '@id': `${ROUTE_URL}#product`,
+        name: 'Da Nang to Hoi An private car',
+        description: ROUTE_DESCRIPTION,
+        image: coverUrl,
+        brand: { '@type': 'Brand', name: 'Lantern Drivers' },
+        offers: [
+          {
+            '@type': 'Offer',
+            name: '4-seat car',
+            description: 'Price per car. Fits up to 3 passengers.',
+            price: '1200000',
+            priceCurrency: 'VND',
+            url: ROUTE_URL,
+            seller: { '@id': `${ORIGIN}/#organization` },
+          },
+          {
+            '@type': 'Offer',
+            name: '7-seat car',
+            description: 'Price per car. Fits up to 6 passengers.',
+            price: '1500000',
+            priceCurrency: 'VND',
+            url: ROUTE_URL,
+            seller: { '@id': `${ORIGIN}/#organization` },
+          },
+        ],
+      },
+    ]);
+  });
+
+  test('names the brand of the Product after the brand of the configuration', () => {
+    expect(
+      nodeOf(siteGraphLd({ brandName: 'Hoi An Cars', webPage: ROUTE_EN }), 'Product'),
+    ).toMatchObject({ brand: { '@type': 'Brand', name: 'Hoi An Cars' } });
+  });
+
+  test('leaves out the ImageObject, the image of the Product and primaryImageOfPage for a route with no cover', () => {
+    const { primaryImage: _cover, ...noCover } = ROUTE_EN;
+    const graph = siteGraphLd({ brandName: 'Lantern Drivers', webPage: noCover });
+
+    expect(parsed(graph)['@graph'].map((node) => node['@type'])).toEqual([
+      'Organization',
+      'WebSite',
+      'WebPage',
+      'BreadcrumbList',
+      'Product',
+    ]);
+    expect(nodeOf(graph, 'WebPage')).not.toHaveProperty('primaryImageOfPage');
+    expect(nodeOf(graph, 'Product')).not.toHaveProperty('image');
+  });
+
+  test('gives a route with one price one Offer', () => {
+    const graph = siteGraphLd({
+      brandName: 'Lantern Drivers',
+      webPage: {
+        ...ROUTE_EN,
+        product: { ...ROUTE_EN.product, offers: ROUTE_EN.product.offers.slice(0, 1) },
+      },
+    });
+
+    expect(nodeOf(graph, 'Product')?.offers).toHaveLength(1);
+  });
+
+  test('is not about the Organization on a route page, whose main entity is the Product', () => {
+    expect(
+      nodeOf(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }), 'WebPage'),
+    ).not.toHaveProperty('about');
+  });
+
+  test('points every @id of the route page at an entity of the graph', () => {
+    const graph = parsed(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }));
+    const ids = new Set(graph['@graph'].map((node) => node['@id']));
+    const references = JSON.stringify(graph['@graph'])
+      .match(/\{"@id":"[^"]+"\}/g)
+      ?.map((reference) => (JSON.parse(reference) as { '@id': string })['@id']);
+
+    // publisher, isPartOf, breadcrumb, mainEntity, primaryImageOfPage and the seller of each of the two Offers.
+    expect(references).toHaveLength(7);
+    for (const reference of references ?? []) expect(ids).toContain(reference);
+  });
+
+  test('has no availability, rating, review, FAQ or USD price on a route page', () => {
+    const json = JSON.stringify(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }));
+
+    expect(json).not.toMatch(/availability|aggregateRating|"review"|FAQPage|"USD"/);
+  });
+
   test('never has a rating, a review, or a logo of the template', () => {
     const json = JSON.stringify(
       siteGraphLd({ brandName: 'Lantern Drivers', telephone: '+84905000000', webPage: HOME_EN }),

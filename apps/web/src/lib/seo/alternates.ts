@@ -93,3 +93,30 @@ export function localizedPathname(localeInput: string, href: string): string {
   const currentLocale = isLocale(localeInput) ? localeInput : defaultLocale;
   return getPathname({ locale: currentLocale, href });
 }
+
+/** The logical href (with no locale prefix) of a page in each language in which it answers 200 and is indexed. */
+export type HrefsByLocale = Partial<Record<Locale, string>>;
+
+/**
+ * `alternates` of a page whose path differs by language, such as a route page with a slug of its own in each language
+ * (SEO section of the SPEC of PCAR-52, USR-ROUT02 "Technical"; AC26):
+ *  - `canonical`: the pathname of the page in the language of the URL;
+ *  - `languages`: each version that exists, by its own href, and `x-default` to the `/en` version when there is one,
+ *    as `hreflangAlternates` writes them.
+ * Relative paths, which `metadataBase` makes absolute.
+ */
+export function versionAlternates(
+  localeInput: string,
+  href: string,
+  hrefs: HrefsByLocale,
+): Metadata['alternates'] {
+  const versions: VersionsByLocale = {};
+  for (const locale of locales) {
+    const version = hrefs[locale];
+    if (version !== undefined) versions[locale] = getPathname({ locale, href: version });
+  }
+  return {
+    canonical: localizedPathname(localeInput, href),
+    languages: hreflangAlternates(versions),
+  };
+}

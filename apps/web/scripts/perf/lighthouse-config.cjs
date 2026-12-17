@@ -101,16 +101,8 @@ const ACCESSIBILITY_AUDITS = [
  * The assertions left out on one measured page, each until the item named builds what they check. The page is still
  * measured, and its reports still show the audit; only its assertion is left out, on that page alone.
  */
-const WAIVERS = [
-  {
-    // The route page of PCAR-66 has no meta description yet: PCAR-73 adds it, and removes this waiver in the same PR.
-    // Without one the meta-description audit fails, and the SEO score falls to 0.92. Decided by the human on 2026-12-17
-    // (comment on PCAR-69), so the page is measured from now on instead of after PCAR-73.
-    path: `/en/routes/${MEASURED_ROUTE_SLUG}`,
-    assertions: ['meta-description', 'categories:seo'],
-    until: 'PCAR-73',
-  },
-];
+/** @type {{ path: string, assertions: string[], until: string }[]} */
+const WAIVERS = [];
 
 /**
  * The metrics that one measured page asserts against a threshold of its own instead of that of AC39, by preset. The

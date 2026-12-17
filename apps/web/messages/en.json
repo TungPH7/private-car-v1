@@ -51,6 +51,16 @@
       "seat-4": "Fits up to 3 passengers",
       "seat-7": "Fits up to 6 passengers"
     },
+    "offer": {
+      "seat-4": {
+        "name": "4-seat car",
+        "description": "Price per car. Fits up to 3 passengers."
+      },
+      "seat-7": {
+        "name": "7-seat car",
+        "description": "Price per car. Fits up to 6 passengers."
+      }
+    },
     "bookByChat": "Book by chat"
   },
   "Routes": {
