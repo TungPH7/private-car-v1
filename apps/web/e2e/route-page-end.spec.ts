@@ -204,6 +204,29 @@ test.describe('the end of a route page on the seed @local', () => {
     expect(errors).toEqual([]);
   });
 
+  test('AC21 at 390 px the contact bar is solid, with no blur, and only its row of buttons fades at its end', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/en/routes/hue-to-hoi-an');
+
+    const bar = await contactBar(page).evaluate((element) => {
+      const style = getComputedStyle(element);
+      const row = getComputedStyle(element.firstElementChild!);
+      return {
+        background: style.backgroundColor,
+        backdrop: style.backdropFilter,
+        mask: style.maskImage,
+        rowMask: row.maskImage,
+      };
+    });
+    // An opaque colour: rgb(), or rgba() with an alpha of 1.
+    expect(bar.background).toMatch(/^rgb\(|^rgba\(.*,\s*1\)$/);
+    expect(bar.backdrop).toBe('none');
+    expect(bar.mask).toBe('none');
+    expect(bar.rowMask).toContain('linear-gradient');
+  });
+
   test('AC21 at 390 px the contact bar covers nothing at the end of the page', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto('/en/routes/hue-to-hoi-an');

@@ -28,6 +28,14 @@ describe('<ContactBar />', () => {
     expect(screen.getByRole('navigation', { name: 'Liên hệ' })).toHaveClass('ld-contactbar');
   });
 
+  it('holds its buttons in a row of their own, which scrolls and fades at its end while the bar stays solid', () => {
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+
+    const row = screen.getByRole('navigation').firstElementChild;
+    expect(row).toHaveClass('ld-contactbar__row');
+    expect(row?.children).toHaveLength(ALL_CHANNELS.length);
+  });
+
   it('AC21 has a button for every channel of the configuration, in the order of the design, even more than three', () => {
     renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
 
