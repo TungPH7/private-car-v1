@@ -1,4 +1,11 @@
-import { type Graph, type Organization, type WebPage, type WebSite } from 'schema-dts';
+import {
+  type BreadcrumbList,
+  type CollectionPage,
+  type Graph,
+  type Organization,
+  type WebPage,
+  type WebSite,
+} from 'schema-dts';
 
 import { localeSettings, locales } from '~/config/i18n';
 import { getSiteUrl } from '~/lib/seo/site-url';
@@ -9,8 +16,23 @@ import { getSiteUrl } from '~/lib/seo/site-url';
 
 const CONTEXT = 'https://schema.org';
 
+/** One step of the breadcrumb of a page, from the home page to the page itself. */
+export interface BreadcrumbLdItem {
+  /** The name of the step in the language of the page, such as "Home" or "Routes". */
+  name: string;
+  /** The absolute URL of the step. */
+  url: string;
+}
+
 /** The WebPage of an indexed page: its canonical URL, its title without the brand, its meta description. */
 export interface WebPageLdInput {
+  /**
+   * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01). Only
+   * the WebPage of the home page is `about` the Organization (USR-HOME01 of PCAR-8).
+   */
+  type?: 'WebPage' | 'CollectionPage';
+  /** The breadcrumb of the page, its own step last: a BreadcrumbList in the graph, which the page points at. */
+  breadcrumb?: readonly BreadcrumbLdItem[];
   /** The absolute canonical URL of the page, such as `https://…/en`. */
   url: string;
   /** The title of the page, the `%s` of its `<title>`, without the brand. */
@@ -58,20 +80,48 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
     inLanguage: locales.map((locale) => localeSettings[locale].languageTag),
     publisher: { '@id': organizationId },
   };
-  const page: WebPage[] = webPage
-    ? [
-        {
-          '@type': 'WebPage',
-          '@id': `${webPage.url}#webpage`,
-          url: webPage.url,
-          name: webPage.name,
-          description: webPage.description,
-          inLanguage: webPage.inLanguage,
-          isPartOf: { '@id': webSiteId },
-          about: { '@id': organizationId },
-        },
-      ]
-    : [];
+  const page = webPage ? pageLd(webPage, webSiteId, organizationId) : [];
 
   return { '@context': CONTEXT, '@graph': [organization, webSite, ...page] };
+}
+
+/**
+ * The page entity of an indexed page, and its BreadcrumbList when it has a breadcrumb:
+ *  - a WebPage `about` the Organization, as the home page of PCAR-8;
+ *  - or a CollectionPage, as the route list (USR-ROUT01 "Technical"): `@id` `{url}#webpage`, `name`, `description`,
+ *    `inLanguage` and `breadcrumb`, and no ItemList, for which Google shows no rich result on this kind of page;
+ *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
+ */
+function pageLd(
+  webPage: WebPageLdInput,
+  webSiteId: string,
+  organizationId: string,
+): (WebPage | CollectionPage | BreadcrumbList)[] {
+  const breadcrumbId = `${webPage.url}#breadcrumb`;
+  const common = {
+    '@id': `${webPage.url}#webpage`,
+    url: webPage.url,
+    name: webPage.name,
+    description: webPage.description,
+    inLanguage: webPage.inLanguage,
+    isPartOf: { '@id': webSiteId },
+    ...(webPage.breadcrumb ? { breadcrumb: { '@id': breadcrumbId } } : {}),
+  };
+  const page: WebPage | CollectionPage =
+    webPage.type === 'CollectionPage'
+      ? { '@type': 'CollectionPage', ...common }
+      : { '@type': 'WebPage', ...common, about: { '@id': organizationId } };
+  if (!webPage.breadcrumb) return [page];
+
+  const breadcrumb: BreadcrumbList = {
+    '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
+    itemListElement: webPage.breadcrumb.map((step, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: step.name,
+      item: step.url,
+    })),
+  };
+  return [page, breadcrumb];
 }

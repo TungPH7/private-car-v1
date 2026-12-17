@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import {
+  hreflangAlternates,
   languageAlternates,
   localizedAlternates,
   localizedPathname,
@@ -57,7 +58,57 @@ describe('languageAlternates', () => {
   });
 });
 
+// Epic PCAR-52: a page lists in hreflang only the languages in which it answers 200 and is indexed, x-default to /en
+// only when /en is one of them, and each version lists itself (SEO section of the SPEC, "hreflang và sitemap theo bản
+// dịch có thật").
+describe('hreflangAlternates', () => {
+  test('keys each version by hreflang, in the order of the languages, whatever the order given', () => {
+    expect(
+      Object.keys(
+        hreflangAlternates({ fr: '/fr/routes/a', zh: '/zh/routes/b', en: '/en/routes/c' }),
+      ),
+    ).toEqual(['en', 'zh-Hans', 'fr', 'x-default']);
+  });
+
+  test('points x-default to the English version when there is one', () => {
+    expect(hreflangAlternates({ en: '/en/routes', vi: '/vi/routes' })).toEqual({
+      en: '/en/routes',
+      vi: '/vi/routes',
+      'x-default': '/en/routes',
+    });
+  });
+
+  test('has no x-default when the page has no English version', () => {
+    expect(hreflangAlternates({ vi: '/vi/routes/da-nang-di-hoi-an' })).toEqual({
+      vi: '/vi/routes/da-nang-di-hoi-an',
+    });
+  });
+
+  test('is empty for a page with no version', () => {
+    expect(hreflangAlternates({})).toEqual({});
+  });
+});
+
 describe('localizedAlternates', () => {
+  test('AC14 lists in hreflang only the languages given, with x-default to /en', () => {
+    expect(localizedAlternates('vi', '/routes', ['en', 'vi', 'ja'])).toEqual({
+      canonical: '/vi/routes',
+      languages: {
+        en: '/en/routes',
+        vi: '/vi/routes',
+        ja: '/ja/routes',
+        'x-default': '/en/routes',
+      },
+    });
+  });
+
+  test('AC14 has no x-default when English is not one of the languages given', () => {
+    expect(localizedAlternates('ko', '/routes', ['ko', 'fr'])?.languages).toEqual({
+      ko: '/ko/routes',
+      fr: '/fr/routes',
+    });
+  });
+
   test('canonical = current locale; languages include x-default = default locale', () => {
     expect(localizedAlternates('vi', '/products')).toEqual({
       canonical: '/vi/products',
