@@ -15,7 +15,7 @@ vi.mock('~/i18n/navigation', () => ({
 }));
 
 const ORIGIN = 'https://site.example.test';
-const COVER_KEY = '0123456789abcdef0123456789abcdef';
+const COVER_HEX = '0123456789abcdef0123456789abcdef';
 const DESCRIPTION =
   'Da Nang to Hoi An by private car: about 1 hour, 30 km. Fixed price per car in a 4- or 7-seat car, with a local driver. Message us to book your ride today.';
 
@@ -33,7 +33,7 @@ function daNangToHoiAn(overrides: Partial<RouteDetail> = {}): RouteDetail {
       { vehicleType: 'seat-4', vnd: 1_200_000 },
       { vehicleType: 'seat-7', vnd: 1_500_000 },
     ],
-    coverImage: { key: COVER_KEY, width: 1280, height: 854 },
+    coverImage: { key: COVER_HEX, width: 1280, height: 854 },
     alternates: [
       { locale: 'en', slug: 'da-nang-to-hoi-an' },
       { locale: 'vi', slug: 'da-nang-di-hoi-an' },
@@ -99,7 +99,7 @@ describe('routeWebPageLd', () => {
 
   test('gives the cover at /media/<key>.jpg of the site, with the size of the api', () => {
     expect(routeWebPageLd('en', daNangToHoiAn(), LABELS).primaryImage).toEqual({
-      url: `${ORIGIN}/media/${COVER_KEY}.jpg`,
+      url: `${ORIGIN}/media/${COVER_HEX}.jpg`,
       width: 1280,
       height: 854,
     });

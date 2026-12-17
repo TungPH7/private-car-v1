@@ -87,17 +87,19 @@ describe('routeShareImage', () => {
   const COVER_ALT = 'Private car route from Da Nang to Hoi An';
 
   test('gives the cover of the route at /media/<key>.jpg of the site, with its size and the alt of the cover', () => {
-    const key = '0123456789abcdef0123456789abcdef';
+    const coverHex = '0123456789abcdef0123456789abcdef';
 
     expect(
       routeShareImage({
-        cover: { key, width: 2048, height: 1365 },
+        cover: { key: coverHex, width: 2048, height: 1365 },
         coverAlt: COVER_ALT,
         siteImages: SITE_IMAGES,
         siteImageAlt: SITE_IMAGE_ALT,
       }),
     ).toEqual({
-      images: [{ url: `https://site.example.test/media/${key}.jpg`, width: 2048, height: 1365 }],
+      images: [
+        { url: `https://site.example.test/media/${coverHex}.jpg`, width: 2048, height: 1365 },
+      ],
       alt: COVER_ALT,
     });
   });
