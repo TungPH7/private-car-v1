@@ -5,6 +5,7 @@ import { ThemeToggle } from '~/components/theme-toggle';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
 import { MobileMenu } from '~/features/site/components/mobile-menu';
 import { Wordmark } from '~/features/site/components/wordmark';
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
 import styles from './site-header.module.css';
@@ -14,6 +15,11 @@ interface SiteHeaderProps {
   brandName: string;
   /** The link of "Chat with us", WhatsApp, when it has a well-formed value (AC4, AC31). */
   chatLink?: ContactLinkModel | undefined;
+  /**
+   * The slugs of the routes of the page's language in the other languages, which the language switcher and the mobile
+   * menu link to from the page of a route (AC28).
+   */
+  routeSlugs?: RouteSlugMap | undefined;
 }
 
 /**
@@ -23,7 +29,7 @@ interface SiteHeaderProps {
  * theme button, the language switcher, "Chat with us" and the mobile menu are its client islands. The main menu [3] has no item with a
  * page in this Epic, so it does not show (AC6).
  */
-export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
+export function SiteHeader({ brandName, chatLink, routeSlugs }: SiteHeaderProps) {
   const t = useTranslations('Header');
 
   return (
@@ -33,7 +39,7 @@ export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
         <div className={styles.end}>
           {/* USR-HOME01.4: from 900px only; under it, the theme switch of the footer and the mobile menu. */}
           <ThemeToggle className={styles.theme} />
-          <LanguageSwitcher />
+          <LanguageSwitcher routeSlugs={routeSlugs} />
           {/* USR-HOME01.6: no button at all when WhatsApp has no value, so there is never a dead link (AC4, AC31).
               Under 900px it keeps its icon only, and its aria-label gives it the same name. */}
           {chatLink ? (
@@ -48,7 +54,7 @@ export function SiteHeader({ brandName, chatLink }: SiteHeaderProps) {
             </ContactLink>
           ) : null}
           {/* USR-HOME01.7: under 900px only, at the end of the bar (AC3). */}
-          <MobileMenu brandName={brandName} chatLink={chatLink} />
+          <MobileMenu brandName={brandName} chatLink={chatLink} routeSlugs={routeSlugs} />
         </div>
       </header>
     </div>

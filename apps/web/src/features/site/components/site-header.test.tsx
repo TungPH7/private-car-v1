@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SiteHeader } from '~/features/site/components/site-header';
 import { trackLead } from '~/lib/analytics/lead';
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
@@ -9,14 +10,19 @@ import { fireEvent, renderWithProviders, screen, within } from '~/testing/render
 // and "Chat with us" to WhatsApp only when WhatsApp has a value (AC4, AC31). The main menu [3] has no item with a page
 // in this Epic, so it does not show (AC6). The locale-aware navigation of next-intl needs the App Router: a faithful
 // stub stands in for it, as in the test of the language switcher.
+const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('~/i18n/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => navigation.pathname,
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
 
 // AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
+
+afterEach(() => {
+  navigation.pathname = '/';
+});
 
 const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
 
@@ -126,5 +132,30 @@ describe('<SiteHeader />', () => {
     // The bar: the wordmark, the six languages and WhatsApp; the closed mobile menu: the same again.
     const bar = ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'];
     expect(hrefs.sort()).toEqual([...bar, ...bar].sort());
+  });
+
+  it('AC28 hands the slugs of the routes to the language switcher of the bar and to the mobile menu', () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    const routeSlugs: RouteSlugMap = {
+      'hoi-an-to-hue': { en: 'hoi-an-to-hue', ko: 'hoi-an-to-hue', fr: 'hoi-an-a-hue' },
+    };
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" routeSlugs={routeSlugs} />);
+
+    const lists = within(screen.getByRole('banner')).getAllByRole('list', { hidden: true });
+    expect(lists).toHaveLength(2);
+    for (const list of lists) {
+      expect(
+        within(list)
+          .getAllByRole('link', { hidden: true })
+          .map((link) => link.getAttribute('href')),
+      ).toEqual([
+        '/en/routes/hoi-an-to-hue',
+        '/vi/routes',
+        '/ko/routes/hoi-an-to-hue',
+        '/zh/routes',
+        '/ja/routes',
+        '/fr/routes/hoi-an-a-hue',
+      ]);
+    }
   });
 });
