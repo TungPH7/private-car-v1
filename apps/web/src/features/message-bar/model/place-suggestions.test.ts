@@ -4,14 +4,17 @@ import { placeSuggestions } from '~/features/message-bar/model/place-suggestions
 import { type PlaceRef, type RouteSummary } from '~/lib/routes/route-schema';
 
 // The suggestions of the fields From and To (USR-HOME01.23, AC4 of PCAR-52): the places that are the origin or the
-// destination of a visible route of the language, in the language of the page.
+// destination of a visible route of the language, in the language of the page, with their English name and whether they
+// are an airport, for the message (AC2, AC5 of Story PCAR-77).
 
-const place = (id: string, name: string, isAirport = false): PlaceRef => ({
+const place = (id: string, name: string, isAirport = false, nameEn = name): PlaceRef => ({
   id,
   name,
-  nameEn: name,
+  nameEn,
   isAirport,
 });
+
+const namesOf = (places: readonly { name: string }[]) => places.map((entry) => entry.name);
 
 const route = (origin: PlaceRef, destination: PlaceRef): RouteSummary => ({
   id: `${origin.id}-${destination.id}`,
@@ -34,12 +37,14 @@ const AIRPORT = place('dad', 'Da Nang Airport', true);
 describe('placeSuggestions', () => {
   it('names each origin and destination once, in the order of the routes', () => {
     expect(
-      placeSuggestions([
-        route(DA_NANG, HOI_AN),
-        route(AIRPORT, HOI_AN),
-        route(HUE, HOI_AN),
-        route(HOI_AN, DA_NANG),
-      ]),
+      namesOf(
+        placeSuggestions([
+          route(DA_NANG, HOI_AN),
+          route(AIRPORT, HOI_AN),
+          route(HUE, HOI_AN),
+          route(HOI_AN, DA_NANG),
+        ]),
+      ),
     ).toEqual(['Da Nang', 'Hoi An', 'Da Nang Airport', 'Hue']);
   });
 
@@ -48,8 +53,18 @@ describe('placeSuggestions', () => {
   });
 
   it('keeps two places of the same name once, as the list shows names only', () => {
-    expect(placeSuggestions([route(DA_NANG, HOI_AN), route(place('dn2', 'Da Nang'), HUE)])).toEqual(
-      ['Da Nang', 'Hoi An', 'Hue'],
-    );
+    expect(
+      namesOf(placeSuggestions([route(DA_NANG, HOI_AN), route(place('dn2', 'Da Nang'), HUE)])),
+    ).toEqual(['Da Nang', 'Hoi An', 'Hue']);
+  });
+
+  it('keeps the English name of each place and whether it is an airport, and nothing else of it', () => {
+    const airportVi = place('dad', 'Sân bay Đà Nẵng', true, 'Da Nang Airport');
+    const hoiAnVi = place('ha', 'Hội An', false, 'Hoi An');
+
+    expect(placeSuggestions([route(airportVi, hoiAnVi)])).toEqual([
+      { name: 'Sân bay Đà Nẵng', nameEn: 'Da Nang Airport', isAirport: true },
+      { name: 'Hội An', nameEn: 'Hoi An', isAirport: false },
+    ]);
   });
 });

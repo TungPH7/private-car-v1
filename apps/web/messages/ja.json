@@ -18,7 +18,15 @@
     "fewerPassengers": "人数を減らす",
     "morePassengers": "人数を増やす",
     "submit": "WhatsAppでメッセージ",
-    "opensInNewTab": "（新しいタブで開きます）"
+    "opensInNewTab": "（新しいタブで開きます）",
+    "message": {
+      "greeting": "こんにちは {brand}、専用車を予約したいです：",
+      "from": "• 出発地：{from}",
+      "to": "• 目的地：{to}",
+      "pickupTime": "• お迎え日時：{pickup}",
+      "flightNumber": "• 便名：",
+      "passengers": "• 人数：{passengers}"
+    }
   },
   "RouteDetails": {
     "includedTitle": "料金に含まれるもの",

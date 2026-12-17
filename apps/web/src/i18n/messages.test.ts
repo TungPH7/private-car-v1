@@ -27,7 +27,20 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
   );
 }
 
-const english = new Map(leaves(readMessages(defaultLocale)));
+/**
+ * The keys that only en.json has: the English summary line at the end of the WhatsApp message of the message bar (story
+ * "Thanh nhắn WhatsApp ở trang chủ" of the SPEC of PCAR-52). It is English on every page, for the owner to read
+ * whatever the language of the guest, so no other language translates it; the bar takes it from en.json on the server.
+ */
+const ENGLISH_ONLY_PREFIX = 'MessageBar.summary.';
+
+const allEnglish = leaves(readMessages(defaultLocale));
+const english = new Map(allEnglish);
+/** The keys every language has. */
+const translatedKeys = allEnglish
+  .map(([key]) => key)
+  .filter((key) => !key.startsWith(ENGLISH_ONLY_PREFIX))
+  .sort();
 
 // One value for every ICU argument the messages use, and a function for every tag of rich text, such as the highlighted
 // words of the H1 of the home page; an argument a message does not use is ignored.
@@ -47,6 +60,10 @@ const SAMPLE_VALUES = {
   // The airport pickup of a route page (Story PCAR-70): the name of the airport, and the number of a step.
   airport: 'Airport name',
   step: 1,
+  // The WhatsApp message of the message bar (Story PCAR-77): the time, the passengers, and the parts of the summary.
+  pickup: '15/12/2026 08:00',
+  passengers: '2',
+  details: 'Hue → Hoi An, 2 passengers',
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };
@@ -55,8 +72,10 @@ describe.each(locales)('messages/%s.json', (locale) => {
   const messages = readMessages(locale);
   const strings = new Map(leaves(messages));
 
-  test('has exactly the keys of en.json', () => {
-    expect([...strings.keys()].sort()).toEqual([...english.keys()].sort());
+  test('has exactly the keys of en.json, but the English-only ones', () => {
+    expect([...strings.keys()].sort()).toEqual(
+      locale === defaultLocale ? [...english.keys()].sort() : translatedKeys,
+    );
   });
 
   test('has no empty string, and keeps its text in Unicode NFC', () => {

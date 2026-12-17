@@ -18,7 +18,22 @@
     "fewerPassengers": "Fewer passengers",
     "morePassengers": "More passengers",
     "submit": "Message on WhatsApp",
-    "opensInNewTab": "(opens in a new tab)"
+    "opensInNewTab": "(opens in a new tab)",
+    "message": {
+      "greeting": "Hello {brand}, I'd like to book a private car:",
+      "from": "• From: {from}",
+      "to": "• To: {to}",
+      "pickupTime": "• Pickup time: {pickup}",
+      "flightNumber": "• Flight number: ",
+      "passengers": "• Passengers: {passengers}"
+    },
+    "summary": {
+      "request": "Private car request: {details}.",
+      "route": "{from} → {to}",
+      "routeFrom": "from {from}",
+      "routeTo": "to {to}",
+      "passengers": "{count, plural, one {# passenger} other {# passengers}}"
+    }
   },
   "RouteDetails": {
     "includedTitle": "What's included",
