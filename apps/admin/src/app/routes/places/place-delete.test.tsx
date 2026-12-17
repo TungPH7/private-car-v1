@@ -1,14 +1,15 @@
 import { delay, http, HttpResponse } from 'msw';
-import { Route, Routes, useLocation } from 'react-router';
+import { createMemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PlaceEditRoute } from './place-edit-route';
 import { PlaceListRoute } from './place-list-route';
 import { TopBar } from '@/components/shell/top-bar';
+import { adminPlacesKeys } from '@/features/places/api/places';
 import { configureApiAuth, resetApiAuth } from '@/lib/api/auth-bridge';
 import { DA_NANG_AIRPORT, DA_NANG_AIRPORT_ID, HAI_VAN_PASS_ID } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
-import { renderWithProviders, screen, waitFor, within } from '@/testing/render';
+import { renderWithProviders, renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
 
 // The delete area of the page of a place (ADM-ROUT04.17) and its message when routes use the place (ADM-ROUT04.18),
@@ -145,6 +146,45 @@ describe('the delete area of a place (ADM-ROUT04.17)', () => {
     await waitFor(() => expect(dialog()).not.toBeInTheDocument());
     expect(deleteButton()).toHaveFocus();
     expect(ids).toHaveLength(0);
+  });
+
+  it('does not load the deleted place again while Places loads, as its chunk does in the app', async () => {
+    captureDelete();
+    const loads: string[] = [];
+    // As src/app/routes.tsx: the Places page is a lazy route, so the page of the place stays while its chunk loads.
+    const router = createMemoryRouter(
+      [
+        { path: '/places/:placeId', element: <PlaceEditRoute /> },
+        {
+          path: '/places',
+          lazy: async () => {
+            await delay(100);
+            return { Component: PlaceListRoute };
+          },
+        },
+      ],
+      { initialEntries: [`/places/${HAI_VAN_PASS_ID}`] },
+    );
+    const { user, queryClient } = renderWithRouter(router);
+    await screen.findByRole('heading', { level: 1, name: 'Edit place: Hai Van Pass' });
+    server.use(
+      http.get(`*/v1/admin/places/${HAI_VAN_PASS_ID}`, () => {
+        loads.push(HAI_VAN_PASS_ID);
+        return HttpResponse.json({ code: 'RESOURCE_NOT_FOUND' }, { status: 404 });
+      }),
+    );
+    await user.click(deleteButton());
+
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Places' })).toBeInTheDocument();
+    expect(loads).toEqual([]);
+    // Once its page closed, the cache forgets it: a way back to its URL finds it gone.
+    await waitFor(() =>
+      expect(queryClient.getQueryData(adminPlacesKeys.detail(HAI_VAN_PASS_ID))).toBeUndefined(),
+    );
   });
 
   it('AC37 deletes a place no route uses, then opens Places with "Place deleted" on the status line', async () => {

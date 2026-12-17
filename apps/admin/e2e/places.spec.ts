@@ -7,8 +7,8 @@ import { signIn } from './support/sign-in';
 // docs/specs/PCAR-52/design.md): the item "Địa điểm" right under "Tuyến xe" in the Content group of the sidebar (AC38),
 // the list of the places with their airport badge, a new place saved in the 6 languages, and the checks that save
 // nothing (AC35, AC36), on a desktop and on a phone. The admin speaks Vietnamese here, as its owner does. The test that
-// adds a place is tagged @local: it writes to the api, and uses a name of its own, as no place can be deleted yet (the
-// Story "Xóa địa điểm"). The pickup through the admin and the web is e2e/place-pickup.spec.ts.
+// adds a place is tagged @local: it writes to the api, and uses a name of its own, as the place stays there. Deleting a
+// place is place-delete.spec.ts; the pickup through the admin and the web is e2e/place-pickup.spec.ts.
 
 const LANGUAGE_KEY = 'tungph7.i18n.lang'; // gitleaks:allow reason: the name of a localStorage key, not a secret
 const DESKTOP = { width: 1440, height: 900 };
@@ -220,7 +220,7 @@ test('AC35 adds a place with a name in the 6 languages, the airport mark and a s
   const errors = collectErrors(page);
   await openPlaces(page, baseURL);
   await page.getByRole('link', { name: 'Thêm địa điểm' }).click();
-  // A name of its own: the place stays in the api, which cannot delete a place yet.
+  // A name of its own: the place stays in the api.
   const name = `E2E sân bay ${String(Date.now())}`;
 
   await page.getByRole('switch', { name: 'Đây là sân bay' }).click();

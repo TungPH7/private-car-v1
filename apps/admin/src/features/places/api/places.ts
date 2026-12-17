@@ -1,4 +1,10 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { type ContentLocale } from '@/config/content-locales';
@@ -221,15 +227,23 @@ export function useSavePlace() {
   });
 }
 
-/** Deletes a place (ADM-ROUT04.17). Once deleted, the cache forgets it, and the list reloads. */
+/** Drops a deleted place from the cache, so a way back to its URL loads it and finds it gone. */
+export function forgetAdminPlace(queryClient: QueryClient, placeId: string): void {
+  queryClient.removeQueries({ queryKey: adminPlacesKeys.detail(placeId) });
+}
+
+/**
+ * Deletes a place (ADM-ROUT04.17). Once deleted, the list reloads. The page of the place forgets it once it closes
+ * (forgetAdminPlace): forgotten while the page still shows it, as while the chunk of Places loads, its query would
+ * load it again, and the api would answer 404.
+ */
 export function useDeletePlace() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deletePlace,
     // The delete area shows its own message of a failed delete, so no toast on top of it.
     meta: { skipGlobalError: true },
-    onSuccess: (_nothing, placeId) => {
-      queryClient.removeQueries({ queryKey: adminPlacesKeys.detail(placeId) });
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: adminPlacesKeys.list() });
     },
   });

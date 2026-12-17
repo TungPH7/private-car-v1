@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 
 import { paths } from '@/config/paths';
 import {
   type AdminPlace,
+  forgetAdminPlace,
   type RouteRef,
   routesUsingPlaceOf,
   useDeletePlace,
@@ -62,8 +64,18 @@ export function usePlaceDelete(place: AdminPlace) {
   // The routes that keep the place: the ones the page read, or the ones a 409 named when a route took it since.
   const [blockingRoutes, setBlockingRoutes] = useState<RouteRef[] | null>(null);
   const [errorKey, setErrorKey] = useState<DeleteErrorKey | null>(null);
+  const [deleted, setDeleted] = useState(false);
+  const queryClient = useQueryClient();
+  const placeId = place.id;
+
+  // Once deleted, the cache forgets the place when its page closes, not before (useDeletePlace).
+  useEffect(() => {
+    if (!deleted) return undefined;
+    return () => forgetAdminPlace(queryClient, placeId);
+  }, [deleted, queryClient, placeId]);
 
   function goToPlaces() {
+    setDeleted(true);
     void navigate(paths.places.getHref(), { state: PLACE_DELETED_STATE });
   }
 
