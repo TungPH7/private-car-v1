@@ -178,6 +178,7 @@ export const PLACE_ADMIN_PROFILE = {
 };
 
 export const DA_NANG_AIRPORT_ID = '01970000-0000-7000-8000-000000000104';
+export const HAI_VAN_PASS_ID = '01970000-0000-7000-8000-000000000105';
 
 /** `GET /api/v1/admin/places` (API Contract "Địa điểm của admin"): unpaged, in no particular order. */
 export const ADMIN_PLACES = {
@@ -202,7 +203,7 @@ export const ADMIN_PLACES = {
       routeCount: 1,
     },
     {
-      id: '01970000-0000-7000-8000-000000000105',
+      id: HAI_VAN_PASS_ID,
       names: {
         en: 'Hai Van Pass',
         vi: 'Đèo Hải Vân',
@@ -259,6 +260,24 @@ export const DA_NANG_AIRPORT = {
     },
   ],
   version: 4,
+  updatedAt: '2026-12-16T03:42:00Z',
+};
+
+/** `GET /api/v1/admin/places/{placeId}` of Hai Van Pass: a place no route uses, so it can be deleted (AC37). */
+export const HAI_VAN_PASS = {
+  id: HAI_VAN_PASS_ID,
+  isAirport: false,
+  image: null,
+  translations: {
+    en: { name: 'Hai Van Pass', description: null, airportPickup: null },
+    vi: { name: 'Đèo Hải Vân', description: null, airportPickup: null },
+    ko: { name: '하이반 고개', description: null, airportPickup: null },
+    zh: { name: '海云关', description: null, airportPickup: null },
+    ja: { name: 'ハイヴァン峠', description: null, airportPickup: null },
+    fr: { name: 'Col de Hai Van', description: null, airportPickup: null },
+  },
+  usedByRoutes: [],
+  version: 2,
   updatedAt: '2026-12-16T03:42:00Z',
 };
 

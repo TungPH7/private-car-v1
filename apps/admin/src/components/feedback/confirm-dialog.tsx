@@ -23,6 +23,7 @@ interface ConfirmDialogProps {
 // The confirmation of a step that cannot be undone, such as "Xóa địa điểm" (ADM-ROUT04.17): a native <dialog> opened
 // with showModal() over the dimmed page, as an alert dialog named by its question. Cancel has the focus when it opens;
 // the step is a .btn--danger. Focus, Tab, Esc and the return of the focus: useConfirmDialog.
+// Render it outside a .card: `.card > *` is position: relative, which pins a modal dialog to the top of the document.
 export function ConfirmDialog({
   open,
   title,

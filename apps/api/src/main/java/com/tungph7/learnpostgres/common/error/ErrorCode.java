@@ -190,7 +190,12 @@ public enum ErrorCode {
   // POST, PUT /api/v1/admin/routes: slug của một bản dịch đang là slug của tuyến khác ở cùng ngôn
   // ngữ, kể cả bản Nháp, hay lần lưu đua nhau bị UNIQUE (locale, slug) chặn. Body có locale và
   // slug, để admin báo lỗi ở ô slug của tab đó. Không gì được lưu.
-  ROUTE_SLUG_TAKEN(HttpStatus.CONFLICT, "Route slug already in use");
+  ROUTE_SLUG_TAKEN(HttpStatus.CONFLICT, "Route slug already in use"),
+
+  // ==== PCAR-52 Địa điểm của admin ==================================
+  // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
+  // tuyến (AC37). Body có routes: RouteRef[] để admin nêu tên các tuyến đó. Không gì đổi.
+  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is used by routes");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

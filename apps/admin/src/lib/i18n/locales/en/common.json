@@ -81,6 +81,9 @@
       "evening": "Good evening"
     },
     "savedAt": "Saved at {{time}} · the web updates in a few seconds",
+    "notice": {
+      "placeDeleted": "Place deleted"
+    },
     "viewOnWeb": "View on web (opens in a new tab)",
     "openMenu": "Open menu",
     "account": {
