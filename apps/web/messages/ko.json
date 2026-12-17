@@ -113,10 +113,14 @@
     "chat": "채팅 상담",
     "openMenu": "메뉴 열기",
     "closeMenu": "메뉴 닫기",
-    "menu": "메뉴"
+    "menu": "메뉴",
+    "mainMenu": "주 메뉴",
+    "routes": "노선"
   },
   "Footer": {
-    "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량."
+    "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량.",
+    "popularRoutes": "인기 노선",
+    "popularRoute": "{from}에서 {to}"
   },
   "ContactChannel": {
     "phone": "전화하기"

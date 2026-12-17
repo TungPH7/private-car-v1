@@ -159,6 +159,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | eyebrow | `--text-eyebrow` 13px | `--leading-eyebrow` 18px | `--tracking-eyebrow` .08em | 700 | Nhãn viết hoa như "Error 404" |
 | caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
 | card-title | `--text-card-title` 18px | `--leading-card-title` 24px | | 800 | Tên tuyến trên thẻ tuyến; 700 cho các tiêu đề H3 của trang tuyến (PCAR-52) |
+| menu-link | `--text-menu-link` 17px | `--leading-label` 20px | | 600 | Dòng của menu chính trong menu mobile, USR-HOME01.30 (PCAR-52) |
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
 | wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 

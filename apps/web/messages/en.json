@@ -113,10 +113,14 @@
     "chat": "Chat with us",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "mainMenu": "Main",
+    "routes": "Routes"
   },
   "Footer": {
-    "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh."
+    "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh.",
+    "popularRoutes": "Popular routes",
+    "popularRoute": "{from} to {to}"
   },
   "ContactChannel": {
     "phone": "Call"

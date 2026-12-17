@@ -149,6 +149,8 @@
     /* The name of a route card, and the H3 of the route page (PCAR-52) */
     --text-card-title: 1.125rem;
     --leading-card-title: 1.5rem;
+    /* A link of the main menu in the mobile menu, USR-HOME01.30 (PCAR-52) */
+    --text-menu-link: 1.0625rem;
 
     /* Spacing: 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 px */
     --space-1: 0.25rem;

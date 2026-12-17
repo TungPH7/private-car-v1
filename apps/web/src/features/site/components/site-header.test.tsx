@@ -7,8 +7,8 @@ import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
 // The header of the web (USR-HOME01.1, .2, .5, .6 of PCAR-8): the wordmark of the configuration, the language switcher,
-// and "Chat with us" to WhatsApp only when WhatsApp has a value (AC4, AC31). The main menu [3] has no item with a page
-// in this Epic, so it does not show (AC6). The locale-aware navigation of next-intl needs the App Router: a faithful
+// and "Chat with us" to WhatsApp only when WhatsApp has a value (AC4, AC31). The main menu [3] shows the items that have
+// a page, "Routes" from Epic PCAR-52, in the bar and in the mobile menu (AC15 of PCAR-52), and no other (AC6). The locale-aware navigation of next-intl needs the App Router: a faithful
 // stub stands in for it, as in the test of the language switcher.
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('~/i18n/navigation', () => ({
@@ -114,23 +114,55 @@ describe('<SiteHeader />', () => {
     expect(screen.getByRole('banner').innerHTML).not.toContain('wa.me');
   });
 
-  it('AC6 has no main menu, since no item of it has a page yet', () => {
+  it('AC15 holds the main menu with "Routes" between the wordmark and the group on the right', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    for (const item of ['Routes', 'Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
+    const banner = screen.getByRole('banner');
+    const nav = within(banner).getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Routes' })).toHaveAttribute('href', '/en/routes');
+    const wordmark = within(banner).getByRole('link', { name: 'Lantern Drivers' });
+    const theme = within(banner).getByRole('button', { name: 'Switch to dark mode' });
+    expect(wordmark.compareDocumentPosition(nav)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(nav.compareDocumentPosition(theme)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('AC15 marks "Routes" of the bar as the current page on the page of a route', () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" />);
+
+    const nav = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Routes' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('AC6 shows no item of the main menu whose page is not made yet', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+
+    for (const item of ['Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
       expect(screen.getByRole('banner')).not.toHaveTextContent(item);
     }
   });
 
-  it('AC6 links only to the home pages of the six languages, besides WhatsApp, in the bar and in the mobile menu', () => {
+  it('AC6 links only to the route list and the home pages of the six languages, besides WhatsApp, in the bar and in the mobile menu', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
     const hrefs = within(screen.getByRole('banner'))
       .getAllByRole('link', { hidden: true })
       .map((link) => link.getAttribute('href'));
-    // The bar: the wordmark, the six languages and WhatsApp; the closed mobile menu: the same again.
-    const bar = ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'];
+    // The bar: the wordmark, "Routes", the six languages and WhatsApp; the closed mobile menu: the same again.
+    const bar = [
+      '/en',
+      '/en/routes',
+      '/en',
+      '/vi',
+      '/ko',
+      '/zh',
+      '/ja',
+      '/fr',
+      'https://wa.me/15555550100',
+    ];
     expect(hrefs.sort()).toEqual([...bar, ...bar].sort());
   });
 
@@ -141,7 +173,10 @@ describe('<SiteHeader />', () => {
     };
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" routeSlugs={routeSlugs} />);
 
-    const lists = within(screen.getByRole('banner')).getAllByRole('list', { hidden: true });
+    // The two language lists, not the lists of the main menu.
+    const lists = within(screen.getByRole('banner'))
+      .getAllByRole('list', { hidden: true })
+      .filter((list) => list.closest('nav') === null);
     expect(lists).toHaveLength(2);
     for (const list of lists) {
       expect(

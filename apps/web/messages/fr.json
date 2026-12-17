@@ -113,10 +113,14 @@
     "chat": "Discuter avec nous",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
-    "menu": "Menu du site"
+    "menu": "Menu du site",
+    "mainMenu": "Menu principal",
+    "routes": "Trajets"
   },
   "Footer": {
-    "description": "Voitures privées avec chauffeurs locaux à Da Nang, Hoi An, Hué, Quang Tri et Quang Binh."
+    "description": "Voitures privées avec chauffeurs locaux à Da Nang, Hoi An, Hué, Quang Tri et Quang Binh.",
+    "popularRoutes": "Trajets populaires",
+    "popularRoute": "{from} à {to}"
   },
   "ContactChannel": {
     "phone": "Appeler"

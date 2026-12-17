@@ -1,0 +1,86 @@
+/* The main menu of the web (Epic PCAR-52): the links in the middle of the header from 900px (USR-HOME01.3,
+   `ld-header__nav` of the design of PCAR-8), and the rows of the mobile menu under 900px (USR-HOME01.30). */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+/* The page the visitor is in: the route list and every route page (AC15). */
+.link[aria-current='page'] {
+  color: var(--blue-text);
+}
+
+/* USR-HOME01.3: in the middle of the bar, from 900px only; links of 15px 600 in ink, --space-6 apart (--space-4 from
+   900px to 1199px, as the bar itself), each a touch target 44px high. */
+.bar {
+  margin-inline: auto;
+}
+
+.bar .list {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.bar .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+}
+
+.bar .link:hover {
+  color: var(--blue-text);
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .bar .list {
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 899px) {
+  .bar {
+    display: none;
+  }
+}
+
+/* USR-HOME01.30: the rows of the mobile menu, under the wordmark and "Close menu", before "Language": each row
+   --control-lg high, the text 17px 600 in ink, an arrow of 18px in ink-faint at its end, a line between the rows. */
+.menu .list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.menu .link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-lg);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-menu-link);
+  line-height: var(--leading-label);
+}
+
+.arrow {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--ink-faint);
+}

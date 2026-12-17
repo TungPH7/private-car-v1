@@ -388,6 +388,7 @@ describe('tokens of the routes and the message bar (PCAR-52)', () => {
     ],
     ['--text-card-title', '1.125rem', '1.125rem'],
     ['--leading-card-title', '1.5rem', '1.5rem'],
+    ['--text-menu-link', '1.0625rem', '1.0625rem'],
     ['--stepper-btn', '2rem', '2rem'],
     ['--contactbar-h', '4rem', '4rem'],
   ])(
