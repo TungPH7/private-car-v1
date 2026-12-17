@@ -20,6 +20,21 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items.map((item) => item.to)).toEqual(['/routes']);
   });
 
+  it('AC38 puts Places right under Routes in the Content group, for an account that manages both', () => {
+    const groups = visibleNavGroups((module) => module === 'route' || module === 'place');
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/routes', 'nav.routes', 'route'],
+      ['/places', 'nav.places', 'mapPin'],
+    ]);
+  });
+
+  it('shows Places only to an account with a permission of the place module', () => {
+    const groups = visibleNavGroups((module) => module === 'place');
+
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/places']);
+  });
+
   it('hides a group, label included, until it has a first item the account may open (AC10)', () => {
     expect(
       visibleNavGroups(EVERY_MODULE, [
@@ -34,5 +49,11 @@ describe('the navigation of the sidebar', () => {
     expect(navItemAt('/settings/holiday-theme/')?.labelKey).toBe('nav.holidayTheme');
     expect(navItemAt('/routes')?.labelKey).toBe('nav.routes');
     expect(navItemAt('/login')).toBeUndefined();
+  });
+
+  it('gives a child page the item of its parent, such as the form of a place under Places', () => {
+    expect(navItemAt('/places/new')?.labelKey).toBe('nav.places');
+    expect(navItemAt('/places/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10')?.labelKey).toBe('nav.places');
+    expect(navItemAt('/placesx')).toBeUndefined();
   });
 });

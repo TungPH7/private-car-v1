@@ -68,6 +68,39 @@ describe('Sidebar', () => {
     );
   });
 
+  it('AC38 lists Places right under Routes for an account that manages both', () => {
+    renderSidebar(null, (module) => module === 'route' || module === 'place');
+
+    const content = screen.getByRole('group', { name: 'Content' });
+    expect(
+      within(content)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Routes', '/routes'],
+      ['Places', '/places'],
+    ]);
+  });
+
+  it('keeps the item of a page current on its child pages, as aria-current="true" (ADM-ROUT01.1)', () => {
+    renderWithProviders(
+      <Sidebar brandName="Lantern Drivers" account={null} hasModule={() => true} />,
+      { route: '/places/new' },
+    );
+
+    expect(screen.getByRole('link', { name: 'Places' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'Routes' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks the item of the page in view as aria-current="page"', () => {
+    renderWithProviders(
+      <Sidebar brandName="Lantern Drivers" account={null} hasModule={() => true} />,
+      { route: '/places' },
+    );
+
+    expect(screen.getByRole('link', { name: 'Places' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('speaks the language of the admin', async () => {
     await testI18n.changeLanguage('vi');
     renderSidebar();

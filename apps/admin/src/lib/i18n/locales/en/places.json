@@ -1,0 +1,89 @@
+{
+  "title": "Places",
+  "description": "Cities, airports and sights used by the routes. Enter each place once, in all 6 languages.",
+  "add": "Add place",
+  "list": {
+    "title": "Place list",
+    "loading": "Loading the places"
+  },
+  "airport": "Airport",
+  "usage": {
+    "none": "Not used",
+    "count_one": "Used by {{count}} route",
+    "count_other": "Used by {{count}} routes"
+  },
+  "empty": {
+    "title": "No places yet",
+    "description": "Add the cities, airports and sights you drive through; then build routes from them."
+  },
+  "errors": {
+    "loadFailed": "The places did not load. Check the network, then try again.",
+    "retry": "Try again"
+  },
+  "form": {
+    "back": "Places",
+    "addTitle": "Add place",
+    "editTitle": "Edit place: {{name}}",
+    "editFallback": "Edit place",
+    "loading": "Loading the place",
+    "loadFailed": "The place did not load. Check the network, then try again.",
+    "notFound": "This place does not exist. It may have been deleted.",
+    "general": "General",
+    "isAirport": "This is an airport",
+    "isAirportHint": "Routes from this airport get the Airport pickup badge and section, and the message bar of the home page asks for the flight number.",
+    "airportOffWarning": "The routes from here will lose the Airport pickup badge and section.",
+    "content": "Content by language",
+    "tabStatus": {
+      "complete": "Named",
+      "incomplete": "No name yet"
+    },
+    "name": "Place name",
+    "namePlaceholder": "For example Da Nang Airport",
+    "descriptionLabel": "Short description (optional)",
+    "descriptionPlaceholder": "Shown under the name when the place is a stop of a route.",
+    "pickup": {
+      "legend": "Airport pickup",
+      "hint": "Shown on the page of every route from this airport. Fill in all 3 items, or leave all 3 empty.",
+      "whereDriverWaits": "Where the driver waits",
+      "howLongWeWait": "How long we wait",
+      "ifFlightIsLate": "If the flight is late"
+    },
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "summary": {
+    "title_one": "{{count}} error, nothing saved.",
+    "title_other": "{{count}} errors, nothing saved.",
+    "item": "{{language}}, {{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "nameRequired": "Enter the name in {{language}}.",
+    "nameTooLong": "A name has at most {{max, number}} characters.",
+    "descriptionTooLong": "A short description has at most {{max, number}} characters.",
+    "pickupIncomplete": "Fill in all 3 items, or clear the text of this language.",
+    "pickupTooLong": "Each item has at most {{max, number}} characters.",
+    "invalid": "Some data is not valid. Reload the page, then try again."
+  },
+  "languages": {
+    "en": "English",
+    "vi": "Vietnamese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "fr": "French"
+  },
+  "inLanguage": {
+    "en": "English",
+    "vi": "Vietnamese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "fr": "French"
+  },
+  "saveErrors": {
+    "failed": "The place was not saved. Check the network, then press Save again.",
+    "forbidden": "This account may not edit places.",
+    "conflict": "This place was saved elsewhere after you opened the form, so it was not saved. Reload it to see the new version, then edit it again.",
+    "reload": "Reload the place"
+  }
+}

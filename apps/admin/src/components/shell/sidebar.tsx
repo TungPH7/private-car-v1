@@ -1,13 +1,13 @@
 import { type ReactNode, useId } from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 
 import { Icon } from '@/components/icon/icon';
 import { paths } from '@/config/paths';
 
 import { DarkModeSwitch } from './dark-mode-switch';
-import { type ShellNavGroup, visibleNavGroups } from './shell-nav';
+import { navMatch, type ShellNavGroup, visibleNavGroups } from './shell-nav';
 
 interface SidebarProps {
   /** The brand of the wordmark, from the site settings of the api. */
@@ -51,6 +51,7 @@ function NavGroup({ group }: { group: ShellNavGroup }) {
   const { t } = useTranslation();
   // The sidebar renders twice, in the page and in the drawer: the id of the label must be unique to each.
   const labelId = useId();
+  const { pathname } = useLocation();
 
   return (
     <div className="nav-group" role="group" aria-labelledby={labelId}>
@@ -58,8 +59,14 @@ function NavGroup({ group }: { group: ShellNavGroup }) {
         {t(group.labelKey)}
       </span>
       {group.items.map((item) => (
-        // NavLink sets aria-current="page" on the item of the page in view, which .nav-item paints.
-        <NavLink key={item.id} className="nav-item" to={item.to}>
+        // NavLink sets aria-current on the item of the page in view, which .nav-item paints: "page" on its own page,
+        // "true" on a child page, such as the form of a place under Places (ADM-ROUT01.1).
+        <NavLink
+          key={item.id}
+          className="nav-item"
+          to={item.to}
+          aria-current={navMatch(pathname, item.to) === 'child' ? 'true' : 'page'}
+        >
           <Icon name={item.icon} className="nav-item__icon" />
           <span className="nav-item__text">{t(item.labelKey)}</span>
         </NavLink>

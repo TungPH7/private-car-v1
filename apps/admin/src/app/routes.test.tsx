@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/app/routes';
 import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
-import { ROUTE_ADMIN_PROFILE } from '@/testing/api-fixtures';
+import {
+  DA_NANG_AIRPORT_ID,
+  PLACE_ADMIN_PROFILE,
+  ROUTE_ADMIN_PROFILE,
+} from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
@@ -261,6 +265,84 @@ describe('routes of the admin', () => {
       signedIn();
 
       const { router } = renderAt('/routes');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the Places page (ADM-ROUT03) and the form of a place (ADM-ROUT04)', () => {
+    function managesPlaces() {
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(PLACE_ADMIN_PROFILE)));
+    }
+
+    it('AC35 opens at /places for an account that manages the places, with its title, Add place and its list', async () => {
+      signedIn();
+      managesPlaces();
+
+      renderAt('/places');
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Places' })).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Cities, airports and sights used by the routes. Enter each place once, in all 6 languages.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Add place' })).toHaveAttribute(
+        'href',
+        '/places/new',
+      );
+      expect(await screen.findByRole('list', { name: 'Place list' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Places')).toBeInTheDocument();
+    });
+
+    it('AC38 lists Places in the Content group, marked as the page in view', async () => {
+      signedIn();
+      managesPlaces();
+
+      renderAt('/places');
+
+      await screen.findByRole('heading', { level: 1, name: 'Places' });
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(within(navigation).getByRole('group', { name: 'Content' })).toHaveTextContent(
+        'Places',
+      );
+      expect(within(navigation).getByRole('link', { name: 'Places' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('opens the empty form of a new place at /places/new, under the item Places', async () => {
+      signedIn();
+      managesPlaces();
+
+      renderAt('/places/new');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Add place' }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Places', current: true })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Places')).toBeInTheDocument();
+    });
+
+    it('opens the form of a saved place at /places/:placeId, named in its title', async () => {
+      signedIn();
+      managesPlaces();
+
+      renderAt(`/places/${DA_NANG_AIRPORT_ID}`);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Edit place: Da Nang Airport' }),
+      ).toBeInTheDocument();
+    });
+
+    it('sends an account that does not manage the places to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/places');
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'No access' }),

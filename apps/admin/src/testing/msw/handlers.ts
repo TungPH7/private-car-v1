@@ -1,11 +1,15 @@
 import { http, HttpResponse } from 'msw';
 
 import {
+  ADMIN_PLACES,
   ADMIN_PROFILE,
   ADMIN_ROUTES,
+  DA_NANG_AIRPORT,
+  DA_NANG_AIRPORT_ID,
   apiTokenPair,
   HOLIDAY_THEMES,
   holidayThemeSelection,
+  savedPlace,
   SITE_SETTINGS,
 } from '@/testing/api-fixtures';
 
@@ -26,6 +30,20 @@ export const handlers = [
   }),
   http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
   http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
+  http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),
+  http.post('*/v1/admin/places', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedPlace>[1];
+    const id = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77';
+    return HttpResponse.json(savedPlace(id, body), {
+      status: 201,
+      headers: { Location: `/api/v1/admin/places/${id}` },
+    });
+  }),
+  http.put('*/v1/admin/places/:placeId', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedPlace>[1] & { version: number };
+    return HttpResponse.json(savedPlace(String(params['placeId']), body, body.version + 1));
+  }),
   // Not the API: Caddy, or the dev server, answers it (src/config/runtime-config.ts).
   http.get('*/runtime-config.json', () => HttpResponse.json({ webUrl: 'http://localhost:3000' })),
 ];

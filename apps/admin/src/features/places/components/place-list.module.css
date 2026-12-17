@@ -1,0 +1,107 @@
+/* The place list of the Places page (ADM-ROUT03.5–.9). The card, the rows, the pills, the buttons and the skeleton are
+   those of components.css; this module lays a row out. Colours and sizes come from tokens.css. */
+
+/* ADM-ROUT03.6–.8 from 761px: one line, image and name | airport badge | number of routes. The badge and the number
+   have a fixed width, so the columns of all rows line up. */
+.rows {
+  --rows-columns: minmax(0, 1fr) 120px 150px;
+}
+
+.rows > li {
+  grid-template-areas: 'place airport usage';
+}
+
+.place {
+  display: flex;
+  grid-area: place;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ADM-ROUT03.6: 48 × 36px, a pin on card-3 while the place has no image to show. */
+.thumbnail {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--card-3);
+  color: var(--muted);
+}
+
+.thumbnailIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The name, then its name in the other language of the admin. A long name wraps rather than pushing the columns. */
+.names {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ADM-ROUT03.7: the plane icon in place of the dot of the pill. */
+.airport {
+  grid-area: airport;
+  justify-self: start;
+}
+
+.airport::before {
+  display: none;
+}
+
+.airportIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ADM-ROUT03.8 at the end of the row. */
+.usage {
+  grid-area: usage;
+  justify-self: end;
+}
+
+/* ADM-ROUT03.9: "No places yet" in place of the list. */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.emptyAction {
+  margin-top: 8px;
+}
+
+.emptyIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Below 761px: each place a stacked block, as in ADM-ROUT01. */
+@media (max-width: 760px) {
+  .rows > li {
+    grid-template-areas:
+      'place'
+      'airport'
+      'usage';
+  }
+
+  .usage {
+    justify-self: start;
+  }
+
+  .emptyAction {
+    width: 100%;
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Địa điểm",
+  "description": "Thành phố, sân bay và điểm tham quan dùng cho các tuyến. Mỗi địa điểm nhập một lần, ở cả 6 ngôn ngữ.",
+  "add": "Thêm địa điểm",
+  "list": {
+    "title": "Danh sách địa điểm",
+    "loading": "Đang tải danh sách địa điểm"
+  },
+  "airport": "Sân bay",
+  "usage": {
+    "none": "Chưa dùng",
+    "count_one": "Dùng ở {{count}} tuyến",
+    "count_other": "Dùng ở {{count}} tuyến"
+  },
+  "empty": {
+    "title": "Chưa có địa điểm nào",
+    "description": "Thêm các thành phố, sân bay và điểm tham quan bạn đi qua; rồi tạo tuyến từ chúng."
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được danh sách địa điểm. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "form": {
+    "back": "Địa điểm",
+    "addTitle": "Thêm địa điểm",
+    "editTitle": "Sửa địa điểm: {{name}}",
+    "editFallback": "Sửa địa điểm",
+    "loading": "Đang tải địa điểm",
+    "loadFailed": "Chưa tải được địa điểm. Kiểm tra mạng rồi thử lại.",
+    "notFound": "Không có địa điểm này. Có thể nó đã bị xóa.",
+    "general": "Thông tin chung",
+    "isAirport": "Đây là sân bay",
+    "isAirportHint": "Tuyến đi từ sân bay này có nhãn Đón sân bay, đoạn Đón sân bay, và thanh nhắn tin ở trang chủ hỏi số hiệu chuyến bay.",
+    "airportOffWarning": "Các tuyến đi từ đây sẽ mất nhãn và đoạn Đón sân bay.",
+    "content": "Nội dung theo ngôn ngữ",
+    "tabStatus": {
+      "complete": "Đã có tên",
+      "incomplete": "Chưa có tên"
+    },
+    "name": "Tên địa điểm",
+    "namePlaceholder": "Ví dụ Sân bay Đà Nẵng",
+    "descriptionLabel": "Mô tả ngắn (không bắt buộc)",
+    "descriptionPlaceholder": "Hiện dưới tên khi địa điểm là điểm dừng của một tuyến.",
+    "pickup": {
+      "legend": "Đón sân bay",
+      "hint": "Hiện ở trang của mọi tuyến đi từ sân bay này. Nhập đủ 3 mục, hay để trống cả 3.",
+      "whereDriverWaits": "Tài xế đợi ở đâu",
+      "howLongWeWait": "Chờ bao lâu",
+      "ifFlightIsLate": "Chuyến bay trễ thì sao"
+    },
+    "save": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "summary": {
+    "title_one": "Có {{count}} lỗi, chưa lưu.",
+    "title_other": "Có {{count}} lỗi, chưa lưu.",
+    "item": "{{language}}, {{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "nameRequired": "Nhập tên {{language}}.",
+    "nameTooLong": "Tên dài tối đa {{max, number}} ký tự.",
+    "descriptionTooLong": "Mô tả ngắn dài tối đa {{max, number}} ký tự.",
+    "pickupIncomplete": "Nhập đủ cả 3 mục, hay xóa hết chữ của ngôn ngữ này.",
+    "pickupTooLong": "Mỗi mục dài tối đa {{max, number}} ký tự.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "languages": {
+    "en": "Tiếng Anh",
+    "vi": "Tiếng Việt",
+    "ko": "Tiếng Hàn",
+    "zh": "Tiếng Trung",
+    "ja": "Tiếng Nhật",
+    "fr": "Tiếng Pháp"
+  },
+  "inLanguage": {
+    "en": "tiếng Anh",
+    "vi": "tiếng Việt",
+    "ko": "tiếng Hàn",
+    "zh": "tiếng Trung",
+    "ja": "tiếng Nhật",
+    "fr": "tiếng Pháp"
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được địa điểm. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa địa điểm.",
+    "conflict": "Địa điểm này vừa được lưu ở nơi khác sau khi bạn mở form, nên chưa lưu. Tải lại để xem bản mới rồi sửa lại.",
+    "reload": "Tải lại địa điểm"
+  }
+}

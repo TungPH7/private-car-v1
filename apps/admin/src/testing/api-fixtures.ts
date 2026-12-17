@@ -126,3 +126,126 @@ export const ROUTE_ADMIN_PROFILE = {
     ],
   },
 };
+
+/** `GET /v1/users/me` of an ADMIN who manages the places: place:manage, as V22 of the api grants it. */
+export const PLACE_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'place:manage',
+        module: 'place',
+        method: 'PUT',
+        path: '/api/v1/admin/places/{placeId}',
+      },
+    ],
+  },
+};
+
+export const DA_NANG_AIRPORT_ID = '01970000-0000-7000-8000-000000000104';
+
+/** `GET /api/v1/admin/places` (API Contract "Địa điểm của admin"): unpaged, in no particular order. */
+export const ADMIN_PLACES = {
+  places: [
+    {
+      id: '01970000-0000-7000-8000-000000000102',
+      names: { en: 'Hoi An', vi: 'Hội An', ko: '호이안', zh: '会安', ja: 'ホイアン', fr: 'Hoi An' },
+      isAirport: false,
+      routeCount: 3,
+    },
+    {
+      id: DA_NANG_AIRPORT_ID,
+      names: {
+        en: 'Da Nang Airport',
+        vi: 'Sân bay Đà Nẵng',
+        ko: '다낭공항',
+        zh: '岘港机场',
+        ja: 'ダナン空港',
+        fr: 'Aéroport de Da Nang',
+      },
+      isAirport: true,
+      routeCount: 1,
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000105',
+      names: {
+        en: 'Hai Van Pass',
+        vi: 'Đèo Hải Vân',
+        ko: '하이반 고개',
+        zh: '海云关',
+        ja: 'ハイヴァン峠',
+        fr: 'Col de Hai Van',
+      },
+      isAirport: false,
+      routeCount: 0,
+    },
+  ],
+};
+
+/** The pickup text of Da Nang Airport, the same in each language here. */
+export const DA_NANG_PICKUP = {
+  whereDriverWaits: 'Your driver waits at the arrivals exit.',
+  howLongWeWait: 'We wait free of charge for up to 60 minutes.',
+  ifFlightIsLate: 'We follow your flight number.',
+};
+
+/** `GET /api/v1/admin/places/{placeId}` of Da Nang Airport: an airport with its pickup in English only, used by a route. */
+export const DA_NANG_AIRPORT = {
+  id: DA_NANG_AIRPORT_ID,
+  isAirport: true,
+  image: null,
+  translations: {
+    en: { name: 'Da Nang Airport', description: null, airportPickup: DA_NANG_PICKUP },
+    vi: { name: 'Sân bay Đà Nẵng', description: 'Cửa ngõ miền Trung.', airportPickup: null },
+    ko: { name: '다낭공항', description: null, airportPickup: null },
+    zh: { name: '岘港机场', description: null, airportPickup: null },
+    ja: { name: 'ダナン空港', description: null, airportPickup: null },
+    fr: { name: 'Aéroport de Da Nang', description: null, airportPickup: null },
+  },
+  usedByRoutes: [
+    {
+      id: '01970000-0000-7000-8000-000000000204',
+      origin: {
+        en: 'Da Nang Airport',
+        vi: 'Sân bay Đà Nẵng',
+        ko: '다낭공항',
+        zh: '岘港机场',
+        ja: 'ダナン空港',
+        fr: 'Aéroport de Da Nang',
+      },
+      destination: {
+        en: 'Hoi An',
+        vi: 'Hội An',
+        ko: '호이안',
+        zh: '会安',
+        ja: 'ホイアン',
+        fr: 'Hoi An',
+      },
+    },
+  ],
+  version: 4,
+  updatedAt: '2026-12-16T03:42:00Z',
+};
+
+/** The AdminPlace the api answers a POST or PUT with: the body it was sent, saved as `id`. */
+export function savedPlace(
+  id: string,
+  body: {
+    isAirport: boolean;
+    translations: Record<string, unknown>;
+  },
+  version = 0,
+  updatedAt = '2026-12-17T03:42:00Z',
+) {
+  return {
+    id,
+    isAirport: body.isAirport,
+    image: null,
+    translations: body.translations,
+    usedByRoutes: [],
+    version,
+    updatedAt,
+  };
+}
