@@ -43,6 +43,8 @@ describe('getAdminRoutes', () => {
     expect(routes[1]).toMatchObject({
       origin: { vi: 'Đà Nẵng' },
       destination: { vi: 'Hội An' },
+      distanceKm: 30,
+      durationMinutes: 45,
       prices: [{ vehicleType: 'seat-4', vnd: 800000 }],
       isVisible: false,
       publishedLocales: ['en'],

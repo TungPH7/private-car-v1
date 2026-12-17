@@ -48,6 +48,8 @@ class AdminRouteServiceTest {
             1,
             Map.of("en", "Hue"),
             Map.of("en", "Hoi An"),
+            30,
+            45,
             List.of(),
             false,
             List.of(),

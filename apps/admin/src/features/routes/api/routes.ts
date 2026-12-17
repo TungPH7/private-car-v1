@@ -40,6 +40,9 @@ const adminRouteListItemSchema = z.object({
   position: z.number().int(),
   origin: localizedNameSchema,
   destination: localizedNameSchema,
+  // ADM-ROUT01.8: "120 km · 3 giờ" under the name of the route.
+  distanceKm: z.number().int().nonnegative(),
+  durationMinutes: z.number().int().nonnegative(),
   prices: z.array(
     z.object({
       vehicleType: z.enum([VEHICLE_TYPE.seat4, VEHICLE_TYPE.seat7]),
