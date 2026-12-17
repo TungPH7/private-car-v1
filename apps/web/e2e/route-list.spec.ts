@@ -19,7 +19,8 @@ import {
 // the time and the distance, the "Airport pickup" badge and the price of each car (AC13); prices in VND as the language
 // writes them and about how much in USD (AC24), VND only with no exchange rate (AC25); a page of 200 that says there is
 // no route yet, with the chat buttons, when the language has none (AC14); and the last list the web read when the api
-// stops answering (AC22). The noindex, sitemap and hreflang of AC14 are Story PCAR-72.
+// stops answering (AC22). The noindex, sitemap and hreflang of AC14 are Story PCAR-72; the footer of AC14, with no
+// column "Popular routes", and its column with the routes of the stub (AC15), are Story PCAR-75.
 //
 // The tests on the seed are tagged @local: they need an api with the data of the dev profile (PCAR-61), which the apps
 // this machine starts have. The others run on a web of their own, on a stub api the test drives.
@@ -362,6 +363,52 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
       ['Call', 'tel:+15555550102'],
     ]);
     await expect(main.getByRole('region', { name: "Can't find your route?" })).toHaveCount(0);
+  });
+
+  test('AC14 with no visible route in the language, the footer has no column "Popular routes"', async ({
+    page,
+  }) => {
+    api?.setRouteListMode({
+      kind: 'answer',
+      bodyOf: (locale) => routeList(locale, 26_000, []),
+    });
+    await revalidateRoutes(page);
+    await expect
+      .poll(
+        async () => {
+          await page.goto(`${WEB_URL}/en/routes`);
+          return page.getByText('No routes yet').count();
+        },
+        { timeout: 30_000, intervals: [1_000] },
+      )
+      .toBe(1);
+
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole('navigation')).toHaveCount(0);
+    await expect(footer.getByText('Popular routes')).toHaveCount(0);
+    // "Routes" of the main menu stays: the route list answers 200 (AC15).
+    await expect(
+      page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
+    ).toHaveText(['Routes']);
+  });
+
+  test('AC15 with two visible routes, the footer of every page lists both in a column "Popular routes"', async ({
+    page,
+  }) => {
+    api?.setRouteListMode({ kind: 'answer', bodyOf: twoRoutes(26_000) });
+    await revalidateRoutes(page);
+    await expectCards(page, '/en/routes', ['Hue → Hoi An', 'Hoi An → Hue']);
+
+    for (const path of ['/en', '/en/routes']) {
+      await page.goto(`${WEB_URL}${path}`);
+      await expect(
+        page
+          .getByRole('contentinfo')
+          .getByRole('navigation', { name: 'Popular routes' })
+          .getByRole('link'),
+      ).toHaveText(['Hue to Hoi An', 'Hoi An to Hue']);
+    }
   });
 
   test('AC22 when the api stops answering, the page answers 200 with the last list the web read', async ({

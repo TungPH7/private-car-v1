@@ -113,10 +113,14 @@
     "chat": "チャットで相談",
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
-    "menu": "メニュー"
+    "menu": "メニュー",
+    "mainMenu": "メインメニュー",
+    "routes": "ルート"
   },
   "Footer": {
-    "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。"
+    "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。",
+    "popularRoutes": "人気のルート",
+    "popularRoute": "{from}から{to}"
   },
   "ContactChannel": {
     "phone": "電話する"

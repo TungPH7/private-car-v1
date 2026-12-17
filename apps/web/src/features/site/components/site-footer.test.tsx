@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { type Locale } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
+import { type PopularRoute } from '~/features/site/model/popular-routes';
 import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
 // The footer of the web (USR-HOME01.14, USR-HOME01.15, USR-HOME01.19 of PCAR-8): the brand block, the chat buttons and
 // the copyright line, every brand value from the configuration (AC30), and no button for a channel with no value
-// (AC31).
+// (AC31). Epic PCAR-52 adds the column "Popular routes" (USR-HOME01.16): the routes the layout picks, each linked to its
+// page with the text of the SEO section of the SPEC, and no column at all when there is none (AC14, AC15).
 
 // AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
@@ -144,5 +147,107 @@ describe('<SiteFooter />', () => {
 
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('AC15 has a column named "Popular routes", with a link to the page of each route, in the order given', () => {
+    const routes: PopularRoute[] = [
+      { slug: 'da-nang-airport-to-hoi-an', from: 'Da Nang Airport', to: 'Hoi An' },
+      { slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' },
+    ];
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={allChannels}
+        popularRoutes={routes}
+        year={2027}
+      />,
+    );
+
+    const column = within(screen.getByRole('contentinfo')).getByRole('navigation', {
+      name: 'Popular routes',
+    });
+    // Its name is the aria-label as written: a name taken from the label would be its upper case in Chrome.
+    expect(column).toHaveAttribute('aria-label', 'Popular routes');
+    expect(within(column).getByText('Popular routes')).toBeVisible();
+    const links = within(column).getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Da Nang Airport to Hoi An', '/en/routes/da-nang-airport-to-hoi-an'],
+      ['Hue to Hoi An', '/en/routes/hue-to-hoi-an'],
+    ]);
+  });
+
+  it('AC15 writes the column and the text of each link in the language of the page', () => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[
+          { slug: 'san-bay-da-nang-di-hoi-an', from: 'Sân bay Đà Nẵng', to: 'Hội An' },
+        ]}
+        year={2027}
+      />,
+      { locale: 'vi' },
+    );
+
+    const column = screen.getByRole('navigation', { name: 'Tuyến phổ biến' });
+    expect(within(column).getByRole('link', { name: 'Sân bay Đà Nẵng đi Hội An' })).toHaveAttribute(
+      'href',
+      '/vi/routes/san-bay-da-nang-di-hoi-an',
+    );
+  });
+
+  it.each<[Locale, string]>([
+    ['fr', 'Hue à Hoi An'],
+    ['ko', 'Hue에서 Hoi An'],
+    ['ja', 'HueからHoi An'],
+    ['zh', 'Hue到Hoi An'],
+  ])('AC15 in %s, writes the link of a route with the pattern of its language', (locale, text) => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[{ slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' }]}
+        year={2027}
+      />,
+      { locale },
+    );
+
+    expect(screen.getByRole('link', { name: text })).toHaveAttribute(
+      'href',
+      `/${locale}/routes/hue-to-hoi-an`,
+    );
+  });
+
+  it('AC15 puts the column after the brand block, and keeps the outline of the page: no heading', () => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[{ slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' }]}
+        year={2027}
+      />,
+    );
+
+    const description = screen.getByText(
+      'Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh.',
+    );
+    const column = screen.getByRole('navigation', { name: 'Popular routes' });
+    expect(description.compareDocumentPosition(column)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+
+  it('AC14 has no column "Popular routes" when no route shows in the language of the page', () => {
+    renderWithProviders(
+      <SiteFooter brandName="Lantern Drivers" contactLinks={[]} popularRoutes={[]} year={2027} />,
+    );
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.queryByText('Popular routes')).not.toBeInTheDocument();
+  });
+
+  it('AC14 has no column "Popular routes" when the layout gives no routes', () => {
+    renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 });

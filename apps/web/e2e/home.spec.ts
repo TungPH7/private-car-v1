@@ -214,7 +214,7 @@ test.describe('AC2 the home page on a desktop', () => {
   test.describe.configure({ timeout: 120_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('AC2 shows the header with no main menu, a full-width hero with its text in the 1200px column, then the footer', async ({
+  test('AC2 shows the header with its main menu, a full-width hero with its text in the 1200px column, then the footer', async ({
     page,
   }) => {
     await openWithChat(page);
@@ -224,7 +224,10 @@ test.describe('AC2 the home page on a desktop', () => {
     await expect(banner.getByRole('button', { name: /Switch to (dark|light) mode/ })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Open menu' })).toBeHidden();
-    await expect(banner.getByRole('navigation')).toHaveCount(0);
+    // The main menu shows from 900px, with "Routes" since Epic PCAR-52 (AC15 of PCAR-52).
+    await expect(banner.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
+      'Routes',
+    ]);
 
     // Edge to edge and one screen tall.
     const hero = page.locator('main section').first();

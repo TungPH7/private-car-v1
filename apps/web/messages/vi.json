@@ -113,10 +113,14 @@
     "chat": "Chat với chúng tôi",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
-    "menu": "Menu của trang"
+    "menu": "Menu của trang",
+    "mainMenu": "Menu chính",
+    "routes": "Tuyến xe"
   },
   "Footer": {
-    "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình."
+    "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình.",
+    "popularRoutes": "Tuyến phổ biến",
+    "popularRoute": "{from} đi {to}"
   },
   "ContactChannel": {
     "phone": "Gọi điện"

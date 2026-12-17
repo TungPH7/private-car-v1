@@ -4,7 +4,9 @@ import { test } from './support/fixtures';
 
 // The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
 // the WhatsApp of the configuration and does not show when WhatsApp has no value (AC4, AC31); every internal link of
-// the header and the footer answers 200, and no item of a page not made yet shows (AC6). These tests read the api the
+// the header and the footer answers 200, and no item of a page not made yet shows (AC6). Since Epic PCAR-52 (Story
+// PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show; their
+// own tests are in main-menu.spec.ts (AC15 of PCAR-52). These tests read the api the
 // web reads, so they hold whatever its channels are; the cases with and without WhatsApp on chosen values run on a stub
 // api, in site-settings.spec.ts.
 
@@ -18,9 +20,8 @@ const API_HEADERS: Record<string, string> =
     ? { authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` }
     : {};
 
-/** The items of pages that do not exist yet in this Epic (AC6). */
+/** The items of pages that do not exist yet (AC6). */
 const PAGES_NOT_MADE = [
-  'Routes',
   'Day trips',
   'Fleet',
   'Reviews',
@@ -32,7 +33,6 @@ const PAGES_NOT_MADE = [
   'Cancellation',
   'Privacy',
   'Terms',
-  'Popular routes',
 ];
 
 interface Settings {
@@ -88,6 +88,9 @@ test.describe('AC6 links of the header and the footer', () => {
     page,
     request,
   }) => {
+    // Since Epic PCAR-52 the links include the route list and up to five route pages, each compiled on its first
+    // request by the dev server.
+    test.setTimeout(120_000);
     await page.goto('/en');
 
     // The rows of the language list are links too, in the HTML even while the list is closed.
@@ -106,7 +109,10 @@ test.describe('AC6 links of the header and the footer', () => {
   test('AC6 the header and the footer show no item of a page not made yet', async ({ page }) => {
     await page.goto('/en');
 
-    await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0);
+    // The main menu holds "Routes" only, the one item with a page (AC15 of PCAR-52).
+    await expect(
+      page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
+    ).toHaveText(['Routes']);
     for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
       for (const item of PAGES_NOT_MADE) {
         await expect(region.getByRole('link', { name: item, exact: true })).toHaveCount(0);

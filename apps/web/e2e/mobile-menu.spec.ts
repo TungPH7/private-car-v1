@@ -5,7 +5,8 @@ import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './support/header-fit';
 
 // The mobile menu of the web (Story PCAR-22 of PCAR-8, USR-HOME01.7): on a phone, "Open menu" opens a modal menu with
-// the language list, the theme switch and "Chat with us", and no link to a page (AC3, AC6); the close button or Escape
+// the language list, the theme switch and "Chat with us", and no link to a page not made yet (AC3, AC6): since Epic
+// PCAR-52 (Story PCAR-75), its main menu holds "Routes" (AC15 of PCAR-52, in main-menu.spec.ts); the close button or Escape
 // closes it and gives the focus back to "Open menu"; Tab stays in it. On the real <dialog> of Chrome, at 390 px.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
@@ -18,9 +19,8 @@ const API_HEADERS: Record<string, string> =
     ? { authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` }
     : {};
 
-/** The items of pages that do not exist yet in this Epic (AC6). */
+/** The items of pages that do not exist yet (AC6). */
 const PAGES_NOT_MADE = [
-  'Routes',
   'Day trips',
   'Fleet',
   'Reviews',
@@ -32,7 +32,6 @@ const PAGES_NOT_MADE = [
   'Cancellation',
   'Privacy',
   'Terms',
-  'Popular routes',
 ];
 
 /** --tap-min of tokens.css: the smallest touch target NFR25 allows on mobile. */
@@ -301,7 +300,7 @@ test.describe('AC6 links of the mobile menu', () => {
       .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
     const internal = [...new Set(hrefs.filter((href) => href.startsWith('/')))];
 
-    expect(internal.sort()).toEqual(['/en', '/fr', '/ja', '/ko', '/vi', '/zh']);
+    expect(internal.sort()).toEqual(['/en', '/en/routes', '/fr', '/ja', '/ko', '/vi', '/zh']);
     for (const href of internal) {
       const response = await request.get(href, { maxRedirects: 0 });
       expect(response.status(), href).toBe(200);
@@ -313,7 +312,9 @@ test.describe('AC6 links of the mobile menu', () => {
     await openMenu(page);
 
     const dialog = menu(page);
-    await expect(dialog.getByRole('navigation')).toHaveCount(0);
+    await expect(dialog.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
+      'Routes',
+    ]);
     for (const item of PAGES_NOT_MADE) {
       await expect(dialog.getByRole('link', { name: item, exact: true })).toHaveCount(0);
       await expect(dialog.getByText(item, { exact: true })).toHaveCount(0);

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { LanguageList } from '~/components/language-list';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { MainNav } from '~/features/site/components/main-nav';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
@@ -25,9 +26,9 @@ interface MobileMenuProps {
 
 /**
  * The menu button of the header and its mobile menu (USR-HOME01.7), under 900px only. The menu is a modal panel of
- * thick glass: the wordmark and "Close menu", the six languages, the theme switch, then "Chat with us" across the
- * panel (AC3). The main menu has no item with a page in this Epic, so the menu has no link to a page (AC6); its links
- * come here with the Epic that makes each page. The panel is in the HTML of the server, closed, like the language list.
+ * thick glass: the wordmark and "Close menu", the main menu (USR-HOME01.30), the six languages, the theme switch, then
+ * "Chat with us" across the panel (AC3). The main menu holds the items that have a page, "Routes" from Epic PCAR-52
+ * (AC15), and no other (AC6 of PCAR-8). The panel is in the HTML of the server, closed, like the language list.
  */
 export function MobileMenu({ brandName, chatLink, routeSlugs }: MobileMenuProps) {
   const t = useTranslations('Header');
@@ -81,6 +82,8 @@ export function MobileMenu({ brandName, chatLink, routeSlugs }: MobileMenuProps)
             <CloseIcon />
           </button>
         </div>
+        {/* USR-HOME01.30: the rows of the main menu, before "Language". */}
+        <MainNav variant="menu" />
         <p id={languageLabelId} className={styles.label}>
           {tLanguage('label')}
         </p>

@@ -7,7 +7,8 @@ import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
 // The mobile menu of the web (USR-HOME01.7 of PCAR-8, AC3, AC6): "Open menu" opens a modal dialog named "Menu" with the
-// wordmark, "Close menu", the six languages, the theme switch and "Chat with us"; no link of a page not made yet. The
+// wordmark, "Close menu", the main menu with "Routes" (USR-HOME01.30, AC15 of PCAR-52), the six languages, the theme
+// switch and "Chat with us"; no link of a page not made yet. The
 // close button and Escape close it and give the focus back to "Open menu"; Tab stays in it.
 //
 // jsdom has <dialog> but neither showModal() nor close(): a fake of the two, faithful to what the page needs (the open
@@ -246,25 +247,60 @@ describe('<MobileMenu />', () => {
     expect(chat).toHaveFocus();
   });
 
-  it('AC3 lets Tab move on between the controls inside the menu', async () => {
+  it('AC3 lets Tab move on between the controls inside the menu: "Close menu", "Routes", then the languages', async () => {
     const { user, dialog } = await openMenu();
 
     await user.tab();
+    expect(within(dialog).getByRole('link', { name: 'Routes' })).toHaveFocus();
 
+    await user.tab();
     expect(within(dialog).getByRole('link', { name: /English/ })).toHaveFocus();
   });
 
-  it('AC6 links only to the home pages of the six languages and WhatsApp: no page not made yet', async () => {
+  it('AC15 holds the main menu with "Routes" to the route list, under "Close menu" and before "Language"', async () => {
+    const { dialog } = await openMenu();
+
+    const nav = within(dialog).getByRole('navigation', { name: 'Main' });
+    const routes = within(nav).getByRole('link', { name: 'Routes' });
+    expect(routes).toHaveAttribute('href', '/en/routes');
+    expect(routes).not.toHaveAttribute('aria-current');
+    const close = within(dialog).getByRole('button', { name: 'Close menu' });
+    const language = within(dialog).getByText('Language');
+    expect(close.compareDocumentPosition(nav)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(nav.compareDocumentPosition(language)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('AC15 marks "Routes" as the current page on the route list, in the language of the page', async () => {
+    navigation.pathname = '/routes';
+    const { dialog } = await openMenu('vi');
+
+    const nav = within(dialog).getByRole('navigation', { name: 'Menu chính' });
+    expect(within(nav).getByRole('link', { name: 'Tuyến xe' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('AC6 links only to the route list, the home pages of the six languages and WhatsApp: no page not made yet', async () => {
     const { dialog } = await openMenu();
 
     const hrefs = within(dialog)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     expect(hrefs.sort()).toEqual(
-      ['/en', '/en', '/vi', '/ko', '/zh', '/ja', '/fr', 'https://wa.me/15555550100'].sort(),
+      [
+        '/en',
+        '/en/routes',
+        '/en',
+        '/vi',
+        '/ko',
+        '/zh',
+        '/ja',
+        '/fr',
+        'https://wa.me/15555550100',
+      ].sort(),
     );
-    expect(within(dialog).queryByRole('navigation')).not.toBeInTheDocument();
-    for (const item of ['Routes', 'Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
+    for (const item of ['Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
       expect(dialog).not.toHaveTextContent(item);
     }
   });

@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '~/components/language-switcher';
 import { ThemeToggle } from '~/components/theme-toggle';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { MainNav } from '~/features/site/components/main-nav';
 import { MobileMenu } from '~/features/site/components/mobile-menu';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
@@ -23,11 +24,11 @@ interface SiteHeaderProps {
 }
 
 /**
- * The header of the web (USR-HOME01.1): the wordmark [2], the theme button [4], the language switcher [5], "Chat with
- * us" [6] and, under 900px, the menu button [7] with its mobile menu, on a pill of glass at the top of the page that
+ * The header of the web (USR-HOME01.1): the wordmark [2], the main menu [3] from 900px, the theme button [4], the
+ * language switcher [5], "Chat with us" [6] and, under 900px, the menu button [7] with its mobile menu, on a pill of glass at the top of the page that
  * does not stick when the page scrolls (NFR7). A server component, so the bar is in the HTML of the server (NFR4); the
- * theme button, the language switcher, "Chat with us" and the mobile menu are its client islands. The main menu [3] has no item with a
- * page in this Epic, so it does not show (AC6).
+ * theme button, the language switcher, "Chat with us", the main menu and the mobile menu are its client islands. The main
+ * menu holds the items that have a page, "Routes" from Epic PCAR-52 (AC15), and no other (AC6 of PCAR-8).
  */
 export function SiteHeader({ brandName, chatLink, routeSlugs }: SiteHeaderProps) {
   const t = useTranslations('Header');
@@ -36,6 +37,8 @@ export function SiteHeader({ brandName, chatLink, routeSlugs }: SiteHeaderProps)
     <div className={styles.bar}>
       <header className={`ld-glass ${styles.header}`}>
         <Wordmark brandName={brandName} />
+        {/* USR-HOME01.3: from 900px only, in the middle of the bar; under it, the same items in the mobile menu. */}
+        <MainNav variant="bar" />
         <div className={styles.end}>
           {/* USR-HOME01.4: from 900px only; under it, the theme switch of the footer and the mobile menu. */}
           <ThemeToggle className={styles.theme} />

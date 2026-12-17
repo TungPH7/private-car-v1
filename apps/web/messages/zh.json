@@ -113,10 +113,14 @@
     "chat": "在线咨询",
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单",
-    "menu": "菜单"
+    "menu": "菜单",
+    "mainMenu": "主菜单",
+    "routes": "线路"
   },
   "Footer": {
-    "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。"
+    "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。",
+    "popularRoutes": "热门线路",
+    "popularRoute": "{from}到{to}"
   },
   "ContactChannel": {
     "phone": "致电"
