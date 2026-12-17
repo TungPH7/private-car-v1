@@ -7,6 +7,8 @@ import { join } from 'node:path';
 // signed here with the key of the api this machine starts: APP_AUTH_JWT_SECRET, from the environment of the run or
 // from apps/api/.env, which the dev command of the api reads in that order. Only the tests tagged @local may use it:
 // the key of Development or Staging is not on this machine. Playwright runs from the repository root.
+// adminAccessToken signs a token the same way with the permissions a test names, so that a @local test can read what
+// the admin reads, such as the places, and show that a refused request changed nothing.
 
 export type CustomerToken = { ok: true; token: string } | { ok: false; reason: string };
 
@@ -36,6 +38,24 @@ export function customerAccessToken(
   env: Readonly<Record<string, string | undefined>> = process.env,
   dotenvFile = join(process.cwd(), 'apps', 'api', '.env'),
 ): CustomerToken {
+  return signedAccessToken('CUSTOMER', [], env, dotenvFile);
+}
+
+/** An HS256 access token with the claims of TokenService, for an ADMIN account with only the given permissions. */
+export function adminAccessToken(
+  permissions: readonly string[],
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  dotenvFile = join(process.cwd(), 'apps', 'api', '.env'),
+): CustomerToken {
+  return signedAccessToken('ADMIN', permissions, env, dotenvFile);
+}
+
+function signedAccessToken(
+  roleName: string,
+  permissions: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  dotenvFile: string,
+): CustomerToken {
   const dotenv = readDotenv(dotenvFile);
   const secret = env['APP_AUTH_JWT_SECRET'] || dotenv['APP_AUTH_JWT_SECRET'];
   if (!secret) return { ok: false, reason: NO_SECRET };
@@ -52,8 +72,8 @@ export function customerAccessToken(
       iat: now,
       exp: now + 300,
       userId,
-      roleName: 'CUSTOMER',
-      scope: '',
+      roleName,
+      scope: permissions.join(' '),
     }),
   );
   const signature = base64url(createHmac('sha256', secret).update(`${header}.${claims}`).digest());
