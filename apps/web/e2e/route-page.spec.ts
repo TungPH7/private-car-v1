@@ -97,7 +97,8 @@ test.describe('the route page on the seed @local', () => {
     const response = await page.goto('/en/routes/da-nang-to-hue');
 
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole('main').locator('img')).toHaveCount(0);
+    // No image but the photos of the cards of the other routes from Da Nang, at the end of the page (USR-ROUT02.18).
+    await expect(page.getByRole('main').locator('img:not(.ld-route-card__media)')).toHaveCount(0);
     const placeholder = page.getByRole('main').locator('[aria-hidden="true"]').first();
     expect(await inFirstScreen(placeholder, PHONE.height)).toBe(true);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Da Nang to Hue private car');
@@ -158,8 +159,13 @@ test.describe('the route page on the seed @local', () => {
     expect(await priceCards(page)).toEqual([
       ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
     ]);
-    const main = page.getByRole('main');
-    await expect(main).not.toContainText(/7 seats|₫0|Contact/);
+    // The top of the page and the prices; the cards of the other routes from Da Nang, at the end, have prices of their own.
+    for (const part of [
+      page.locator('.ld-sheet'),
+      page.getByRole('region', { name: 'Prices: Da Nang to Hue', exact: true }),
+    ]) {
+      await expect(part).not.toContainText(/7 seats|₫0|Contact/);
+    }
   });
 
   test('AC24 the Vietnamese page writes its prices as Vietnamese does', async ({ page }) => {
