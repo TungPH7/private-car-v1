@@ -1,15 +1,16 @@
 // The Lighthouse CI config of one preset of `perf:lighthouse` (PCAR-32), built from the thresholds of AC39 of PCAR-8 that
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
-// - the pages /en and /ja of the perf server (serve.mjs), 3 runs of each;
+// - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja and the route page of the stub api
+//   (AC32 of PCAR-52), 3 runs of each, none of them warmed up first;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
 // - the audits that only pass or fail (Crawling & Indexing, Content best practices, Accessibility) required in all 3 runs,
-//   each asserted by name, so a failing run names the audit that fell.
+//   each asserted by name, so a failing run names the audit that fell;
+// - every assertion on every measured page, but for the waivers of WAIVERS and the thresholds of PAGE_THRESHOLDS below.
+const { MEASURED_PATHS, MEASURED_ROUTE_SLUG } = require('./measured-pages.cjs');
 const { PERF_WEB_URL } = require('./perf-ports.cjs');
 
-/** The pages measured: English, and Japanese, whose text uses the fonts of the system (AC16). */
-const MEASURED_PATHS = ['/en', '/ja'];
 const NUMBER_OF_RUNS = 3;
 /** The folder `lhci collect` writes to; each preset keeps its reports in a folder of its own inside it. */
 const REPORT_DIR = '.lighthouseci';
@@ -96,8 +97,90 @@ const ACCESSIBILITY_AUDITS = [
   'video-caption',
 ];
 
+/**
+ * The assertions left out on one measured page, each until the item named builds what they check. The page is still
+ * measured, and its reports still show the audit; only its assertion is left out, on that page alone.
+ */
+const WAIVERS = [
+  {
+    // The route page of PCAR-66 has no meta description yet: PCAR-73 adds it, and removes this waiver in the same PR.
+    // Without one the meta-description audit fails, and the SEO score falls to 0.92. Decided by the human on 2026-12-17
+    // (comment on PCAR-69), so the page is measured from now on instead of after PCAR-73.
+    path: `/en/routes/${MEASURED_ROUTE_SLUG}`,
+    assertions: ['meta-description', 'categories:seo'],
+    until: 'PCAR-73',
+  },
+];
+
+/**
+ * The metrics that one measured page asserts against a threshold of its own instead of that of AC39, by preset. The
+ * page is still measured on every other assertion, and any other URL keeps the threshold of AC39.
+ */
+const PAGE_THRESHOLDS = [
+  {
+    // The cover image of the route page of PCAR-66 is its LCP element. In the observed trace it paints at about 125 ms,
+    // but the simulated throttling of Lighthouse (Lantern) counts every script loaded and run before an image LCP, about
+    // 240 KB of Next and React, where /en and /ja paint text with their FCP. On CI, 3 runs of each gave 2.71 to 3.22 s on
+    // mobile and 0.77 to 0.90 s on desktop. Decided by the human on 2026-12-17 (comment on PCAR-69): mobile 3.5 s and
+    // desktop 1 s on this page alone, to look at again with the CrUX numbers of Production.
+    path: `/en/routes/${MEASURED_ROUTE_SLUG}`,
+    audit: 'largest-contentful-paint',
+    maxNumericValue: { mobile: 3500, desktop: 1000 },
+  },
+];
+
+/** @param {string} text @returns {string} The text, matched as it is inside a regular expression. */
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** @param {string} path @returns {string} The URL of a measured path on the perf server, matched as it is. */
+const urlPatternOf = (path) => escapeRegExp(`${PERF_WEB_URL}${path}`);
+
 /** @param {Record<string, number>} threshold @returns {[string, Record<string, unknown>]} */
 const onMedian = (threshold) => ['error', { ...threshold, aggregationMethod: 'median' }];
+
+/**
+ * The assert matrix of Lighthouse CI: one entry, with no URL pattern, of every assertion no waiver or page threshold
+ * names; then, for each assertion one of them names, one entry on every URL but those of its pages, and one entry on
+ * each page that asserts it against a threshold of its own. An URL none of them names, such as one a measured page
+ * redirected to, gets every assertion of AC39.
+ * @param {Record<string, [string, Record<string, unknown>]>} assertions
+ * @param {'mobile' | 'desktop'} preset
+ */
+function assertMatrix(assertions, preset) {
+  /** @type {Map<string, { path: string, assertion?: [string, Record<string, unknown>] }[]>} */
+  const exceptions = new Map();
+  /** @param {string} name @param {{ path: string, assertion?: [string, Record<string, unknown>] }} exception */
+  const except = (name, exception) =>
+    exceptions.set(name, [...(exceptions.get(name) ?? []), exception]);
+  for (const waiver of WAIVERS) {
+    for (const name of waiver.assertions) except(name, { path: waiver.path });
+  }
+  for (const { path, audit, maxNumericValue } of PAGE_THRESHOLDS) {
+    except(audit, { path, assertion: onMedian({ maxNumericValue: maxNumericValue[preset] }) });
+  }
+
+  const kept = Object.fromEntries(
+    Object.entries(assertions).filter(([name]) => !exceptions.has(name)),
+  );
+  /** @type {{ matchingUrlPattern?: string, assertions: Record<string, [string, Record<string, unknown>]> }[]} */
+  const matrix = [{ assertions: kept }];
+  for (const [name, pages] of exceptions) {
+    const urls = pages.map((page) => urlPatternOf(page.path));
+    matrix.push({
+      matchingUrlPattern: `^(?!(?:${urls.join('|')})/?$)`,
+      assertions: { [name]: assertions[name] },
+    });
+    for (const { path, assertion } of pages) {
+      if (assertion) {
+        matrix.push({
+          matchingUrlPattern: `^${urlPatternOf(path)}/?$`,
+          assertions: { [name]: assertion },
+        });
+      }
+    }
+  }
+  return matrix;
+}
 /** @type {[string, Record<string, unknown>]} */
 const inEveryRun = ['error', { minScore: 1, aggregationMethod: 'pessimistic' }];
 
@@ -127,7 +210,7 @@ function lighthouseConfig({ name, settings, performance, metrics }) {
         numberOfRuns: NUMBER_OF_RUNS,
         settings: { ...settings, throttlingMethod: 'simulate' },
       },
-      assert: { assertions },
+      assert: { assertMatrix: assertMatrix(assertions, name) },
       upload: { target: 'filesystem', outputDir: `${REPORT_DIR}/${name}` },
     },
   };
