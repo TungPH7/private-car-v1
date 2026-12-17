@@ -667,6 +667,22 @@ describe('the stops of a route', { timeout: FORM_TIMEOUT_MS }, () => {
     expect(bodies[0]?.stopPlaceIds).toEqual([HOI_AN_ID, HAI_VAN_ID]);
   });
 
+  it('moves the last stop up with Up, the focus staying on it', async () => {
+    const { user } = await renderNew();
+    await user.click(screen.getByRole('button', { name: 'Add stop' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Stop 1' }), HOI_AN_ID);
+    await user.click(screen.getByRole('button', { name: 'Add stop' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Stop 2' }), HAI_VAN_ID);
+
+    const up = screen.getByRole('button', { name: 'Move Hai Van Pass up' });
+    await user.click(up);
+
+    expect(up).toHaveFocus();
+    expect(up).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('combobox', { name: 'Stop 1' })).toHaveValue(HAI_VAN_ID);
+    expect(screen.getByRole('combobox', { name: 'Stop 2' })).toHaveValue(HOI_AN_ID);
+  });
+
   it('removes a row at once and puts the focus on the row now in its place, or on "Add stop"', async () => {
     const { user } = await renderNew();
     await user.click(screen.getByRole('button', { name: 'Add stop' }));
