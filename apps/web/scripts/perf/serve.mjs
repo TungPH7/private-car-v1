@@ -9,7 +9,7 @@
 // Run alone, until Ctrl+C: node scripts/perf/serve.mjs
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -18,6 +18,11 @@ import { startStubApi, STUB_SITE_SETTINGS } from './stub-api.mjs';
 
 const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STANDALONE_APP = join(WEB_DIR, '.next', 'standalone', 'apps', 'web');
+/** The node_modules of the install, at the root of the workspace, and of the standalone build. */
+const INSTALLED_MODULES = join(WEB_DIR, '..', '..', 'node_modules');
+const STANDALONE_MODULES = join(WEB_DIR, '.next', 'standalone', 'node_modules');
+/** The pnpm folders of the native packages of sharp for Windows, such as `@img+sharp-win32-x64@0.35.5`. */
+const SHARP_WINDOWS_PACKAGE = /^@img\+(sharp-win32-[^@]+)@/;
 
 /** Measurement IDs in the right format that belong to no property (NFR1): the cost of the Google scripts is measured. */
 export const FAKE_GA4_MEASUREMENT_ID = 'G-TEST000000';
@@ -54,7 +59,41 @@ export function measureEnv({ web, api }, base = process.env) {
   };
 }
 
-/** Puts `.next/static` and `public` next to the standalone server, as the final stage of the Dockerfile does. */
+/**
+ * On Windows, the file tracing of Next copies the `.node` file of sharp into the standalone build but not the DLLs of
+ * libvips next to it, which that file loads: sharp then fails to load, and next/image serves every image as it is,
+ * the whole JPEG, so a local run measures a page heavier than the real one. Linux, where CI and the Docker image run,
+ * keeps libvips in a package of its own, which the tracing copies (Task 10 of PCAR-52 checked the image serves WebP).
+ * So, on Windows only, copy the DLLs the standalone build lacks from the install. Returns the files it copied.
+ * @param {{ installed: string, standalone: string, platform?: string }} folders The two node_modules folders.
+ * @returns {string[]}
+ */
+export function copySharpLibraries({ installed, standalone, platform = process.platform }) {
+  const pnpmDir = join(standalone, '.pnpm');
+  if (platform !== 'win32' || !existsSync(pnpmDir)) return [];
+  const copied = [];
+  for (const entry of readdirSync(pnpmDir)) {
+    const name = SHARP_WINDOWS_PACKAGE.exec(entry)?.[1];
+    if (name === undefined) continue;
+    const lib = join('.pnpm', entry, 'node_modules', '@img', name, 'lib');
+    const source = join(installed, lib);
+    if (!existsSync(source)) continue;
+    for (const file of readdirSync(source).filter((file) => file.endsWith('.dll'))) {
+      const target = join(standalone, lib, file);
+      if (existsSync(target)) continue;
+      copyFileSync(join(source, file), target);
+      copied.push(target);
+    }
+  }
+  return copied;
+}
+
+/**
+ * Puts `.next/static` and `public` next to the standalone server, as the final stage of the Dockerfile does, and, on
+ * Windows, the DLLs of sharp. Empties the cache of optimized images, as a deploy does (NFR5 of PCAR-52), so every
+ * measurement starts with none: the first run of a page pays for next/image, and the median of 3 leaves it out (plan of
+ * PCAR-52, "Measuring speed and smoothness"), with no warm-up.
+ */
 function prepareStandalone() {
   if (!existsSync(join(STANDALONE_APP, 'server.js'))) {
     throw new Error(
@@ -67,6 +106,8 @@ function prepareStandalone() {
   if (existsSync(join(WEB_DIR, 'public'))) {
     cpSync(join(WEB_DIR, 'public'), join(STANDALONE_APP, 'public'), { recursive: true });
   }
+  copySharpLibraries({ installed: INSTALLED_MODULES, standalone: STANDALONE_MODULES });
+  rmSync(join(STANDALONE_APP, '.next', 'cache', 'images'), { recursive: true, force: true });
 }
 
 /** The status and the HTML of a page, or undefined while the server does not listen yet. */

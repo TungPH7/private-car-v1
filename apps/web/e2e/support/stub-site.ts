@@ -41,16 +41,28 @@ export type StubRouteListMode =
   | { kind: 'hang' }
   | { kind: 'answer'; bodyOf: (locale: string) => unknown };
 
+/**
+ * What the stub api does with `GET /api/v1/routes/{slug}?locale=`: hold the request with no answer, or answer the body
+ * of the locale and the slug of the request, or 404 when that body is `null`. Until a test sets it, a route answers 404,
+ * as any other path does.
+ */
+export type StubRouteMode =
+  | { kind: 'hang' }
+  | { kind: 'answer'; bodyOf: (locale: string, slug: string) => unknown };
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
   /** The mode of `GET /api/v1/routes?locale=`. */
   setRouteListMode(mode: StubRouteListMode): void;
+  /** The mode of `GET /api/v1/routes/{slug}?locale=` (Epic PCAR-52: the route page). */
+  setRouteMode(mode: StubRouteMode): void;
   close(): Promise<void>;
 }
 
 const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 const ROUTE_LIST_PATH = '/api/v1/routes';
+const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
 
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
@@ -59,6 +71,7 @@ const ROUTE_LIST_PATH = '/api/v1/routes';
 export async function startStubApi(port: number = STUB_API_PORT): Promise<StubApi> {
   let mode: StubApiMode = { kind: 'hang' };
   let routeListMode: StubRouteListMode | undefined;
+  let routeMode: StubRouteMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -82,6 +95,17 @@ export async function startStubApi(port: number = STUB_API_PORT): Promise<StubAp
       else answer(response, routeListMode.bodyOf(url.searchParams.get('locale') ?? ''));
       return;
     }
+    if (url.pathname.startsWith(ROUTE_PATH_PREFIX) && routeMode !== undefined) {
+      if (routeMode.kind === 'hang') {
+        hold(response);
+        return;
+      }
+      const slug = decodeURIComponent(url.pathname.slice(ROUTE_PATH_PREFIX.length));
+      const body = routeMode.bodyOf(url.searchParams.get('locale') ?? '', slug);
+      if (body === null) response.writeHead(404).end();
+      else answer(response, body);
+      return;
+    }
     response.writeHead(404).end();
   });
   await new Promise<void>((resolve) => server.listen(port, resolve));
@@ -92,6 +116,9 @@ export async function startStubApi(port: number = STUB_API_PORT): Promise<StubAp
     },
     setRouteListMode(next) {
       routeListMode = next;
+    },
+    setRouteMode(next) {
+      routeMode = next;
     },
     close() {
       for (const response of held) response.destroy();
@@ -182,16 +209,20 @@ export async function buildWeb(webDir: string): Promise<void> {
   }
 }
 
-/** Starts the standalone server of the build on its port, and resolves once it answers. */
+/**
+ * Starts the standalone server of the build on its port, and resolves once it answers. `extraEnv` adds variables the
+ * server reads at request time, such as `SITE_INDEXING: 'true'` for a test of an indexed host (Epic PCAR-52, AC14).
+ */
 export async function startWeb(
   webDir: string,
   ports: StubPorts = DEFAULT_PORTS,
+  extraEnv: Readonly<Record<string, string>> = {},
 ): Promise<ChildProcess> {
   const url = `http://localhost:${ports.web}`;
   const server = join(webDir, '.next', 'standalone', 'apps', 'web', 'server.js');
   const child = spawn(process.execPath, [server], {
     cwd: webDir,
-    env: { ...webEnv(ports), NODE_ENV: 'production' },
+    env: { ...webEnv(ports), ...extraEnv, NODE_ENV: 'production' },
     stdio: 'ignore',
   });
   const deadline = Date.now() + 60_000;

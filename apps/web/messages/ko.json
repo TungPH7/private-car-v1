@@ -20,6 +20,39 @@
     "submit": "WhatsApp으로 메시지 보내기",
     "opensInNewTab": "(새 탭에서 열림)"
   },
+  "RouteDetails": {
+    "includedTitle": "요금 포함 사항",
+    "included": "포함",
+    "excluded": "불포함",
+    "pickupTitle": "{airport} 픽업",
+    "pickupStep": "{step}단계",
+    "pickup": {
+      "whereDriverWaits": "기사가 기다리는 곳",
+      "howLongWeWait": "대기 시간",
+      "ifFlightIsLate": "항공편이 지연되면"
+    },
+    "stopsTitle": "가는 길의 정차 지점"
+  },
+  "RouteEnd": {
+    "returnTrip": "돌아오는 노선",
+    "moreRoutesTitle": "{from} 출발 다른 노선",
+    "ctaTitle": "예약할 준비가 되셨나요? 메시지를 보내 주세요.",
+    "ctaText": "날짜와 탑승 인원을 알려 주세요.",
+    "contactBar": "연락하기"
+  },
+  "RoutePage": {
+    "allRoutes": "전체 노선",
+    "from": "최저가",
+    "summary": "{from}에서 {to}까지 단독 차량: {duration}, {distance}km. 차량당 고정 요금 {price}부터, {vehicles, select, both {4인승 또는 7인승 차량} four {4인승 차량} other {7인승 차량}}.",
+    "coverAlt": "{from}에서 {to}까지 단독 차량 노선",
+    "pricesTitle": "{from}에서 {to}까지 요금",
+    "priceNote": "요금은 1인당이 아닌 차량당 요금입니다.",
+    "fits": {
+      "seat-4": "최대 3명 탑승",
+      "seat-7": "최대 6명 탑승"
+    },
+    "bookByChat": "채팅으로 예약"
+  },
   "Routes": {
     "metaTitle": "다낭 호이안 후에 단독 차량 노선",
     "metaDescription": "다낭, 호이안, 후에를 잇는 4인승·7인승 단독 차량, 차량당 고정 요금. 노선별 VND·USD 요금을 보고 메시지로 예약하세요.",

@@ -6,11 +6,16 @@ import { testI18n } from '@/testing/test-i18n';
 import { Sidebar } from './sidebar';
 
 const HOLIDAY_THEME = '/settings/holiday-theme';
+const NO_MODULE = () => false;
 
-function renderSidebar(account: React.ReactNode = null) {
-  return renderWithProviders(<Sidebar brandName="Lantern Drivers" account={account} />, {
-    route: HOLIDAY_THEME,
-  });
+function renderSidebar(
+  account: React.ReactNode = null,
+  hasModule: (module: string) => boolean = NO_MODULE,
+) {
+  return renderWithProviders(
+    <Sidebar brandName="Lantern Drivers" account={account} hasModule={hasModule} />,
+    { route: HOLIDAY_THEME },
+  );
 }
 
 describe('Sidebar', () => {
@@ -24,7 +29,9 @@ describe('Sidebar', () => {
   });
 
   it('shows the brand name it is given', () => {
-    renderWithProviders(<Sidebar brandName="Lantern Drivers Hội An" account={null} />);
+    renderWithProviders(
+      <Sidebar brandName="Lantern Drivers Hội An" account={null} hasModule={NO_MODULE} />,
+    );
 
     expect(screen.getByRole('link', { name: /Lantern Drivers Hội An/ })).toBeInTheDocument();
   });
@@ -43,6 +50,21 @@ describe('Sidebar', () => {
     expect(within(navigation).getByRole('link', { name: 'Holiday theme' })).toHaveAttribute(
       'aria-current',
       'page',
+    );
+  });
+
+  it('AC38 leads with the Content group and its Routes item for an account that manages the routes', () => {
+    renderSidebar(null, (module) => module === 'route');
+
+    const navigation = screen.getByRole('navigation');
+    expect(
+      within(navigation)
+        .getAllByRole('group')
+        .map((group) => group.textContent),
+    ).toEqual(['ContentRoutes', 'SettingsHoliday theme']);
+    expect(within(navigation).getByRole('link', { name: 'Routes' })).toHaveAttribute(
+      'href',
+      '/routes',
     );
   });
 

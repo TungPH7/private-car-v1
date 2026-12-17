@@ -1,0 +1,21 @@
+/* The stops of a route page (USR-ROUT02.16 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm style over the
+   ld-timeline list of routes.css; the box of the list holds the car, which spans its height. */
+.title {
+  margin: 0 0 var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  text-wrap: balance;
+}
+
+.track {
+  position: relative;
+}
+
+/* The name and the text of a stop take the room the photo leaves, and wrap within it. */
+.stop {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { DEVICES } from './smoothness.mjs';
+import { DEVICES, PAGES } from './smoothness.mjs';
 
 describe('DEVICES', () => {
   it('AC40 keeps the mobile profile: 390 x 844 at DPR 3, CPU 4 times slower, the 4G of DevTools', () => {
@@ -25,5 +25,11 @@ describe('DEVICES', () => {
 
   it('AC40 scrolls the desktop profile with the mouse wheel gesture', () => {
     expect(DEVICES.desktop.gestureSourceType).toBe('mouse');
+  });
+});
+
+describe('PAGES', () => {
+  it('AC32 scrolls /en, /ja and the route page of the stub api', () => {
+    expect(PAGES).toEqual(['/en', '/ja', '/en/routes/da-nang-airport-to-hoi-an']);
   });
 });

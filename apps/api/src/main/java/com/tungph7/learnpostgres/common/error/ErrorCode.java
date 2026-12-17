@@ -181,7 +181,12 @@ public enum ErrorCode {
   IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Image file too large"),
   // Tạm thời: nơi lưu lỗi, hay chờ quá 30 giây để tới lượt xử lý. Không gì được lưu; gửi lại
   // sau một lúc là được.
-  IMAGE_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage unavailable");
+  IMAGE_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage unavailable"),
+
+  // ==== PCAR-52 Tuyến của admin =====================================
+  // PUT /api/v1/admin/route-order: tập tuyến của body khác tập trong DB, như khi một tuyến vừa
+  // được thêm ở tab khác. Không gì đổi; admin tải lại danh sách rồi đổi thứ tự lại.
+  ROUTE_ORDER_STALE(HttpStatus.CONFLICT, "Route order is stale");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

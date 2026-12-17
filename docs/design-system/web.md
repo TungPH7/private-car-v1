@@ -444,7 +444,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm ghim và bong bóng chat (PCAR-76), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm icon ghim (PCAR-70) và bong bóng chat (PCAR-76), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -463,10 +463,10 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
-| `pin` | `PinIcon` | Chip của hero (USR-HOME01.9), ô Từ (USR-HOME01.23) |
+| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
 | `chat` | `ChatIcon` | "Chat with us" (USR-HOME01.6), nút chat của footer, nút "Message on WhatsApp" (USR-HOME01.29); logo chính thức của app chat ở Epic 8 thay nó ở chỗ này |
 
-Ghim và bong bóng chat ở `icon.tsx` từ PCAR-76, vì thanh nhắn tin dùng chung với chip của hero và nút "Chat with us".
+Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh nhắn tin (USR-HOME01.22–.29) dùng icon này. Bong bóng chat ở `icon.tsx` từ PCAR-76, vì nút của thanh nhắn tin dùng chung với nút "Chat with us".
 
 ### Image of the api: `MediaImage`
 
@@ -539,7 +539,7 @@ Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space
 
 ### Contact bar: `ld-contactbar`
 
-Thanh `nav` cố định ở đáy trang tuyến, chỉ dưới 900px: cao `--contactbar-h` cộng `env(safe-area-inset-bottom)`, nền `--surface` đặc (không kính, AC40 của PCAR-8), viền trên `--line`, `--shadow-up`. Một hàng nút cao `--tap-min` cách `--space-2` (nút đầu `ld-btn ld-btn--primary`, các nút sau `ld-chat__btn`), cuộn ngang với `scroll-snap` (`scroll-padding-inline` bằng đệm, để nút được căn theo đệm chứ không theo mép màn hình), ẩn thanh cuộn; mép phải mờ dần trên `--space-10`, và đệm cuối hàng cũng `--space-10`, nên nút cuối hiện rõ khi cuộn hết, và không gì bị mờ khi hàng vừa khung. Khi trang có thanh, dưới 900px `body` có đệm dưới và `:root` có `scroll-padding-bottom` bằng chiều cao thanh, để chữ cuối và phần tử đang focus không nằm sau thanh (WCAG 2.4.11).
+Thanh `nav` cố định ở đáy trang tuyến, chỉ dưới 900px: cao `--contactbar-h` cộng `env(safe-area-inset-bottom)`, nền `--surface` đặc (không kính, AC40 của PCAR-8), viền trên `--line`, `--shadow-up`. Bên trong, `ld-contactbar__row` là một hàng nút cao `--tap-min` cách `--space-2` (nút đầu `ld-btn ld-btn--primary`, các nút sau `ld-chat__btn`), cuộn ngang với `scroll-snap` (`scroll-padding-inline` bằng đệm, để nút được căn theo đệm chứ không theo mép màn hình), ẩn thanh cuộn; mép phải của hàng, không phải của thanh, mờ dần trên `--space-10`, nên nền thanh vẫn đặc và không lộ nội dung trang phía sau; đệm cuối hàng cũng `--space-10`, nên nút cuối hiện rõ khi cuộn hết, và không gì bị mờ khi hàng vừa khung. Component `apps/web/src/features/routes/components/contact-bar.tsx` (PCAR-71). Khi trang có thanh, dưới 900px `body` có đệm dưới và `:root` có `scroll-padding-bottom` bằng chiều cao thanh, để chữ cuối và phần tử đang focus không nằm sau thanh (WCAG 2.4.11).
 
 ## Not yet in the design system
 

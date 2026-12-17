@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/app/routes';
 import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
+import { ROUTE_ADMIN_PROFILE } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
@@ -219,6 +220,53 @@ describe('routes of the admin', () => {
     const links = within(within(sidebar()).getByRole('navigation')).getAllByRole('link');
     const hrefs = links.map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual(['/settings/holiday-theme']);
+  });
+
+  describe('the Routes page (ADM-ROUT01)', () => {
+    function managesRoutes() {
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(ROUTE_ADMIN_PROFILE)));
+    }
+
+    it('opens at /routes for an account that manages the routes, with its title and its list', async () => {
+      signedIn();
+      managesRoutes();
+
+      renderAt('/routes');
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Routes' })).toBeInTheDocument();
+      expect(await screen.findByRole('list', { name: 'Route list' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Routes')).toBeInTheDocument();
+    });
+
+    it('AC38 leads the Content group with Routes, marked as the page in view, above the Settings group', async () => {
+      signedIn();
+      managesRoutes();
+
+      renderAt('/routes');
+
+      await screen.findByRole('heading', { level: 1, name: 'Routes' });
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(
+        within(navigation)
+          .getAllByRole('group')
+          .map((group) => group.textContent),
+      ).toEqual(['ContentRoutes', 'SettingsHoliday theme']);
+      expect(within(navigation).getByRole('link', { name: 'Routes' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('sends an account that does not manage the routes to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/routes');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
   });
 
   describe('the No access page (ADM-ERR02)', () => {

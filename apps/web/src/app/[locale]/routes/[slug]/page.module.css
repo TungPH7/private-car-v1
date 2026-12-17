@@ -1,0 +1,35 @@
+/* The page of a route (USR-ROUT02 of docs/specs/PCAR-52/design.md): under the top of the page, the blocks on the 1200px
+   column. The summary 24px under the chips; the prices 48px under the summary, 80px from 900px; each block after the
+   prices (what the price includes, the airport pickup, the stops, the way back, the routes from the same origin) 48px
+   under the block above it; the call to action 64px under it; the end of the page 48px above the footer, 80px from
+   900px. */
+.content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-12);
+}
+
+.prices {
+  margin-top: var(--space-12);
+}
+
+/* A block that is not there leaves no space: the page gives the space to the section itself. */
+.block {
+  margin-top: var(--space-12);
+}
+
+/* USR-ROUT02.19 */
+.cta {
+  margin-top: var(--space-16);
+}
+
+@media (min-width: 900px) {
+  .content {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-20);
+  }
+
+  .prices {
+    margin-top: var(--space-20);
+  }
+}

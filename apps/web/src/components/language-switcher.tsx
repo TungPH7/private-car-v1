@@ -4,13 +4,19 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { LanguageList } from '~/components/language-list';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 
 import styles from './language-switcher.module.css';
 import { useLanguageSwitcher } from './use-language-switcher';
 
+interface LanguageSwitcherProps {
+  /** The slugs of the routes of the page's language in the other languages, for the rows on a route page (AC28). */
+  routeSlugs?: RouteSlugMap | undefined;
+}
+
 // USR-HOME01.5: the language switcher, a disclosure button over the list of the six languages. The rows are in the HTML
 // the server sends even while the list is closed, so crawlers follow them (AC12, AC13); LanguageList draws them.
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ routeSlugs }: LanguageSwitcherProps = {}) {
   const t = useTranslations('LanguageSwitcher');
   const activeLocale = useLocale();
   const current = isLocale(activeLocale) ? activeLocale : defaultLocale;
@@ -49,6 +55,7 @@ export function LanguageSwitcher() {
         ref={listRef}
         id={listId}
         search={search}
+        routeSlugs={routeSlugs}
         className={`ld-menu ld-glass-thick ${styles.list}`}
         data-align={align}
         hidden={!open}

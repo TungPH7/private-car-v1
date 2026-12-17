@@ -20,6 +20,39 @@
     "submit": "Écrire sur WhatsApp",
     "opensInNewTab": "(s'ouvre dans un nouvel onglet)"
   },
+  "RouteDetails": {
+    "includedTitle": "Ce qui est inclus",
+    "included": "Inclus",
+    "excluded": "Non inclus",
+    "pickupTitle": "Prise en charge : {airport}",
+    "pickupStep": "Étape {step}",
+    "pickup": {
+      "whereDriverWaits": "Où votre chauffeur vous attend",
+      "howLongWeWait": "Combien de temps nous attendons",
+      "ifFlightIsLate": "Si votre vol est en retard"
+    },
+    "stopsTitle": "Arrêts en chemin"
+  },
+  "RouteEnd": {
+    "returnTrip": "Trajet retour",
+    "moreRoutesTitle": "Autres trajets depuis {from}",
+    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
+    "ctaText": "Indiquez-nous la date et le nombre de passagers.",
+    "contactBar": "Nous contacter"
+  },
+  "RoutePage": {
+    "allRoutes": "Tous les trajets",
+    "from": "à partir de",
+    "summary": "Voiture privée de {from} à {to} : {duration}, {distance} km. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
+    "coverAlt": "Trajet en voiture privée de {from} à {to}",
+    "pricesTitle": "Prix : de {from} à {to}",
+    "priceNote": "Prix par voiture, pas par personne.",
+    "fits": {
+      "seat-4": "Jusqu’à 3 passagers",
+      "seat-7": "Jusqu’à 6 passagers"
+    },
+    "bookByChat": "Réserver par chat"
+  },
   "Routes": {
     "metaTitle": "Trajets en voiture privée : Da Nang, Hoi An, Hué",
     "metaDescription": "Prix fixe par voiture sur chaque trajet entre Da Nang, Hoi An et Hué, en voiture 4 ou 7 places. Voyez les prix en VND et en USD, puis écrivez-nous.",

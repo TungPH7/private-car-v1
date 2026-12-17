@@ -1,8 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
+import {
+  routeDetailResponseSchema,
+  routeListResponseSchema,
+} from '../../src/lib/routes/route-schema';
 import { siteSettingsSchema } from '../../src/lib/site-settings/site-settings-schema';
+import { MEASURED_ROUTE_SLUG } from './measured-pages.cjs';
 import { handleStubRequest, SITE_SETTINGS_PATH } from './stub-api.mjs';
+
+const JPEG_START = [0xff, 0xd8];
 
 /** Calls the handler of the stub with a request of `method` and `url`, and returns what it answered. */
 function call(method, url) {
@@ -20,6 +27,16 @@ function call(method, url) {
     },
   );
   return answer;
+}
+
+const json = (answer) => JSON.parse(answer.body);
+
+/** Every image key a response of the routes names: covers and the images of the stops. */
+function imageKeysOf(routes) {
+  return routes.flatMap((route) => [
+    ...(route.coverImage ? [route.coverImage.key] : []),
+    ...(route.stops ?? []).flatMap((stop) => (stop.image ? [stop.image.key] : [])),
+  ]);
 }
 
 describe('handleStubRequest', () => {
@@ -45,5 +62,122 @@ describe('handleStubRequest', () => {
     expect(answer.status).toBe(404);
     expect(answer.headers['Content-Type']).toBe('application/problem+json');
     expect(JSON.parse(answer.body)).toMatchObject({ status: 404, instance: SITE_SETTINGS_PATH });
+  });
+});
+
+describe('the routes of the stub api (AC32, NFR8)', () => {
+  it('lists the measured route and two more routes from the same origin in English', () => {
+    const answer = call('GET', '/api/v1/routes?locale=en');
+
+    expect(answer.status).toBe(200);
+    expect(answer.headers['Cache-Control']).toBe('no-cache');
+    const list = routeListResponseSchema.parse(json(answer));
+    expect(list.locale).toBe('en');
+    expect(list.localesWithRoutes).toEqual(['en']);
+    expect(list.routes).toHaveLength(3);
+    expect(list.routes[0]?.slug).toBe(MEASURED_ROUTE_SLUG);
+    expect(new Set(list.routes.map((route) => route.origin.id)).size).toBe(1);
+    expect(new Set(list.routes.map((route) => route.slug)).size).toBe(3);
+  });
+
+  it('lists no route in a language with no published route, as the api does', () => {
+    const list = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=ja')));
+
+    expect(list.locale).toBe('ja');
+    expect(list.localesWithRoutes).toEqual(['en']);
+    expect(list.routes).toEqual([]);
+  });
+
+  it.each(['/api/v1/routes?locale=xx', '/api/v1/routes', `/api/v1/routes/${MEASURED_ROUTE_SLUG}`])(
+    'answers 400 VALIDATION_FAILED to %s, with no language of the web',
+    (url) => {
+      const answer = call('GET', url);
+
+      expect(answer.status).toBe(400);
+      expect(answer.headers['Content-Type']).toBe('application/problem+json');
+      expect(json(answer)).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    },
+  );
+
+  it('gives the measured route with every block of NFR8', () => {
+    const answer = call('GET', `/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=en`);
+
+    expect(answer.status).toBe(200);
+    const { route } = routeDetailResponseSchema.parse(json(answer));
+    expect(route.slug).toBe(MEASURED_ROUTE_SLUG);
+    expect(route.origin.isAirport).toBe(true);
+    expect(route.prices.map((price) => price.vehicleType)).toEqual(['seat-4', 'seat-7']);
+    expect(route.included.length).toBeGreaterThan(0);
+    expect(route.excluded.length).toBeGreaterThan(0);
+    expect(route.airportPickup).not.toBeNull();
+    expect(route.intro).not.toBeNull();
+    expect(route.coverImage).not.toBeNull();
+    expect(route.stops).toHaveLength(2);
+    expect(route.stops.every((stop) => stop.image !== null && stop.description !== null)).toBe(
+      true,
+    );
+  });
+
+  it('gives the measured route the same summary in the list and on its page', () => {
+    const list = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=en')));
+    const { route } = routeDetailResponseSchema.parse(
+      json(call('GET', `/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=en`)),
+    );
+
+    expect(list.routes[0]).toEqual({
+      id: route.id,
+      slug: route.slug,
+      name: route.name,
+      origin: route.origin,
+      destination: route.destination,
+      distanceKm: route.distanceKm,
+      durationMinutes: route.durationMinutes,
+      prices: route.prices,
+      coverImage: route.coverImage,
+      alternates: route.alternates,
+    });
+  });
+
+  it.each([
+    `/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=ja`,
+    '/api/v1/routes/da-nang-airport-to-nowhere?locale=en',
+  ])('answers 404 RESOURCE_NOT_FOUND to %s', (url) => {
+    const answer = call('GET', url);
+
+    expect(answer.status).toBe(404);
+    expect(json(answer)).toMatchObject({ status: 404, code: 'RESOURCE_NOT_FOUND' });
+  });
+});
+
+describe('the images of the stub api (NFR8)', () => {
+  const list = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=en')));
+  const detail = routeDetailResponseSchema.parse(
+    json(call('GET', `/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=en`)),
+  );
+  const keys = [...new Set(imageKeysOf([...list.routes, detail.route]))];
+
+  it.each(keys)('serves the image %s as a JPEG, cached as the api caches it', (key) => {
+    const answer = call('GET', `/api/v1/media/${key}.jpg`);
+
+    expect(answer.status).toBe(200);
+    expect(answer.headers).toMatchObject({
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Length': String(answer.body.length),
+    });
+    expect([...answer.body.subarray(0, 2)]).toEqual(JPEG_START);
+  });
+
+  it('gives the cover of the measured route and the images of its two stops, three images in all', () => {
+    expect(imageKeysOf([detail.route])).toHaveLength(3);
+    expect(new Set(imageKeysOf([detail.route])).size).toBe(3);
+  });
+
+  it('answers 404 to a key it does not have', () => {
+    const answer = call('GET', '/api/v1/media/0123456789abcdef0123456789abcdef.jpg');
+
+    expect(answer.status).toBe(404);
+    expect(answer.headers['Content-Type']).toBe('application/problem+json');
   });
 });

@@ -169,7 +169,11 @@ export function AlertIcon(props: IconProps) {
   );
 }
 
-/** A place: the chip of the hero (USR-HOME01.9) and the field From of the message bar (USR-HOME01.23). */
+/**
+ * A place: the chip of the hero of the home page (USR-HOME01.9), the field From of the message bar (USR-HOME01.23), and
+ * the first step of the airport pickup of a route page, where the driver waits (USR-ROUT02.15). Out of the 16 icons of
+ * the design, which names it as the pin of the chip of the hero.
+ */
 export function PinIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="pin" {...props}>

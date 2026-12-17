@@ -2,10 +2,12 @@
 import { http, passthrough } from 'msw';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
+import { routeDetailResponseSchema, routeListResponseSchema } from '~/lib/routes/route-schema';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { contactChannels, siteSettingsSchema } from '~/lib/site-settings/site-settings-schema';
 import { server } from '~/testing/msw/server';
 
+import { MEASURED_ROUTE_SLUG } from './measured-pages.cjs';
 import { startStubApi, type StubApi } from './stub-api.mjs';
 
 // The stub api of the perf server answers `GET /api/v1/site-settings` as the API Contract of PCAR-8 says, with all 6
@@ -49,6 +51,25 @@ describe('the stub api of the perf server', () => {
     const settings = siteSettingsSchema.parse(await response.json());
 
     expect(buildContactLinks(settings.contactChannels)).toHaveLength(6);
+  });
+
+  test('AC32 answers the list of routes over HTTP in a shape the web accepts', async () => {
+    const response = await fetch(`${api.url}/api/v1/routes?locale=en`);
+    const list = routeListResponseSchema.parse(await response.json());
+
+    expect(response.status).toBe(200);
+    expect(list.routes.map((route) => route.slug)).toContain(MEASURED_ROUTE_SLUG);
+  });
+
+  test('AC32 answers the measured route over HTTP, with its cover served as a JPEG', async () => {
+    const response = await fetch(`${api.url}/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=en`);
+    const { route } = routeDetailResponseSchema.parse(await response.json());
+    const cover = await fetch(`${api.url}/api/v1/media/${route.coverImage?.key ?? ''}.jpg`);
+    const bytes = new Uint8Array(await cover.arrayBuffer());
+
+    expect(cover.status).toBe(200);
+    expect(cover.headers.get('content-type')).toBe('image/jpeg');
+    expect(cover.headers.get('content-length')).toBe(String(bytes.length));
   });
 
   test('answers 404 to any other path', async () => {

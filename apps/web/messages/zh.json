@@ -20,6 +20,39 @@
     "submit": "通过 WhatsApp 发消息",
     "opensInNewTab": "（在新标签页中打开）"
   },
+  "RouteDetails": {
+    "includedTitle": "价格包含什么",
+    "included": "已包含",
+    "excluded": "不包含",
+    "pickupTitle": "{airport}接机",
+    "pickupStep": "第{step}步",
+    "pickup": {
+      "whereDriverWaits": "司机在哪里等候",
+      "howLongWeWait": "等候多久",
+      "ifFlightIsLate": "如果航班延误"
+    },
+    "stopsTitle": "沿途停靠点"
+  },
+  "RouteEnd": {
+    "returnTrip": "返程",
+    "moreRoutesTitle": "从{from}出发的更多路线",
+    "ctaTitle": "准备好预订了吗？给我们发消息。",
+    "ctaText": "告诉我们出发日期和乘客人数。",
+    "contactBar": "联系我们"
+  },
+  "RoutePage": {
+    "allRoutes": "全部路线",
+    "from": "起价",
+    "summary": "{from}到{to}包车：{duration}，{distance}公里。每车固定价格{price}起，可选{vehicles, select, both {4座或7座车} four {4座车} other {7座车}}。",
+    "coverAlt": "{from}到{to}包车路线",
+    "pricesTitle": "价格：{from}到{to}",
+    "priceNote": "按车计价，不按人计价。",
+    "fits": {
+      "seat-4": "最多可乘3人",
+      "seat-7": "最多可乘6人"
+    },
+    "bookByChat": "通过聊天预订"
+  },
   "Routes": {
     "metaTitle": "岘港 会安 顺化 包车线路",
     "metaDescription": "岘港、会安、顺化之间的4座或7座包车，按车固定价格。查看各线路的越南盾和美元价格，在线留言预订。",

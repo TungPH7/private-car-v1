@@ -13,7 +13,7 @@ export interface MediaImageProps {
   /** How wide the image shows on each screen size, from which the browser picks a width of the `srcset`. */
   readonly sizes: string;
   /** The class of the box: it sizes the image and the placeholder alike, so both have the same ratio. */
-  readonly className?: string;
+  readonly className?: string | undefined;
   /**
    * The one image of a page that loads first (NFR5): the cover of a route page, or the image of the first card of the
    * route list. It has `fetchpriority="high"` and is not lazy; every other image is lazy.

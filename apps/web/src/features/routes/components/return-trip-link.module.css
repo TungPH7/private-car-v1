@@ -1,0 +1,72 @@
+/* The link to the way back (USR-ROUT02.17 of docs/specs/PCAR-52/design.md): a card across the column, surface with a
+   line border, radius-lg, padding 16px 20px; the eyebrow over the name of the route, 18px 700 ink, and the arrow of 20px
+   in blue-text at the end. The link covers the card, so the hover border and the focus ring go round the card. */
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.card:hover {
+  border-color: var(--blue-text);
+}
+
+.card:has(.link:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--blue-text);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.link {
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-lead);
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.link:focus-visible {
+  outline: 2px solid transparent;
+}
+
+/* The link covers the card */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.arrow {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: var(--blue-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

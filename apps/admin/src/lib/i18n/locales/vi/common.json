@@ -1,6 +1,7 @@
 {
   "nav": {
-    "holidayTheme": "Theme dịp lễ"
+    "holidayTheme": "Theme dịp lễ",
+    "routes": "Tuyến xe"
   },
   "holidayTheme": {
     "title": "Theme dịp lễ",

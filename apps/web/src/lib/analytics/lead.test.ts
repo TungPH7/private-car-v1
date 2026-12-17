@@ -69,6 +69,17 @@ describe('trackLead', () => {
     },
   );
 
+  it.each(['route_cta', 'route_contact_bar'] as const)(
+    'AC21 names %s, a place of the chat buttons of a route page (USR-ROUT02.19, .21)',
+    (location) => {
+      const tag = startedTag();
+
+      trackLead('whatsapp', location, tag);
+
+      expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: location });
+    },
+  );
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

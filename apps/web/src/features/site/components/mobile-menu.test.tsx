@@ -1,7 +1,8 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { MobileMenu } from '~/features/site/components/mobile-menu';
 import { trackLead } from '~/lib/analytics/lead';
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
@@ -11,8 +12,9 @@ import { renderWithProviders, screen, within } from '~/testing/render';
 //
 // jsdom has <dialog> but neither showModal() nor close(): a fake of the two, faithful to what the page needs (the open
 // attribute, and the close event), stands in for them. e2e/mobile-menu.spec.ts runs the real dialog of Chrome.
+const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('~/i18n/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => navigation.pathname,
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
@@ -31,6 +33,10 @@ beforeAll(() => {
     this.removeAttribute('open');
     this.dispatchEvent(new Event('close'));
   };
+});
+
+afterEach(() => {
+  navigation.pathname = '/';
 });
 
 const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
@@ -117,6 +123,37 @@ describe('<MobileMenu />', () => {
       'aria-current',
       'true',
     );
+  });
+
+  it('AC28 on the page of a route, links each language to the same route by its slug there, or to its route list', async () => {
+    navigation.pathname = '/routes/da-nang-to-hoi-an';
+    const routeSlugs: RouteSlugMap = {
+      'da-nang-to-hoi-an': {
+        en: 'da-nang-to-hoi-an',
+        vi: 'da-nang-di-hoi-an',
+        ko: 'da-nang-to-hoi-an',
+      },
+    };
+    const { user } = renderWithProviders(
+      <MobileMenu brandName="Lantern Drivers" routeSlugs={routeSlugs} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+
+    const list = within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('list', {
+      name: 'Language',
+    });
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((row) => row.getAttribute('href')),
+    ).toEqual([
+      '/en/routes/da-nang-to-hoi-an',
+      '/vi/routes/da-nang-di-hoi-an',
+      '/ko/routes/da-nang-to-hoi-an',
+      '/zh/routes',
+      '/ja/routes',
+      '/fr/routes',
+    ]);
   });
 
   it('AC3 keeps the query of the page on the rows of the languages, so gclid and utm_* survive', async () => {

@@ -37,6 +37,16 @@ const SAMPLE_VALUES = {
   language: 'Language name',
   brand: 'Brand name',
   usd: 46,
+  // The route pages (Epic PCAR-52): the places, the time, the distance, the price and the cars with a price.
+  from: 'Origin',
+  to: 'Destination',
+  duration: '≈ 3 hours',
+  distance: '120',
+  price: '₫1,200,000 (~$46)',
+  vehicles: 'both',
+  // The airport pickup of a route page (Story PCAR-70): the name of the airport, and the number of a step.
+  airport: 'Airport name',
+  step: 1,
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };

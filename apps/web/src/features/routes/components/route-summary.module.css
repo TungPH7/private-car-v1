@@ -1,0 +1,19 @@
+/* The summary block of a route page (USR-ROUT02.8 of docs/specs/PCAR-52/design.md): at most 68ch wide; the sentence of
+   the web in the style of a lead, then the intro of the admin in body text, 16px between paragraphs. */
+.summary {
+  max-width: 68ch;
+}
+
+.sentence {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+.paragraph {
+  margin: var(--space-4) 0 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}

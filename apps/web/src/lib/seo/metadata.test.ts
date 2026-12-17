@@ -155,6 +155,51 @@ describe('buildPageMetadata', () => {
     expect(metadata.openGraph).toBeUndefined();
   });
 
+  // Epic PCAR-52, the route list (USR-ROUT01 "Technical").
+  const ROUTES_EN = {
+    locale: 'en',
+    brandName: 'Lantern Drivers',
+    title: 'Private car routes: Da Nang, Hoi An, Hue',
+    description:
+      'Fixed price per car on every route between Da Nang, Hoi An and Hue, in 4- or 7-seat cars. See prices in VND and USD, then message us to book your ride.',
+    pathname: '/routes',
+  };
+
+  test('AC14 lists in hreflang only the languages given, the languages with a visible route', () => {
+    expect(buildPageMetadata({ ...ROUTES_EN, languages: ['en', 'fr'] }).alternates).toEqual({
+      canonical: '/en/routes',
+      languages: { en: '/en/routes', fr: '/fr/routes', 'x-default': '/en/routes' },
+    });
+  });
+
+  test('AC14 an empty page of an indexed host has noindex, follow, and no canonical or hreflang', () => {
+    const metadata = buildPageMetadata({ ...ROUTES_EN, empty: true, indexing: true });
+
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates).toBeUndefined();
+    expect(metadata.openGraph).toBeUndefined();
+  });
+
+  test('AC14 an empty page keeps its title and meta description', () => {
+    const metadata = buildPageMetadata({ ...ROUTES_EN, empty: true, indexing: true });
+
+    expect(metadata.title).toBe(ROUTES_EN.title);
+    expect(metadata.description).toBe(ROUTES_EN.description);
+  });
+
+  test('AC34 an empty page of a host not indexed sets no robots tag, so the noindex, nofollow of the layout stays', () => {
+    const metadata = buildPageMetadata({ ...ROUTES_EN, empty: true, indexing: false });
+
+    expect(metadata).not.toHaveProperty('robots');
+    expect(metadata.alternates).toBeUndefined();
+  });
+
+  test('AC14 a page with content, once the first route shows, has no robots tag of its own', () => {
+    expect(
+      buildPageMetadata({ ...ROUTES_EN, empty: false, indexing: true, languages: ['en'] }),
+    ).not.toHaveProperty('robots');
+  });
+
   test('omits description when not provided (exactOptionalPropertyTypes)', () => {
     const metadata = buildPageMetadata({
       locale: 'en',

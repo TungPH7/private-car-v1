@@ -20,6 +20,39 @@
     "submit": "Nhắn WhatsApp",
     "opensInNewTab": "(mở trong tab mới)"
   },
+  "RouteDetails": {
+    "includedTitle": "Giá đã gồm gì",
+    "included": "Đã gồm",
+    "excluded": "Chưa gồm",
+    "pickupTitle": "Đón tại {airport}",
+    "pickupStep": "Bước {step}",
+    "pickup": {
+      "whereDriverWaits": "Tài xế đợi ở đâu",
+      "howLongWeWait": "Chờ bao lâu",
+      "ifFlightIsLate": "Nếu chuyến bay trễ"
+    },
+    "stopsTitle": "Điểm dừng dọc đường"
+  },
+  "RouteEnd": {
+    "returnTrip": "Chiều ngược lại",
+    "moreRoutesTitle": "Các tuyến khác từ {from}",
+    "ctaTitle": "Sẵn sàng đặt xe? Nhắn cho chúng tôi.",
+    "ctaText": "Cho chúng tôi biết ngày đi và số khách.",
+    "contactBar": "Liên hệ"
+  },
+  "RoutePage": {
+    "allRoutes": "Tất cả tuyến",
+    "from": "từ",
+    "summary": "Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}.",
+    "coverAlt": "Tuyến xe riêng từ {from} đến {to}",
+    "pricesTitle": "Giá xe {from} đi {to}",
+    "priceNote": "Giá tính theo xe, không tính theo người.",
+    "fits": {
+      "seat-4": "Hợp cho tối đa 3 khách",
+      "seat-7": "Hợp cho tối đa 6 khách"
+    },
+    "bookByChat": "Đặt xe qua chat"
+  },
   "Routes": {
     "metaTitle": "Tuyến xe riêng: Đà Nẵng, Hội An, Huế",
     "metaDescription": "Giá cố định theo xe cho xe riêng 4 chỗ và 7 chỗ giữa Đà Nẵng, Hội An và Huế, có đón sân bay. Xem giá VND kèm USD của từng tuyến rồi nhắn tin để đặt xe.",

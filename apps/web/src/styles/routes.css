@@ -652,23 +652,31 @@
   /* ---------- Contact bar at the bottom of a route page (USR-ROUT02.21) ----------
      Below 900px only. Solid surface, never glass: a fixed glass would blur again on each frame of a scroll (AC40 of
      PCAR-8). One row of the chat buttons, 44px tall, that scrolls sideways; its right edge fades while a button is
-     still out of the frame, as the padding at its end is as wide as the fade. The page keeps room for it at the bottom,
-     and keeps the focused element above it (WCAG 2.4.11). */
+     still out of the frame, as the padding at its end is as wide as the fade. The fade is on the row, not on the bar,
+     so the page never shows through the bar. The page keeps room for it at the bottom, and keeps the focused element
+     above it (WCAG 2.4.11). Markup:
+       <nav class="ld-contactbar" aria-label="Contact">
+         <div class="ld-contactbar__row"> a.ld-btn.ld-btn--primary, a.ld-chat__btn … */
   .ld-contactbar {
     position: fixed;
     right: 0;
     bottom: 0;
     left: 0;
     z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
     height: calc(var(--contactbar-h) + env(safe-area-inset-bottom));
-    padding: 0 var(--space-10) env(safe-area-inset-bottom) var(--space-4);
-    overflow-x: auto;
+    padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid var(--line);
     background: var(--surface);
     box-shadow: var(--shadow-up);
+  }
+
+  .ld-contactbar__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 100%;
+    padding: 0 var(--space-10) 0 var(--space-4);
+    overflow-x: auto;
     scroll-snap-type: x proximity;
     /* The snapped button lines up with the padding, not with the edge of the screen */
     scroll-padding-inline: var(--space-4) var(--space-10);
@@ -677,11 +685,11 @@
     mask-image: linear-gradient(to right, black calc(100% - var(--space-10)), transparent);
   }
 
-  .ld-contactbar::-webkit-scrollbar {
+  .ld-contactbar__row::-webkit-scrollbar {
     display: none;
   }
 
-  .ld-contactbar > * {
+  .ld-contactbar__row > * {
     flex: none;
     scroll-snap-align: start;
   }

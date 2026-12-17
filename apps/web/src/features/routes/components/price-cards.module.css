@@ -1,0 +1,53 @@
+/* The prices of a route page (USR-ROUT02.9–.12 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm style; the cards
+   stacked below 600px, side by side from 600px, each at most 380px wide, a single one on the left at that size; the
+   note 12px under the cards; the chat buttons 24px under them, from 900px only. */
+.title {
+  margin: 0 0 var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  text-wrap: balance;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+/* USR-ROUT02.12: the contact bar holds the chat buttons below 900px. */
+.chat {
+  display: none;
+}
+
+.chatLabel {
+  margin: 0 0 var(--space-3);
+  color: var(--ink);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body-sm);
+}
+
+@media (min-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 23.75rem));
+  }
+}
+
+@media (min-width: 900px) {
+  .chat {
+    display: block;
+    margin-top: var(--space-6);
+  }
+}
