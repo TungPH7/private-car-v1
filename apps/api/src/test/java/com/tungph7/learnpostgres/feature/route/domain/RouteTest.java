@@ -285,6 +285,80 @@ class RouteTest {
   }
 
   // ============================================================
+  // slugsRetiredBy (NFR18)
+  // ============================================================
+
+  @Test
+  void slugsRetiredBy_aNewSlugOfAPublishedTranslation_givesTheSlugItReplaces() {
+    Route route = new Route(content(), 1, CREATED);
+    Map<String, Translation> translations = new LinkedHashMap<>(content().translations());
+    translations.put("en", published("hue-to-hoi-an-private-car", "Hue to Hoi An"));
+
+    Map<String, String> retired = route.slugsRetiredBy(withTranslations(content(), translations));
+
+    assertThat(retired).containsExactlyEntriesOf(Map.of("en", "hue-to-hoi-an"));
+  }
+
+  @Test
+  void slugsRetiredBy_theSlugsItHolds_givesNothing() {
+    Route route = new Route(content(), 1, CREATED);
+
+    assertThat(route.slugsRetiredBy(content())).isEmpty();
+  }
+
+  @Test
+  void slugsRetiredBy_aNewSlugOfATranslationNeverPublished_givesNothing() {
+    Route route = new Route(content(), 1, CREATED);
+    Map<String, Translation> translations = new LinkedHashMap<>(content().translations());
+    translations.put("vi", draft("hue-den-hoi-an", "Huế đến Hội An"));
+    route.apply(withTranslations(content(), translations), LATER);
+    translations.put("vi", published("hue-di-hoi-an", "Huế đến Hội An"));
+
+    assertThat(route.slugsRetiredBy(withTranslations(content(), translations))).isEmpty();
+  }
+
+  @Test
+  void slugsRetiredBy_aNewSlugOfADraftPublishedOnce_givesTheSlugItReplaces() {
+    Route route = new Route(content(), 1, CREATED);
+    Map<String, Translation> translations = new LinkedHashMap<>(content().translations());
+    translations.put("en", draft("hue-to-hoi-an", "Hue to Hoi An"));
+    route.apply(withTranslations(content(), translations), LATER);
+    translations.put("en", draft("hue-to-hoi-an-by-car", "Hue to Hoi An"));
+
+    Map<String, String> retired = route.slugsRetiredBy(withTranslations(content(), translations));
+
+    assertThat(retired).containsExactlyEntriesOf(Map.of("en", "hue-to-hoi-an"));
+  }
+
+  @Test
+  void slugsRetiredBy_clearingTheSlugOfADraftPublishedOnce_givesThatSlug() {
+    Route route = new Route(content(), 1, CREATED);
+    Map<String, Translation> translations = new LinkedHashMap<>(content().translations());
+    translations.put("en", blank());
+
+    Map<String, String> retired = route.slugsRetiredBy(withTranslations(content(), translations));
+
+    assertThat(retired).containsExactlyEntriesOf(Map.of("en", "hue-to-hoi-an"));
+  }
+
+  @Test
+  void slugsRetiredBy_givesTheLanguagesInTheOrderOfTheContent_andChangesNothing() {
+    Map<String, Translation> before = new LinkedHashMap<>(content().translations());
+    before.put("fr", published("hue-a-hoi-an", "Hué à Hoi An"));
+    Route route = new Route(withTranslations(content(), before), 1, CREATED);
+    Map<String, Translation> after = new LinkedHashMap<>(before);
+    after.put("fr", published("hue-a-hoi-an-en-voiture", "Hué à Hoi An"));
+    after.put("en", published("hue-to-hoi-an-by-car", "Hue to Hoi An"));
+
+    Map<String, String> retired = route.slugsRetiredBy(withTranslations(content(), after));
+
+    assertThat(retired)
+        .containsExactly(Map.entry("en", "hue-to-hoi-an"), Map.entry("fr", "hue-a-hoi-an"));
+    assertThat(route.slugs())
+        .containsExactlyInAnyOrderEntriesOf(Map.of("en", "hue-to-hoi-an", "fr", "hue-a-hoi-an"));
+  }
+
+  // ============================================================
   // Helpers
   // ============================================================
 
