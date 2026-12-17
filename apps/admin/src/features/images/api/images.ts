@@ -38,7 +38,7 @@ export function uploadImage(file: File, signal?: AbortSignal): Promise<UploadedI
   return api.post(API_ENDPOINTS.adminImages, form, {
     schema: uploadedImageSchema,
     timeout: UPLOAD_TIMEOUT_MS,
-    signal,
+    ...(signal ? { signal } : {}),
   });
 }
 

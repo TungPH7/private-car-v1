@@ -1,0 +1,12 @@
+/* An image field (ADM-ROUT04.8): its label and what it is for above the .upload of components.css, which draws the
+   preview, the buttons and the line of limits. Sizes come from tokens.css. */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+/* The description sits under the label as on the airport switch (ADM-ROUT04.7), then the preview a little lower. */
+.field > :global(.upload) {
+  margin-top: 6px;
+}

@@ -53,6 +53,23 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   };
 }
 
+// jsdom has no object URLs (the preview of a chosen image, ADM-ROUT04.8). Each call gives a URL of its own, as the
+// browser does; revoking one does nothing here. A test spies on them to check what the field creates and revokes.
+let objectUrls = 0;
+Object.defineProperty(URL, 'createObjectURL', {
+  configurable: true,
+  writable: true,
+  value: (): string => {
+    objectUrls += 1;
+    return `blob:http://localhost:3000/preview-${String(objectUrls)}`;
+  },
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  configurable: true,
+  writable: true,
+  value: (): void => undefined,
+});
+
 // MSW: mock the network for the whole suite; fail loudly on any unhandled request
 // so a missing handler is obvious instead of a silent hang.
 beforeAll(() => {

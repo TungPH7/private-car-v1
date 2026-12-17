@@ -13,6 +13,7 @@ import {
   savedExchangeRate,
   savedPlace,
   SITE_SETTINGS,
+  UPLOADED_IMAGE,
 } from '@/testing/api-fixtures';
 
 // Default happy-path API handlers, in the shape the Java API sends (`apps/api`, PCAR-4), so the
@@ -54,6 +55,7 @@ export const handlers = [
     const body = (await request.json()) as Parameters<typeof savedPlace>[1] & { version: number };
     return HttpResponse.json(savedPlace(String(params['placeId']), body, body.version + 1));
   }),
+  http.post('*/v1/admin/images', () => HttpResponse.json(UPLOADED_IMAGE, { status: 201 })),
   // Not the API: Caddy, or the dev server, answers it (src/config/runtime-config.ts).
   http.get('*/runtime-config.json', () => HttpResponse.json({ webUrl: 'http://localhost:3000' })),
 ];
