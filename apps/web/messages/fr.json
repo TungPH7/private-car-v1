@@ -18,7 +18,15 @@
     "fewerPassengers": "Un passager de moins",
     "morePassengers": "Un passager de plus",
     "submit": "Écrire sur WhatsApp",
-    "opensInNewTab": "(s'ouvre dans un nouvel onglet)"
+    "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
+    "message": {
+      "greeting": "Bonjour {brand}, je souhaite réserver une voiture privée :",
+      "from": "• Départ : {from}",
+      "to": "• Arrivée : {to}",
+      "pickupTime": "• Prise en charge : {pickup}",
+      "flightNumber": "• Numéro de vol : ",
+      "passengers": "• Passagers : {passengers}"
+    }
   },
   "RouteDetails": {
     "includedTitle": "Ce qui est inclus",

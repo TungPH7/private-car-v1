@@ -18,7 +18,15 @@
     "fewerPassengers": "Bớt một khách",
     "morePassengers": "Thêm một khách",
     "submit": "Nhắn WhatsApp",
-    "opensInNewTab": "(mở trong tab mới)"
+    "opensInNewTab": "(mở trong tab mới)",
+    "message": {
+      "greeting": "Xin chào {brand}, tôi muốn đặt xe riêng:",
+      "from": "• Từ: {from}",
+      "to": "• Đến: {to}",
+      "pickupTime": "• Thời gian đón: {pickup}",
+      "flightNumber": "• Số hiệu chuyến bay: ",
+      "passengers": "• Số khách: {passengers}"
+    }
   },
   "RouteDetails": {
     "includedTitle": "Giá đã gồm gì",

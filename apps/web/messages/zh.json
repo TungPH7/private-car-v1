@@ -18,7 +18,15 @@
     "fewerPassengers": "减少一位乘客",
     "morePassengers": "增加一位乘客",
     "submit": "通过 WhatsApp 发消息",
-    "opensInNewTab": "（在新标签页中打开）"
+    "opensInNewTab": "（在新标签页中打开）",
+    "message": {
+      "greeting": "您好 {brand}，我想预订包车：",
+      "from": "• 出发地：{from}",
+      "to": "• 目的地：{to}",
+      "pickupTime": "• 接送时间：{pickup}",
+      "flightNumber": "• 航班号：",
+      "passengers": "• 乘客人数：{passengers}"
+    }
   },
   "RouteDetails": {
     "includedTitle": "价格包含什么",
