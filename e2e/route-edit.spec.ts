@@ -17,29 +17,41 @@ import { test } from "../apps/web/e2e/support/fixtures";
 // URL; a translation back to Draft takes only its language off. The api asks the web to revalidate its routes after
 // each commit, with no build.
 //
-// Tagged @local: only the apps started here reach this api, and the tests save on it. The route is the test's own, Da
-// Nang → Marble Mountains with a slug of its own: the admin deletes no route, so each run adds one, left hidden at the
-// end. The tests run serially, on the route the first one adds. The footer lists the first 5 visible routes, so a test
-// moves the route to the top of the Routes page for it, and afterEach puts it back at the bottom, where the order of
-// the seed is again what the other E2E read (apps/web/e2e/route-list.spec.ts, e2e/route-order.spec.ts): run this file
-// on its own, not next to those. The admin speaks English here.
+// Tagged @local: only the apps started here reach this api, and the tests save on it. The route is the test's own, from
+// Da Nang of the seed to a place the test adds, each with a name and a slug of its own: the admin deletes no route, so
+// each run adds one, left hidden at the end, and its place, which no other test reads (e2e/place-name.spec.ts counts
+// the routes that use Marble Mountains of the seed). The tests run serially, on the route the first one adds. The
+// footer lists the first 5 visible routes, so a test moves the route to the top of the Routes page for it, and
+// afterEach puts it back at the bottom, where the order of the seed is again what the other E2E read
+// (apps/web/e2e/route-list.spec.ts, e2e/route-order.spec.ts): run this file on its own, not next to those. The admin
+// speaks English here.
 
 const WEB_DEADLINE_MS = 30_000;
 const LANGUAGE_KEY = "tungph7.i18n.lang"; // gitleaks:allow reason: the name of a localStorage key, not a secret
 const SAVED_AT = /^Saved at \d{2}:\d{2} · the web updates in a few seconds$/;
 const STAMP = String(Date.now());
 const ORIGIN = "Da Nang";
-const DESTINATION = "Marble Mountains";
+/** The place the test adds, the destination of its route, with this name in each of its 6 languages. */
+const DESTINATION = `E2E Place ${STAMP}`;
+/** The tabs of the 6 languages of a form of the admin, each named in its own language. */
+const LANGUAGE_TABS = [
+  "English",
+  "Tiếng Việt",
+  "한국어",
+  "中文",
+  "日本語",
+  "Français",
+] as const;
 /** A route of the seed from the same origin, whose page lists the other routes from Da Nang (USR-ROUT02.18). */
 const SIBLING_PAGE = "/en/routes/da-nang-to-hoi-an";
 const ROUTE = {
   en: {
-    slug: `e2e-da-nang-to-marble-mountains-${STAMP}`,
-    name: `E2E Da Nang to Marble Mountains ${STAMP}`,
+    slug: `e2e-da-nang-to-place-${STAMP}`,
+    name: `E2E Da Nang to a place ${STAMP}`,
   },
   vi: {
-    slug: `e2e-da-nang-di-ngu-hanh-son-${STAMP}`,
-    name: `E2E Đà Nẵng đi Ngũ Hành Sơn ${STAMP}`,
+    slug: `e2e-da-nang-di-dia-diem-${STAMP}`,
+    name: `E2E Đà Nẵng đi địa điểm ${STAMP}`,
   },
 } as const;
 
@@ -80,6 +92,21 @@ async function saveForm(admin: Page): Promise<void> {
   await expect(admin.getByRole("banner").getByRole("status")).toHaveText(
     SAVED_AT,
   );
+}
+
+/** Adds the place of the test, the destination of its route, with its name in each language. */
+async function addDestination(admin: Page): Promise<void> {
+  await admin.goto("/places/new");
+  for (const language of LANGUAGE_TABS) {
+    await admin
+      .getByRole("tab", { name: new RegExp(`^${language}`) })
+      .click();
+    await panel(admin)
+      .getByRole("textbox", { name: "Place name" })
+      .fill(DESTINATION);
+  }
+  await saveForm(admin);
+  await expect(admin).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
 }
 
 /** Opens the form of the route `id` afresh, at the version the api has now. */
@@ -165,7 +192,7 @@ function popularRoutes(web: Page) {
     .getByRole("navigation", { name: "Popular routes" });
 }
 
-/** The card of the route on /en/routes, by its link: the card is named by its places, "Da Nang → Marble Mountains". */
+/** The card of the route on /en/routes, by its link: the card is named by its places, "Da Nang → E2E Place …". */
 function routeCard(web: Page) {
   return web
     .locator(".ld-route-card")
@@ -191,6 +218,7 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
 
   test.beforeAll(async ({ browser }) => {
     admin = await openAdmin(browser);
+    await addDestination(admin);
   });
 
   test.afterEach(async () => {
