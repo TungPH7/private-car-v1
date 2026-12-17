@@ -6,6 +6,20 @@
     "title": "Voiture privée avec chauffeur dans tout le <accent>centre du Vietnam</accent>",
     "lead": "Transferts aéroport, col de Hai Van et excursions à la journée en voiture 4 ou 7 places, avec un prix fixe par voiture et des arrêts où vous voulez."
   },
+  "MessageBar": {
+    "formLabel": "Réserver une voiture privée sur WhatsApp",
+    "from": "Départ",
+    "to": "Arrivée",
+    "placePlaceholder": "Ville, aéroport ou hôtel",
+    "swap": "Inverser départ et arrivée",
+    "pickupTime": "Prise en charge (heure VN)",
+    "pickupTimePast": "L'heure de prise en charge est passée. Choisissez une heure plus tardive (heure du Vietnam).",
+    "passengers": "Passagers",
+    "fewerPassengers": "Un passager de moins",
+    "morePassengers": "Un passager de plus",
+    "submit": "Écrire sur WhatsApp",
+    "opensInNewTab": "(s'ouvre dans un nouvel onglet)"
+  },
   "RouteDetails": {
     "includedTitle": "Ce qui est inclus",
     "included": "Inclus",

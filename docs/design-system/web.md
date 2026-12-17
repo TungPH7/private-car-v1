@@ -295,7 +295,7 @@ Thanh nhắn tin của trang chủ (USR-HOME01.22–.29 của PCAR-52), ở `com
 - `ld-search__field`: một ô cao tối thiểu `--control-lg`, bo `--radius-md`: `ld-search__icon` (vòng `--control-sm` nền `--liquid-sheen`, vệt `--rim` ở trên, icon `--icon-md`; ẩn ở 900–1199px như prototype), rồi `ld-search__text` chứa `ld-search__label` (13/18, `--ink`) và `ld-search__input` (15/20 600, `--ink`, không viền, placeholder `--ink` 400). Rê chuột nền `--liquid-sheen`; focus của input vẽ `--focus-ring` quanh ô; input có `aria-invalid="true"` thì ô có gạch 2px `--accent-text` ở đáy.
 - `ld-search__cell`: bọc một ô và `ld-search__error` dưới nó thành một ô của lưới, cho ô Thời gian đón. `ld-search__error`: icon `alert` `--icon-sm` màu `--accent-text` và chữ 13/18 600 `--ink`; không chiếm chỗ khi không render.
 - `ld-search__swap`: nút đổi chiều, đặt ngay sau ô Từ trong DOM. Nó ra khỏi luồng và lấy vùng lưới của ô Từ và Đến làm khung: dưới 420px nằm sát mép phải, giữa hai ô; từ 420px nằm trên vạch giữa hai cột của hàng 1, và ô Đến ngay sau nó đệm trái thêm nửa nút để icon của ô không nằm dưới nút. Dòng lưới của nút ghi đủ hai đầu (`1 / 2`, không `1`): với phần tử nằm ngoài luồng, đầu `auto` là mép của lưới chứ không phải dòng kế.
-- `ld-stepper`: nhóm `role="group"` gồm `ld-stepper__btn` (−), `ld-stepper__input` (`type="number"`, rộng 3ch, bỏ mũi tên gốc) và `ld-stepper__btn` (+). Nút ở đầu khoảng có `aria-disabled="true"`, mờ `--disabled-opacity`, vẫn giữ focus.
+- `ld-stepper`: nhóm `role="group"` gồm `ld-stepper__btn` (−), `ld-stepper__input` (`type="number"`, rộng `--space-8`, không dùng `ch` vì `ch` đổi khi font web thay font dự phòng và làm nút "+" xê dịch (PCAR-76), bỏ mũi tên gốc) và `ld-stepper__btn` (+). Nút ở đầu khoảng có `aria-disabled="true"`, mờ `--disabled-opacity`, vẫn giữ focus.
 - Nút tròn của thanh, `ld-search__swap` và `ld-stepper__btn`: `--stepper-btn`, nền `--liquid-sheen`, viền `--rim-low`, icon `--icon-sm`, vùng bấm `::before` nới ra `--tap-min`.
 
 ```html
@@ -444,7 +444,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52 và icon ghim, mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm icon ghim (PCAR-70) và bong bóng chat (PCAR-76), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -463,9 +463,10 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
-| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
+| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
+| `chat` | `ChatIcon` | "Chat with us" (USR-HOME01.6), nút chat của footer, nút "Message on WhatsApp" (USR-HOME01.29); logo chính thức của app chat ở Epic 8 thay nó ở chỗ này |
 
-Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh tìm chuyến (USR-HOME01.22–.29) dùng icon này từ đây.
+Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh nhắn tin (USR-HOME01.22–.29) dùng icon này. Bong bóng chat ở `icon.tsx` từ PCAR-76, vì nút của thanh nhắn tin dùng chung với nút "Chat with us".
 
 ### Image of the api: `MediaImage`
 

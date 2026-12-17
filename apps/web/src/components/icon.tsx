@@ -170,14 +170,27 @@ export function AlertIcon(props: IconProps) {
 }
 
 /**
- * A place: the chip of the hero of the home page, and the first step of the airport pickup of a route page, where the
- * driver waits (USR-ROUT02.15). Out of the 16 icons of the design, which names it as the pin of the chip of the hero.
+ * A place: the chip of the hero of the home page (USR-HOME01.9), the field From of the message bar (USR-HOME01.23), and
+ * the first step of the airport pickup of a route page, where the driver waits (USR-ROUT02.15). Out of the 16 icons of
+ * the design, which names it as the pin of the chip of the hero.
  */
 export function PinIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="pin" {...props}>
       <path d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
       <circle cx="12" cy="9.8" r="2.3" />
+    </svg>
+  );
+}
+
+/**
+ * A chat bubble: "Chat with us" (USR-HOME01.6), the chat buttons of the footer, and the button of the message bar
+ * (USR-HOME01.29). One place, so the official logos of the chat apps of Epic 8 replace it once.
+ */
+export function ChatIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="chat" {...props}>
+      <path d="M20 11.5a8 8 0 0 1-11.8 7l-4.2 1.3 1.3-4A8 8 0 1 1 20 11.5z" />
     </svg>
   );
 }
@@ -201,6 +214,7 @@ export const ICONS = {
   flag: FlagIcon,
   alert: AlertIcon,
   pin: PinIcon,
+  chat: ChatIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

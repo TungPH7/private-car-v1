@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { JsonLd } from '~/components/seo/json-ld';
 import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import { MessageBar } from '~/features/message-bar/components/message-bar';
 import { HomeHero } from '~/features/site/components/home-hero';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
@@ -49,7 +50,8 @@ export async function generateMetadata(
 /**
  * The home page `/{locale}` (USR-HOME01), in the route group `(marketing)`, which adds nothing to the URL. The header
  * and the footer come from the layout; the page holds the hero, the only section of the home page in this Epic: the
- * sections of Epic F02 come under it.
+ * sections of Epic F02 come under it. The page composes the two features of the hero: the hero of `site`, and the
+ * message bar of PCAR-52 in it, which renders nothing when WhatsApp has no valid number (AC10).
  */
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -76,7 +78,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         })}
       />
       <main>
-        <HomeHero />
+        <HomeHero messageBar={<MessageBar locale={current} />} />
       </main>
     </>
   );

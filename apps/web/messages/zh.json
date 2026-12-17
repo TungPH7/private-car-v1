@@ -6,6 +6,20 @@
     "title": "<accent>越南中部</accent>包车，<wbr></wbr>专职司机<wbr></wbr>全程接送",
     "lead": "机场接送、翻越海云岭和一日游，乘坐4座或7座车，按车固定价格，想停哪里就停哪里。"
   },
+  "MessageBar": {
+    "formLabel": "通过 WhatsApp 预订包车",
+    "from": "出发地",
+    "to": "目的地",
+    "placePlaceholder": "城市、机场或酒店",
+    "swap": "交换出发地和目的地",
+    "pickupTime": "接送时间（越南时间）",
+    "pickupTimePast": "接送时间已过。请选择更晚的时间（越南时间）。",
+    "passengers": "乘客人数",
+    "fewerPassengers": "减少一位乘客",
+    "morePassengers": "增加一位乘客",
+    "submit": "通过 WhatsApp 发消息",
+    "opensInNewTab": "（在新标签页中打开）"
+  },
   "RouteDetails": {
     "includedTitle": "价格包含什么",
     "included": "已包含",

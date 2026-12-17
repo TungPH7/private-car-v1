@@ -1,0 +1,16 @@
+/* The message bar of the home page (USR-HOME01.22–.29 of PCAR-52). Its look is ld-search, ld-stepper and
+   ld-glass-liquid of the design system (components.css); its place in the hero is the CSS module of the hero. Here only
+   what the bar alone needs. */
+
+/* "(opens in a new tab)" after the text of the button: read by assistive technology, not drawn (USR-HOME01.29). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

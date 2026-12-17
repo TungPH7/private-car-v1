@@ -161,7 +161,8 @@ test.describe('AC1 the home page on a phone', () => {
     const bannerBox = await banner.boundingBox();
     expect(bannerBox?.y).toBe(8);
 
-    // The rating chip and the search bar of the design are not in this Epic.
+    // The rating chip of the design is not in this Epic; the message bar of PCAR-52, which takes the place of its search
+    // bar, is a form, not a search (USR-HOME01.22 of PCAR-52).
     await expect(page.getByText(/on Google|trips driven/)).toHaveCount(0);
     await expect(page.getByRole('search')).toHaveCount(0);
 
@@ -180,10 +181,17 @@ test.describe('AC1 the home page on a phone', () => {
     const hero = page.locator('main section').first();
     const heroBox = await hero.boundingBox();
     const leadBox = await page.getByText(HOME.en.lead).boundingBox();
-    // The band shows from 380px above the bottom of the hero: the muted lead never lies on the blue of the sea.
-    expect((leadBox?.y ?? 0) + (leadBox?.height ?? 0)).toBeLessThanOrEqual(
-      (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - 380,
-    );
+    const leadBottom = (leadBox?.y ?? 0) + (leadBox?.height ?? 0);
+    const bar = hero.getByRole('form', { name: 'Book a private car on WhatsApp' });
+    if ((await bar.count()) === 0) {
+      // With no message bar (no WhatsApp, AC10 of PCAR-52), the band shows from 380px above the bottom of the hero:
+      // the muted lead never lies on the blue of the sea.
+      expect(leadBottom).toBeLessThanOrEqual((heroBox?.y ?? 0) + (heroBox?.height ?? 0) - 380);
+    } else {
+      // With the message bar of PCAR-52, the band lies under the bar, which is space-6 under the lead at least; the
+      // E2E of PCAR-52 measures the band itself (message-bar.spec.ts).
+      expect(leadBottom + 24).toBeLessThanOrEqual((await bar.boundingBox())?.y ?? 0);
+    }
   });
 
   for (const locale of LOCALES) {

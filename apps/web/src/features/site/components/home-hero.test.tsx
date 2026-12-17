@@ -90,3 +90,23 @@ describe('<HomeHero />', () => {
     expect(segments).toEqual(words);
   });
 });
+
+// The message bar of PCAR-52 (USR-HOME01.22): the page gives it to the hero, which holds it after its text.
+describe('<HomeHero messageBar />', () => {
+  it('AC1 holds the message bar in the hero, after the lead', () => {
+    renderWithProviders(<HomeHero messageBar={<form aria-label="Message bar" />} />);
+
+    const bar = screen.getByRole('form', { name: 'Message bar' });
+    const section = bar.closest('section');
+    expect(section).not.toBeNull();
+    const lead = screen.getByText(/^Airport transfers/);
+    expect(lead.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('AC10 has no place for a bar when the page gives none', () => {
+    const { container } = renderWithProviders(<HomeHero />);
+
+    expect(container.querySelector('[data-message-bar]')).toBeNull();
+    expect(screen.queryByRole('form')).toBeNull();
+  });
+});

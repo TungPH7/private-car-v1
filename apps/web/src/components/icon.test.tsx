@@ -5,9 +5,10 @@ import { ICON_NAMES, ICONS } from './icon';
 
 // The icons of Epic PCAR-52 (PCAR-53): the 16 icons of the Design System section of docs/specs/PCAR-52/design.md, for
 // the message bar of the home page (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02);
-// and the pin of the chip of the hero, shared since the first step of the airport pickup draws it too (PCAR-70).
+// the pin of the chip of the hero, shared by the first step of the airport pickup (PCAR-70) and the field From of the
+// message bar; and the chat bubble of "Chat with us", which the button of the message bar shares (PCAR-76).
 describe('icon.tsx', () => {
-  it('has the 16 icons of the design and the pin, by name', () => {
+  it('has the 16 icons of the design, the pin and the chat bubble, by name', () => {
     expect(ICON_NAMES).toEqual([
       'route',
       'clock',
@@ -26,6 +27,7 @@ describe('icon.tsx', () => {
       'flag',
       'alert',
       'pin',
+      'chat',
     ]);
   });
 
