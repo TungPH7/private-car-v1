@@ -18,8 +18,11 @@ import {
 // and Passengers, the swap button and the button "Message on WhatsApp" in the hero (AC1); the places of the visible
 // routes as suggestions of From and To (AC4); the pickup time checked against now in Vietnam, whatever the time zone of
 // the device (AC7); passengers from 1 to 20 (AC8); the swap of From and To (AC9); no bar when WhatsApp has no valid
-// number (AC10); and the bar used by touch, mouse and keyboard in Chromium, Firefox and WebKit (AC12). In this Story the
-// button opens https://wa.me/<number>; the message and its event come with Story PCAR-77.
+// number (AC10); and the bar used by touch, mouse and keyboard in Chromium, Firefox and WebKit (AC12).
+//
+// Story PCAR-77: the button opens https://wa.me/<number> with the message written in advance in its text, in the
+// language of the page, with the English summary line on every page but /en (AC2, AC3), the empty flight number when
+// From is an airport (AC5), the line of an empty field left empty (AC6), and the generate_lead of the bar (AC11).
 //
 // The tests on the seed are tagged @local: they need an api with the data of the dev profile (PCAR-61): WhatsApp
 // 15555550100 and the routes of R__seed_dev_routes.sql. AC10 runs on a web of its own, on a stub api the test drives.
@@ -40,6 +43,36 @@ const vietnamTime = (minutes = 0) =>
   new Date(Date.now() + VIETNAM_OFFSET_MS + minutes * 60_000).toISOString().slice(0, 16);
 
 const messageBar = (page: Page) => page.getByRole('form', { name: FORM_NAME });
+
+/** The link of a tab, without its message. */
+const linkOf = (url: string) => url.split('?')[0];
+
+/** The message written in advance in the link of a tab. */
+const messageOf = (url: string | undefined) =>
+  url === undefined ? undefined : new URL(url).searchParams.get('text');
+
+/** The months as the English line of the message writes them. */
+const ENGLISH_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** A datetime-local value as /en writes it in the message: `d MMM yyyy HH:mm`. */
+const englishPickup = (value: string) => {
+  const [date = '', time = ''] = value.split('T');
+  const [year, month, day] = date.split('-').map(Number);
+  return `${day} ${ENGLISH_MONTHS[(month ?? 1) - 1]} ${year} ${time}`;
+};
 
 /** The bar in any language. */
 const anyBar = (page: Page) => page.locator('form.ld-search');
@@ -377,7 +410,7 @@ test.describe('the message bar on the seed @local', () => {
           .getByRole('button', { name: /Message on WhatsApp/ })
           .click();
 
-        await expect.poll(() => tabs).toEqual([WHATSAPP_URL]);
+        await expect.poll(() => tabs.map(linkOf)).toEqual([WHATSAPP_URL]);
         await expect(pickupError(page)).toHaveCount(0);
       });
     });
@@ -464,7 +497,257 @@ test.describe('the message bar on the seed @local', () => {
     expect(tabs).toEqual([]);
 
     await bar.getByRole('spinbutton', { name: 'Passengers' }).press('Enter');
-    await expect.poll(() => tabs).toEqual([WHATSAPP_URL]);
+    await expect.poll(() => tabs.map(linkOf)).toEqual([WHATSAPP_URL]);
+  });
+});
+
+/** A time in Vietnam before the trip of the SPEC, 15/12/2026 08:00, so its example is no time that has passed (AC7). */
+const BEFORE_THE_EXAMPLE = new Date('2026-12-14T10:00:00+07:00');
+
+/** The summary line of the trip of AC2, on every page but /en. */
+const SUMMARY_AC2 = 'Private car request: Hue → Hoi An, 15 Dec 2026 08:00, 2 passengers.';
+
+/** The labels of the bar, and the names of the places of the seed, in each language. */
+const BAR_IN = {
+  en: { from: 'From', to: 'To', pickup: 'Pickup time (VN time)', hue: 'Hue', hoiAn: 'Hoi An' },
+  vi: { from: 'Từ', to: 'Đến', pickup: 'Thời gian đón (giờ VN)', hue: 'Huế', hoiAn: 'Hội An' },
+  ko: { from: '출발', to: '도착', pickup: '픽업 시간 (베트남 시간)', hue: '후에', hoiAn: '호이안' },
+  zh: { from: '出发地', to: '目的地', pickup: '接送时间（越南时间）', hue: '顺化', hoiAn: '会安' },
+  ja: {
+    from: '出発地',
+    to: '目的地',
+    pickup: 'お迎え日時（ベトナム時間）',
+    hue: 'フエ',
+    hoiAn: 'ホイアン',
+  },
+  fr: {
+    from: 'Départ',
+    to: 'Arrivée',
+    pickup: 'Prise en charge (heure VN)',
+    hue: 'Hué',
+    hoiAn: 'Hoi An',
+  },
+} as const;
+
+type BarLocale = keyof typeof BAR_IN;
+
+/** The lines of the message of the trip of AC2 on /en, the version of the table that every language translates. */
+const ENGLISH_LINES_AC2 = [
+  "Hello Lantern Drivers, I'd like to book a private car:",
+  '• From: Hue',
+  '• To: Hoi An',
+  '• Pickup time: 15 Dec 2026 08:00',
+  '• Passengers: 2',
+];
+
+/** Fills the bar of a page with a trip, presses its button, and gives the message of the tab that opens. */
+async function sendTrip(
+  page: Page,
+  tabs: string[],
+  locale: BarLocale,
+  trip: { from?: string; to?: string; pickup?: string },
+): Promise<string | null | undefined> {
+  const labels = BAR_IN[locale];
+  const bar = anyBar(page);
+  if (trip.from !== undefined)
+    await bar.getByRole('combobox', { name: labels.from }).fill(trip.from);
+  if (trip.to !== undefined) await bar.getByRole('combobox', { name: labels.to }).fill(trip.to);
+  if (trip.pickup !== undefined) await bar.getByLabel(labels.pickup).fill(trip.pickup);
+  await bar.locator('button[type="submit"]').click();
+  await expect.poll(() => tabs.map(linkOf)).toEqual([WHATSAPP_URL]);
+  return messageOf(tabs[0]);
+}
+
+/** The parameters of each generate_lead in the data layer of the page, in order. */
+async function leadsOf(page: Page): Promise<unknown[]> {
+  const commands = await page.evaluate(() => {
+    const dataLayer = (window as unknown as { dataLayer?: ArrayLike<unknown>[] }).dataLayer;
+    return dataLayer?.map((entry) => Array.from(entry)) ?? [];
+  });
+  return commands
+    .filter(([command, name]) => command === 'event' && name === 'generate_lead')
+    .map(([, , params]) => params);
+}
+
+test.describe('the message written in advance on the seed @local', () => {
+  test.describe.configure({ timeout: 120_000 });
+  test.use({ viewport: DESKTOP });
+
+  test.beforeEach(async ({ page, context }) => {
+    await stubWhatsApp(context);
+    await page.clock.setFixedTime(BEFORE_THE_EXAMPLE);
+  });
+
+  test('AC2 opens WhatsApp on /vi with the example of the SPEC, word for word', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/vi');
+
+    const message = await sendTrip(page, tabs, 'vi', {
+      from: 'Huế',
+      to: 'Hội An',
+      pickup: '2026-12-15T08:00',
+    });
+
+    expect(tabs[0]?.startsWith(`${WHATSAPP_URL}?text=`)).toBe(true);
+    expect(message).toBe(
+      [
+        'Xin chào Lantern Drivers, tôi muốn đặt xe riêng:',
+        '• Từ: Huế',
+        '• Đến: Hội An',
+        '• Thời gian đón: 15/12/2026 08:00',
+        '• Số khách: 2',
+        SUMMARY_AC2,
+      ].join('\n'),
+    );
+  });
+
+  test('AC3 writes the en version of the table on /en, with no summary line', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/en');
+
+    const message = await sendTrip(page, tabs, 'en', {
+      from: 'Hue',
+      to: 'Hoi An',
+      pickup: '2026-12-15T08:00',
+    });
+
+    expect(message).toBe(ENGLISH_LINES_AC2.join('\n'));
+  });
+
+  for (const locale of ['ko', 'zh', 'ja', 'fr'] as const) {
+    test(`AC3 writes the lines in the language of /${locale}, then the English summary`, async ({
+      page,
+      context,
+    }) => {
+      const tabs = openedTabs(context);
+      await openHome(page, `/${locale}`);
+      const labels = BAR_IN[locale];
+
+      const message = await sendTrip(page, tabs, locale, {
+        from: labels.hue,
+        to: labels.hoiAn,
+        pickup: '2026-12-15T08:00',
+      });
+
+      const lines = message?.split('\n') ?? [];
+      expect(lines).toHaveLength(ENGLISH_LINES_AC2.length + 1);
+      expect(lines.at(-1)).toBe(SUMMARY_AC2);
+      const translated = lines.slice(0, -1);
+      // No raw key, no argument left unfilled, and no line of the English version.
+      for (const [index, line] of translated.entries()) {
+        expect(line).not.toMatch(/MessageBar|[{}]/);
+        expect(line).not.toBe(ENGLISH_LINES_AC2[index]);
+      }
+      expect(translated[0]).toContain('Lantern Drivers');
+      expect(translated[1]).toContain(labels.hue);
+      expect(translated[2]).toContain(labels.hoiAn);
+      expect(translated[3]).toMatch(/2026/);
+      expect(translated[4]).toMatch(/2$/);
+    });
+  }
+
+  test('AC5 adds the empty flight number after the pickup time for "Sân bay Đà Nẵng" on /vi', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/vi');
+
+    const message = await sendTrip(page, tabs, 'vi', {
+      from: 'Sân bay Đà Nẵng',
+      to: 'Hội An',
+      pickup: '2026-12-15T08:00',
+    });
+
+    expect(message?.split('\n')).toEqual([
+      'Xin chào Lantern Drivers, tôi muốn đặt xe riêng:',
+      '• Từ: Sân bay Đà Nẵng',
+      '• Đến: Hội An',
+      '• Thời gian đón: 15/12/2026 08:00',
+      '• Số hiệu chuyến bay: ',
+      '• Số khách: 2',
+      'Private car request: Da Nang Airport → Hoi An, 15 Dec 2026 08:00, 2 passengers.',
+    ]);
+  });
+
+  test('AC5 adds the flight number for "da nang airport" on /en', async ({ page, context }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/en');
+
+    const message = await sendTrip(page, tabs, 'en', { from: 'da nang airport', to: 'Hoi An' });
+
+    expect(message?.split('\n').slice(3, 5)).toEqual(['• Pickup time: ', '• Flight number: ']);
+  });
+
+  test('AC5 adds no flight number when From is no airport', async ({ page, context }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/en');
+
+    const message = await sendTrip(page, tabs, 'en', { from: 'Da Nang', to: 'Da Nang Airport' });
+
+    expect(message).not.toContain('Flight number');
+  });
+
+  test('AC6 opens WhatsApp with From and the pickup time empty, their lines left empty and out of the summary', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/vi');
+
+    const message = await sendTrip(page, tabs, 'vi', { to: 'Hội An' });
+
+    expect(message?.split('\n')).toEqual([
+      'Xin chào Lantern Drivers, tôi muốn đặt xe riêng:',
+      '• Từ: ',
+      '• Đến: Hội An',
+      '• Thời gian đón: ',
+      '• Số khách: 2',
+      'Private car request: to Hoi An, 2 passengers.',
+    ]);
+  });
+
+  test('AC11 sends generate_lead with whatsapp and message_bar, and nothing the guest typed', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/en');
+
+    await sendTrip(page, tabs, 'en', { from: 'Four Seasons The Nam Hai', to: 'Hoi An' });
+
+    await expect
+      .poll(() => leadsOf(page))
+      .toEqual([{ lead_source: 'whatsapp', lead_location: 'message_bar' }]);
+    const dataLayer = await page.evaluate(() =>
+      JSON.stringify((window as unknown as { dataLayer?: unknown }).dataLayer ?? []),
+    );
+    expect(dataLayer).not.toContain('Four Seasons');
+    expect(dataLayer).not.toContain('Hoi An');
+  });
+
+  test('AC11 sends no generate_lead when WhatsApp does not open, on a pickup time that has passed', async ({
+    page,
+    context,
+  }) => {
+    const tabs = openedTabs(context);
+    await openHome(page, '/en');
+    const bar = messageBar(page);
+
+    await bar.getByLabel('Pickup time (VN time)').fill('2026-12-14T09:00');
+    await bar.getByRole('button', { name: /Message on WhatsApp/ }).click();
+
+    await expect(pickupError(page)).toBeVisible();
+    // The click starts the Google tag, which would have sent an event it held by now.
+    await page.waitForTimeout(1_000);
+    expect(tabs).toEqual([]);
+    expect(await leadsOf(page)).toEqual([]);
   });
 });
 
@@ -542,7 +825,17 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
           await submit.focus();
           await page.keyboard.press('Enter');
 
-          await expect.poll(() => tabs, { timeout: 15_000 }).toEqual([WHATSAPP_URL]);
+          // WhatsApp opens with the whole message of what the guest filled (Story PCAR-77).
+          await expect.poll(() => tabs.map(linkOf), { timeout: 15_000 }).toEqual([WHATSAPP_URL]);
+          expect(messageOf(tabs[0])).toBe(
+            [
+              "Hello Lantern Drivers, I'd like to book a private car:",
+              '• From: Hue',
+              '• To: Hoi An',
+              `• Pickup time: ${englishPickup(await pickup.inputValue())}`,
+              '• Passengers: 4',
+            ].join('\n'),
+          );
           expect(errors).toEqual([]);
         } finally {
           await browser.close();
