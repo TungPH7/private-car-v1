@@ -21,7 +21,7 @@ export interface MoreRoutesProps {
   /** The exchange rate of the admin, or `null` when it has none: the cards show VND only (AC25). */
   readonly vndPerUsd: number | null;
   /** The space above the section, which the page sets, so that a section that is not there leaves none. */
-  readonly className?: string;
+  readonly className?: string | undefined;
 }
 
 /**

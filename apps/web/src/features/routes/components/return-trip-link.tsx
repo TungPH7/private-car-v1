@@ -10,7 +10,7 @@ export interface ReturnTripLinkProps {
   /** The route of the way back, visible in the language of the page, or `null` when it does not show there (AC20). */
   readonly route: RouteSummary | null;
   /** The space above the card, which the page sets, so that a link that is not there leaves none. */
-  readonly className?: string;
+  readonly className?: string | undefined;
 }
 
 /**
