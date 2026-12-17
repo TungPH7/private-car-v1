@@ -29,3 +29,8 @@ aa7843f1a5172956cfc7060544a7b52eb7c3f70c:apps/api/src/test/java/com/tungph7/lear
 # reason: test data, the made-up 32-hex image key COVER_KEY of PublicRouteIntegrationTest, renamed COVER_HEX in the
 # next commit (PCAR-63)
 3e172956b435e8554987ab4b64ddbc6a1baa6430:apps/api/src/test/java/com/tungph7/learnpostgres/feature/route/integration/PublicRouteIntegrationTest.java:generic-api-key:55
+
+# reason: test data, made-up 32-hex image keys of route-seo.test.ts and share-image.test.ts, renamed in the next
+# commit (PCAR-73)
+bb35c8b63f97cb75f576e59849d08bed8499aa1d:apps/web/src/lib/routes/route-seo.test.ts:generic-api-key:18
+ea53360c12399b7d27e7dafecaa3a93588fa2ed7:apps/web/src/lib/seo/share-image.test.ts:generic-api-key:90
