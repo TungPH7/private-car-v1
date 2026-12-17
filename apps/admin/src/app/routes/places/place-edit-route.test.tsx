@@ -23,6 +23,7 @@ import { testI18n } from '@/testing/test-i18n';
 /** A test that fills the 6 languages of the form takes a few seconds when the whole suite runs at once. */
 const FORM_TIMEOUT_MS = 15_000;
 const NEW_ID = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77';
+const IMAGE_HEX = '0123456789abcdef0123456789abcdef';
 const SAVED_AT = /^Saved at \d{2}:\d{2} · the web updates in a few seconds$/;
 const TAB_NAMES = {
   en: 'English',
@@ -409,7 +410,7 @@ describe('the form of a saved place', { timeout: FORM_TIMEOUT_MS }, () => {
           ...DA_NANG_AIRPORT,
           image: {
             id: '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead99',
-            key: '0123456789abcdef0123456789abcdef',
+            key: IMAGE_HEX,
             width: 2048,
             height: 1365,
           },
