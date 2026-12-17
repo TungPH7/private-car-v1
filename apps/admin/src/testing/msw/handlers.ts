@@ -4,8 +4,10 @@ import {
   ADMIN_PROFILE,
   ADMIN_ROUTES,
   apiTokenPair,
+  EXCHANGE_RATE,
   HOLIDAY_THEMES,
   holidayThemeSelection,
+  savedExchangeRate,
   SITE_SETTINGS,
 } from '@/testing/api-fixtures';
 
@@ -26,6 +28,14 @@ export const handlers = [
   }),
   http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
   http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/admin/exchange-rate', () => HttpResponse.json(EXCHANGE_RATE)),
+  http.put('*/v1/admin/exchange-rate', async ({ request }) => {
+    const { vndPerUsd, version } = (await request.json()) as {
+      vndPerUsd: number | null;
+      version: number;
+    };
+    return HttpResponse.json(savedExchangeRate(vndPerUsd, version));
+  }),
   // Not the API: Caddy, or the dev server, answers it (src/config/runtime-config.ts).
   http.get('*/runtime-config.json', () => HttpResponse.json({ webUrl: 'http://localhost:3000' })),
 ];
