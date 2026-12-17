@@ -1,13 +1,18 @@
 package com.tungph7.learnpostgres.feature.place.service;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import com.tungph7.learnpostgres.common.error.BadRequestException;
 import com.tungph7.learnpostgres.common.error.ConflictException;
@@ -19,14 +24,15 @@ import com.tungph7.learnpostgres.feature.place.domain.PlaceContent;
 import com.tungph7.learnpostgres.feature.place.dto.AdminPlace;
 import com.tungph7.learnpostgres.feature.place.dto.AdminPlaceListResponse;
 import com.tungph7.learnpostgres.feature.place.dto.PlaceInput;
+import com.tungph7.learnpostgres.feature.place.dto.RouteRef;
 import com.tungph7.learnpostgres.feature.place.dto.UpdatePlaceInput;
 import com.tungph7.learnpostgres.feature.place.repository.PlaceQueryRepository;
 import com.tungph7.learnpostgres.feature.place.repository.PlaceRepository;
 import com.tungph7.learnpostgres.feature.route.service.RoutesChanged;
 
 /**
- * Địa điểm của admin (API Contract "Địa điểm của admin" của plan PCAR-52; AC35, AC36, NFR10,
- * NFR17): danh sách, một địa điểm, thêm và sửa. {@code SecurityConfig} đòi quyền {@code
+ * Địa điểm của admin (API Contract "Địa điểm của admin" của plan PCAR-52; AC35, AC36, AC37, NFR10,
+ * NFR17): danh sách, một địa điểm, thêm, sửa và xóa. {@code SecurityConfig} đòi quyền {@code
  * place:manage}.
  *
  * <p>Một lần lưu là một transaction (NFR17): địa điểm, 6 bản dịch, gắn ảnh mới và cho ảnh cũ thôi
@@ -44,20 +50,27 @@ public class PlaceService {
   /** Tên của ô ảnh trong request, {@code field} của lỗi khi ảnh không gắn được. */
   static final String IMAGE_ID_FIELD = "imageId";
 
+  /** Khóa ngoại {@code ON DELETE RESTRICT} của tuyến và điểm dừng tới {@code app.places} (V22). */
+  private static final List<String> ROUTE_FOREIGN_KEYS =
+      List.of("fk_routes_origin_place", "fk_routes_destination_place", "fk_route_stops_place");
+
   private final PlaceRepository places;
   private final PlaceQueryRepository queries;
   private final ImageService images;
   private final ApplicationEventPublisher events;
+  private final TransactionOperations transactions;
 
   public PlaceService(
       PlaceRepository places,
       PlaceQueryRepository queries,
       ImageService images,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      TransactionOperations transactions) {
     this.places = places;
     this.queries = queries;
     this.images = images;
     this.events = events;
+    this.transactions = transactions;
   }
 
   /**
@@ -123,6 +136,66 @@ public class PlaceService {
     events.publishEvent(new RoutesChanged());
     log.info("Place {} updated by {} to version {}", id, updatedBy, place.getVersion());
     return view(id);
+  }
+
+  /**
+   * Xóa địa điểm {@code id} khi không tuyến nào dùng nó (AC37), trong một transaction (NFR17): ảnh
+   * của nó thôi dùng, nên việc dọn xóa ảnh sau 30 ngày; bản dịch đi theo ({@code ON DELETE
+   * CASCADE}). Xóa xong, web được nhờ làm mới tag {@code routes} sau khi commit.
+   *
+   * <p>Dòng của địa điểm bị khóa trước khi kiểm, nên một tuyến không thể bắt đầu dùng nó giữa lúc
+   * kiểm và lúc xóa: khóa ngoại của tuyến chờ khóa đó. Khóa ngoại của tuyến vẫn là lớp chặn cuối:
+   * nó làm lệnh xóa lỗi thì transaction đã hỏng, nên các tuyến được đọc lại trong một transaction
+   * mới, và câu trả lời vẫn là 409 {@code PLACE_IN_USE}. Vì vậy method này tự mở transaction.
+   *
+   * @param deletedBy tài khoản của access token
+   * @throws NotFoundException {@code RESOURCE_NOT_FOUND} khi không có địa điểm {@code id}
+   * @throws ConflictException {@code PLACE_IN_USE}, với {@code routes} là các tuyến dùng nó, khi nó
+   *     là điểm đi, điểm đến hay điểm dừng của một tuyến; không gì đổi
+   */
+  public void delete(UUID deletedBy, UUID id) {
+    try {
+      transactions.executeWithoutResult(status -> deleteUnused(deletedBy, id));
+    } catch (DataIntegrityViolationException e) {
+      if (!isRouteForeignKey(e)) {
+        throw e;
+      }
+      List<RouteRef> routes = transactions.execute(status -> queries.usedByRoutes(id));
+      log.info("Place {} not deleted by {}: a route took it during the delete", id, deletedBy);
+      throw inUse(routes, e);
+    }
+  }
+
+  private void deleteUnused(UUID deletedBy, UUID id) {
+    Place place = places.findForUpdate(id).orElseThrow(PlaceService::notFound);
+    List<RouteRef> routes = queries.usedByRoutes(id);
+    if (!routes.isEmpty()) {
+      log.info("Place {} not deleted by {}: {} routes use it", id, deletedBy, routes.size());
+      throw inUse(routes, null);
+    }
+    images.replace(place.getImageId(), null, IMAGE_ID_FIELD, deletedBy);
+    places.delete(place);
+    places.flush();
+    events.publishEvent(new RoutesChanged());
+    log.info("Place {} deleted by {}", id, deletedBy);
+  }
+
+  /** Chỉ nhìn dòng đầu của thông điệp của Postgres, nơi có tên khóa ngoại. */
+  private static boolean isRouteForeignKey(DataIntegrityViolationException e) {
+    String message = String.valueOf(e.getMostSpecificCause().getMessage());
+    String primaryLine = message.lines().findFirst().orElse("").toLowerCase(Locale.ROOT);
+    return ROUTE_FOREIGN_KEYS.stream().anyMatch(primaryLine::contains);
+  }
+
+  private static ConflictException inUse(List<RouteRef> routes, Throwable cause) {
+    var exception =
+        new ConflictException(
+            ErrorCode.PLACE_IN_USE,
+            "This place is the origin, the destination or a stop of a route: change those routes"
+                + " first.",
+            cause);
+    exception.putProperty("routes", Objects.requireNonNullElse(routes, List.of()));
+    return exception;
   }
 
   /** Địa điểm như {@code get} trả, đọc trong transaction đang chạy. */

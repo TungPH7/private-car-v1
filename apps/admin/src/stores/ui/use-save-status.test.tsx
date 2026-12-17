@@ -3,6 +3,7 @@ import { type PropsWithChildren } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { makeStore } from '@/stores/store';
+import { STATUS_NOTICE } from '@/stores/ui/ui-slice';
 import { StoreProvider } from '@/stores/store-provider';
 
 import { useSaveStatus } from './use-save-status';
@@ -21,6 +22,20 @@ describe('useSaveStatus', () => {
 
     act(() => result.current.clear());
     expect(result.current.savedAt).toBeNull();
+  });
+
+  it('lets a page report a step that is no save, such as a deleted place (ADM-ROUT04.17)', () => {
+    const store = makeStore();
+    function Wrapper({ children }: PropsWithChildren) {
+      return <StoreProvider store={store}>{children}</StoreProvider>;
+    }
+    const { result } = renderHook(() => useSaveStatus(), { wrapper: Wrapper });
+
+    act(() => result.current.markNotice(STATUS_NOTICE.placeDeleted));
+    expect(result.current.notice).toBe(STATUS_NOTICE.placeDeleted);
+
+    act(() => result.current.clear());
+    expect(result.current.notice).toBeNull();
   });
 });
 

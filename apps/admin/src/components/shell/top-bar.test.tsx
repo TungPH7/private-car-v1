@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { markSaved } from '@/stores/ui/ui-slice';
+import { markNotice, markSaved, STATUS_NOTICE } from '@/stores/ui/ui-slice';
 import { act, renderWithProviders, screen, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
 
@@ -47,6 +47,16 @@ describe('TopBar', () => {
     });
 
     expect(status).toHaveTextContent('Saved at 10:42 · the web updates in a few seconds');
+  });
+
+  it('shows "Place deleted" on the status line once a place is deleted (ADM-ROUT04.17)', () => {
+    const { store } = renderTopBar();
+
+    act(() => {
+      store.dispatch(markNotice(STATUS_NOTICE.placeDeleted));
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Place deleted');
   });
 
   it('opens the web of the same environment in a new tab (ADM-SET01.11, AC11)', () => {

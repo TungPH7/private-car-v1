@@ -186,7 +186,12 @@ public enum ErrorCode {
   // ==== PCAR-52 Tuyến của admin =====================================
   // PUT /api/v1/admin/route-order: tập tuyến của body khác tập trong DB, như khi một tuyến vừa
   // được thêm ở tab khác. Không gì đổi; admin tải lại danh sách rồi đổi thứ tự lại.
-  ROUTE_ORDER_STALE(HttpStatus.CONFLICT, "Route order is stale");
+  ROUTE_ORDER_STALE(HttpStatus.CONFLICT, "Route order is stale"),
+
+  // ==== PCAR-52 Địa điểm của admin ==================================
+  // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
+  // tuyến (AC37). Body có routes: RouteRef[] để admin nêu tên các tuyến đó. Không gì đổi.
+  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is used by routes");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

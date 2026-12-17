@@ -23,8 +23,9 @@ import {
 } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
 
-// The page of a place and its form (ADM-ROUT04.2–.16, the image of .8 with it, without the delete area of .17, .18), in
-// English (the test i18n) unless a test says otherwise. The layout at each width is the E2E's: jsdom does not paint.
+// The page of a place and its form (ADM-ROUT04.2–.16, the image of .8 with it; the delete area of .17, .18 is
+// place-delete.test.tsx's), in English (the test i18n) unless a test says otherwise. The layout at each width is the
+// E2E's: jsdom does not paint.
 
 /** A test that fills the 6 languages of the form takes a few seconds when the whole suite runs at once. */
 const FORM_TIMEOUT_MS = 15_000;

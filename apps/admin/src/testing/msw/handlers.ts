@@ -6,6 +6,8 @@ import {
   ADMIN_ROUTES,
   DA_NANG_AIRPORT,
   DA_NANG_AIRPORT_ID,
+  HAI_VAN_PASS,
+  HAI_VAN_PASS_ID,
   apiTokenPair,
   EXCHANGE_RATE,
   HOLIDAY_THEMES,
@@ -43,6 +45,8 @@ export const handlers = [
   }),
   http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
   http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),
+  http.get(`*/v1/admin/places/${HAI_VAN_PASS_ID}`, () => HttpResponse.json(HAI_VAN_PASS)),
+  http.delete('*/v1/admin/places/:placeId', () => new HttpResponse(null, { status: 204 })),
   http.post('*/v1/admin/places', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedPlace>[1];
     const id = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77';

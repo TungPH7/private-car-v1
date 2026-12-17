@@ -90,5 +90,19 @@
     "forbidden": "Tài khoản này không có quyền sửa địa điểm.",
     "conflict": "Địa điểm này vừa được lưu ở nơi khác sau khi bạn mở form, nên chưa lưu. Tải lại để xem bản mới rồi sửa lại.",
     "reload": "Tải lại địa điểm"
+  },
+  "delete": {
+    "title": "Xóa địa điểm",
+    "description": "Chỉ xóa được địa điểm không tuyến nào dùng.",
+    "button": "Xóa địa điểm",
+    "confirmTitle": "Xóa \"{{name}}\"?",
+    "confirmDescription": "Không hoàn tác được.",
+    "confirm": "Xóa",
+    "inUse": "Chưa xóa được \"{{name}}\" vì đang dùng ở: {{routes}}.",
+    "route": "{{origin}} → {{destination}}",
+    "errors": {
+      "failed": "Chưa xóa được địa điểm. Kiểm tra mạng rồi thử lại.",
+      "forbidden": "Tài khoản này không có quyền xóa địa điểm."
+    }
   }
 }
