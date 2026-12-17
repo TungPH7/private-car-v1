@@ -19,6 +19,13 @@
     },
     "stopsTitle": "途中の立ち寄り先"
   },
+  "RouteEnd": {
+    "returnTrip": "帰りのルート",
+    "moreRoutesTitle": "{from}発のその他のルート",
+    "ctaTitle": "ご予約はお決まりですか？メッセージをお送りください。",
+    "ctaText": "日付と人数をお知らせください。",
+    "contactBar": "お問い合わせ"
+  },
   "RoutePage": {
     "allRoutes": "すべてのルート",
     "from": "最安",
