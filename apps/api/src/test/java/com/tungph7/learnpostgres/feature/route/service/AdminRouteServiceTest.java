@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -40,6 +41,7 @@ import com.tungph7.learnpostgres.feature.route.dto.RouteInput;
 import com.tungph7.learnpostgres.feature.route.dto.RouteTranslationInput;
 import com.tungph7.learnpostgres.feature.route.repository.AdminRouteQueryRepository;
 import com.tungph7.learnpostgres.feature.route.repository.RouteRepository;
+import com.tungph7.learnpostgres.feature.route.repository.RouteSlugRedirectRepository;
 
 @ExtendWith(MockitoExtension.class)
 class AdminRouteServiceTest {
@@ -58,6 +60,7 @@ class AdminRouteServiceTest {
 
   @Mock AdminRouteQueryRepository repository;
   @Mock RouteRepository routes;
+  @Mock RouteSlugRedirectRepository redirects;
   @Mock ImageService images;
   @Mock ApplicationEventPublisher events;
   @InjectMocks AdminRouteService service;
@@ -204,7 +207,8 @@ class AdminRouteServiceTest {
 
   @Test
   void create_stoppedByTheUniqueSlug_givesRouteSlugTakenAndAnnouncesNothing() {
-    AdminRouteService creating = new AdminRouteService(repository, routes, images, events, CLOCK);
+    AdminRouteService creating =
+        new AdminRouteService(repository, routes, redirects, images, events, CLOCK);
     givenTheSiteAndThePlaces();
     when(routes.saveAndFlush(any())).thenThrow(violation(SLUG_VIOLATION));
 
@@ -217,11 +221,13 @@ class AdminRouteServiceTest {
               assertThat(problem.getProperties()).containsEntry("slug", "hue-to-hoi-an");
             });
     verify(events, never()).publishEvent(any());
+    verify(redirects, never()).deleteSlugs(anyMap());
   }
 
   @Test
   void create_stoppedByAnotherConstraint_letsItsErrorThrough() {
-    AdminRouteService creating = new AdminRouteService(repository, routes, images, events, CLOCK);
+    AdminRouteService creating =
+        new AdminRouteService(repository, routes, redirects, images, events, CLOCK);
     givenTheSiteAndThePlaces();
     var violation =
         violation("ERROR: insert violates foreign key constraint \"fk_routes_origin_place\"");

@@ -35,6 +35,7 @@ import com.tungph7.learnpostgres.feature.route.dto.RouteInput;
 import com.tungph7.learnpostgres.feature.route.dto.UpdateRouteInput;
 import com.tungph7.learnpostgres.feature.route.repository.AdminRouteQueryRepository;
 import com.tungph7.learnpostgres.feature.route.repository.RouteRepository;
+import com.tungph7.learnpostgres.feature.route.repository.RouteSlugRedirectRepository;
 import com.tungph7.learnpostgres.feature.route.service.RouteInputRules.Known;
 
 /**
@@ -43,8 +44,14 @@ import com.tungph7.learnpostgres.feature.route.service.RouteInputRules.Known;
  * route:manage}.
  *
  * <p>Một lần lưu là một transaction (NFR17): tuyến, giá, điểm dừng, 6 bản dịch, gắn ảnh bìa mới và
- * cho ảnh bìa cũ thôi dùng. Lỗi ở bất kỳ bước nào thì không gì đổi. Lưu xong, nó báo {@link
- * RoutesChanged}, nên web làm mới tag {@code routes} sau khi commit (AC40, AC42, AC43).
+ * cho ảnh bìa cũ thôi dùng, và chuyển hướng slug. Lỗi ở bất kỳ bước nào thì không gì đổi. Lưu xong,
+ * nó báo {@link RoutesChanged}, nên web làm mới tag {@code routes} sau khi commit (AC30, AC40,
+ * AC42, AC43).
+ *
+ * <p>Chuyển hướng slug (NFR18; mục Database Changes, phần Chuyển hướng slug của plan): đổi slug của
+ * một bản dịch đã từng được đăng thì slug cũ trỏ tuyến trong {@code app.route_slug_redirects}, và
+ * web trả 308 một bước tới slug đang dùng. Mọi slug mà lần lưu giữ bỏ dòng chuyển hướng cùng ngôn
+ * ngữ và slug, của tuyến này hay tuyến khác: slug đang dùng thắng slug cũ.
  *
  * <p>Log ghi tài khoản, hành động và id, không ghi chữ (NFR20).
  */
@@ -68,6 +75,7 @@ public class AdminRouteService {
 
   private final AdminRouteQueryRepository repository;
   private final RouteRepository routes;
+  private final RouteSlugRedirectRepository redirects;
   private final ImageService images;
   private final ApplicationEventPublisher events;
   private final Clock clock;
@@ -75,11 +83,13 @@ public class AdminRouteService {
   public AdminRouteService(
       AdminRouteQueryRepository repository,
       RouteRepository routes,
+      RouteSlugRedirectRepository redirects,
       ImageService images,
       ApplicationEventPublisher events,
       Clock clock) {
     this.repository = repository;
     this.routes = routes;
+    this.redirects = redirects;
     this.images = images;
     this.events = events;
     this.clock = clock;
@@ -134,7 +144,8 @@ public class AdminRouteService {
   }
 
   /**
-   * Thêm một tuyến, đứng cuối trên web, rồi nhờ web làm mới sau khi commit.
+   * Thêm một tuyến, đứng cuối trên web, rồi nhờ web làm mới sau khi commit. Slug của nó bỏ dòng
+   * chuyển hướng của slug cũ trùng nó, nên trang của nó thay cho chuyển hướng tới tuyến khác.
    *
    * @param createdBy tài khoản của access token
    * @throws BadRequestException {@code VALIDATION_FAILED} khi một ô sai, hay ảnh bìa không gắn
@@ -150,6 +161,7 @@ public class AdminRouteService {
     Route route = new Route(content, repository.nextPosition(), now());
     images.replace(null, content.coverImageId(), COVER_IMAGE_ID_FIELD, createdBy);
     flush(() -> routes.saveAndFlush(route), slugs);
+    redirects.deleteSlugs(slugs);
     events.publishEvent(new RoutesChanged());
     log.info("Route {} created by {}", route.getId(), createdBy);
     return view(route.getId());
@@ -158,6 +170,11 @@ public class AdminRouteService {
   /**
    * Sửa tuyến {@code id} với nội dung đầy đủ của form. Nội dung đang lưu thì không ghi gì: {@code
    * version} giữ nguyên và web không được nhờ làm mới. Thứ tự trên web giữ nguyên.
+   *
+   * <p>Slug cũ của bản dịch đã từng được đăng chuyển hướng tới tuyến ({@link
+   * Route#slugsRetiredBy}); slug của lần lưu bỏ dòng chuyển hướng trùng nó. Hai việc chạy sau khi
+   * bản dịch đã flush, nên lần lưu đua nhau cho một slug bị UNIQUE {@code (locale, slug)} chặn
+   * trước khi đụng tới bảng chuyển hướng.
    *
    * @param updatedBy tài khoản của access token
    * @throws BadRequestException {@code VALIDATION_FAILED} khi một ô sai, hay ảnh bìa không gắn được
@@ -180,14 +197,22 @@ public class AdminRouteService {
     rejectTakenSlugs(id, slugs);
     Map<String, String> newSlugs = new LinkedHashMap<>(slugs);
     newSlugs.entrySet().removeAll(route.slugs().entrySet());
+    Map<String, String> retiredSlugs = route.slugsRetiredBy(content);
     UUID currentCover = route.getCoverImageId();
     if (!route.apply(content, now())) {
       return view(id);
     }
     images.replace(currentCover, content.coverImageId(), COVER_IMAGE_ID_FIELD, updatedBy);
     flush(routes::flush, newSlugs);
+    redirects.deleteSlugs(slugs);
+    redirects.redirect(id, retiredSlugs);
     events.publishEvent(new RoutesChanged());
-    log.info("Route {} updated by {} to version {}", id, updatedBy, route.getVersion());
+    log.info(
+        "Route {} updated by {} to version {}, {} old slug(s) redirected",
+        id,
+        updatedBy,
+        route.getVersion(),
+        retiredSlugs.size());
     return view(id);
   }
 
