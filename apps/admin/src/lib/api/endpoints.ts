@@ -20,7 +20,14 @@ export const API_ENDPOINTS = {
   adminRoutes: '/v1/admin/routes',
   /** PUT: the order of every route on the web → 204; needs route:manage. */
   routeOrder: '/v1/admin/route-order',
+  /** GET: every place, unpaged; POST: adds a place → 201. Needs place:manage (API Contract "Địa điểm của admin"). */
+  adminPlaces: '/v1/admin/places',
 } as const;
+
+/** GET: one place of the admin; PUT: saves it, with the version the form read. Needs place:manage. */
+export function adminPlacePath(placeId: string): string {
+  return `${API_ENDPOINTS.adminPlaces}/${encodeURIComponent(placeId)}`;
+}
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */
 export const GRANT_TYPE = {
