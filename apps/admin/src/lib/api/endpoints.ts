@@ -22,6 +22,8 @@ export const API_ENDPOINTS = {
   routeOrder: '/v1/admin/route-order',
   /** GET: every place, unpaged; POST: adds a place → 201. Needs place:manage (API Contract "Địa điểm của admin"). */
   adminPlaces: '/v1/admin/places',
+  /** POST: uploads an image as multipart/form-data → 201; needs image:upload (API Contract "Ảnh"). */
+  adminImages: '/v1/admin/images',
   /** GET, PUT: the USD exchange rate of the web; needs exchange-rate:manage (API Contract "Tỷ giá"). */
   adminExchangeRate: '/v1/admin/exchange-rate',
 } as const;

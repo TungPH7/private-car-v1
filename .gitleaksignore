@@ -38,3 +38,8 @@ ea53360c12399b7d27e7dafecaa3a93588fa2ed7:apps/web/src/lib/seo/share-image.test.t
 # reason: test data, the made-up 32-hex image key of place-edit-route.test.tsx, moved to the named constant IMAGE_HEX
 # in the next commit (PCAR-81)
 8cc3bd25283396b596b67f5eedbc9352f3bc31c3:apps/admin/src/app/routes/places/place-edit-route.test.tsx:generic-api-key:412
+
+# reason: test data, made-up 32-hex image keys of the admin fixtures (UPLOADED_IMAGE of api-fixtures.ts and UPLOADED of
+# images.test.ts), moved to a named constant in the next commit (PCAR-84)
+c74997e8a4c6d32953ae746d6a13910eba2dfe97:apps/admin/src/testing/api-fixtures.ts:generic-api-key:268
+cc2df10dc8abe817a8d9243144d2c3cbf9ac4d2b:apps/admin/src/features/images/api/images.test.ts:generic-api-key:13

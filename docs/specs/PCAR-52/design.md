@@ -1129,7 +1129,7 @@ ADM-ROUT02 · Thêm hoặc sửa tuyến · desktop 1440 px, nửa trên
 | | (moon) Giao diện tối |  +------------------------------------------------------------------+   |
 | | Tài khoản            |  +------------------------------------------------------------------+   |
 | +----------------------+  | [14] Ảnh bìa   [ảnh xem trước]   (Chọn ảnh) (Xóa ảnh)            |   |
-|                           |      JPEG, PNG hoặc WebP, tối đa 10 MB                           |   |
+|                           |      JPEG hoặc PNG, tối đa 10 MB                                 |   |
 |                           +------------------------------------------------------------------+   |
 |                           +------------------------------------------------------------------+   |
 |                           | [15] Điểm dừng                                                   |   |
@@ -1293,16 +1293,25 @@ blocks:
     type: upload
     content: >-
       Thẻ .card, H2 "Ảnh bìa". Ảnh xem trước 160 × 120px bo r-md (ld-photo khi chưa có ảnh, kèm chữ "Chưa có ảnh: web hiện dải
-      màu thay ảnh"), nút "Chọn ảnh" (.btn; "Đổi ảnh" khi đã có) và nút "Xóa ảnh" (.btn dạng phẳng). Dòng 12.5px muted: "JPEG,
-      PNG hoặc WebP, tối đa 10 MB. Web hiện bản đã thu nhỏ và nén." Không có ô nhập chữ thay thế.
+      màu thay ảnh"), nút "Chọn ảnh" (.btn; "Đổi ảnh" khi đã có) và nút "Xóa ảnh" (.btn dạng phẳng). Dòng hướng dẫn 12.5px muted,
+      luôn hiện dưới các nút (NFR13): "JPEG hoặc PNG, tối đa 10 MB. Nên dùng ảnh có cạnh dài khoảng 3.000 px; hệ thống tự thu nhỏ
+      về 2.048 px." Không có ô nhập chữ thay thế.
     behavior: >-
-      Chọn file thì ảnh xem trước hiện ngay từ file đã chọn. Ảnh gửi cùng lần Lưu (sa có thể đổi sang tải lên ngay khi
-      chọn; thiết kế chịu được cả hai).
+      Chọn file thì ảnh xem trước hiện ngay từ file đã chọn, và ảnh được tải lên ngay (mục "Ảnh" của plan, phần Tải lên ngay
+      khi chọn): dưới các nút có dòng "Đang tải ảnh lên…", và nút Lưu khóa tới khi tải xong. Lưu chỉ gửi id của ảnh. Chọn ảnh
+      khác trong lúc đang tải thì chỉ ảnh chọn sau cùng được dùng; "Xóa ảnh" dừng việc tải.
     validation: >-
-      Kiểm ngay khi chọn và kiểm lại ở api: không phải JPEG, PNG hay WebP thì "Ảnh phải là JPEG, PNG hoặc WebP."; lớn hơn 10 MB thì
-      "Ảnh lớn hơn 10 MB." Ảnh sai không được nhận (AC41). Ảnh bìa không bắt buộc, kể cả khi tuyến Hiện: tuyến chưa có ảnh vẫn
-      lưu và đăng được, và web hiện dải màu ld-photo ở thẻ tuyến (USR-ROUT01.7) và ở đầu trang tuyến (USR-ROUT02.2).
-    a11y: Nút "Chọn ảnh" mở hộp chọn file gốc (input type="file", accept="image/jpeg,image/png,image/webp"); lỗi nối qua aria-describedby.
+      Kiểm ngay khi chọn, trước khi gửi: ô chọn file chỉ nhận JPEG và PNG; file khác kiểu thì cùng chữ với IMAGE_TYPE_UNSUPPORTED,
+      để một lỗi chỉ có một chữ; lớn hơn 10 MB thì "Ảnh lớn hơn 10 MB.". api kiểm lại và có thể từ chối; chữ lỗi hiện dưới các nút,
+      theo mã của api (NFR13): IMAGE_TYPE_UNSUPPORTED "Định dạng ảnh không hỗ trợ. Chỉ nhận JPEG và PNG. Hãy lưu lại ảnh dạng
+      JPEG rồi tải lên."; IMAGE_DIMENSIONS_TOO_LARGE "Ảnh quá lớn. Hãy thu nhỏ ảnh còn cạnh dài khoảng 3.000 px rồi tải lên.";
+      IMAGE_UNREADABLE "Không đọc được ảnh, file có thể bị hỏng. Hãy mở ảnh và lưu lại dạng JPEG rồi tải lên."; 413 của api hay
+      Caddy "Ảnh lớn hơn 10 MB.". Ảnh sai không được nhận: form không lưu cho tới khi chọn ảnh khác hay bỏ ảnh đó, và tóm tắt
+      lỗi có dòng "Ảnh bìa: <chữ lỗi>" (AC41). Ảnh bìa không bắt buộc, kể cả khi tuyến Hiện: tuyến chưa có ảnh vẫn lưu và đăng
+      được, và web hiện dải màu ld-photo ở thẻ tuyến (USR-ROUT01.7) và ở đầu trang tuyến (USR-ROUT02.2).
+    a11y: >-
+      Nút "Chọn ảnh" mở hộp chọn file gốc (input type="file", accept="image/jpeg,image/png"); dòng hướng dẫn và lỗi nối với nút
+      qua aria-describedby; dòng "Đang tải ảnh lên…" là role="status".
     ac: [AC40, AC41]
   15:
     name: Thẻ "Điểm dừng"
@@ -1591,7 +1600,8 @@ blocks:
     content: >-
       Như ADM-ROUT02.14, nhãn "Ảnh", mô tả "Hiện ở điểm dừng của trang tuyến. Không bắt buộc." Không có ô chữ thay thế.
     behavior: Như ADM-ROUT02.14.
-    validation: Như ADM-ROUT02.14 (JPEG, PNG hay WebP, tối đa 10 MB).
+    validation: >-
+      Như ADM-ROUT02.14 (JPEG hoặc PNG, tối đa 10 MB, chữ lỗi theo mã của api); dòng của tóm tắt lỗi là "Ảnh: <chữ lỗi>".
     ac: [AC19, AC35]
   9:
     name: Thẻ "Nội dung theo ngôn ngữ" và các tab

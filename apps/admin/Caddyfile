@@ -26,14 +26,15 @@
 	# here too would send each of them twice. The token of the admin sits in localStorage (ADR-0001), so stopping XSS
 	# is stopping a stranger from changing the theme of the site (NFR13 of PCAR-8, PCAR-29).
 	# - CSP: the bundle of Vite loads its scripts, styles, fonts and the glass grain from this origin, and calls the api
-	#   on /api of this origin. data: in img-src is the empty favicon of index.html. React sets inline styles through
-	#   the DOM, which style-src does not govern, so it needs no 'unsafe-inline'.
+	#   on /api of this origin. data: in img-src is the empty favicon of index.html; blob: is the preview of an image
+	#   chosen in a form, an object URL of the file before it uploads (ADM-ROUT04.8, PCAR-84). React sets inline styles
+	#   through the DOM, which style-src does not govern, so it needs no 'unsafe-inline'.
 	# - frame-ancestors 'none': no page may put the admin in a frame (clickjacking).
 	# - Referrer-Policy no-referrer: a link from the admin, such as "View on web", tells the other site nothing of it.
 	# - X-Robots-Tag: no crawler indexes the admin, even one that ignores robots.txt (AC35).
 	@site not path /api/*
 	header @site {
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Robots-Tag "noindex, nofollow"
@@ -57,7 +58,12 @@ Disallow: /
 		respond `{"webUrl":"{$WEB_PUBLIC_URL}"}` 200
 	}
 
+	# No request to the api above 11 MB: an image is at most 10 MB, and the api refuses more too (NFR13 of PCAR-52). Caddy
+	# answers 413 before the body reaches the api, so a stranger cannot hold the api with an endless upload.
 	handle /api/* {
+		request_body {
+			max_size 11MB
+		}
 		reverse_proxy {$API_UPSTREAM:api:3001}
 	}
 	handle {

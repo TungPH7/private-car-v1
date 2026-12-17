@@ -101,3 +101,10 @@
     display: flex;
   }
 }
+
+/* ADM-ROUT04.8: the image under the airport switch, in the same card, set apart by a line. */
+.image {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}

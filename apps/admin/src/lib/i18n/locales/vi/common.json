@@ -43,6 +43,24 @@
   "languageTabs": {
     "invalid": "có lỗi"
   },
+  "imageUpload": {
+    "choose": "Chọn ảnh",
+    "change": "Đổi ảnh",
+    "remove": "Xóa ảnh",
+    "previewAlt": "Ảnh xem trước",
+    "hint": "JPEG hoặc PNG, tối đa {{mb, number}} MB. Nên dùng ảnh có cạnh dài khoảng {{suggested, number}} px; hệ thống tự thu nhỏ về {{normalized, number}} px.",
+    "uploading": "Đang tải ảnh lên…",
+    "errors": {
+      "typeUnsupported": "Định dạng ảnh không hỗ trợ. Chỉ nhận JPEG và PNG. Hãy lưu lại ảnh dạng JPEG rồi tải lên.",
+      "tooLarge": "Ảnh lớn hơn {{mb, number}} MB.",
+      "dimensionsTooLarge": "Ảnh quá lớn. Hãy thu nhỏ ảnh còn cạnh dài khoảng {{suggested, number}} px rồi tải lên.",
+      "unreadable": "Không đọc được ảnh, file có thể bị hỏng. Hãy mở ảnh và lưu lại dạng JPEG rồi tải lên.",
+      "forbidden": "Tài khoản này không có quyền tải ảnh lên.",
+      "unavailable": "Chưa lưu được ảnh lúc này. Hãy chọn lại ảnh sau ít phút.",
+      "gone": "Ảnh đã chọn không còn dùng được. Hãy chọn lại ảnh.",
+      "failed": "Chưa tải được ảnh lên. Kiểm tra mạng rồi chọn lại ảnh."
+    }
+  },
   "confirmDialog": {
     "cancel": "Hủy"
   },

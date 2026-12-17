@@ -1,4 +1,4 @@
-import { type RefObject, useId } from 'react';
+import { type MouseEvent, type RefObject, useId } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
@@ -12,8 +12,11 @@ import {
   type ContentLocale,
   isContentLocale,
 } from '@/config/content-locales';
+import { ImageUpload } from '@/features/images/components/image-upload';
+import { useImageText } from '@/features/images/components/use-image-text';
 import { type AdminPlace, PICKUP_ITEMS } from '@/features/places/api/places';
 import {
+  IMAGE_FIELD,
   PLACE_ERROR,
   PLACE_LIMITS,
   type PlaceErrorCode,
@@ -68,13 +71,14 @@ interface PlaceFormProps {
 
 // The form of a place (ADM-ROUT04.5–.16): the error summary, the card "Thông tin chung" with the airport switch, the
 // card "Nội dung theo ngôn ngữ" with a tab per language (name, short description, and the airport pickup of an
-// airport), then Save with what a failed save says, and the save status line below 761px. use-place-form.ts holds the
-// logic. The image (.8) is the Story "Ảnh của địa điểm trong admin", the delete area (.17, .18) the Story "Xóa địa điểm".
+// airport), then Save with what a failed save says, and the save status line below 761px. The card "Thông tin chung"
+// also holds the image (.8). use-place-form.ts holds the logic. The delete area (.17, .18) is the Story "Xóa địa điểm".
 export function PlaceForm({ place }: PlaceFormProps) {
   const { t } = useTranslation(NS);
   const { locale: adminLocale } = useLocale();
   const form = usePlaceForm(place);
   const message = useErrorMessage();
+  const imageText = useImageText();
   const generalId = useId();
   const contentId = useId();
   const airportLabelId = useId();
@@ -131,6 +135,7 @@ export function PlaceForm({ place }: PlaceFormProps) {
           errors={form.errors}
           summaryRef={form.summaryRef}
           hrefOf={(error) => (error.field ? `#${form.idOf(error.field)}` : undefined)}
+          imageMessage={form.image.error === null ? '' : imageText.errorOf(form.image.error)}
           onGo={form.goToField}
         />
       ) : null}
@@ -171,6 +176,15 @@ export function PlaceForm({ place }: PlaceFormProps) {
             </p>
           ) : null}
         </div>
+        <div className={styles['image']}>
+          <ImageUpload
+            upload={form.image}
+            label={t('form.image')}
+            description={t('form.imageDescription')}
+            emptyText={t('form.imageEmpty')}
+            buttonId={form.idOf(IMAGE_FIELD)}
+          />
+        </div>
       </section>
 
       <section className="card" aria-labelledby={contentId}>
@@ -209,11 +223,11 @@ export function PlaceForm({ place }: PlaceFormProps) {
       </section>
 
       <div className={styles['actions']}>
-        {/* aria-disabled, not disabled: the button keeps its focus while it saves. */}
+        {/* aria-disabled, not disabled: the button keeps its focus while it saves or the image uploads. */}
         <button
           type="submit"
           className={`btn btn--primary ${styles['save'] ?? ''}`}
-          aria-disabled={form.isSaving ? true : undefined}
+          aria-disabled={form.isSaveHeld ? true : undefined}
         >
           {form.isSaving ? t('form.saving') : t('form.save')}
         </button>
@@ -253,12 +267,14 @@ interface ErrorSummaryProps {
   errors: readonly PlaceFieldError[];
   summaryRef: RefObject<HTMLDivElement | null>;
   hrefOf: (error: PlaceFieldError) => string | undefined;
+  /** What the image field says, for its line in the summary. */
+  imageMessage: string;
   onGo: (error: PlaceFieldError) => void;
 }
 
 // ADM-ROUT04.5 as ADM-ROUT02.5: "N lỗi, chưa lưu." then a link per wrong field, which opens its tab and focuses it. The
 // focus comes here when a save cannot go.
-function ErrorSummary({ errors, summaryRef, hrefOf, onGo }: ErrorSummaryProps) {
+function ErrorSummary({ errors, summaryRef, hrefOf, imageMessage, onGo }: ErrorSummaryProps) {
   const { t } = useTranslation(NS);
   const message = useErrorMessage();
 
@@ -270,19 +286,26 @@ function ErrorSummary({ errors, summaryRef, hrefOf, onGo }: ErrorSummaryProps) {
       </p>
       <ul className="alert-summary__list">
         {errors.map((error, index) => {
-          const text = message(error.error, error.locale);
           const href = hrefOf(error);
+          const go = (event: MouseEvent<HTMLAnchorElement>) => {
+            event.preventDefault();
+            onGo(error);
+          };
+          // The image, outside the tabs: "Ảnh: <what the field says>", as "Giá 4 chỗ: …" of ADM-ROUT02.5.
+          if (error.field === IMAGE_FIELD)
+            return (
+              <li key={IMAGE_FIELD}>
+                <a href={href} onClick={go}>
+                  {t('summary.field', { field: t('form.image'), message: imageMessage })}
+                </a>
+              </li>
+            );
+          const text = message(error.error, error.locale);
           if (error.field === null || error.locale === null || href === undefined)
             return <li key={`invalid-${String(index)}`}>{text}</li>;
           return (
             <li key={error.field}>
-              <a
-                href={href}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onGo(error);
-                }}
-              >
+              <a href={href} onClick={go}>
                 {t('summary.item', {
                   language: t(`languages.${error.locale}`),
                   field: t(LABEL_OF[partOf(error.field)]),

@@ -29,7 +29,9 @@ export const PLACE_ERROR = {
   descriptionTooLong: 'descriptionTooLong',
   pickupIncomplete: 'pickupIncomplete',
   pickupTooLong: 'pickupTooLong',
-  /** A field the form does not show, such as the image: said in the error summary only. */
+  /** The image field is wrong: it says why itself (ADM-ROUT04.8, AC41). */
+  image: 'image',
+  /** A field the form does not show: said in the error summary only. */
   invalid: 'invalid',
 } as const;
 
@@ -49,9 +51,13 @@ export interface PlaceFormValues {
 
 /** The name of a field of the form, which is also the `field` of the api for it. */
 export type PlaceField =
+  | typeof IMAGE_FIELD
   | `translations.${ContentLocale}.name`
   | `translations.${ContentLocale}.description`
   | `translations.${ContentLocale}.airportPickup.${PickupItem}`;
+
+/** The image of the place, the one field of the form outside the tabs of the languages (ADM-ROUT04.8). */
+export const IMAGE_FIELD = 'imageId';
 
 export interface PlaceFieldError {
   /** The wrong field, or null for one the form does not show. */
@@ -60,6 +66,13 @@ export interface PlaceFieldError {
   locale: ContentLocale | null;
   error: PlaceErrorCode;
 }
+
+/** The error of the image field in the summary of the form; the field itself says why. */
+export const IMAGE_FIELD_ERROR: PlaceFieldError = {
+  field: IMAGE_FIELD,
+  locale: null,
+  error: PLACE_ERROR.image,
+};
 
 function emptyPickup(): AirportPickupInput {
   return { whereDriverWaits: '', howLongWeWait: '', ifFlightIsLate: '' };
@@ -173,9 +186,14 @@ function isBlankValue(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === 'string' && isBlank(value));
 }
 
-/** The field errors of a 400 VALIDATION_FAILED, in the terms of the form. A field it does not know is an error of no field. */
+/**
+ * The field errors of a 400 VALIDATION_FAILED, in the terms of the form. An error of the image is one the api no longer
+ * has, as one left unsaved for 24 hours (section "Ảnh" of the plan); a field the form does not know is an error of no
+ * field.
+ */
 export function placeFieldErrorsOf(errors: readonly ApiFieldError[]): PlaceFieldError[] {
   return errors.map(({ field, rejectedValue }): PlaceFieldError => {
+    if (field === IMAGE_FIELD) return IMAGE_FIELD_ERROR;
     const match = FIELD_PATTERN.exec(field);
     const locale = match?.[1];
     const part = match?.[2];

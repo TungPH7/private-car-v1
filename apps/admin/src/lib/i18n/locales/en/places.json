@@ -32,6 +32,9 @@
     "isAirport": "This is an airport",
     "isAirportHint": "Routes from this airport get the Airport pickup badge and section, and the message bar of the home page asks for the flight number.",
     "airportOffWarning": "The routes from here will lose the Airport pickup badge and section.",
+    "image": "Image",
+    "imageDescription": "Shown at the stop on a route page. Optional.",
+    "imageEmpty": "No image yet",
     "content": "Content by language",
     "tabStatus": {
       "complete": "Named",
@@ -54,7 +57,8 @@
   "summary": {
     "title_one": "{{count}} error, nothing saved.",
     "title_other": "{{count}} errors, nothing saved.",
-    "item": "{{language}}, {{field}}: {{message}}"
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
   },
   "fieldErrors": {
     "nameRequired": "Enter the name in {{language}}.",
@@ -62,6 +66,7 @@
     "descriptionTooLong": "A short description has at most {{max, number}} characters.",
     "pickupIncomplete": "Fill in all 3 items, or clear the text of this language.",
     "pickupTooLong": "Each item has at most {{max, number}} characters.",
+    "image": "Choose another image, or remove this one.",
     "invalid": "Some data is not valid. Reload the page, then try again."
   },
   "languages": {

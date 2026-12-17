@@ -43,6 +43,24 @@
   "languageTabs": {
     "invalid": "has errors"
   },
+  "imageUpload": {
+    "choose": "Choose image",
+    "change": "Change image",
+    "remove": "Remove image",
+    "previewAlt": "Preview of the image",
+    "hint": "JPEG or PNG, up to {{mb, number}} MB. Best about {{suggested, number}} px on the long side; the system scales it down to {{normalized, number}} px.",
+    "uploading": "Uploading the image…",
+    "errors": {
+      "typeUnsupported": "This image format is not supported. Only JPEG and PNG are accepted. Save the image as a JPEG, then upload it.",
+      "tooLarge": "The image is larger than {{mb, number}} MB.",
+      "dimensionsTooLarge": "The image is too large. Scale it down to about {{suggested, number}} px on the long side, then upload it.",
+      "unreadable": "The image cannot be read; the file may be damaged. Open the image, save it again as a JPEG, then upload it.",
+      "forbidden": "This account may not upload images.",
+      "unavailable": "The image cannot be stored right now. Choose it again in a few minutes.",
+      "gone": "The chosen image can no longer be used. Choose it again.",
+      "failed": "The image was not uploaded. Check the network, then choose the image again."
+    }
+  },
   "confirmDialog": {
     "cancel": "Cancel"
   },

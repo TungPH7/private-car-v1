@@ -380,7 +380,7 @@ Quyết định:
 - **Ảnh (Q6):**
   - mỗi tuyến tối đa một ảnh bìa, và mỗi địa điểm tối đa một ảnh, dùng khi nó là điểm dừng; không có bộ ảnh nhiều tấm ở Epic này;
   - cả hai không bắt buộc, kể cả khi tuyến Hiện: chưa có ảnh thì web hiện dải màu `ld-photo` thay ảnh (quyết định "Ảnh" của story Trang của một tuyến);
-  - tải lên từ máy, dạng JPEG, PNG hay WebP, tối đa 10 MB;
+  - tải lên từ máy, dạng JPEG hay PNG, tối đa 10 MB (NFR13);
   - web hiện bản đã thu nhỏ và nén;
   - chữ thay thế của ảnh lấy từ tên tuyến và tên địa điểm ở ngôn ngữ trang; admin không có ô nhập riêng cho nó. seo có thể đề xuất cách khác ở mục SEO;
   - ảnh và file tải lên lưu ở AWS S3 (bạn quyết ngày 2026-12-12). Khóa truy cập S3 chỉ nằm trong biến môi trường, không nằm trong repo;
@@ -410,7 +410,7 @@ Tiêu chí:
   - slug trùng slug của một tuyến khác ở cùng ngôn ngữ;
   - tuyến thiếu điểm đi, điểm đến, quãng đường hay thời gian;
   - bản Đã đăng thiếu slug, tên tuyến, title hay meta description;
-  - ảnh không phải JPEG, PNG hay WebP, hoặc lớn hơn 10 MB.
+  - ảnh không phải JPEG hay PNG, hoặc lớn hơn 10 MB, hoặc ảnh mà api từ chối vì quá lớn hay không đọc được (NFR13). Luật ảnh này áp cả cho ảnh của địa điểm, trên trang thêm hay sửa địa điểm: form không lưu cho tới khi bạn chọn ảnh khác hay bỏ ảnh đó.
 
   Given bản Đã đăng để trống đoạn giới thiệu, giá gồm và giá không gồm, và tuyến Hiện chưa có ảnh bìa, When lưu, Then admin lưu được, không ô nào báo lỗi.
 - AC42: Given tuyến hiện ở `/en`, When đổi giá 7 chỗ và lưu, Then trong 30 giây thẻ tuyến, khối giá và giá "từ" hiện giá mới, không build lại hay deploy.
@@ -1201,3 +1201,10 @@ Ngày 2026-12-17, trên PCAR-69 (comment 11092), bạn nới ngưỡng LCP của
 - plan: mục "Measuring speed and smoothness", Task List (dòng PCAR-69), dòng rủi ro về ảnh bìa của trang tuyến, và Open Questions.
 
 AC32 vẫn ghi trang tuyến được đo "cùng các ngưỡng đó". Đó là phần của ba; comment của sa trên PCAR-52 nêu nó, để bạn quyết. Tới khi sửa, NFR8 thắng chữ cũ. Không AC nào đổi số.
+
+Ngày 2026-12-17, trên PR của PCAR-84, theo quyết định của bạn ngày 2026-12-15 (comment 11030 trên PCAR-52, comment 11031 trên PCAR-84), chỗ còn ghi WebP được sửa theo NFR13:
+- quyết định "Ảnh" của story Tuyến xe trong admin: chỉ JPEG hay PNG;
+- AC41: ảnh không phải JPEG hay PNG, lớn hơn 10 MB, hay bị api từ chối vì quá lớn hay không đọc được; luật ảnh áp cả cho form địa điểm;
+- `design.md`: ADM-ROUT02.14 và ADM-ROUT04.8 có dòng hướng dẫn, chữ lỗi theo mã của api, và việc tải lên ngay khi chọn.
+
+AC41 đổi chữ như trên; không AC nào đổi số.
