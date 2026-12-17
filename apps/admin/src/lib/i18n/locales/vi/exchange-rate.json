@@ -1,0 +1,27 @@
+{
+  "title": "Tỷ giá",
+  "description": "Đặt tỷ giá USD để web hiện giá khoảng bằng đô la cạnh giá VND. Web không gọi API tỷ giá; bạn tự cập nhật ở đây.",
+  "card": {
+    "title": "Tỷ giá USD"
+  },
+  "field": {
+    "label": "1 USD =",
+    "suffix": "₫",
+    "unit": "đồng"
+  },
+  "preview": {
+    "example": "Ví dụ: {{vnd}} ≈ {{usd}}",
+    "none": "Chưa có tỷ giá: web chỉ hiện giá VND."
+  },
+  "note": "Số đồng cho 1 USD, số nguyên từ {{min}} đến {{max}}. Để trống thì web chỉ hiện giá VND.",
+  "save": "Lưu",
+  "saving": "Đang lưu…",
+  "errors": {
+    "invalid": "Nhập một số nguyên từ {{min}} đến {{max}}.",
+    "saveFailed": "Chưa lưu được tỷ giá. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền đổi tỷ giá.",
+    "conflict": "Tỷ giá đã được đổi ở nơi khác. Tải lại trang rồi nhập lại.",
+    "loadFailed": "Chưa tải được tỷ giá. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  }
+}

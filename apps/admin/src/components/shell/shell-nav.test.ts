@@ -20,6 +20,17 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items.map((item) => item.to)).toEqual(['/routes']);
   });
 
+  it('AC38 adds Exchange rate under Holiday theme, for an account that manages the exchange rate', () => {
+    const groups = visibleNavGroups((module) => module === 'exchange-rate');
+
+    expect(groups.map((group) => group.id)).toEqual(['settings']);
+    expect(groups[0]?.items.map((item) => item.to)).toEqual([
+      '/settings/holiday-theme',
+      '/settings/exchange-rate',
+    ]);
+    expect(groups[0]?.items[1]).toMatchObject({ labelKey: 'nav.exchangeRate', icon: 'banknote' });
+  });
+
   it('hides a group, label included, until it has a first item the account may open (AC10)', () => {
     expect(
       visibleNavGroups(EVERY_MODULE, [
@@ -33,6 +44,7 @@ describe('the navigation of the sidebar', () => {
     expect(navItemAt('/settings/holiday-theme')?.labelKey).toBe('nav.holidayTheme');
     expect(navItemAt('/settings/holiday-theme/')?.labelKey).toBe('nav.holidayTheme');
     expect(navItemAt('/routes')?.labelKey).toBe('nav.routes');
+    expect(navItemAt('/settings/exchange-rate')?.labelKey).toBe('nav.exchangeRate');
     expect(navItemAt('/login')).toBeUndefined();
   });
 });
