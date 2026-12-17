@@ -43,3 +43,7 @@ ea53360c12399b7d27e7dafecaa3a93588fa2ed7:apps/web/src/lib/seo/share-image.test.t
 # images.test.ts), moved to a named constant in the next commit (PCAR-84)
 c74997e8a4c6d32953ae746d6a13910eba2dfe97:apps/admin/src/testing/api-fixtures.ts:generic-api-key:268
 cc2df10dc8abe817a8d9243144d2c3cbf9ac4d2b:apps/admin/src/features/images/api/images.test.ts:generic-api-key:13
+
+# reason: test data, made-up 32-hex image key of route-form-schema.test.ts, moved to a named constant in the next commit
+# (PCAR-91)
+1c4660816db58109f40b4efc58159ed3d0e47729:apps/admin/src/features/routes/model/route-form-schema.test.ts:generic-api-key:93
