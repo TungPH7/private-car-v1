@@ -368,7 +368,9 @@ pnpm e2e:report            # xem báo cáo
 đủ các khối của NFR8 PCAR-52 trong `scripts/perf/stub-routes.mjs`), rồi chạy Lighthouse CI 3 lần cho mỗi trang đo của
 `scripts/perf/measured-pages.cjs` (`/en`, `/ja`, `/en/routes/da-nang-airport-to-hoi-an`), preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
 (hay đặt `PERF_WEB_PORT`, `PERF_API_PORT`).
-Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Báo cáo HTML, JSON và kết quả assert của
+Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Riêng trang tuyến tạm không assert audit
+`meta-description` và điểm SEO, tới khi PCAR-73 thêm meta description và xóa mục đó trong `WAIVERS` của
+`scripts/perf/lighthouse-config.cjs`; báo cáo vẫn ghi hai số này. Báo cáo HTML, JSON và kết quả assert của
 mỗi preset nằm ở `.lighthouseci/mobile/` và `.lighthouseci/desktop/`. Cần Google Chrome trên máy (hay `CHROME_PATH`).
 
 **Đo độ mượt (AC40):** `pnpm build && pnpm perf:smoothness` dùng cùng server đo (`scripts/perf/serve.mjs`, cùng cổng),

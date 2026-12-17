@@ -6,8 +6,9 @@
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
 // - the audits that only pass or fail (Crawling & Indexing, Content best practices, Accessibility) required in all 3 runs,
-//   each asserted by name, so a failing run names the audit that fell.
-const { MEASURED_PATHS } = require('./measured-pages.cjs');
+//   each asserted by name, so a failing run names the audit that fell;
+// - every assertion on every measured page, but for the waivers of WAIVERS below.
+const { MEASURED_PATHS, MEASURED_ROUTE_SLUG } = require('./measured-pages.cjs');
 const { PERF_WEB_URL } = require('./perf-ports.cjs');
 
 const NUMBER_OF_RUNS = 3;
@@ -96,6 +97,47 @@ const ACCESSIBILITY_AUDITS = [
   'video-caption',
 ];
 
+/**
+ * The assertions left out on one measured page, each until the item named builds what they check. The page is still
+ * measured, and its reports still show the audit; only its assertion is left out, on that page alone.
+ */
+const WAIVERS = [
+  {
+    // The route page of PCAR-66 has no meta description yet: PCAR-73 adds it, and removes this waiver in the same PR.
+    // Without one the meta-description audit fails, and the SEO score falls to 0.92. Decided by the human on 2026-12-17
+    // (comment on PCAR-69), so the page is measured from now on instead of after PCAR-73.
+    path: `/en/routes/${MEASURED_ROUTE_SLUG}`,
+    assertions: ['meta-description', 'categories:seo'],
+    until: 'PCAR-73',
+  },
+];
+
+/** @param {string} text @returns {string} The text, matched as it is inside a regular expression. */
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The assert matrix of Lighthouse CI: one entry, with no URL pattern, of every assertion no waiver names, then one entry
+ * for each waived assertion, on every URL but those of the pages that waive it. An URL no waiver names, such as one a
+ * measured page redirected to, gets every assertion.
+ * @param {Record<string, [string, Record<string, unknown>]>} assertions
+ */
+function assertMatrix(assertions) {
+  const waived = new Set(WAIVERS.flatMap((waiver) => waiver.assertions));
+  const kept = Object.fromEntries(Object.entries(assertions).filter(([name]) => !waived.has(name)));
+  /** @type {{ matchingUrlPattern?: string, assertions: Record<string, [string, Record<string, unknown>]> }[]} */
+  const matrix = [{ assertions: kept }];
+  for (const name of waived) {
+    const urls = WAIVERS.filter((waiver) => waiver.assertions.includes(name)).map((waiver) =>
+      escapeRegExp(`${PERF_WEB_URL}${waiver.path}`),
+    );
+    matrix.push({
+      matchingUrlPattern: `^(?!(?:${urls.join('|')})/?$)`,
+      assertions: { [name]: assertions[name] },
+    });
+  }
+  return matrix;
+}
+
 /** @param {Record<string, number>} threshold @returns {[string, Record<string, unknown>]} */
 const onMedian = (threshold) => ['error', { ...threshold, aggregationMethod: 'median' }];
 /** @type {[string, Record<string, unknown>]} */
@@ -127,7 +169,7 @@ function lighthouseConfig({ name, settings, performance, metrics }) {
         numberOfRuns: NUMBER_OF_RUNS,
         settings: { ...settings, throttlingMethod: 'simulate' },
       },
-      assert: { assertions },
+      assert: { assertMatrix: assertMatrix(assertions) },
       upload: { target: 'filesystem', outputDir: `${REPORT_DIR}/${name}` },
     },
   };
