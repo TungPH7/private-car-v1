@@ -33,6 +33,7 @@ const HUE = '01970000-0000-7000-8000-000000000101';
 const HOI_AN = '01970000-0000-7000-8000-000000000102';
 const LANG_CO = '01970000-0000-7000-8000-000000000106';
 const HAI_VAN = '01970000-0000-7000-8000-000000000105';
+const IMAGE_HEX = '0123456789abcdef0123456789abcdef';
 
 /** A route the api would save: Huế → Hội An, 120 km in 180 minutes, 1.200.000 ₫ for 4 seats, hidden, every language in Draft. */
 function validForm(): RouteFormValues {
@@ -90,7 +91,7 @@ const SAVED_ROUTE: AdminRoute = {
   ],
   isVisible: true,
   stopPlaceIds: [LANG_CO, HAI_VAN],
-  coverImage: { id: 'img-1', key: '0123456789abcdef0123456789abcdef', width: 2048, height: 1365 },
+  coverImage: { id: 'img-1', key: IMAGE_HEX, width: 2048, height: 1365 },
   translations: {
     en: {
       status: 'PUBLISHED',
