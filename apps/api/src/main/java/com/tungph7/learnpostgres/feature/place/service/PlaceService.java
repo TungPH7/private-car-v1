@@ -1,0 +1,136 @@
+package com.tungph7.learnpostgres.feature.place.service;
+
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.tungph7.learnpostgres.common.error.BadRequestException;
+import com.tungph7.learnpostgres.common.error.ConflictException;
+import com.tungph7.learnpostgres.common.error.ErrorCode;
+import com.tungph7.learnpostgres.common.error.NotFoundException;
+import com.tungph7.learnpostgres.feature.media.service.ImageService;
+import com.tungph7.learnpostgres.feature.place.domain.Place;
+import com.tungph7.learnpostgres.feature.place.domain.PlaceContent;
+import com.tungph7.learnpostgres.feature.place.dto.AdminPlace;
+import com.tungph7.learnpostgres.feature.place.dto.AdminPlaceListResponse;
+import com.tungph7.learnpostgres.feature.place.dto.PlaceInput;
+import com.tungph7.learnpostgres.feature.place.dto.UpdatePlaceInput;
+import com.tungph7.learnpostgres.feature.place.repository.PlaceQueryRepository;
+import com.tungph7.learnpostgres.feature.place.repository.PlaceRepository;
+import com.tungph7.learnpostgres.feature.route.service.RoutesChanged;
+
+/**
+ * Địa điểm của admin (API Contract "Địa điểm của admin" của plan PCAR-52; AC35, AC36, NFR10,
+ * NFR17): danh sách, một địa điểm, thêm và sửa. {@code SecurityConfig} đòi quyền {@code
+ * place:manage}.
+ *
+ * <p>Một lần lưu là một transaction (NFR17): địa điểm, 6 bản dịch, gắn ảnh mới và cho ảnh cũ thôi
+ * dùng. Lỗi ở bất kỳ bước nào thì không gì đổi. Lưu xong, sửa một địa điểm báo {@link
+ * RoutesChanged}, nên web làm mới tag {@code routes} sau khi commit: tên, mô tả và đoạn "Đón sân
+ * bay" hiện trên trang của mọi tuyến dùng nó (AC36, AC37).
+ *
+ * <p>Log ghi tài khoản, hành động và id, không ghi chữ (NFR20).
+ */
+@Service
+public class PlaceService {
+
+  private static final Logger log = LoggerFactory.getLogger(PlaceService.class);
+
+  /** Tên của ô ảnh trong request, {@code field} của lỗi khi ảnh không gắn được. */
+  static final String IMAGE_ID_FIELD = "imageId";
+
+  private final PlaceRepository places;
+  private final PlaceQueryRepository queries;
+  private final ImageService images;
+  private final ApplicationEventPublisher events;
+
+  public PlaceService(
+      PlaceRepository places,
+      PlaceQueryRepository queries,
+      ImageService images,
+      ApplicationEventPublisher events) {
+    this.places = places;
+    this.queries = queries;
+    this.images = images;
+    this.events = events;
+  }
+
+  /**
+   * Mọi địa điểm. REPEATABLE READ: hai truy vấn thấy cùng một bản dữ liệu, nên tên và số tuyến khớp
+   * với địa điểm dù admin khác vừa lưu giữa chúng.
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public AdminPlaceListResponse list() {
+    return new AdminPlaceListResponse(queries.list());
+  }
+
+  /**
+   * @throws NotFoundException {@code RESOURCE_NOT_FOUND} khi không có địa điểm {@code id}
+   */
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public AdminPlace get(UUID id) {
+    return view(id);
+  }
+
+  /**
+   * Thêm một địa điểm. Không nhờ web làm mới: chưa tuyến nào dùng địa điểm mới, nên không trang nào
+   * đổi.
+   *
+   * @param createdBy tài khoản của access token
+   * @throws BadRequestException {@code VALIDATION_FAILED} khi một ô sai, hay ảnh không gắn được;
+   *     không gì được lưu
+   */
+  @Transactional
+  public AdminPlace create(UUID createdBy, PlaceInput input) {
+    PlaceContent content = PlaceInputRules.check(input, queries.locales());
+    images.replace(null, content.imageId(), IMAGE_ID_FIELD, createdBy);
+    Place place = places.saveAndFlush(new Place(content));
+    log.info("Place {} created by {}", place.getId(), createdBy);
+    return view(place.getId());
+  }
+
+  /**
+   * Sửa địa điểm {@code id} với nội dung đầy đủ của form. Nội dung đang lưu thì không ghi gì:
+   * {@code version} giữ nguyên và web không được nhờ làm mới.
+   *
+   * @param updatedBy tài khoản của access token
+   * @throws BadRequestException {@code VALIDATION_FAILED} khi một ô sai, hay ảnh không gắn được
+   * @throws NotFoundException {@code RESOURCE_NOT_FOUND} khi không có địa điểm {@code id}
+   * @throws ConflictException {@code OPTIMISTIC_LOCK_CONFLICT} khi địa điểm đã được lưu từ lúc form
+   *     đọc {@code version} (NFR10)
+   */
+  @Transactional
+  public AdminPlace update(UUID updatedBy, UUID id, UpdatePlaceInput input) {
+    PlaceContent content = PlaceInputRules.check(input, queries.locales());
+    Place place = places.findForUpdate(id).orElseThrow(PlaceService::notFound);
+    if (!place.getVersion().equals(input.version())) {
+      throw new ConflictException(
+          ErrorCode.OPTIMISTIC_LOCK_CONFLICT,
+          "This place was saved somewhere else since the form was opened: reload it and edit it"
+              + " again.");
+    }
+    if (place.holds(content)) {
+      return view(id);
+    }
+    images.replace(place.getImageId(), content.imageId(), IMAGE_ID_FIELD, updatedBy);
+    place.apply(content);
+    places.flush();
+    events.publishEvent(new RoutesChanged());
+    log.info("Place {} updated by {} to version {}", id, updatedBy, place.getVersion());
+    return view(id);
+  }
+
+  /** Địa điểm như {@code get} trả, đọc trong transaction đang chạy. */
+  private AdminPlace view(UUID id) {
+    return queries.find(id).orElseThrow(PlaceService::notFound);
+  }
+
+  private static NotFoundException notFound() {
+    return new NotFoundException(ErrorCode.RESOURCE_NOT_FOUND, "No place has this id.");
+  }
+}
