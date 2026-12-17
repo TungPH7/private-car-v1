@@ -7,9 +7,8 @@ import desktop from './lighthouserc.desktop.cjs';
 // The two Lighthouse CI configs of `perf:lighthouse` hold the thresholds of AC39 of PCAR-8, measured as NFR1 says:
 // Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; each score
 // and metric compared on its own median over the 3 runs, and the audits that only pass or fail required in all 3 runs.
-// The route page has no meta description until PCAR-73 adds it, so its meta-description audit and its SEO score are
-// left out of the assertions of that page alone (decided by the human on 2026-12-17). Its LCP has a threshold of its
-// own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before its cover image paints
+// The route page asserts every audit and score of AC39, its meta description among them since PCAR-73. Its LCP has a
+// threshold of its own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before its cover image paints
 // (decided by the human on 2026-12-17); /en and /ja keep those of AC39.
 
 const MEDIAN = 'median';
@@ -18,9 +17,6 @@ const PESSIMISTIC = 'pessimistic';
 const HOME_PATHS = ['/en', '/ja'];
 const ROUTE_PATH = '/en/routes/da-nang-airport-to-hoi-an';
 const MEASURED_PATHS = [...HOME_PATHS, ROUTE_PATH];
-
-/** The assertions waived on the route page until PCAR-73 gives it a meta description. */
-const WAIVED_ON_ROUTE_PAGE = ['meta-description', 'categories:seo'];
 
 /** The 10 audits of the SEO category besides structured data: Crawling & Indexing and Content best practices. */
 const CRAWL_AND_CONTENT_AUDITS = [
@@ -96,39 +92,13 @@ describe.each([
     expect(config.ci.upload).toEqual({ target: 'filesystem', outputDir: reportDir });
   });
 
-  test.each(HOME_PATHS.flatMap((path) => CRAWL_AND_CONTENT_AUDITS.map((audit) => [path, audit])))(
+  test.each(onEveryPage(CRAWL_AND_CONTENT_AUDITS))(
     'requires on %s the SEO audit %s to pass in every run',
     (path, audit) => {
       expect(assertionOf(config, path, audit)).toEqual([
         'error',
         { minScore: 1, aggregationMethod: PESSIMISTIC },
       ]);
-    },
-  );
-
-  test.each(CRAWL_AND_CONTENT_AUDITS.filter((audit) => !WAIVED_ON_ROUTE_PAGE.includes(audit)))(
-    'requires on the route page the SEO audit %s to pass in every run',
-    (audit) => {
-      expect(assertionOf(config, ROUTE_PATH, audit)).toEqual([
-        'error',
-        { minScore: 1, aggregationMethod: PESSIMISTIC },
-      ]);
-    },
-  );
-
-  test.each(WAIVED_ON_ROUTE_PAGE)(
-    'does not assert %s on the route page until PCAR-73 gives it a meta description',
-    (name) => {
-      expect(assertionOf(config, ROUTE_PATH, name)).toBeUndefined();
-    },
-  );
-
-  test.each(WAIVED_ON_ROUTE_PAGE)(
-    'still asserts %s on any other URL, such as one the route page would redirect to',
-    (name) => {
-      const redirected = `${urlOf(config, ROUTE_PATH)}/redirected`;
-
-      expect(assertionsAt(config, redirected, name)).toHaveLength(1);
     },
   );
 
@@ -152,7 +122,7 @@ describe.each([
     },
   );
 
-  test.each(HOME_PATHS)('requires on %s 100 in seo on its median over the 3 runs', (path) => {
+  test.each(MEASURED_PATHS)('requires on %s 100 in seo on its median over the 3 runs', (path) => {
     expect(assertionOf(config, path, 'categories:seo')).toEqual([
       'error',
       { minScore: 1, aggregationMethod: MEDIAN },
