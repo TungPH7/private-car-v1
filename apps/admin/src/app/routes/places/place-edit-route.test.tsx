@@ -20,6 +20,8 @@ import { testI18n } from '@/testing/test-i18n';
 // The page of a place and its form (ADM-ROUT04.2–.16, without the image of .8 and the delete area of .17, .18), in
 // English (the test i18n) unless a test says otherwise. The layout at each width is the E2E's: jsdom does not paint.
 
+/** A test that fills the 6 languages of the form takes a few seconds when the whole suite runs at once. */
+const FORM_TIMEOUT_MS = 15_000;
 const NEW_ID = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77';
 const SAVED_AT = /^Saved at \d{2}:\d{2} · the web updates in a few seconds$/;
 const TAB_NAMES = {
@@ -131,7 +133,7 @@ afterEach(() => {
   resetApiAuth();
 });
 
-describe('the form of a new place', () => {
+describe('the form of a new place', { timeout: FORM_TIMEOUT_MS }, () => {
   it('has the way back to Places, the title, General with the airport switch off, and the content by language', async () => {
     await renderNew();
 
@@ -289,10 +291,8 @@ describe('the form of a new place', () => {
     await screen.findByRole('alert');
 
     await result.user.click(tab('fr'));
-    await result.user.type(
-      within(panel()).getByRole('textbox', { name: 'Place name' }),
-      'Col de Hai Van',
-    );
+    await result.user.click(within(panel()).getByRole('textbox', { name: 'Place name' }));
+    await result.user.paste('Col de Hai Van');
 
     expect(within(panel()).getByRole('textbox', { name: 'Place name' })).not.toHaveAttribute(
       'aria-invalid',
@@ -306,10 +306,10 @@ describe('the form of a new place', () => {
     await result.user.click(airportSwitch());
     await nameEveryLanguage(result, 'Phu Bai Airport');
     await result.user.click(tab('vi'));
-    await result.user.type(
+    await result.user.click(
       within(panel()).getByRole('textbox', { name: 'Where the driver waits' }),
-      'Cửa ra ga đến.',
     );
+    await result.user.paste('Cửa ra ga đến.');
 
     await result.user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -354,7 +354,7 @@ describe('the form of a new place', () => {
   });
 });
 
-describe('the form of a saved place', () => {
+describe('the form of a saved place', { timeout: FORM_TIMEOUT_MS }, () => {
   it('fills the form with the place, the airport switch on and its pickup in English', async () => {
     await renderAirport();
 

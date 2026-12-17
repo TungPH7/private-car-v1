@@ -191,7 +191,8 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "post /tables/{name}/analyze",
                 "post /tables/{name}/vacuum",
                 "put /route-order",
-                "put /places/{placeId}"),
+                "put /places/{placeId}",
+                "put /exchange-rate"),
             "503",
             List.of("post /search/products/explain", "post /images"));
 

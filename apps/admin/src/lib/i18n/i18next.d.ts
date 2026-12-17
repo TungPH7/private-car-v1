@@ -1,6 +1,7 @@
 import 'i18next';
 
 import type common from './locales/en/common.json';
+import type exchangeRate from './locales/en/exchange-rate.json';
 import type places from './locales/en/places.json';
 import type routes from './locales/en/routes.json';
 
@@ -13,6 +14,7 @@ declare module 'i18next' {
     defaultNS: 'common';
     resources: {
       common: typeof common;
+      'exchange-rate': typeof exchangeRate;
       places: typeof places;
       routes: typeof routes;
     };

@@ -57,6 +57,14 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
         labelKey: 'nav.holidayTheme',
         icon: 'sparkles',
       },
+      // ADM-ROUT01.1 (AC38): Exchange rate right under Holiday theme.
+      {
+        id: 'exchange-rate',
+        to: paths.exchangeRate.getHref(),
+        labelKey: 'nav.exchangeRate',
+        icon: 'banknote',
+        module: 'exchange-rate',
+      },
     ],
   },
 ];

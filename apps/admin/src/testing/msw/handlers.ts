@@ -7,8 +7,10 @@ import {
   DA_NANG_AIRPORT,
   DA_NANG_AIRPORT_ID,
   apiTokenPair,
+  EXCHANGE_RATE,
   HOLIDAY_THEMES,
   holidayThemeSelection,
+  savedExchangeRate,
   savedPlace,
   SITE_SETTINGS,
 } from '@/testing/api-fixtures';
@@ -30,6 +32,14 @@ export const handlers = [
   }),
   http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
   http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/admin/exchange-rate', () => HttpResponse.json(EXCHANGE_RATE)),
+  http.put('*/v1/admin/exchange-rate', async ({ request }) => {
+    const { vndPerUsd, version } = (await request.json()) as {
+      vndPerUsd: number | null;
+      version: number;
+    };
+    return HttpResponse.json(savedExchangeRate(vndPerUsd, version));
+  }),
   http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
   http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),
   http.post('*/v1/admin/places', async ({ request }) => {

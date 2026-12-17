@@ -96,6 +96,20 @@ export const routes: RouteObject[] = [
                     },
                   },
                   {
+                    element: <RequireModule module="exchange-rate" />,
+                    children: [
+                      {
+                        path: paths.exchangeRate.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { ExchangeRateRoute } =
+                            await import('@/app/routes/settings/exchange-rate-route');
+                          return { Component: ExchangeRateRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.accessDenied.path,
                     handle: ACCESS_DENIED_HANDLE,
                     HydrateFallback: RouteLoading,

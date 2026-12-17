@@ -61,6 +61,13 @@ describe('<RouteHero />', () => {
     expect(cover).not.toHaveAttribute('loading', 'lazy');
   });
 
+  it('asks for the whole screen width of the cover on a phone, and 80% of it from 900px, the width of a desktop', () => {
+    renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />);
+
+    const cover = screen.getByRole('img', { name: 'Private car route from Hue to Hoi An' });
+    expect(cover).toHaveAttribute('sizes', '(min-width: 900px) 80vw, 100vw');
+  });
+
   it('AC16 a route with no cover shows the ld-photo placeholder, hidden from assistive technology', () => {
     const { container } = renderWithProviders(
       <RouteHero route={{ ...HUE_TO_HOI_AN, coverImage: null }} vndPerUsd={26_000} />,

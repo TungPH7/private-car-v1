@@ -1,7 +1,12 @@
 import { type Metadata } from 'next';
 
 import { defaultLocale, isLocale, type Locale, localeSettings, locales } from '~/config/i18n';
-import { localizedAlternates, localizedPathname } from '~/lib/seo/alternates';
+import {
+  type HrefsByLocale,
+  localizedAlternates,
+  localizedPathname,
+  versionAlternates,
+} from '~/lib/seo/alternates';
 import { formatPageTitle } from '~/lib/seo/page-title';
 
 // The head tags of the web (SEO section of the SPEC of PCAR-8, "Chung cho mọi trang của web"; AC32). Next merges the
@@ -114,6 +119,12 @@ type BuildPageMetadataInput = {
    */
   languages?: readonly Locale[];
   /**
+   * The logical href of the page in each language in which it answers 200 and is indexed, for a page whose path differs
+   * by language, such as a route page, which has a slug of its own in each language with a published translation
+   * (AC26). It replaces `languages`: its hreflang lists each of these versions by its own href.
+   */
+  hrefs?: HrefsByLocale;
+  /**
    * `true` for a page that answers 200 with nothing to index yet, such as the route list of a language with no visible
    * route (AC14): `noindex, follow`, so that Google keeps no empty page but still follows its links, and no canonical,
    * hreflang or Open Graph of its own.
@@ -151,6 +162,7 @@ export function buildPageMetadata({
   images,
   imageAlt,
   languages,
+  hrefs,
   empty = false,
   indexing = false,
 }: BuildPageMetadataInput): Metadata {
@@ -164,7 +176,9 @@ export function buildPageMetadata({
   }
   return {
     ...base,
-    alternates: localizedAlternates(locale, pathname, languages),
+    alternates: hrefs
+      ? versionAlternates(locale, pathname, hrefs)
+      : localizedAlternates(locale, pathname, languages),
     openGraph: {
       type: OG_TYPE,
       siteName: brandName,

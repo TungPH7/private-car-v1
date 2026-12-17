@@ -94,6 +94,19 @@ public class SecurityConfig {
   static final String PLACE_MANAGE = "place:manage";
 
   /**
+   * Tỷ giá USD của admin (AC44, NFR10 của PCAR-52): mọi method của path này đòi {@link
+   * #EXCHANGE_RATE_MANAGE}, kể cả {@code GET}. Matcher đứng trước {@code /api/**} còn mở: đặt sau
+   * thì ai cũng đổi được tỷ giá. Path dưới nó, như dấu {@code /} ở cuối, không có handler, nhưng
+   * vẫn đóng.
+   */
+  static final String[] EXCHANGE_RATE_PATHS = {
+    "/api/v1/admin/exchange-rate", "/api/v1/admin/exchange-rate/**"
+  };
+
+  /** Quyền của V22 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String EXCHANGE_RATE_MANAGE = "exchange-rate:manage";
+
+  /**
    * Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. Khi {@code
    * /api/**} đóng, path này vẫn mở.
    */
@@ -226,6 +239,11 @@ public class SecurityConfig {
         // Mọi method đòi quyền, kể cả GET và method không có handler.
         .requestMatchers(ADMIN_PLACE_PATHS)
         .hasAuthority(PLACE_MANAGE)
+
+        // === Tỷ giá của admin (AC44 của PCAR-52): phải đứng trước /api/** còn mở ở dưới ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(EXCHANGE_RATE_PATHS)
+        .hasAuthority(EXCHANGE_RATE_MANAGE)
 
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATHS)

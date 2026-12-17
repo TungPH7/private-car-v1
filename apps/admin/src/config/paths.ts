@@ -34,6 +34,11 @@ export const paths = {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',
   },
+  /** The Exchange rate page (ADM-SET02): the USD exchange rate of the web. */
+  exchangeRate: {
+    path: '/settings/exchange-rate',
+    getHref: () => '/settings/exchange-rate',
+  },
   login: {
     path: '/login',
     getHref: () => '/login',

@@ -22,6 +22,8 @@ export const API_ENDPOINTS = {
   routeOrder: '/v1/admin/route-order',
   /** GET: every place, unpaged; POST: adds a place → 201. Needs place:manage (API Contract "Địa điểm của admin"). */
   adminPlaces: '/v1/admin/places',
+  /** GET, PUT: the USD exchange rate of the web; needs exchange-rate:manage (API Contract "Tỷ giá"). */
+  adminExchangeRate: '/v1/admin/exchange-rate',
 } as const;
 
 /** GET: one place of the admin; PUT: saves it, with the version the form read. Needs place:manage. */

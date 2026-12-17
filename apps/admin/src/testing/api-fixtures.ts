@@ -127,6 +127,39 @@ export const ROUTE_ADMIN_PROFILE = {
   },
 };
 
+/** `GET /api/v1/admin/exchange-rate` (API Contract "Tỷ giá" of the plan of PCAR-52): 26,000 dong for 1 US dollar. */
+export const EXCHANGE_RATE = {
+  vndPerUsd: 26000,
+  version: 3,
+  updatedAt: '2026-12-16T03:00:00Z',
+};
+
+/** `PUT /api/v1/admin/exchange-rate` on success: the rate of the body, its version one higher. */
+export function savedExchangeRate(
+  vndPerUsd: number | null,
+  version: number,
+  updatedAt = '2026-12-17T03:42:00Z',
+) {
+  return { vndPerUsd, version: version + 1, updatedAt };
+}
+
+/** `GET /v1/users/me` of an ADMIN who manages the exchange rate: exchange-rate:manage, as V22 of the api grants it. */
+export const EXCHANGE_RATE_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'exchange-rate:manage',
+        module: 'exchange-rate',
+        method: 'PUT',
+        path: '/api/v1/admin/exchange-rate',
+      },
+    ],
+  },
+};
+
 /** `GET /v1/users/me` of an ADMIN who manages the places: place:manage, as V22 of the api grants it. */
 export const PLACE_ADMIN_PROFILE = {
   ...ADMIN_PROFILE,

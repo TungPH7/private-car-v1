@@ -87,6 +87,7 @@ test('AC10 leaves only the pages that exist in the sidebar', async ({ page, base
     .getByRole('complementary', { name: 'Điều hướng quản trị' })
     .getByRole('navigation')
     .getByRole('link');
-  // Routes (PCAR-88) is the first page of the Content group, Places (PCAR-81) right under it.
-  await expect(links).toHaveText(['Tuyến xe', 'Địa điểm', 'Theme dịp lễ']);
+  // Routes (PCAR-88) is the first page of the Content group, Places (PCAR-81) right under it; Exchange rate (PCAR-78)
+  // follows Holiday theme in Settings.
+  await expect(links).toHaveText(['Tuyến xe', 'Địa điểm', 'Theme dịp lễ', 'Tỷ giá']);
 });
