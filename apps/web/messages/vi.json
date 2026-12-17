@@ -19,6 +19,13 @@
     },
     "stopsTitle": "Điểm dừng dọc đường"
   },
+  "RouteEnd": {
+    "returnTrip": "Chiều ngược lại",
+    "moreRoutesTitle": "Các tuyến khác từ {from}",
+    "ctaTitle": "Sẵn sàng đặt xe? Nhắn cho chúng tôi.",
+    "ctaText": "Cho chúng tôi biết ngày đi và số khách.",
+    "contactBar": "Liên hệ"
+  },
   "RoutePage": {
     "allRoutes": "Tất cả tuyến",
     "from": "từ",

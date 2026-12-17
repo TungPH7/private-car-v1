@@ -19,6 +19,13 @@
     },
     "stopsTitle": "가는 길의 정차 지점"
   },
+  "RouteEnd": {
+    "returnTrip": "돌아오는 노선",
+    "moreRoutesTitle": "{from} 출발 다른 노선",
+    "ctaTitle": "예약할 준비가 되셨나요? 메시지를 보내 주세요.",
+    "ctaText": "날짜와 탑승 인원을 알려 주세요.",
+    "contactBar": "연락하기"
+  },
   "RoutePage": {
     "allRoutes": "전체 노선",
     "from": "최저가",

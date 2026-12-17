@@ -19,6 +19,13 @@
     },
     "stopsTitle": "Arrêts en chemin"
   },
+  "RouteEnd": {
+    "returnTrip": "Trajet retour",
+    "moreRoutesTitle": "Autres trajets depuis {from}",
+    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
+    "ctaText": "Indiquez-nous la date et le nombre de passagers.",
+    "contactBar": "Nous contacter"
+  },
   "RoutePage": {
     "allRoutes": "Tous les trajets",
     "from": "à partir de",

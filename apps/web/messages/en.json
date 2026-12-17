@@ -19,6 +19,13 @@
     },
     "stopsTitle": "Stops along the way"
   },
+  "RouteEnd": {
+    "returnTrip": "Return trip",
+    "moreRoutesTitle": "More routes from {from}",
+    "ctaTitle": "Ready to book? Message us.",
+    "ctaText": "Tell us the date and the number of passengers.",
+    "contactBar": "Contact"
+  },
   "RoutePage": {
     "allRoutes": "All routes",
     "from": "from",

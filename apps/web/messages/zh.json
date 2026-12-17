@@ -19,6 +19,13 @@
     },
     "stopsTitle": "沿途停靠点"
   },
+  "RouteEnd": {
+    "returnTrip": "返程",
+    "moreRoutesTitle": "从{from}出发的更多路线",
+    "ctaTitle": "准备好预订了吗？给我们发消息。",
+    "ctaText": "告诉我们出发日期和乘客人数。",
+    "contactBar": "联系我们"
+  },
   "RoutePage": {
     "allRoutes": "全部路线",
     "from": "起价",
