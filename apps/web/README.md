@@ -364,14 +364,19 @@ pnpm e2e:report            # xem báo cáo
 > Next** (không phải `page.route`) vì việc fetch diễn ra ở server.
 
 **Đo tốc độ (Lighthouse):** `pnpm build && pnpm perf:lighthouse` chạy bản standalone (như `Dockerfile`) trên
-`127.0.0.1:3070`, đọc stub api `scripts/perf/stub-api.mjs` (`127.0.0.1:3071`, đủ 6 kênh liên hệ), rồi chạy Lighthouse CI 3 lần cho `/en`
-và `/ja`, preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
+`127.0.0.1:3070`, đọc stub api `scripts/perf/stub-api.mjs` (`127.0.0.1:3071`, đủ 6 kênh liên hệ, và tuyến `da-nang-airport-to-hoi-an`
+đủ các khối của NFR8 PCAR-52 trong `scripts/perf/stub-routes.mjs`), rồi chạy Lighthouse CI 3 lần cho mỗi trang đo của
+`scripts/perf/measured-pages.cjs` (`/en`, `/ja`, `/en/routes/da-nang-airport-to-hoi-an`), preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
 (hay đặt `PERF_WEB_PORT`, `PERF_API_PORT`).
 Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Báo cáo HTML, JSON và kết quả assert của
 mỗi preset nằm ở `.lighthouseci/mobile/` và `.lighthouseci/desktop/`. Cần Google Chrome trên máy (hay `CHROME_PATH`).
 
 **Đo độ mượt (AC40):** `pnpm build && pnpm perf:smoothness` dùng cùng server đo (`scripts/perf/serve.mjs`, cùng cổng),
-cuộn `/en` và `/ja` trên Google Chrome, mobile rồi desktop, 3 lần mỗi trang, và giữ trace ở `.perf-traces/`.
+cuộn cùng ba trang đo trên Google Chrome, mobile rồi desktop, 3 lần mỗi trang, và giữ trace ở `.perf-traces/`.
+
+**Ảnh của stub api:** ba ảnh JPEG 2.048 × 1.365 ở `scripts/perf/fixtures/` (ảnh bìa và ảnh hai điểm dừng), tự vẽ bằng
+canvas trong Chromium của Playwright, có chi tiết như ảnh chụp, không dùng ảnh của ai. Vẽ lại sau khi sửa script:
+`node scripts/perf/make-fixture-images.mjs`.
 
 CI (`.github/workflows/ci.yml`) chạy 2 job song song: `verify` (lint → typecheck → format → test+coverage → audit)
 và `build-e2e` (build production → Playwright).
