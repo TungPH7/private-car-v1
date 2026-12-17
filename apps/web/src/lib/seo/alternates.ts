@@ -1,6 +1,6 @@
 import { type Metadata } from 'next';
 
-import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, type Locale, localeSettings, locales } from '~/config/i18n';
 import { getPathname } from '~/i18n/navigation';
 import { absoluteUrl } from '~/lib/seo/site-url';
 
@@ -22,20 +22,47 @@ export function localizedPathnames(href: string): Record<string, string> {
 /**
  * `alternates` cho `generateMetadata` của một trang:
  *  - `canonical` = URL của CHÍNH locale hiện tại (chống nội dung trùng giữa các locale);
- *  - `languages` = mọi locale + `x-default` (Google dùng cho người dùng không khớp ngôn ngữ nào).
+ *  - `languages` = the languages in which the page answers 200 and is indexed, every language by default, and
+ *    `x-default` to `/en` when `/en` is one of them (Google dùng cho người dùng không khớp ngôn ngữ nào).
  *
  * Trả PATH TƯƠNG ĐỐI — `metadataBase` (root layout) sẽ ghép thành URL tuyệt đối + emit thẻ
  * `<link rel="canonical">` / `<link rel="alternate" hreflang>`.
  */
-export function localizedAlternates(localeInput: string, href: string): Metadata['alternates'] {
+export function localizedAlternates(
+  localeInput: string,
+  href: string,
+  languages: readonly Locale[] = locales,
+): Metadata['alternates'] {
   return {
     canonical: localizedPathname(localeInput, href),
-    languages: languageAlternates(href),
+    languages: hreflangAlternates(
+      Object.fromEntries(languages.map((locale) => [locale, getPathname({ locale, href })])),
+    ),
   };
 }
 
 /** The hreflang Google reads as the version for a reader whose language matches none of the others. */
 const X_DEFAULT = 'x-default';
+
+/** The path or the URL of a page in each language in which it answers 200 and is indexed. */
+export type VersionsByLocale = Partial<Record<Locale, string>>;
+
+/**
+ * The hreflang of the versions of a page (SEO section of the SPEC of PCAR-52, "hreflang và sitemap theo bản dịch có
+ * thật"): each version keyed by the BCP 47 tag of its language, in the order of the languages, and `x-default` to the
+ * version of the default language `/en` when there is one, none otherwise. The hreflang links of a page and the
+ * `xhtml:link` of its URLs in the sitemap both list this set, so a version that is missing or not indexed is in neither.
+ */
+export function hreflangAlternates(versions: VersionsByLocale): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const locale of locales) {
+    const version = versions[locale];
+    if (version !== undefined) map[localeSettings[locale].languageTag] = version;
+  }
+  const defaultVersion = versions[defaultLocale];
+  if (defaultVersion !== undefined) map[X_DEFAULT] = defaultVersion;
+  return map;
+}
 
 /**
  * The pathname of a logical href in each of the six languages, and `x-default` to the default language `/en`, keyed by

@@ -7,6 +7,7 @@ import { RouteLoading } from '@/app/routes/route-loading';
 import { type PageTitleHandle } from '@/components/shell/use-page-title';
 import { paths } from '@/config/paths';
 import { ProtectedRoute } from '@/features/auth/components/protected-route';
+import { RequireModule } from '@/features/auth/components/require-module';
 
 const NOT_FOUND_HANDLE: PageTitleHandle = { titleKey: 'errors.notFound.title' };
 const ACCESS_DENIED_HANDLE: PageTitleHandle = { titleKey: 'errors.accessDenied.title' };
@@ -46,6 +47,20 @@ export const routes: RouteObject[] = [
                 Component: ProtectedRoute,
                 children: [
                   { index: true, element: <Navigate to={paths.holidayTheme.getHref()} replace /> },
+                  {
+                    element: <RequireModule module="route" />,
+                    children: [
+                      {
+                        path: paths.routes.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { RouteListRoute } =
+                            await import('@/app/routes/routes/route-list-route');
+                          return { Component: RouteListRoute };
+                        },
+                      },
+                    ],
+                  },
                   {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,

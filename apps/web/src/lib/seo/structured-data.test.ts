@@ -111,6 +111,68 @@ describe('siteGraphLd', () => {
     for (const reference of references ?? []) expect(ids).toContain(reference);
   });
 
+  // Epic PCAR-52, the route list (USR-ROUT01 "Technical"): CollectionPage and BreadcrumbList Home → Routes, no ItemList.
+  const ROUTES_EN = {
+    type: 'CollectionPage' as const,
+    url: `${ORIGIN}/en/routes`,
+    name: 'Private car routes: Da Nang, Hoi An, Hue',
+    description:
+      'Fixed price per car on every route between Da Nang, Hoi An and Hue, in 4- or 7-seat cars. See prices in VND and USD, then message us to book your ride.',
+    inLanguage: 'en',
+    breadcrumb: [
+      { name: 'Home', url: `${ORIGIN}/en` },
+      { name: 'Routes', url: `${ORIGIN}/en/routes` },
+    ],
+  };
+
+  test('gives the route list a CollectionPage of the SPEC, with its breadcrumb', () => {
+    const graph = siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTES_EN });
+
+    expect(nodeOf(graph, 'CollectionPage')).toEqual({
+      '@type': 'CollectionPage',
+      '@id': `${ORIGIN}/en/routes#webpage`,
+      url: `${ORIGIN}/en/routes`,
+      name: ROUTES_EN.name,
+      description: ROUTES_EN.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      breadcrumb: { '@id': `${ORIGIN}/en/routes#breadcrumb` },
+    });
+    expect(nodeOf(graph, 'WebPage')).toBeUndefined();
+  });
+
+  test('gives the route list a BreadcrumbList Home → Routes, at positions 1 and 2, with absolute URLs', () => {
+    const graph = siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTES_EN });
+
+    expect(nodeOf(graph, 'BreadcrumbList')).toEqual({
+      '@type': 'BreadcrumbList',
+      '@id': `${ORIGIN}/en/routes#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/en` },
+        { '@type': 'ListItem', position: 2, name: 'Routes', item: `${ORIGIN}/en/routes` },
+      ],
+    });
+  });
+
+  test('gives the route list the Organization and the WebSite, and no ItemList', () => {
+    const types = parsed(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTES_EN }))[
+      '@graph'
+    ].map((node) => node['@type']);
+
+    expect(types).toEqual(['Organization', 'WebSite', 'CollectionPage', 'BreadcrumbList']);
+  });
+
+  test('points every @id of the route list at an entity of the graph', () => {
+    const graph = parsed(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTES_EN }));
+    const ids = new Set(graph['@graph'].map((node) => node['@id']));
+    const references = JSON.stringify(graph['@graph'])
+      .match(/\{"@id":"[^"]+"\}/g)
+      ?.map((reference) => (JSON.parse(reference) as { '@id': string })['@id']);
+
+    expect(references).toHaveLength(3);
+    for (const reference of references ?? []) expect(ids).toContain(reference);
+  });
+
   test('never has a rating, a review, or a logo of the template', () => {
     const json = JSON.stringify(
       siteGraphLd({ brandName: 'Lantern Drivers', telephone: '+84905000000', webPage: HOME_EN }),

@@ -1,7 +1,13 @@
 // @vitest-environment node
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import sitemap from '~/app/sitemap';
+import { type Locale, locales } from '~/config/i18n';
+import {
+  type LocalizedSlug,
+  type RouteListResponse,
+  type RouteSummary,
+} from '~/lib/routes/route-schema';
 
 // next-intl's createNavigation imports next/navigation, which Vitest cannot resolve: a faithful stub of getPathname, as
 // in alternates.test.ts (localePrefix 'always').
@@ -12,6 +18,73 @@ vi.mock('~/i18n/navigation', () => ({
 
 // connection() needs the request scope of a Next server: here every call is a request.
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
+
+// The visible routes of each language, as the cache of the web gives them (Epic PCAR-52, plan "Dữ liệu tuyến trên web").
+const getRouteList = vi.hoisted(() =>
+  vi.fn<(locale: Locale) => Promise<RouteListResponse | null>>(),
+);
+vi.mock('~/lib/routes/get-route-list', () => ({ getRouteList }));
+
+/** A visible route in one language: its id, its current slug there, and the published versions the api lists. */
+function route(id: string, slug: string, alternates: LocalizedSlug[]): RouteSummary {
+  return {
+    id,
+    slug,
+    name: slug,
+    origin: { id: 'from', name: 'From', nameEn: 'From', isAirport: false },
+    destination: { id: 'to', name: 'To', nameEn: 'To', isAirport: false },
+    distanceKm: 30,
+    durationMinutes: 60,
+    prices: [{ vehicleType: 'seat-4', vnd: 1_200_000 }],
+    coverImage: null,
+    alternates,
+  };
+}
+
+/** Da Nang → Hoi An, published in en, vi and fr, each with its own slug. */
+const DA_NANG_TO_HOI_AN: LocalizedSlug[] = [
+  { locale: 'en', slug: 'da-nang-to-hoi-an' },
+  { locale: 'vi', slug: 'da-nang-di-hoi-an' },
+  { locale: 'fr', slug: 'da-nang-a-hoi-an' },
+];
+/** Hoi An → Hue, published in en only. */
+const HOI_AN_TO_HUE: LocalizedSlug[] = [{ locale: 'en', slug: 'hoi-an-to-hue' }];
+
+/** The visible routes of each language: en has two, vi and fr one, ko, zh and ja none. */
+const ROUTES_BY_LOCALE: Record<Locale, RouteSummary[]> = {
+  en: [
+    route('r1', 'da-nang-to-hoi-an', DA_NANG_TO_HOI_AN),
+    route('r2', 'hoi-an-to-hue', HOI_AN_TO_HUE),
+  ],
+  vi: [route('r1', 'da-nang-di-hoi-an', DA_NANG_TO_HOI_AN)],
+  ko: [],
+  zh: [],
+  ja: [],
+  fr: [route('r1', 'da-nang-a-hoi-an', DA_NANG_TO_HOI_AN)],
+};
+
+function listOf(routesByLocale: Record<Locale, RouteSummary[]>) {
+  const localesWithRoutes = locales.filter((locale) => routesByLocale[locale].length > 0);
+  return (locale: Locale): Promise<RouteListResponse> =>
+    Promise.resolve({
+      locale,
+      vndPerUsd: 26_000,
+      localesWithRoutes,
+      routes: routesByLocale[locale],
+    });
+}
+
+beforeEach(() => {
+  getRouteList.mockReset();
+  getRouteList.mockImplementation(listOf(ROUTES_BY_LOCALE));
+});
+
+const ORIGIN = 'https://site.example.test';
+
+/** The `<url>` of the sitemap with this `<loc>`. */
+async function entryOf(path: string) {
+  return (await sitemap()).find((entry) => entry.url === `${ORIGIN}${path}`);
+}
 
 /** The six versions of the home page and x-default to /en, keyed by hreflang (SEO section of the SPEC of PCAR-8). */
 const HOME_VERSIONS = {
@@ -24,27 +97,135 @@ const HOME_VERSIONS = {
   'x-default': 'https://site.example.test/en',
 };
 
-// The sitemap of the web lists only the pages that answer 200 and are indexed, in their six languages (AC33; SEO
-// section of the SPEC, "sitemap.xml"): the sample pages of the template are gone (PCAR-13), so the home page is the one
-// page left, and each of its six URLs is a <url> of its own.
+/** The six home pages, the first URLs of the sitemap. */
+const HOME_URLS = [
+  'https://site.example.test/en',
+  'https://site.example.test/vi',
+  'https://site.example.test/ko',
+  'https://site.example.test/zh',
+  'https://site.example.test/ja',
+  'https://site.example.test/fr',
+];
+
+// The sitemap of the web lists only the pages that answer 200 and are indexed, in their languages (AC33 of PCAR-8; SEO
+// section of the SPEC of PCAR-8, "sitemap.xml"): the home page in its six languages, and, since Epic PCAR-52, the route
+// list in each language with a visible route and each route page in each language with a published translation (AC29).
 describe('sitemap', () => {
   test('AC33 lists the home page once in each of the six languages', async () => {
     const entries = await sitemap();
 
-    expect(entries.map((entry) => entry.url)).toEqual([
-      'https://site.example.test/en',
-      'https://site.example.test/vi',
-      'https://site.example.test/ko',
-      'https://site.example.test/zh',
-      'https://site.example.test/ja',
-      'https://site.example.test/fr',
+    expect(entries.map((entry) => entry.url).slice(0, 6)).toEqual(HOME_URLS);
+  });
+
+  test('AC33 gives every home page the six versions of its page and x-default to /en', async () => {
+    const entries = await sitemap();
+
+    for (const entry of entries.slice(0, 6)) {
+      expect(entry.alternates?.languages).toEqual(HOME_VERSIONS);
+    }
+  });
+
+  test('AC29 lists the route list in the languages with a visible route only, then each route page', async () => {
+    const entries = await sitemap();
+
+    expect(entries.map((entry) => entry.url).slice(6)).toEqual([
+      `${ORIGIN}/en/routes`,
+      `${ORIGIN}/vi/routes`,
+      `${ORIGIN}/fr/routes`,
+      `${ORIGIN}/en/routes/da-nang-to-hoi-an`,
+      `${ORIGIN}/en/routes/hoi-an-to-hue`,
+      `${ORIGIN}/vi/routes/da-nang-di-hoi-an`,
+      `${ORIGIN}/fr/routes/da-nang-a-hoi-an`,
     ]);
   });
 
-  test('AC33 gives every URL the six versions of its page and x-default to /en', async () => {
+  test('AC14 has no route list of a language with no visible route, nor in the xhtml:link of the others', async () => {
     const entries = await sitemap();
+    const urls = entries.flatMap((entry) => [
+      entry.url,
+      ...Object.values(entry.alternates?.languages ?? {}),
+    ]);
 
-    for (const entry of entries) expect(entry.alternates?.languages).toEqual(HOME_VERSIONS);
+    for (const prefix of ['ko', 'zh', 'ja']) {
+      expect(urls).not.toContain(`${ORIGIN}/${prefix}/routes`);
+    }
+  });
+
+  test('AC29 gives each route list the versions in the sitemap, and x-default to /en', async () => {
+    expect((await entryOf('/vi/routes'))?.alternates?.languages).toEqual({
+      en: `${ORIGIN}/en/routes`,
+      vi: `${ORIGIN}/vi/routes`,
+      fr: `${ORIGIN}/fr/routes`,
+      'x-default': `${ORIGIN}/en/routes`,
+    });
+  });
+
+  test('AC29 gives each route page its published versions, each by the slug of its language', async () => {
+    const versions = {
+      en: `${ORIGIN}/en/routes/da-nang-to-hoi-an`,
+      vi: `${ORIGIN}/vi/routes/da-nang-di-hoi-an`,
+      fr: `${ORIGIN}/fr/routes/da-nang-a-hoi-an`,
+      'x-default': `${ORIGIN}/en/routes/da-nang-to-hoi-an`,
+    };
+
+    expect((await entryOf('/en/routes/da-nang-to-hoi-an'))?.alternates?.languages).toEqual(
+      versions,
+    );
+    expect((await entryOf('/fr/routes/da-nang-a-hoi-an'))?.alternates?.languages).toEqual(versions);
+  });
+
+  test('AC29 a route page with an English version only lists itself and x-default', async () => {
+    expect((await entryOf('/en/routes/hoi-an-to-hue'))?.alternates?.languages).toEqual({
+      en: `${ORIGIN}/en/routes/hoi-an-to-hue`,
+      'x-default': `${ORIGIN}/en/routes/hoi-an-to-hue`,
+    });
+  });
+
+  test('AC29 a route with no English version has no x-default', async () => {
+    getRouteList.mockImplementation(
+      listOf({
+        ...ROUTES_BY_LOCALE,
+        en: [],
+        fr: [],
+        vi: [route('r3', 'hoi-an-di-hue', [{ locale: 'vi', slug: 'hoi-an-di-hue' }])],
+      }),
+    );
+
+    expect((await entryOf('/vi/routes/hoi-an-di-hue'))?.alternates?.languages).toEqual({
+      vi: `${ORIGIN}/vi/routes/hoi-an-di-hue`,
+    });
+    expect((await entryOf('/vi/routes'))?.alternates?.languages).toEqual({
+      vi: `${ORIGIN}/vi/routes`,
+    });
+  });
+
+  test('AC29 lists in xhtml:link only the versions that are in the sitemap', async () => {
+    // The api lists a Korean version of Da Nang → Hoi An, but the Korean list, read at another time, does not have it.
+    const withKorean: LocalizedSlug[] = [
+      ...DA_NANG_TO_HOI_AN,
+      { locale: 'ko', slug: 'da-nang-to-hoi-an' },
+    ];
+    getRouteList.mockImplementation(
+      listOf({ ...ROUTES_BY_LOCALE, en: [route('r1', 'da-nang-to-hoi-an', withKorean)] }),
+    );
+
+    const languages = (await entryOf('/en/routes/da-nang-to-hoi-an'))?.alternates?.languages;
+
+    expect(Object.keys(languages ?? {})).toEqual(['en', 'vi', 'fr', 'x-default']);
+  });
+
+  test('AC29 with no visible route in any language, the sitemap has the home pages alone', async () => {
+    getRouteList.mockImplementation(listOf({ en: [], vi: [], ko: [], zh: [], ja: [], fr: [] }));
+
+    expect((await sitemap()).map((entry) => entry.url)).toEqual(HOME_URLS);
+  });
+
+  test('NFR3 fails, so that the sitemap answers 500, while the web has never read the routes of a language', async () => {
+    getRouteList.mockImplementation((locale) =>
+      locale === 'ja' ? Promise.resolve(null) : listOf(ROUTES_BY_LOCALE)(locale),
+    );
+
+    await expect(sitemap()).rejects.toThrow(/ja/);
   });
 
   test('writes no lastmod, changefreq or priority', async () => {

@@ -16,6 +16,10 @@ export const API_ENDPOINTS = {
   holidayThemes: '/v1/holiday-themes',
   /** PUT: changes the holiday theme in use; needs the permission holiday-theme:update. */
   holidayThemeSelection: '/v1/site-settings/holiday-theme',
+  /** GET: every route, hidden ones included, by position; needs route:manage (API Contract "Tuyến của admin"). */
+  adminRoutes: '/v1/admin/routes',
+  /** PUT: the order of every route on the web → 204; needs route:manage. */
+  routeOrder: '/v1/admin/route-order',
 } as const;
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */
@@ -30,3 +34,8 @@ export const GRANT_TYPE = {
  * the token from this header when `Authorization` carries no Bearer (AccessTokenResolver).
  */
 export const ACCESS_TOKEN_HEADER = 'X-Access-Token';
+
+/** GET, public: an image of the web by its key, the normalized JPEG (API Contract "Ảnh" of docs/specs/PCAR-52/plan.md). */
+export function mediaPath(key: string): string {
+  return `/v1/media/${key}.jpg`;
+}

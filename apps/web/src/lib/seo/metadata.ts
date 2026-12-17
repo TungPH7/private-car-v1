@@ -1,6 +1,6 @@
 import { type Metadata } from 'next';
 
-import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
+import { defaultLocale, isLocale, type Locale, localeSettings, locales } from '~/config/i18n';
 import { localizedAlternates, localizedPathname } from '~/lib/seo/alternates';
 import { formatPageTitle } from '~/lib/seo/page-title';
 
@@ -108,7 +108,26 @@ type BuildPageMetadataInput = {
   images?: OpenGraphImages | undefined;
   /** The alt of the shared image, `og:image:alt`, in the language of the page and with the brand of the configuration. */
   imageAlt?: string;
+  /**
+   * The languages in which the page answers 200 and is indexed, the ones its hreflang lists; every language by default.
+   * The route list passes the languages with a visible route (AC14).
+   */
+  languages?: readonly Locale[];
+  /**
+   * `true` for a page that answers 200 with nothing to index yet, such as the route list of a language with no visible
+   * route (AC14): `noindex, follow`, so that Google keeps no empty page but still follows its links, and no canonical,
+   * hreflang or Open Graph of its own.
+   */
+  empty?: boolean;
+  /**
+   * The indexing flag of the environment, SITE_INDEXING. An empty page sets `noindex, follow` only while it is on: while
+   * it is off, the page sets no robots tag, so the `noindex, nofollow` of the layout stays (AC34 of PCAR-8).
+   */
+  indexing?: boolean;
 };
+
+/** The robots tag of a page that answers 200 with nothing to index yet: not indexed, its links followed (AC14). */
+const EMPTY_PAGE_ROBOTS: NonNullable<Metadata['robots']> = { index: false, follow: true };
 
 /**
  * The metadata of a page (AC32):
@@ -117,6 +136,8 @@ type BuildPageMetadataInput = {
  *    `og:description` the meta description, `og:url` the canonical, and the shared image of the parent segments.
  *  - Trang noindex (`index: false`): title + `robots:{index:false,follow:false}`, KHÔNG hreflang
  *    (trang không vào index thì khai canonical/alternate là thừa).
+ *  - An empty page (`empty: true`, AC14): title + description, `noindex, follow` while the host is indexed, and no
+ *    canonical, hreflang or Open Graph of its own, for the same reason.
  *
  * ⚠️ `exactOptionalPropertyTypes` (folder 02): spread có điều kiện thay vì gán `undefined`.
  */
@@ -129,15 +150,21 @@ export function buildPageMetadata({
   index = true,
   images,
   imageAlt,
+  languages,
+  empty = false,
+  indexing = false,
 }: BuildPageMetadataInput): Metadata {
   const base: Metadata = { title, ...(description ? { description } : {}) };
 
   if (!index) {
     return { ...base, robots: { index: false, follow: false } };
   }
+  if (empty) {
+    return { ...base, ...(indexing ? { robots: EMPTY_PAGE_ROBOTS } : {}) };
+  }
   return {
     ...base,
-    alternates: localizedAlternates(locale, pathname),
+    alternates: localizedAlternates(locale, pathname, languages),
     openGraph: {
       type: OG_TYPE,
       siteName: brandName,

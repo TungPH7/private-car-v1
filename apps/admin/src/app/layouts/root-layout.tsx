@@ -11,18 +11,20 @@ import { TopBar } from '@/components/shell/top-bar';
 import { titleKeyOf } from '@/components/shell/use-page-title';
 import { useWebUrl } from '@/config/use-runtime-config';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { usePermission } from '@/features/auth/hooks/use-permission';
 import { useBrandName } from '@/features/site-settings/api/get-site-settings';
 
 // The frame of the admin (ADM-SET01): the glass sidebar, the top bar and the routed page through <Outlet />, over the
 // backdrop that AppProvider mounts. Below 761px the sidebar leaves the page and opens in the drawer from "Open menu".
 // The app layer composes it: the shell components of src/components know no feature, so the brand of the site
-// settings and the account of auth come in as props. NuqsAdapter is mounted here (inside RouterProvider) so URL-state
+// settings, the account of auth and its permissions come in as props. NuqsAdapter is mounted here (inside RouterProvider) so URL-state
 // hooks work.
 export function RootLayout() {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const isNavigating = navigation.state === 'loading';
   const { user, logout } = useAuth();
+  const { hasModule } = usePermission();
   const brandName = useBrandName();
   const webUrl = useWebUrl();
   // A page outside the navigation, such as Not found, names itself through the handle of its route.
@@ -38,9 +40,9 @@ export function RootLayout() {
 
   return (
     <NuqsAdapter>
-      <Sidebar brandName={brandName} account={account} />
+      <Sidebar brandName={brandName} account={account} hasModule={hasModule} />
       <NavDrawer label={t('shell.navigation')}>
-        <Sidebar brandName={brandName} account={account} />
+        <Sidebar brandName={brandName} account={account} hasModule={hasModule} />
       </NavDrawer>
 
       <div className="shell">

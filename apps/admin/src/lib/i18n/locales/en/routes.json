@@ -1,0 +1,47 @@
+{
+  "title": "Routes",
+  "description": "Manage the routes, their prices and their order on the web. A hidden route is not on the web in any language.",
+  "list": {
+    "title": "Route list",
+    "hint": "The order here is the order on the web.",
+    "loading": "Loading the routes"
+  },
+  "route": {
+    "name": "{{origin}} → {{destination}}"
+  },
+  "prices": {
+    "label": "Price per car",
+    "seat-4": "4 seats",
+    "seat-7": "7 seats",
+    "none": "Not set"
+  },
+  "visibility": {
+    "visible": "Visible",
+    "hidden": "Hidden"
+  },
+  "published": {
+    "label": "Published in {{languages}}",
+    "none": "Not published"
+  },
+  "move": {
+    "up": "Move the route {{name}} up",
+    "down": "Move the route {{name}} down",
+    "position": "{{name}}: position {{position}} of {{count}}"
+  },
+  "save": {
+    "submit": "Save order",
+    "saving": "Saving…"
+  },
+  "empty": {
+    "title": "No routes yet",
+    "description": "Add the first route so customers see its prices on the web. Each route needs two places, so add the places first if there are none."
+  },
+  "errors": {
+    "loadFailed": "The routes did not load. Check the network, then try again.",
+    "retry": "Try again",
+    "saveFailed": "The order was not saved. Check the network, then press Save order again.",
+    "forbidden": "This account may not change the order of the routes.",
+    "stale": "The routes changed elsewhere, so the order was not saved. Reload the list, then order it again.",
+    "reload": "Reload the list"
+  }
+}

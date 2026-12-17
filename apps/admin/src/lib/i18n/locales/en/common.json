@@ -1,6 +1,7 @@
 {
   "nav": {
-    "holidayTheme": "Holiday theme"
+    "holidayTheme": "Holiday theme",
+    "routes": "Routes"
   },
   "holidayTheme": {
     "title": "Holiday theme",

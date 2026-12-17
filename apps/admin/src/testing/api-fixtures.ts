@@ -51,3 +51,71 @@ export const HOLIDAY_THEMES = [
 export function holidayThemeSelection(code: string, changedAt = '2026-12-08T03:42:00Z') {
   return { code, changedAt };
 }
+
+/** The localized name of a place, as the api sends it: always the six languages of the web. */
+function placeName(en: string, vi: string) {
+  return { en, vi, ko: en, zh: en, ja: en, fr: en };
+}
+
+/**
+ * `GET /api/v1/admin/routes` (API Contract "Tuyến của admin" of the plan of PCAR-52): every route by position. Huế →
+ * Hội An is visible in three languages; Đà Nẵng → Hội An is hidden, published in English only, with no price of the
+ * 7-seat car; Huế → Đà Nẵng has no cover and no published language.
+ */
+export const ADMIN_ROUTES = {
+  routes: [
+    {
+      id: '01970000-0000-7000-8000-000000000301',
+      position: 1,
+      origin: placeName('Hue', 'Huế'),
+      destination: placeName('Hoi An', 'Hội An'),
+      prices: [
+        { vehicleType: 'seat-4', vnd: 1200000 },
+        { vehicleType: 'seat-7', vnd: 1500000 },
+      ],
+      isVisible: true,
+      publishedLocales: ['en', 'vi', 'ko'],
+      coverImage: { key: '5eed0000000000000000000000000001', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000302',
+      position: 2,
+      origin: placeName('Da Nang', 'Đà Nẵng'),
+      destination: placeName('Hoi An', 'Hội An'),
+      prices: [{ vehicleType: 'seat-4', vnd: 800000 }],
+      isVisible: false,
+      publishedLocales: ['en'],
+      coverImage: { key: '5eed0000000000000000000000000002', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000303',
+      position: 3,
+      origin: placeName('Hue', 'Huế'),
+      destination: placeName('Da Nang', 'Đà Nẵng'),
+      prices: [
+        { vehicleType: 'seat-4', vnd: 1100000 },
+        { vehicleType: 'seat-7', vnd: 1400000 },
+      ],
+      isVisible: true,
+      publishedLocales: [],
+      coverImage: null,
+    },
+  ],
+};
+
+/** `GET /v1/users/me` of an ADMIN who manages the routes: route:manage, as V22 of the api grants it. */
+export const ROUTE_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'route:manage',
+        module: 'route',
+        method: 'PUT',
+        path: '/api/v1/admin/routes/{routeId}',
+      },
+    ],
+  },
+};

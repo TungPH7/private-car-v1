@@ -2,24 +2,37 @@ import { describe, expect, it } from 'vitest';
 
 import { navItemAt, SHELL_NAV, visibleNavGroups } from './shell-nav';
 
+const NO_MODULE = () => false;
+const EVERY_MODULE = () => true;
+
 describe('the navigation of the sidebar', () => {
-  it('shows only the Settings group, with the Holiday theme page (AC8, AC10)', () => {
-    const groups = visibleNavGroups();
+  it('shows only the Settings group, with the Holiday theme page, to an account with no module (AC8, AC10)', () => {
+    const groups = visibleNavGroups(NO_MODULE);
 
     expect(groups.map((group) => group.id)).toEqual(['settings']);
     expect(groups[0]?.items.map((item) => item.to)).toEqual(['/settings/holiday-theme']);
   });
 
-  it('hides a group, label included, until it has a first item (AC10)', () => {
-    expect(SHELL_NAV.find((group) => group.id === 'content')?.items).toEqual([]);
+  it('AC38 leads the Content group with Routes, for an account that manages the routes', () => {
+    const groups = visibleNavGroups((module) => module === 'route');
+
+    expect(groups.map((group) => group.id)).toEqual(['content', 'settings']);
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/routes']);
+  });
+
+  it('hides a group, label included, until it has a first item the account may open (AC10)', () => {
     expect(
-      visibleNavGroups([{ id: 'content', labelKey: 'shell.groups.content', items: [] }]),
+      visibleNavGroups(EVERY_MODULE, [
+        { id: 'content', labelKey: 'shell.groups.content', items: [] },
+      ]),
     ).toEqual([]);
   });
 
   it('finds the item of a path, for the page title of the mobile top bar', () => {
+    expect(SHELL_NAV.length).toBeGreaterThan(0);
     expect(navItemAt('/settings/holiday-theme')?.labelKey).toBe('nav.holidayTheme');
     expect(navItemAt('/settings/holiday-theme/')?.labelKey).toBe('nav.holidayTheme');
+    expect(navItemAt('/routes')?.labelKey).toBe('nav.routes');
     expect(navItemAt('/login')).toBeUndefined();
   });
 });

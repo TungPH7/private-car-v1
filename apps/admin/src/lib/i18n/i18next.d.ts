@@ -1,6 +1,7 @@
 import 'i18next';
 
 import type common from './locales/en/common.json';
+import type routes from './locales/en/routes.json';
 
 // Type-safe translation keys: `t('nav.login')` is checked against the English
 // resources (the source of truth for keys), so a typo becomes a compile error.
@@ -11,6 +12,7 @@ declare module 'i18next' {
     defaultNS: 'common';
     resources: {
       common: typeof common;
+      routes: typeof routes;
     };
   }
 }
