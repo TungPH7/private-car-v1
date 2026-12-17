@@ -6,11 +6,18 @@ import { useLocale } from 'next-intl';
 
 import { defaultLocale, isLocale, localeSettings, locales } from '~/config/i18n';
 import { getPathname, usePathname } from '~/i18n/navigation';
+import { NO_ROUTE_SLUGS, pathnameInLocale, type RouteSlugMap } from '~/lib/routes/route-slug-map';
 
 interface LanguageListProps {
   ref?: Ref<HTMLUListElement>;
   /** The query of the page, appended to every row so `gclid` and `utm_*` survive a change of language (AC12). */
   search: string;
+  /**
+   * The slugs of the routes of the page's language in the other languages (AC28): on the page of a route, the row of a
+   * language links to the same route by its slug there, or to the route list of that language when the route has no
+   * published translation in it. None, by default: such a row links to the route list.
+   */
+  routeSlugs?: RouteSlugMap | undefined;
   /** The classes of the list, `ld-menu` and its place. */
   className: string;
   id?: string;
@@ -26,12 +33,16 @@ interface LanguageListProps {
 /**
  * The six languages of the web, the list of the language switcher (USR-HOME01.5) and of the mobile menu
  * (USR-HOME01.7). Each row is a plain link with the hreflang and lang of its language, in the HTML the server sends, so
- * crawlers follow it and screen readers read each name in its language (AC12, AC13). The names of Korean, Japanese and
- * Chinese show in the fonts of the device, through the :lang() of base.css: no CJK font file (AC16).
+ * crawlers follow it and screen readers read each name in its language (AC12, AC13). A row links to the same page in its
+ * language; on the page of a route, to the same route by its slug in that language, or to its route list (AC28). The
+ * href comes from the path of the page, so it is right in the HTML of the server and after each client navigation. The
+ * names of Korean, Japanese and Chinese show in the fonts of the device, through the :lang() of base.css: no CJK font
+ * file (AC16).
  */
 export function LanguageList({
   ref,
   search,
+  routeSlugs = NO_ROUTE_SLUGS,
   className,
   id,
   labelledBy,
@@ -54,7 +65,7 @@ export function LanguageList({
     >
       {locales.map((locale) => {
         const { languageTag, nativeName } = localeSettings[locale];
-        const href = `${getPathname({ href: pathname, locale })}${search}`;
+        const href = `${getPathname({ href: pathnameInLocale(pathname, locale, routeSlugs), locale })}${search}`;
         const isCurrent = locale === current;
         return (
           <li key={locale}>

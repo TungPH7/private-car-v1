@@ -4,11 +4,14 @@ import { renderWithProviders, screen, within } from '~/testing/render';
 
 // USR-HOME01.5, the language switcher (AC12, AC13). The locale-aware navigation of next-intl needs the App Router, so a
 // faithful stub stands in for it (localePrefix 'always'); the E2E of AC12 follows the real links.
+const navigation = vi.hoisted(() => ({ pathname: '/about' }));
 vi.mock('~/i18n/navigation', () => ({
-  usePathname: () => '/about',
+  usePathname: () => navigation.pathname,
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
+
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 
 import { LanguageSwitcher } from './language-switcher';
 
@@ -33,6 +36,7 @@ const preventNavigation = (event: Event) => {
 };
 
 beforeEach(() => {
+  navigation.pathname = '/about';
   stubLocation('');
   clicksTakenOver.length = 0;
   document.addEventListener('click', preventNavigation);
@@ -211,5 +215,83 @@ describe('LanguageSwitcher', () => {
     await user.click(button);
 
     expect(screen.getByRole('list')).toHaveAttribute('data-align', 'start');
+  });
+
+  test('AC28 on the page of a route, links each language to the same route by its slug there, or to its route list', async () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    const routeSlugs: RouteSlugMap = {
+      'hoi-an-to-hue': { en: 'hoi-an-to-hue', ko: 'hoi-an-to-hue-ko', fr: 'hoi-an-a-hue' },
+    };
+    const { user } = renderWithProviders(<LanguageSwitcher routeSlugs={routeSlugs} />, {
+      locale: 'en',
+    });
+
+    const list = await openList(user);
+
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual([
+      '/en/routes/hoi-an-to-hue',
+      '/vi/routes',
+      '/ko/routes/hoi-an-to-hue-ko',
+      '/zh/routes',
+      '/ja/routes',
+      '/fr/routes/hoi-an-a-hue',
+    ]);
+  });
+
+  test('AC28 has the links of a route page in the first render, while the list is closed', () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    const routeSlugs: RouteSlugMap = {
+      'hoi-an-to-hue': { en: 'hoi-an-to-hue', ko: 'hoi-an-to-hue' },
+    };
+    renderWithProviders(<LanguageSwitcher routeSlugs={routeSlugs} />, { locale: 'en' });
+
+    const rows = screen.getAllByRole('link', { hidden: true });
+    expect(rows.map((link) => link.getAttribute('href'))).toEqual([
+      '/en/routes/hoi-an-to-hue',
+      '/vi/routes',
+      '/ko/routes/hoi-an-to-hue',
+      '/zh/routes',
+      '/ja/routes',
+      '/fr/routes',
+    ]);
+  });
+
+  test('AC28 keeps the query of the page on the links of a route page', async () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    stubLocation('?gclid=test-123');
+    const routeSlugs: RouteSlugMap = {
+      'hoi-an-to-hue': { en: 'hoi-an-to-hue', ko: 'hoi-an-to-hue' },
+    };
+    const { user } = renderWithProviders(<LanguageSwitcher routeSlugs={routeSlugs} />, {
+      locale: 'en',
+    });
+
+    const list = await openList(user);
+
+    expect(within(list).getByRole('link', { name: /한국어/ })).toHaveAttribute(
+      'href',
+      '/ko/routes/hoi-an-to-hue?gclid=test-123',
+    );
+    expect(within(list).getByRole('link', { name: /Tiếng Việt/ })).toHaveAttribute(
+      'href',
+      '/vi/routes?gclid=test-123',
+    );
+  });
+
+  test('AC28 links a route page to the route list of every language when the web has no route of the language', async () => {
+    navigation.pathname = '/routes/hoi-an-to-hue';
+    const { user } = renderWithProviders(<LanguageSwitcher />, { locale: 'en' });
+
+    const list = await openList(user);
+
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/en/routes', '/vi/routes', '/ko/routes', '/zh/routes', '/ja/routes', '/fr/routes']);
   });
 });

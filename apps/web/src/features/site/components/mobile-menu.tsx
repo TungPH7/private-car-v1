@@ -8,6 +8,7 @@ import { LanguageList } from '~/components/language-list';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
 import { Wordmark } from '~/features/site/components/wordmark';
+import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
 import styles from './mobile-menu.module.css';
@@ -18,6 +19,8 @@ interface MobileMenuProps {
   brandName: string;
   /** The link of "Chat with us", WhatsApp, when it has a well-formed value (AC4, AC31). */
   chatLink?: ContactLinkModel | undefined;
+  /** The slugs of the routes of the page's language in the other languages, for the rows on a route page (AC28). */
+  routeSlugs?: RouteSlugMap | undefined;
 }
 
 /**
@@ -26,7 +29,7 @@ interface MobileMenuProps {
  * panel (AC3). The main menu has no item with a page in this Epic, so the menu has no link to a page (AC6); its links
  * come here with the Epic that makes each page. The panel is in the HTML of the server, closed, like the language list.
  */
-export function MobileMenu({ brandName, chatLink }: MobileMenuProps) {
+export function MobileMenu({ brandName, chatLink, routeSlugs }: MobileMenuProps) {
   const t = useTranslations('Header');
   const tLanguage = useTranslations('LanguageSwitcher');
   const tTheme = useTranslations('Theme');
@@ -83,6 +86,7 @@ export function MobileMenu({ brandName, chatLink }: MobileMenuProps) {
         </p>
         <LanguageList
           search={search}
+          routeSlugs={routeSlugs}
           className={`ld-menu ${styles.languages}`}
           labelledBy={languageLabelId}
         />
