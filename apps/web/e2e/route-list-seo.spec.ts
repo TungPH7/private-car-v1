@@ -9,7 +9,7 @@ import {
   startStubApi,
   startWeb,
   type StubApi,
-  type StubPorts,
+  STUB_SITE_PORTS,
   STUB_REVALIDATE_SECRET,
 } from './support/stub-site';
 
@@ -309,8 +309,7 @@ test.describe('the SEO of the route list on the seed @local', () => {
 });
 
 // A web of its own on a stub api, with the indexing flag on: the steps below run in order on the same server.
-const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
-const PORTS: StubPorts = { web: 3066 + OFFSET, api: 3067 + OFFSET };
+const PORTS = STUB_SITE_PORTS.routeListSeo;
 const WEB_URL = `http://localhost:${PORTS.web}`;
 
 /** The configuration of the stub api. */
