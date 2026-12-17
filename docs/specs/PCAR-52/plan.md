@@ -402,7 +402,12 @@ Kiểm sau lần deploy đầu có Task 7: tải một ảnh lên qua admin, hay
 
 ### Measuring speed and smoothness
 
-- **Task 13 thêm trang tuyến `/en/routes/da-nang-airport-to-hoi-an` vào các trang đo** của `perf:lighthouse` và `perf:smoothness`, ở mobile và desktop, với ngưỡng của AC39, AC40 của PCAR-8 (AC32).
+- **Task 13 thêm trang tuyến `/en/routes/da-nang-airport-to-hoi-an` vào các trang đo** của `perf:lighthouse` và `perf:smoothness`, ở mobile và desktop, với ngưỡng của AC39, AC40 của PCAR-8 (AC32), trừ LCP của trang tuyến.
+- **Ngưỡng LCP riêng của trang tuyến** (NFR8 của SPEC): ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, thay cho 2 s và 0,5 s. `/en`, `/ja` và mọi URL khác giữ ngưỡng của AC39.
+  - Ngưỡng và lý do nằm trong `PAGE_THRESHOLDS` của `scripts/perf/lighthouse-config.cjs` (PR #73). Các ngưỡng khác của trang tuyến vẫn là của AC39, kể cả điểm Performance 1 ở desktop.
+  - Lý do: ảnh bìa là LCP. Throttling mô phỏng của Lighthouse (Lantern) tính khoảng 240 KB JS của Next và React trước một LCP là ảnh; trong trace quan sát được, ảnh bìa vẽ ở khoảng 125 ms. Trên CI, 3 lần đo cho 2,71–3,22 s ở mobile và 0,77–0,90 s ở desktop.
+  - Bạn quyết ngày 2026-12-17, trên PCAR-69 (comment 11092). Điểm Performance 1 ở desktop bạn giữ cùng ngày, trên PR #80 của PCAR-73, thay cho 0,97 của comment 11107 trên PCAR-73 (dòng rủi ro về ảnh bìa).
+  - Xem lại với số CrUX khi site đã lên Production: nới hay siết ngưỡng là việc bạn quyết, theo LCP của khách thật.
 - **Stub api thêm:**
   - `GET /api/v1/routes?locale=` với tuyến đó và hai tuyến cùng điểm đi;
   - `GET /api/v1/routes/da-nang-airport-to-hoi-an?locale=` với đủ khối của NFR8;
@@ -822,7 +827,7 @@ Task 7 và Task 9 build cùng lúc, hai lane be-dev, sau Task 3, Task 4 và Task
     - `scripts/perf/stub-api.mjs`;
     - `scripts/perf/make-fixture-images.mjs` và ảnh trong `scripts/perf/fixtures/`;
     - `scripts/perf/lighthouse-config.cjs`, `scripts/perf/smoothness.mjs`: trang đo mới.
-  - Kiểm: `perf:lighthouse` và `perf:smoothness` đạt mọi ngưỡng ở `/en`, `/ja` và trang tuyến, mobile và desktop; ghi `benchmarkIndex` vào PR.
+  - Kiểm: `perf:lighthouse` và `perf:smoothness` đạt mọi ngưỡng ở `/en`, `/ja` và trang tuyến, mobile và desktop, với ngưỡng LCP riêng của trang tuyến (mục "Measuring speed and smoothness"); ghi `benchmarkIndex` vào PR.
 - [ ] PCAR-70 Story 14: Trang tuyến: giá gồm, đón sân bay và điểm dừng · fe-dev · level standard · seo: USR-ROUT02
   - AC18, AC19, AC23 (phần web), AC31 (các khối này); USR-ROUT02.13–USR-ROUT02.16:
     - `src/features/routes/components/checklist.tsx`;
@@ -1034,7 +1039,7 @@ Image Docker `adobe/s3mock:5.2.3` (Apache-2.0) chỉ chạy trong integration te
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Trang tuyến có ảnh bìa là LCP, mà ngưỡng desktop chặt: LCP ≤ 0,5 s, Speed Index ≤ 0,4 s | High | Ảnh bìa `priority` và WebP theo `sizes`; Task 13 đo ngay sau Story 12, trước các khối khác; trung vị của 3 lần chạy bỏ qua lần đầu lạnh. Vẫn đỏ thì Story 12 thu nhỏ `sizes` của ảnh bìa trên desktop; nới ngưỡng là việc bạn quyết |
+| Trang tuyến có ảnh bìa là LCP, mà ngưỡng desktop chặt: LCP ≤ 0,5 s, Speed Index ≤ 0,4 s | High | Ảnh bìa `priority` và WebP theo `sizes`; Task 13 đo ngay sau Story 12, trước các khối khác; trung vị của 3 lần chạy bỏ qua lần đầu lạnh. Vẫn đỏ thì Story 12 thu nhỏ `sizes` của ảnh bìa trên desktop; nới ngưỡng là việc bạn quyết. **Đã xử lý:** bạn nới LCP của riêng trang tuyến, mobile 3,5 s và desktop 1 s (PCAR-69, comment 11092; NFR8). Điểm desktop vẫn là 0,99 trên PR #80 ở e9ceb78 (LCP 829–877 ms), nên commit 088b1fe của PR #80 (PCAR-73) thu nhỏ `sizes` của ảnh bìa thành `(min-width: 900px) 80vw, 100vw`: ở 1.350 px trình duyệt tải bản 1.080 px, 87 KB thay cho 221 KB. Điểm desktop là 1 lại, LCP 713–765 ms trên CI. Bạn giữ `sizes` đó và điểm 1 |
 | Thanh nhắn tin thêm JS và CSS vào trang chủ, một trang đo; TBT của `/ja` chỉ còn khoảng 75–145 ms trước khi đỏ (plan PCAR-8) | High | Thanh là HTML của server, một client component, ≤ 10 KB JS; CSS của trang tuyến không nạp ở trang chủ; Story 20 và Story 21 chạy `perf:lighthouse` trước khi mở PR |
 | Bạn chưa tạo bucket và khóa của Staging hay Production khi bản lên đó | High | api của Staging và Production từ chối khởi động thay vì lưu ảnh vào container; checkpoint Nền và Hoàn tất nhắc; deployer giữ bản cũ khi bản mới không khỏe |
 | Khóa AWS lộ qua log, PR hay comment | High | Khóa chỉ ở file secrets; properties che secret; log của SDK ở WARN; IAM user chỉ có quyền trên `images/*` của bucket môi trường mình, không xóa được phiên bản cũ; đổi khóa theo ADR-0008 |
@@ -1080,6 +1085,12 @@ Ngày 2026-12-16, trên PR #66 của PCAR-59 (Task 7), bạn giữ hai điểm P
 - **Đường dẫn đọc ảnh có `..`, `%2F` hay `%2E`** bị tường lửa của Spring Security chặn với 400 trước khi tới controller, thay cho 404 của controller; nơi lưu ảnh không được gọi. Key sai định dạng tới được controller vẫn trả 404.
 
 Đã ghi: NFR9 của SPEC; bảng "Quyền của admin" (dòng `image:upload`); API Contract "Ảnh" (câu của `GET /api/v1/media/{key}.jpg`); Task List (dòng PCAR-59). Không AC nào đổi. Ca `/media/../x.jpg` ở dòng PCAR-62 là về đường dẫn `/media` của web, không phải của api, nên giữ nguyên. Web chỉ gọi api với key đã khớp `^[0-9a-f]{32}\.jpg$`, nên không gửi tới api đường dẫn nào mà tường lửa chặn.
+
+Ngày 2026-12-17, bạn quyết hai điều về Lighthouse của trang tuyến:
+- **LCP:** trên PCAR-69 (comment 11092), riêng trang tuyến có LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, xem lại với số CrUX sau khi lên Production. PR #73 đã áp ngưỡng đó.
+- **Điểm Performance ở desktop:** trên PR #80 của PCAR-73, giữ 1, không có ngưỡng thấp hơn, thay cho 0,97 của comment 11107 trên PCAR-73, vì commit 088b1fe của PR #80 thu nhỏ `sizes` của ảnh bìa và điểm là 1 lại.
+
+Đã ghi: NFR8 của SPEC, và câu đầu mục Non-functional requirements; mục "Measuring speed and smoothness"; Task List (dòng PCAR-69); dòng rủi ro về ảnh bìa của trang tuyến, nay đã xử lý. Không code nào đổi vì việc ghi này.
 
 Các điểm `design.md` và SPEC để sa chốt, đã chốt trong plan:
 
