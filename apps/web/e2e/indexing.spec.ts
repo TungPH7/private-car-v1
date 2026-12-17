@@ -82,19 +82,21 @@ test.describe('the indexing flag on @local', () => {
     expect(lines).toContain(`Sitemap: ${originOf(baseURL)}/sitemap.xml`);
   });
 
-  test('AC33 sitemap.xml lists exactly the six home pages, with no /about or /products', async ({
+  // Since Epic PCAR-52 the sitemap also has the route list and the route pages after the home pages (AC29, in
+  // route-list-seo.spec.ts).
+  test('AC33 sitemap.xml lists the six home pages first, with no /about or /products', async ({
     request,
     baseURL,
   }) => {
     const urls = await sitemapUrlsOf(request);
 
-    expect(urls.map((url) => url.loc)).toEqual(
+    expect(urls.map((url) => url.loc).slice(0, HOME_PAGES.length)).toEqual(
       HOME_PAGES.map(({ prefix }) => `${originOf(baseURL)}/${prefix}`),
     );
     expect(urls.filter((url) => /\/(about|products)\b/.test(url.loc))).toEqual([]);
   });
 
-  test('AC33 every URL of the sitemap has an xhtml:link to the six versions of its page and x-default to /en', async ({
+  test('AC33 every home page of the sitemap has an xhtml:link to its six versions and x-default to /en', async ({
     request,
     baseURL,
   }) => {
@@ -109,7 +111,8 @@ test.describe('the indexing flag on @local', () => {
       'x-default': `${origin}/en`,
     };
 
-    for (const url of await sitemapUrlsOf(request)) expect(url.links, url.loc).toEqual(versions);
+    const homes = (await sitemapUrlsOf(request)).slice(0, HOME_PAGES.length);
+    for (const url of homes) expect(url.links, url.loc).toEqual(versions);
   });
 
   test('AC33 the sitemap writes no lastmod, changefreq or priority', async ({ request }) => {
@@ -123,6 +126,9 @@ test.describe('the indexing flag on @local', () => {
   test('AC33 every page of the sitemap answers 200 and is not blocked by noindex', async ({
     request,
   }) => {
+    // Since Epic PCAR-52 the sitemap of the seed has about fifty pages, the route pages included (AC29), which the dev
+    // server compiles on their first request: more than the 30 seconds of a test.
+    test.setTimeout(180_000);
     for (const url of await sitemapUrlsOf(request)) {
       const robots = await robotsMetaOf(request, new URL(url.loc).pathname);
 
