@@ -3,8 +3,11 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
 import { isLocale } from '~/config/i18n';
+import { AirportPickup } from '~/features/routes/components/airport-pickup';
+import { Checklist } from '~/features/routes/components/checklist';
 import { PriceCards } from '~/features/routes/components/price-cards';
 import { RouteHero } from '~/features/routes/components/route-hero';
+import { RouteStops } from '~/features/routes/components/route-stops';
 import { RouteSummary } from '~/features/routes/components/route-summary';
 import { getRoute } from '~/lib/routes/get-route';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
@@ -19,7 +22,9 @@ export const instant = false;
  * The page of a route `/{locale}/routes/{slug}` (USR-ROUT02 of docs/specs/PCAR-52/design.md): the cover and the top of
  * the page, with the name of the route as the one H1, the "from" price, the time and the distance (AC16); the summary
  * sentence the web builds and the intro of the admin (AC16); and the price of each car with a price, in VND and about
- * how much in USD (AC17, AC24, AC25), with the chat buttons beside them.
+ * how much in USD (AC17, AC24, AC25), with the chat buttons beside them; what the price includes and does not (AC18),
+ * the airport pickup when the route starts at an airport (AC23), and the stops along the way (AC19). Each of these
+ * three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31).
  *
  * The route comes from the cache of the web, or from the last good page of that language and slug when the api fails
  * (AC22). A slug the api does not know, a hidden route or a language with no published translation is `not-found`: the
@@ -60,6 +65,21 @@ export default async function RoutePage({
         <div className={styles.prices}>
           <PriceCards route={route} vndPerUsd={vndPerUsd} contactLinks={contactLinks} />
         </div>
+        {/* USR-ROUT02.13, .14 */}
+        <Checklist className={styles.block} included={route.included} excluded={route.excluded} />
+        {/* USR-ROUT02.15 */}
+        <AirportPickup
+          className={styles.block}
+          origin={route.origin}
+          pickup={route.airportPickup}
+        />
+        {/* USR-ROUT02.16 */}
+        <RouteStops
+          className={styles.block}
+          origin={route.origin}
+          destination={route.destination}
+          stops={route.stops}
+        />
       </div>
     </main>
   );

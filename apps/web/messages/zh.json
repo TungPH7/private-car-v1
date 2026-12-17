@@ -6,6 +6,19 @@
     "title": "<accent>越南中部</accent>包车，<wbr></wbr>专职司机<wbr></wbr>全程接送",
     "lead": "机场接送、翻越海云岭和一日游，乘坐4座或7座车，按车固定价格，想停哪里就停哪里。"
   },
+  "RouteDetails": {
+    "includedTitle": "价格包含什么",
+    "included": "已包含",
+    "excluded": "不包含",
+    "pickupTitle": "{airport}接机",
+    "pickupStep": "第{step}步",
+    "pickup": {
+      "whereDriverWaits": "司机在哪里等候",
+      "howLongWeWait": "等候多久",
+      "ifFlightIsLate": "如果航班延误"
+    },
+    "stopsTitle": "沿途停靠点"
+  },
   "RoutePage": {
     "allRoutes": "全部路线",
     "from": "起价",

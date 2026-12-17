@@ -6,6 +6,19 @@
     "title": "Thuê xe riêng có tài xế khắp <accent>miền Trung</accent>",
     "lead": "Đón tiễn sân bay, qua đèo Hải Vân và tour trong ngày bằng xe 4 hoặc 7 chỗ, giá cố định theo xe và dừng ở bất cứ đâu bạn muốn."
   },
+  "RouteDetails": {
+    "includedTitle": "Giá đã gồm gì",
+    "included": "Đã gồm",
+    "excluded": "Chưa gồm",
+    "pickupTitle": "Đón tại {airport}",
+    "pickupStep": "Bước {step}",
+    "pickup": {
+      "whereDriverWaits": "Tài xế đợi ở đâu",
+      "howLongWeWait": "Chờ bao lâu",
+      "ifFlightIsLate": "Nếu chuyến bay trễ"
+    },
+    "stopsTitle": "Điểm dừng dọc đường"
+  },
   "RoutePage": {
     "allRoutes": "Tất cả tuyến",
     "from": "từ",

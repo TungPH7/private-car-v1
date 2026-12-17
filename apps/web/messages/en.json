@@ -6,6 +6,19 @@
     "title": "Private car with driver across <accent>Central Vietnam</accent>",
     "lead": "Airport transfers, the Hai Van Pass and day trips in a 4- or 7-seat car, with a fixed price per car and stops wherever you like."
   },
+  "RouteDetails": {
+    "includedTitle": "What's included",
+    "included": "Included",
+    "excluded": "Not included",
+    "pickupTitle": "Pickup at {airport}",
+    "pickupStep": "Step {step}",
+    "pickup": {
+      "whereDriverWaits": "Where your driver waits",
+      "howLongWeWait": "How long we wait",
+      "ifFlightIsLate": "If your flight is late"
+    },
+    "stopsTitle": "Stops along the way"
+  },
   "RoutePage": {
     "allRoutes": "All routes",
     "from": "from",
