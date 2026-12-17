@@ -166,6 +166,8 @@ describe('<SiteFooter />', () => {
     const column = within(screen.getByRole('contentinfo')).getByRole('navigation', {
       name: 'Popular routes',
     });
+    // Its name is the aria-label as written: a name taken from the label would be its upper case in Chrome.
+    expect(column).toHaveAttribute('aria-label', 'Popular routes');
     expect(within(column).getByText('Popular routes')).toBeVisible();
     const links = within(column).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([

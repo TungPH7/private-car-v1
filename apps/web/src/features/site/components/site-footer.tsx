@@ -1,5 +1,3 @@
-import { useId } from 'react';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import { ThemeSwitcher } from '~/components/theme-switcher';
@@ -39,7 +37,6 @@ export function SiteFooter({ brandName, contactLinks, popularRoutes = [], year }
   const t = useTranslations('Footer');
   const activeLocale = useLocale();
   const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
-  const popularRoutesLabelId = useId();
 
   return (
     <footer className={styles.footer}>
@@ -60,11 +57,12 @@ export function SiteFooter({ brandName, contactLinks, popularRoutes = [], year }
           ) : null}
         </div>
         {/* USR-HOME01.16: no column at all, label included, when no route shows in the language (AC14). The label is
-            not a heading, so the outline of each page stays the one of its SEO section. Each link is the names of the
+            not a heading, so the outline of each page stays the one of its SEO section; the nav takes the same words as
+            its aria-label, as written, since a name taken from the label would be its upper case. Each link is the names of the
             two places, "{from} to {to}" in English (SEO section of the SPEC of PCAR-52, USR-HOME01). */}
         {popularRoutes.length > 0 ? (
-          <nav className={styles.column} aria-labelledby={popularRoutesLabelId}>
-            <p id={popularRoutesLabelId} className={styles.title}>
+          <nav className={styles.column} aria-label={t('popularRoutes')}>
+            <p className={styles.title} aria-hidden="true">
               {t('popularRoutes')}
             </p>
             <ul className={styles.list}>
