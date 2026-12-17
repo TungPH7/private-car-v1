@@ -26,9 +26,10 @@ describe('<ReturnTripLink />', () => {
   it('AC20 links to the page of the way back by its slug, with the name of that route as the text of the link', () => {
     renderWithProviders(<ReturnTripLink route={HOI_AN_TO_DA_NANG} />, { locale: 'vi' });
 
-    expect(
-      screen.getByRole('link', { name: 'Xe riêng Hội An đi Đà Nẵng', exact: true }),
-    ).toHaveAttribute('href', '/vi/routes/hoi-an-di-da-nang');
+    expect(screen.getByRole('link', { name: 'Xe riêng Hội An đi Đà Nẵng' })).toHaveAttribute(
+      'href',
+      '/vi/routes/hoi-an-di-da-nang',
+    );
   });
 
   it('says it is the return trip, in the language of the page, before the link', () => {
