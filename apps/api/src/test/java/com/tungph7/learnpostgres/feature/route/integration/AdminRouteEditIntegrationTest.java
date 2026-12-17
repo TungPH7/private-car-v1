@@ -528,6 +528,15 @@ class AdminRouteEditIntegrationTest extends AbstractContainerBaseTest {
             (Consumer<RouteForm>) f -> f.translation("en").put("slug", "t".repeat(101))),
         Arguments.of("no origin", "originPlaceId", (Consumer<RouteForm>) f -> f.origin = null),
         Arguments.of(
+            "no place at all",
+            "destinationPlaceId",
+            (Consumer<RouteForm>)
+                f -> {
+                  f.origin = null;
+                  f.destination = null;
+                  f.stops = List.of();
+                }),
+        Arguments.of(
             "no destination",
             "destinationPlaceId",
             (Consumer<RouteForm>) f -> f.destination = null),
