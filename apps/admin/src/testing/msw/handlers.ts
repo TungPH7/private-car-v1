@@ -4,6 +4,8 @@ import {
   ADMIN_PLACES,
   ADMIN_PROFILE,
   ADMIN_ROUTES,
+  AIRPORT_ROUTE,
+  AIRPORT_ROUTE_ID,
   DA_NANG_AIRPORT,
   DA_NANG_AIRPORT_ID,
   apiTokenPair,
@@ -12,6 +14,7 @@ import {
   holidayThemeSelection,
   savedExchangeRate,
   savedPlace,
+  savedRoute,
   SITE_SETTINGS,
   UPLOADED_IMAGE,
 } from '@/testing/api-fixtures';
@@ -33,6 +36,19 @@ export const handlers = [
   }),
   http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
   http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
+  http.get(`*/v1/admin/routes/${AIRPORT_ROUTE_ID}`, () => HttpResponse.json(AIRPORT_ROUTE)),
+  http.post('*/v1/admin/routes', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedRoute>[1];
+    const id = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead88';
+    return HttpResponse.json(savedRoute(id, body), {
+      status: 201,
+      headers: { Location: `/api/v1/admin/routes/${id}` },
+    });
+  }),
+  http.put('*/v1/admin/routes/:routeId', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedRoute>[1] & { version: number };
+    return HttpResponse.json(savedRoute(String(params['routeId']), body, body.version + 1));
+  }),
   http.get('*/v1/admin/exchange-rate', () => HttpResponse.json(EXCHANGE_RATE)),
   http.put('*/v1/admin/exchange-rate', async ({ request }) => {
     const { vndPerUsd, version } = (await request.json()) as {
