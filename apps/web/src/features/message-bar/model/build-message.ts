@@ -20,8 +20,11 @@ import { parsePickupTime, type PickupTime } from '~/features/message-bar/model/p
 /** The keys of the lines of the message, in the language of the page (`MessageBar.message` of the messages). */
 export type MessageLineKey = keyof Messages['MessageBar']['message'];
 
-/** The keys of the English summary line (`MessageBar.summary` of en.json only). */
-export type SummaryKey = keyof Messages['MessageBar']['summary'];
+/** The strings of the English summary line: `MessageBar.summary`, which only en.json has. */
+export type SummaryMessages = Messages['MessageBar']['summary'];
+
+/** The keys of the English summary line. */
+export type SummaryKey = keyof SummaryMessages;
 
 /** A translation of next-intl for one namespace, narrowed to what the message needs. */
 export type Translate<Key extends string> = (

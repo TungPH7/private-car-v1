@@ -9,6 +9,15 @@ import {
   useState,
 } from 'react';
 
+import { createTranslator, useLocale, useTranslations } from 'next-intl';
+
+import { defaultLocale, isLocale } from '~/config/i18n';
+import {
+  buildWhatsAppMessage,
+  type SummaryMessages,
+  whatsAppMessageUrl,
+} from '~/features/message-bar/model/build-message';
+import { type MessagePlace } from '~/features/message-bar/model/match-airport';
 import {
   clampPassengers,
   PASSENGERS_DEFAULT,
@@ -17,9 +26,22 @@ import {
   stepPassengers,
 } from '~/features/message-bar/model/passengers';
 import { isPickupTimePast, vietnamNow } from '~/features/message-bar/model/pickup-time';
+import { trackLead } from '~/lib/analytics/lead';
 
 /** The features of `window.open` for a chat app: a new tab that cannot reach back to this page (NFR12). */
 const OPEN_FEATURES = 'noopener,noreferrer';
+
+/** The language of the summary line of the message, whose strings come from en.json. */
+const SUMMARY_LOCALE = 'en';
+
+interface MessageBarFormOptions {
+  /** https://wa.me/<number> of the configuration. */
+  readonly whatsAppHref: string;
+  readonly brandName: string;
+  readonly places: readonly MessagePlace[];
+  /** The strings of the English summary line; none on /en (AC3). */
+  readonly summaryMessages?: SummaryMessages | undefined;
+}
 
 interface MessageBarFormState {
   readonly from: string;
@@ -53,10 +75,18 @@ interface MessageBarFormState {
  * the passengers from 1 to 20 (AC8), the check of the pickup time against now in Vietnam (AC7), and the submit that
  * opens WhatsApp in a new tab (AC12). Enter in From or To moves on to the next field and sends nothing, so the guest
  * does not open WhatsApp when they have only filled the first field; Enter in the pickup time or Passengers sends the
- * form, as the button does. What the guest types never leaves the browser in this Story: the link is
- * https://wa.me/<number> of the configuration (the message comes with Story PCAR-77).
+ * form, as the button does. The submit opens https://wa.me/<number> of the configuration with the message written in
+ * advance in its `text` (AC2, NFR12), then sends the generate_lead of the bar, with no word of the message (AC11): the
+ * tab opens first, and the event never holds it back. What the guest types goes nowhere else.
  */
-export function useMessageBarForm(whatsAppHref: string): MessageBarFormState {
+export function useMessageBarForm({
+  whatsAppHref,
+  brandName,
+  places,
+  summaryMessages,
+}: MessageBarFormOptions): MessageBarFormState {
+  const line = useTranslations('MessageBar.message');
+  const pageLocale = useLocale();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [pickupTime, setPickupTime] = useState('');
@@ -92,7 +122,8 @@ export function useMessageBarForm(whatsAppHref: string): MessageBarFormState {
       (enteredIn === toRef.current ? pickupRef.current : toRef.current)?.focus();
       return;
     }
-    setPassengerCount(clampPassengers(passengersText, passengers));
+    const passengerCount = clampPassengers(passengersText, passengers);
+    setPassengerCount(passengerCount);
     // The value the field holds now: an autofill may set it with no input event, which the state never hears of.
     const pickupValue = pickupRef.current?.value ?? pickupTime;
     if (pickupValue !== pickupTime) setPickupTime(pickupValue);
@@ -101,7 +132,25 @@ export function useMessageBarForm(whatsAppHref: string): MessageBarFormState {
       pickupRef.current?.focus();
       return;
     }
-    window.open(whatsAppHref, '_blank', OPEN_FEATURES);
+    const summary = summaryMessages
+      ? createTranslator({
+          locale: SUMMARY_LOCALE,
+          messages: { summary: summaryMessages },
+          namespace: 'summary',
+        })
+      : undefined;
+    const message = buildWhatsAppMessage(
+      { from, to, pickupTime: pickupValue, passengers: passengerCount },
+      places,
+      {
+        locale: isLocale(pageLocale) ? pageLocale : defaultLocale,
+        brand: brandName,
+        line: (key, values) => line(key, values),
+        summary: summary && ((key, values) => summary(key, values)),
+      },
+    );
+    window.open(whatsAppMessageUrl(whatsAppHref, message), '_blank', OPEN_FEATURES);
+    trackLead('whatsapp', 'message_bar');
   };
 
   return {

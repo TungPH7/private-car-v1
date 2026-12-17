@@ -7,7 +7,8 @@ import type enMessages from '../../messages/en.json';
 /** The strings of the page of a render error, the `Error` namespace of the messages. */
 export type ErrorMessages = (typeof enMessages)['Error'];
 
-type MessagesModule = { default: typeof enMessages };
+/** A file of messages as this hook reads it: its `Error` namespace, which every language has. */
+type MessagesModule = { default: { Error: ErrorMessages } };
 
 // One chunk per language, loaded only when a page fails: the bundle of every page keeps none of them.
 const loaders: Readonly<Record<Locale, () => Promise<MessagesModule>>> = {

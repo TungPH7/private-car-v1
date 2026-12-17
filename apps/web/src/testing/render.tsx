@@ -2,7 +2,7 @@ import { type ReactElement, type ReactNode } from 'react';
 
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NextIntlClientProvider } from 'next-intl';
+import { type AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 
 import { defaultLocale, type Locale } from '~/config/i18n';
 import { StoreProvider } from '~/stores/store-provider';
@@ -14,8 +14,9 @@ import koMessages from '../../messages/ko.json';
 import viMessages from '../../messages/vi.json';
 import zhMessages from '../../messages/zh.json';
 
-// Messages thật theo locale → test render đúng chuỗi đã dịch (không stub giả).
-const messagesByLocale: Record<Locale, typeof enMessages> = {
+// Messages thật theo locale → test render đúng chuỗi đã dịch (không stub giả). Kiểu chung, vì chỉ en.json có các
+// chuỗi chỉ tiếng Anh (dòng tóm tắt của tin WhatsApp, PCAR-77).
+const messagesByLocale: Record<Locale, AbstractIntlMessages> = {
   en: enMessages,
   vi: viMessages,
   ko: koMessages,

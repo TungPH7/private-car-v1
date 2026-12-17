@@ -4,27 +4,60 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { MessageBarForm } from '~/features/message-bar/components/message-bar-form';
+import { type MessagePlace } from '~/features/message-bar/model/match-airport';
+import { googleTag } from '~/lib/analytics/gtag';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
 import enMessages from '../../../../messages/en.json';
 
 // The message bar of the home page (Epic PCAR-52, Story PCAR-76; USR-HOME01.22–.29): the fields From, To, Pickup time
-// and Passengers, the swap button, and the button that opens WhatsApp (AC1, AC4, AC7, AC8, AC9, AC12). In this Story
-// the button opens https://wa.me/<number>; the message and the event come with Story PCAR-77.
+// and Passengers, the swap button, and the button that opens WhatsApp (AC1, AC4, AC7, AC8, AC9, AC12); and, with Story
+// PCAR-77, the message written in advance in the link to WhatsApp and the generate_lead of the bar (AC2, AC3, AC5, AC6,
+// AC11).
 
 const WHATSAPP_HREF = 'https://wa.me/15555550100';
-const PLACES = ['Da Nang', 'Hoi An', 'Da Nang Airport', 'Hue'];
+const BRAND = 'Lantern Drivers';
+const PLACES_EN: MessagePlace[] = [
+  { name: 'Da Nang', nameEn: 'Da Nang', isAirport: false },
+  { name: 'Hoi An', nameEn: 'Hoi An', isAirport: false },
+  { name: 'Da Nang Airport', nameEn: 'Da Nang Airport', isAirport: true },
+  { name: 'Hue', nameEn: 'Hue', isAirport: false },
+];
+const PLACES_VI: MessagePlace[] = [
+  { name: 'Đà Nẵng', nameEn: 'Da Nang', isAirport: false },
+  { name: 'Hội An', nameEn: 'Hoi An', isAirport: false },
+  { name: 'Sân bay Đà Nẵng', nameEn: 'Da Nang Airport', isAirport: true },
+  { name: 'Huế', nameEn: 'Hue', isAirport: false },
+];
+const PLACES = PLACES_EN.map((place) => place.name);
 // 2026-12-15T01:30:00Z is 08:30 in Vietnam.
 const NOW = Date.UTC(2026, 11, 15, 1, 30, 0);
 
+/** The bar as the server gives it: on /vi with the English summary line of en.json, on /en with none (AC3). */
 const renderForm = (locale: 'en' | 'vi' = 'en') =>
-  renderWithProviders(<MessageBarForm whatsAppHref={WHATSAPP_HREF} places={PLACES} />, { locale });
+  renderWithProviders(
+    <MessageBarForm
+      whatsAppHref={WHATSAPP_HREF}
+      brandName={BRAND}
+      places={locale === 'vi' ? PLACES_VI : PLACES_EN}
+      {...(locale === 'vi' ? { summaryMessages: enMessages.MessageBar.summary } : {})}
+    />,
+    { locale },
+  );
 
 let open: MockInstance<typeof window.open>;
+let event: MockInstance<typeof googleTag.event>;
+
+/** The message in the link the bar opened. */
+const openedMessage = () => {
+  const [url] = open.mock.calls[0] ?? [];
+  return new URL(String(url)).searchParams.get('text');
+};
 
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(NOW);
   open = vi.spyOn(window, 'open').mockReturnValue(null);
+  event = vi.spyOn(googleTag, 'event');
 });
 
 afterEach(() => {
@@ -261,7 +294,7 @@ describe('<MessageBarForm />', () => {
   });
 
   describe('AC12 the button opens WhatsApp', () => {
-    it('opens https://wa.me/<number> in a new tab with noopener', async () => {
+    it('opens https://wa.me/<number> with the message in a new tab with noopener', async () => {
       const { user } = renderForm();
       await user.type(screen.getByLabelText('Pickup time (VN time)'), '2026-12-20T10:00');
 
@@ -269,7 +302,11 @@ describe('<MessageBarForm />', () => {
         screen.getByRole('button', { name: 'Message on WhatsApp (opens in a new tab)' }),
       );
 
-      expect(open).toHaveBeenCalledExactlyOnceWith(WHATSAPP_HREF, '_blank', 'noopener,noreferrer');
+      expect(open).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(/^https:\/\/wa\.me\/15555550100\?text=[^&#]+$/),
+        '_blank',
+        'noopener,noreferrer',
+      );
     });
 
     it('opens WhatsApp with every field empty (AC6)', async () => {
@@ -313,10 +350,126 @@ describe('<MessageBarForm />', () => {
   });
 });
 
+describe('<MessageBarForm /> the message written in advance', () => {
+  it('AC2 opens WhatsApp on /vi with the example of the SPEC, word for word', async () => {
+    const { user } = renderForm('vi');
+    await user.type(screen.getByRole('combobox', { name: 'Từ' }), 'Huế');
+    await user.type(screen.getByRole('combobox', { name: 'Đến' }), 'Hội An');
+    await user.type(screen.getByLabelText('Thời gian đón (giờ VN)'), '2026-12-15T08:45');
+
+    await user.click(screen.getByRole('button', { name: /Nhắn WhatsApp/ }));
+
+    expect(openedMessage()).toBe(
+      [
+        'Xin chào Lantern Drivers, tôi muốn đặt xe riêng:',
+        '• Từ: Huế',
+        '• Đến: Hội An',
+        '• Thời gian đón: 15/12/2026 08:45',
+        '• Số khách: 2',
+        'Private car request: Hue → Hoi An, 15 Dec 2026 08:45, 2 passengers.',
+      ].join('\n'),
+    );
+  });
+
+  it('AC3 writes the en version on /en, with no summary line', async () => {
+    const { user } = renderForm();
+    await user.type(screen.getByRole('combobox', { name: 'From' }), 'Hue');
+    await user.type(screen.getByRole('combobox', { name: 'To' }), 'Hoi An');
+
+    await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+    expect(openedMessage()).toBe(
+      [
+        "Hello Lantern Drivers, I'd like to book a private car:",
+        '• From: Hue',
+        '• To: Hoi An',
+        '• Pickup time: ',
+        '• Passengers: 2',
+      ].join('\n'),
+    );
+  });
+
+  it('AC5 asks for the flight number when From is an airport, after a swap too', async () => {
+    const { user } = renderForm();
+    await user.type(screen.getByRole('combobox', { name: 'From' }), 'Hoi An');
+    await user.type(screen.getByRole('combobox', { name: 'To' }), 'da nang airport');
+    await user.click(screen.getByRole('button', { name: 'Swap From and To' }));
+
+    await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+    expect(openedMessage()?.split('\n').slice(1)).toEqual([
+      '• From: da nang airport',
+      '• To: Hoi An',
+      '• Pickup time: ',
+      '• Flight number: ',
+      '• Passengers: 2',
+    ]);
+  });
+
+  it('AC6 writes the passengers the guest typed, and only them in the summary when the rest is empty', async () => {
+    const { user } = renderForm('vi');
+    const count = screen.getByRole('spinbutton', { name: 'Số khách' });
+    await user.clear(count);
+    await user.type(count, '1');
+
+    await user.click(screen.getByRole('button', { name: /Nhắn WhatsApp/ }));
+
+    expect(openedMessage()?.split('\n').slice(-2)).toEqual([
+      '• Số khách: 1',
+      'Private car request: 1 passenger.',
+    ]);
+  });
+});
+
+describe('<MessageBarForm /> AC11 generate_lead', () => {
+  it('AC11 sends generate_lead with whatsapp and message_bar once WhatsApp has opened', async () => {
+    const { user } = renderForm('vi');
+    await user.type(screen.getByRole('combobox', { name: 'Từ' }), 'Huế');
+
+    await user.click(screen.getByRole('button', { name: /Nhắn WhatsApp/ }));
+
+    expect(event).toHaveBeenCalledExactlyOnceWith('generate_lead', {
+      lead_source: 'whatsapp',
+      lead_location: 'message_bar',
+    });
+    // WhatsApp opens first: the event never holds it back.
+    expect(open.mock.invocationCallOrder[0]).toBeLessThan(event.mock.invocationCallOrder[0] ?? 0);
+  });
+
+  it('AC11 sends nothing of what the guest typed', async () => {
+    const { user } = renderForm();
+    await user.type(screen.getByRole('combobox', { name: 'From' }), 'My hotel');
+    await user.type(screen.getByRole('combobox', { name: 'To' }), 'Hoi An');
+
+    await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+    const sent = JSON.stringify(event.mock.calls);
+    expect(sent).not.toContain('My hotel');
+    expect(sent).not.toContain('Hoi An');
+  });
+
+  it('AC11 sends no event when WhatsApp does not open, on a pickup time that has passed (AC7)', async () => {
+    const { user } = renderForm();
+    await user.type(screen.getByLabelText('Pickup time (VN time)'), '2026-12-15T08:00');
+
+    await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+    expect(open).not.toHaveBeenCalled();
+    expect(event).not.toHaveBeenCalled();
+  });
+
+  it('AC11 sends no event when Enter in From only moves on to To', async () => {
+    const { user } = renderForm();
+    await user.type(screen.getByRole('combobox', { name: 'From' }), 'Hue{Enter}');
+
+    expect(event).not.toHaveBeenCalled();
+  });
+});
+
 describe('<MessageBarForm /> in the HTML of the server', () => {
   const html = renderToString(
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <MessageBarForm whatsAppHref={WHATSAPP_HREF} places={PLACES} />
+      <MessageBarForm whatsAppHref={WHATSAPP_HREF} brandName={BRAND} places={PLACES_EN} />
     </NextIntlClientProvider>,
   );
   const container = document.createElement('div');

@@ -17,6 +17,8 @@ import {
 } from '~/components/icon';
 import { useHydrated } from '~/components/use-hydrated';
 import { useMessageBarForm } from '~/features/message-bar/components/use-message-bar-form';
+import { type SummaryMessages } from '~/features/message-bar/model/build-message';
+import { type MessagePlace } from '~/features/message-bar/model/match-airport';
 import { PASSENGERS_MAX, PASSENGERS_MIN } from '~/features/message-bar/model/passengers';
 
 import styles from './message-bar.module.css';
@@ -35,8 +37,15 @@ const PLACE_MAX_LENGTH = 100;
 interface MessageBarFormProps {
   /** https://wa.me/<number>, from the WhatsApp channel of the configuration, its number already checked. */
   whatsAppHref: string;
-  /** The places of the visible routes of the language, in that language: the suggestions of From and To (AC4). */
-  places: readonly string[];
+  /** The brand name of the configuration, for the greeting of the message (AC2). */
+  brandName: string;
+  /**
+   * The places of the visible routes of the language: their names in that language are the suggestions of From and To
+   * (AC4); their English names and airports are for the message (AC2, AC5).
+   */
+  places: readonly MessagePlace[];
+  /** The strings of the English summary line of the message, on every page but /en (AC3). */
+  summaryMessages?: SummaryMessages | undefined;
 }
 
 /**
@@ -44,13 +53,24 @@ interface MessageBarFormProps {
  * To, Pickup time and Passengers, and the button that opens WhatsApp. The only client component of the bar; its whole
  * markup, the suggestions included, is in the HTML of the server (AC1). Until the page hydrates, the button is a link to
  * https://wa.me/<number>, so a guest who taps early still reaches WhatsApp (NFR23); then it sends the form, which checks
- * the pickup time first (AC7). The browser checks nothing itself (`noValidate`): its own bubble would show in the
- * language of the browser, not of the page.
+ * the pickup time first (AC7), then opens WhatsApp with the message written in advance and sends its generate_lead
+ * (AC2, AC11). The browser checks nothing itself (`noValidate`): its own bubble would show in the language of the
+ * browser, not of the page.
  */
-export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
+export function MessageBarForm({
+  whatsAppHref,
+  brandName,
+  places,
+  summaryMessages,
+}: MessageBarFormProps) {
   const t = useTranslations('MessageBar');
   const hydrated = useHydrated();
-  const { toRef, pickupRef, ...form } = useMessageBarForm(whatsAppHref);
+  const { toRef, pickupRef, ...form } = useMessageBarForm({
+    whatsAppHref,
+    brandName,
+    places,
+    summaryMessages,
+  });
   const id = useId();
   const placesId = `${id}-places`;
   const pickupErrorId = `${id}-pickup-error`;
@@ -129,7 +149,7 @@ export function MessageBarForm({ whatsAppHref, places }: MessageBarFormProps) {
       {/* The suggestions of From and To, one list for both (AC4). */}
       <datalist id={placesId}>
         {places.map((place) => (
-          <option key={place} value={place} />
+          <option key={place.name} value={place.name} />
         ))}
       </datalist>
       {/* USR-HOME01.26 and its error USR-HOME01.27 */}

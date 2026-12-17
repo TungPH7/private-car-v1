@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageBar } from '~/features/message-bar/components/message-bar';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -13,7 +13,8 @@ import { renderWithProviders, screen } from '~/testing/render';
 
 // The server part of the message bar (Epic PCAR-52, Story PCAR-76; USR-HOME01.22): it reads the WhatsApp channel of
 // the configuration and the visible routes of the language, and renders nothing when WhatsApp has no valid number
-// (AC10), so the hero stays as it was before the Epic.
+// (AC10), so the hero stays as it was before the Epic. With Story PCAR-77 it gives the form the brand of the
+// configuration, the places with their English names, and, on every page but /en, the English summary line (AC2, AC3).
 
 vi.mock('~/lib/site-settings/get-site-settings', () => ({ getSiteSettings: vi.fn() }));
 vi.mock('~/lib/routes/get-route-list', () => ({ getRouteList: vi.fn() }));
@@ -49,6 +50,10 @@ const routeList = (routes: RouteSummary[]): RouteListResponse => ({
   vndPerUsd: null,
   localesWithRoutes: routes.length > 0 ? ['en'] : [],
   routes,
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 beforeEach(() => {
@@ -90,6 +95,38 @@ describe('<MessageBar />', () => {
 
     expect(screen.getByRole('form')).toBeInTheDocument();
     expect(container.querySelectorAll('datalist option')).toHaveLength(0);
+  });
+
+  it('AC2 writes the brand of the configuration and the English summary on /vi', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    vi.mocked(getRouteList).mockResolvedValue(
+      routeList([
+        route(
+          { id: 'hue', name: 'Huế', nameEn: 'Hue', isAirport: false },
+          { id: 'ha', name: 'Hội An', nameEn: 'Hoi An', isAirport: false },
+        ),
+      ]),
+    );
+    const { user } = await renderBar('vi');
+    await user.type(screen.getByRole('combobox', { name: 'Từ' }), 'Huế');
+    await user.type(screen.getByRole('combobox', { name: 'Đến' }), 'Hội An');
+
+    await user.click(screen.getByRole('button', { name: /Nhắn WhatsApp/ }));
+
+    const text = new URL(String(open.mock.calls[0]?.[0])).searchParams.get('text') ?? '';
+    expect(text.split('\n')[0]).toBe('Xin chào Lantern Drivers, tôi muốn đặt xe riêng:');
+    expect(text.split('\n').at(-1)).toBe('Private car request: Hue → Hoi An, 2 passengers.');
+  });
+
+  it('AC3 gives no summary line on /en', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const { user } = await renderBar('en');
+
+    await user.click(screen.getByRole('button', { name: /Message on WhatsApp/ }));
+
+    const text = new URL(String(open.mock.calls[0]?.[0])).searchParams.get('text') ?? '';
+    expect(text.split('\n').at(-1)).toBe('• Passengers: 2');
+    expect(text).not.toContain('Private car request');
   });
 
   it.each([
