@@ -2,7 +2,10 @@ import {
   type BreadcrumbList,
   type CollectionPage,
   type Graph,
+  type Offer,
   type Organization,
+  type Product,
+  type Thing,
   type WebPage,
   type WebSite,
 } from 'schema-dts';
@@ -16,12 +19,43 @@ import { getSiteUrl } from '~/lib/seo/site-url';
 
 const CONTEXT = 'https://schema.org';
 
+/** The one currency of an Offer: the prices of the admin are in VND, and an Offer has one currency (USR-ROUT02). */
+const OFFER_CURRENCY = 'VND';
+
 /** One step of the breadcrumb of a page, from the home page to the page itself. */
 export interface BreadcrumbLdItem {
   /** The name of the step in the language of the page, such as "Home" or "Routes". */
   name: string;
   /** The absolute URL of the step. */
   url: string;
+}
+
+/** An image of a page at its absolute URL, with its size in pixels. */
+export interface ImageLdInput {
+  /** The absolute URL of the image on the host of the web, such as `{origin}/media/<key>.jpg`. */
+  url: string;
+  width: number;
+  height: number;
+}
+
+/** One Offer of a Product: one car with a price (USR-ROUT02 "Technical"). */
+export interface OfferLdInput {
+  /** The name of the car in the language of the page, such as "4-seat car". */
+  name: string;
+  /** What the price is in the language of the page, such as "Price per car. Fits up to 3 passengers.". */
+  description: string;
+  /** The price in whole VND, as the page shows it. */
+  priceVnd: number;
+}
+
+/** The Product a page is about, such as the private car of a route (USR-ROUT02 "Technical"). */
+export interface ProductLdInput {
+  /** The name of the product: the H1 of the page. */
+  name: string;
+  /** The meta description of the page. */
+  description: string;
+  /** One Offer per car with a price, in the order of the page. */
+  offers: readonly OfferLdInput[];
 }
 
 /** The WebPage of an indexed page: its canonical URL, its title without the brand, its meta description. */
@@ -41,6 +75,10 @@ export interface WebPageLdInput {
   description: string;
   /** The BCP 47 tag of the language of the page, as its `<html lang>`. */
   inLanguage: string;
+  /** The Product the page is about, its `mainEntity`, such as on a route page. The WebPage is then not `about` the Organization. */
+  product?: ProductLdInput | undefined;
+  /** The main image of the page, its `primaryImageOfPage`, and the `image` of its Product: the cover of a route. */
+  primaryImage?: ImageLdInput | undefined;
 }
 
 export interface SiteGraphLdInput {
@@ -53,6 +91,23 @@ export interface SiteGraphLdInput {
 }
 
 /**
+ * The ImageObject of the main image of a page. schema-dts types `width` and `height` as a Distance, a text; the SPEC of
+ * PCAR-52 writes the pixels as numbers, as the examples of Google do, so this one node has a type of its own.
+ */
+export interface PixelImageObject {
+  '@type': 'ImageObject';
+  '@id': string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+/** The JSON-LD document of a page: one `@graph` of schema.org entities. */
+export interface SiteGraph extends Omit<Graph, '@graph'> {
+  '@graph': readonly (Thing | PixelImageObject)[];
+}
+
+/**
  * The `@graph` of a page of the web: the Organization and the WebSite, the same on every page, and the WebPage of an
  * indexed page.
  *  - The Organization and the WebSite are named after the brand of the configuration (AC30), and their `url` is the
@@ -60,7 +115,7 @@ export interface SiteGraphLdInput {
  *  - The Organization has a `telephone` only when the phone channel has a value (AC31). No `logo` yet (the wordmark is
  *    text, and `/icon.svg` of the template is not the logo of the brand), no `sameAs`, and never a rating or a review.
  */
-export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput): Graph {
+export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput): SiteGraph {
   const origin = getSiteUrl();
   const organizationId = `${origin}/#organization`;
   const webSiteId = `${origin}/#website`;
@@ -80,24 +135,31 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
     inLanguage: locales.map((locale) => localeSettings[locale].languageTag),
     publisher: { '@id': organizationId },
   };
-  const page = webPage ? pageLd(webPage, webSiteId, organizationId) : [];
+  const page = webPage ? pageLd(webPage, webSiteId, organizationId, brandName) : [];
 
   return { '@context': CONTEXT, '@graph': [organization, webSite, ...page] };
 }
 
 /**
- * The page entity of an indexed page, and its BreadcrumbList when it has a breadcrumb:
+ * The page entity of an indexed page, then its BreadcrumbList, the ImageObject of its main image and its Product, each
+ * when the page has one:
  *  - a WebPage `about` the Organization, as the home page of PCAR-8;
  *  - or a CollectionPage, as the route list (USR-ROUT01 "Technical"): `@id` `{url}#webpage`, `name`, `description`,
  *    `inLanguage` and `breadcrumb`, and no ItemList, for which Google shows no rich result on this kind of page;
+ *  - or a WebPage whose `mainEntity` is a Product, as a route page (USR-ROUT02 "Technical"), with its
+ *    `primaryImageOfPage` when it has a cover;
  *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
  */
 function pageLd(
   webPage: WebPageLdInput,
   webSiteId: string,
   organizationId: string,
-): (WebPage | CollectionPage | BreadcrumbList)[] {
+  brandName: string,
+): (WebPage | CollectionPage | BreadcrumbList | PixelImageObject | Product)[] {
   const breadcrumbId = `${webPage.url}#breadcrumb`;
+  const productId = `${webPage.url}#product`;
+  const imageId = `${webPage.url}#primaryimage`;
+  const { product, primaryImage } = webPage;
   const common = {
     '@id': `${webPage.url}#webpage`,
     url: webPage.url,
@@ -106,22 +168,77 @@ function pageLd(
     inLanguage: webPage.inLanguage,
     isPartOf: { '@id': webSiteId },
     ...(webPage.breadcrumb ? { breadcrumb: { '@id': breadcrumbId } } : {}),
+    ...(product ? { mainEntity: { '@id': productId } } : {}),
+    ...(primaryImage ? { primaryImageOfPage: { '@id': imageId } } : {}),
   };
   const page: WebPage | CollectionPage =
     webPage.type === 'CollectionPage'
       ? { '@type': 'CollectionPage', ...common }
-      : { '@type': 'WebPage', ...common, about: { '@id': organizationId } };
-  if (!webPage.breadcrumb) return [page];
+      : { '@type': 'WebPage', ...common, ...(product ? {} : { about: { '@id': organizationId } }) };
 
-  const breadcrumb: BreadcrumbList = {
-    '@type': 'BreadcrumbList',
-    '@id': breadcrumbId,
-    itemListElement: webPage.breadcrumb.map((step, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: step.name,
-      item: step.url,
-    })),
+  const breadcrumb: BreadcrumbList[] = webPage.breadcrumb
+    ? [
+        {
+          '@type': 'BreadcrumbList',
+          '@id': breadcrumbId,
+          itemListElement: webPage.breadcrumb.map((step, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: step.name,
+            item: step.url,
+          })),
+        },
+      ]
+    : [];
+  const image: PixelImageObject[] = primaryImage
+    ? [{ '@type': 'ImageObject', '@id': imageId, ...primaryImage }]
+    : [];
+  const products: Product[] = product
+    ? [
+        productLd(product, {
+          id: productId,
+          url: webPage.url,
+          image: primaryImage?.url,
+          brandName,
+          organizationId,
+        }),
+      ]
+    : [];
+  return [page, ...breadcrumb, ...image, ...products];
+}
+
+/**
+ * The Product of a page (USR-ROUT02 "Technical"): its name, the meta description, the cover when there is one, the brand
+ * of the configuration, and one Offer per car with a price. Each Offer has the price in VND as the page shows it, and
+ * the Organization as seller: no USD (one currency per Offer), no `availability` (a car is free or not by the date the
+ * guest asks), and never a rating or a review.
+ */
+function productLd(
+  product: ProductLdInput,
+  page: {
+    id: string;
+    url: string;
+    image: string | undefined;
+    brandName: string;
+    organizationId: string;
+  },
+): Product {
+  const offers: Offer[] = product.offers.map((offer) => ({
+    '@type': 'Offer',
+    name: offer.name,
+    description: offer.description,
+    price: String(offer.priceVnd),
+    priceCurrency: OFFER_CURRENCY,
+    url: page.url,
+    seller: { '@id': page.organizationId },
+  }));
+  return {
+    '@type': 'Product',
+    '@id': page.id,
+    name: product.name,
+    description: product.description,
+    ...(page.image ? { image: page.image } : {}),
+    brand: { '@type': 'Brand', name: page.brandName },
+    offers,
   };
-  return [page, breadcrumb];
 }

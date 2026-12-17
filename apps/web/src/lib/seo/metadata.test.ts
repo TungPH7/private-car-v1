@@ -200,6 +200,47 @@ describe('buildPageMetadata', () => {
     ).not.toHaveProperty('robots');
   });
 
+  // Epic PCAR-52, the route page (USR-ROUT02 "Technical"; AC26): its slug differs by language, and only the languages
+  // with a published translation have a version.
+  const HOI_AN_TO_HUE_FR = {
+    locale: 'fr',
+    brandName: 'Lantern Drivers',
+    title: 'Transfert privé de Hoi An à Hué',
+    description: 'De Hoi An à Hué en voiture privée.',
+    pathname: '/routes/hoi-an-a-hue',
+    hrefs: { en: '/routes/hoi-an-to-hue', ko: '/routes/hoi-an-to-hue', fr: '/routes/hoi-an-a-hue' },
+  };
+
+  test('AC26 gives a page whose slug differs by language the canonical of itself and hreflang to each version by its own slug', () => {
+    expect(buildPageMetadata(HOI_AN_TO_HUE_FR).alternates).toEqual({
+      canonical: '/fr/routes/hoi-an-a-hue',
+      languages: {
+        en: '/en/routes/hoi-an-to-hue',
+        ko: '/ko/routes/hoi-an-to-hue',
+        fr: '/fr/routes/hoi-an-a-hue',
+        'x-default': '/en/routes/hoi-an-to-hue',
+      },
+    });
+  });
+
+  test('AC26 gives the og:url of a page whose slug differs by language as its own canonical', () => {
+    expect(buildPageMetadata(HOI_AN_TO_HUE_FR).openGraph).toMatchObject({
+      url: '/fr/routes/hoi-an-a-hue',
+      title: HOI_AN_TO_HUE_FR.title,
+      description: HOI_AN_TO_HUE_FR.description,
+      locale: 'fr_FR',
+    });
+  });
+
+  test('has no x-default for a page with no English version', () => {
+    expect(
+      buildPageMetadata({ ...HOI_AN_TO_HUE_FR, hrefs: { fr: '/routes/hoi-an-a-hue' } }).alternates,
+    ).toEqual({
+      canonical: '/fr/routes/hoi-an-a-hue',
+      languages: { fr: '/fr/routes/hoi-an-a-hue' },
+    });
+  });
+
   test('omits description when not provided (exactOptionalPropertyTypes)', () => {
     const metadata = buildPageMetadata({
       locale: 'en',
