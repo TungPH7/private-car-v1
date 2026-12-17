@@ -204,6 +204,27 @@ describe('RouteList', () => {
     expect(screen.queryByRole('list', { name: 'Route list' })).not.toBeInTheDocument();
   });
 
+  it('AC40 offers to add the first route, and to add places first, when there is no route', async () => {
+    answerRoutes(() => HttpResponse.json({ routes: [] }));
+
+    renderWithProviders(<RouteList />);
+
+    expect(await screen.findByRole('link', { name: 'Add route' })).toHaveAttribute(
+      'href',
+      '/routes/new',
+    );
+    expect(screen.getByRole('link', { name: 'Add place' })).toHaveAttribute('href', '/places');
+  });
+
+  it('opens the form of a route from its name, and only from its name', async () => {
+    await renderList();
+
+    const [first] = rows();
+    const link = within(first!).getByRole('link', { name: HUE_HOI_AN });
+    expect(link).toHaveAttribute('href', `/routes/${ADMIN_ROUTES.routes[0]?.id ?? ''}`);
+    expect(within(first!).getAllByRole('link')).toHaveLength(1);
+  });
+
   it('turns off "up" on the first row and "down" on the last, and they move nothing', async () => {
     const { user } = await renderList();
     const up = screen.getByRole('button', { name: `Move the route ${HUE_HOI_AN} up` });

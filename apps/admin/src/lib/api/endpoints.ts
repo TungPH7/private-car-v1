@@ -16,7 +16,10 @@ export const API_ENDPOINTS = {
   holidayThemes: '/v1/holiday-themes',
   /** PUT: changes the holiday theme in use; needs the permission holiday-theme:update. */
   holidayThemeSelection: '/v1/site-settings/holiday-theme',
-  /** GET: every route, hidden ones included, by position; needs route:manage (API Contract "Tuyến của admin"). */
+  /**
+   * GET: every route, hidden ones included, by position; POST: adds a route → 201. Needs route:manage (API Contract
+   * "Tuyến của admin").
+   */
   adminRoutes: '/v1/admin/routes',
   /** PUT: the order of every route on the web → 204; needs route:manage. */
   routeOrder: '/v1/admin/route-order',
@@ -27,6 +30,11 @@ export const API_ENDPOINTS = {
   /** GET, PUT: the USD exchange rate of the web; needs exchange-rate:manage (API Contract "Tỷ giá"). */
   adminExchangeRate: '/v1/admin/exchange-rate',
 } as const;
+
+/** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */
+export function adminRoutePath(routeId: string): string {
+  return `${API_ENDPOINTS.adminRoutes}/${encodeURIComponent(routeId)}`;
+}
 
 /** GET: one place of the admin; PUT: saves it, with the version the form read; DELETE: deletes it. Needs place:manage. */
 export function adminPlacePath(placeId: string): string {

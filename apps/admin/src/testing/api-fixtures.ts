@@ -316,3 +316,90 @@ export function savedPlace(
     updatedAt,
   };
 }
+
+export const AIRPORT_ROUTE_ID = '01970000-0000-7000-8000-000000000204';
+export const HOI_AN_ID = '01970000-0000-7000-8000-000000000102';
+export const HAI_VAN_ID = '01970000-0000-7000-8000-000000000105';
+
+/** A Draft translation with nothing typed, as the api sends a language the route has no text in. */
+const EMPTY_ROUTE_TRANSLATION = {
+  status: 'DRAFT',
+  slug: null,
+  name: null,
+  seoTitle: null,
+  seoDescription: null,
+  intro: null,
+  included: [],
+  excluded: [],
+  publishedAt: null,
+};
+
+/**
+ * `GET /api/v1/admin/routes/{routeId}` (API Contract "Tuyến của admin") of Da Nang Airport → Hoi An: visible, 30 km in
+ * 45 minutes, both prices, Hai Van Pass as its one stop, no cover; Published in English, a Vietnamese Draft with a
+ * name, the other languages empty.
+ */
+export const AIRPORT_ROUTE = {
+  id: AIRPORT_ROUTE_ID,
+  position: 4,
+  originPlaceId: DA_NANG_AIRPORT_ID,
+  destinationPlaceId: HOI_AN_ID,
+  distanceKm: 30,
+  durationMinutes: 45,
+  prices: [
+    { vehicleType: 'seat-4', vnd: 800000 },
+    { vehicleType: 'seat-7', vnd: 1000000 },
+  ],
+  isVisible: true,
+  stopPlaceIds: [HAI_VAN_ID],
+  coverImage: null,
+  translations: {
+    en: {
+      status: 'PUBLISHED',
+      slug: 'da-nang-airport-to-hoi-an',
+      name: 'Da Nang Airport to Hoi An private transfer',
+      seoTitle: 'Da Nang Airport to Hoi An Private Transfer',
+      seoDescription: 'Da Nang Airport to Hoi An private transfer, with pickup after you land.',
+      intro: 'Your driver meets you at arrivals.',
+      included: ['Fuel and driver', 'Tolls'],
+      excluded: ['Entrance tickets'],
+      publishedAt: '2026-12-10T03:00:00Z',
+    },
+    vi: { ...EMPTY_ROUTE_TRANSLATION, name: 'Sân bay Đà Nẵng đi Hội An' },
+    ko: EMPTY_ROUTE_TRANSLATION,
+    zh: EMPTY_ROUTE_TRANSLATION,
+    ja: EMPTY_ROUTE_TRANSLATION,
+    fr: EMPTY_ROUTE_TRANSLATION,
+  },
+  version: 7,
+  updatedAt: '2026-12-16T03:42:00Z',
+};
+
+/**
+ * The AdminRoute the api answers a POST or PUT with: the body it was sent, saved as `id`, with the cover of its
+ * `coverImageId` as the key of UPLOADED_IMAGE and each translation published when it is Published.
+ */
+export function savedRoute<
+  T extends { coverImageId: string | null; translations: Record<string, { status: string }> },
+>(id: string, body: T, version = 0, updatedAt = '2026-12-17T03:42:00Z') {
+  // `version` of a PUT body is overwritten below, by the version the api gives the saved route.
+  const { coverImageId, ...route } = body;
+  const translations = Object.fromEntries(
+    Object.entries(body.translations).map(([locale, translation]) => [
+      locale,
+      {
+        ...translation,
+        publishedAt: translation.status === 'PUBLISHED' ? '2026-12-17T03:42:00Z' : null,
+      },
+    ]),
+  );
+  return {
+    ...route,
+    id,
+    position: 10,
+    coverImage: coverImageId ? { ...UPLOADED_IMAGE, id: coverImageId } : null,
+    translations,
+    version,
+    updatedAt,
+  };
+}

@@ -1,6 +1,7 @@
 {
   "title": "Routes",
   "description": "Manage the routes, their prices and their order on the web. A hidden route is not on the web in any language.",
+  "add": "Add route",
   "list": {
     "title": "Route list",
     "hint": "The order here is the order on the web.",
@@ -35,7 +36,8 @@
   },
   "empty": {
     "title": "No routes yet",
-    "description": "Add the first route so customers see its prices on the web. Each route needs two places, so add the places first if there are none."
+    "description": "Add the first route so customers see its prices on the web. Each route needs two places, so add the places first if there are none.",
+    "addPlace": "Add place"
   },
   "errors": {
     "loadFailed": "The routes did not load. Check the network, then try again.",
@@ -44,5 +46,124 @@
     "forbidden": "This account may not change the order of the routes.",
     "stale": "The routes changed elsewhere, so the order was not saved. Reload the list, then order it again.",
     "reload": "Reload the list"
+  },
+  "form": {
+    "back": "Routes",
+    "addTitle": "Add route",
+    "editTitle": "Edit route: {{name}}",
+    "editFallback": "Edit route",
+    "description": "Prices and stops are the same in every language; the text of each language goes in the last card.",
+    "loading": "Loading the route",
+    "loadFailed": "The route did not load. Check the network, then try again.",
+    "notFound": "There is no such route.",
+    "placesFailed": "The places did not load, so the origin, the destination and the stops cannot be chosen. Check the network, then try again.",
+    "general": "General",
+    "origin": "Origin",
+    "destination": "Destination",
+    "choosePlace": "Choose a place",
+    "addPlace": "Add place",
+    "noPlaces": "No places yet.",
+    "noPlacesLink": "Add a place first.",
+    "distance": "Distance",
+    "duration": "Duration",
+    "durationOnWeb": "The web shows ≈ {{duration}}",
+    "withUnit": "{{field}}, {{unit}}",
+    "units": {
+      "km": "km",
+      "minutes": "min",
+      "vnd": "₫",
+      "vndName": "dong"
+    },
+    "price": {
+      "seat-4": "Price of the 4-seat car",
+      "seat-7": "Price of the 7-seat car"
+    },
+    "priceHint": "Leave it empty and this car is not on the web.",
+    "isVisible": "Visible on the web",
+    "isVisibleHint": "A hidden route is not on the web in any language. The admin does not delete routes: to take one down, hide it.",
+    "cover": "Cover image",
+    "coverField": "Image",
+    "coverDescription": "Shown on the route card and at the top of the route page. Optional, even for a visible route.",
+    "coverEmpty": "No image: the web shows a colour band instead",
+    "stops": "Stops",
+    "stopsHint": "In the order of the trip, from the origin to the destination.",
+    "stopsEmpty": "No stops yet",
+    "stopNumber": "Stop {{number}}",
+    "addStop": "Add stop",
+    "stopsFull": "The route has the most stops it can, {{max}}.",
+    "moveStopUp": "Move {{name}} up",
+    "moveStopDown": "Move {{name}} down",
+    "removeStop": "Remove {{name}}",
+    "content": "Content by language",
+    "tabStatus": {
+      "PUBLISHED": "Published",
+      "DRAFT": "Draft"
+    },
+    "status": "Translation",
+    "statusHint": "Only a Published translation is on the web.",
+    "slug": "Slug",
+    "slugHint": "Lowercase letters without accents, digits and hyphens.",
+    "slugRedirect": "Change the slug and the old URL moves to the new one by itself.",
+    "name": "Route name (the H1 of the page)",
+    "namePlaceholder": "Such as Hue → Hoi An",
+    "seoTitle": "Title (shown on Google)",
+    "seoDescription": "Meta description",
+    "counter": "{{count, number}}/{{max, number}}",
+    "tooLong": "Too long",
+    "counterOver": "{{field}}: too long, best at most {{max, number}} characters.",
+    "intro": "Introduction",
+    "introHint": "Optional. An empty line starts a new paragraph.",
+    "included": "Included in the price",
+    "excluded": "Not included in the price",
+    "linesPlaceholder": "One item per line. Such as: fuel and driver.",
+    "linesHint": "Leave it empty and this part is not on the web.",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "summary": {
+    "title_one": "{{count}} error, nothing saved.",
+    "title_other": "{{count}} errors, nothing saved.",
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "originRequired": "Choose the origin.",
+    "destinationRequired": "Choose the destination.",
+    "sameAsOrigin": "The destination must differ from the origin.",
+    "placeGone": "This place no longer exists. Choose another place.",
+    "distanceRequired": "Enter the distance in km.",
+    "distanceOutOfRange": "Enter the distance in km, a whole number from {{min, number}} to {{max, number}}.",
+    "durationRequired": "Enter the duration in minutes.",
+    "durationOutOfRange": "Enter the duration in minutes, a whole number from {{min, number}} to {{max, number}}.",
+    "priceNotNumber": "The price must be a number.",
+    "priceOutOfRange": "Enter a price from {{min, number}} to {{max, number}} ₫.",
+    "visibleNeedsPrice": "A visible route needs at least one price.",
+    "stopRequired": "Choose a place, or remove this stop.",
+    "tooManyStops": "At most {{max, number}} stops.",
+    "slugRequired": "Enter the slug.",
+    "slugFormat": "A slug has only lowercase letters without accents, digits and hyphens.",
+    "slugTaken": "Another route already uses this slug.",
+    "nameRequired": "Enter the route name.",
+    "seoTitleRequired": "Enter the title.",
+    "seoDescriptionRequired": "Enter the meta description.",
+    "tooLong": "At most {{max, number}} characters.",
+    "tooManyLines": "At most {{max, number}} lines.",
+    "lineTooLong": "Each line has at most {{max, number}} characters.",
+    "image": "Choose another image, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page, then try again."
+  },
+  "languages": {
+    "en": "English",
+    "vi": "Vietnamese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "fr": "French"
+  },
+  "saveErrors": {
+    "failed": "The route was not saved. Check the network, then press Save again.",
+    "forbidden": "This account may not edit routes.",
+    "conflict": "This route was saved somewhere else after you opened the form, so nothing was saved. Reload it to see the new version, then edit it again.",
+    "reload": "Reload the route"
   }
 }

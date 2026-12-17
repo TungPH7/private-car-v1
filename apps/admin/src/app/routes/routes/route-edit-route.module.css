@@ -1,0 +1,8 @@
+/* The page of a route (ADM-ROUT02) when the route or the places did not load: the message, then "Try again" beside or
+   under it. */
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

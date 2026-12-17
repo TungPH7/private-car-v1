@@ -59,6 +59,17 @@ export const routes: RouteObject[] = [
                           return { Component: RouteListRoute };
                         },
                       },
+                      {
+                        // One route for /routes/new and /routes/:routeId, so the form stays mounted when a new route,
+                        // once saved, moves to its own URL.
+                        path: paths.route.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { RouteEditRoute } =
+                            await import('@/app/routes/routes/route-edit-route');
+                          return { Component: RouteEditRoute };
+                        },
+                      },
                     ],
                   },
                   {

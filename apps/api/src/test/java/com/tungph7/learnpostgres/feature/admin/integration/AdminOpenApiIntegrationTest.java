@@ -174,8 +174,9 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
   /** 404 / 409 / 503 chỉ khai ở đúng những thao tác ném chúng, body là ProblemDetail. */
   @Test
   @DisplayName(
-      "404 ở 3 thao tác trên bảng và đọc, lưu, xóa địa điểm; 409 ở ANALYZE / VACUUM, thứ tự tuyến,"
-          + " lưu và xóa địa điểm; 503 ở EXPLAIN và tải ảnh lên")
+      "404 ở 3 thao tác trên bảng, đọc, lưu, xóa địa điểm và đọc, lưu tuyến; 409 ở ANALYZE /"
+          + " VACUUM, thứ tự tuyến, thêm, lưu tuyến, lưu và xóa địa điểm; 503 ở EXPLAIN và tải"
+          + " ảnh lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
@@ -186,12 +187,16 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "post /tables/{name}/vacuum",
                 "get /places/{placeId}",
                 "put /places/{placeId}",
-                "delete /places/{placeId}"),
+                "delete /places/{placeId}",
+                "get /routes/{routeId}",
+                "put /routes/{routeId}"),
             "409",
             List.of(
                 "post /tables/{name}/analyze",
                 "post /tables/{name}/vacuum",
                 "put /route-order",
+                "post /routes",
+                "put /routes/{routeId}",
                 "put /places/{placeId}",
                 "delete /places/{placeId}",
                 "put /exchange-rate"),
