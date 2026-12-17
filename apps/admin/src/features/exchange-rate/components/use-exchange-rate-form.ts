@@ -103,9 +103,14 @@ export function useExchangeRateForm() {
     if (save.isError) save.reset();
   }
 
-  function settle() {
+  /**
+   * The field lost focus: write the digit groups of a rate, and show the error of text that is no rate, unless a pointer
+   * pressed on Save took the focus (`check` false). There the error would push Save down under the pointer before the
+   * click lands, and Save shows it anyway.
+   */
+  function settle(check: boolean) {
     if (input.status === 'invalid') {
-      setChecked(true);
+      if (check) setChecked(true);
       setSettled(text);
       return;
     }

@@ -21,6 +21,8 @@ export function ExchangeRateForm() {
   const noteId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  // Whether a pointer is pressed on Save: the field then loses focus to it before the click lands.
+  const pressingSave = useRef(false);
   const bounds = {
     min: formatVndPerUsd(VND_PER_USD.min, form.locale),
     max: formatVndPerUsd(VND_PER_USD.max, form.locale),
@@ -81,7 +83,10 @@ export function ExchangeRateForm() {
                 onChange={(event) => {
                   form.change(event.target.value);
                 }}
-                onBlur={form.settle}
+                onBlur={() => {
+                  form.settle(!pressingSave.current);
+                  pressingSave.current = false;
+                }}
               />
               <span className="field__suffix" aria-hidden="true">
                 {t('field.suffix')}
@@ -111,6 +116,12 @@ export function ExchangeRateForm() {
           <div className={styles['actions']}>
             {/* aria-disabled, not disabled: the button keeps its focus while there is nothing to save or it saves. */}
             <button
+              onPointerDown={() => {
+                pressingSave.current = true;
+              }}
+              onPointerUp={() => {
+                pressingSave.current = false;
+              }}
               type="submit"
               className="btn btn--primary"
               aria-disabled={form.canSave ? undefined : true}

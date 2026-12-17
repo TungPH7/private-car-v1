@@ -168,6 +168,21 @@ describe('ExchangeRateForm', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(INVALID);
     expect(save).not.toHaveBeenCalled();
+    expect(field()).toHaveFocus();
+  });
+
+  it('waits for Save to show the error when the focus leaves the field for Save, so the error does not move Save away from the click', async () => {
+    const { user } = await renderForm();
+    await user.clear(field());
+    await user.type(field(), '9999');
+
+    // The press of the pointer moves the focus to Save; the click comes when it is released.
+    await user.pointer({ keys: '[MouseLeft>]', target: saveButton() });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.pointer({ keys: '[/MouseLeft]', target: saveButton() });
+    expect(screen.getByRole('alert')).toHaveTextContent(INVALID);
+    expect(field()).toHaveFocus();
   });
 
   it('takes the error away once the rate typed is valid', async () => {
