@@ -12,10 +12,11 @@ import {
   ROUTES_TAG,
   ROUTES_TIMEOUT_MS,
 } from '~/lib/routes/route-cache';
-import { type RouteListResponse, routeListResponseSchema } from '~/lib/routes/route-schema';
-
-/** The endpoint of the visible routes of a language (API Contract "Tuyến công khai" of the plan of PCAR-52). */
-export const ROUTE_LIST_PATH = '/api/v1/routes';
+import {
+  ROUTES_API_PATH,
+  type RouteListResponse,
+  routeListResponseSchema,
+} from '~/lib/routes/route-schema';
 
 /**
  * The last good list of each language, kept in the memory of this server so that a later error of the api does not
@@ -32,7 +33,7 @@ export async function fetchRouteList(
   timeoutMs: number = ROUTES_TIMEOUT_MS,
 ): Promise<RouteListResponse> {
   const query = new URLSearchParams({ locale });
-  const list = await httpGet(`${ROUTE_LIST_PATH}?${query}`, routeListResponseSchema, {
+  const list = await httpGet(`${ROUTES_API_PATH}?${query}`, routeListResponseSchema, {
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (list.locale !== locale) {
