@@ -305,7 +305,7 @@ Tiêu chí:
 - AC30: Given bản `en` Đã đăng có slug `da-nang-to-hoi-an`, When bạn đổi slug thành `da-nang-to-hoi-an-private-car` và lưu, Then trong 30 giây `/en/routes/da-nang-to-hoi-an` trả 308 tới `/en/routes/da-nang-to-hoi-an-private-car`, và sitemap chỉ có slug mới.
 - AC31: Given trang tuyến, When đọc HTML của response mà không chạy JS, Then giá, giá gồm và không gồm, điểm dừng và đoạn đón sân bay đều có trong đó.
 - AC32: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then:
-  - các trang đo có thêm một trang tuyến ở `/en`, với dữ liệu thử của stub api, ở mobile và desktop, cùng các ngưỡng đó;
+  - các trang đo có thêm một trang tuyến ở `/en`, với dữ liệu thử của stub api, ở mobile và desktop, cùng các ngưỡng đó, trừ LCP: ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8);
   - trang chủ `/en` và `/ja`, nay có thanh nhắn tin, vẫn đạt mọi ngưỡng.
 
 ### Story: Ngôn ngữ và accessibility của các trang mới
@@ -824,7 +824,7 @@ Quy ước chung của PCAR-8 (template title `%s · <thương hiệu>`, bảng 
   Quyết định (bạn đồng ý ngày 2026-12-12): tuyến "Sân bay Đà Nẵng → Đà Nẵng" là trang giữ `Da Nang airport transfer`. Tuyến này có trong dữ liệu thử của Development, và bạn tự nhập nó ở admin khi lên Production. Tên tuyến và title của nó theo hàng cuối của bảng "Ví dụ" ở USR-ROUT02, không theo công thức "{From} to {To}"; slug vẫn theo quy tắc: `da-nang-airport-to-da-nang`, `san-bay-da-nang-di-da-nang`, `aeroport-da-nang-a-da-nang`.
 
   Trang chủ link tới các trang này bằng menu "Routes" và cột "Popular routes". Mỗi trang tuyến link về danh sách bằng chữ "All routes" và tới trang tuyến khác bằng chữ khác nhau, như dưới đây.
-- **hreflang và sitemap theo bản dịch có thật.** Một trang chỉ liệt kê trong hreflang và sitemap ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy. `x-default` trỏ bản `/en` khi bản `en` có; không có bản `en` thì không có `x-default`. Mọi bản của trang tự liệt kê chính nó. Không `lastmod` ở Epic này, như PCAR-8: nội dung trang còn phụ thuộc tên địa điểm và tỷ giá, nên ngày sửa của bản dịch không phải ngày đổi nội dung của trang.
+- **hreflang và sitemap theo bản dịch có thật.** Một trang chỉ liệt kê trong hreflang và sitemap ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy. `x-default` trỏ bản `/en` khi bản `en` có; không có bản `en` thì không có `x-default`. Mọi bản của trang tự liệt kê chính nó. `og:locale:alternate` theo cùng tập ngôn ngữ trong hreflang của trang, trừ ngôn ngữ của trang (bạn quyết ở Q1 của comment 11128 trên PCAR-52). Không `lastmod` ở Epic này, như PCAR-8: nội dung trang còn phụ thuộc tên địa điểm và tỷ giá, nên ngày sửa của bản dịch không phải ngày đổi nội dung của trang.
 - **Ảnh chia sẻ (Open Graph).** Danh sách tuyến dùng ảnh chia sẻ theo ngôn ngữ của PCAR-8. Trang tuyến dùng ảnh bìa của tuyến, khi tuyến có ảnh bìa: URL tuyệt đối, công khai không cần đăng nhập, JPEG hay WebP rộng ít nhất 1200 px, `og:image:alt` là chữ thay thế của ảnh bìa dưới đây. Tuyến chưa có ảnh bìa thì dùng ảnh chia sẻ của PCAR-8. `og:title` là phần `%s` của title, `og:description` là meta description, `og:type` là `website`.
 - **Ảnh lưu ở AWS S3** (bạn quyết ngày 2026-12-12). Nơi lưu không làm đổi URL mà khách và công cụ tìm kiếm thấy:
   - URL ảnh trong HTML, `og:image` và JSON-LD là URL trên host của web (NFR14), không phải URL của bucket;
@@ -1200,7 +1200,7 @@ Ngày 2026-12-17, trên PCAR-69 (comment 11092), bạn nới ngưỡng LCP của
 - câu đầu mục Non-functional requirements, và NFR8: ý "Ngưỡng LCP của trang tuyến";
 - plan: mục "Measuring speed and smoothness", Task List (dòng PCAR-69), dòng rủi ro về ảnh bìa của trang tuyến, và Open Questions.
 
-AC32 vẫn ghi trang tuyến được đo "cùng các ngưỡng đó". Đó là phần của ba; comment của sa trên PCAR-52 nêu nó, để bạn quyết. Tới khi sửa, NFR8 thắng chữ cũ. Không AC nào đổi số.
+Ngày 2026-12-18, trên PR #94 của PCAR-96, AC32 đã sửa theo NFR8: trang tuyến được đo cùng các ngưỡng đó, trừ LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, và không AC nào đổi số.
 
 Ngày 2026-12-17, trên PR của PCAR-84, theo quyết định của bạn ngày 2026-12-15 (comment 11030 trên PCAR-52, comment 11031 trên PCAR-84), chỗ còn ghi WebP được sửa theo NFR13:
 - quyết định "Ảnh" của story Tuyến xe trong admin: chỉ JPEG hay PNG;
