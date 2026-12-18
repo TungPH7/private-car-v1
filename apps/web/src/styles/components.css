@@ -534,7 +534,8 @@
 
   /* ---------- Message bar: ld-search on ld-glass-liquid (USR-HOME01.22–.29 of PCAR-52) ----------
      A form of four fields and a button. One column below 420px; 2 × 2 from 420px, the button across the third row;
-     one row of four equal fields and the button from 900px, a pill. Markup, in this order:
+     one row from 900px, a pill: Pickup time and Passengers as wide as their content, so the browser shows the whole
+     date and time of the pickup (Bug PCAR-99), From and To sharing the rest, then the button. Markup, in this order:
        <form class="ld-search ld-glass-liquid">
          <label class="ld-search__field"> icon, <span class="ld-search__label">, <input class="ld-search__input"> (From)
          <button class="ld-search__swap">
@@ -781,13 +782,19 @@
 
   @media (min-width: 900px) {
     .ld-search {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
       padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
       border-radius: var(--radius-full);
     }
 
     .ld-search > .ld-btn {
       grid-column: auto;
+    }
+
+    /* The column of the pickup time is as wide as its field: the long text of the error wraps under the field, and
+       does not widen the column */
+    .ld-search__error {
+      contain: inline-size;
     }
 
     /* A line of the rim between two fields of the row, in the middle of the gap */

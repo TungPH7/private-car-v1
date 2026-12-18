@@ -922,6 +922,33 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
   });
 }
 
+// From 900px the column of the pickup time is as wide as its field, and its error sits under the field in that column:
+// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26).
+for (const width of ONE_ROW_WIDTHS) {
+  test.describe(`AC12 at ${width}px`, () => {
+    test.use({ viewport: { width, height: DESKTOP.height } });
+
+    test(`AC12 keeps the widths of the fields at ${width}px when the error of the pickup time shows`, async ({
+      page,
+    }) => {
+      await openHome(page);
+      const bar = messageBar(page);
+      const fields = bar.locator('.ld-search__field');
+      const widths = () =>
+        fields.evaluateAll((all) =>
+          all.map((field) => Math.round(field.getBoundingClientRect().width)),
+        );
+      await bar.getByLabel('Pickup time (VN time)').fill(vietnamTime(-60));
+      const before = await widths();
+
+      await bar.getByRole('button', { name: /Message on WhatsApp/ }).click();
+      await expect(pickupError(page)).toBeVisible();
+
+      expect(await widths()).toEqual(before);
+    });
+  });
+}
+
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
 const PORTS = STUB_SITE_PORTS.messageBar;
 const WEB_URL = `http://localhost:${PORTS.web}`;
