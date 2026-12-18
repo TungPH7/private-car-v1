@@ -296,7 +296,7 @@ Thanh nhắn tin của trang chủ (USR-HOME01.22–.29 của PCAR-52), ở `com
 - `ld-search__field`: một ô cao tối thiểu `--control-lg`, bo `--radius-md`: `ld-search__icon` (vòng `--control-sm` nền `--liquid-sheen`, vệt `--rim` ở trên, icon `--icon-md`; ẩn ở 900–1199px như prototype), rồi `ld-search__text` chứa `ld-search__label` (13/18, `--ink`) và `ld-search__input` (15/20 600, `--ink`, không viền, placeholder `--ink` 400). Rê chuột nền `--liquid-sheen`; focus của input vẽ `--focus-ring` quanh ô; input có `aria-invalid="true"` thì ô có gạch 2px `--accent-text` ở đáy.
 - `ld-search__cell`: bọc một ô và `ld-search__error` dưới nó thành một ô của lưới, cho ô Thời gian đón. `ld-search__error`: icon `alert` `--icon-sm` màu `--accent-text` và chữ 13/18 600 `--ink`; không chiếm chỗ khi không render.
 - `ld-search__swap`: nút đổi chiều, đặt ngay sau ô Từ trong DOM. Nó ra khỏi luồng và lấy vùng lưới của ô Từ và Đến làm khung: dưới 420px nằm sát mép phải, giữa hai ô; từ 420px nằm trên vạch giữa hai cột của hàng 1, và ô Đến ngay sau nó đệm trái thêm nửa nút để icon của ô không nằm dưới nút. Dòng lưới của nút ghi đủ hai đầu (`1 / 2`, không `1`): với phần tử nằm ngoài luồng, đầu `auto` là mép của lưới chứ không phải dòng kế.
-- `ld-stepper`: nhóm `role="group"` gồm `ld-stepper__btn` (−), `ld-stepper__input` (`type="number"`, rộng `--space-8`, không dùng `ch` vì `ch` đổi khi font web thay font dự phòng và làm nút "+" xê dịch (PCAR-76), bỏ mũi tên gốc) và `ld-stepper__btn` (+). Nút ở đầu khoảng có `aria-disabled="true"`, mờ `--disabled-opacity`, vẫn giữ focus.
+- `ld-stepper`: nhóm `role="group"` gồm `ld-stepper__btn` (−), `ld-stepper__input` (`type="number"`, rộng `--space-8`, không dùng `ch` vì `ch` đổi khi font web thay font dự phòng và làm nút "+" xê dịch (PCAR-76), bỏ mũi tên gốc) và `ld-stepper__btn` (+). Dưới 900px ô số rộng và cao `--tap-min`, vì input không có `::before` để nới vùng bấm, nên hàng của stepper cao theo nó, và hàng cách nhãn `--space-1` để vòng focus của ô số không đè lên nhãn (PCAR-95, AC34 của PCAR-52). Nút ở đầu khoảng có `aria-disabled="true"`, mờ `--disabled-opacity`, vẫn giữ focus.
 - Nút tròn của thanh, `ld-search__swap` và `ld-stepper__btn`: `--stepper-btn`, nền `--liquid-sheen`, viền `--rim-low`, icon `--icon-sm`, vùng bấm `::before` nới ra `--tap-min`.
 
 ```html
@@ -356,7 +356,7 @@ Tên thương hiệu bằng chữ, lấy từ cấu hình, không viết cứng:
 <a class="ld-wordmark" href="/en">Lantern <span class="ld-wordmark__accent">Drivers</span></a>
 ```
 
-Component `apps/web/src/features/site/components/wordmark.tsx` (PCAR-19): nhận `brandName` của cấu hình (`getSiteSettings()`), tách chữ cuối bằng `splitWordmark` của `features/site/model/site.ts`, link tới `/{locale}`. Header, menu mobile và footer dùng chung nó.
+Component `apps/web/src/features/site/components/wordmark.tsx` (PCAR-19): nhận `brandName` của cấu hình (`getSiteSettings()`), tách chữ cuối bằng `splitWordmark` của `features/site/model/site.ts`, link tới `/{locale}`. Header, menu mobile và footer dùng chung nó. Khi là link, `a.ld-wordmark` có vùng bấm `::before` cao `--tap-min` ở giữa chữ, như `ld-btn--sm`: dòng chữ chỉ cao 18–20px (PCAR-95, AC34 của PCAR-52).
 
 ### Menu: `ld-menu`
 
