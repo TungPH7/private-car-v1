@@ -10,6 +10,7 @@ import { useSidebar } from '@/stores/ui/use-sidebar';
 import { NAV_DRAWER_ID } from './nav-drawer';
 import { GREETING, useGreeting } from './use-greeting';
 import { usePageTitle } from './use-page-title';
+import { useScrolled } from './use-scrolled';
 
 const GREETING_KEY = {
   [GREETING.morning]: 'shell.greeting.morning',
@@ -39,9 +40,12 @@ export function TopBar({ webUrl, title }: TopBarProps) {
   const pageTitle = title ?? navTitle;
   const { savedAt, notice } = useSaveStatus();
   const { isOpen: drawerOpen, open: openDrawer } = useSidebar();
+  // Once the page has scrolled, the glass of ADM-SET01.22 fades in behind the bar (components.css), so what slides
+  // under it does not run into its words (PCAR-100).
+  const scrolled = useScrolled();
 
   return (
-    <header className="top">
+    <header className="top" data-scrolled={scrolled ? 'true' : undefined}>
       <div className="top__inner">
         <button
           type="button"

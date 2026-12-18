@@ -16,6 +16,7 @@ function renderTopBar(webUrl: string | null = WEB_URL) {
 describe('TopBar', () => {
   afterEach(() => {
     vi.useRealTimers();
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
   });
 
   it('greets by the clock of the device (ADM-SET01.9, AC8)', () => {
@@ -90,6 +91,24 @@ describe('TopBar', () => {
     renderTopBar();
 
     expect(within(screen.getByRole('banner')).getByText('Holiday theme')).toBeInTheDocument();
+  });
+
+  it('marks itself scrolled once the page scrolls past 8px, so its glass shows (ADM-SET01.22, PCAR-100)', () => {
+    renderTopBar();
+    const bar = screen.getByRole('banner');
+    expect(bar).not.toHaveAttribute('data-scrolled');
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 300 });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(bar).toHaveAttribute('data-scrolled', 'true');
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(bar).not.toHaveAttribute('data-scrolled');
   });
 
   it('names a page outside the navigation by the title it gives, such as Not found (ADM-ERR01.2)', () => {
