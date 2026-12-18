@@ -198,6 +198,43 @@ class JpegStructureTest {
     assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
   }
 
+  /**
+   * Giới hạn là tổng mọi khoảng giữa các scan, từ SOS đầu tiên tới EOI, không phải từng khoảng: 64
+   * segment chia vào 5 khoảng (13, 13, 13, 13, 12) thì nhận.
+   */
+  @Test
+  void check_of64SegmentsSpreadBetweenScans_passes() {
+    byte[] jpeg = jpegOf(jpegSof(SOF2, 64, 64, 0x11), scansWithCommentsBetween(13, 13, 13, 13, 12));
+
+    assertThatCode(() -> JpegStructure.check(jpeg)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void check_of65SegmentsSpreadBetweenScans_isUnsupported() {
+    byte[] jpeg = jpegOf(jpegSof(SOF2, 64, 64, 0x11), scansWithCommentsBetween(13, 13, 13, 13, 13));
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** Tái hiện của finding 7771ac0a: 64 scan, 2 COM trước mỗi scan sau scan đầu, là 126 segment. */
+  @Test
+  void check_of64ScansEachAfterTwoComments_isUnsupported() {
+    int[] gaps = new int[63];
+    Arrays.fill(gaps, 2);
+    byte[] jpeg = jpegOf(jpegSof(SOF2, 64, 64, 0x11), scansWithCommentsBetween(gaps));
+
+    assertRejected(jpeg, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
+  }
+
+  /** Một scan, rồi mỗi số của {@code gaps} là số COM trước scan kế tiếp; kết thúc bằng EOI. */
+  private static byte[] scansWithCommentsBetween(int... gaps) {
+    byte[] out = jpegScan(1);
+    for (int gap : gaps) {
+      out = concat(out, comments(gap), jpegScan(1));
+    }
+    return concat(out, JPEG_EOI);
+  }
+
   /** Encoder thường ghi một DHT trước mỗi scan: JPEG 64 scan thì 63 DHT sau SOS đầu tiên. */
   @Test
   void check_of64ScansEachAfterAHuffmanTable_passes() {
