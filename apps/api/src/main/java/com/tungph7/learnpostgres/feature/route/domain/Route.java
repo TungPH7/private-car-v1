@@ -154,6 +154,30 @@ public class Route extends BaseEntity {
   }
 
   /**
+   * Slug cũ mà lần lưu {@code content} để lại, theo thứ tự ngôn ngữ của {@code content} (NFR18):
+   * slug đang lưu của một bản dịch đã từng được đăng ({@code published_at} có), khi {@code content}
+   * đổi nó, kể cả khi xóa nó. URL của nó có thể đã được Google lập chỉ mục, nên nó chuyển hướng tới
+   * tuyến. Slug của bản chưa từng đăng chưa từng có trên web, nên không có ở đây. Gọi trước {@link
+   * #apply}; tuyến không đổi.
+   */
+  public Map<String, String> slugsRetiredBy(RouteContent content) {
+    Map<String, String> retired = new LinkedHashMap<>();
+    content
+        .translations()
+        .forEach(
+            (locale, next) -> {
+              RouteTranslation saved = translations.get(locale);
+              if (saved != null
+                  && saved.getPublishedAt() != null
+                  && saved.getSlug() != null
+                  && !saved.getSlug().equals(next.slug())) {
+                retired.put(locale, saved.getSlug());
+              }
+            });
+    return retired;
+  }
+
+  /**
    * Ghi {@code content} lên tuyến. Chỉ phần khác nội dung đang lưu bị đụng tới: giá, điểm dừng và
    * bản dịch không đổi giữ nguyên, nên Hibernate không ghi lại dòng của chúng.
    *

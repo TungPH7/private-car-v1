@@ -34,7 +34,9 @@ import com.tungph7.learnpostgres.infrastructure.web.WebRevalidationClient.Outcom
 /**
  * Client gọi webhook làm mới của web (API Contract "Webhook làm mới của web" của plan PCAR-8; NFR5,
  * NFR12), với một web giả thật trên cổng trống. Test dùng timeout 300 ms và khoảng chờ 10 ms, 20 ms
- * thay cho 5 giây, 2 giây, 4 giây của api; nhóm {@code PolicyOfTheApi} kiểm các số đó.
+ * thay cho 5 giây, 2 giây, 4 giây của api; nhóm {@code PolicyOfTheApi} kiểm các số đó. Test đếm
+ * đúng một request cho mỗi lần gọi dùng timeout 5 giây: trên máy CI bận, lần gọi HTTP thật đầu tiên
+ * có thể quá 300 ms, client thử lại và web giả đếm hai request.
  */
 @ExtendWith(OutputCaptureExtension.class)
 class WebRevalidationClientTest {
@@ -43,6 +45,10 @@ class WebRevalidationClientTest {
   private static final String SECRET = "test-only-revalidate-secret-0123456789ab";
 
   private static final Duration TEST_ATTEMPT_TIMEOUT = Duration.ofMillis(300);
+
+  /** Cho test đếm đúng một request mỗi lần gọi: đủ dài để lần gọi chậm không bị thử lại. */
+  private static final Duration ONE_REQUEST_TIMEOUT = Duration.ofSeconds(5);
+
   private static final Duration TEST_FIRST_RETRY_DELAY = Duration.ofMillis(10);
   private static final long WAIT_SECONDS = 10;
 
@@ -72,7 +78,7 @@ class WebRevalidationClientTest {
       try (FakeWebServer web = FakeWebServer.start(new Status(200))) {
         Outcome outcome =
             await(
-                client(web.url(), SECRET)
+                client(web.url(), SECRET, ONE_REQUEST_TIMEOUT)
                     .revalidate(RevalidationTag.BRAND, RevalidationTag.HOLIDAY_THEME));
 
         assertThat(outcome).isEqualTo(Outcome.REVALIDATED);
@@ -93,7 +99,7 @@ class WebRevalidationClientTest {
     void revalidate_withRepeatedTag_sendsItOnce() throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(200))) {
         await(
-            client(web.url(), SECRET)
+            client(web.url(), SECRET, ONE_REQUEST_TIMEOUT)
                 .revalidate(RevalidationTag.HOLIDAY_THEME, RevalidationTag.HOLIDAY_THEME));
 
         assertThat(web.requests())
@@ -128,7 +134,7 @@ class WebRevalidationClientTest {
     void revalidate_returnsBeforeWebAnswers() throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Hang(200))) {
         CompletableFuture<Outcome> outcome =
-            client(web.url(), SECRET, Duration.ofSeconds(5)).revalidate(RevalidationTag.BRAND);
+            client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidate(RevalidationTag.BRAND);
 
         web.awaitRequests(1);
         assertThat(outcome).isNotDone();
@@ -252,7 +258,8 @@ class WebRevalidationClientTest {
     void revalidate_whenWebAnswers4xx_doesNotRetry(int status, CapturedOutput output)
         throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(status), new Status(200))) {
-        Outcome outcome = await(client(web.url(), SECRET).revalidate(RevalidationTag.BRAND));
+        Outcome outcome =
+            await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidate(RevalidationTag.BRAND));
 
         assertThat(outcome).isEqualTo(Outcome.REJECTED);
         assertThat(web.requests()).hasSize(1);
@@ -269,7 +276,8 @@ class WebRevalidationClientTest {
     @DisplayName("3xx: không đi theo redirect, không gửi secret tới nơi khác, log ERROR")
     void revalidate_whenWebRedirects_doesNotFollow(CapturedOutput output) throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(307))) {
-        Outcome outcome = await(client(web.url(), SECRET).revalidate(RevalidationTag.BRAND));
+        Outcome outcome =
+            await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidate(RevalidationTag.BRAND));
 
         assertThat(outcome).isEqualTo(Outcome.REJECTED);
         assertThat(web.requests()).hasSize(1);
@@ -311,7 +319,9 @@ class WebRevalidationClientTest {
     void revalidate_whenSecretHas32BytesIn16Chars_calls() throws Exception {
       try (FakeWebServer web = FakeWebServer.start()) {
         Outcome outcome =
-            await(client(web.url(), "é".repeat(16)).revalidate(RevalidationTag.BRAND));
+            await(
+                client(web.url(), "é".repeat(16), ONE_REQUEST_TIMEOUT)
+                    .revalidate(RevalidationTag.BRAND));
 
         assertThat(outcome).isEqualTo(Outcome.REVALIDATED);
         assertThat(web.requests()).hasSize(1);
@@ -386,7 +396,8 @@ class WebRevalidationClientTest {
     void revalidateOnStartup_whenConfigured_revalidatesBrandAndThemeThenRoutesApart()
         throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(200))) {
-        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
+        List<Outcome> outcomes =
+            await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
         assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REVALIDATED);
         assertThat(web.requests())
@@ -400,7 +411,8 @@ class WebRevalidationClientTest {
     void revalidateOnStartup_whenAnOldWebRejectsRoutes_logsItAndKeepsBrandAndTheme(
         CapturedOutput output) throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(400))) {
-        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
+        List<Outcome> outcomes =
+            await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
         assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REJECTED);
         assertThat(web.requests()).hasSize(2);
@@ -417,7 +429,8 @@ class WebRevalidationClientTest {
     @DisplayName("brand và holiday-theme bị từ chối: vẫn gửi routes")
     void revalidateOnStartup_whenBrandAndThemeAreRejected_stillSendsRoutes() throws Exception {
       try (FakeWebServer web = FakeWebServer.start(new Status(400), new Status(200))) {
-        List<Outcome> outcomes = await(client(web.url(), SECRET).revalidateOnStartup());
+        List<Outcome> outcomes =
+            await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
         assertThat(outcomes).containsExactly(Outcome.REJECTED, Outcome.REVALIDATED);
         assertThat(web.requests())

@@ -116,7 +116,8 @@ public class AdminRouteController {
               + " and meta description; a visible route needs a price. coverImageId is an image"
               + " just uploaded. The route goes last on the web. The route, its prices, stops,"
               + " translations and cover image are saved in one transaction, and the web is"
-              + " asked to revalidate the routes after the commit.")
+              + " asked to revalidate the routes after the commit. A slug of the new route stops"
+              + " being the old slug of another route: the slug in use wins.")
   @ApiResponse(responseCode = "201", description = "Saved; Location is the route")
   @ApiResponse(
       responseCode = "400",
@@ -153,8 +154,11 @@ public class AdminRouteController {
               + " form read. Every field is sent, the six translations too: a language left out"
               + " is an error, not an empty translation. coverImageId keeps the current cover,"
               + " replaces it with an image just uploaded, or removes it; a replaced cover is"
-              + " retired in the same transaction. The order on the web stays. After the commit,"
-              + " the web is asked to revalidate the routes.")
+              + " retired in the same transaction. The order on the web stays. A new slug of a"
+              + " translation published once keeps its old slug as a redirect to the route, which"
+              + " the web answers with a 308 to the slug in use; a slug the route now uses stops"
+              + " being the old slug of any route. After the commit, the web is asked to"
+              + " revalidate the routes.")
   @ApiResponse(responseCode = "200", description = "Saved")
   @ApiResponse(
       responseCode = "400",
