@@ -80,7 +80,15 @@ public class ImageService {
     long stored = System.nanoTime();
     UUID id =
         Objects.requireNonNull(
-            transactions.execute(status -> repository.insertUnattached(key, image, uploadedBy)));
+            transactions.execute(
+                status ->
+                    repository.insertUnattached(
+                        key,
+                        image.contentType(),
+                        image.width(),
+                        image.height(),
+                        image.bytes().length,
+                        uploadedBy)));
     // Không ghi key: ai biết key thì đọc được ảnh. Id đủ để tìm dòng. Hai thời gian cho biết phần
     // nào của NFR7 tốn giờ: chuẩn hóa, hay đưa lên nơi lưu.
     log.info(

@@ -13,8 +13,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-import com.tungph7.learnpostgres.feature.media.service.NormalizedImage;
-
 /**
  * Bảng {@code app.images} của V22: key của object trên nơi lưu, rộng, cao, kiểu và cỡ của bản chuẩn
  * hóa, không có byte ảnh (NFR15, NFR19 của PCAR-52). SQL thẳng, không qua entity.
@@ -37,11 +35,15 @@ public class ImageRepository {
    * app.gen_uuid_v7()}).
    *
    * @param storageKey key của object {@code images/<key>.jpg} đã đưa lên nơi lưu
-   * @param image bản chuẩn hóa đã đưa lên
+   * @param contentType kiểu của file đã đưa lên
+   * @param width chiều rộng, px
+   * @param height chiều cao, px
+   * @param byteSize cỡ của file đã đưa lên, byte
    * @param uploadedBy tài khoản tải lên, ghi vào {@code created_by} và {@code updated_by}
    * @return id của dòng mới
    */
-  public UUID insertUnattached(String storageKey, NormalizedImage image, UUID uploadedBy) {
+  public UUID insertUnattached(
+      String storageKey, String contentType, int width, int height, int byteSize, UUID uploadedBy) {
     return jdbc.sql(
             """
             INSERT INTO app.images
@@ -51,10 +53,10 @@ public class ImageRepository {
             RETURNING id
             """)
         .param("storageKey", storageKey)
-        .param("contentType", image.contentType())
-        .param("width", image.width())
-        .param("height", image.height())
-        .param("byteSize", image.bytes().length)
+        .param("contentType", contentType)
+        .param("width", width)
+        .param("height", height)
+        .param("byteSize", byteSize)
         .param("uploadedBy", uploadedBy.toString())
         .query(UUID.class)
         .single();
