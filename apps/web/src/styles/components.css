@@ -98,12 +98,13 @@
     }
   }
 
-  /* ---------- Touch area: at least --tap-min, without changing the size you see ---------- */
-  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn) {
+  /* ---------- Touch area: at least --tap-min, without changing the size you see ----------
+     The wordmark as a link too: its line box is 18px high (PCAR-95, AC34). */
+  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn, a.ld-wordmark) {
     position: relative;
   }
 
-  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn)::before {
+  :is(.ld-btn--sm, .ld-iconbtn, .ld-chat--sm .ld-chat__btn, a.ld-wordmark)::before {
     content: '';
     position: absolute;
     top: 50%;
@@ -750,6 +751,21 @@
     text-align: center;
     -moz-appearance: textfield;
     appearance: textfield;
+  }
+
+  /* Under 900px the number is a touch target of --tap-min too (PCAR-95, AC34): an input has no ::before, so its own box
+     grows, and the row of the stepper with it. Negative margins would keep the row at the height of the buttons, but
+     the focus ring of the number would then cover the label above it; the row sits --space-1 under the label, as far
+     as the ring reaches out of the box. */
+  @media (max-width: 899px) {
+    .ld-stepper {
+      margin-block-start: var(--space-1);
+    }
+
+    .ld-stepper__input {
+      width: var(--tap-min);
+      height: var(--tap-min);
+    }
   }
 
   .ld-stepper__input::-webkit-inner-spin-button,
