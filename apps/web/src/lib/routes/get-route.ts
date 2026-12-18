@@ -16,12 +16,10 @@ import {
 } from '~/lib/routes/route-cache';
 import {
   isRouteSlug,
+  ROUTES_API_PATH,
   type RouteDetailResponse,
   routeDetailResponseSchema,
 } from '~/lib/routes/route-schema';
-
-/** The endpoint of one visible route, by its current slug or an old one (API Contract "Tuyến công khai"). */
-export const ROUTE_PATH = '/api/v1/routes';
 
 const HTTP_NOT_FOUND = 404;
 
@@ -55,7 +53,7 @@ export async function fetchRoute(
   let data: RouteDetailResponse;
   try {
     data = await httpGet(
-      `${ROUTE_PATH}/${encodeURIComponent(slug)}?${query}`,
+      `${ROUTES_API_PATH}/${encodeURIComponent(slug)}?${query}`,
       routeDetailResponseSchema,
       { signal: AbortSignal.timeout(timeoutMs) },
     );

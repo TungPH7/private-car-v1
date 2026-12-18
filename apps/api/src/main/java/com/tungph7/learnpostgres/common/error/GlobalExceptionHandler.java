@@ -10,6 +10,10 @@ import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.apache.catalina.connector.ClientAbortException;
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
+import org.apache.tomcat.util.http.fileupload.MultipartStream.MalformedStreamException;
+import org.apache.tomcat.util.http.fileupload.impl.IOFileUploadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.MethodParameter;
@@ -407,12 +411,17 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Body {@code multipart/form-data} không đọc được, như thiếu boundary hay bị cắt giữa chừng. Lỗi
-   * của client, không phải 500. {@link MaxUploadSizeExceededException} có handler riêng ở trên.
+   * Body {@code multipart/form-data} không đọc được, như thiếu boundary hay bị cắt giữa chừng: lỗi
+   * của client, 400. Spring bọc mọi lỗi khi đọc multipart vào cùng một {@link MultipartException},
+   * kể cả lỗi của server như thư mục tạm của upload không còn hay đĩa đầy: các lỗi đó là 500, log
+   * ERROR, như mọi lỗi của server. {@link MaxUploadSizeExceededException} có handler riêng ở trên.
    */
   @ExceptionHandler(MultipartException.class)
   public ResponseEntity<ProblemDetail> handleMultipart(
       MultipartException ex, HttpServletRequest request) {
+    if (!isUnreadableBody(ex)) {
+      return handleAny(ex, request);
+    }
     log.warn("Unreadable multipart body at {}: {}", request.getRequestURI(), rootMessage(ex));
     ProblemDetail body =
         problemFactory.from(
@@ -819,6 +828,25 @@ public class GlobalExceptionHandler {
   // =================================================================
   // Helpers
   // =================================================================
+
+  /**
+   * Lỗi đọc multipart do body của client: Tomcat ném {@link FileUploadException} khi body sai dạng,
+   * như thiếu boundary hay quá số phần, và {@link MalformedStreamException} khi body dừng giữa
+   * chừng; {@link ClientAbortException} khi client ngắt kết nối. {@link IOFileUploadException} chỉ
+   * bọc một {@code IOException} khi đọc hay ghi phần, như đĩa đầy: nó là lỗi của client chỉ khi
+   * nguyên nhân bên trong là lỗi của client.
+   */
+  private static boolean isUnreadableBody(Throwable ex) {
+    for (Throwable cur = ex; cur != null && cur.getCause() != cur; cur = cur.getCause()) {
+      if (cur instanceof MalformedStreamException || cur instanceof ClientAbortException) {
+        return true;
+      }
+      if (cur instanceof FileUploadException && !(cur instanceof IOFileUploadException)) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /** Tìm message của root cause — dùng cho LOG (không echo client). */
   private static String rootMessage(Throwable t) {

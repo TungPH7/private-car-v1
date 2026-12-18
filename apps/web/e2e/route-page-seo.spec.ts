@@ -209,7 +209,7 @@ test.describe('the SEO of a route page on the seed @local', () => {
       });
     });
 
-    test(`AC26 ${path} has the Open Graph of its translation, with the cover of the route and its alt`, async ({
+    test(`AC26 ${path} has the Open Graph of its translation, with the cover of the route and its alt, and only the other translations as og:locale:alternate`, async ({
       request,
       baseURL,
     }) => {
@@ -221,6 +221,10 @@ test.describe('the SEO of a route page on the seed @local', () => {
       expect(metaContents(head, 'og:url')).toEqual([`${origin}${path}`]);
       expect(metaContents(head, 'og:type')).toEqual(['website']);
       expect(metaContents(head, 'og:locale')).toEqual([version.ogLocale]);
+      // The languages of its hreflang, minus its own: never vi, zh or ja, in which this route answers 404.
+      expect(metaContents(head, 'og:locale:alternate')).toEqual(
+        HOI_AN_TO_HUE.map(({ ogLocale }) => ogLocale).filter((other) => other !== version.ogLocale),
+      );
       expect(metaContents(head, 'og:image')).toEqual([
         `${origin}/media/${HOI_AN_TO_HUE_COVER}.jpg`,
       ]);

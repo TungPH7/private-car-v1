@@ -3,6 +3,7 @@ package com.tungph7.learnpostgres.feature.media.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -69,7 +69,9 @@ class ImageServiceTest {
   @Test
   void upload_aJpeg_storesTheNormalizedJpegUnderANewKeyAndRecordsItUnattached() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
-    when(repository.insertUnattached(anyString(), any(), eq(ADMIN))).thenReturn(IMAGE_ID);
+    when(repository.insertUnattached(
+            anyString(), anyString(), anyInt(), anyInt(), anyInt(), eq(ADMIN)))
+        .thenReturn(IMAGE_ID);
 
     UploadedImageResponse uploaded = service(storage).upload(ADMIN, jpeg(300, 200));
 
@@ -79,12 +81,8 @@ class ImageServiceTest {
     assertThat(uploaded.height()).isEqualTo(200);
     byte[] stored = storage.get(uploaded.key()).orElseThrow();
     assertThat(stored).startsWith(0xFF, 0xD8, 0xFF);
-    ArgumentCaptor<NormalizedImage> recorded = ArgumentCaptor.forClass(NormalizedImage.class);
-    verify(repository).insertUnattached(eq(uploaded.key()), recorded.capture(), eq(ADMIN));
-    assertThat(recorded.getValue().bytes()).isEqualTo(stored);
-    assertThat(recorded.getValue().width()).isEqualTo(300);
-    assertThat(recorded.getValue().height()).isEqualTo(200);
-    assertThat(recorded.getValue().contentType()).isEqualTo("image/jpeg");
+    verify(repository)
+        .insertUnattached(uploaded.key(), "image/jpeg", 300, 200, stored.length, ADMIN);
   }
 
   /**
@@ -94,7 +92,9 @@ class ImageServiceTest {
   @Test
   void upload_aJpeg_logsHowLongNormalizingAndStoringTook(CapturedOutput output) {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
-    when(repository.insertUnattached(anyString(), any(), eq(ADMIN))).thenReturn(IMAGE_ID);
+    when(repository.insertUnattached(
+            anyString(), anyString(), anyInt(), anyInt(), anyInt(), eq(ADMIN)))
+        .thenReturn(IMAGE_ID);
 
     UploadedImageResponse uploaded = service(storage).upload(ADMIN, jpeg(300, 200));
 
@@ -112,7 +112,9 @@ class ImageServiceTest {
   @Test
   void upload_aPngWiderThan2048_givesTheSizeOfTheNormalizedImage() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
-    when(repository.insertUnattached(anyString(), any(), eq(ADMIN))).thenReturn(IMAGE_ID);
+    when(repository.insertUnattached(
+            anyString(), anyString(), anyInt(), anyInt(), anyInt(), eq(ADMIN)))
+        .thenReturn(IMAGE_ID);
     byte[] png = ImageFixtures.png(ImageFixtures.rgb(3000, 1000, (x, y) -> ImageFixtures.BLUE));
 
     UploadedImageResponse uploaded = service(storage).upload(ADMIN, png);
@@ -124,7 +126,9 @@ class ImageServiceTest {
   @Test
   void upload_theSameFileTwice_givesTwoKeysAndNeverOverwrites() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
-    when(repository.insertUnattached(anyString(), any(), eq(ADMIN))).thenReturn(IMAGE_ID);
+    when(repository.insertUnattached(
+            anyString(), anyString(), anyInt(), anyInt(), anyInt(), eq(ADMIN)))
+        .thenReturn(IMAGE_ID);
     byte[] file = jpeg(64, 64);
 
     String first = service(storage).upload(ADMIN, file).key();
@@ -172,7 +176,8 @@ class ImageServiceTest {
   @Test
   void upload_whenTheRowCannotBeWritten_failsAndLeavesTheObjectToTheCleanup() {
     LocalMediaStorage storage = new LocalMediaStorage(folder);
-    when(repository.insertUnattached(anyString(), any(), eq(ADMIN)))
+    when(repository.insertUnattached(
+            anyString(), anyString(), anyInt(), anyInt(), anyInt(), eq(ADMIN)))
         .thenThrow(new DataAccessResourceFailureException("database down"));
 
     assertThatThrownBy(() -> service(storage).upload(ADMIN, jpeg(64, 64)))

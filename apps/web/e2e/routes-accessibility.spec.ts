@@ -129,7 +129,15 @@ async function holidayOf(page: Page, path: string): Promise<string | undefined> 
   return /<html[^>]*\sdata-holiday="([^"]*)"/.exec(html)?.[1];
 }
 
-/** Opens a page of the stub web in a mode of the device, and waits for its H1 and its theme. */
+/** How long a page may take to hydrate while a full run keeps the machine busy. */
+const HYDRATION_TIMEOUT_MS = 30_000;
+
+/**
+ * Opens a page of the stub web in a mode of the device, and waits for its H1, its theme and, on a page with the message
+ * bar, its hydration: until then the button of the bar is a link to WhatsApp, which React then replaces with the submit
+ * of the form (USR-HOME01.29). A pass of the keyboard that starts earlier tags the link, and the button that takes its
+ * place is neither tagged nor reached.
+ */
 async function openPage(
   page: Page,
   path: string,
@@ -142,6 +150,12 @@ async function openPage(
   await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
   await expect(page.locator('html')).toHaveAttribute('data-holiday', holiday);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const messageBar = page.locator('form.ld-search');
+  if ((await messageBar.count()) > 0) {
+    await expect(messageBar.locator('button[type="submit"]'), path).toHaveCount(1, {
+      timeout: HYDRATION_TIMEOUT_MS,
+    });
+  }
 }
 
 /** A control of the page, as a keyboard pass or a probe of touch targets reports it. */

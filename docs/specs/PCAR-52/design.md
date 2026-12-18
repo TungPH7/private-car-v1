@@ -75,9 +75,9 @@ USR-HOME01 · Trang chủ · desktop 1440 px
 |                                                                                              |
 | +------------------------------------------------------------------------------------------+ |
 | | [22] Thanh nhắn tin, kính lỏng, trên dải ảnh ở đáy hero                                  | |
-| | [23] Từ        [24]  [25] Đến       [26] Thời gian đón    [28] Số khách [29]             | |
-| | [Da Nang Apt__](<->) [Hoi An_______][dd/mm/yyyy --:--]    (-) 2 (+)     (Nhắn WhatsApp)  | |
-| |                                     [27] Lỗi giờ đón                                     | |
+| | [23] Từ    [24] [25] Đến    [26] Thời gian đón           [28] Số khách [29]              | |
+| | [Da Nang..](<->)[Hoi An...][dd/mm/yyyy --:-- (lịch)]   (-) 2 (+)     (Nhắn WhatsApp)     | |
+| |                             [27] Lỗi giờ đón                                             | |
 | +------------------------------------------------------------------------------------------+ |
 |                                                                                              |
 | Footer (USR-HOME01.14, .15)                   [16] POPULAR ROUTES                            |
@@ -163,8 +163,10 @@ blocks:
     content: >-
       Kính lỏng ld-glass-liquid (token ở mục Design System; giá trị sáng lấy từ prototype của thanh tìm chuyến PCAR-8,
       giá trị tối do ux đề xuất và bạn đã đồng ý; bạn nhìn thanh ở chế độ tối trên Development trước khi lên
-      Production). Từ 900px: một hàng, lưới bốn ô đều nhau rồi nút, viên thuốc radius-full, padding
-      space-2 space-2 space-2 space-4, các ô cách nhau space-1; nằm trong dải ảnh ở đáy hero, cách mép dưới hero
+      Production). Từ 900px: một hàng, viên thuốc radius-full, padding space-2 space-2 space-2 space-4, các ô cách
+      space-1; cột của [26] và [28] rộng theo nội dung của chúng, [23] và [25] chia đều phần còn lại, rồi cột của [29]
+      (grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto), để [26] hiện đủ ngày, tháng, năm và
+      giờ:phút ở mọi trình duyệt và ngôn ngữ (AC12); nằm trong dải ảnh ở đáy hero, cách mép dưới hero
       space-10, hai mép theo cột 1200px. 420px đến 899px: lưới 2 × 2 (Từ và Đến, rồi Thời gian đón và Số khách), nút
       rộng hết khung ở hàng 3, radius-xl, padding space-2. Dưới 420px: một cột, xếp [23], [25], [26], [28], rồi nút.
       Trên điện thoại thanh nằm trong luồng, ngay dưới đoạn mô tả, cách space-6, nên hero cao hơn một màn hình khi màn
@@ -190,7 +192,10 @@ blocks:
       ld-search__field: một label bao icon ghim tròn 40px (nền liquid-sheen; ẩn ở 900px đến 1199px, như prototype
       PCAR-8), nhãn "From" 13px/18px màu ink, rồi input type="text" 15px/20px 600 màu ink, không viền, nền trong
       suốt. Placeholder "City, airport or hotel" (vi "Thành phố, sân bay hoặc khách sạn") cũng màu ink, đậm 400: màu
-      nhạt hơn không đủ 4.5:1 trên kính. Ô cao tối thiểu 56px, nên vùng bấm trên điện thoại hơn 44px.
+      nhạt hơn không đủ 4.5:1 trên kính. Ô cao tối thiểu 56px, nên vùng bấm trên điện thoại hơn 44px. Từ 900px chữ
+      của ô là phần còn lại của hàng sau [26], [28] và [29], hẹp hơn lưới đều: khoảng 97 đến 160px ở 1440px và 67 đến
+      122px ở 900px, tùy ngôn ngữ (đo ở PCAR-99). Placeholder hay giá trị dài hơn kết thúc bằng dấu ba chấm; tên đầy
+      đủ có trong gợi ý của datalist.
     behavior: >-
       Gõ tự do. Gợi ý bằng datalist gốc, nằm trong HTML của server: tên các địa điểm là điểm đi hay điểm đến của các
       tuyến hiện ở ngôn ngữ trang, viết ở ngôn ngữ đó (AC4). Khách vẫn gõ được nơi không có trong gợi ý, và tin dùng
@@ -210,7 +215,8 @@ blocks:
     content: >-
       Nút tròn 32px nền liquid-sheen, viền rim-low, icon hai mũi tên ngược chiều 16px. Từ 900px nằm đè lên vạch ngăn
       giữa [23] và [25], căn giữa theo chiều dọc. Ở lưới 2 × 2 nằm chỗ giáp hai cột của hàng 1. Dưới 420px nằm sát
-      mép phải, giữa [23] và [25]. Vùng bấm nới ra 44px mà không đổi cỡ nhìn thấy.
+      mép phải, giữa [23] và [25]. Vùng bấm nới ra 44px mà không đổi cỡ nhìn thấy. Từ 900px hai cột của [23] và [25]
+      bằng nhau, nên nút vẫn nằm đúng vạch giữa hai ô.
     behavior: Đổi chữ giữa [23] và [25] (AC9). Focus ở lại nút; không gì khác đổi.
     a11y: button type="button"; aria-label "Swap From and To" viết theo ngôn ngữ trang.
     ac: [AC9, AC12]
@@ -230,7 +236,11 @@ blocks:
       giờ là giờ ở nơi đón, tức giờ Việt Nam, nên nhãn ghi điều đó cho khách ở nước khác. Cách hiện ngày giờ là của
       trình duyệt, không phải của ngôn ngữ trang, và danh sách gợi ý của datalist ở các ô Từ và Đến cũng do trình
       duyệt vẽ. Bạn đã đồng ý dùng ô gốc ở Epic này; nếu sau khi xem bạn thấy chưa đẹp, bộ chọn ngày giờ và gợi ý tự
-      dựng là một Task riêng ở sau.
+      dựng là một Task riêng ở sau. Từ 900px cột của ô này rộng theo nội dung của input datetime-local: ngày, tháng,
+      năm và giờ:phút hiện đủ, không bị cắt, ở cả khuôn trống lẫn giá trị khách chọn, trên Chromium, Firefox và WebKit,
+      ở cả sáu ngôn ngữ (AC12). Bề rộng cột do một mình ô [26] quyết: [27] xuống dòng trong bề rộng đó và không làm cột
+      rộng thêm. Ở Firefox cột rộng thêm chừng 16px khi khách chọn giá trị (đo: 210px khi trống, 223 đến 226px khi có
+      giá trị), [23] và [25] hẹp lại theo; việc này xảy ra sau thao tác của khách nên không tính vào CLS.
     behavior: >-
       Mở bộ chọn ngày giờ gốc. Lúc hydrate, client đặt min bằng bây giờ theo giờ Việt Nam (Asia/Ho_Chi_Minh), không theo
       giờ của máy khách (AC7). Để trống được (AC6). Giờ khách nhập vào tin theo quy ước ngày giờ của ngôn ngữ trang,
@@ -255,6 +265,7 @@ blocks:
     content: >-
       Nhãn "Passengers", rồi nhóm: nút "−" tròn 32px, số 15px/20px 600 (input type="number", min 1, max 20, bỏ mũi tên
       gốc, rộng vừa hai chữ số), nút "+" tròn 32px; icon người tròn 40px ở bên trái (ẩn ở 900px đến 1199px). Mặc định 2.
+      Từ 900px cột rộng theo nội dung của nhãn và nhóm tăng giảm.
     behavior: >-
       Bấm "−" hay "+" đổi 1 trong khoảng 1 đến 20; sửa tay được, giá trị ngoài khoảng về 1 hay 20 khi rời ô (AC8).
       "−" tắt ở 1 và "+" tắt ở 20: aria-disabled="true", mờ 45%, bấm không làm gì, và focus không mất (không dùng
@@ -1811,7 +1822,7 @@ Giá trị kính lỏng ở bản sáng lấy từ prototype của thanh tìm ch
 | Điểm ngắt | 420, 600, 900, 1200 px | Như web.md. Thanh nhắn tin đổi bố cục ở 420 và 900; trang tuyến ở 600 và 900 | có |
 | Chuyển động | dur-base, dur-slow, ease-out | Như web.md. Rê chuột thẻ tuyến phóng 1.03 trong dur-base; xe chạy dọc nét đứt bằng CSS thuần, chỉ transform; giảm chuyển động thì tắt | có |
 | Component | Kính lỏng ld-glass-liquid | Nền glass-liquid trên liquid-sheen, blur-liquid, viền sáng 1.5px ở ::before, nền surface đặc khi ld-solid hay giảm độ trong suốt; chỉ chữ ink trên nó | mới |
-| Component | Thanh nhắn tin ld-search, ô ld-search__field, bộ tăng giảm ld-stepper, nút đổi chiều | Bốn ô và nút; từ 900px một hàng, 420 đến 899px lưới 2 × 2, dưới 420px một cột. Ô có rê chuột liquid-sheen, focus-ring | mới |
+| Component | Thanh nhắn tin ld-search, ô ld-search__field, bộ tăng giảm ld-stepper, nút đổi chiều | Bốn ô và nút; từ 900px một hàng, Thời gian đón và Số khách rộng theo nội dung, Từ và Đến chia phần còn lại, 420 đến 899px lưới 2 × 2, dưới 420px một cột. Ô có rê chuột liquid-sheen, focus-ring | mới |
 | Component | Thẻ tuyến ld-route-card | Ảnh 4:5 radius-xl, photo-shade, nhãn kính trên trái, tên, thời gian, hai cột giá; cả thẻ là một link phủ | mới |
 | Component | Thẻ giá ld-price-card, chip giá | Thẻ surface viền line radius-lg; chip blue-tint cao 34px | mới |
 | Component | Danh sách gồm và không gồm ld-checklist | Hai cột trong một thẻ, icon ✓ và ✗ SVG nội tuyến | mới |

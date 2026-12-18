@@ -11,6 +11,12 @@ import { type Locale, locales } from '~/config/i18n';
  * slugs and image keys, which become URLs.
  */
 
+/**
+ * The endpoint of the public routes (API Contract "Tuyến công khai"): `GET ROUTES_API_PATH?locale=` lists the visible
+ * routes of a language, and `GET ROUTES_API_PATH/{slug}?locale=` reads one of them.
+ */
+export const ROUTES_API_PATH = '/api/v1/routes';
+
 /** The vehicles of the contract, in the order the api lists their prices. */
 export const vehicleTypes = ['seat-4', 'seat-7'] as const;
 export type VehicleType = (typeof vehicleTypes)[number];

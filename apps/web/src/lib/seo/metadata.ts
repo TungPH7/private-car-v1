@@ -38,15 +38,28 @@ const NOT_INDEXED: NonNullable<Metadata['robots']> = { index: false, follow: fal
 /** The name of the meta tag Naver Search Advisor verifies the site with. */
 const NAVER_VERIFICATION_TAG = 'naver-site-verification';
 
-/** `og:locale` of the page and `og:locale:alternate` of the five other languages, from the one list of languages. */
-function openGraphLocales(localeInput: string): { locale: string; alternateLocale: string[] } {
+/**
+ * `og:locale` of the page and `og:locale:alternate` of the other languages its hreflang lists, in the order of the
+ * languages: the five others by default, and only those with a version for a page that answers 200 in fewer languages,
+ * such as a route page or the route list (SEO section of the SPEC of PCAR-52, "hreflang và sitemap theo bản dịch có
+ * thật").
+ */
+function openGraphLocales(
+  localeInput: string,
+  versions: readonly Locale[] = locales,
+): { locale: string; alternateLocale: string[] } {
   const current = isLocale(localeInput) ? localeInput : defaultLocale;
   return {
     locale: localeSettings[current].ogLocale,
     alternateLocale: locales
-      .filter((other) => other !== current)
+      .filter((other) => other !== current && versions.includes(other))
       .map((other) => localeSettings[other].ogLocale),
   };
+}
+
+/** The languages of the versions of a page whose path differs by language: the ones its hreflang lists. */
+function versionLocales(hrefs: HrefsByLocale): Locale[] {
+  return locales.filter((locale) => hrefs[locale] !== undefined);
 }
 
 type BuildSiteMetadataInput = {
@@ -185,7 +198,7 @@ export function buildPageMetadata({
       title,
       ...(description ? { description } : {}),
       url: localizedPathname(locale, pathname),
-      ...openGraphLocales(locale),
+      ...openGraphLocales(locale, hrefs ? versionLocales(hrefs) : languages),
       ...(images ? { images: imageAlt ? withAlt(images, imageAlt) : images } : {}),
     },
   };

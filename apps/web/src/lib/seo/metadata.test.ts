@@ -232,6 +232,19 @@ describe('buildPageMetadata', () => {
     });
   });
 
+  test('AC26 lists in og:locale:alternate only the other languages its hreflang lists', () => {
+    expect(buildPageMetadata(HOI_AN_TO_HUE_FR).openGraph).toMatchObject({
+      locale: 'fr_FR',
+      alternateLocale: ['en_US', 'ko_KR'],
+    });
+  });
+
+  test('AC14 lists in og:locale:alternate only the other languages with a visible route', () => {
+    expect(
+      buildPageMetadata({ ...ROUTES_EN, languages: ['en', 'ko', 'fr'] }).openGraph,
+    ).toMatchObject({ locale: 'en_US', alternateLocale: ['ko_KR', 'fr_FR'] });
+  });
+
   test('has no x-default for a page with no English version', () => {
     expect(
       buildPageMetadata({ ...HOI_AN_TO_HUE_FR, hrefs: { fr: '/routes/hoi-an-a-hue' } }).alternates,

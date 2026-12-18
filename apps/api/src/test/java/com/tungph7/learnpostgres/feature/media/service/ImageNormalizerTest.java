@@ -767,47 +767,22 @@ class ImageNormalizerTest {
     assertRejectedWithoutAReader(webp, ErrorCode.IMAGE_TYPE_UNSUPPORTED);
   }
 
+  /**
+   * Ba dạng của RIFF WebP, theo chunk đầu tiên. Các file của security và reviewer trên PR #63 (VP8L
+   * với 65.536 nhóm prefix code, ANMF có chunk vắt qua cuối frame, hàng nghìn chunk ALPH hay VP8 )
+   * cũng bị từ chối ở đúng nhánh này của {@code ImageFormat.detect}, trước mọi decoder.
+   */
   static Stream<Arguments> webpFiles() {
-    byte[] lossy = ImageFixtures.vp8Chunk(64, 32);
-    byte[] frame = ImageFixtures.anmfChunk(64, 32, lossy);
-    byte[] opaque = ImageFixtures.uncompressedAlpha(64, 32, (x, y) -> 0xFF);
     return Stream.of(
-        arguments("lossy", ImageFixtures.webpOf(lossy)),
-        arguments("lossless", ImageFixtures.webp(48, 24, false, (x, y) -> 0xFF000000 | RED)),
+        arguments("lossy (VP8 )", ImageFixtures.webpOf(ImageFixtures.vp8Chunk(64, 32))),
         arguments(
-            "lossless with alpha",
-            ImageFixtures.webp(48, 24, true, (x, y) -> x < 24 ? 0 : 0xFF000000 | RED)),
+            "lossless (VP8L)",
+            ImageFixtures.webpOf(ImageFixtures.webpChunk("VP8L", new byte[] {0x2F, 0, 0, 0, 0}))),
         arguments(
-            "lossy with uncompressed alpha",
-            ImageFixtures.lossyWebpWithAlpha(64, 32, opaque, lossy)),
-        arguments("animated", ImageFixtures.animatedWebp(64, 32, frame, frame)),
-        // Vòng 1 của security: mỗi file nêu 65.536 nhóm prefix code.
-        arguments(
-            "security 1: VP8L 64 x 64 with 65,536 prefix code groups",
-            ImageFixtures.losslessWebpWithPrefixGroups(64, 64, 65_535)),
-        arguments(
-            "security 1: ALPH compression 1 with 65,536 prefix code groups",
-            ImageFixtures.lossyWebpWithAlpha(
-                64, 32, ImageFixtures.losslessAlphaWithPrefixGroups(65_535), lossy)),
-        // Vòng 2 của security và của reviewer.
-        arguments(
-            "security 2: VP8L header running past the end of its ANMF",
-            ImageFixtures.animatedWebpWithAChunkPastItsFrame(65_535)),
-        arguments(
-            "security 2: 3,400 ALPH chunks in a 4,095 x 4,095 canvas",
+            "extended, animated (VP8X)",
             ImageFixtures.webpOf(
-                ImageFixtures.vp8xChunk(0x10, 4095, 4095),
-                lossy,
-                ImageFixtures.repeat(ImageFixtures.webpChunk("ALPH", new byte[1]), 3400))),
-        arguments(
-            "security 2: VP8 frame of 16,383 x 16,383 in a 64 x 64 canvas",
-            ImageFixtures.webpOf(
-                ImageFixtures.vp8xChunk(0, 64, 64), ImageFixtures.vp8Chunk(16_383, 16_383))),
-        arguments(
-            "reviewer 2: 80 VP8 chunks in a 10,000 x 5,000 canvas",
-            ImageFixtures.webpOf(
-                ImageFixtures.vp8xChunk(0, 10_000, 5_000),
-                ImageFixtures.repeat(ImageFixtures.vp8Chunk(10_000, 5_000), 80))));
+                ImageFixtures.vp8xChunk(0x12, 64, 32),
+                ImageFixtures.webpChunk("ANIM", new byte[6]))));
   }
 
   // ==== Không metadata ===================================================
