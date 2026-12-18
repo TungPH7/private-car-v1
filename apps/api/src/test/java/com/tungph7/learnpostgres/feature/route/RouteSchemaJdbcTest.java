@@ -1057,6 +1057,33 @@ class RouteSchemaJdbcTest extends AbstractContainerBaseTest {
         "ck_route_translations_text_non_blank", () -> insertPublishedTranslation(route, blank));
   }
 
+  @Test
+  @DisplayName(
+      "app.has_text coi là khoảng trắng đúng các code point mà String.strip() của Java cắt, trên"
+          + " cả dải Unicode")
+  void hasTextTreatsAsWhitespaceExactlyWhatStripRemoves() {
+    // Surrogate (U+D800–U+DFFF) không có trong chuỗi UTF-8, và chr(0) không hợp lệ.
+    List<Integer> database =
+        jdbc.sql(
+                """
+                SELECT cp FROM generate_series(1, 1114111) AS cp
+                WHERE cp NOT BETWEEN 55296 AND 57343 AND NOT app.has_text(chr(cp))
+                ORDER BY cp
+                """)
+            .query(Integer.class)
+            .list();
+
+    List<Integer> java = new ArrayList<>();
+    for (int cp = 1; cp <= Character.MAX_CODE_POINT; cp++) {
+      boolean surrogate = cp >= Character.MIN_SURROGATE && cp <= Character.MAX_SURROGATE;
+      if (!surrogate && Character.toString(cp).strip().isEmpty()) {
+        java.add(cp);
+      }
+    }
+
+    assertThat(database).hasSize(25).isEqualTo(java);
+  }
+
   private void writePlaceText(UUID place, String column, String value) {
     switch (column) {
       case "name" -> insertPlaceTranslation(place, value, null, null, null);
