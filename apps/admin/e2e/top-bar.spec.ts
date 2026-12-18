@@ -19,14 +19,20 @@ const MODES = ['light', 'dark'] as const;
 const SCROLL_BY = 300;
 
 /**
- * Whether the top bar hides what slides under it: a backdrop filter (the glass of the admin) or a background that
- * is near opaque. An expression: e2e/ has no DOM types.
+ * Whether the top bar hides what slides under it: its glass layer (the ::before of ADM-SET01.22) shows, with a backdrop
+ * filter (the glass of the admin) or a background that is near opaque. An expression: e2e/ has no DOM types.
  */
 const TOP_BAR_COVERS = `(() => {
-  const style = getComputedStyle(document.querySelector('header.top'));
+  const style = getComputedStyle(document.querySelector('header.top'), '::before');
   const channels = (style.backgroundColor.match(/[\\d.]+/g) ?? []).map(Number);
   const alpha = channels.length === 4 ? channels[3] : 1;
-  return style.backdropFilter !== 'none' || alpha >= 0.8;
+  return style.content !== 'none' && Number(style.opacity) === 1 && (style.backdropFilter !== 'none' || alpha >= 0.8);
+})()`;
+
+/** Whether the bar shows nothing behind its words, as the images of ADM-SET01 draw it at the top of a page. */
+const TOP_BAR_CLEAR = `(() => {
+  const style = getComputedStyle(document.querySelector('header.top'), '::before');
+  return style.content === 'none' || Number(style.opacity) === 0;
 })()`;
 
 test.beforeEach(async ({ page }) => {
@@ -52,11 +58,20 @@ async function expectTheBarToCover(page: Page) {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
     await expect(page.getByRole('switch', { name: 'Đây là sân bay' })).toBeVisible();
+    // A reload may keep the scroll of the page: start from its top, where the bar keeps the look of ADM-SET01.
+    await page.evaluate('window.scrollTo(0, 0)');
+    await expect
+      .poll(() => page.evaluate<boolean>(TOP_BAR_CLEAR), {
+        message: `the bar is clear at the top in ${mode}`,
+      })
+      .toBe(true);
     await scrollUnderTheBar(page);
     await expect(page.getByRole('banner')).toBeVisible();
-    expect(await page.evaluate<boolean>(TOP_BAR_COVERS), `the bar covers the page in ${mode}`).toBe(
-      true,
-    );
+    await expect
+      .poll(() => page.evaluate<boolean>(TOP_BAR_COVERS), {
+        message: `the bar covers the page in ${mode}`,
+      })
+      .toBe(true);
   }
 }
 
