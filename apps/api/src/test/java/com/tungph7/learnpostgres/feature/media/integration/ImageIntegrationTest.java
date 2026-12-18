@@ -433,6 +433,42 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
         .isEqualTo("IMAGE_TYPE_UNSUPPORTED");
   }
 
+  // ============================================================
+  // POST /api/v1/admin/images: body multipart hỏng là lỗi của client, qua HTTP thật
+  // ============================================================
+
+  /** Body dừng trước boundary cuối, như một upload bị cắt giữa chừng. */
+  @Test
+  void upload_aBodyEndingBeforeItsClosingBoundary_is400MalformedRequest() throws Exception {
+    String boundary = "pcar96-" + UUID.randomUUID();
+    byte[] body =
+        ("--"
+                + boundary
+                + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"photo.jpg\""
+                + "\r\nContent-Type: image/jpeg\r\n\r\nnot the end")
+            .getBytes(StandardCharsets.US_ASCII);
+
+    HttpResponse<String> response =
+        postRawOverHttp("multipart/form-data; boundary=" + boundary, body);
+
+    assertMalformedMultipart(response);
+  }
+
+  @Test
+  void upload_aMultipartContentTypeWithoutABoundary_is400MalformedRequest() throws Exception {
+    HttpResponse<String> response =
+        postRawOverHttp("multipart/form-data", "file=photo".getBytes(StandardCharsets.US_ASCII));
+
+    assertMalformedMultipart(response);
+  }
+
+  private void assertMalformedMultipart(HttpResponse<String> response) {
+    assertThat(response.statusCode()).isEqualTo(400);
+    assertThat(json.readTree(response.body()).get("code").asString())
+        .isEqualTo("MALFORMED_REQUEST");
+    verify(storage, never()).put(anyString(), any());
+  }
+
   /** Bộ lọc của Spring Security chạy trước khi multipart được đọc. */
   @Test
   void upload_aFileOver10MbWithoutAToken_is401() throws Exception {
@@ -549,6 +585,19 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
     }
     try (HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
       return client.send(request.build(), BodyHandlers.ofString());
+    }
+  }
+
+  /** Request của quản trị tới cổng của server, với {@code contentType} và {@code body}. */
+  private HttpResponse<String> postRawOverHttp(String contentType, byte[] body) throws Exception {
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + port + UPLOAD))
+            .header("Content-Type", contentType)
+            .header("Authorization", adminBearer)
+            .POST(BodyPublishers.ofByteArray(body))
+            .build();
+    try (HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
+      return client.send(request, BodyHandlers.ofString());
     }
   }
 

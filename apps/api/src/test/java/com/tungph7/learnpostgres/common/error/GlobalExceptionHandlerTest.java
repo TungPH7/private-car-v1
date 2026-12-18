@@ -4,16 +4,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.apache.catalina.connector.ClientAbortException;
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
+import org.apache.tomcat.util.http.fileupload.MultipartStream.MalformedStreamException;
+import org.apache.tomcat.util.http.fileupload.impl.IOFileUploadException;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.ConcurrencyFailureException;
@@ -514,18 +523,67 @@ class GlobalExceptionHandlerTest {
         .containsExactly(missingFile);
   }
 
-  /** Body multipart không đọc được, như thiếu boundary: lỗi của client, không phải 500. */
-  @Test
-  void handleMultipart_returns_400_malformed_request() {
+  /**
+   * Body multipart không đọc được: lỗi của client, không phải 500. Các nguyên nhân là chuỗi mà
+   * Tomcat ném thật (ImageIntegrationTest gửi chúng qua HTTP).
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("unreadableMultipartBodies")
+  void handleMultipart_ofAnUnreadableBody_returns_400_malformed_request(
+      String kind, Throwable cause) {
     MultipartException ex =
-        new MultipartException(
-            "Failed to parse multipart servlet request", new IllegalStateException("no boundary"));
+        new MultipartException("Failed to parse multipart servlet request", cause);
 
     ResponseEntity<ProblemDetail> resp = handler.handleMultipart(ex, request());
 
     assertProblem(resp, HttpStatus.BAD_REQUEST, ErrorCode.MALFORMED_REQUEST);
     assertThat(resp.getBody().getDetail())
         .isEqualTo("The multipart/form-data body could not be read.");
+  }
+
+  static Stream<Arguments> unreadableMultipartBodies() {
+    return Stream.of(
+        Arguments.of(
+            "no boundary",
+            new FileUploadException(
+                "the request was rejected because no multipart boundary was found")),
+        Arguments.of(
+            "body ends before its closing boundary",
+            new IOFileUploadException(
+                "Processing of multipart/form-data request failed. Stream ended unexpectedly",
+                new MalformedStreamException("Stream ended unexpectedly"))),
+        Arguments.of(
+            "client disconnected",
+            new IOFileUploadException(
+                "Processing of multipart/form-data request failed.",
+                new ClientAbortException(new IOException("Connection reset by peer")))));
+  }
+
+  /**
+   * Lỗi của server khi đọc multipart, mà Spring cũng bọc vào {@link MultipartException}: 500, như
+   * mọi lỗi của server (finding d56cac4a của PR #66).
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("serverFaultsWhileReadingMultipart")
+  void handleMultipart_ofAServerFault_returns_500_internal_error(String kind, Throwable cause) {
+    MultipartException ex =
+        new MultipartException("Failed to parse multipart servlet request", cause);
+
+    ResponseEntity<ProblemDetail> resp = handler.handleMultipart(ex, request());
+
+    assertProblem(resp, HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_ERROR);
+  }
+
+  static Stream<Arguments> serverFaultsWhileReadingMultipart() {
+    return Stream.of(
+        Arguments.of(
+            "temporary upload directory missing",
+            new IOException("The temporary upload location [/tmp/gone] is not valid")),
+        Arguments.of(
+            "disk full while writing a part",
+            new IOFileUploadException(
+                "Processing of multipart/form-data request failed. No space left on device",
+                new IOException("No space left on device"))));
   }
 
   @Test
