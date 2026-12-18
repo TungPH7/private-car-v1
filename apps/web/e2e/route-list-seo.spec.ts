@@ -392,16 +392,18 @@ test.describe('AC14 on a stub api with the indexing flag on @local', () => {
     expect(await robotsOf(request, '/en/routes')).toEqual([]);
   });
 
-  test('AC14 the list of a language with no visible route is not in the hreflang of the others', async ({
+  test('AC14 the list of a language with no visible route is not in the hreflang or og:locale:alternate of the others', async ({
     request,
   }) => {
-    const { hreflang } = linksOf(headOf((await htmlOf(request, `${WEB_URL}/fr/routes`)).html));
+    const head = headOf((await htmlOf(request, `${WEB_URL}/fr/routes`)).html);
 
-    expect(hreflang).toEqual({
+    expect(linksOf(head).hreflang).toEqual({
       en: `${WEB_URL}/en/routes`,
       fr: `${WEB_URL}/fr/routes`,
       'x-default': `${WEB_URL}/en/routes`,
     });
+    expect(metaContents(head, 'og:locale')).toEqual(['fr_FR']);
+    expect(metaContents(head, 'og:locale:alternate')).toEqual(['en_US']);
   });
 
   test('AC14 the list of a language with no visible route is not in the sitemap', async ({
@@ -433,7 +435,8 @@ test.describe('AC14 on a stub api with the indexing flag on @local', () => {
     const urls = await sitemapUrlsOf(request, `${WEB_URL}/sitemap.xml`);
     expect(urls.map((url) => url.loc)).toContain(`${WEB_URL}/ko/routes`);
     expect(urls.map((url) => url.loc)).toContain(`${WEB_URL}/ko/routes/hue-to-hoi-an`);
-    const { hreflang } = linksOf(headOf((await htmlOf(request, `${WEB_URL}/en/routes`)).html));
-    expect(hreflang.ko).toBe(`${WEB_URL}/ko/routes`);
+    const head = headOf((await htmlOf(request, `${WEB_URL}/en/routes`)).html);
+    expect(linksOf(head).hreflang.ko).toBe(`${WEB_URL}/ko/routes`);
+    expect(metaContents(head, 'og:locale:alternate')).toEqual(['ko_KR', 'fr_FR']);
   });
 });
