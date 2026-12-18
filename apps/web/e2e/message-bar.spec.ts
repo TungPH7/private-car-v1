@@ -10,7 +10,7 @@ import {
   startStubApi,
   startWeb,
   type StubApi,
-  type StubPorts,
+  STUB_SITE_PORTS,
   STUB_REVALIDATE_SECRET,
 } from './support/stub-site';
 
@@ -923,8 +923,7 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
 }
 
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
-const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
-const PORTS: StubPorts = { web: 3064 + OFFSET, api: 3065 + OFFSET };
+const PORTS = STUB_SITE_PORTS.messageBar;
 const WEB_URL = `http://localhost:${PORTS.web}`;
 
 /** The configuration of the stub api, with the WhatsApp value of each step. */

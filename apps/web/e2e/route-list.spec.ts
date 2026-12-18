@@ -10,7 +10,7 @@ import {
   startStubApi,
   startWeb,
   type StubApi,
-  type StubPorts,
+  STUB_SITE_PORTS,
   STUB_REVALIDATE_SECRET,
 } from './support/stub-site';
 
@@ -181,8 +181,7 @@ test.describe('the route list on the seed @local', () => {
 });
 
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
-const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
-const PORTS: StubPorts = { web: 3062 + OFFSET, api: 3063 + OFFSET };
+const PORTS = STUB_SITE_PORTS.routeList;
 const WEB_URL = `http://localhost:${PORTS.web}`;
 
 /** The configuration of the stub api: two chat channels. */
