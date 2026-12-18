@@ -400,10 +400,11 @@
     padding: 16px 28px 0 0;
   }
 
-  /* The glass of the bar once the page has scrolled past 8px (ADM-SET01.22, PCAR-100): glass-hi, blur and grain as the
-     sidebar, from the top edge of the window to the foot of the bar, behind its words (z-index -1 inside the stacking
-     context of .top). It fades by its own opacity, never the one of .top: an opacity on .top would make it the root of
-     the backdrop, and the blur would see nothing of the page. No border, no shadow. */
+  /* The glass of the bar once the page has scrolled past 8px (ADM-SET01.22, PCAR-100): blur and grain as the sidebar,
+     from the top edge of the window to the foot of the bar, behind its words (z-index -1 inside the stacking context
+     of .top). glass-solid, not glass-hi: over a dark photo under the bar, the --muted save status on glass-hi measured
+     3:1 in light mode, under the 4.5:1 of NFR25. It fades by its own opacity, never the one of .top: an opacity on .top
+     would make it the root of the backdrop, and the blur would see nothing of the page. No border, no shadow. */
   .top::before {
     content: '';
     position: absolute;
@@ -411,7 +412,7 @@
     z-index: -1;
     border-radius: 0 0 var(--r-lg) var(--r-lg);
     pointer-events: none;
-    background-color: var(--glass-hi);
+    background-color: var(--glass-solid);
     background-image: var(--grain);
     background-blend-mode: soft-light;
     background-size: 128px;
@@ -1896,7 +1897,6 @@
     .glass,
     .card,
     .side,
-    .top::before,
     .icon-btn:not(.icon-btn--flat) {
       background-color: var(--glass-solid);
     }
