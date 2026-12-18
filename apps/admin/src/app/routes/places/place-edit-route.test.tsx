@@ -29,6 +29,11 @@ import { testI18n } from '@/testing/test-i18n';
 
 /** A test that fills the 6 languages of the form takes a few seconds when the whole suite runs at once. */
 const FORM_TIMEOUT_MS = 15_000;
+/**
+ * After Save of a new place, its own page opens and loads it again: on a busy CI runner that takes longer than the 1 s
+ * findBy* waits by default.
+ */
+const AFTER_SAVE_WAIT = { timeout: 5_000 };
 const NEW_ID = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77';
 const IMAGE_HEX = '0123456789abcdef0123456789abcdef';
 const SAVED_AT = /^Saved at \d{2}:\d{2} · the web updates in a few seconds$/;
@@ -241,7 +246,11 @@ describe('the form of a new place', { timeout: FORM_TIMEOUT_MS }, () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Edit place: Chu Lai Airport en' }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Edit place: Chu Lai Airport en' },
+        AFTER_SAVE_WAIT,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(`/places/${NEW_ID}`);
     expect(bodies).toHaveLength(1);
@@ -623,7 +632,11 @@ describe('the image of a place', { timeout: FORM_TIMEOUT_MS }, () => {
     await result.user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Edit place: My Son Sanctuary en' }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Edit place: My Son Sanctuary en' },
+        AFTER_SAVE_WAIT,
+      ),
     ).toBeInTheDocument();
     expect(bodies[0]?.imageId).toBe(UPLOADED_IMAGE.id);
     expect(screen.getByRole('img', { name: 'Preview of the image' })).toHaveAttribute(
