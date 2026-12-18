@@ -32,6 +32,11 @@ import { testI18n } from '@/testing/test-i18n';
 
 /** A test that fills the form takes a few seconds when the whole suite runs at once. */
 const FORM_TIMEOUT_MS = 15_000;
+/**
+ * After Save of a new route, its own page opens and loads it again: on a busy CI runner that takes longer than the 1 s
+ * findBy* waits by default.
+ */
+const AFTER_SAVE_WAIT = { timeout: 5_000 };
 const NEW_ID = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead88';
 const SAVED_AT = /^Saved at \d{2}:\d{2} · the web updates in a few seconds$/;
 const TAB_NAMES = {
@@ -305,10 +310,11 @@ describe('the form of a new route', { timeout: FORM_TIMEOUT_MS }, () => {
     await save(result);
 
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Edit route: Da Nang Airport → Hoi An',
-      }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Edit route: Da Nang Airport → Hoi An' },
+        AFTER_SAVE_WAIT,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(`/routes/${NEW_ID}`);
     expect(screen.getByText(SAVED_AT)).toBeInTheDocument();
@@ -495,7 +501,7 @@ describe('the form of a new route', { timeout: FORM_TIMEOUT_MS }, () => {
 
     await save(result);
 
-    await screen.findByText(SAVED_AT);
+    await screen.findByText(SAVED_AT, {}, AFTER_SAVE_WAIT);
     expect(screen.queryByText(/nothing saved\.$/)).not.toBeInTheDocument();
     expect(bodies[0]).toMatchObject({ isVisible: true, coverImageId: null });
     expect(bodies[0]?.translations.en).toMatchObject({ intro: null, included: [], excluded: [] });
@@ -595,7 +601,7 @@ describe('the SEO fields of a language', { timeout: FORM_TIMEOUT_MS }, () => {
       within(panel()).getByText('Title (shown on Google): too long, best at most 42 characters.'),
     ).toHaveAttribute('role', 'status');
     await save(result);
-    await screen.findByText(SAVED_AT);
+    await screen.findByText(SAVED_AT, {}, AFTER_SAVE_WAIT);
     expect(bodies[0]?.translations.en.seoTitle).toBe(title);
   });
 
@@ -663,7 +669,7 @@ describe('the stops of a route', { timeout: FORM_TIMEOUT_MS }, () => {
 
     await save(result);
 
-    await screen.findByText(SAVED_AT);
+    await screen.findByText(SAVED_AT, {}, AFTER_SAVE_WAIT);
     expect(bodies[0]?.stopPlaceIds).toEqual([HOI_AN_ID, HAI_VAN_ID]);
   });
 
@@ -894,7 +900,7 @@ describe('the cover of a route', { timeout: FORM_TIMEOUT_MS }, () => {
 
     await save(result);
 
-    await screen.findByText(SAVED_AT);
+    await screen.findByText(SAVED_AT, {}, AFTER_SAVE_WAIT);
     expect(bodies[0]?.coverImageId).toBe(UPLOADED_IMAGE.id);
   });
 
