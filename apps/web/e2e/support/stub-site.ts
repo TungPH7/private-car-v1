@@ -37,6 +37,7 @@ export const STUB_SITE_PORTS = {
   routePage: portsFrom(3064),
   routeListSeo: portsFrom(3066),
   messageBar: portsFrom(3068),
+  routesAccessibility: portsFrom(3070),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -79,10 +80,31 @@ const ROUTE_LIST_PATH = '/api/v1/routes';
 const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
 
 /**
+ * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
+ * No header of the request goes on, and only the content type comes back.
+ */
+async function forward(upstream: string, path: string, response: ServerResponse): Promise<void> {
+  try {
+    const answer = await fetch(new URL(path, upstream));
+    const type = answer.headers.get('content-type');
+    response.writeHead(answer.status, type === null ? {} : { 'content-type': type });
+    response.end(Buffer.from(await answer.arrayBuffer()));
+  } catch {
+    response.writeHead(502).end();
+  }
+}
+
+/**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
  * answer, and answers 404 for the route list until a test sets its mode.
+ *
+ * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
+ * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
  */
-export async function startStubApi(port: number = DEFAULT_PORTS.api): Promise<StubApi> {
+export async function startStubApi(
+  port: number = DEFAULT_PORTS.api,
+  upstream?: string,
+): Promise<StubApi> {
   let mode: StubApiMode = { kind: 'hang' };
   let routeListMode: StubRouteListMode | undefined;
   let routeMode: StubRouteMode | undefined;
@@ -118,6 +140,10 @@ export async function startStubApi(port: number = DEFAULT_PORTS.api): Promise<St
       const body = routeMode.bodyOf(url.searchParams.get('locale') ?? '', slug);
       if (body === null) response.writeHead(404).end();
       else answer(response, body);
+      return;
+    }
+    if (upstream !== undefined && request.method === 'GET') {
+      void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
     }
     response.writeHead(404).end();
