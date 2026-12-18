@@ -13,6 +13,10 @@ import { test } from "../apps/web/e2e/support/fixtures";
 // the order of the seed back after each test, as the E2E of the web reads that order (apps/web/e2e/route-list.spec.ts):
 // run it on its own, not next to those. The admin speaks English here, so the names of its rows are those of the cards
 // of /en/routes.
+//
+// Other E2E write routes and places in the same database while a full run goes on, and may add a route, rename one or
+// move one to the top. So the test counts only its own two routes, the first two of the seed: it finds their rows by
+// the id in their link, never by a name another route may share, and reads on the web only the order of those two.
 
 const WEB_DEADLINE_MS = 30_000;
 const LANGUAGE_KEY = "tungph7.i18n.lang"; // gitleaks:allow reason: the name of a localStorage key, not a secret
@@ -54,6 +58,33 @@ function rowNames(admin: Page) {
     .locator(":scope > li .rows__title");
 }
 
+/** One route of the test: its id, the one key of its row, and its name, that of its card on /en/routes. */
+type OwnRoute = { id: string; name: string };
+
+/** The ids of the rows of the Routes page, in order, from the link of each row to its form. */
+async function rowIds(admin: Page): Promise<string[]> {
+  const hrefs = await rowNames(admin).evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""),
+  );
+  return hrefs.map((href) => href.replace(/^\/routes\//, ""));
+}
+
+/** The row of the route `id`, by the link to its form. */
+function rowOf(admin: Page, id: string) {
+  return admin
+    .getByRole("list", { name: "Route list" })
+    .locator(":scope > li")
+    .filter({ has: admin.locator(`a[href="/routes/${id}"]`) });
+}
+
+/** Whether `above` comes before `below` among the ids of the rows, both there. */
+async function isAbove(admin: Page, above: OwnRoute, below: OwnRoute): Promise<boolean> {
+  const ids = await rowIds(admin);
+  expect(ids).toContain(above.id);
+  expect(ids).toContain(below.id);
+  return ids.indexOf(above.id) < ids.indexOf(below.id);
+}
+
 /** The names of the cards of /en/routes, in order. */
 async function webOrder(web: Page): Promise<string[]> {
   return web
@@ -62,41 +93,48 @@ async function webOrder(web: Page): Promise<string[]> {
     .allInnerTexts();
 }
 
-/** Puts the rows of the admin in the order of `names` with Up, then saves, unless they are in it already. */
-async function putInOrder(admin: Page, names: readonly string[]): Promise<void> {
+/** Whether the card of `above` comes before that of `below` on /en/routes, both there. */
+async function isAboveOnWeb(web: Page, above: OwnRoute, below: OwnRoute): Promise<boolean> {
+  const names = await webOrder(web);
+  expect(names).toContain(above.name);
+  expect(names).toContain(below.name);
+  return names.indexOf(above.name) < names.indexOf(below.name);
+}
+
+/** Puts `above` back right before `below` with its Up button, then saves, unless it is above it already. */
+async function putAbove(admin: Page, above: OwnRoute, below: OwnRoute): Promise<void> {
   await admin.reload();
   await expect(rowNames(admin).first()).toBeVisible();
-  for (const [target, name] of names.entries()) {
-    let at = (await rowNames(admin).allInnerTexts()).indexOf(name);
-    while (at > target) {
-      await admin
-        .getByRole("button", { name: `Move the route ${name} up` })
-        .click();
-      at -= 1;
-    }
-  }
+  const up = rowOf(admin, above.id).getByRole("button", { name: / up$/ });
+  while (!(await isAbove(admin, above, below))) await up.click();
   const save = admin.getByRole("button", { name: "Save order" });
   if (await save.isVisible()) {
     await save.click();
     await expect(save).toBeHidden();
   }
-  await expect(rowNames(admin)).toHaveText([...names]);
 }
 
 test.describe.configure({ mode: "serial" });
 
 test.describe("the order of the routes through the admin and the web @local", () => {
   let admin: Page;
-  let seedOrder: string[];
+  let first: OwnRoute;
+  let second: OwnRoute;
 
   test.beforeAll(async ({ browser }) => {
     admin = await openRoutes(browser);
-    seedOrder = await rowNames(admin).allInnerTexts();
+    const [ids, names] = [await rowIds(admin), await rowNames(admin).allInnerTexts()];
+    const [firstId, secondId] = ids;
+    const [firstName, secondName] = names;
+    if (!firstId || !secondId || !firstName || !secondName)
+      throw new Error("The seed has fewer than two routes");
+    first = { id: firstId, name: firstName };
+    second = { id: secondId, name: secondName };
   });
 
   test.afterEach(async () => {
-    // Back to the order of the seed, whatever a failed test left.
-    await putInOrder(admin, seedOrder);
+    // Back to the order of the seed for the two routes of the test, whatever a failed test left.
+    await putAbove(admin, first, second);
   });
 
   test.afterAll(async () => {
@@ -106,26 +144,23 @@ test.describe("the order of the routes through the admin and the web @local", ()
   test("AC39 swapping the first two routes and saving shows the new order on the web within 30 seconds", async ({
     page,
   }) => {
-    // Given the routes are in the order of the seed, as on the web.
-    const [first, second, ...rest] = seedOrder;
-    if (first === undefined || second === undefined)
-      throw new Error("The seed has fewer than two routes");
+    // Given the first two routes of the seed are in its order, on the admin as on the web.
+    expect(await isAbove(admin, first, second)).toBe(true);
     await page.goto("/en/routes");
-    const visibleOnWeb = await webOrder(page);
-    expect(visibleOnWeb.slice(0, 2)).toEqual([first, second]);
+    expect(await isAboveOnWeb(page, first, second)).toBe(true);
 
-    await admin
-      .getByRole("button", { name: `Move the route ${first} down` })
+    await rowOf(admin, first.id)
+      .getByRole("button", { name: / down$/ })
       .click();
     await admin.getByRole("button", { name: "Save order" }).click();
 
     await expect(admin.getByRole("banner").getByRole("status")).toHaveText(
       SAVED_AT,
     );
-    await expect(rowNames(admin)).toHaveText([second, first, ...rest]);
+    expect(await isAbove(admin, second, first)).toBe(true);
     await expect(async () => {
       await page.goto("/en/routes");
-      expect((await webOrder(page)).slice(0, 2)).toEqual([second, first]);
+      expect(await isAboveOnWeb(page, second, first)).toBe(true);
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
   });
 });
