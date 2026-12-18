@@ -362,7 +362,7 @@ blocks:
 
 Prototype: [design/ADM-SET01.html](design/ADM-SET01.html), trang không script của artboard; bản mobile là cùng trang ở 390 px. Vân grain của kính trỏ tới một ảnh của Claude Design, nên không hiện trong prototype và không dùng: fe-dev tự tạo vân nhiễu nhỏ (PNG 128px hay SVG feTurbulence), vì SPEC cấm dùng texture gốc của cirrel; không có vân thì kính vẫn dùng được.
 
-Trang duy nhất của admin ở Epic này: `/` của admin chuyển thẳng tới đây. Các trang mẫu khác của template (`/about`, `/profile` và trang chủ mẫu) cũng gỡ, cùng các trang sản phẩm mẫu. Ở Epic này khung admin chỉ có wordmark, mục "Theme dịp lễ" của nhóm Cài đặt, công tắc "Giao diện tối" và khối tài khoản; ô tìm kiếm [4], nút thu gọn [3], nhóm Nội dung [5], các mục khác của nhóm Cài đặt và thanh tab mobile [21] chưa hiện. Số đánh số theo thứ tự đọc của bản desktop; [19] và [20] chỉ có trên mobile.
+Trang duy nhất của admin ở Epic này: `/` của admin chuyển thẳng tới đây. Các trang mẫu khác của template (`/about`, `/profile` và trang chủ mẫu) cũng gỡ, cùng các trang sản phẩm mẫu. Ở Epic này khung admin chỉ có wordmark, mục "Theme dịp lễ" của nhóm Cài đặt, công tắc "Giao diện tối" và khối tài khoản; ô tìm kiếm [4], nút thu gọn [3], nhóm Nội dung [5], các mục khác của nhóm Cài đặt và thanh tab mobile [21] chưa hiện. Số đánh số theo thứ tự đọc của bản desktop; [19] và [20] chỉ có trên mobile. Nền của thanh trên là [22]; chữ và nút của [9], [10], [11], [19], [20] đứng trên nền đó.
 
 ```yaml
 screen: ADM-SET01
@@ -570,6 +570,35 @@ blocks:
       Epic này: >-
         Không hiện, vì các trang của nó chưa có. Trên mobile sidebar mở bằng [19].
     ac: [AC10]
+  22:
+    name: Nền của thanh trên khi trang đã cuộn
+    type: background
+    content: >-
+      Lớp kính phủ cả khối .top, nằm sau chữ và nút của [9], [10], [11], [19], [20]; dùng chung một khối ở 1440px, ở
+      rail 761–1279px và ở 390px. Chưa cuộn (cuộn không quá 8px): trong suốt, đúng như ảnh của thiết kế. Đã cuộn quá
+      8px: kính glass-hi với blur và vân grain như sidebar, hiện dần trong dur-base (300ms) và che nội dung trôi dưới
+      thanh; cuộn về đầu thì mờ dần. Không viền, không bóng, không thêm màu. Phủ từ mép trên cửa sổ (cả lề trên 16px và
+      vùng safe-area của iPhone) tới đáy khối. Từ 761px: cao 80px, từ mép trái của cột bên phải sidebar hay rail tới
+      mép phải của nội dung (cách mép cửa sổ 28px, 18px dưới 1000px), hai góc dưới bo r-lg 26px. Dưới 761px: cao 64px
+      cộng safe-area, tràn hết chiều ngang, hai góc dưới bo r-md 16px. Theo Q1 của ux (comment 11168 trên PCAR-100),
+      lớp kính dùng glass-solid thay glass-hi, để chữ trên thanh đạt 4.5:1 (NFR25): đo trên Chrome ở 1440px, giao diện
+      sáng, với ảnh gần đen trôi dưới dòng "Đã lưu lúc…", chữ --muted trên glass-hi chỉ đạt 3,0:1, trên glass-solid
+      đạt 6,5:1 (comment 11170 trên PCAR-100). Blur, vân, hình dáng và mọi điều khác giữ như trên.
+    states:
+      chưa cuộn: trong suốt.
+      đã cuộn: glass-hi, blur, grain; glass-solid thay glass-hi, theo Q1 (xem content).
+      giảm chuyển động: hiện ngay, không mờ dần.
+      không có backdrop-filter, hay máy bật giảm độ trong suốt: nền đặc glass-solid khi đã cuộn, như mọi kính của admin.
+      sáng, tối, Giáng sinh sáng, Giáng sinh tối: >-
+        cùng token glass-hi của chế độ sáng hay tối; theme dịp lễ chỉ đổi quầng màu của nền [18], không đổi token kính.
+    behavior: >-
+      "Đã cuộn" là cuộn quá 8px, để cuộn nảy ở iPhone không làm nháy; đo bằng scroll hay IntersectionObserver do fe-dev
+      chọn. Trang có scroll-padding-top bằng chiều cao thanh cộng 8px: 88px từ 761px, 72px cộng safe-area dưới 761px.
+    a11y: >-
+      Lớp kính chỉ để trang trí, không vào cây truy cập. Chữ trên thanh đạt 4.5:1 (NFR25, AC27). Ô nhận focus bằng Tab
+      không nằm dưới thanh (WCAG 2.2, 2.4.11). Hộp xác nhận, ngăn kéo mobile và menu tài khoản vẫn nằm trên thanh
+      (z-index của thanh giữ 20).
+    ac: [AC8, AC9, AC27]
 ```
 
 ### ADM-AUTH01 · Đăng nhập
