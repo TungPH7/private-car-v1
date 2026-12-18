@@ -21,7 +21,6 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
@@ -39,9 +38,8 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
  * Ảnh mẫu tự tạo cho test của {@link ImageNormalizer}: không ảnh nào của ai.
  *
  * <p>JPEG và PNG viết bằng ImageIO, rồi chèn thêm segment hay chunk (EXIF có GPS, XMP, ICC) bằng
- * tay. WebP dựng bằng tay theo RFC 9649, chỉ để thử rằng api từ chối nó (NFR13), theo các byte đầu:
- * WebP lossless có bitstream VP8L với các prefix code "simple", mỗi kênh màu một hay hai giá trị;
- * WebP lossy chỉ có frame header của VP8.
+ * tay. WebP chỉ có header RIFF và các chunk đầu (RFC 9649), đủ để thử rằng api từ chối nó theo các
+ * byte đầu (NFR13).
  */
 public final class ImageFixtures {
 
@@ -925,14 +923,6 @@ public final class ImageFixtures {
 
   // ==== WebP: chỉ để thử rằng api từ chối nó ===================================
 
-  /**
-   * WebP lossless dạng đơn giản (chỉ chunk VP8L). Mỗi kênh A, R, G, B có tối đa hai giá trị trên cả
-   * ảnh: một giá trị tốn 0 bit mỗi điểm, hai giá trị tốn 1 bit.
-   */
-  static byte[] webp(int width, int height, boolean alpha, IntBinaryOperator argbAt) {
-    return riff(webpChunk("VP8L", vp8l(width, height, alpha, argbAt)));
-  }
-
   /** RIFF và WEBP quanh các chunk đã có header. */
   static byte[] webpOf(byte[]... chunks) {
     return riff(concat(chunks));
@@ -957,165 +947,6 @@ public final class ImageFixtures {
     return webpChunk("VP8 ", frame.array());
   }
 
-  /**
-   * WebP lossy có alpha: VP8X có cờ alpha, chunk ALPH với dữ liệu {@code alpha}, rồi chunk {@code
-   * vp8}.
-   */
-  static byte[] lossyWebpWithAlpha(int width, int height, byte[] alpha, byte[] vp8) {
-    return webpOf(vp8xChunk(0x10, width, height), webpChunk("ALPH", alpha), vp8);
-  }
-
-  /** Dữ liệu của chunk ALPH không nén (compression 0): một byte header, rồi alpha của mỗi điểm. */
-  static byte[] uncompressedAlpha(int width, int height, IntBinaryOperator alphaAt) {
-    byte[] data = new byte[1 + width * height];
-    for (int y = 0; y < height; y++) {
-      for (int x = 0; x < width; x++) {
-        data[1 + y * width + x] = (byte) alphaAt.applyAsInt(x, y);
-      }
-    }
-    return data;
-  }
-
-  /** WebP động: VP8X có cờ animation, ANIM, rồi các chunk ANMF {@code frames}. */
-  static byte[] animatedWebp(int width, int height, byte[]... frames) {
-    return webpOf(vp8xChunk(0x02, width, height), webpChunk("ANIM", new byte[6]), concat(frames));
-  }
-
-  /**
-   * Chunk ANMF của một frame {@code width} x {@code height} ở góc trên trái, chứa {@code chunks}.
-   */
-  static byte[] anmfChunk(int width, int height, byte[]... chunks) {
-    ByteBuffer header = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN);
-    putUint24(header, 0);
-    putUint24(header, 0);
-    putUint24(header, width - 1);
-    putUint24(header, height - 1);
-    putUint24(header, 100);
-    header.put((byte) 0);
-    return webpChunk("ANMF", concat(header.array(), concat(chunks)));
-  }
-
-  /**
-   * WebP lossless {@code width} x {@code height} như file đầu của security trên PR #63: entropy
-   * image 1 x 1 chọn nhóm prefix code {@code lastGroup}, nên decoder đọc {@code lastGroup + 1}
-   * nhóm, mỗi nhóm 5 mã một ký hiệu, dù ảnh nhỏ tới đâu.
-   */
-  static byte[] losslessWebpWithPrefixGroups(int width, int height, int lastGroup) {
-    return riff(webpChunk("VP8L", losslessBitstreamWithPrefixGroups(width, height, lastGroup)));
-  }
-
-  /**
-   * WebP động 64 x 32 như file của security ở vòng 2 trên PR #63: frame của nó khai độ dài kết thúc
-   * ngay sau 4 byte {@code VP8L}, nên header của chunk này vắt qua cuối frame. Ngay sau frame là
-   * {@code JUNK}, mà TwelveMonkeys đọc như độ dài của chunk VP8L, rồi bitstream VP8L nêu {@code
-   * lastGroup + 1} nhóm prefix code. Ở cấp ngoài cùng, {@code JUNK} là một chunk lạ.
-   */
-  static byte[] animatedWebpWithAChunkPastItsFrame(int lastGroup) {
-    byte[] frame = anmfChunk(64, 32, vp8Chunk(64, 32), ascii("VP8L"));
-    return animatedWebp(
-        64, 32, frame, ascii("JUNK"), losslessBitstreamWithPrefixGroups(64, 64, lastGroup));
-  }
-
-  /**
-   * Dữ liệu của chunk ALPH nén lossless (compression 1) như file thứ hai của security: image-stream
-   * của VP8L với {@code lastGroup + 1} nhóm prefix code.
-   */
-  static byte[] losslessAlphaWithPrefixGroups(int lastGroup) {
-    BitWriter bits = new BitWriter();
-    prefixGroupStream(bits, lastGroup);
-    return concat(new byte[] {1}, bits.toByteArray());
-  }
-
-  /** Bitstream VP8L {@code width} x {@code height} không alpha, với mọi nhóm prefix code. */
-  private static byte[] losslessBitstreamWithPrefixGroups(int width, int height, int lastGroup) {
-    BitWriter bits = new BitWriter();
-    bits.write(0x2F, 8);
-    bits.write(width - 1, 14);
-    bits.write(height - 1, 14);
-    bits.write(0, 1);
-    bits.write(0, 3);
-    prefixGroupStream(bits, lastGroup);
-    return bits.toByteArray();
-  }
-
-  /** Image-stream của VP8L: không transform, entropy image 1 x 1, rồi mọi nhóm prefix code. */
-  private static void prefixGroupStream(BitWriter bits, int lastGroup) {
-    bits.write(0, 1); // không transform
-    bits.write(0, 1); // không color cache
-    bits.write(1, 1); // có meta prefix code
-    bits.write(7, 3); // mỗi điểm của entropy image phủ 512 x 512
-    bits.write(0, 1); // entropy image: không color cache
-    simpleCode(bits, new int[] {lastGroup & 0xFF}); // green: byte thấp của số nhóm
-    simpleCode(bits, new int[] {lastGroup >> 8}); // red: byte cao
-    simpleCode(bits, new int[] {0});
-    simpleCode(bits, new int[] {0});
-    simpleCode(bits, new int[] {0});
-    for (int group = 0; group <= lastGroup; group++) {
-      for (int code = 0; code < 5; code++) {
-        simpleCode(bits, new int[] {0});
-      }
-    }
-  }
-
-  private static byte[] vp8l(int width, int height, boolean alpha, IntBinaryOperator argbAt) {
-    // Giá trị của mỗi kênh, theo thứ tự prefix code của VP8L: G, R, B, A.
-    int[] shifts = {8, 16, 0, 24};
-    int[][] symbols = new int[4][];
-    for (int channel = 0; channel < 4; channel++) {
-      TreeSet<Integer> values = new TreeSet<>();
-      for (int y = 0; y < height && values.size() <= 2; y++) {
-        for (int x = 0; x < width && values.size() <= 2; x++) {
-          values.add((argbAt.applyAsInt(x, y) >>> shifts[channel]) & 0xFF);
-        }
-      }
-      if (values.size() > 2) {
-        throw new IllegalArgumentException("A WebP fixture takes up to two values per channel");
-      }
-      symbols[channel] = values.stream().mapToInt(Integer::intValue).toArray();
-    }
-    BitWriter bits = new BitWriter();
-    bits.write(0x2F, 8);
-    bits.write(width - 1, 14);
-    bits.write(height - 1, 14);
-    bits.write(alpha ? 1 : 0, 1);
-    bits.write(0, 3); // version
-    bits.write(0, 1); // không transform
-    bits.write(0, 1); // không color cache
-    bits.write(0, 1); // không meta prefix code
-    for (int[] channel : symbols) {
-      simpleCode(bits, channel);
-    }
-    simpleCode(bits, new int[] {0}); // distance: không dùng
-    for (int y = 0; y < height; y++) {
-      for (int x = 0; x < width; x++) {
-        int argb = argbAt.applyAsInt(x, y);
-        for (int channel = 0; channel < 4; channel++) {
-          if (symbols[channel].length == 2) {
-            int value = (argb >>> shifts[channel]) & 0xFF;
-            bits.write(value == symbols[channel][1] ? 1 : 0, 1);
-          }
-        }
-      }
-    }
-    return bits.toByteArray();
-  }
-
-  /** Prefix code "simple" của VP8L: 1 hay 2 ký hiệu, tăng dần, nên ký hiệu nhỏ có mã 0. */
-  private static void simpleCode(BitWriter bits, int[] symbols) {
-    bits.write(1, 1);
-    bits.write(symbols.length - 1, 1);
-    if (symbols[0] < 2) {
-      bits.write(0, 1);
-      bits.write(symbols[0], 1);
-    } else {
-      bits.write(1, 1);
-      bits.write(symbols[0], 8);
-    }
-    if (symbols.length == 2) {
-      bits.write(symbols[1], 8);
-    }
-  }
-
   private static byte[] riff(byte[] chunks) {
     ByteBuffer header = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN);
     header.put(ascii("RIFF")).putInt(4 + chunks.length).put(ascii("WEBP"));
@@ -1132,34 +963,6 @@ public final class ImageFixtures {
 
   private static void putUint24(ByteBuffer buffer, int value) {
     buffer.put((byte) value).put((byte) (value >> 8)).put((byte) (value >> 16));
-  }
-
-  /** Ghi bit theo thứ tự của VP8L: bit thấp trước, trong mỗi byte và trong mỗi giá trị. */
-  private static final class BitWriter {
-    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
-    private int current;
-    private int used;
-
-    void write(int value, int count) {
-      for (int i = 0; i < count; i++) {
-        current |= ((value >>> i) & 1) << used;
-        used++;
-        if (used == 8) {
-          out.write(current);
-          current = 0;
-          used = 0;
-        }
-      }
-    }
-
-    byte[] toByteArray() {
-      if (used > 0) {
-        out.write(current);
-        current = 0;
-        used = 0;
-      }
-      return out.toByteArray();
-    }
   }
 
   // ==== Byte ===========================================================
