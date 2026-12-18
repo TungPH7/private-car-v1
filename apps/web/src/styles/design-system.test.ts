@@ -497,7 +497,14 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     ).toBe('repeat(2, minmax(0, 1fr))');
     expect(
       declarationsOf('.ld-search', '@media (min-width: 900px)')?.get('grid-template-columns'),
-    ).toBe('repeat(4, minmax(0, 1fr)) auto');
+    ).toBe('minmax(0, 1fr) minmax(0, 1fr) auto auto auto');
+  });
+
+  // Bug PCAR-99: from 900px Pickup time and Passengers are as wide as their content, so the whole date and time shows.
+  it('keeps the long error of the pickup time from widening its column from 900px', () => {
+    expect(declarationsOf('.ld-search__error', '@media (min-width: 900px)')?.get('contain')).toBe(
+      'inline-size',
+    );
   });
 
   // Out of the flow, an auto end line is the edge of the grid, not the next line: each end is named.

@@ -845,6 +845,110 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
   });
 }
 
+// Bug PCAR-99: from 900px, where the bar is one row, the pickup time showed only part of its date and time. The browser
+// draws the date and time of the field in the language of the browser, not of the page (USR-HOME01.26), so each page
+// opens in a browser of its language.
+const BROWSER_LOCALES = {
+  en: 'en-US',
+  vi: 'vi-VN',
+  ko: 'ko-KR',
+  zh: 'zh-CN',
+  ja: 'ja-JP',
+  fr: 'fr-FR',
+} as const;
+const ONE_ROW_WIDTHS = [900, 1440] as const;
+
+/**
+ * The width the pickup time takes, and the width its date and time need as the browser draws them now. The needed
+ * width is that of a copy of the field sized by its content: by `field-sizing: content` in Chromium and WebKit, and by
+ * the auto width in Firefox, which has no field-sizing and sizes its date and time box by its content already.
+ */
+const pickupFit = (pickup: Locator) =>
+  pickup.evaluate((input: HTMLInputElement) => {
+    const copy = input.cloneNode() as HTMLInputElement;
+    copy.value = input.value;
+    copy.removeAttribute('id');
+    copy.style.cssText =
+      'field-sizing: content; width: auto; min-width: 0; position: absolute; visibility: hidden';
+    input.parentElement?.append(copy);
+    const needed = Math.ceil(copy.getBoundingClientRect().width);
+    copy.remove();
+    return { value: input.value, width: input.clientWidth, needed };
+  });
+
+for (const engine of Object.keys(ENGINES) as Engine[]) {
+  test.describe(`AC12 ${engine} pickup time @local`, () => {
+    test.describe.configure({ timeout: 240_000 });
+
+    for (const width of ONE_ROW_WIDTHS) {
+      test(`AC12 ${engine} shows the whole pickup date and time at ${width}px, empty and filled, in every language`, async ({}, testInfo) => {
+        const browser = await ENGINES[engine].launch();
+        try {
+          const { baseURL, httpCredentials } = testInfo.project.use;
+          const cut: string[] = [];
+          for (const [language, locale] of Object.entries(BROWSER_LOCALES)) {
+            const context = await newEngineContext(browser, {
+              viewport: { width, height: DESKTOP.height },
+              locale,
+              ...(baseURL ? { baseURL } : {}),
+              ...(httpCredentials ? { httpCredentials } : {}),
+            });
+            try {
+              const page = await context.newPage();
+              await openHome(page, `/${language}`, 90_000);
+              const pickup = anyBar(page).locator('input[type="datetime-local"]');
+
+              const empty = await pickupFit(pickup);
+              await pickup.fill(`${vietnamTime(24 * 60).slice(0, 10)}T17:13`);
+              const filled = await pickupFit(pickup);
+
+              for (const fit of [empty, filled]) {
+                if (fit.width < fit.needed) {
+                  cut.push(
+                    `/${language} (${locale}) "${fit.value}": ${fit.width}px of ${fit.needed}px`,
+                  );
+                }
+              }
+            } finally {
+              await context.close();
+            }
+          }
+          expect(cut).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      });
+    }
+  });
+}
+
+// From 900px the column of the pickup time is as wide as its field, and its error sits under the field in that column:
+// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26).
+for (const width of ONE_ROW_WIDTHS) {
+  test.describe(`AC12 at ${width}px`, () => {
+    test.use({ viewport: { width, height: DESKTOP.height } });
+
+    test(`AC12 keeps the widths of the fields at ${width}px when the error of the pickup time shows`, async ({
+      page,
+    }) => {
+      await openHome(page);
+      const bar = messageBar(page);
+      const fields = bar.locator('.ld-search__field');
+      const widths = () =>
+        fields.evaluateAll((all) =>
+          all.map((field) => Math.round(field.getBoundingClientRect().width)),
+        );
+      await bar.getByLabel('Pickup time (VN time)').fill(vietnamTime(-60));
+      const before = await widths();
+
+      await bar.getByRole('button', { name: /Message on WhatsApp/ }).click();
+      await expect(pickupError(page)).toBeVisible();
+
+      expect(await widths()).toEqual(before);
+    });
+  });
+}
+
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
 const PORTS = STUB_SITE_PORTS.messageBar;
 const WEB_URL = `http://localhost:${PORTS.web}`;

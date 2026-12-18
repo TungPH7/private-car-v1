@@ -22,6 +22,8 @@ export interface EngineContextOptions {
   viewport: ViewportSize;
   baseURL?: string;
   httpCredentials?: HTTPCredentials;
+  /** The language of the browser, such as ko-KR: the date and time fields draw their values in it. */
+  locale?: string;
 }
 
 /**
@@ -36,12 +38,13 @@ export interface EngineContextOptions {
  */
 export async function newEngineContext(
   browser: Browser,
-  { viewport, baseURL, httpCredentials }: EngineContextOptions,
+  { viewport, baseURL, httpCredentials, locale }: EngineContextOptions,
 ): Promise<BrowserContext> {
   const origin = httpCredentials?.origin;
   const context = await browser.newContext({
     viewport,
     ...(baseURL ? { baseURL } : {}),
+    ...(locale ? { locale } : {}),
     ...(httpCredentials && !origin ? { httpCredentials } : {}),
   });
   await stubGoogle(context);
