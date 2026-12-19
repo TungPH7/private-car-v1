@@ -34,7 +34,7 @@ Ngoài phạm vi, theo Epic:
 - tour trên thanh nhắn tin của trang chủ: thanh đó giữ nguyên, chỉ gợi ý tuyến;
 - đội xe và tài xế (F06): Epic riêng.
 
-Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC, và của Q1–Q6 của `design.md`. Các quyết định đó nằm dưới story liên quan và ở mục Quyết định chung, có ghi mã câu hỏi; mã của `design.md` ghi rõ "của `design.md`".
+Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC, của Q1–Q6 của `design.md`, và của Q7–Q9 của seo. Các quyết định đó nằm dưới story liên quan và ở mục Quyết định chung, có ghi mã câu hỏi; mã của `design.md` ghi rõ "của `design.md`", và mã của seo ghi rõ "của seo".
 
 ### Thuật ngữ
 
@@ -135,6 +135,7 @@ Quyết định:
 - **Giá gồm và không gồm** soạn riêng cho từng tour ở từng ngôn ngữ, như tuyến.
 - **Form WhatsApp:** ô Ngày, Số khách, Loại xe và nút "Message on WhatsApp". Ô Loại xe chỉ có các loại xe mà tour có giá, và chọn sẵn loại đầu tiên (4 chỗ trước 7 chỗ). ux đặt vị trí của form trên điện thoại và desktop.
 - Trang vẫn có các nút liên hệ đã có, như trang tuyến.
+- **Tour khác cùng thành phố** (Q7 của seo; bạn đồng ý ngày 2026-12-19): cuối nội dung, trước dải kêu gọi, trang có khối "More day trips from {city}" (vi "Các tour khác từ {thành phố}"), với tối đa 3 tour khác hiện ở ngôn ngữ trang và có cùng thành phố xuất phát, theo thứ tự của admin. Thẻ là thẻ của danh sách tour, với tên tour là H3. Không có tour nào như vậy thì không có khối, kể cả H2. Chữ và luật SEO của khối ở quyết định "Link ngang giữa các tour" của mục SEO; ux đặt khối ở `design.md`.
 - **Đo trong CI** (Q6; bạn đồng ý ngày 2026-12-19): trang tour vào các trang đo của CI với ngưỡng của trang tuyến, LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52), vì ảnh bìa cũng là LCP của trang tour. Mọi ngưỡng khác giữ như AC39 của PCAR-8 (AC10).
 
 Tiêu chí:
@@ -183,6 +184,11 @@ Tiêu chí:
 
   Tour Ẩn, bản Nháp và slug cũ không có trong sitemap. Given bản `en` Đã đăng của một tour, When bạn đổi slug của nó và lưu, Then trong 30 giây URL cũ trả 308 tới URL mới, và sitemap chỉ có slug mới.
 - AC10: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then các trang đo có thêm một trang tour ở `/en`, với dữ liệu của stub api, ở mobile và desktop, với ngưỡng của trang tuyến: LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52; quyết định "Đo trong CI"), và mọi ngưỡng khác như AC39 của PCAR-8.
+- AC21: Given 5 tour xuất phát từ Huế hiện ở `/en`, theo thứ tự của admin: "Hue City Tour – 3 Sites", "Hue City Tour – 4 Sites", "Hue City Tour – 5 Sites", "DMZ Tour from Hue" và "Khe Sanh Combat Base Tour from Hue", When mở trang `/en` của "Hue City Tour – 3 Sites", Then cuối nội dung, trước dải kêu gọi, có khối với H2 "More day trips from Hue" và đúng 3 thẻ, theo thứ tự: "Hue City Tour – 4 Sites", "Hue City Tour – 5 Sites", "DMZ Tour from Hue". Mỗi thẻ:
+  - có ảnh bìa hay dải màu `ld-photo`, tên tour, thành phố xuất phát và thời lượng, và giá của từng loại xe có giá, như thẻ của AC1;
+  - có tên tour là H3, và là link tới trang tour đó ở ngôn ngữ trang, với chữ link là tên tour.
+
+  When mở trang `/vi` của tour đó, Then H2 là "Các tour khác từ Huế". Khối có trong HTML của response mà không chạy JS. Given tour không có tour nào khác hiện ở ngôn ngữ trang và có cùng thành phố xuất phát, như tour Đà Nẵng duy nhất còn lại khi tour Đà Nẵng kia đang Ẩn, When mở trang của nó, Then trang không có khối đó, kể cả H2.
 
 ### Story: Trang thuê xe theo giờ
 
@@ -309,14 +315,16 @@ Quyết định:
 - Ảnh thử là ảnh giữ chỗ tự tạo, như PCAR-52; không dùng ảnh của hue-car-tours hay ảnh có bản quyền của ai. Chữ của 6 ngôn ngữ dịch bằng AI.
 - Giá của 5 tour Huế lấy từ `scripts/content/seed-tours.ts` của hue-car-tours, commit ngày 2026-10-07. Giá trên huecartours.com có thể đã đổi sau đó trong CMS của nó; bạn sửa trên admin của Development nếu cần. Giá của tour Đà Nẵng, Hội An và của các gói theo giờ là giá tạm, số tròn, để bạn sửa sau.
 - Lịch trình của mỗi tour theo mẫu: "08:00 · Đón tại khách sạn" (chữ tự do), các Địa điểm của bảng dưới, "Ăn trưa" (chữ tự do) với tour cả ngày, rồi giờ về khách sạn (chữ tự do). Các Địa điểm mới đi vào danh mục Địa điểm; một số có ảnh thử, một số không.
+- Tour xếp trên web theo thứ tự của bảng dưới.
+- **Tên tour** (Q8 của seo; bạn đồng ý ngày 2026-12-19): theo bảng "Ví dụ" của USR-TRIP02 ở mục SEO. Hai tour DMZ và Khe Sanh dùng tên mới, "Tour DMZ từ Huế" và "Tour căn cứ Khe Sanh từ Huế", không dùng tên của hue-car-tours, vì tên tour là H1 và là chữ link ở footer, và khách tìm "DMZ tour from Hue". Ba tour Huế City Tour giữ tên như AC6. Tên thật do bạn đặt ở admin khi nhập.
 
 | Tour | Xuất phát | Địa điểm của lịch trình | Giá 4 chỗ | Giá 7 chỗ | Ghi chú |
 |---|---|---|---|---|---|
 | Huế City Tour – 3 điểm | Huế | Đại Nội, chùa Thiên Mụ, lăng Khải Định | 700.000 ₫ | 800.000 ₫ | |
 | Huế City Tour – 4 điểm | Huế | thêm lăng Tự Đức | 850.000 ₫ | 950.000 ₫ | |
 | Huế City Tour – 5 điểm | Huế | thêm lăng Minh Mạng | 1.000.000 ₫ | 1.100.000 ₫ | |
-| Huế – DMZ – Huế | Huế | cầu Hiền Lương, địa đạo Vịnh Mốc | 1.750.000 ₫ | 1.950.000 ₫ | |
-| Huế – Khe Sanh – Huế | Huế | cầu Hiền Lương, địa đạo Vịnh Mốc, căn cứ Khe Sanh | 2.150.000 ₫ | 2.350.000 ₫ | |
+| Tour DMZ từ Huế (en: DMZ Tour from Hue) | Huế | cầu Hiền Lương, địa đạo Vịnh Mốc | 1.750.000 ₫ | 1.950.000 ₫ | tên trên hue-car-tours: Huế – DMZ – Huế |
+| Tour căn cứ Khe Sanh từ Huế (en: Khe Sanh Combat Base Tour from Hue) | Huế | cầu Hiền Lương, địa đạo Vịnh Mốc, căn cứ Khe Sanh | 2.150.000 ₫ | 2.350.000 ₫ | tên trên hue-car-tours: Huế – Khe Sanh – Huế |
 | Thánh địa Mỹ Sơn | Hội An | thánh địa Mỹ Sơn | 1.000.000 ₫ | 1.200.000 ₫ | bản `vi` là Nháp |
 | Bà Nà Hills | Đà Nẵng | Bà Nà Hills | 1.000.000 ₫ | 1.200.000 ₫ | Ẩn |
 | Ngũ Hành Sơn | Đà Nẵng | Ngũ Hành Sơn (đã có) | 600.000 ₫ | không có | |
@@ -330,7 +338,7 @@ Gói thuê theo giờ thử (Q2):
 
 Tiêu chí:
 
-- AC20: Given Development, When mở web và admin, Then có dữ liệu thử của hai bảng trên, Đã đăng ở 6 ngôn ngữ trừ chỗ bảng ghi khác, đủ để kiểm mọi tiêu chí của Epic: dòng lịch trình là Địa điểm có ảnh, Địa điểm chưa có ảnh và chữ tự do; tour chỉ có giá 4 chỗ; tour Ẩn; tour chưa có bản `vi` Đã đăng; và hai gói thuê theo giờ. Staging và Production không có tour hay gói nào.
+- AC20: Given Development, When mở web và admin, Then có dữ liệu thử của hai bảng trên, Đã đăng ở 6 ngôn ngữ trừ chỗ bảng ghi khác, đủ để kiểm mọi tiêu chí của Epic: dòng lịch trình là Địa điểm có ảnh, Địa điểm chưa có ảnh và chữ tự do; tour chỉ có giá 4 chỗ; tour Ẩn; tour chưa có bản `vi` Đã đăng; thành phố có hơn 3 tour khác cùng xuất phát (Huế) và tour không có tour hiện nào khác cùng thành phố (AC21); và hai gói thuê theo giờ. Tên tour theo quyết định "Tên tour" ở trên: trang tour DMZ có H1 "DMZ Tour from Hue" ở `/en` và "Tour DMZ từ Huế" ở `/vi`, trang tour Khe Sanh có H1 "Khe Sanh Combat Base Tour from Hue" ở `/en` và "Tour căn cứ Khe Sanh từ Huế" ở `/vi`. Staging và Production không có tour hay gói nào.
 
 ### Non-functional requirements
 
@@ -508,7 +516,8 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 - **Unit test,** viết theo TDD cho mỗi Story:
   - hàm dựng hai tin: mỗi ngôn ngữ, ô Ngày trống, 1 khách, tour chưa có bản `en` Đã đăng;
   - các loại xe của ô Loại xe theo giá của tour hay của gói;
-  - cách viết thời lượng, tên gói và giá theo ngôn ngữ, gồm USD hai chữ số thập phân của giá vượt km, với cùng bộ ví dụ ở web và test (quyết định Giá).
+  - cách viết thời lượng, tên gói và giá theo ngôn ngữ, gồm USD hai chữ số thập phân của giá vượt km, với cùng bộ ví dụ ở web và test (quyết định Giá);
+  - các tour của khối "More day trips from {city}" (AC21): cùng thành phố xuất phát, bỏ tour đang xem, tối đa 3, theo thứ tự của admin; không còn tour nào thì không có khối.
 - **Integration test của api,** với Postgres:
   - thêm, sửa, ẩn và sắp thứ tự tour; lưu bảng gói thuê theo giờ;
   - `UNIQUE (locale, slug)` của tour, và 308 của slug cũ;
@@ -519,7 +528,8 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 - **E2E,** Playwright, một test cho mỗi AC, tên bắt đầu bằng mã AC:
   - hai form WhatsApp của AC13 chạy trên Chromium, Firefox và WebKit; các AC khác chạy trên Chromium, trừ khi sa mở rộng trong plan;
   - test mở WhatsApp bắt tab mới và đọc URL của nó, không mở wa.me thật;
-  - test SEO đọc HTML của response (AC8, AC9, AC11);
+  - test SEO đọc HTML của response (AC8, AC9, AC11, AC21);
+  - AC21 dùng dữ liệu thử của AC20: trang tour Huế City Tour 3 điểm có 3 thẻ ở `/en` và `/vi`; trang tour Mỹ Sơn, tour hiện duy nhất từ Hội An, và trang tour Ngũ Hành Sơn, khi tour Bà Nà Hills Ẩn, không có khối;
   - test analytics chặn và đọc request tới Google như PCAR-52 (AC7, AC12).
 - **E2E của PCAR-52 mà Epic này đổi hành vi** được sửa trong item làm thay đổi đó: menu chính chỉ có "Routes" (AC15 của PCAR-52), sidebar của admin (AC38 của PCAR-52), xóa địa điểm (AC37 của PCAR-52), và sitemap (AC29 của PCAR-52).
 - **Accessibility:** axe qua `@axe-core/playwright` (AC13).
@@ -551,7 +561,7 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 
 - **Cổng ①:** bạn duyệt `spec.md`, có mục Non-functional requirements của sa và mục SEO của seo, cùng `design.md`.
 - **Cổng ②:** bạn duyệt `plan.md`, với khoảng 6–10 item, và mức heavy hay effort xhigh chỉ ở việc mà sai thì mất tiền, lộ bảo mật hay hỏng dữ liệu đang có.
-- Mọi Story và Task của Epic Done theo DoD, và E2E của AC1–AC20 pass.
+- Mọi Story và Task của Epic Done theo DoD, và E2E của AC1–AC21 pass.
 - **Trên Development, với dữ liệu thử:**
   - danh sách tour, trang tour và trang thuê theo giờ hiện ở 6 ngôn ngữ, và hai form mở WhatsApp với tin đúng;
   - bạn đổi giá, ẩn một tour hay sửa một gói trên admin, và web đổi theo trong 30 giây.
@@ -995,10 +1005,10 @@ Cũng ngày đó, bạn đồng ý mọi đề xuất của Q1–Q6 của `desig
 - Câu Q5 của `design.md` (dòng chữ tự do cần chữ ở ít nhất một ngôn ngữ, kể cả bản Nháp; bản Đã đăng cần chữ ở ngôn ngữ của nó): quyết định "Dòng chữ tự do" của story Tour trong admin, và AC16.
 - Câu Q6 của `design.md` (link thuê theo giờ vẫn có ở danh sách tour trống khi đã có gói): story Danh sách tour, và AC2.
 
-Cũng ngày 2026-12-19, bạn đồng ý mọi đề xuất của seo cho ba câu của mục SEO. Các quyết định nằm ở mục SEO, phần "Chung cho các trang của Epic này":
+Cũng ngày 2026-12-19, bạn đồng ý mọi đề xuất của Q7–Q9 của seo. Các quyết định nằm ở mục SEO, phần "Chung cho các trang của Epic này", và ở các chỗ dưới đây:
 
-- Link ngang giữa các tour cùng thành phố: khối "More day trips from {city}" ở trang tour. Còn phải sửa, do ux (thêm khối vào USR-TRIP02 của `design.md`) và ba (một AC, và Testing Strategy).
-- Tên tour của dữ liệu thử: dùng tên ở bảng "Ví dụ" của USR-TRIP02 cho hai tour DMZ và Khe Sanh. Còn phải sửa, do ba: bảng "Dữ liệu thử" và AC20.
-- Số lượt tìm kiếm: vẫn "chưa có số liệu"; bạn gửi số khi có, và seo sửa mục SEO.
+- Câu Q7 của seo (link ngang giữa các tour cùng thành phố): quyết định "Tour khác cùng thành phố" của story Trang của một tour, AC21 mới, unit test và E2E của Testing Strategy. ux thêm khối vào USR-TRIP02 của `design.md`, và sa xem lại NFR của khối, theo comment `Cần ux:` và `Cần sa:` của ba trên PCAR-104.
+- Câu Q8 của seo (tên tour của dữ liệu thử): quyết định "Tên tour" của mục Dữ liệu thử, bảng của mục đó, và AC20. Các bảng của mục SEO vẫn gọi hai tour này bằng tên của hue-car-tours, ghi ở cột Ghi chú của bảng Dữ liệu thử.
+- Câu Q9 của seo (số lượt tìm kiếm): vẫn "chưa có số liệu"; bạn gửi số khi có, và seo sửa mục SEO. Câu này không đổi AC nào.
 
-Không AC nào đổi số.
+AC20 đổi chữ, giữ số. AC21 là AC mới, số kế tiếp của Epic; không AC nào đổi số hay bị bỏ.
