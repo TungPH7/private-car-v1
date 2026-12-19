@@ -34,7 +34,7 @@ Ngoài phạm vi, theo Epic:
 - tour trên thanh nhắn tin của trang chủ: thanh đó giữ nguyên, chỉ gợi ý tuyến;
 - đội xe và tài xế (F06): Epic riêng.
 
-Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC. Các quyết định đó nằm dưới story liên quan và ở mục Quyết định chung, có ghi mã câu hỏi.
+Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC, và của Q1–Q6 của `design.md`. Các quyết định đó nằm dưới story liên quan và ở mục Quyết định chung, có ghi mã câu hỏi; mã của `design.md` ghi rõ "của `design.md`".
 
 ### Thuật ngữ
 
@@ -49,11 +49,12 @@ Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC. C
   - ảnh trên AWS S3 và đường dẫn ảnh của web;
   - danh mục Địa điểm của admin;
   - bảng bản dịch theo ADR-0005, và hai loại xe 4 và 7 chỗ của `app.vehicle_types`;
-  - giá VND kèm USD theo tỷ giá của admin, như AC24 và AC25 của PCAR-52;
+  - giá VND kèm USD theo tỷ giá của admin, như AC24 và AC25 của PCAR-52, với một ngoại lệ ở quyết định Giá;
   - làm mới web trong 30 giây sau mỗi lần lưu;
   - mẫu danh sách và form của admin Tuyến xe;
   - các khối của trang tuyến (thẻ giá, giá gồm và không gồm, điểm dừng, nút liên hệ), và hàm dựng tin của thanh nhắn tin.
 - **Giá:** như tuyến, mỗi tour hay mỗi gói có tối đa hai giá, mỗi giá để trống được; loại xe nào không có giá thì web không hiện, không có "0 ₫" hay "Liên hệ". "Hợp cho tối đa 3 khách" với xe 4 chỗ và "6 khách" với xe 7 chỗ, như trang tuyến.
+  - **USD của giá mỗi km vượt** (Q4 của `design.md`; bạn đồng ý ngày 2026-12-19): dưới 10 đô thì có hai chữ số thập phân, làm tròn nửa lên, số viết theo quy ước của ngôn ngữ trang. Với tỷ giá 26.000 ₫ cho 1 USD, 8.000 ₫ mỗi km là `~$0.31` ở `/en` và `~$0,31` ở `/vi`, vì tròn tới đô thì thành 0 đô. Mọi giá khác, kể cả giá mỗi giờ vượt, tròn tới đô như AC24 của PCAR-52.
 - **Đường dẫn** (Q3; bạn đồng ý ngày 2026-12-19):
   - `/{locale}/day-trips` cho danh sách, `/{locale}/day-trips/{slug}` cho trang tour, và `/{locale}/hourly-car-hire` cho trang thuê theo giờ; segment giữ nguyên ở 6 ngôn ngữ;
   - slug của tour theo quy tắc slug của tuyến (ADR-0005), duy nhất trong các tour cùng ngôn ngữ; đổi slug của một bản Đã đăng thì URL cũ chuyển 308 tới URL mới, như tuyến (ADR-0004);
@@ -93,7 +94,7 @@ Là khách, tôi muốn xem danh sách tour trong ngày với giá xe 4 và 7 ch
 Quyết định:
 
 - Tour xếp theo thứ tự bạn đặt trong admin; không có bộ lọc hay phân trang.
-- Danh sách có link tới trang thuê xe theo giờ khi có ít nhất một gói.
+- Danh sách có link tới trang thuê xe theo giờ khi có ít nhất một gói, kể cả khi chưa có tour nào hiện: link đó nằm dưới câu báo chưa có tour (Q6 của `design.md`; bạn đồng ý ngày 2026-12-19).
 - Ngôn ngữ chưa có tour hiện nào thì làm như danh sách tuyến ở AC14 của PCAR-52.
 - **Menu và footer** (Q3; bạn đồng ý ngày 2026-12-19):
   - menu chính của header desktop và menu mobile có mục "Day trips", ngay sau "Routes";
@@ -114,7 +115,7 @@ Tiêu chí:
   - trang có `noindex, follow`, không có trong sitemap, và không có trong hreflang của danh sách tour ở các ngôn ngữ khác;
   - footer không có cột "Popular day trips".
 
-  When tour đầu tiên hiện ở ngôn ngữ đó, Then trong 30 giây trang theo cờ lập chỉ mục như mọi trang, và có trong sitemap và hreflang.
+  Given có ít nhất một gói thuê theo giờ, Then trang có link tới `/{locale}/hourly-car-hire` dưới câu báo chưa có tour; không có gói nào thì không có link đó. When tour đầu tiên hiện ở ngôn ngữ đó, Then trong 30 giây trang theo cờ lập chỉ mục như mọi trang, và có trong sitemap và hreflang.
 - AC3: Given một trang bất kỳ của web, When trang render, Then:
   - menu chính của header desktop (từ 900 px) và menu mobile có mục "Day trips" ngay sau "Routes", chữ theo ngôn ngữ trang, trỏ `/{locale}/day-trips`;
   - mục đó có `aria-current="page"` ở danh sách tour, ở trang tour và ở trang thuê theo giờ;
@@ -204,6 +205,7 @@ Tiêu chí:
 - AC11: Given có gói 4 giờ, 50 km, với giá 4 chỗ, giá 7 chỗ, giá vượt giờ và giá vượt km, và gói 8 giờ, 100 km, chỉ có giá 4 chỗ, When mở `/{locale}/hourly-car-hire` ở điện thoại 390 px, Then:
   - các gói hiện theo thứ tự của admin; mỗi gói có số giờ, giới hạn km, và với mỗi loại xe có giá: giá VND và USD, cùng giá mỗi giờ vượt và mỗi km vượt khi có;
   - gói 8 giờ không có ô hay dòng trống nào của xe 7 chỗ;
+  - với tỷ giá 26.000 ₫ cho 1 USD, giá vượt km 8.000 ₫ hiện `~$0.31` ở `/en` và `~$0,31` ở `/vi`, còn giá vượt giờ 150.000 ₫ hiện `~$6`, tròn tới đô (quyết định Giá);
   - trang có khu vực phục vụ, câu "khách tự chọn đi đâu trong khu vực", giá gồm và giá không gồm;
   - tất cả có trong HTML của response mà không chạy JS;
   - HTML có `<html lang>`, title, meta description, canonical, và hreflang tới 6 ngôn ngữ cùng `x-default`, theo mục SEO.
@@ -247,6 +249,7 @@ Quyết định:
   - trạng thái Hiện hay Ẩn, và thứ tự trên web.
 - **Mỗi ngôn ngữ có một bản dịch,** gồm slug, tên tour (H1 của trang), title, meta description, đoạn giới thiệu, giá gồm, giá không gồm, chữ của các dòng lịch trình tự do, và trạng thái Nháp hay Đã đăng.
   - Bản Đã đăng cần slug, tên tour, title, meta description, và chữ của mọi dòng tự do. Bản Nháp lưu được khi còn thiếu chúng.
+  - **Dòng chữ tự do** (Q5 của `design.md`; bạn đồng ý ngày 2026-12-19) cần chữ ở ít nhất một ngôn ngữ, bản Nháp hay Đã đăng. Khi đã có, bản Nháp của ngôn ngữ khác lưu được mà thiếu chữ của dòng đó.
   - seo nêu giới hạn độ dài và hướng dẫn nhập ở mục SEO.
 - Tour mới ở trạng thái Ẩn. Admin không xóa tour: bạn Ẩn tour thay cho xóa, như tuyến, để URL đã lập chỉ mục không mất bản ghi.
 - Địa điểm đang là thành phố xuất phát hay một dòng lịch trình của tour thì không xóa được, như AC37 của PCAR-52 với tuyến.
@@ -263,12 +266,12 @@ Tiêu chí:
 - AC16: Given trang thêm hay sửa tour, When lưu với một trong các lỗi sau, Then ô sai báo lỗi bằng ngôn ngữ của admin, và không gì được lưu:
   - thiếu thành phố xuất phát hay thời lượng, hay thời lượng ngoài 1 tới 1.440 phút;
   - giá không phải số nguyên từ 1.000 tới 100.000.000 ₫, hay tour Hiện mà không có giá nào;
-  - dòng lịch trình không có Địa điểm hay chữ, hay giờ không đúng dạng HH:MM;
+  - dòng lịch trình loại Địa điểm mà chưa chọn địa điểm, dòng loại chữ tự do mà không ngôn ngữ nào có chữ, kể cả các bản Nháp, hay giờ không đúng dạng HH:MM;
   - slug có ký tự khác chữ thường không dấu, số và gạch ngang, hay trùng slug của một tour khác ở cùng ngôn ngữ;
   - bản Đã đăng thiếu slug, tên tour, title, meta description, hay chữ của một dòng tự do;
   - ảnh bị từ chối theo luật ảnh của AC41 của PCAR-52.
 
-  Given bản Đã đăng để trống đoạn giới thiệu, giá gồm và giá không gồm, và tour Hiện chưa có ảnh bìa, When lưu, Then admin lưu được, không ô nào báo lỗi.
+  Given bản Đã đăng để trống đoạn giới thiệu, giá gồm và giá không gồm, và tour Hiện chưa có ảnh bìa, When lưu, Then admin lưu được, không ô nào báo lỗi. Given dòng chữ tự do có chữ ở bản `en` Đã đăng, và bản `vi` Nháp để trống chữ của dòng đó, When lưu, Then admin lưu được; When chuyển bản `vi` sang Đã đăng và lưu, Then ô chữ của dòng đó ở bản `vi` báo lỗi.
 - AC17: Given một Địa điểm là thành phố xuất phát hay một dòng lịch trình của một tour, When bấm xóa nó ở trang Địa điểm, Then admin không xóa, và nêu tên các tour cùng các tuyến đang dùng nó. When bạn sửa tên địa điểm đó và lưu, Then trong 30 giây trang tour hiện tên mới.
 - AC18: Given yêu cầu ghi tour hay gói thuê theo giờ gửi tới api, When api nhận, Then:
   - không có token đăng nhập của admin: trả 401, và không gì đổi;
@@ -367,7 +370,7 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 - **Unit test,** viết theo TDD cho mỗi Story:
   - hàm dựng hai tin: mỗi ngôn ngữ, ô Ngày trống, 1 khách, tour chưa có bản `en` Đã đăng;
   - các loại xe của ô Loại xe theo giá của tour hay của gói;
-  - cách viết thời lượng, tên gói và giá theo ngôn ngữ.
+  - cách viết thời lượng, tên gói và giá theo ngôn ngữ, gồm USD hai chữ số thập phân của giá vượt km, với cùng bộ ví dụ ở web và test (quyết định Giá).
 - **Integration test của api,** với Postgres:
   - thêm, sửa, ẩn và sắp thứ tự tour; lưu bảng gói thuê theo giờ;
   - `UNIQUE (locale, slug)` của tour, và 308 của slug cũ;
@@ -419,9 +422,15 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và không AC nào đổi:
+Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và các câu đó không đổi AC nào:
 
 - Câu Q1 (một bảng giá thuê theo giờ chung cho ba thành phố) và câu Q2 (gói và giá nhập trên admin, số tạm cho dữ liệu thử, chữ giá gồm và không gồm của trang): story Trang thuê xe theo giờ, và bảng "Gói thuê theo giờ thử" của mục Dữ liệu thử.
 - Câu Q3 (mục menu "Day trips" và các đường dẫn): quyết định "Đường dẫn" của mục Quyết định chung, và quyết định "Menu và footer" của story Danh sách tour. seo vẫn xác nhận theo từ khóa ở mục SEO trước cổng ①.
 - Câu Q4 (dòng lịch trình là một Địa điểm hay chữ tự do, giờ không bắt buộc) và câu Q5 (thành phố xuất phát, "Đón tại khách sạn ở {thành phố}"): story Trang của một tour, và story Tour trong admin.
 - Câu Q6 (ngưỡng LCP của trang tuyến cho trang tour trong CI): quyết định "Đo trong CI" của story Trang của một tour, và AC10.
+
+Cũng ngày đó, bạn đồng ý mọi đề xuất của Q1–Q6 của `design.md`. Câu Q1–Q3 của nó chỉ đổi thiết kế. Theo comment `Cần ba:` của ux trên PCAR-104, ba câu còn lại thêm điều SPEC chưa nói, nên ba AC đổi chữ, giữ số:
+
+- Câu Q4 của `design.md` (USD của giá mỗi km vượt có hai chữ số thập phân khi dưới 10 đô): quyết định Giá của mục Quyết định chung, AC11, và unit test của Testing Strategy.
+- Câu Q5 của `design.md` (dòng chữ tự do cần chữ ở ít nhất một ngôn ngữ, kể cả bản Nháp; bản Đã đăng cần chữ ở ngôn ngữ của nó): quyết định "Dòng chữ tự do" của story Tour trong admin, và AC16.
+- Câu Q6 của `design.md` (link thuê theo giờ vẫn có ở danh sách tour trống khi đã có gói): story Danh sách tour, và AC2.
