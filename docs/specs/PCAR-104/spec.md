@@ -332,9 +332,147 @@ Tiêu chí:
 
 - AC20: Given Development, When mở web và admin, Then có dữ liệu thử của hai bảng trên, Đã đăng ở 6 ngôn ngữ trừ chỗ bảng ghi khác, đủ để kiểm mọi tiêu chí của Epic: dòng lịch trình là Địa điểm có ảnh, Địa điểm chưa có ảnh và chữ tự do; tour chỉ có giá 4 chỗ; tour Ẩn; tour chưa có bản `vi` Đã đăng; và hai gói thuê theo giờ. Staging và Production không có tour hay gói nào.
 
+### Non-functional requirements
+
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này. Mục này chỉ ghi điều khác hay điều thêm so với PCAR-52; NFR của PCAR-8 và của PCAR-52 vẫn áp cho mọi item, và ghi rõ "của PCAR-8" hay "của PCAR-52" khi được nhắc. Check chặn trong CI vẫn là AC39–AC41 của PCAR-8, với trang tour mới của AC10. Plan nói cách làm ở cổng ②.
+
+#### Performance
+
+- NFR1. **Trang không chờ api** (NFR1 của PCAR-52).
+  - Danh sách tour, trang tour, trang thuê theo giờ, sitemap, và phần tour của mọi trang (cột "Popular day trips" của footer, link tới trang thuê theo giờ) đọc dữ liệu qua hàm `'use cache'` có tag, như tuyến. HTML ra khỏi server trong ≤ 200 ms ở p95, đo tại container. Cache tự hết sau 15 phút làm lưới đỡ.
+  - Footer của mọi trang đọc cùng danh sách tour đã cache của ngôn ngữ trang mà danh sách tour dùng, nên không trang nào gọi api thêm cho footer.
+  - Trang tour lấy đủ dữ liệu của nó trong một lần gọi api, như trang tuyến: tour, giá, lịch trình cùng tên, mô tả ngắn và ảnh của các Địa điểm, tên tiếng Anh cho dòng tóm tắt, và slug của các ngôn ngữ khác.
+  - Mục "Day trips" của menu và cột "Popular day trips" là HTML của server, nên không thêm JS cho trang nào, và các trang đo đã có giữ mọi ngưỡng.
+- NFR2. **Web đổi trong 30 giây** (AC2, AC9, AC14, AC15, AC17, AC19; NFR2 của PCAR-52).
+  - Mỗi API ghi của tour, thứ tự tour và gói thuê theo giờ, sau khi transaction commit, nhờ web làm mới như API ghi của tuyến.
+  - Lưu một Địa điểm hay tỷ giá cũng làm mới mọi trang có tour hay gói: trang tour hiện tên, mô tả và ảnh của địa điểm (AC17), và mọi giá USD của tour và gói tính theo tỷ giá mới.
+  - Plan chọn dùng lại tag `routes` hay thêm tag. Tag mới thì có trong danh sách cho phép của cả api và web (NFR12 của PCAR-8), và api gửi nó trong một lần gọi riêng, không chung với `routes`, cả lúc khởi động: webhook của web trả 400 cho cả request khi có một tag lạ, nên một bản web cũ, như sau rollback, vẫn làm mới tuyến.
+  - API ghi trả lời trong ≤ 1 giây ở p95, không tính xử lý ảnh của NFR7 của PCAR-52.
+- NFR3. **Khi api lỗi** (quyết định "Khi api lỗi"; NFR3 của PCAR-52).
+  - Web giữ bản tốt cuối cùng của danh sách tour mỗi ngôn ngữ, của từng trang tour và của các gói thuê theo giờ, như tuyến. Bản đó không hết hạn vì lỗi, và web hỏi lại api sau ≤ 60 giây. Bộ nhớ giữ tối đa 2.000 trang tour, như trang tuyến.
+  - Chưa lấy được bản nào, như ngay sau khi deploy web mà api đang tắt: danh sách tour, trang tour, trang thuê theo giờ và sitemap trả 500 có `noindex`, như danh sách tuyến.
+    - Trang thuê theo giờ không hiện trạng thái "chưa có gói" (USR-TRIP03.13) với mã 200 trong trường hợp này. Trạng thái đó có `noindex`, nên Google bỏ trang khỏi chỉ mục, còn một lỗi server ngắn thì Google giữ trang. Đây là chỗ USR-TRIP03.7 của `design.md` để sa chốt.
+  - Các trang khác vẫn trả 200, như AC25 của PCAR-8. Footer không có cột "Popular day trips" khi chưa có bản nào của danh sách tour. Danh sách tour không có link tới trang thuê theo giờ khi chưa có bản nào của các gói. Mục "Day trips" của menu luôn có, vì nó là link cố định (AC3).
+- NFR4. **Hai form WhatsApp không làm chậm trang** (AC6, AC10, AC12).
+  - Trang là HTML của server; chỉ form là client component. Không thêm thư viện. JS mà form thêm vào trang ≤ 10 KB sau nén, như thanh nhắn tin (NFR4 của PCAR-52). Hai form dùng chung code dựng tin, ô Ngày, ô Số khách và ô Loại xe, và dùng lại các hàm của `features/message-bar/model`.
+  - Client chỉ nhận chuỗi của tin ở ngôn ngữ trang, cộng chuỗi của dòng tóm tắt tiếng Anh, không nhận đủ 6 ngôn ngữ.
+  - Tên tour, `{tourEn}`, các gói và các loại xe có giá của từng gói đi cùng HTML. Trình duyệt không gọi api hay web nào để dựng tin.
+  - Ảnh bìa vẫn là LCP của trang tour. CLS vẫn 0: dòng lỗi của ô Ngày chỉ hiện sau khi bấm.
+- NFR5. **Ảnh trên web** (AC1, AC4, AC5; NFR5 của PCAR-52).
+  - Mỗi trang chỉ một ảnh có `fetchpriority="high"`: ảnh bìa của trang tour, hay ảnh của thẻ đầu ở danh sách tour.
+  - Ảnh của các dòng lịch trình lazy, với `sizes` theo cỡ hiện của chúng (96 px, và 72 px dưới 600 px), nên trình duyệt chỉ tải bản nhỏ.
+  - Ảnh LCP ≤ 120 KB ở bản mà Lighthouse mobile tải, như trang tuyến. Trang thuê theo giờ không có ảnh.
+- NFR6. **Số lượng.**
+  - Danh sách tour không phân trang vẫn đạt mọi ngưỡng với 60 tour, như danh sách tuyến (NFR6 của PCAR-52). Quá số đó, một Epic sau thêm phân trang.
+  - Xe chạy dọc lịch trình là CSS thuần, chỉ animate `transform`, và đứng yên khi máy giảm chuyển động (NFR7 của PCAR-8).
+- NFR7. **Đo trong CI** (AC10; NFR8 của PCAR-52).
+  - Stub api có một tour đủ các khối: hai giá, đoạn giới thiệu, giá gồm và không gồm, và lịch trình có dòng Địa điểm có ảnh, dòng Địa điểm chưa có ảnh và dòng chữ tự do. Stub đã có số WhatsApp, nên trang được đo cùng form.
+  - Ảnh bìa của tour đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, như ảnh bìa của tuyến được đo. Không dùng ảnh có bản quyền.
+  - Ngưỡng LCP của `/en/day-trips/<slug>` là ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, trong `PAGE_THRESHOLDS` của `apps/web/scripts/perf/lighthouse-config.cjs`, như trang tuyến. Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour như mọi trang, kể cả Performance 100 ở desktop.
+
+#### Security
+
+- NFR8. **API đọc công khai** (NFR9 của PCAR-52).
+  - `GET` dưới `/api/v1/`, không cần token. Tour: một ngôn ngữ mỗi lần. Gói: không theo ngôn ngữ, vì gói không có bản dịch.
+  - Chỉ trả tour Hiện có ít nhất một giá, và bản dịch Đã đăng; chữ của các dòng lịch trình tự do cũng chỉ của bản Đã đăng. Danh sách slug của các ngôn ngữ khác chỉ có bản Đã đăng.
+  - **Tên tiếng Anh của dòng tóm tắt** (`{tourEn}`) chỉ lấy từ bản `en` Đã đăng; không có bản đó thì api không trả tên tiếng Anh, và web dùng tên ở ngôn ngữ trang. Tên của bản `en` Nháp không rời api theo đường nào, kể cả qua trang `/vi`.
+  - Không trả trường của admin: trạng thái Nháp, tour Ẩn, `version`, `updated_by`.
+  - Slug và mã ngôn ngữ được kiểm định dạng trước khi truy vấn; ngôn ngữ phải có trong `app.locales`.
+- NFR9. **API ghi của admin** (AC18; NFR10 của PCAR-52).
+  - Dưới `/api/v1/admin/`, token như ADR-0001. Hai quyền mới, một cho tour và thứ tự tour, một cho gói thuê theo giờ, thêm bằng migration và gán cho vai trò `ADMIN`. Matcher của chúng đứng trước `/api/**`. Thiếu token là 401, thiếu quyền là 403, đều trả problem+json, và không gì đổi. Ảnh bìa tải lên qua API ảnh đã có, với quyền tải ảnh đã có. Plan đặt tên quyền.
+  - api kiểm mọi trường ở biên theo đúng luật của AC16 và AC19, dù admin đã kiểm, kể cả hai luật của dòng chữ tự do: có chữ ở ít nhất một ngôn ngữ, và có chữ ở mọi bản Đã đăng.
+  - Mỗi trường có giới hạn cứng. Admin đặt `maxlength` theo đó, nên bạn không gặp lỗi này khi nhập bình thường:
+
+    | Trường | Tối đa |
+    |---|---|
+    | Slug | 100 ký tự |
+    | Tên tour, title | 120 ký tự |
+    | Meta description | 320 ký tự |
+    | Đoạn giới thiệu | 5.000 ký tự |
+    | Giá gồm, giá không gồm | 30 dòng mỗi danh sách, 200 ký tự mỗi dòng |
+    | Chữ của một dòng lịch trình tự do | 120 ký tự mỗi ngôn ngữ (đề xuất của ADM-TRIP02.24) |
+    | Dòng lịch trình | 20 mỗi tour |
+    | Gói thuê theo giờ | 30 gói |
+
+    Khi đã có 30 gói, nút "Thêm gói" của ADM-TRIP03.5 khóa, kèm chữ "Đã đủ 30 gói", như "Đã đủ 20 dòng" của lịch trình (ADM-TRIP02.13). Số này cao hơn nhiều số gói thật, và giữ mỗi lần lưu cả bảng trong một cỡ có hạn.
+  - DB giữ lớp chặn thứ hai bằng CHECK: định dạng slug; khoảng của giá, thời lượng, số giờ và km; vị trí của dòng lịch trình từ 1 tới 20; mỗi dòng lịch trình có đúng một trong hai, một Địa điểm hay chữ tự do. Giá vượt nằm cùng dòng với giá trọn gói của cùng loại xe, và giá trọn gói `NOT NULL`, nên DB không giữ được giá vượt nào mà không có giá trọn gói.
+  - **Lưu đè** (NFR10 của PCAR-52):
+    - tour có `version`. Tour đã được lưu ở tab khác từ lúc bạn mở form thì api trả 409 và không ghi gì; admin báo "Tour này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại.";
+    - bảng gói lưu cả bảng một lần, nên cả bảng có một `version`. Bảng đã được lưu ở tab khác thì api trả 409, và không gói nào đổi; admin báo "Các gói đã được sửa ở nơi khác. Tải lại trang rồi sửa lại." Nhờ vậy một lần lưu không xóa mất gói vừa thêm ở tab khác;
+    - đổi thứ tự tour như đổi thứ tự tuyến: tập tour gửi lên khác tập trong DB, như khi một tour vừa được thêm ở tab khác, thì api trả 409.
+- NFR10. **Nội dung là chữ thuần** (NFR11 của PCAR-52): tên tour, đoạn giới thiệu, giá gồm và không gồm, và chữ của các dòng lịch trình hiện qua React như chữ thuần, không HTML hay Markdown, không `dangerouslySetInnerHTML`. JSON-LD của trang tour thoát ký tự `<`.
+- NFR11. **Link WhatsApp của hai form** (AC6, AC7, AC12; NFR12 của PCAR-52).
+  - Số lấy từ kênh WhatsApp của cấu hình, đã có CHECK E.164. Link là `https://wa.me/<số>?text=<tin>`, với tin qua `encodeURIComponent`. Tab mới mở bằng `window.open` với `noopener,noreferrer`, gọi ngay trong lần bấm, để trình duyệt không chặn nó.
+  - Form không có ô chữ tự do: mọi giá trị là lựa chọn (ngày, số khách từ 1 tới 20, loại xe, gói) hay dữ liệu của api (tên tour tối đa 120 ký tự). Link dài nhất, với tên tour CJK ở hai ngôn ngữ, vì vậy dưới 8 KB.
+  - **Form không bao giờ gửi tới server.** Form không có `action` tới web hay api. Trước khi JS tải, nút "Message on WhatsApp" là link tới `https://wa.me/<số>`, không có tin và không gửi sự kiện, như nút của thanh nhắn tin (NFR23 của PCAR-52). Nhờ vậy ngày và số khách không vào URL của trang hay log của server.
+  - Lựa chọn của khách không rời trình duyệt theo đường nào khác: không tới web, api, log, GA4 hay Google Ads (NFR20 của PCAR-8). `generate_lead` chỉ mang `lead_source` và `lead_location`. Plan đặt tên `lead_location` của hai form, và của các nút liên hệ mới của USR-TRIP01, USR-TRIP02 và USR-TRIP03.
+- NFR12. **Ảnh bìa của tour** (AC16; NFR13, NFR14 và NFR19 của PCAR-52): tải lên, kiểm, chuẩn hóa, lưu trên S3 và phục vụ qua đường dẫn ảnh của web như ảnh bìa của tuyến. Epic không thêm loại ảnh, giới hạn, bucket, biến môi trường hay nguồn nào của CSP.
+
+#### Data and retention
+
+- NFR13. **Lược đồ** (ADR-0005; NFR15 của PCAR-52). Plan chốt lược đồ.
+  - Gồm: bảng gốc và bảng bản dịch của tour; giá của tour theo mã loại xe; dòng lịch trình có thứ tự, và chữ của dòng tự do theo ngôn ngữ; bảng chuyển hướng slug của tour; gói thuê theo giờ có thứ tự; giá của gói theo mã loại xe, mỗi dòng có giá trọn gói, giá mỗi giờ vượt và giá mỗi km vượt; và `version` của bảng gói (NFR9).
+  - Giá theo mã loại xe của `app.vehicle_types`, như tuyến, để Epic 7 thêm loại xe mà không đổi hay xóa cột có sẵn.
+  - Tiền là số nguyên đồng, thời lượng là số phút. Giờ của dòng lịch trình là giờ treo tường ở Việt Nam, không có múi giờ, và không bị đổi ở api, web hay admin.
+  - Thành phố xuất phát và Địa điểm của dòng lịch trình trỏ tới `app.places` bằng khóa ngoại `ON DELETE RESTRICT`, lớp chặn thứ hai của AC17. Ảnh bìa trỏ tới `app.images` bằng khóa ngoại `ON DELETE RESTRICT`, như `routes.cover_image_id`, nên việc dọn ảnh không xóa được ảnh bìa đang dùng.
+  - Slug của tour duy nhất trong các tour cùng ngôn ngữ, tính cả slug cũ của tour (NFR18 của PCAR-52). Tour và tuyến nằm dưới hai đường dẫn khác nhau, nên một tour và một tuyến có thể cùng slug.
+- NFR14. **Migration chỉ thêm** (NFR16 của PCAR-52). Flyway từ V23: tạo bảng, thêm quyền; không đổi hay xóa bảng, cột, CHECK hay dòng nào có sẵn. Epic không bỏ gì, nên không có bước contract nào cho release sau. Bản trước vẫn chạy trên lược đồ mới trong lúc deployer chuyển bản, và sau một lần rollback:
+  - các bảng mới nằm yên, và web cũ không có trang tour;
+  - api cũ không biết tour. Xóa một Địa điểm mà tour dùng bị khóa ngoại chặn, và admin báo địa điểm đang được dùng, có thể không nêu tên tour; không gì mất;
+  - việc dọn ảnh của bản cũ không xóa ảnh bìa của tour: ảnh đó đã gắn, chưa thôi dùng, và khóa ngoại chặn xóa dòng của nó.
+
+  Không tour, gói hay giá nào nằm trong migration (Boundaries).
+- NFR15. **Một lần lưu là một transaction** (AC15, AC16, AC19; NFR17 của PCAR-52).
+  - Tour, 6 bản dịch, giá, lịch trình cùng chữ của nó, và ảnh bìa đã chọn lưu cùng lúc; lỗi thì không gì đổi. Đổi slug của một bản Đã đăng thì slug cũ vào bảng chuyển hướng trong cùng transaction.
+  - Bảng gói lưu cả bảng trong một transaction: gói thêm, gói sửa, gói xóa và thứ tự mới cùng có hay cùng không.
+  - Ảnh bìa mới được gắn, và ảnh cũ thôi dùng, trong transaction đó; S3 nằm ngoài transaction như NFR17 của PCAR-52.
+- NFR16. **Thời hạn lưu giữ** (NFR18 và NFR20 của PCAR-52).
+  - Tour không bị xóa: bạn Ẩn tour thay cho xóa. Bản dịch Nháp được giữ.
+  - Slug cũ giữ vô thời hạn, và chuyển 308 một bước tới slug đang dùng. Tour Ẩn hay bản Nháp: slug cũ của nó trả 404, như slug đang dùng.
+  - Gói thuê theo giờ không có URL, nên xóa là mất hẳn khỏi DB khi lưu. Dòng lịch trình bỏ đi khi lưu thì mất cùng chữ của nó ở mọi ngôn ngữ. Không có lịch sử giá: bản sao lưu DB 30 ngày của Production (NFR23 của PCAR-8) là đường lấy lại duy nhất.
+  - Ảnh bìa của tour theo việc dọn của NFR20 của PCAR-52. Test của việc dọn có ảnh bìa của tour: không bị xóa khi còn gắn, và bị dọn sau 30 ngày khi bị thay. Lần thử khôi phục của NFR19 của PCAR-52 kiểm cả ảnh mà tour trỏ tới.
+  - Mọi dòng có `updated_at` và `updated_by`. Log của api ghi tài khoản, hành động và id của bản ghi, không ghi chữ nội dung (NFR22 của PCAR-8).
+  - Không có dữ liệu cá nhân của khách: hai form không gửi gì tới server (NFR11).
+- NFR17. **Dữ liệu thử** (AC20; NFR21 của PCAR-52).
+  - Chỉ chạy trên Development, qua location `db/seed/dev` của Flyway. Staging và Production không có tour, gói, hay địa điểm nào của seed này.
+  - Id cố định và `ON CONFLICT DO NOTHING`, như seed của tuyến, nên seed chạy lại được mà không tạo dòng trùng. Seed của tour dùng địa điểm của seed tuyến, như Huế và Ngũ Hành Sơn, nên tên file của nó xếp sau `R__seed_dev_routes.sql`: Flyway chạy migration lặp lại theo thứ tự tên.
+  - Ảnh thử tự tạo, mỗi ảnh ≤ 50 KB, với key cố định, như ảnh thử của PCAR-52.
+  - Giá của 5 tour Huế là giá đang đăng của hue-car-tours, theo mục Dữ liệu thử; các giá khác là số tròn. Không giá nào của Lantern Drivers.
+- NFR18. **Tiền và ngày** (NFR22 của PCAR-52).
+  - **USD tròn tới đô** theo công thức của NFR22 của PCAR-52, cho mọi giá trừ giá mỗi km vượt.
+  - **USD của giá mỗi km vượt** (quyết định Giá). Số cent tính bằng số nguyên, làm tròn nửa lên: `floor((200 × vnd + tỷ giá) / (2 × tỷ giá))`.
+    - Dưới 1.000 cent, tức dưới 10 đô: hiện với đúng hai chữ số thập phân. Từ 1.000 cent: tròn tới đô theo công thức của NFR22 của PCAR-52. Kết quả 0 cent thì web không hiện USD cho giá đó.
+    - Với tỷ giá 26.000: 8.000 ₫ cho `~$0.31`, 10.000 ₫ cho `~$0.38`, 259.000 ₫ cho `~$9.96`, và 260.000 ₫ cho `~$10`. Web và test dùng cùng bộ ví dụ. Số viết theo quy ước của ngôn ngữ trang, như `~$0,31` ở `/vi`.
+    - 200 × 100.000.000 vượt giới hạn của số nguyên 32 bit, nên phép tính dùng `number` của JS, chính xác tới 2^53, hay số nguyên 64 bit; không dùng số thực hay số nguyên 32 bit.
+  - **Ngày của form** là ngày lịch ở Việt Nam (AC7).
+    - Giá trị `YYYY-MM-DD` của ô Ngày vào tin đúng như khách chọn. Web viết ngày đó mà không đổi qua múi giờ của máy khách, nên ngày không lệch một ngày ở máy có múi giờ khác.
+    - "Đã qua" là trước hôm nay theo `Asia/Ho_Chi_Minh`, tính lúc bấm, không lúc tải trang, nên trang để mở qua đêm vẫn kiểm đúng. `min` của ô đặt lúc hydrate, vì HTML nằm trong cache.
+    - Test chạy với đồng hồ cố định gần nửa đêm ở Việt Nam, và máy ở múi giờ khác, như `America/Los_Angeles` và `Asia/Seoul` (`timezoneId` của Playwright).
+
+#### Compatibility and accessibility
+
+- NFR19. **Trình duyệt** (NFR23 của PCAR-52).
+  - `input type="date"`, `select` và radio gốc có ở mọi trình duyệt trong danh sách. Ô Ngày hiện ngày theo cách của trình duyệt; tin luôn viết ngày theo ngôn ngữ trang (NFR18).
+  - **Trước khi JS tải, hay khi JS lỗi:** danh sách tour, trang tour và trang thuê theo giờ đọc được đủ, vì là HTML của server; nút "Message on WhatsApp" như NFR11.
+  - Xe chạy theo cuộn dọc lịch trình chỉ có ở trình duyệt hỗ trợ `animation-timeline: view()`, qua `@supports`; nơi khác xe đứng yên.
+- NFR20. **Accessibility:** web và admin đạt WCAG 2.2 mức AA như NFR25 của PCAR-8, và axe không báo lỗi (AC13).
+  - Lỗi của ô Ngày được đọc ngay, và focus về ô đó. Khi đổi gói, một vùng `role="status"` báo ô Loại xe đã đổi (USR-TRIP03.15).
+  - Dòng lịch trình và gói đổi thứ tự bằng nút Lên, Xuống theo mẫu của ADM-ROUT02, không kéo thả; sau mỗi lần bấm, focus ở lại nút của dòng vừa chuyển.
+
 ## Tech Stack
 
-Không thêm thư viện hay hạ tầng. Giữ nền như README và Tech Stack của SPEC PCAR-52: web Next.js 16.4.6 với next-intl 4.13.0, admin React 19.2.7 với Vite 8.3.8, api Spring Boot 4.0.10 với Java 21 và Postgres 17, ảnh trên AWS S3 qua api và `next/image` của web, E2E Playwright 1.61.1 với `@axe-core/playwright` 4.12.1. Ô Ngày của hai form là `input type="date"` của trình duyệt, như ô Thời gian đón của thanh nhắn tin. Thư viện nào cần thêm thì vào New Libraries của plan, ở bản chính xác, để bạn duyệt ở cổng ②.
+Không thêm thư viện hay hạ tầng. Giữ nền như README và Tech Stack của SPEC PCAR-52: web Next.js 16.4.6 với next-intl 4.13.0, admin React 19.2.7 với Vite 8.3.8 và i18next 26.3.4, api Spring Boot 4.0.10 với Java 21 và Postgres 17, ảnh trên AWS S3 qua api và `next/image` của web, E2E Playwright 1.61.1 với `@axe-core/playwright` 4.12.1. Ô Ngày của hai form là `input type="date"` của trình duyệt, như ô Thời gian đón của thanh nhắn tin. Thư viện nào cần thêm thì vào New Libraries của plan, ở bản chính xác, để bạn duyệt ở cổng ②.
+
+Epic này dùng thêm, không cài gì:
+
+| Phần | Chọn | Phiên bản | Lý do |
+|---|---|---|---|
+| Hai form WhatsApp của web | `input type="date"`, `select` và radio gốc; `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'` cho hôm nay ở Việt Nam; số, tiền và ngày qua formatter của next-intl; hàm dựng tin của `features/message-bar/model` | Có sẵn trong trình duyệt và next-intl 4.13.0 | Không thêm JS ngoài ≤ 10 KB của form (NFR4), và ngày không lệch theo múi giờ của máy (NFR18) |
+| USD hai chữ số thập phân | Số nguyên trong `number` của JS | Có sẵn | Không dùng số thực cho tiền (NFR18) |
+| Widget của admin | `select` gốc, nút Lên và Xuống, tab 6 ngôn ngữ và ô tải ảnh của `features/routes` | Có sẵn trong admin | Không có kéo thả hay combobox (NFR20) |
+| Ảnh bìa của tour | API ảnh, S3 và đường dẫn ảnh của web từ PCAR-52, với TwelveMonkeys `imageio-jpeg` và AWS SDK for Java v2 đã có | 3.15.3; 2.59.11 | Không thêm loại ảnh, bucket hay khóa (NFR12) |
+| Làm mới web | `WebRevalidationClient` của api và webhook `/api/revalidate` của web, thêm tag nếu plan chọn | Có sẵn | NFR2 |
+| Lược đồ | Postgres 17, Flyway từ V23 | Có sẵn | NFR13, NFR14 |
 
 ## Commands
 
