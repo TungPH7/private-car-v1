@@ -129,7 +129,7 @@ blocks:
     name: Cột "Popular routes"
     type: list
     content: >-
-      Như USR-HOME01.16 của PCAR-52, chỉ đổi lưới của footer: từ 900px có 5 cột, cột thương hiệu 1.5fr rồi bốn cột 1fr,
+      Như USR-HOME01.16 của PCAR-52, chỉ đổi lưới của footer (Q1; bạn đồng ý ngày 2026-12-19): từ 900px có 5 cột, cột thương hiệu 1.5fr rồi bốn cột 1fr,
       thay cho 4 cột. "Popular routes" ở cột 2, "Popular day trips" [31] ở cột 3; cột "Lantern Drivers" và "Help" của
       PCAR-8 dời sang cột 4 và 5, và vẫn để trống tới Epic của chúng. Cột chưa có không dồn lại, để cột nào cũng không
       nhảy chỗ khi một Epic khác thêm cột. Dưới 900px hai cột như cũ: thương hiệu trải hết hàng, "Popular routes" bên trái
@@ -151,7 +151,7 @@ blocks:
     name: Cột "Popular day trips"
     type: list
     content: >-
-      Cột 3 của footer, cùng kiểu với cột "Popular routes" [16]: nhãn eyebrow "Popular day trips" (13px 700 viết hoa, .08em,
+      Cột 3 của footer (Q1), cùng kiểu với cột "Popular routes" [16]: nhãn eyebrow "Popular day trips" (13px 700 viết hoa, .08em,
       màu ink), rồi tối đa 5 link 15px màu ink-muted, rê chuột thì ink, cách nhau space-2. Chữ link là tên tour ở ngôn
       ngữ trang (seo có thể đổi, ở mục SEO), trỏ trang tour, theo thứ tự của admin. Tên dài xuống tối đa hai dòng
       (text-wrap balance) vì cột chỉ rộng khoảng 195px ở 1440px.
@@ -365,7 +365,7 @@ blocks:
     behavior: Mở USR-TRIP03 của cùng ngôn ngữ.
     states:
       chưa có gói thuê theo giờ nào: Không có link, không có khoảng trống (AC1).
-      chưa có tour hiện mà đã có gói: Link vẫn hiện, dưới [12], để khách chưa có tour để chọn vẫn tới được trang thuê theo giờ (Q6).
+      chưa có tour hiện mà đã có gói: Link vẫn hiện, dưới [12], để khách vào danh sách tour trống vẫn tới được bảng giá thuê theo giờ (Q6; bạn đồng ý ngày 2026-12-19).
     ac: [AC1]
   12:
     name: Trạng thái chưa có tour
@@ -405,7 +405,7 @@ blocks:
 
 Trang đích của một tour, mobile-first, như trang tuyến: ảnh bìa tràn ngang ở đầu; tấm nội dung đè lên mép dưới ảnh có tên tour, giá "từ", thời lượng, nơi đón và chip loại xe. Dưới đó theo thứ tự: giới thiệu, lịch trình theo giờ, giá và form WhatsApp, giá gồm và không gồm, dải kêu gọi. Mọi khối đều có trong HTML của server, không cần JS (AC5).
 
-Khác trang tuyến: lịch trình theo giờ thay cho điểm dừng; khối giá có form WhatsApp (ô Ngày, Số khách, Loại xe) thay cho hàng nút liên hệ cạnh giá, và trang không có các khối "Đón sân bay", "Chiều ngược lại" và "Tuyến khác cùng điểm đi". Các nút liên hệ đã có vẫn có: thanh cố định [25] dưới 900px, dải kêu gọi [23], và nút "Chat with us" của header.
+Khác trang tuyến: lịch trình theo giờ thay cho điểm dừng; khối giá có form WhatsApp (ô Ngày, Số khách, Loại xe) thay cho hàng nút liên hệ cạnh giá, và trang không có các khối "Đón sân bay", "Chiều ngược lại" và "Tuyến khác cùng điểm đi" (Q2; bạn đồng ý ngày 2026-12-19): không có khối "More day trips from…", vì SPEC không đòi. Nếu seo muốn nối trang nội bộ giữa các tour, seo nêu ở mục SEO và ux thêm khối vào USR-TRIP02. Các nút liên hệ đã có vẫn có: thanh cố định [25] dưới 900px, dải kêu gọi [23], và nút "Chat with us" của header.
 
 Trang không có chữ trên ảnh bìa, nên không phụ thuộc ảnh sáng hay tối. Ảnh bìa là LCP (AC10). Chuyển động trang trí chỉ có xe chạy dọc lịch trình, và tắt khi máy bật giảm chuyển động. Khối nào dữ liệu không có thì không hiện, không để khoảng trống: loại xe không có giá, giá gồm hay không gồm trống, đoạn giới thiệu trống.
 
@@ -1000,7 +1000,7 @@ blocks:
       có vạch. Giá vượt chỉ có khi loại xe có giá trọn gói (AC19).
     states:
       giá vượt km nhỏ: >-
-        USD của giá vượt km hiện hai chữ số thập phân khi dưới 10 đô, như "~$0.31"; mọi giá khác như USR-ROUT01.11 (Q4).
+        USD của giá vượt km hiện hai chữ số thập phân khi dưới 10 đô, như "~$0.31", vì 8.000 ₫ một km chỉ khoảng 0,31 đô và làm tròn tới đô thành "~$0"; mọi giá khác như USR-ROUT01.11, tròn tới đô (Q4; bạn đồng ý ngày 2026-12-19). ba ghi quy tắc này vào spec.md (comment "Cần ba:" trên Epic); sa dựng nó trong plan, với cùng bộ ví dụ trong test.
     ac: [AC11]
   12:
     name: Ghi chú giá tính theo xe
@@ -1096,7 +1096,7 @@ blocks:
     type: footer
     content: >-
       Như USR-HOME01.14 đến .21, cộng cột "Popular routes" và "Popular day trips" khi có dữ liệu ở ngôn ngữ trang. Trang không có thanh
-      liên hệ cố định (Q3).
+      liên hệ cố định ở đáy (Q3; bạn đồng ý ngày 2026-12-19): trang đã có form, dải kêu gọi ở cuối trang và nút "Chat with us" của header; thanh cố định chỉ có ở trang tuyến và trang tour.
     ac: [AC3]
 ```
 
@@ -1597,7 +1597,7 @@ blocks:
       ADM-TRIP01.7, kể cả số dòng ở các nhãn của [24]. Bỏ bỏ dòng ngay, không hỏi, vì chưa lưu. Rời ô Giờ: "8:00" thành "08:00".
     validation: >-
       Giờ không bắt buộc; có thì dạng HH:MM từ 00:00 đến 23:59, lỗi "Nhập giờ dạng HH:MM, như 08:30." Dòng loại Địa điểm phải có địa điểm: "Chọn địa điểm." Dòng loại Chữ tự do phải có chữ ở ít nhất một ngôn ngữ: "Nhập chữ cho
-      dòng này ở một ngôn ngữ." (Q5)
+      dòng này ở một ngôn ngữ." Bản Nháp thiếu chữ vẫn lưu được khi có ít nhất một ngôn ngữ có chữ; bản Đã đăng cần chữ của dòng đó ở ngôn ngữ của nó (Q5; bạn đồng ý ngày 2026-12-19).
     a11y: Mỗi ô có nhãn truy cập nêu số dòng; nhóm .seg có aria-label "Loại dòng, dòng 2" và các nút aria-pressed.
     ac: [AC15, AC16]
   15:
@@ -1928,25 +1928,22 @@ Cả mười màn hình là khung chữ, không có ảnh, nên không có giá 
 
 ## Open Questions
 
-Mỗi câu kèm đề xuất của ux. Câu nào bạn đồng ý thì không phải sửa gì; câu nào bạn đổi, ux sửa file này, và `Cần ba:` nếu đổi điều SPEC nói.
+Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của sáu câu Q1–Q6 của file này (không phải Q1–Q6 của SPEC). Các quyết định đã ghi vào chỗ của chúng:
 
-Q1. Footer có 4 cột ở PCAR-8 và cả bốn đã có chủ (thương hiệu, "Popular routes", "Lantern Drivers", "Help"), nên cột "Popular day trips" cần chỗ. Đề xuất: lưới footer có 5 cột từ 900px, "Popular day trips" ở cột 3 ngay sau "Popular routes", hai cột còn lại để trống tới Epic của chúng (USR-HOME01.16 và .31). Dưới 900px hai cột, hai danh sách đứng cạnh nhau. Ở 900px đến 1199px tên tour xuống hai dòng.
+- Câu Q1 (footer 5 cột từ 900px, "Popular day trips" ở cột 3): USR-HOME01.16 và USR-HOME01.31.
+- Câu Q2 (trang tour không có khối "More day trips from…"): phần mở đầu của USR-TRIP02.
+- Câu Q3 (trang thuê theo giờ không có thanh liên hệ cố định ở đáy): USR-TRIP03.23.
+- Câu Q4 (USD của giá mỗi km vượt hiện hai chữ số thập phân khi dưới 10 đô): USR-TRIP03.11.
+- Câu Q5 (dòng lịch trình chữ tự do báo lỗi khi không ngôn ngữ nào có chữ; bản Đã đăng cần chữ ở ngôn ngữ của nó): ADM-TRIP02.14 và ADM-TRIP02.24.
+- Câu Q6 (link thuê theo giờ vẫn hiện ở danh sách tour trống khi đã có gói): USR-TRIP01.11.
 
-Q2. Trang tour có thêm khối "More day trips from Hue" như "Tuyến khác cùng điểm đi" của trang tuyến (USR-ROUT02.18) không? Đề xuất: không, vì SPEC không đòi và Epic làm gọn. Nếu seo muốn nối trang nội bộ giữa các tour ở mục SEO, ux thêm khối vào USR-TRIP02.
-
-Q3. Trang thuê theo giờ có thanh liên hệ cố định ở đáy dưới 900px như trang tour (USR-TRIP02.25) không? Đề xuất: không. Trang này đã có form, dải kêu gọi ở cuối trang và nút "Chat with us" của header; thanh cố định chỉ có ở trang tuyến và trang tour, nơi khách cần nhắn ngay khi đang đọc giá.
-
-Q4. Giá vượt km nhỏ: 8.000 ₫ một km chỉ khoảng 0,31 đô, và USD của mọi giá khác ở PCAR-52 làm tròn tới đô (`~$46`), nên 8.000 ₫ thành "~$0". Đề xuất: giá mỗi km vượt hiện USD với hai chữ số thập phân khi dưới 10 đô ("~$0.31"), mọi giá khác giữ như PCAR-52 (USR-TRIP03.11). Phần này thuộc sa khi viết plan nếu bạn đồng ý.
-
-Q5. AC16 báo lỗi "dòng lịch trình không có Địa điểm hay chữ", nhưng chữ của dòng tự do nằm ở bản dịch và bản Nháp được thiếu chữ. Đề xuất: dòng loại Địa điểm báo lỗi khi chưa chọn địa điểm; dòng loại Chữ tự do báo lỗi khi không ngôn ngữ nào có chữ (kể cả bản Nháp); bản Đã đăng thì mọi dòng tự do phải có chữ ở ngôn ngữ đó (ADM-TRIP02.14, .24). Nếu bạn muốn "dòng tự do trống ở mọi ngôn ngữ vẫn lưu được ở Nháp", AC16 cần ba sửa câu đó.
-
-Q6. Khi chưa có tour hiện ở ngôn ngữ trang mà đã có gói thuê theo giờ, link tới trang thuê theo giờ vẫn hiện ở trang danh sách trống? AC1 đòi link khi có gói và AC2 không nhắc link. Đề xuất: vẫn hiện, dưới câu "No day trips yet" (USR-TRIP01.11), để khách vào danh sách tour trống vẫn tới được bảng giá thuê theo giờ.
+Các câu trả lời cho Q4, Q5 và Q6 thêm điều mà spec.md chưa nói (cách hiện USD của giá vượt km; khi nào dòng chữ tự do báo lỗi; link ở danh sách trống): ux đã nhờ ba cập nhật spec.md bằng comment `Cần ba:` trên PCAR-104. Q1, Q2 và Q3 không đổi điều gì trong spec.md.
 
 Ghi chú về các quyết định của ux (không phải câu hỏi):
 
 - Hai form WhatsApp: ô Loại xe là nhóm radio hai viên thay cho select, vì chỉ có hai lựa chọn nên một lần chạm đủ và cả hai thấy luôn; ô Gói của trang thuê theo giờ là select, vì số gói admin quyết định và không giới hạn.
 - Form WhatsApp của trang tour nằm cạnh các thẻ giá từ 900px, dưới thẻ giá trên điện thoại, không dính khi cuộn và không có hàng nút liên hệ cạnh giá như USR-ROUT02.12: form thay hàng đó. Trang vẫn có các nút liên hệ đã có ở USR-TRIP02.23 và .25 và ở header.
 - Tên tour trong admin theo ngôn ngữ của admin, rồi bản en, rồi bản đầu tiên có tên (ADM-TRIP01.8), vì tour Nháp chưa chắc có bản dịch ở ngôn ngữ của admin.
-- Đường dẫn của web (`/day-trips`, `/hourly-car-hire`) và chữ menu "Day trips" là đề xuất đã được bạn đồng ý ở SPEC (Q3); seo xác nhận theo từ khóa ở mục SEO trước cổng ①. Nếu seo đổi, ux sửa các khối ghi `/day-trips` và "Day trips" ở file này, và mã màn hình không đổi.
+- Đường dẫn của web (`/day-trips`, `/hourly-car-hire`) và chữ menu "Day trips" là đề xuất đã được bạn đồng ý ở SPEC (câu Q3 của SPEC); seo xác nhận theo từ khóa ở mục SEO trước cổng ①. Nếu seo đổi, ux sửa các khối ghi `/day-trips` và "Day trips" ở file này, và mã màn hình không đổi.
 - Mọi chữ giao diện trong khung là bản nháp tiếng Anh; seo chốt chữ en và vi ở mục SEO, bản ko, zh, ja, fr dịch từ en bằng AI và bạn duyệt, như PCAR-52.
 - Mã màn hình mới nằm trong vùng TRIP đã duyệt ở PCAR-8, nên bạn không phải duyệt tiền tố hay vùng nào thêm; sáu hàng mới đã vào [docs/design-system/screens.md](../../design-system/screens.md).
