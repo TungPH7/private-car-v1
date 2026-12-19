@@ -34,6 +34,8 @@ Ngoài phạm vi, theo Epic:
 - tour trên thanh nhắn tin của trang chủ: thanh đó giữ nguyên, chỉ gợi ý tuyến;
 - đội xe và tài xế (F06): Epic riêng.
 
+Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC. Các quyết định đó nằm dưới story liên quan và ở mục Quyết định chung, có ghi mã câu hỏi.
+
 ### Thuật ngữ
 
 - **Tour:** chuyến đi và về cùng một thành phố trong ngày, có lịch trình theo giờ và giá trọn gói theo xe 4 hoặc 7 chỗ.
@@ -52,10 +54,10 @@ Ngoài phạm vi, theo Epic:
   - mẫu danh sách và form của admin Tuyến xe;
   - các khối của trang tuyến (thẻ giá, giá gồm và không gồm, điểm dừng, nút liên hệ), và hàm dựng tin của thanh nhắn tin.
 - **Giá:** như tuyến, mỗi tour hay mỗi gói có tối đa hai giá, mỗi giá để trống được; loại xe nào không có giá thì web không hiện, không có "0 ₫" hay "Liên hệ". "Hợp cho tối đa 3 khách" với xe 4 chỗ và "6 khách" với xe 7 chỗ, như trang tuyến.
-- **Đường dẫn** (Q3):
+- **Đường dẫn** (Q3; bạn đồng ý ngày 2026-12-19):
   - `/{locale}/day-trips` cho danh sách, `/{locale}/day-trips/{slug}` cho trang tour, và `/{locale}/hourly-car-hire` cho trang thuê theo giờ; segment giữ nguyên ở 6 ngôn ngữ;
   - slug của tour theo quy tắc slug của tuyến (ADR-0005), duy nhất trong các tour cùng ngôn ngữ; đổi slug của một bản Đã đăng thì URL cũ chuyển 308 tới URL mới, như tuyến (ADR-0004);
-  - seo xác nhận hay đổi ở mục SEO, trước cổng ①.
+  - seo vẫn xác nhận theo từ khóa ở mục SEO, trước cổng ①, như bạn đồng ý; khi seo đổi, mục SEO thắng, và seo ghi đường dẫn mới ở đó.
 - **Tin soạn sẵn,** dựng như thanh nhắn tin của PCAR-52:
   - link `https://wa.me/<số>?text=<tin>`, với số của kênh WhatsApp trong cấu hình;
   - tin theo ngôn ngữ trang, không có giá hay link trang, và có dòng tóm tắt tiếng Anh ở mọi trang trừ `/en`;
@@ -93,7 +95,7 @@ Quyết định:
 - Tour xếp theo thứ tự bạn đặt trong admin; không có bộ lọc hay phân trang.
 - Danh sách có link tới trang thuê xe theo giờ khi có ít nhất một gói.
 - Ngôn ngữ chưa có tour hiện nào thì làm như danh sách tuyến ở AC14 của PCAR-52.
-- **Menu và footer** (Q3):
+- **Menu và footer** (Q3; bạn đồng ý ngày 2026-12-19):
   - menu chính của header desktop và menu mobile có mục "Day trips", ngay sau "Routes";
   - footer có cột "Popular day trips" với tối đa 5 tour đầu, chữ link là tên tour ở ngôn ngữ trang;
   - seo có thể đổi các chữ này ở mục SEO.
@@ -125,13 +127,14 @@ Là khách, tôi muốn mở trang của một tour để xem lịch trình, gi�
 
 Quyết định:
 
-- **Nơi đón** (Q5): trang ghi "Đón tại khách sạn ở {thành phố xuất phát}". Đó là chuỗi giao diện cố định, với tên của địa điểm xuất phát ở ngôn ngữ trang; admin không có ô nhập nơi đón.
-- **Lịch trình** (Q4): các dòng theo thứ tự bạn đặt. Mỗi dòng có giờ, không bắt buộc, và một trong hai:
+- **Nơi đón** (Q5; bạn đồng ý ngày 2026-12-19): mỗi tour có thành phố xuất phát, là một Địa điểm, và trang ghi "Đón tại khách sạn ở {thành phố xuất phát}". Đó là chuỗi giao diện cố định, với tên của địa điểm xuất phát ở ngôn ngữ trang; admin không có ô nhập nơi đón.
+- **Lịch trình** (Q4; bạn đồng ý ngày 2026-12-19): các dòng theo thứ tự bạn đặt. Mỗi dòng có giờ, không bắt buộc, và một trong hai:
   - một Địa điểm: web hiện ảnh nhỏ, tên và mô tả ngắn của địa điểm ở ngôn ngữ trang, như điểm dừng của trang tuyến;
   - một dòng chữ tự do, như "Ăn trưa", bạn nhập ở từng ngôn ngữ.
 - **Giá gồm và không gồm** soạn riêng cho từng tour ở từng ngôn ngữ, như tuyến.
 - **Form WhatsApp:** ô Ngày, Số khách, Loại xe và nút "Message on WhatsApp". Ô Loại xe chỉ có các loại xe mà tour có giá, và chọn sẵn loại đầu tiên (4 chỗ trước 7 chỗ). ux đặt vị trí của form trên điện thoại và desktop.
 - Trang vẫn có các nút liên hệ đã có, như trang tuyến.
+- **Đo trong CI** (Q6; bạn đồng ý ngày 2026-12-19): trang tour vào các trang đo của CI với ngưỡng của trang tuyến, LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52), vì ảnh bìa cũng là LCP của trang tour. Mọi ngưỡng khác giữ như AC39 của PCAR-8 (AC10).
 
 Tiêu chí:
 
@@ -178,7 +181,7 @@ Tiêu chí:
   - với mỗi URL, các bản ngôn ngữ khác của nó có trong sitemap.
 
   Tour Ẩn, bản Nháp và slug cũ không có trong sitemap. Given bản `en` Đã đăng của một tour, When bạn đổi slug của nó và lưu, Then trong 30 giây URL cũ trả 308 tới URL mới, và sitemap chỉ có slug mới.
-- AC10: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then các trang đo có thêm một trang tour ở `/en`, với dữ liệu của stub api, ở mobile và desktop, với ngưỡng của trang tuyến: LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52; Q6), và mọi ngưỡng khác như AC39 của PCAR-8.
+- AC10: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then các trang đo có thêm một trang tour ở `/en`, với dữ liệu của stub api, ở mobile và desktop, với ngưỡng của trang tuyến: LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52; quyết định "Đo trong CI"), và mọi ngưỡng khác như AC39 của PCAR-8.
 
 ### Story: Trang thuê xe theo giờ
 
@@ -186,9 +189,13 @@ Là khách, tôi muốn xem bảng giá thuê xe theo giờ, để thuê xe đi 
 
 Quyết định:
 
-- **Một trang** cho mọi gói, không làm mỗi gói một trang. Một bảng giá chung cho Huế, Đà Nẵng và Hội An (Q1).
+- **Một trang** cho mọi gói, không làm mỗi gói một trang.
+- **Một bảng giá chung** cho Huế, Đà Nẵng và Hội An (Q1; bạn đồng ý ngày 2026-12-19). Gói không có khu vực, và trang không chia bảng theo khu vực.
 - **Mỗi gói** có số giờ, giới hạn km, và với mỗi loại xe: giá trọn gói, giá mỗi giờ vượt và giá mỗi km vượt. Giá vượt không bắt buộc; trống thì web không hiện dòng đó. Tên gói ghép từ số giờ và km, như "4 giờ · tối đa 50 km", nên gói không có bản dịch.
-- **Chữ của trang**, gồm H1, đoạn giới thiệu, khu vực phục vụ, câu "khách tự chọn đi đâu trong khu vực", giá gồm và giá không gồm, là chuỗi giao diện cố định ở 6 ngôn ngữ. seo và ux viết chúng theo câu trả lời của Q2. Admin chỉ sửa các gói và giá; đổi chữ của trang cần một Task.
+- **Gói và giá thật** do bạn nhập trên admin, nên SPEC không chờ số thật; dữ liệu thử dùng số tạm của bảng "Gói thuê theo giờ thử" ở mục Dữ liệu thử (Q2; bạn đồng ý ngày 2026-12-19).
+- **Chữ của trang**, gồm H1, đoạn giới thiệu, khu vực phục vụ, câu "khách tự chọn đi đâu trong khu vực", giá gồm và giá không gồm, là chuỗi giao diện cố định ở 6 ngôn ngữ, do seo và ux viết. Admin chỉ sửa các gói và giá; đổi chữ của trang cần một Task. Nội dung của giá gồm và không gồm (Q2; bạn đồng ý ngày 2026-12-19):
+  - gồm: xe riêng, tài xế, xăng, phí cầu đường và bến bãi;
+  - không gồm: vé tham quan, ăn uống, hướng dẫn viên, và phần vượt giờ hay vượt km.
 - Trang có ở cả 6 ngôn ngữ. Khi chưa có gói nào, trang trả 200 với câu báo chưa có gói và các nút liên hệ đã có, có `noindex, follow`, và không có trong sitemap.
 - **Form WhatsApp:** ô Gói, Ngày, Số khách, Loại xe và nút "Message on WhatsApp", theo mục Quyết định chung. Ô Gói chọn sẵn gói đầu tiên. Ô Loại xe chỉ có các loại xe mà gói đang chọn có giá; đổi gói thì ô này đổi theo.
 
@@ -412,11 +419,9 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 
 ## Open Questions
 
-Mỗi câu dưới đây có đề xuất, và SPEC đã viết theo đề xuất đó: bạn đồng ý thì SPEC không phải sửa. Q1–Q5 là các Open Points của Epic.
+Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và không AC nào đổi:
 
-- Q1. Giá thuê theo giờ có khác theo khu vực không, giữa Huế và Đà Nẵng, Hội An? Đề xuất: một bảng giá chung cho cả ba thành phố, như SPEC đang viết. Nếu giá khác, mỗi gói thêm một khu vực, và trang chia bảng theo khu vực; việc đó thêm một trường cho admin và một tiêu chí cho trang thuê theo giờ.
-- Q2. Các gói cụ thể, giới hạn km, giá vượt giờ, giá vượt km, và chữ "giá gồm, không gồm" của trang thuê theo giờ là gì? Đề xuất: SPEC không chờ số thật, vì bạn nhập gói và giá trên admin; dữ liệu thử dùng số tạm của bảng "Gói thuê theo giờ thử". Chữ cố định của trang: gồm xe riêng, tài xế, xăng, phí cầu đường và bến bãi; không gồm vé tham quan, ăn uống, hướng dẫn viên, và phần vượt giờ hay vượt km. Bạn sửa chữ này nếu khác chính sách của bạn.
-- Q3. Chữ của mục menu, và đường dẫn của các trang? Đề xuất: "Day trips"; `/{locale}/day-trips`, `/{locale}/day-trips/{slug}` và `/{locale}/hourly-car-hire`, segment giữ nguyên ở 6 ngôn ngữ. seo xác nhận hay đổi theo từ khóa ở mục SEO, trước cổng ①.
-- Q4. Mỗi dòng của lịch trình là gì? Đề xuất: chọn một Địa điểm của PCAR-52 khi có, hay nhập một dòng chữ tự do như "Ăn trưa" ở từng ngôn ngữ; giờ của dòng không bắt buộc.
-- Q5. Nơi đón của tour ghi thế nào? Đề xuất: mỗi tour có thành phố xuất phát, là một Địa điểm, và trang ghi "Đón tại khách sạn ở {thành phố}"; admin không có ô nơi đón riêng.
-- Q6. Trang tour có dùng ngưỡng LCP của trang tuyến trong CI không? Đề xuất: có, LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52), vì ảnh bìa cũng là LCP của trang tour; mọi ngưỡng khác giữ như PCAR-8. Bạn đặt ngưỡng đó cho trang tuyến ngày 2026-12-17; câu này hỏi cho trang mới (AC10).
+- Câu Q1 (một bảng giá thuê theo giờ chung cho ba thành phố) và câu Q2 (gói và giá nhập trên admin, số tạm cho dữ liệu thử, chữ giá gồm và không gồm của trang): story Trang thuê xe theo giờ, và bảng "Gói thuê theo giờ thử" của mục Dữ liệu thử.
+- Câu Q3 (mục menu "Day trips" và các đường dẫn): quyết định "Đường dẫn" của mục Quyết định chung, và quyết định "Menu và footer" của story Danh sách tour. seo vẫn xác nhận theo từ khóa ở mục SEO trước cổng ①.
+- Câu Q4 (dòng lịch trình là một Địa điểm hay chữ tự do, giờ không bắt buộc) và câu Q5 (thành phố xuất phát, "Đón tại khách sạn ở {thành phố}"): story Trang của một tour, và story Tour trong admin.
+- Câu Q6 (ngưỡng LCP của trang tuyến cho trang tour trong CI): quyết định "Đo trong CI" của story Trang của một tour, và AC10.
