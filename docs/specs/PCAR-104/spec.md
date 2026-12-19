@@ -350,10 +350,20 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Danh sách tour, trang tour, trang thuê theo giờ, sitemap, và phần tour của mọi trang (cột "Popular day trips" của footer, link tới trang thuê theo giờ) đọc dữ liệu qua hàm `'use cache'` có tag, như tuyến. HTML ra khỏi server trong ≤ 200 ms ở p95, đo tại container. Cache tự hết sau 15 phút làm lưới đỡ.
   - Footer của mọi trang đọc cùng danh sách tour đã cache của ngôn ngữ trang mà danh sách tour dùng, nên không trang nào gọi api thêm cho footer.
   - Trang tour lấy đủ dữ liệu của nó trong một lần gọi api, như trang tuyến: tour, giá, lịch trình cùng tên, mô tả ngắn và ảnh của các Địa điểm, tên tiếng Anh cho dòng tóm tắt, và slug của các ngôn ngữ khác.
-  - Mục "Day trips" của menu và cột "Popular day trips" là HTML của server, nên không thêm JS cho trang nào, và các trang đo đã có giữ mọi ngưỡng.
-- NFR2. **Web đổi trong 30 giây** (AC2, AC9, AC14, AC15, AC17, AC19; NFR2 của PCAR-52).
+  - **Khối "More day trips from {city}"** của trang tour (AC21) đọc cùng danh sách tour đã cache của ngôn ngữ trang mà footer đọc, rồi lọc trong bộ nhớ, như khối "More routes from…" của trang tuyến. Khối không thêm lần gọi api nào, và api của một tour không trả các tour khác.
+    - Khối so tour đang xem và thành phố xuất phát bằng id, không bằng tên hay slug, vì slug của URL có thể là slug cũ.
+    - Link của thẻ dùng slug đang dùng mà danh sách trả, nên không đi qua 308.
+  - Mục "Day trips" của menu, cột "Popular day trips", và khối "More day trips from {city}" cùng hàng thẻ vuốt ngang của nó là HTML và CSS của server. Vì vậy không trang nào thêm JS, và các trang đo đã có giữ mọi ngưỡng.
+- NFR2. **Web đổi trong 30 giây** (AC2, AC9, AC14, AC15, AC17, AC19, AC21; NFR2 của PCAR-52).
   - Mỗi API ghi của tour, thứ tự tour và gói thuê theo giờ, sau khi transaction commit, nhờ web làm mới như API ghi của tuyến.
   - Lưu một Địa điểm hay tỷ giá cũng làm mới mọi trang có tour hay gói: trang tour hiện tên, mô tả và ảnh của địa điểm (AC17), và mọi giá USD của tour và gói tính theo tỷ giá mới.
+  - **Khối "More day trips from {city}"** (AC21) đổi trong 30 giây ở mọi trang tour, khi bạn lưu:
+    - một tour: tên, slug, giá, ảnh bìa, thời lượng, trạng thái Hiện hay Ẩn, bản dịch, hay thành phố xuất phát. Đổi thành phố xuất phát thì tour rời khối của các tour ở thành phố cũ, và vào khối của các tour ở thành phố mới;
+    - thứ tự tour;
+    - một Địa điểm: tên thành phố trong H2 và trên thẻ;
+    - tỷ giá: USD của thẻ.
+
+    Lần làm mới chạm cả danh sách tour, không chỉ trang của tour vừa lưu: lưu tour B thì thẻ của B ở trang của tour A đổi theo.
   - Plan chọn dùng lại tag `routes` hay thêm tag. Tag mới thì có trong danh sách cho phép của cả api và web (NFR12 của PCAR-8), và api gửi nó trong một lần gọi riêng, không chung với `routes`, cả lúc khởi động: webhook của web trả 400 cho cả request khi có một tag lạ, nên một bản web cũ, như sau rollback, vẫn làm mới tuyến.
   - API ghi trả lời trong ≤ 1 giây ở p95, không tính xử lý ảnh của NFR7 của PCAR-52.
 - NFR3. **Khi api lỗi** (quyết định "Khi api lỗi"; NFR3 của PCAR-52).
@@ -361,14 +371,18 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Chưa lấy được bản nào, như ngay sau khi deploy web mà api đang tắt: danh sách tour, trang tour, trang thuê theo giờ và sitemap trả 500 có `noindex`, như danh sách tuyến.
     - Trang thuê theo giờ không hiện trạng thái "chưa có gói" (USR-TRIP03.13) với mã 200 trong trường hợp này. Trạng thái đó có `noindex`, nên Google bỏ trang khỏi chỉ mục, còn một lỗi server ngắn thì Google giữ trang. Đây là chỗ USR-TRIP03.7 của `design.md` để sa chốt.
   - Các trang khác vẫn trả 200, như AC25 của PCAR-8. Footer không có cột "Popular day trips" khi chưa có bản nào của danh sách tour. Danh sách tour không có link tới trang thuê theo giờ khi chưa có bản nào của các gói. Mục "Day trips" của menu luôn có, vì nó là link cố định (AC3).
+  - **Khối "More day trips from {city}"** theo danh sách tour, không theo dữ liệu riêng của trang tour, như khối "More routes from…" của trang tuyến:
+    - trang tour có dữ liệu của nó mà chưa có bản nào của danh sách tour thì vẫn trả 200, không có khối, kể cả H2, như cột footer;
+    - api lỗi mà web đã có bản tốt cuối cùng của danh sách thì khối dùng bản đó.
 - NFR4. **Hai form WhatsApp không làm chậm trang** (AC6, AC10, AC12).
   - Trang là HTML của server; chỉ form là client component. Không thêm thư viện. JS mà form thêm vào trang ≤ 10 KB sau nén, như thanh nhắn tin (NFR4 của PCAR-52). Hai form dùng chung code dựng tin, ô Ngày, ô Số khách và ô Loại xe, và dùng lại các hàm của `features/message-bar/model`.
   - Client chỉ nhận chuỗi của tin ở ngôn ngữ trang, cộng chuỗi của dòng tóm tắt tiếng Anh, không nhận đủ 6 ngôn ngữ.
   - Tên tour, `{tourEn}`, các gói và các loại xe có giá của từng gói đi cùng HTML. Trình duyệt không gọi api hay web nào để dựng tin.
   - Ảnh bìa vẫn là LCP của trang tour. CLS vẫn 0: dòng lỗi của ô Ngày chỉ hiện sau khi bấm.
-- NFR5. **Ảnh trên web** (AC1, AC4, AC5; NFR5 của PCAR-52).
+- NFR5. **Ảnh trên web** (AC1, AC4, AC5, AC21; NFR5 của PCAR-52).
   - Mỗi trang chỉ một ảnh có `fetchpriority="high"`: ảnh bìa của trang tour, hay ảnh của thẻ đầu ở danh sách tour.
   - Ảnh của các dòng lịch trình lazy, với `sizes` theo cỡ hiện của chúng (96 px, và 72 px dưới 600 px), nên trình duyệt chỉ tải bản nhỏ.
+  - Ảnh của các thẻ trong khối "More day trips from {city}" lazy, không có `fetchpriority`, kể cả thẻ đầu. `sizes` theo cỡ thẻ, như khối "More routes from…" của trang tuyến: 384 px từ 1.200 px, 33vw từ 900 px, 78vw dưới 900 px.
   - Ảnh LCP ≤ 120 KB ở bản mà Lighthouse mobile tải, như trang tuyến. Trang thuê theo giờ không có ảnh.
 - NFR6. **Số lượng.**
   - Danh sách tour không phân trang vẫn đạt mọi ngưỡng với 60 tour, như danh sách tuyến (NFR6 của PCAR-52). Quá số đó, một Epic sau thêm phân trang.
@@ -376,6 +390,10 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
 - NFR7. **Đo trong CI** (AC10; NFR8 của PCAR-52).
   - Stub api có một tour đủ các khối: hai giá, đoạn giới thiệu, giá gồm và không gồm, và lịch trình có dòng Địa điểm có ảnh, dòng Địa điểm chưa có ảnh và dòng chữ tự do. Stub đã có số WhatsApp, nên trang được đo cùng form.
   - Ảnh bìa của tour đó là ảnh tự tạo, có độ chi tiết như ảnh chụp, như ảnh bìa của tuyến được đo. Không dùng ảnh có bản quyền.
+  - **Danh sách tour của stub** (AC21), như danh sách tuyến của stub:
+    - ở `/en`, danh sách có tour đó và 3 tour khác cùng thành phố xuất phát. Nhờ vậy trang tour được đo với khối "More day trips from {city}" đủ 3 thẻ, và các trang `/en` khác được đo với cột "Popular day trips";
+    - thẻ của 3 tour đó dùng lại ảnh thử đã có của stub;
+    - các ngôn ngữ khác nhận danh sách trống.
   - Ngưỡng LCP của `/en/day-trips/<slug>` là ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, trong `PAGE_THRESHOLDS` của `apps/web/scripts/perf/lighthouse-config.cjs`, như trang tuyến. Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour như mọi trang, kể cả Performance 100 ở desktop.
 
 #### Security
@@ -1007,7 +1025,7 @@ Cũng ngày đó, bạn đồng ý mọi đề xuất của Q1–Q6 của `desig
 
 Cũng ngày 2026-12-19, bạn đồng ý mọi đề xuất của Q7–Q9 của seo. Các quyết định nằm ở mục SEO, phần "Chung cho các trang của Epic này", và ở các chỗ dưới đây:
 
-- Câu Q7 của seo (link ngang giữa các tour cùng thành phố): quyết định "Tour khác cùng thành phố" của story Trang của một tour, AC21 mới, unit test và E2E của Testing Strategy. ux thêm khối vào USR-TRIP02 của `design.md`, và sa xem lại NFR của khối, theo comment `Cần ux:` và `Cần sa:` của ba trên PCAR-104.
+- Câu Q7 của seo (link ngang giữa các tour cùng thành phố): quyết định "Tour khác cùng thành phố" của story Trang của một tour, AC21 mới, unit test và E2E của Testing Strategy. ux thêm khối vào USR-TRIP02 của `design.md` (USR-TRIP02.26), và sa ghi NFR của khối ở NFR1, NFR2, NFR3, NFR5 và NFR7, theo comment `Cần ux:` và `Cần sa:` của ba trên PCAR-104.
 - Câu Q8 của seo (tên tour của dữ liệu thử): quyết định "Tên tour" của mục Dữ liệu thử, bảng của mục đó, và AC20. Các bảng của mục SEO vẫn gọi hai tour này bằng tên của hue-car-tours, ghi ở cột Ghi chú của bảng Dữ liệu thử.
 - Câu Q9 của seo (số lượt tìm kiếm): vẫn "chưa có số liệu"; bạn gửi số khi có, và seo sửa mục SEO. Câu này không đổi AC nào.
 
