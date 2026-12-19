@@ -116,7 +116,9 @@ jobs:
         run: node .ai-orchestrator/scripts/coverage-diff.mjs --base "$BASE_SHA"
       - run: $PM run build
 
-  # gitleaks on the commits the PR or the push brings, pinned and checked against its published checksum.
+  # gitleaks on the commits the PR or the push brings, pinned and checked against its published checksum. --verbose
+  # prints the file, line, commit, rule and fingerprint of each finding, and --redact hides its value: the log of
+  # "leaks found: 1" alone told no one where to look (private-car-v1 PR #66).
   secrets:
     runs-on: ubuntu-latest
     env:
@@ -146,7 +148,7 @@ jobs:
             ''|0000000000000000000000000000000000000000) range="-1 $HEAD_SHA" ;;
             *) range="$(git merge-base "$BASE_SHA" "$HEAD_SHA")..$HEAD_SHA" ;;
           esac
-          ./gitleaks git --no-banner --redact --exit-code 1 --log-opts="$range" .
+          ./gitleaks git --no-banner --redact --verbose --exit-code 1 --log-opts="$range" .
 
   # Semgrep CE, pinned, through uvx; only findings the changes bring count.
   sast:

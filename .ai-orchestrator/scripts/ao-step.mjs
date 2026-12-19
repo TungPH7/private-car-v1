@@ -38,13 +38,14 @@ import { createGitHubClient, readGitHubToken } from '../lib/tracker/github-clien
 import { markdownToAdf } from '../lib/tracker/adf.mjs';
 import { findingsComment, findingsTask, recordedLine } from '../lib/workflow/findings.mjs';
 import { waiverBody } from '../lib/quality/waivers.mjs';
+import { maskSecrets, secretValues } from '../lib/quality/secret-values.mjs';
 import { bearerAuth, createJiraClient } from '../lib/tracker/jira-client.mjs';
 import { readMapping } from '../lib/tracker/mapping.mjs';
 import { startAgentProcess, killTree, stopProcessesUnder } from '../lib/workflow/agent-process.mjs';
 import { answers, portBusy, previewRunner } from '../lib/workflow/preview-run.mjs';
 import { withLoggedSession } from '../lib/workflow/runs.mjs';
 import { gatherFacts, readRunning } from '../lib/workflow/facts.mjs';
-import { basicAuthEnv, qaFollowUp } from '../lib/workflow/qa.mjs';
+import { basicAuthEnv, compileFirst, javaAppDirs, qaFollowUp } from '../lib/workflow/qa.mjs';
 import { releaseCutChanges } from '../lib/release/release-cut.mjs';
 import { changelogWith, notesPullRequest, onReleaseHead, waitForMerge } from '../lib/release/release-pr.mjs';
 import { requestDeploy } from '../lib/release/deploy-request.mjs';
@@ -61,7 +62,7 @@ import { admitAgent, claimRole, claimsRole, jiraWipStop, liveLocks, releaseAgent
 import { wipHolders } from '../lib/tracker/facts.mjs';
 import { runsAtOnce } from '../lib/workflow/ports.mjs';
 import { hookKitDrift, hookKitNote } from '../lib/workflow/hook-kit.mjs';
-import { planRound, runDispatcher, scopeOf } from '../lib/workflow/dispatch.mjs';
+import { BOARD_TRIES, planRound, runDispatcher, scopeOf } from '../lib/workflow/dispatch.mjs';
 import { DISPATCHER_FILE, dispatcherEffects, spentSince } from '../lib/workflow/run-command.mjs';
 import { WATCH, boardDue, look, nextWatchState, nowLines, readWatchState, watchEffects } from '../lib/workflow/watch.mjs';
 import { seoChange } from '../lib/workflow/seo-commit.mjs';
@@ -177,10 +178,11 @@ export function checkoutStop(command, branch, protectedBranches) {
 }
 
 // The branch the checkout goes back to when a command ends: the base of the item's open PR, so the next /ao-review or
-// /ao-fix starts on approved code. A build whose PR is not open yet stays on its branch, where the next run goes on.
+// /ao-fix starts on approved code. A build whose PR is not open yet stays on its branch, where the next run goes on. A
+// request to ba, ux or sa on an item with an open PR runs on its branch (private-car-v1, PCAR-97), so it goes back too.
 export function homeBranch(command, facts, protectedBranches) {
   const pr = facts?.pr;
-  if (!['build', 'review', 'fix'].includes(command) || pr?.state !== 'open') return null;
+  if (!['build', 'review', 'fix', 'request'].includes(command) || pr?.state !== 'open') return null;
   return isProtected(pr.base, protectedBranches) ? pr.base : null;
 }
 
@@ -639,10 +641,14 @@ function alive(pid) {
   }
 }
 
-// One run: ao-agent.mjs with its stream-json output appended to the log as it comes; resolves with the lines.
+// One run: ao-agent.mjs with its stream-json output appended to the log as it comes; resolves with the lines. Each
+// line is masked first: the basic auth qa gets, the tokens of the kit and the password of any URL never reach the log,
+// state.json or last.md (private-car-v1, PCAR-16, PCAR-56, PCAR-94).
 function startAgent(run, logFile, onStart) {
   const { command, args, env } = agentCommand(run, kitDir);
+  const secrets = secretValues({ ...process.env, ...env });
   return startAgentProcess({
+    mask: (line) => maskSecrets(line, secrets),
     // onStart gets the pid, for a watch that may stop the run (watchQa).
     spawn: (...args) => {
       const child = spawn(...args);
@@ -752,6 +758,8 @@ export function longTmpDir(realpath = realpathSync.native, tmp = tmpdir()) {
   }
 }
 export const reviewTreePath = (project, name, tmp = longTmpDir()) => join(tmp, 'ao-reviews', `${basename(resolve(project))}-${name}`);
+// How long the compile of one Java app of a qa worktree may take: Maven downloads what ~/.m2 lacks first.
+const COMPILE_TIMEOUT = 15 * 60 * 1000;
 function addWorktree({ name, sha, install = false, keepInstructions = false }) {
   const path = reviewTreePath(projectDir, name);
   if (existsSync(path)) {
@@ -786,6 +794,16 @@ function addWorktree({ name, sha, install = false, keepInstructions = false }) {
     const projectYaml = join(projectDir, '.ai-orchestrator', 'project.yaml');
     const { copy } = runsSettings(existsSync(projectYaml) ? parse(readFileSync(projectYaml, 'utf8')) : {});
     copyRunFiles({ existsSync, mkdirSync, copyFileSync }, projectDir, path, copy);
+    // The Java apps compiled with their tests, so the first E2E of qa does not wait for Maven longer than Playwright
+    // waits for a server (private-car-v1, QA of PCAR-59, PCAR-60 and PCAR-63). With the env of the install: no secret.
+    const dirs = javaAppDirs({ path, list: (dir) => (existsSync(dir) ? readdirSync(dir) : []), exists: existsSync });
+    if (dirs.length > 0) console.log(`Compiling ${dirs.join(', ')} with their tests in the worktree of ${name} (mvnw.mjs typecheck test-compile)`);
+    const compiled = compileFirst({ path, dirs, mvnw: join(kitDir, 'scripts', 'mvnw.mjs'), run: (args) => spawnSync(process.execPath, args, { cwd: path, env, encoding: 'utf8', timeout: COMPILE_TIMEOUT, maxBuffer: 64 * 1024 * 1024 }) });
+    if (!compiled.ok) {
+      removeWorktree({ name });
+      return { ok: false, reason: compiled.reason };
+    }
+    for (const note of compiled.notes) console.log(note);
   }
   return { ok: true, path: path.replaceAll('\\', '/') };
 }
@@ -1127,7 +1145,7 @@ async function qaLightReport({ key, result, body }, { mapping }) {
 // The Medium and Low a review left on a merged PR, to the findings Task of its Epic (C1 spec section 2), with the CI
 // token: the Task made at the first of them, labelled, a child of the Epic that blocks it, then one comment per PR.
 // It searches again before it makes or comments, so a second run adds nothing.
-async function findingsTaskAction({ key, epic, task, pr, findings }, { mapping, contract, space }) {
+async function findingsTaskAction({ key, epic, task, pr, findings, builtBy }, { mapping, contract, space }) {
   const jira = ciJira(mapping);
   const label = mapping.work_labels.findings;
   const notes = [];
@@ -1142,7 +1160,7 @@ async function findingsTaskAction({ key, epic, task, pr, findings }, { mapping, 
   }
   const comments = await jira.getAll(`/rest/api/3/issue/${encodeURIComponent(found)}/comment`, {}, 'comments');
   if (comments.some(({ body }) => adfText(body).includes(recordedLine(pr)))) return [...notes, `${found} names PR #${pr} already.`];
-  await jira.request('POST', `/rest/api/3/issue/${encodeURIComponent(found)}/comment`, {}, { body: markdownToAdf(findingsComment({ key, pr, findings })) });
+  await jira.request('POST', `/rest/api/3/issue/${encodeURIComponent(found)}/comment`, {}, { body: markdownToAdf(findingsComment({ key, pr, findings, builtBy })) });
   return [...notes, `Added the ${findings.length} Medium and Low finding${findings.length === 1 ? '' : 's'} of PR #${pr} to ${found}.`];
 }
 
@@ -1221,8 +1239,9 @@ const END = {
   done: (scope) => `every item of ${scope} is done, or waits only for Complete`,
   idle: (scope, { idleHours }) => `nothing of ${scope} could start for ${idleHours} hours`,
   budget: (scope, { budget, spent }) => `the runs it started cost ${spent.toFixed(2)} USD, and its budget is ${budget} USD`,
-  usage: () => 'an agent hit the usage limit: run /ao-run again after it resets',
+  usage: () => 'an agent hit the usage limit, or Claude Code could not run it (the subscription, the login, the network): run /ao-run again once it can',
   stop: () => '/ao-run --stop asked it to end',
+  board: (scope, { error }) => `the board could not be read ${BOARD_TRIES} times in a row (${error}): check the network and the tokens, then run /ao-run again`,
 };
 
 async function runCommand(keys, values) {
@@ -1295,7 +1314,7 @@ async function runCommand(keys, values) {
       log: effects.log,
       report: ({ running, spent: cost }) => effects.update({ ...record, spentUsd: cost, running }),
     });
-    effects.log(`/ao-run ${label} ends: ${END[end.reason](label, { idleHours: runs.idleHours, budget, spent: spent() })}. Spent ${spent().toFixed(2)} USD`);
+    effects.log(`/ao-run ${label} ends: ${END[end.reason](label, { idleHours: runs.idleHours, budget, spent: spent(), error: end.error })}. Spent ${spent().toFixed(2)} USD`);
     if (end.waiting.length > 0) console.log(['Waiting for you:', ...end.waiting.map((line) => `  ${line}`)].join('\n'));
   } finally {
     effects.unlock();

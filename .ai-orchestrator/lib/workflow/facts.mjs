@@ -106,6 +106,9 @@ export async function readWorkItem(jira, key, ctx) {
     blockedBy: blockedByOf(fields),
     gates: workType === 'epic' ? gateTimes(histories, contract, mapping) : {},
     children: workType === 'epic' ? await readChildren(jira, found, ctx) : [],
+    // The keys the comments of ba on an Epic name: ba comments the keys of the items it created before gate ②
+    // (agents/prompts/ba.md), which ao-step checks (private-car-v1, plan of PCAR-52).
+    ...(workType === 'epic' && { keysCommented: signedKeys(comments, names.ba) }),
     requests: openRequests(comments, names, { agentAccount: agentsAccount(mapping) }),
     // What /ao-build shows you before an item with ao-seo outside an Epic starts (second review of shop PR #79).
     seoComment: newestSigned(comments, names.seo)?.text ?? null,
@@ -122,6 +125,16 @@ function newestSigned(comments, agentName) {
     .filter(({ text }) => text.startsWith(`${agentName}:`))
     .sort((a, b) => b.at - a.at);
   return signed[0] ?? null;
+}
+
+// The Jira keys in the comments signed by agentName, sorted, each once.
+function signedKeys(comments, agentName) {
+  if (!agentName) return [];
+  const keys = comments
+    .map(({ body }) => (typeof body === 'string' ? body : adfText(body)).trim())
+    .filter((text) => text.startsWith(`${agentName}:`))
+    .flatMap((text) => text.match(/\b[A-Z][A-Z0-9]*-\d+\b/g) ?? []);
+  return [...new Set(keys)].sort();
 }
 
 // The hash takes the whole body, so the target of a link or a card changes it too (review of shop PR #81).
@@ -141,6 +154,15 @@ function seoApprovedOf(local, key) {
 
 // The keys of the items that block this one: the inward side of its "is blocked by" links.
 const blockedByOf = (fields) => (fields.issuelinks ?? []).filter(({ type, inwardIssue }) => type?.inward === 'is blocked by' && inwardIssue).map(({ inwardIssue }) => inwardIssue.key);
+// The keys of the items this one relates to, on either side of a Relates link you made in Jira.
+const relatesOf = (fields) => (fields.issuelinks ?? []).filter(({ type }) => type?.name === 'Relates' || type?.inward === 'relates to').map(({ inwardIssue, outwardIssue }) => (inwardIssue ?? outwardIssue)?.key).filter(Boolean);
+// The keys of the line "Related: <key>" of a Bug (templates/bug.md), the Story or Epic it belongs to: qa and ba write it
+// when they open a Bug while working on an Epic, and /ao-run of the Epic takes the Bug (private-car-v1, PCAR-98 to
+// PCAR-100 of PCAR-52). The description is ADF, or the markdown of the template when written as a string.
+export function relatedKeys(description) {
+  const line = adfText(description).split('\n').find((text) => /\bRelated:/.test(text));
+  return line ? [...line.slice(line.indexOf('Related:')).matchAll(/\b[A-Z][A-Z0-9]+-\d+\b/g)].map(([key]) => key) : [];
+}
 
 // The Stories, Tasks and Bugs of an Epic, which ba creates in stage plan.
 // Each comes with its Sub-tasks: a Story split into Sub-tasks carries its role and effort labels on them.
@@ -330,12 +352,19 @@ export async function readDocs(github, epic, { gates, apps, approvers, space }, 
   const exists = here || Boolean(await maybe(() => github.get(`/branches/${encodeURIComponent(branch)}`)));
   // A merged docs PR may have its branch deleted; its PR is still listed.
   const pulls = (await github.getAll('/pulls', { state: 'all', sort: 'created', direction: 'desc' })).filter(({ head }) => head.ref === branch);
+  const remote = async (name, ref) => {
+    const found = await maybe(() => github.get(`/contents/docs/specs/${epic}/${name}`, { ref }));
+    return found?.content ? Buffer.from(found.content, 'base64').toString('utf8') : null;
+  };
   const file = async (name) => {
     if (here) return local.file(branch, `docs/specs/${epic}/${name}`);
     if (!exists) return null;
-    const found = await maybe(() => github.get(`/contents/docs/specs/${epic}/${name}`, { ref: branch }));
-    return found?.content ? Buffer.from(found.content, 'base64').toString('utf8') : null;
+    return remote(name, branch);
   };
+  // The SPEC as merged, when the docs PR is merged and its branch deleted: the AC of an Epic past gate ② are counted
+  // from it (private-car-v1, PCAR-52: "no AC in the SPEC yet" after docs PR #55). The documents of the stages above stay
+  // null, since /ao-spec and /ao-plan read them on the docs branch.
+  const base = !exists && pulls[0]?.merged_at ? pulls[0].base?.ref : null;
   return {
     branch,
     exists,
@@ -343,6 +372,7 @@ export async function readDocs(github, epic, { gates, apps, approvers, space }, 
     spec: await file('spec.md'),
     design: await file('design.md'),
     plan: await file('plan.md'),
+    mergedSpec: base ? await remote('spec.md', base) : null,
   };
 }
 
@@ -377,7 +407,10 @@ export async function gatherFacts({ command, arg, jira, github, local, ...ctx })
   const epic = epicKey === item.key ? item : epicKey ? await readWorkItem(jira, epicKey, ctx) : null;
   const docs = epicKey ? await readDocs(github, epicKey, ctx, local) : null;
   if (!pr && item.workType !== 'epic') {
-    const [newest] = await pullsOf(github, item.key);
+    // A request on a Sub-task runs on the branch of its Story's PR, the one the Sub-task is built on (private-car-v1,
+    // PCAR-97); every other command reads the PR of the item itself, as before.
+    const owner = command === 'request' && item.workType === 'sub-task' && item.parent?.key ? item.parent.key : item.key;
+    const [newest] = await pullsOf(github, owner);
     pr = newest ? await readPullRequest(github, newest.number, ctx) : null;
   }
   // /ao-qa reads deployments with your gh login (`deploys`): the read token of ao-review may not (release-workflow T12).
@@ -405,7 +438,8 @@ export async function gatherFacts({ command, arg, jira, github, local, ...ctx })
   const missing = pr && ctx.gates.github_apps.review.roles.some((role) => !pr.reports[role]?.onHead);
   const reviewable = pr?.state === 'open' && pr.ci.green;
   const kitCopy = command === 'review' && reviewable && missing && ctx.kitCopy ? await ctx.kitCopy(pr) : null;
-  const guards = item.workType && item.workType !== 'epic' ? await githubGuards(github, { item, needed: ['dependencies-merged'], contract: ctx.contract, mapping: ctx.mapping }) : [];
+  const found = {};
+  const guards = item.workType && item.workType !== 'epic' ? await githubGuards(github, { item, needed: ['dependencies-merged'], contract: ctx.contract, mapping: ctx.mapping, found }) : [];
   return {
     command,
     arg,
@@ -415,6 +449,7 @@ export async function gatherFacts({ command, arg, jira, github, local, ...ctx })
     docs,
     pr,
     dependenciesMerged: guards.includes('dependencies-merged'),
+    unmergedDependencies: found.unmerged ?? [],
     ...(qa && { qa }),
     ...(qaReport !== undefined && { qaReport }),
     ...(description !== undefined && { description }),
@@ -522,7 +557,7 @@ async function readWip(jira, item, { contract, mapping, agentsPerRole }) {
 // /ao-status without a key: every item of the space not done, the open PRs, and the runs in .ai/runs/.
 async function readSpace({ jira, github, deploys, local, contract, mapping, roster, space, reviewDefault }) {
   const names = agentNames(contract, mapping);
-  const found = await jira.searchAll(`project = "${space}" AND statusCategory != Done ORDER BY Rank ASC`, ['summary', 'issuetype', 'status', 'labels', 'parent', 'comment']);
+  const found = await jira.searchAll(`project = "${space}" AND statusCategory != Done ORDER BY Rank ASC`, ['summary', 'issuetype', 'status', 'labels', 'parent', 'comment', 'issuelinks']);
   const items = found.map(({ key, fields }) => {
     const labels = fields.labels ?? [];
     const comments = fields.comment?.comments ?? [];
@@ -538,6 +573,7 @@ async function readSpace({ jira, github, deploys, local, contract, mapping, rost
       flagged,
       flag: flagged ? (latestFlagComment(comments)?.kind ?? 'other') : null,
       parent: fields.parent?.key ?? null,
+      relates: relatesOf(fields),
       requests: openRequests(comments, names, { agentAccount: agentsAccount(mapping) }),
       // Whether it skips review, from its labels as they are (SPEC-review-per-item.md 3.4): /ao-run then goes on from its
       // draft PR to /ao-review, which reads the labels with their changelog before it skips anything.
@@ -546,6 +582,13 @@ async function readSpace({ jira, github, deploys, local, contract, mapping, rost
       findings: labels.includes(mapping.work_labels.findings),
     };
   });
+  // A Bug also relates to the Story or Epic of its Related line, read from the descriptions of the open Bugs alone.
+  if (items.some(({ workType }) => workType === 'bug')) {
+    const bugType = contract.work_types.find(({ id }) => id === 'bug').jira_issue_type;
+    const bugs = await jira.searchAll(`project = "${space}" AND issuetype = "${bugType}" AND statusCategory != Done`, ['description']);
+    const related = new Map(bugs.map(({ key, fields }) => [key, relatedKeys(fields.description)]));
+    for (const item of items) if (related.has(item.key)) item.relates = [...new Set([...item.relates, ...related.get(item.key)])];
+  }
   // An Epic In Progress with its items: /ao-status says when it can be completed.
   for (const epic of items.filter(({ workType, state }) => workType === 'epic' && state === 'in-progress')) epic.children = await readChildren(jira, epic.key, { contract, mapping, roster, space });
   const pulls = (await github.getAll('/pulls', { state: 'open', sort: 'created', direction: 'asc' })).filter(sameRepo).map((pr) => ({ number: pr.number, title: pr.title, headRef: pr.head.ref, key: parseBranch(pr.head.ref)?.key ?? null, draft: Boolean(pr.draft) }));
@@ -611,7 +654,30 @@ export async function readQaFacts(deploys, pr, { contract, mapping }) {
   const environment = qaEnvironment(contract, pr.base);
   const found = (await readRunning(deploys, mapping))[environment];
   const running = found && { ...found, projectText: await projectAt(deploys, found.sha) };
-  return { environment, running, contains: Boolean(running && pr.mergeCommit && (await contains(deploys, running.sha, pr.mergeCommit))) };
+  const holds = Boolean(running && pr.mergeCommit && (await contains(deploys, running.sha, pr.mergeCommit)));
+  const incoming = holds ? await readIncoming(deploys, mapping, environment, running.sha) : null;
+  return { environment, running, contains: holds, incoming };
+}
+
+// The branch whose every head the deployer puts on an environment once its CI is green (lib/release/deployer.mjs,
+// candidates and CI_GATED). Staging and Production deploy on a cut, a hotfix or your request instead.
+const HEAD_OF = { development: 'develop' };
+const UNDER_WAY = ['queued', 'pending', 'in_progress'];
+
+// The head of the branch of `environment` that is on its way there, as { sha, deploying }, or null (private-car-v1,
+// PCAR-21 and PCAR-22: QA of PCAR-21 started two minutes before the deploy of the merge of PR #34, which replaced
+// Development during the QA). deploying: its deploy is under way, its newest deployment with no final status yet; else
+// it has no deployment, so its CI runs or the deployer has not looked at it yet. A head the deployer refused, for red CI
+// or a failed audit, or whose deploy failed, has a deployment with a final status, and does not come: null.
+export async function readIncoming(github, mapping, environment, running) {
+  const branch = HEAD_OF[environment];
+  if (!branch) return null;
+  const head = (await github.get(`/git/ref/heads/${branch}`))?.object?.sha ?? null;
+  if (!head || head === running) return null;
+  const [newest] = (await github.get('/deployments', { environment: mapping.environments[environment].github_environment, per_page: 30 })).filter(({ sha }) => sha === head);
+  if (!newest) return { sha: head, deploying: false };
+  const [latest] = await github.get(`/deployments/${newest.id}/statuses`, { per_page: 1 });
+  return !latest || UNDER_WAY.includes(latest.state) ? { sha: head, deploying: true } : null;
 }
 
 // What /ao-release decides on (release-workflow spec 2.6): the release facts, and the cut point of develop since the

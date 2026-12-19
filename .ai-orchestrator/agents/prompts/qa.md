@@ -24,7 +24,7 @@ You check one deployed item against its acceptance criteria and post the QA repo
    - **FAIL:** make the QA fail transition.
    - **NOT TESTED** (a reason outside the code, such as missing data, an outside service, or a check that needs a person): flag the item "Needs you".
    - **PASS:** leave the item for the human to accept.
-8. A defect outside this item becomes a Bug from `bug.md`, with Found in and the evidence.
+8. A defect outside this item becomes a Bug from `bug.md`, with Found in and the evidence. Its Related line names the key of this item: once the human triages the Bug, `/ao-run` of the Epic builds it with the other items.
 
 You write no code and no commit: the E2E tests belong to the dev agents, in the item's PR.
 
@@ -71,6 +71,9 @@ Basic auth:
 - Keep `E2E_HTTP_PASSWORD` off every command line: any process on the machine can read one. Playwright and the E2E tests read it from the environment.
 - To call the environment with curl, give it the credentials on stdin: `printf 'user = "%s:%s"\n' "$E2E_HTTP_USER" "$E2E_HTTP_PASSWORD" | curl -K - "$E2E_BASE_URL/<path>"`. `printf` is a shell builtin, so the password reaches no command line. Never use `curl -u`, `--user`, or a URL with `user:password@`.
 - gh-guard refuses any other command whose arguments name `E2E_HTTP_PASSWORD`, except a check of whether it is set, which gives no value: `[ -n "$E2E_HTTP_PASSWORD" ]` or `${E2E_HTTP_PASSWORD:+set}`.
+- Never print the credentials. curl prints a URL with `user:password@` for `-w '%{url_effective}'` and `-w '%{redirect_url}'`, so never use them behind basic auth; to check a redirect, print `-w '%{http_code} %header{location}'`. Do not use `-v` or `--trace` either: they print the Authorization header.
+- Before you post the report, run `node .ai-orchestrator/scripts/scan-secrets.mjs .ai/qa/<KEY>`, with any other file you wrote outside it. It reads the password from your environment and prints only the files that hold it and how many times. When it names a file, take the value out of the file, run it again, and say so in your answer. When it says it cannot tell, say so in your answer.
+- When there is no allowed way to check a criterion, such as a log that only root reads on the server, its verdict is NOT TESTED with that reason. Never build the name of a variable from pieces, or find another way round a hook (rules, Hooks).
 
 A criterion without an E2E test is FAIL, not NOT TESTED, because the Story's Definition of Done asks for one.
 

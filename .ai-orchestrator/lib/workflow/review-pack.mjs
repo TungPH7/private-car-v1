@@ -6,7 +6,7 @@
 import { ANY_CODE } from '../quality/screen-codes.mjs';
 
 const SCREEN_REF = new RegExp(`\\b(${ANY_CODE})(?:\\.\\d+)?\\b`, 'g');
-const norm = (text) => text.normalize('NFC').trim().toLowerCase();
+export const norm = (text) => text.normalize('NFC').trim().toLowerCase();
 const indentOf = (line) => line.match(/^(\s*)/)[1].length;
 
 // The Markdown section that starts at the first heading matching `heading`, up to the next heading of the same or a
@@ -21,16 +21,21 @@ export function section(text, heading) {
   return lines.slice(from, to).join('\n').trim();
 }
 
+// A list item of the Task List: its title comes after "Task 3: " or "Story 4: ", after "<KEY>: " as templates/plan.md
+// writes it, or after both, as "SHOP-82 T1: " in the plan of SHOP-81 once ba added the keys (T14 of C2, finding 10),
+// and ends before " (" or " ·".
+const TITLE = /^(\s*)- \[[ x]\] (?:[A-Z][A-Z0-9]*-\d+:? )?(?:(?:Task|Story|Bug|Spike|T|S) ?\d+: )?(.+?)(?: \(| ·|$)/;
+
+// The title of a line of the Task List, which ba names its item by, or null for a line that is no list item.
+export const taskListTitle = (line) => line.match(TITLE)?.[2] ?? null;
+
 // The Task List entry of an item in plan.md: the list item whose title is the item's summary (ba copies it from the
-// plan), with its indented lines. null when no entry has that title. The title comes after "Task 3: " or "Story 4: ",
-// after "<KEY>: " as templates/plan.md writes it, or after both, as "SHOP-82 T1: " in the plan of SHOP-81 once ba
-// added the keys (T14 of C2, finding 10).
+// plan), with its indented lines. null when no entry has that title.
 export function planEntry(plan, summary) {
   const lines = plan.split('\n');
-  const title = (line) => line.match(/^(\s*)- \[[ x]\] (?:[A-Z][A-Z0-9]*-\d+:? )?(?:(?:Task|Story|Bug|Spike|T|S) ?\d+: )?(.+?)(?: \(| ·|$)/);
   const from = lines.findIndex((line) => {
-    const found = title(line);
-    return found && norm(found[2]) === norm(summary);
+    const found = taskListTitle(line);
+    return found !== null && norm(found) === norm(summary);
   });
   if (from < 0) return null;
   const indent = indentOf(lines[from]);
