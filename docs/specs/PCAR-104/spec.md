@@ -604,13 +604,19 @@ Quy ước chung của PCAR-8 và PCAR-52 (template title `%s · <thương hiệ
 
   - PCAR-8 giữ `Da Nang private car with driver` (theo giờ, theo ngày) cho F04. Epic này chia nó: "theo giờ" là USR-TRIP03, "theo ngày" là USR-TRIP01.
   - Trang chủ giữ `car hire with driver Da Nang Hoi An Hue` làm từ khóa phụ, không có trong title hay H1; USR-TRIP03 khác nó ở chữ "hourly" trong title, H1 và đoạn mở đầu.
-  - Ba tour Huế City Tour có lịch trình gần nhau: 3 điểm, rồi thêm lăng Tự Đức, rồi thêm lăng Minh Mạng. Để Google không coi chúng là một trang, mỗi trang có từ khóa chính khác nhau (số điểm, và lăng thêm vào), title và meta khác nhau như ví dụ dưới đây, và đoạn giới thiệu bạn nhập nói trang này khác hai trang kia ở đâu (xem Q7).
+  - Ba tour Huế City Tour có lịch trình gần nhau: 3 điểm, rồi thêm lăng Tự Đức, rồi thêm lăng Minh Mạng. Để Google không coi chúng là một trang, mỗi trang có từ khóa chính khác nhau (số điểm, và lăng thêm vào), title và meta khác nhau như ví dụ dưới đây, và đoạn giới thiệu bạn nhập nói trang này khác hai trang kia ở đâu. Các tour cùng thành phố link tới nhau bằng khối "More day trips from {city}" ở trang tour (quyết định bạn đồng ý ngày 2026-12-19, ở USR-TRIP02 dưới đây).
 - **hreflang và sitemap theo bản dịch có thật,** như PCAR-52: một trang chỉ liệt kê ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy; `x-default` trỏ bản `/en` khi có, không có bản `en` thì không có `x-default`; mọi bản tự liệt kê chính nó; `og:locale:alternate` theo cùng tập, trừ ngôn ngữ của trang. Không `lastmod`.
 - **Ảnh chia sẻ (Open Graph).** Danh sách tour và trang thuê theo giờ dùng ảnh chia sẻ theo ngôn ngữ của PCAR-8. Trang tour dùng ảnh bìa của tour khi có: URL tuyệt đối trên host của web (NFR12), công khai, JPEG hay WebP rộng ít nhất 1200 px, `og:image:alt` là chữ thay thế của ảnh bìa; tour chưa có ảnh bìa dùng ảnh chia sẻ của PCAR-8. `og:title` là phần `%s` của title, `og:description` là meta description, `og:type` là `website`.
 - **Giới hạn độ dài** (cho chữ bạn nhập ở admin; giới hạn cứng của NFR9 cao hơn):
   - en, vi, fr: phần title `%s` tối đa 42 ký tự, để cả title với thương hiệu "Lantern Drivers" không quá 60; meta description 150 đến 160.
   - ko, zh, ja: phần title khoảng 20 ký tự, meta description khoảng 80.
 - **Cờ lập chỉ mục:** như PCAR-8: `index, follow` khi cờ bật, `noindex` khi tắt (AC34 của PCAR-8). Trang không có dữ liệu (xem từng trang) luôn `noindex, follow`.
+- **Link ngang giữa các tour** (bạn đồng ý ngày 2026-12-19):
+  - USR-TRIP02 có thêm một khối cuối nội dung, trước dải kêu gọi: H2 "More day trips from {city}" (vi "Các tour khác từ {thành phố}"), tối đa 3 thẻ tour hiện cùng thành phố xuất phát, theo thứ tự của admin, bỏ tour đang xem. Thẻ dùng lại thẻ của danh sách tour (USR-TRIP01.6), với tên tour là H3 và chữ link là tên tour. Không có tour nào khác cùng thành phố thì không có khối, kể cả H2. `{city}` là tên Địa điểm xuất phát ở ngôn ngữ trang.
+  - Khối này là HTML của server, đọc cùng dữ liệu đã cache của danh sách tour, nên không thêm lần gọi api (NFR1). Nó không có ảnh `fetchpriority="high"`; ảnh của thẻ lazy.
+  - Việc còn lại là của role khác: ux thêm khối vào `design.md` (USR-TRIP02), ba thêm một AC và sửa Testing Strategy. Tới khi sửa xong, quyết định ở đây thắng chữ cũ.
+- **Tên tour của dữ liệu thử** (bạn đồng ý ngày 2026-12-19): dữ liệu thử của AC20 dùng tên ở bảng "Ví dụ" của USR-TRIP02 ("Tour DMZ từ Huế" và "DMZ Tour from Hue", "Tour căn cứ Khe Sanh từ Huế" và "Khe Sanh Combat Base Tour from Hue"), vì tên là H1 và là chữ link ở footer, và khách tìm "DMZ tour from Hue", không tìm "Hue – DMZ – Hue". Ba tour Huế City Tour giữ tên như AC6. Bảng "Dữ liệu thử" của SPEC giữ tên hiện có của hue-car-tours ở cột "Tour" để chỉ tour nào; ba sửa chữ khi cần. Tên thật bạn đặt ở admin khi nhập.
+- **Số lượt tìm kiếm** (bạn đồng ý ngày 2026-12-19): mọi từ khóa vẫn là "chưa có số liệu" tới khi bạn có số của Google Keyword Planner hay Search Console, như "Hue day tour", "DMZ tour from Hue" và "hourly car hire Da Nang". Khi có, bạn gửi số, và seo chọn lại giữa "day trip" và "day tour" và giữa các từ khóa phụ ở một lần sửa mục này; việc đó không đổi AC nào.
 
 ### USR-HOME01 · Trang chủ (`/{locale}`)
 
@@ -673,7 +679,7 @@ Epic này không đổi title, meta description, H1, đoạn mở đầu, từ k
 Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tour: tên tour (H1), title, meta description, đoạn giới thiệu, giá gồm và không gồm, chữ của các dòng lịch trình tự do. Mục này không viết chúng cho tour thật. Nó đưa ra bốn thứ: chuỗi giao diện cố định (bản cuối), công thức và ví dụ cho chữ bạn nhập, hướng dẫn nhập cho hướng dẫn dùng, và phần kỹ thuật.
 
 - **Intent:** mua. Dạng trang: trang sản phẩm của một tour riêng, với thời lượng, điểm đón, lịch trình, giá theo xe, điều gồm và không gồm, và nút đặt.
-- **Cluster:** vệ tinh của USR-TRIP01 (link "All day trips") và của trang chủ. Link ngang tới tour cùng thành phố, khi bạn đồng ý Q7.
+- **Cluster:** vệ tinh của USR-TRIP01 (link "All day trips") và của trang chủ. Link ngang tới tối đa 3 tour cùng thành phố xuất phát (quyết định "Link ngang giữa các tour" dưới đây).
 - **Keywords:** mỗi tour một primary riêng, theo bảng "Không tranh từ khóa" ở mục chung và công thức dưới đây. Mọi số lượt tìm là "chưa có số liệu".
 - **Ranking pages:** như mục chung. Trang của Lantern Drivers khác ở chỗ nói rõ **giá tính theo xe, gồm xe và tài xế, không gồm vé và hướng dẫn viên**, và ghi giá cả hai loại xe.
 - **Slug:** theo quy tắc ở mục chung.
@@ -705,6 +711,7 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tour:
 | Chữ ẩn của nút [20] | (mở trong tab mới) | (opens in a new tab) |
 | H2 giá gồm, giá không gồm [21], [22] | Giá đã gồm gì | What's included |
 | H3 [21], [22] | Đã gồm · Chưa gồm | Included · Not included |
+| H2 tour cùng thành phố (khối mới, trước [23]) | Các tour khác từ {city} | More day trips from {city} |
 | H2 dải kêu gọi [23] | Sẵn sàng đặt tour? Nhắn cho chúng tôi. | Ready to book? Message us. |
 | Mô tả dải kêu gọi [23] | Cho chúng tôi biết ngày đi và số khách. | Tell us the date and the number of passengers. |
 | Nhãn thanh liên hệ [25], aria-label | Liên hệ | Contact |
@@ -728,7 +735,7 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tour:
 
 Tên tour nhắm tới cụm khách tìm; title khác tên tour ở chữ "by Private Car" (vi "bằng xe riêng"); meta nói các điểm thật của lịch trình, giá cố định theo xe, rồi lời mời nhắn tin. Không giá.
 
-**Ví dụ** (cho dữ liệu thử của AC20 và cho bạn; tên và điểm lấy theo bảng "Dữ liệu thử" của SPEC. Tên của hai tour DMZ và Khe Sanh khác tên hiện có của hue-car-tours; xem Q8). Số ký tự trong ngoặc là của bản Latin, đếm cả dấu cách.
+**Ví dụ** (cho dữ liệu thử của AC20 và cho bạn; tên và điểm lấy theo bảng "Dữ liệu thử" của SPEC. Tên của hai tour DMZ và Khe Sanh khác tên hiện có của hue-car-tours: bạn đồng ý ngày 2026-12-19 cho dữ liệu thử dùng tên ở bảng này, xem quyết định "Tên tour của dữ liệu thử" dưới đây). Số ký tự trong ngoặc là của bản Latin, đếm cả dấu cách.
 
 | Tour | Ngôn ngữ | Tên tour (H1) | Title (phần `%s`) | Meta description |
 |---|---|---|---|---|
@@ -778,7 +785,7 @@ Số lượt tìm của mọi từ khóa: chưa có số liệu.
 - **Internal links** (chữ link khác nhau):
   - đầu trang: "All day trips" → `/{locale}/day-trips`;
   - menu: "Day trips"; footer: "Popular day trips" với chữ link là tên tour, wordmark → `/{locale}`;
-  - nếu bạn đồng ý Q7: H2 "More day trips from {city}" ở cuối nội dung, tối đa 3 thẻ cùng thành phố xuất phát, chữ link là tên mỗi tour.
+  - H2 "More day trips from {city}" (vi "Các tour khác từ {thành phố}") ở cuối nội dung, trước dải kêu gọi, tối đa 3 thẻ tour cùng thành phố xuất phát, chữ link là tên mỗi tour; xem quyết định ngay dưới.
 - **Technical:**
   - **JSON-LD:** một `@graph`: Organization và WebSite như PCAR-8; WebPage có `mainEntity` → Product, `breadcrumb` → BreadcrumbList và `primaryImageOfPage` → ImageObject (nếu có ảnh bìa); BreadcrumbList Home → Day trips → tên tour; Product với một Offer cho mỗi loại xe có giá. Không FAQPage, không `aggregateRating` hay `review`, không giá USD trong Offer, không `availability`, không `TouristTrip` (Google không hiện rich result cho nó). Mọi giá trị bằng đúng chữ hiện trên trang. Mẫu của bản `/en` của tour "Huế City Tour – 3 điểm":
 
@@ -969,19 +976,13 @@ Thêm vào E2E của AC8, AC9 và AC11, đọc trên HTML của response, không
 10. Alt của ảnh bìa trang tour là tên tour; ảnh của dòng lịch trình và ảnh thẻ có `alt=""`; không ảnh nào thiếu `width` và `height`.
 11. Trang tour có một ảnh `fetchpriority="high"` và không lazy; các ảnh khác lazy.
 12. `sitemap.xml` có danh sách tour ở các ngôn ngữ có tour, mỗi trang tour ở các ngôn ngữ có bản Đã đăng, và trang thuê theo giờ ở 6 ngôn ngữ khi có gói, mỗi URL với `xhtml:link` của các bản đó; không có tour Ẩn, bản Nháp, slug cũ hay `lastmod`.
-13. Tên mỗi dòng Địa điểm ở lịch trình là H3, tên thẻ ở danh sách tour là H2; không trang nào nhảy từ H1 sang H3.
+13. Tên mỗi dòng Địa điểm ở lịch trình là H3, tên thẻ ở danh sách tour là H2, và tên thẻ trong "More day trips from {city}" là H3; không trang nào nhảy từ H1 sang H3. Trang của Huế City Tour 3 điểm có H2 "More day trips from Hue" với 3 thẻ (dữ liệu thử có 5 tour Huế, bỏ tour đang xem, lấy 3 tour đầu theo thứ tự); trang `/en` của tour Mỹ Sơn, tour hiện duy nhất xuất phát từ Hội An, không có khối đó. Đây là một mục của E2E của AC8.
 14. Menu có "Day trips" ở en và "Tour trong ngày" ở vi; cột footer có nhãn "Popular day trips" và "Tour phổ biến", với chữ link là tên tour.
 15. Ba tour Huế City Tour có ba title khác nhau, ba meta description khác nhau và ba primary khác nhau (theo bảng "Không tranh từ khóa").
 
 ## Open Questions
 
-Q7. Link ngang giữa các tour cùng thành phố (ba và ux). Ba tour Huế City Tour (3, 4 và 5 điểm) và hai tour DMZ và Khe Sanh gần nhau, nên dễ tranh nhau trên Google. Chữ trong đoạn giới thiệu là chữ thuần (NFR10), không có link. Đề xuất: USR-TRIP02 có thêm một khối cuối nội dung, H2 "More day trips from {city}" (vi "Các tour khác từ {thành phố}"), tối đa 3 thẻ tour cùng thành phố xuất phát theo thứ tự của admin, bỏ tour đang xem, dùng thẻ của danh sách tour với tên tour là H3, như "More routes from {from}" của PCAR-52. Không khối này thì các tour cùng thành phố chỉ nối với nhau qua danh sách. Nếu bạn đồng ý, ux thêm khối vào `design.md` (Q2 của `design.md` đã nói "nếu seo muốn nối trang nội bộ giữa các tour, seo nêu ở mục SEO") và ba thêm một AC.
-
-Q8. Tên tour trong dữ liệu thử. Bảng "Dữ liệu thử" ghi tên hiện có của hue-car-tours ("Huế – DMZ – Huế", "Huế – Khe Sanh – Huế"). Đề xuất: dữ liệu thử dùng tên của bảng ví dụ ở mục USR-TRIP02 ("Tour DMZ từ Huế", "Tour căn cứ Khe Sanh từ Huế"), vì tên là H1 và là chữ link ở footer, và khách tìm "DMZ tour from Hue", không tìm "Hue – DMZ – Hue". Ba tour city tour giữ tên như AC6. Đây là dữ liệu thử; bạn đặt tên thật khi nhập ở admin.
-
-Q9. Số lượt tìm kiếm. Epic chưa có số của Google Keyword Planner hay Search Console, nên mọi từ khóa là "chưa có số liệu". Khi bạn có số của "Hue day tour", "DMZ tour from Hue", "hourly car hire Da Nang" thì gửi cho seo để chọn lại giữa "day trip" và "day tour" và giữa các từ khóa phụ; không đổi AC nào.
-
-Các câu trả lời đã có trước đó. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và các câu đó không đổi AC nào:
+Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và các câu đó không đổi AC nào:
 
 - Câu Q1 (một bảng giá thuê theo giờ chung cho ba thành phố) và câu Q2 (gói và giá nhập trên admin, số tạm cho dữ liệu thử, chữ giá gồm và không gồm của trang): story Trang thuê xe theo giờ, và bảng "Gói thuê theo giờ thử" của mục Dữ liệu thử.
 - Câu Q3 (mục menu "Day trips" và các đường dẫn): quyết định "Đường dẫn" của mục Quyết định chung, và quyết định "Menu và footer" của story Danh sách tour. seo vẫn xác nhận theo từ khóa ở mục SEO trước cổng ①.
@@ -993,3 +994,11 @@ Cũng ngày đó, bạn đồng ý mọi đề xuất của Q1–Q6 của `desig
 - Câu Q4 của `design.md` (USD của giá mỗi km vượt có hai chữ số thập phân khi dưới 10 đô): quyết định Giá của mục Quyết định chung, AC11, và unit test của Testing Strategy.
 - Câu Q5 của `design.md` (dòng chữ tự do cần chữ ở ít nhất một ngôn ngữ, kể cả bản Nháp; bản Đã đăng cần chữ ở ngôn ngữ của nó): quyết định "Dòng chữ tự do" của story Tour trong admin, và AC16.
 - Câu Q6 của `design.md` (link thuê theo giờ vẫn có ở danh sách tour trống khi đã có gói): story Danh sách tour, và AC2.
+
+Cũng ngày 2026-12-19, bạn đồng ý mọi đề xuất của seo cho ba câu của mục SEO. Các quyết định nằm ở mục SEO, phần "Chung cho các trang của Epic này":
+
+- Link ngang giữa các tour cùng thành phố: khối "More day trips from {city}" ở trang tour. Còn phải sửa, do ux (thêm khối vào USR-TRIP02 của `design.md`) và ba (một AC, và Testing Strategy).
+- Tên tour của dữ liệu thử: dùng tên ở bảng "Ví dụ" của USR-TRIP02 cho hai tour DMZ và Khe Sanh. Còn phải sửa, do ba: bảng "Dữ liệu thử" và AC20.
+- Số lượt tìm kiếm: vẫn "chưa có số liệu"; bạn gửi số khi có, và seo sửa mục SEO.
+
+Không AC nào đổi số.
