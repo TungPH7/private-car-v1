@@ -609,11 +609,11 @@ Không có.
 
 ## Open Questions
 
-Plan không còn câu hỏi mở.
+Không còn câu hỏi mở.
 
 Ngày 2026-12-19 bạn đồng ý đề xuất của câu Q1 (số item): giữ 12 item. Quyết định đã ghi ở đầu mục Task List.
 
-Các điểm SPEC và `design.md` để sa chốt, đã chốt trong plan:
+Cũng ngày đó, bạn xác nhận rằng các điểm dưới đây là quyết định đã chốt, không phải câu hỏi. Đó là các điểm SPEC và `design.md` để sa chốt; mỗi điểm nằm ở mục được nêu:
 
 - Tag làm mới web (NFR2): dùng lại `routes`, mục "Làm mới web: dùng lại tag `routes`".
 - Lược đồ (NFR13): mục Database Changes và ADR-0009.
