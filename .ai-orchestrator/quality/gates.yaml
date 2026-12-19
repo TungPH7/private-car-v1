@@ -108,6 +108,13 @@ protected_paths:
   - { path: "**/pnpm-workspace.yaml" }
   - { path: "**/.pnpmfile.*" }
   - { path: "**/.mvn/**" }
+  # What the secrets and sast jobs of CI skip (private-car-v1 PR #58 and #66): both read these files from the head of the
+  # PR, so a PR that added its own fingerprint to .gitleaksignore turned its own check green, and with review.default off
+  # nobody read it. gitleaks reads .gitleaksignore and .gitleaks.toml at the root of the repo only; Semgrep reads a
+  # .semgrepignore in any folder. A false positive already pushed is yours to add: the agent flags the item.
+  - { path: ".gitleaksignore" }
+  - { path: ".gitleaks.toml" }
+  - { path: "**/.semgrepignore" }
 
 # Review by risk (C1 spec section 3): the tier of a PR is the highest its files touch, a renamed file by both names
 # (lib/quality/review-tiers.mjs). critical: the protected paths above and critical_paths: reviewer at xhigh, security

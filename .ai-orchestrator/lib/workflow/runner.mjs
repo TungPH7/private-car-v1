@@ -127,6 +127,9 @@ export async function runGo({ command, arg, options, gather, decide = decideStep
       ...(next.resume && { resumed: true }),
       // The Story of a Sub-task: its run works in the lane of the Story (parallel-runs spec 4).
       ...(next.story && { story: next.story }),
+      // Whether the run takes a lane outside /ao-build and /ao-fix (lib/workflow/places.mjs laneOf): its work put aside
+      // is looked for there, and the run that goes on in its session works there too (private-car-v1, PCAR-97).
+      ...(next.lane !== undefined && { lane: next.lane }),
       ...(next.checkout && { checkout: next.checkout }),
       ...(next.head && { head: next.head }),
       ...(next.note && { note: next.note }),
@@ -136,6 +139,9 @@ export async function runGo({ command, arg, options, gather, decide = decideStep
       ...(next.rebuild && { rebuild: next.rebuild }),
       // The release a qa run tested: /ao-ship checks its regression still holds for the head (release-workflow T15).
       ...(next.qa && { qa: { environment: next.qa.environment, sha: next.qa.sha } }),
+      // The items and links of the Epic a run that creates them started from: /ao-plan tells by it whether a run cut
+      // off on max-turns made any (private-car-v1, plan of PCAR-52).
+      ...(next.before && { before: next.before }),
     };
     // On record from its start: a shell killed during the run leaves it unfinished, and the next command goes on in the
     // session of its log (release-workflow T22). What its session cost so far stays, for the run that resumes it.
@@ -197,6 +203,9 @@ export async function runGo({ command, arg, options, gather, decide = decideStep
       }
     }
     if (read.outcome === 'usage-limit') return { record, read, stop: halt('usage', `${next.role} hit the usage limit: ${read.text}. Run the same command again after it resets; the run goes on in its session${aside}`) };
+    // Claude Code could not run the agent: the subscription, the login, the network. No failure of the agent, and every
+    // other command would meet it too (/ao-run PCAR-52 of private-car-v1, 2026-12-13).
+    if (read.outcome === 'environment') return { record, read, stop: halt('usage', `${next.role} could not run: ${read.text}. Fix it (the subscription, the login or the network of Claude Code), then run the same command again`) };
     if (read.outcome === 'unfinished') return { record, read, stop: halt('next', `${next.role} stopped without a result: run the same command again; the run goes on in its session${aside}`) };
     // What ao-step does after the run found something you decide, such as a change of seo outside docs/specs/.
     if (afterStop) return { record, read, stop: halt('you', afterStop) };
@@ -250,7 +259,8 @@ export async function runGo({ command, arg, options, gather, decide = decideStep
       const ready = await git(next.checkout, next);
       if (!ready.ok) {
         if (agentLock) await unpair?.(agentLock);
-        stop = halt('fix', ready.reason);
+        // Full lanes wait for another item's PR to merge, not for a fix (/ao-run PCAR-52 of private-car-v1).
+        stop = ready.waits === 'item' ? halt('item', ready.reason) : halt('fix', ready.reason);
         break;
       }
     }
@@ -326,6 +336,11 @@ export function formatDecision(decision) {
     decision.runs.forEach((run, i) => {
       if (run.action === 'jira-sync') {
         out.push(`${i + 1}. jira-sync for ${run.key}, with your gh login${run.then?.mergeGate ? `; then merge-gate merges the docs PR #${run.then.mergeGate}` : ''}`);
+        return;
+      }
+      // A step of a forecast, after the first run: its words say what it will be (the trace of a skipped review).
+      if (run.forecast) {
+        out.push(`${i + 1}. ${run.forecast}${run.when ? `, when ${run.when}` : ''}`);
         return;
       }
       if (run.action) {

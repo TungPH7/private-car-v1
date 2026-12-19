@@ -26,9 +26,13 @@ The BE Sub-task puts the types in the shared types package of the monorepo, so a
 ## Task List
 
 <!-- Ordered index of the Jira Stories and Tasks this plan creates, grouped by phase, with a checkpoint after each phase.
+Story or Task: can the end user see or check the result of the item? Yes is a Story, no is a Task (docs/sdlc.md).
 Shared groundwork, such as the auth module or the schema of the Epic, is an independent Task that comes first. So is the
 design system of an app, when design.md has a Design System item marked "mới" or the app has no
-docs/design-system/<app>.md: a Task fe-dev "Design system của <app>" before every Story with a screen of that app.
+docs/design-system/<app>.md: a Task fe-dev "Design system của <app>" with "task: nền dùng chung cho <the screen codes of
+the app>", before every Story with a screen of that app. A Task that changes the UI or a public API anyway, as the
+design system of an app does, ends its line with "task:" and why it is no Story; the reviewer finds any other Task that
+changes the UI or a public API a Story in disguise, a High finding (private-car-v1, Epic PCAR-8).
 The details of each item live in Jira, written from templates/story.md or templates/task.md.
 Two items of one dev role that could build at once build one after the other unless runs.agents_per_role of
 .ai-orchestrator/project.yaml gives that role more agents: say so under the phase, with the value it would take.
@@ -46,7 +50,7 @@ Only where you asked for it: "review: skip" or "review: on" (SPEC-review-per-ite
 label ao-review-skip or ao-review-on; an item without it follows review.default of project.yaml. -->
 
 ### Phase 1: <name>
-- [ ] <KEY>: <Story or Task title> · <roles> · level <light | standard | heavy>: <reason, unless standard> · effort <xhigh | max>: <reason, only for a hard item> · seo: <S codes of the section ## SEO it touches> · review: <skip | on, only where you asked>
+- [ ] <KEY>: <Story or Task title> · <roles> · level <light | standard | heavy>: <reason, unless standard> · effort <xhigh | max>: <reason, only for a hard item> · seo: <S codes of the section ## SEO it touches> · review: <skip | on, only where you asked> · task: <why it is no Story, only for a Task that changes the UI or a public API>
 
 ### Checkpoint: <name>
 - [ ] <What must work before the next phase>
@@ -96,6 +100,7 @@ Làm module auth dùng chung trước, rồi đăng nhập bằng email và mậ
 ## Task List
 ### Phase 1: Nền
 - [ ] DEMO-11: Module auth dùng chung: băm mật khẩu, phát JWT · be-dev · level heavy: băm mật khẩu và ký JWT
+- [ ] DEMO-16: Design system của web · fe-dev · level standard · task: nền dùng chung cho USR-*
 ### Checkpoint: Nền
 - [ ] Unit test của module auth xanh
 ### Phase 2: Đăng nhập

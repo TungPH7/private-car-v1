@@ -118,14 +118,28 @@ export function pomsToScan(poms, changed) {
   });
 }
 
+// How long a scan Maven Central refused for too many requests waits before each next try. Three tries 10 s apart all
+// got the 429, and the policy job of PR #69 and of a push of develop went red with no fault in the code; jira-sync then
+// refused to deploy and flagged the item (private-car-v1, PCAR-59).
+export const RATE_LIMIT_WAITS = [30_000, 60_000, 120_000];
+const RATE_LIMITED = /\bstatus:?\s*429\b|too many requests/i;
+
 // A scan of osv-scanner that failed, by an exit code other than 0 (nothing found) and 1 (advisories found), such as
-// Maven Central not answering: tried again after pause(), `tries` times in all. Returns the last result.
-export function scanTries(scan, { tries = 3, pause = () => {} } = {}) {
-  let result;
-  for (let attempt = 0; attempt < tries; attempt++) {
-    if (attempt > 0) pause();
-    result = scan();
+// Maven Central not answering: tried again after pause(wait), `tries` times in all. A scan refused with 429 is tried
+// again after each wait of RATE_LIMIT_WAITS instead, longer each time. Returns the last result.
+export function scanTries(scan, { tries = 3, wait = 10_000, pause = () => {} } = {}) {
+  let failed = 0;
+  let limited = 0;
+  for (;;) {
+    const result = scan();
     if (result.status === 0 || result.status === 1) return result;
+    if (RATE_LIMITED.test(`${result.stderr ?? ''}\n${result.stdout ?? ''}`)) {
+      if (limited === RATE_LIMIT_WAITS.length) return result;
+      pause(RATE_LIMIT_WAITS[limited++]);
+    } else {
+      failed += 1;
+      if (failed >= tries) return result;
+      pause(wait);
+    }
   }
-  return result;
 }

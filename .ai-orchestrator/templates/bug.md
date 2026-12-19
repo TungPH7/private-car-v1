@@ -8,6 +8,8 @@ Delete the guidance comments and the Example section when you are done.
 
 # <Bug title>
 
+<!-- /ao-run of an Epic builds an open Bug whose Related line names the Epic or one of its items, once it leaves New. -->
+
 > **Related:** <key of the Story or Epic this Bug belongs to>
 
 ## Steps to Reproduce

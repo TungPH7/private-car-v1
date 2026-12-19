@@ -33,6 +33,8 @@ async function decideCall(call) {
   const { readMapping } = await load('lib/tracker/mapping.mjs');
   const { bearerAuth, createJiraClient } = await load('lib/tracker/jira-client.mjs');
   const { createGitHubClient, readGitHubToken } = await load('lib/tracker/github-client.mjs');
+  const { appCredentials, installationToken, sessionToken } = await load('lib/quality/github-app.mjs');
+  const { READ_PERMISSIONS } = await load('lib/agents/launch.mjs');
   const { decide } = await load('lib/tracker/guard.mjs');
   // Read without validating: the copy has no templates, and npm run validate already checks the contract in the kit.
   const contract = readContract(join(kit, 'contract'));
@@ -43,7 +45,12 @@ async function decideCall(call) {
     ? createJiraClient({ cloudId: mapping.cloud_id, authorization: bearerAuth(token) })
     : { get: async () => Promise.reject(new Error('ATLASSIAN_AGENT_TOKEN is not set')) };
   const repo = githubRepo();
-  const githubToken = repo && readGitHubToken();
+  // GH_TOKEN of an agent session ends after an hour, and a build runs longer (private-car-v1, PCAR-91): near its end the
+  // hook buys a new read-only token of ao-review, as git's credential helper does for each push. It stays here.
+  const githubToken = repo && (await sessionToken({
+    buy: () => installationToken({ ...appCredentials('review'), repo, permissions: READ_PERMISSIONS }),
+    fallback: () => readGitHubToken(),
+  }));
   const github = githubToken ? createGitHubClient({ repo, token: githubToken }) : null;
   return decide(call, { contract, mapping, jira, github, agentsPerRole: await agentsPerRole() });
 }

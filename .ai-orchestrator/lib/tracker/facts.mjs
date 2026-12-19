@@ -215,7 +215,9 @@ export const sameRepo = (pr) => {
 
 // The ids among `needed` of the GitHub guards that hold for the item (as readItem returns it), in the order asked.
 // After qa-fail an item has several PRs; the newest one counts. `approvers` are your GitHub logins, for merge-approved.
-export async function githubGuards(github, { item, needed, contract, mapping, approvers = [] }) {
+// `found`, when given, gets what a guard saw: unmerged, the keys of item.blockedBy not merged yet, in the order of the
+// links (dependencies-merged; /ao-run PCAR-52 of private-car-v1: the stop named the first link, not the one that held).
+export async function githubGuards(github, { item, needed, contract, mapping, approvers = [], found = {} }) {
   const workType = contract.work_types.find(({ jira_issue_type: type }) => type === item.type)?.id;
   const cache = new Map();
   const once = (key, read) => {
@@ -238,11 +240,13 @@ export async function githubGuards(github, { item, needed, contract, mapping, ap
     // An ops Task has no branch (contract guard branch-created).
     'branch-created': async () => (await opsTask()) || (await branchesOf(github, item.key)).some((name) => checkBranch(name, { workType }).ok),
     'dependencies-merged': async () => {
+      const unmerged = [];
       for (const key of item.blockedBy) {
         const [pr] = await pullsOf(key);
-        if (!pr?.merged_at || !checkBranch(pr.head.ref, { base: pr.base.ref }).ok) return false;
+        if (!pr?.merged_at || !checkBranch(pr.head.ref, { base: pr.base.ref }).ok) unmerged.push(key);
       }
-      return true;
+      found.unmerged = unmerged;
+      return unmerged.length === 0;
     },
     // A draft PR waits for your preview: the item stays In Progress until /ao-review marks it ready (human-loop spec 4.1).
     'pr-open': async () => {

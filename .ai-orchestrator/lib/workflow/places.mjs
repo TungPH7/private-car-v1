@@ -26,12 +26,15 @@ export function laneDir(projectDir, key) {
 // lane of its item, but a review, which keeps its temporary worktree: the dev agents, and ba or sa when a request
 // changes the criteria or the plan on the branch of the PR, since that branch is checked out in the lane and git keeps a
 // branch to one worktree. A Sub-task works in the lane of its Story, on the Story's branch. The runs of the Epic
-// (/ao-spec, /ao-plan, /ao-request) stay in the project folder: they run alone (spec 5.1).
+// (/ao-spec, /ao-plan, /ao-request) stay in the project folder: they run alone (spec 5.1). A run of another command with
+// lane: true works in the lane too: a request to ba, ux or sa on an item whose own PR is open runs on the branch of that
+// PR, which the lane holds (private-car-v1, PCAR-97).
 export function laneOf(run, { worktrees, command }) {
   // A review is known by its worktree, or by its purpose on the record of a run, which keeps no worktree.
-  if (!worktrees || run.worktree || REVIEWS.includes(run.purpose) || !LANE_COMMANDS.includes(command)) return null;
+  if (!worktrees || run.worktree || REVIEWS.includes(run.purpose)) return null;
   // A run with no branch to work on, as the build of an ops Task: a lane of it would never be pruned (review of shop PR #78).
   if (run.lane === false) return null;
+  if (!LANE_COMMANDS.includes(command) && run.lane !== true) return null;
   const key = run.story ?? run.key;
   return KEY.test(key ?? '') ? key : null;
 }

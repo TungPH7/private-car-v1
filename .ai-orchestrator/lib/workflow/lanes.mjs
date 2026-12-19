@@ -54,7 +54,9 @@ export function laneKeeper({ projectDir, gitIn, install, fs, pullsOf, isProtecte
   // review round 2 of shop PR #21): each holds a full install of the packages. The open lanes are counted and the new
   // one reserved, as its empty folder, in one step under the mutex .reserve of the lane folder, so two commands that
   // start together cannot both pass the cap (review round 3); a reserved folder counts as open. A mutex older than a
-  // minute was left by a command that died. Resolves { ok: true } or { ok: false, reason }.
+  // minute was left by a command that died. Resolves { ok: true } or { ok: false, reason }; a refusal past the cap
+  // waits for another item's lane (waits item), so /ao-run starts the command again later (/ao-run PCAR-52 of
+  // private-car-v1).
   async function reserve(key, dir) {
     fs.mkdirSync(root, { recursive: true });
     const mutex = join(root, '.reserve');
@@ -84,7 +86,7 @@ export function laneKeeper({ projectDir, gitIn, install, fs, pullsOf, isProtecte
         .filter((entry) => entry.isDirectory() && KEY.test(entry.name) && entry.name !== key)
         .map(({ name }) => name);
       if (open.length >= (settings.lanesMax ?? Infinity)) {
-        return { ok: false, reason: `${open.length} lanes are open (${open.join(', ')}), the most runs.lanes_max allows: ${key} waits until the PR of one is merged or closed, which removes its lane at the next command` };
+        return { ok: false, waits: 'item', reason: `${open.length} lanes are open (${open.join(', ')}), the most runs.lanes_max allows: ${key} waits until the PR of one is merged or closed, which removes its lane at the next command` };
       }
       fs.mkdirSync(dir, { recursive: true });
       return { ok: true };

@@ -35,5 +35,5 @@ disable-model-invocation: true
   minutes, and goes on by itself: do not start the next command yourself.
 - To end it, run `node .ai-orchestrator/scripts/ao-step.mjs run --stop`: the commands that run go on to their end, and
   then it ends. Never kill its process: on Windows its commands would go on, with nobody to watch them.
-- When its last line says it ends, report in Vietnamese why (done, idle, budget, usage limit or --stop), what it spent,
+- When its last line says it ends, report in Vietnamese why (done, idle, budget, usage limit, --stop, or a board it could not read 5 times in a row), what it spent,
   and what still waits for the human.

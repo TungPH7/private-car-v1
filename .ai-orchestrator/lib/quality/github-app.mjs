@@ -66,6 +66,25 @@ export function renewableToken(buy, { now = Date.now, margin = 600_000 } = {}) {
   };
 }
 
+// The token a hook of an agent session reads GitHub with (private-car-v1, PCAR-91 and PCAR-93: a build ran 77 minutes,
+// and jira-guard read with GH_TOKEN, which GitHub had ended after its hour, so Complete of the Sub-task got 401).
+// GH_TOKEN is the read-only token of ao-review that ao-agent.mjs bought as the session started, and
+// AO_GH_TOKEN_EXPIRES_AT says when it ends. Within margin ms of that end, buy() resolves { token } of the same App and
+// permissions, as the credential helper buys one for each git push; it stays in the hook, which prints only its
+// decision. With no end known, as in the main session, or when buying fails, fallback(): readGitHubToken of
+// lib/tracker/github-client.mjs, whose old token then meets GitHub and its 401.
+export async function sessionToken({ env = process.env, now = Date.now, margin = 600_000, buy, fallback }) {
+  const end = Date.parse(env.AO_GH_TOKEN_EXPIRES_AT ?? '');
+  if (env.GH_TOKEN && Number.isFinite(end) && end - now() <= margin) {
+    try {
+      return (await buy()).token;
+    } catch {
+      // fallback below.
+    }
+  }
+  return fallback();
+}
+
 // The account that commits for an App (dev-workflow spec 2.3): <slug>[bot], with the noreply address GitHub links to
 // it, which needs the bot's user id.
 export async function botIdentity({ slug, token, fetch = globalThis.fetch }) {
