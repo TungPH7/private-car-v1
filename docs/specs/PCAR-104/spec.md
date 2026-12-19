@@ -558,9 +558,430 @@ test('AC6 opens WhatsApp with the Vietnamese day trip message and its English su
 - Check Lighthouse và check độ mượt xanh, với trang tour trong các trang đo.
 - **Production:** bạn nhập tour và gói thật qua admin, không bước nào cần dev.
 
+## SEO
+
+Phần của seo, cho các màn hình của web, app duy nhất có `seo: true`: USR-HOME01 (phần Epic này thêm), USR-TRIP01, USR-TRIP02 và USR-TRIP03. Các màn hình của admin (ADM-ROUT01, ADM-ROUT03, ADM-ROUT04, ADM-TRIP01 đến ADM-TRIP03) không có ở đây, vì admin không bao giờ được lập chỉ mục. USR-ERR01 không đổi so với PCAR-8.
+
+Chuỗi trong các bảng dưới đây là bản cuối của vi và en: fe-dev đặt nguyên văn vào `apps/web/messages/en.json` và `vi.json`, tiếng Việt lưu ở dạng Unicode NFC. Bản ko, zh, ja, fr dịch từ bản en bằng AI và bạn duyệt, như PCAR-8 và PCAR-52, với từ khóa ở bảng "Từ khóa cho bản ko, zh, ja, fr" dưới đây. Chữ trong `{ngoặc nhọn}` là chỗ web điền dữ liệu. Số lượt tìm kiếm của mọi từ khóa là "chưa có số liệu": Epic chưa có số của Google Keyword Planner hay Search Console.
+
+Quy ước chung của PCAR-8 và PCAR-52 (template title `%s · <thương hiệu>`, bảng `lang`, hreflang và `og:locale`, tiếng Trung là `zh-Hans`, canonical không có `/` cuối và không query, robots.txt, `x-default` về `/en`, một `@graph` JSON-LD mỗi trang, thoát `<`, không `lastmod`) vẫn áp cho mọi trang dưới đây. Mục này chỉ nói thêm điều Epic này đổi.
+
+### Chung cho các trang của Epic này
+
+- **Kết quả tìm ngày 2026-12-19**, bằng tiếng Anh, Hàn và Việt. Đây là tóm tắt kết quả tìm, không phải bản đọc từng trang: Klook (403) và Expedia (429) không cho mở trang để đọc kỹ.
+  - **Tour trong ngày từ Huế** ("Hue private day tour by car with driver", "Hue DMZ tour private car", "Hue city tour private car one day"): đứng đầu là trang sản phẩm của các sàn và nhà tổng hợp: Booking.com (mục trải nghiệm), Expedia, KKday, Viator, Trip.com, Musement, Daytrip, GoWithGuide, ToursByLocals; và trang của nhà xe nhỏ như Vietnamdrive. Kết quả tiếng Hàn là Myrealtrip, Interpark và Booking.com. Định dạng là trang sản phẩm của một tour, có thời lượng, điểm đón khách sạn, các điểm dừng, điều gồm và không gồm, giá "từ".
+  - Các trang đó thiếu hay lẫn lộn, theo tóm tắt kết quả: khách không biết giá gồm **hướng dẫn viên** hay chỉ **tài xế** (Viator, GoWithGuide có hướng dẫn viên; Expedia, Booking.com chỉ xe và tài xế; nhiều trang trộn hai loại); giá ghi theo người ở trang này, theo nhóm ở trang kia; vé tham quan gồm hay không khác nhau từng trang.
+  - **Thuê xe theo giờ** ("Da Nang car with driver hourly hire 4 hours 8 hours"; "thuê xe theo giờ có tài xế Đà Nẵng Huế Hội An"): đứng đầu là Klook ("Da Nang Private Car Charter with Driver: 4-8-12 Hours"), KKday, Pelago ("Da Nang Car Rental With Driver | 4/6/8/10 Hours"), Expedia, Booking.com, Raynatours, Lokalee, Vietnamdrive; kết quả tiếng Việt là Trip.com, Grab và các trang nhà xe. Các gói là 4 và 8 giờ, kèm giới hạn km.
+  - Giới hạn km và phụ phí **khác nhau giữa các nơi**, theo tóm tắt: Klook 4 giờ 30 km và 8 giờ 70 km; KKday 4 giờ 50 km và 8 giờ 100 km, giờ và km vượt tính riêng. Trang thường ghi một giá cho một cỡ xe, hay "từ", và giá vượt nằm sâu trong phần điều khoản.
+- **Cách mỗi trang trả lời người tìm:**
+  - Trang danh sách tour là trang chuyên mục, intent mua hay so sánh: khách muốn thấy các tour và giá cả xe.
+  - Trang tour là trang sản phẩm của một tour, intent mua.
+  - Trang thuê theo giờ là trang bảng giá của một dịch vụ, intent mua.
+  - Câu trả lời đi trước: ngay dưới H1, một hai câu mà công cụ trả lời bằng AI trích được (tour: thành phố, thời lượng, các điểm, giá "từ"; thuê theo giờ: khu vực, loại xe, cách chọn gói). Chi tiết đi sau.
+  - Không viết giá vào title hay meta description: giá do bạn sửa, và một giá cũ nằm trên Google làm khách hiểu sai.
+- **Xác nhận Q3 của SPEC** (menu và đường dẫn): giữ "Day trips" và `/{locale}/day-trips`, `/{locale}/day-trips/{slug}`, `/{locale}/hourly-car-hire`, segment không dịch ở cả 6 ngôn ngữ, như `routes` của PCAR-52 (cùng lý do: từ khóa của khách nằm trong title và slug, không trong segment; dịch segment thêm cấu hình và một bảng chuyển hướng nữa, mà đổi segment sau khi đã lập chỉ mục là khó). "Day trip" là cách gọi của trang chuyên về tour riêng (Daytrip) và của Trip.com; các sàn lớn còn dùng "day tour". Chữ "tour" nằm trong tên tour, trong title và meta, nên trang đứng được cho cả hai cách gọi. Chưa có số liệu để chọn giữa hai chữ; sau ra mắt xem Search Console, và nếu "day tour" hơn thì đổi chữ của menu và H1, không đổi đường dẫn.
+- **Slug của tour** (một quy tắc cho mọi tour, ADR-0005):
+  - Tên thành phố xuất phát, rồi nơi hay chủ đề của tour, rồi `tour`; chữ Latin thường không dấu, nối bằng gạch ngang; không thêm "private", năm hay giá. Tour city tour ở Huế thêm số điểm: `hue-city-tour-3-sites`.
+  - Cả 6 ngôn ngữ dùng cùng slug tiếng Anh, trừ chữ "sites": `vi` viết `diem` (`hue-city-tour-3-diem`, khớp ví dụ ở Code Style).
+  - Ví dụ cho dữ liệu thử: `hue-city-tour-3-sites`, `hue-city-tour-4-sites`, `hue-city-tour-5-sites`, `hue-dmz-tour`, `hue-khe-sanh-tour`, `hoi-an-my-son-tour`, `da-nang-ba-na-hills-tour`, `da-nang-marble-mountains-tour`.
+  - Đổi slug của trang đã lập chỉ mục là việc Ask first, và đã có bảng chuyển hướng 308 (AC9).
+- **Không tranh từ khóa.** Mỗi từ khóa chính chỉ thuộc một trang:
+
+  | Từ khóa chính (en) | Trang giữ nó | Chữ phân biệt |
+  |---|---|---|
+  | `private car with driver Central Vietnam` | USR-HOME01 | "with driver", cả miền |
+  | `private car routes Da Nang Hoi An Hue` | USR-ROUT01 | "routes" |
+  | `private day trips Hue Da Nang Hoi An` | USR-TRIP01 | "day trips" |
+  | `hourly car hire Da Nang Hoi An Hue` | USR-TRIP03 | "hourly" |
+  | `Hue city tour 3 sites private car` | USR-TRIP02, Huế City Tour – 3 điểm | số điểm, 3 |
+  | `Hue city tour 4 sites Tu Duc tomb` | USR-TRIP02, Huế City Tour – 4 điểm | 4 điểm, lăng Tự Đức |
+  | `Hue city tour 5 sites Minh Mang tomb` | USR-TRIP02, Huế City Tour – 5 điểm | 5 điểm, lăng Minh Mạng |
+  | `DMZ tour from Hue private car` | USR-TRIP02, Huế – DMZ – Huế | "DMZ" |
+  | `Khe Sanh tour from Hue` | USR-TRIP02, Huế – Khe Sanh – Huế | "Khe Sanh" |
+  | `My Son tour from Hoi An private car` | USR-TRIP02, Thánh địa Mỹ Sơn | "My Son" |
+  | `Ba Na Hills tour from Da Nang` | USR-TRIP02, Bà Nà Hills | "Ba Na Hills" |
+  | `Marble Mountains tour from Da Nang` | USR-TRIP02, Ngũ Hành Sơn | "Marble Mountains" |
+
+  - PCAR-8 giữ `Da Nang private car with driver` (theo giờ, theo ngày) cho F04. Epic này chia nó: "theo giờ" là USR-TRIP03, "theo ngày" là USR-TRIP01.
+  - Trang chủ giữ `car hire with driver Da Nang Hoi An Hue` làm từ khóa phụ, không có trong title hay H1; USR-TRIP03 khác nó ở chữ "hourly" trong title, H1 và đoạn mở đầu.
+  - Ba tour Huế City Tour có lịch trình gần nhau: 3 điểm, rồi thêm lăng Tự Đức, rồi thêm lăng Minh Mạng. Để Google không coi chúng là một trang, mỗi trang có từ khóa chính khác nhau (số điểm, và lăng thêm vào), title và meta khác nhau như ví dụ dưới đây, và đoạn giới thiệu bạn nhập nói trang này khác hai trang kia ở đâu (xem Q7).
+- **hreflang và sitemap theo bản dịch có thật,** như PCAR-52: một trang chỉ liệt kê ngôn ngữ nào mà trang đó trả 200 và được lập chỉ mục ở ngôn ngữ ấy; `x-default` trỏ bản `/en` khi có, không có bản `en` thì không có `x-default`; mọi bản tự liệt kê chính nó; `og:locale:alternate` theo cùng tập, trừ ngôn ngữ của trang. Không `lastmod`.
+- **Ảnh chia sẻ (Open Graph).** Danh sách tour và trang thuê theo giờ dùng ảnh chia sẻ theo ngôn ngữ của PCAR-8. Trang tour dùng ảnh bìa của tour khi có: URL tuyệt đối trên host của web (NFR12), công khai, JPEG hay WebP rộng ít nhất 1200 px, `og:image:alt` là chữ thay thế của ảnh bìa; tour chưa có ảnh bìa dùng ảnh chia sẻ của PCAR-8. `og:title` là phần `%s` của title, `og:description` là meta description, `og:type` là `website`.
+- **Giới hạn độ dài** (cho chữ bạn nhập ở admin; giới hạn cứng của NFR9 cao hơn):
+  - en, vi, fr: phần title `%s` tối đa 42 ký tự, để cả title với thương hiệu "Lantern Drivers" không quá 60; meta description 150 đến 160.
+  - ko, zh, ja: phần title khoảng 20 ký tự, meta description khoảng 80.
+- **Cờ lập chỉ mục:** như PCAR-8: `index, follow` khi cờ bật, `noindex` khi tắt (AC34 của PCAR-8). Trang không có dữ liệu (xem từng trang) luôn `noindex, follow`.
+
+### USR-HOME01 · Trang chủ (`/{locale}`)
+
+Epic này không đổi title, meta description, H1, đoạn mở đầu, từ khóa hay JSON-LD của trang chủ; chỉ thêm menu và cột footer. Trang chủ vẫn là pillar của chủ đề "xe riêng có tài xế ở miền Trung"; từ nay link vào thêm một vệ tinh, USR-TRIP01 (menu "Day trips" và cột "Popular day trips").
+
+| Text | vi | en |
+|---|---|---|
+| Mục menu [3] và [30] | Tour trong ngày | Day trips |
+| Nhãn cột footer [31] | Tour phổ biến | Popular day trips |
+| Chữ link của cột [31] | {tên tour ở ngôn ngữ trang} | {tour name in the page language} |
+
+- Chữ link của cột [31] là tên tour (H1 của tour), nên mỗi link có chữ khác nhau và mang từ khóa của tour (xem USR-TRIP02). Cột bắt đầu ngay sau "Popular routes".
+- Mục menu ở 4 ngôn ngữ còn lại (dịch từ en, theo từ khóa của chúng): ko `당일 투어`, zh `一日游`, ja `日帰りツアー`, fr `Excursions d'une journée`. Nhãn cột footer: ko `인기 당일 투어`, zh `热门一日游`, ja `人気の日帰りツアー`, fr `Excursions populaires`.
+- **Technical, Core Web Vitals:** không đổi; menu và cột là HTML của server, không thêm JS (NFR1).
+
+### USR-TRIP01 · Danh sách tour (`/{locale}/day-trips`)
+
+- **Intent:** mua hay so sánh. Dạng trang: chuyên mục, như danh sách tour của Daytrip hay của Trip.com cho một thành phố.
+- **Cluster:** pillar của các trang tour, và vệ tinh của trang chủ. Link sang trang thuê theo giờ (USR-TRIP03) khi có gói.
+- **Keywords:**
+  - en: primary `private day trips Hue Da Nang Hoi An` (chưa có số liệu); secondary `Hue day tour by private car`, `day tour with driver Central Vietnam`, `private day tours Da Nang Hoi An`.
+  - vi: primary `tour trong ngày Huế Đà Nẵng Hội An` (chưa có số liệu); secondary `tour riêng trong ngày miền Trung`, `tour Huế 1 ngày xe riêng`, `tour Đà Nẵng Hội An 1 ngày xe riêng`.
+- **Ranking pages:** như mục chung: trang chuyên mục của các sàn, mỗi tour một thẻ; giá theo người hay "từ", không so được xe 4 và 7 chỗ.
+- **Slug:** `/{locale}/day-trips`, như nhau ở 6 ngôn ngữ.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Tour trong ngày: Huế, Đà Nẵng, Hội An | Private day trips: Hue, Da Nang, Hoi An |
+| Title đầy đủ | Tour trong ngày: Huế, Đà Nẵng, Hội An · Lantern Drivers (55 ký tự) | Private day trips: Hue, Da Nang, Hoi An · Lantern Drivers (57 ký tự) |
+| Meta description | Tour riêng trong ngày từ Huế, Đà Nẵng và Hội An bằng xe có tài xế. Giá cố định theo xe 4 chỗ hoặc 7 chỗ, có lịch trình. Nhắn tin để đặt tour trong ngày. (153 ký tự) | Private day trips from Hue, Da Nang and Hoi An by car and driver. Fixed price per car in 4- or 7-seat cars, with itineraries. Message us to book your day tour. (159 ký tự) |
+| Nhãn [2] | Tour trong ngày | Day trips |
+| H1 [3] (cụm nhấn in đậm) | Tour riêng trong ngày ở **miền Trung** Việt Nam | Private day trips in **Central Vietnam** |
+| Đoạn mô tả [4] | Tour trong ngày từ Huế, Đà Nẵng và Hội An với tài xế địa phương: giá cố định theo xe, xe 4 chỗ hoặc 7 chỗ. Chọn một tour để xem lịch trình và giá gồm những gì. | Day trips from Hue, Da Nang and Hoi An with a local driver: a fixed price per car, in a 4-seat or 7-seat car. Choose a trip to see its itinerary and what the price includes. |
+| H2 mỗi thẻ [8] | {tên tour} | {tour name} |
+| Xuất phát và thời lượng [9] | Từ {thành phố} · ≈ {thời lượng} | From {city} · ≈ {duration} |
+| Nhãn loại xe [10] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| Nhãn link [11] | Thuê xe theo giờ | Hourly car hire |
+| Dòng link [11] | Thuê xe có tài xế và tự chọn nơi muốn đi | Hire a car with a driver and choose where to go |
+| H2 chưa có tour [12] | Chưa có tour nào | No day trips yet |
+| Mô tả chưa có tour [12] | Các tour sẽ sớm có. Hãy nhắn cho chúng tôi nơi bạn muốn đi. | Day trips are coming soon. Message us with where you want to go. |
+| H2 dải kêu gọi [13] | Chưa thấy tour bạn cần? | Can't find your day trip? |
+| Mô tả dải kêu gọi [13] | Nhắn cho chúng tôi nơi bạn muốn đến. | Message us with where you want to go. |
+| Alt ảnh bìa của thẻ [7] | Rỗng | Rỗng |
+
+- **Outline:** một H1; mỗi tour một H2 là tên thẻ; một H2 của dải kêu gọi. Đoạn mô tả có ba thành phố, loại xe và "giá cố định theo xe" trong 100 chữ đầu. H1 có `private day trips` (en) và `tour riêng trong ngày` (vi); title mang tên ba thành phố, vì khách tìm theo thành phố.
+- **Alt của ảnh bìa trong thẻ:** rỗng, vì thẻ là một link có tên tour (như thẻ tuyến của PCAR-52).
+- **Information gain:** trang đặt giá cả xe của xe 4 chỗ và xe 7 chỗ cạnh nhau cho mỗi tour, cả VND và USD, tính theo xe không theo người. Các sàn ghi giá theo người hay "từ". Đó là dữ liệu của chính Lantern Drivers.
+- **E-E-A-T:** kênh liên hệ thật của cấu hình, kênh trống thì ẩn; không điểm đánh giá, số chuyến hay "tốt nhất" nào (Never của PCAR-52). Giá do bạn nhập, nên cập nhật khi đổi.
+- **Internal links:** mỗi thẻ → trang tour, chữ link là tên tour; link [11] → `/{locale}/hourly-car-hire`, chữ link là nhãn "Hourly car hire" cùng dòng mô tả; footer → "Popular routes" và "Popular day trips"; menu → `/{locale}/day-trips`.
+- **Technical:**
+  - JSON-LD: một `@graph` gồm Organization, WebSite, `CollectionPage` (`@id` `{origin}/en/day-trips#webpage`, `name`, `description`, `inLanguage`, `breadcrumb`) và BreadcrumbList (Home → Day trips). Không `ItemList`.
+  - Canonical chính nó, không query. hreflang theo quy tắc "bản dịch có thật" ở mục chung, trỏ `/en/day-trips` làm `x-default`.
+  - **Ngôn ngữ chưa có tour hiện nào** (AC2): 200 với `noindex, follow`, không có trong sitemap, không có trong hreflang của các ngôn ngữ khác, không có canonical, và không có CollectionPage trong JSON-LD (chỉ Organization và WebSite), như danh sách tuyến. Khi có tour đầu tiên, trang thành `index, follow` trong 30 giây.
+  - Khi api lỗi và chưa có bản nào: 5xx với `noindex` (NFR3).
+  - Ảnh chia sẻ theo mục chung.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. LCP là ảnh của thẻ đầu (hay H1 khi thẻ đầu chưa có ảnh); chỉ một ảnh `fetchpriority="high"` (NFR5); mọi ảnh có `width` và `height`.
+
+### USR-TRIP02 · Trang tour (`/{locale}/day-trips/{slug}`)
+
+Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tour: tên tour (H1), title, meta description, đoạn giới thiệu, giá gồm và không gồm, chữ của các dòng lịch trình tự do. Mục này không viết chúng cho tour thật. Nó đưa ra bốn thứ: chuỗi giao diện cố định (bản cuối), công thức và ví dụ cho chữ bạn nhập, hướng dẫn nhập cho hướng dẫn dùng, và phần kỹ thuật.
+
+- **Intent:** mua. Dạng trang: trang sản phẩm của một tour riêng, với thời lượng, điểm đón, lịch trình, giá theo xe, điều gồm và không gồm, và nút đặt.
+- **Cluster:** vệ tinh của USR-TRIP01 (link "All day trips") và của trang chủ. Link ngang tới tour cùng thành phố, khi bạn đồng ý Q7.
+- **Keywords:** mỗi tour một primary riêng, theo bảng "Không tranh từ khóa" ở mục chung và công thức dưới đây. Mọi số lượt tìm là "chưa có số liệu".
+- **Ranking pages:** như mục chung. Trang của Lantern Drivers khác ở chỗ nói rõ **giá tính theo xe, gồm xe và tài xế, không gồm vé và hướng dẫn viên**, và ghi giá cả hai loại xe.
+- **Slug:** theo quy tắc ở mục chung.
+
+**Chuỗi giao diện cố định** (bản cuối; điền `{...}` từ dữ liệu):
+
+| Text | vi | en |
+|---|---|---|
+| Câu tóm tắt đầu trang, đứng đầu USR-TRIP02.8 | Tour riêng trong ngày từ {city}: {duration}, gồm {sites}. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}. | Private day trip from {city}: {duration}, including {sites}. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}. |
+| Link [3] | Tất cả tour trong ngày | All day trips |
+| Chữ "từ" của giá [5] | từ | from |
+| Thời lượng [6] | ≈ {duration} | ≈ {duration} |
+| Nơi đón [6] | Đón tại khách sạn ở {city} | Hotel pickup in {city} |
+| Chip loại xe [7] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| H2 lịch trình [9] | Lịch trình | Itinerary |
+| H2 giá [12] | Giá theo xe | Prices by car |
+| Thẻ giá [13], [14] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| Sức chứa [13] | Hợp cho tối đa 3 khách | Fits up to 3 passengers |
+| Sức chứa [14] | Hợp cho tối đa 6 khách | Fits up to 6 passengers |
+| Ghi chú giá, thay cho dòng của `design.md` [12] | Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không gồm. | Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included. |
+| H3 form [15] | Đặt tour này | Book this day trip |
+| Nhãn ô Ngày [16] | Ngày (không bắt buộc) | Date (optional) |
+| Lỗi ô Ngày [17] | Ngày này đã qua. Hãy chọn hôm nay hoặc ngày muộn hơn (giờ Việt Nam). | This date has passed. Choose today or a later date (Vietnam time). |
+| Nhãn ô Số khách [18] | Số khách | Passengers |
+| Nút "−", aria-label [18] | Bớt một khách | Fewer passengers |
+| Nút "+", aria-label [18] | Thêm một khách | More passengers |
+| Legend ô Loại xe [19] | Loại xe | Car |
+| Nút [20] | Nhắn WhatsApp | Message on WhatsApp |
+| Chữ ẩn của nút [20] | (mở trong tab mới) | (opens in a new tab) |
+| H2 giá gồm, giá không gồm [21], [22] | Giá đã gồm gì | What's included |
+| H3 [21], [22] | Đã gồm · Chưa gồm | Included · Not included |
+| H2 dải kêu gọi [23] | Sẵn sàng đặt tour? Nhắn cho chúng tôi. | Ready to book? Message us. |
+| Mô tả dải kêu gọi [23] | Cho chúng tôi biết ngày đi và số khách. | Tell us the date and the number of passengers. |
+| Nhãn thanh liên hệ [25], aria-label | Liên hệ | Contact |
+| Alt ảnh bìa [2] | {tên tour} | {tour name} |
+| Alt ảnh Địa điểm của dòng lịch trình [10] | Rỗng (tên địa điểm đứng ngay cạnh) | Rỗng |
+
+- **Câu tóm tắt đầu trang** (USR-TRIP02.8): web tự dựng, ở HTML của server, luôn có, kể cả khi đoạn giới thiệu trống (như câu tóm tắt của trang tuyến, PCAR-52): khối [8] luôn hiện, và đoạn giới thiệu của bạn nối sau câu này. Cách điền:
+  - `{duration}` và `{price}` viết theo bộ định dạng của [6] và [5] (`≈ 8 giờ`, `700.000 ₫ (~$27)`); `{price}` là giá thấp nhất; chỉ một loại xe có giá thì `{vehicles}` là `four` hay `seven`;
+  - `{sites}` là tên của tối đa 4 dòng Địa điểm đầu của lịch trình, theo thứ tự của lịch trình, nối bằng `Intl.ListFormat` của ngôn ngữ trang ("A, B and C"); tour không có dòng Địa điểm nào thì bỏ cụm ", including {sites}" (vi ", gồm {sites}");
+  - ví dụ en: "Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700.000 ₫ (~$27) per car, in a 4- or 7-seat car."; ví dụ vi: "Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
+  - Câu này mang thành phố, "private day trip" (hay "tour riêng trong ngày") và tên các điểm, trong 100 chữ đầu.
+- **Cấp tiêu đề:** một H1 (tên tour). H2: lịch trình, giá theo xe, giá gồm, dải kêu gọi. H3: "Book this day trip" (form), tên mỗi dòng Địa điểm của lịch trình, "Included" và "Not included". Không trang nào nhảy từ H1 sang H3.
+
+**Công thức cho chữ bạn nhập** (cho từng ngôn ngữ; web thêm ` · <thương hiệu>` vào title, nên đừng gõ thương hiệu):
+
+| Trường | Công thức en | Công thức vi |
+|---|---|---|
+| Tên tour (H1) | Tour thành phố: `{City} City Tour – {n} Sites`. Tour khác: `{Place} Tour from {City}` | `{Thành phố} City Tour – {n} Điểm`; tour khác: `Tour {nơi} từ {thành phố}` |
+| Title | `{tên tour hay từ khóa} by Private Car` khi vừa 42 ký tự, không thì `by Car`; tour city tour thêm lăng đặc trưng | `{từ khóa} bằng xe riêng`, tối đa 42 ký tự |
+| Meta description | `{Tour} by private car and driver: {các điểm}. Fixed price per car, 4- or 7-seat. Message us to book your day trip.` | `{Tour} bằng xe riêng có tài xế: {các điểm}. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour.` |
+
+Tên tour nhắm tới cụm khách tìm; title khác tên tour ở chữ "by Private Car" (vi "bằng xe riêng"); meta nói các điểm thật của lịch trình, giá cố định theo xe, rồi lời mời nhắn tin. Không giá.
+
+**Ví dụ** (cho dữ liệu thử của AC20 và cho bạn; tên và điểm lấy theo bảng "Dữ liệu thử" của SPEC. Tên của hai tour DMZ và Khe Sanh khác tên hiện có của hue-car-tours; xem Q8). Số ký tự trong ngoặc là của bản Latin, đếm cả dấu cách.
+
+| Tour | Ngôn ngữ | Tên tour (H1) | Title (phần `%s`) | Meta description |
+|---|---|---|---|---|
+| Huế City Tour – 3 điểm | en | Hue City Tour – 3 Sites | Hue City Tour, 3 Sites by Private Car (37) | Hue City Tour by private car and driver: Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price per car, 4- or 7-seat. Message us to book your day trip. (160) |
+| | vi | Huế City Tour – 3 Điểm | City tour Huế 3 điểm bằng xe riêng (34) | Tour Huế 1 ngày bằng xe riêng có tài xế: Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin cho chúng tôi để đặt tour. (158) |
+| Huế City Tour – 4 điểm | en | Hue City Tour – 4 Sites | Hue City Tour with Tu Duc Tomb, 4 Sites (39) | Hue City Tour, 4 sites, by private car: Imperial City, Thien Mu Pagoda, Khai Dinh and Tu Duc tombs. Fixed price per car, 4- or 7-seat. Message us to book. (154) |
+| | vi | Huế City Tour – 4 Điểm | City tour Huế 4 điểm, có lăng Tự Đức (38) | City tour Huế 4 điểm bằng xe riêng: Đại Nội, chùa Thiên Mụ, lăng Khải Định và lăng Tự Đức. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour. (151) |
+| Huế City Tour – 5 điểm | en | Hue City Tour – 5 Sites | Hue City Tour with Minh Mang Tomb, 5 Sites (42) | Hue City Tour, 5 sites, by private car: Imperial City, Thien Mu Pagoda and tombs of Khai Dinh, Tu Duc and Minh Mang. Fixed price per car. Message us to book. (157) |
+| | vi | Huế City Tour – 5 Điểm | City tour Huế 5 điểm, có lăng Minh Mạng (42) | City tour Huế 5 điểm bằng xe riêng: Đại Nội, chùa Thiên Mụ và lăng Khải Định, Tự Đức, Minh Mạng. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour. (157) |
+| Huế – DMZ – Huế | en | DMZ Tour from Hue | DMZ Tour from Hue by Private Car (32) | DMZ tour from Hue by private car: Hien Luong Bridge and Vinh Moc Tunnels, with hotel pickup. Fixed price per car, 4- or 7-seat. Message us to book your trip. (157) |
+| | vi | Tour DMZ từ Huế | Tour DMZ từ Huế bằng xe riêng (29) | Tour DMZ từ Huế bằng xe riêng: cầu Hiền Lương và địa đạo Vịnh Mốc, có đón tại khách sạn. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour. (151) |
+| Huế – Khe Sanh – Huế | en | Khe Sanh Combat Base Tour from Hue | Khe Sanh Tour from Hue by Private Car (37) | Khe Sanh tour from Hue by private car: Hien Luong Bridge, Vinh Moc Tunnels and Khe Sanh Combat Base. Fixed price per car, 4- or 7-seat. Message us to book. (155) |
+| | vi | Tour căn cứ Khe Sanh từ Huế | Tour Khe Sanh từ Huế bằng xe riêng (34) | Tour Khe Sanh từ Huế bằng xe riêng: cầu Hiền Lương, địa đạo Vịnh Mốc và căn cứ Khe Sanh. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour. (154) |
+| Thánh địa Mỹ Sơn | en | My Son Sanctuary Tour from Hoi An | My Son Tour from Hoi An by Private Car (38) | My Son tour from Hoi An by private car: the Cham ruins of My Son Sanctuary, with hotel pickup. Fixed price per car, 4- or 7-seat. Message us to book your trip. (159) |
+| | vi | Tour Thánh địa Mỹ Sơn từ Hội An | Tour Mỹ Sơn từ Hội An bằng xe riêng (35) | Tour Mỹ Sơn từ Hội An bằng xe riêng: tham quan thánh địa Mỹ Sơn, có đón tại khách sạn. Giá cố định theo xe 4 chỗ hoặc 7 chỗ. Nhắn tin để đặt tour hôm nay. (156) |
+| Bà Nà Hills | en | Ba Na Hills Tour from Da Nang | Ba Na Hills Tour from Da Nang by Car (36) | Ba Na Hills tour from Da Nang by private car, with hotel pickup. Fixed price per car in a 4- or 7-seat car. Tickets not included. Message us to book your trip. (159) |
+| | vi | Tour Bà Nà Hills từ Đà Nẵng | Tour Bà Nà Hills từ Đà Nẵng bằng xe riêng (42) | Tour Bà Nà Hills từ Đà Nẵng bằng xe riêng, có đón tại khách sạn. Giá cố định theo xe 4 chỗ hoặc 7 chỗ, chưa gồm vé vào cổng. Nhắn tin để đặt tour hôm nay. (155) |
+| Ngũ Hành Sơn | en | Marble Mountains Tour from Da Nang | Marble Mountains Tour from Da Nang by Car (41) | Marble Mountains tour from Da Nang by private car: explore the caves and pagodas with hotel pickup. Fixed price per car. Message us to book your day trip. (154) |
+| | vi | Tour Ngũ Hành Sơn từ Đà Nẵng | Tour Ngũ Hành Sơn từ Đà Nẵng, xe riêng (39) | Tour Ngũ Hành Sơn từ Đà Nẵng bằng xe riêng: tham quan hang động và chùa trên núi, có đón tại khách sạn. Giá cố định theo xe. Nhắn tin để đặt tour hôm nay. (155) |
+
+Bản ko, zh, ja, fr của các hàng này dịch từ bản en bằng AI, với từ khóa ở bảng dưới. Số ký tự là đếm bằng tay: fe-dev kiểm bằng script và đặt nguyên văn; lệch một hai ký tự không đổi ý nghĩa.
+
+**Từ khóa chính của bản ko, zh, ja, fr** (người dịch dùng chúng trong title, tên tour và meta, thay cho dịch sát từng chữ). Hàng ko của "Huế City Tour" đã xem kết quả tìm ngày 2026-12-19 (Myrealtrip: "후에 럭셔리 시티투어 & 하이반 고개 일일 단독 투어"; Interpark và Booking.com cho "후에 시티투어 단독 차량 기사 포함"). Các ô còn lại chưa kiểm kết quả tìm; người bản ngữ soát khi có điều kiện.
+
+| Trang | ko | zh | ja | fr |
+|---|---|---|---|---|
+| Danh sách tour | `후에 다낭 호이안 당일 투어 단독 차량` | `顺化 岘港 会安 包车一日游` | `フエ ダナン ホイアン 専用車 日帰りツアー` | `excursions privées d'une journée Hué Da Nang Hoi An` |
+| Huế City Tour | `후에 시티투어 단독 차량` | `顺化一日游包车` | `フエ 市内観光 専用車` | `visite de Hué en voiture privée` |
+| DMZ từ Huế | `후에 DMZ 투어 단독 차량` | `顺化 非军事区 DMZ 一日游` | `フエ DMZ ツアー 専用車` | `excursion DMZ depuis Hué` |
+| Khe Sanh từ Huế | `후에 케산 투어` | `顺化 溪山 一日游` | `フエ ケサン ツアー` | `excursion Khe Sanh depuis Hué` |
+| Mỹ Sơn từ Hội An | `호이안 미선 투어 단독 차량` | `会安 美山圣地 包车` | `ホイアン ミーソン遺跡 専用車` | `excursion My Son depuis Hoi An` |
+| Bà Nà Hills | `다낭 바나힐 투어 단독 차량` | `岘港 巴拿山 包车` | `ダナン バナヒル 専用車` | `excursion Ba Na Hills depuis Da Nang` |
+| Ngũ Hành Sơn | `다낭 오행산 투어` | `岘港 五行山 一日游` | `ダナン 五行山 ツアー` | `excursion Montagnes de Marbre depuis Da Nang` |
+| Thuê theo giờ | `다낭 호이안 후에 차량 대절 시간제` | `岘港 会安 顺化 包车 按小时` | `ダナン ホイアン フエ チャーター 時間貸し` | `location de voiture avec chauffeur à l'heure Da Nang Hoi An Hué` |
+
+Số lượt tìm của mọi từ khóa: chưa có số liệu.
+
+- **Outline và nơi từ khóa đứng:**
+  - H1 là tên tour, có primary nguyên cụm hay gần nguyên cụm, gần đầu.
+  - Câu tóm tắt đầu trang mang thành phố xuất phát, "private day trip" và tên các điểm trong 100 chữ đầu, rồi đến đoạn giới thiệu của bạn.
+  - H2 là chữ thường của giao diện ("Itinerary", "Prices by car", "What's included"); không nhắc primary trong mọi H2 hay mọi đoạn. Mỗi dòng Địa điểm của lịch trình là một H3 với tên địa điểm.
+- **Information gain:** giá cả xe cho từng loại xe, VND kèm USD; câu nói rõ giá gồm xe và tài xế, không gồm vé và hướng dẫn viên, và tính theo xe; "Giá đã gồm gì" riêng từng tour; lịch trình theo giờ với ảnh và mô tả từng điểm do bạn viết. Không số nào bịa: mọi số đến từ admin.
+- **E-E-A-T:**
+  - **Trust:** giá và điều kiện đúng với điều bạn cam kết; kênh liên hệ thật ở header, thanh đáy và dải kêu gọi; không điểm đánh giá, số chuyến hay "tốt nhất" nào; đánh giá riêng của tour là việc của Epic Đánh giá Google.
+  - **Experience:** mô tả địa điểm và dòng lịch trình tự do (giờ đón, ăn trưa, giờ về) là điều bạn, người chạy tuyến, đã làm; viết bằng điều bạn đã thấy, không văn quảng cáo.
+  - **Authority và Expertise:** trang Giới thiệu và tài xế (F09, F06) chưa có; khi có, trang tour link tới chúng. Ở Epic này, thương hiệu và kênh liên hệ là tín hiệu duy nhất; đừng thêm tên người hay năm kinh nghiệm không có thật.
+- **Internal links** (chữ link khác nhau):
+  - đầu trang: "All day trips" → `/{locale}/day-trips`;
+  - menu: "Day trips"; footer: "Popular day trips" với chữ link là tên tour, wordmark → `/{locale}`;
+  - nếu bạn đồng ý Q7: H2 "More day trips from {city}" ở cuối nội dung, tối đa 3 thẻ cùng thành phố xuất phát, chữ link là tên mỗi tour.
+- **Technical:**
+  - **JSON-LD:** một `@graph`: Organization và WebSite như PCAR-8; WebPage có `mainEntity` → Product, `breadcrumb` → BreadcrumbList và `primaryImageOfPage` → ImageObject (nếu có ảnh bìa); BreadcrumbList Home → Day trips → tên tour; Product với một Offer cho mỗi loại xe có giá. Không FAQPage, không `aggregateRating` hay `review`, không giá USD trong Offer, không `availability`, không `TouristTrip` (Google không hiện rich result cho nó). Mọi giá trị bằng đúng chữ hiện trên trang. Mẫu của bản `/en` của tour "Huế City Tour – 3 điểm":
+
+    ```json
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Organization", "@id": "{origin}/#organization", "name": "Lantern Drivers", "url": "{origin}/" },
+        {
+          "@type": "WebSite", "@id": "{origin}/#website", "name": "Lantern Drivers", "url": "{origin}/",
+          "inLanguage": ["en", "vi", "ko", "zh-Hans", "ja", "fr"], "publisher": { "@id": "{origin}/#organization" }
+        },
+        {
+          "@type": "WebPage",
+          "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#webpage",
+          "url": "{origin}/en/day-trips/hue-city-tour-3-sites",
+          "name": "Hue City Tour, 3 Sites by Private Car",
+          "description": "Hue City Tour by private car and driver: Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price per car, 4- or 7-seat. Message us to book your day trip.",
+          "inLanguage": "en",
+          "isPartOf": { "@id": "{origin}/#website" },
+          "breadcrumb": { "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#breadcrumb" },
+          "mainEntity": { "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#product" },
+          "primaryImageOfPage": { "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#primaryimage" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "{origin}/en" },
+            { "@type": "ListItem", "position": 2, "name": "Day trips", "item": "{origin}/en/day-trips" },
+            { "@type": "ListItem", "position": 3, "name": "Hue City Tour – 3 Sites", "item": "{origin}/en/day-trips/hue-city-tour-3-sites" }
+          ]
+        },
+        { "@type": "ImageObject", "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#primaryimage", "url": "{coverUrl}", "width": 1200, "height": 630 },
+        {
+          "@type": "Product",
+          "@id": "{origin}/en/day-trips/hue-city-tour-3-sites#product",
+          "name": "Hue City Tour – 3 Sites",
+          "description": "Hue City Tour by private car and driver: Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price per car, 4- or 7-seat. Message us to book your day trip.",
+          "image": "{coverUrl}",
+          "brand": { "@type": "Brand", "name": "Lantern Drivers" },
+          "offers": [
+            { "@type": "Offer", "name": "4-seat car", "description": "Price per car. Fits up to 3 passengers.", "price": "700000", "priceCurrency": "VND", "url": "{origin}/en/day-trips/hue-city-tour-3-sites", "seller": { "@id": "{origin}/#organization" } },
+            { "@type": "Offer", "name": "7-seat car", "description": "Price per car. Fits up to 6 passengers.", "price": "800000", "priceCurrency": "VND", "url": "{origin}/en/day-trips/hue-city-tour-3-sites", "seller": { "@id": "{origin}/#organization" } }
+          ]
+        }
+      ]
+    }
+    ```
+
+    Giá `700000` và `800000` là số của dữ liệu thử, không phải giá thật. `ImageObject`, `image` và `primaryImageOfPage` chỉ có khi tour có ảnh bìa, với kích thước thật của ảnh. Tour chỉ có một giá thì chỉ một Offer. `name` của WebPage là phần `%s` của title. Bản ngôn ngữ khác có `@id`, `url`, `inLanguage`, chữ và `item` của riêng nó. Google có thể không hiện rich result cho một dịch vụ đặt xe: markup vô hại, và không thay chữ trên trang.
+  - **Canonical** chính nó; **hreflang** theo bản dịch Đã đăng ở mục chung; **`lang`** theo ngôn ngữ trang; có trong sitemap với `xhtml:link` của các bản đó; `index, follow` khi cờ bật.
+  - Slug không có, tour Ẩn, tour không có giá, hay ngôn ngữ chưa có bản Đã đăng: 404 `noindex` (AC8), không canonical, không hreflang. Slug cũ: 308 (AC9), không có trong sitemap.
+  - Ảnh chia sẻ theo mục chung.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+  - LCP là ảnh bìa: nằm trong HTML của server, `fetchpriority="high"`, không lazy, kích thước cố định, tối đa 120 KB ở bản Lighthouse mobile tải (NFR5). Tour chưa có ảnh bìa thì LCP là H1.
+  - Ảnh của dòng lịch trình lazy và có kích thước cố định. Form WhatsApp không đổi chiều cao khi tải; dòng lỗi của ô Ngày chỉ hiện sau khi bấm (NFR4). Thanh liên hệ cố định ở đáy có nền đặc và không đổi chiều cao.
+  - Mọi chữ, giá và lịch trình có trong HTML của server (AC5).
+
+**Hướng dẫn nhập cho hướng dẫn dùng** (admin; seo không viết dữ liệu này):
+
+- **Tên tour (H1):** theo công thức, ví dụ "DMZ Tour from Hue". Ngắn, một dòng, không thương hiệu, không giá. Tối đa 60 ký tự cho dễ đọc; giới hạn cứng là 120.
+- **Title:** khoảng 30 đến 42 ký tự ở en, vi, fr; khoảng 20 ở ko, zh, ja. Từ khóa của tour đứng đầu, rồi "by Private Car" (vi "bằng xe riêng"). Không thương hiệu (web tự thêm cuối), không giá, không "tốt nhất" hay "rẻ nhất". Ba tour city tour ở Huế: title khác nhau ở số điểm và lăng thêm vào.
+- **Meta description:** 150 đến 160 ký tự ở en, vi, fr; khoảng 80 ở ko, zh, ja. Nói tên tour, 2 đến 4 điểm thật của lịch trình, "giá cố định theo xe", rồi lời mời nhắn tin. Không giá.
+- **Đoạn giới thiệu** (không bắt buộc, nên có): 60 đến 120 chữ, hiện sau câu tóm tắt tự động của web, nên đừng lặp lại thời lượng, giá hay danh sách điểm. Viết điều khách không đoán được: nên đi sớm vì sao, tour này khác hai tour cùng thành phố ở đâu (ví dụ "thêm lăng Tự Đức, hợp khách muốn xem nhiều lăng"), đi bộ nhiều hay ít. Chữ thuần, không HTML hay Markdown.
+- **Giá gồm và giá không gồm:** mỗi dòng một mục ngắn. Dòng đầu của "không gồm" nên là vé tham quan và hướng dẫn viên, vì giá chỉ gồm xe và tài xế. Chỉ ghi điều bạn thực làm.
+- **Chữ của dòng lịch trình tự do:** ngắn, như "Đón tại khách sạn", "Ăn trưa", "Về khách sạn", tối đa 120 ký tự. **Mô tả Địa điểm** (ở trang Địa điểm): một câu, 15 đến 30 chữ, nói khách thấy gì ở đó; nó hiện dưới tên địa điểm ở mọi tour dùng nó.
+- **Slug:** theo quy tắc ở mục chung; đổi sau khi đã đăng thì thêm một lần chuyển hướng, nên chọn kỹ ngay từ đầu.
+- **Ảnh bìa:** ảnh ngang, chụp đúng tour (một điểm đặc trưng, không ảnh tổng hợp), chủ thể ở giữa, vì web cắt ảnh dọc 4:5 ở thẻ và ngang 1,91:1 khi chia sẻ; ít nhất 1600 px chiều rộng. Chữ thay thế của ảnh là tên tour, nên chọn ảnh hợp với tên.
+- Mọi bản dịch ở 6 ngôn ngữ viết cho khách ở ngôn ngữ đó: cùng ý, không dịch từng chữ, dùng từ khóa của ngôn ngữ ở bảng trên.
+
+### USR-TRIP03 · Thuê xe theo giờ (`/{locale}/hourly-car-hire`)
+
+- **Intent:** mua. Dạng trang: trang bảng giá của một dịch vụ thuê xe có tài xế theo gói giờ, như trang "Private Car Charter with Driver: 4-8-12 Hours" của Klook.
+- **Cluster:** vệ tinh của trang chủ và của USR-TRIP01 (đứng cạnh các tour). Từ trang chủ đến trang này đi hai bước: menu "Day trips", rồi link [11] của danh sách tour. Epic này không thêm link nào khác (menu giữ "Routes" và "Day trips").
+- **Keywords:**
+  - en: primary `hourly car hire Da Nang Hoi An Hue` (chưa có số liệu); secondary `car with driver by the hour Vietnam`, `private car charter with driver Da Nang`, `4 hour 8 hour car hire Da Nang`.
+  - vi: primary `thuê xe theo giờ Đà Nẵng Hội An Huế` (chưa có số liệu); secondary `thuê xe có tài xế theo giờ`, `thuê xe 4 chỗ 7 chỗ theo giờ`, `thuê xe tự chọn lịch trình Đà Nẵng`.
+- **Ranking pages:** như mục chung. Trang của Lantern Drivers đặt cạnh nhau giá trọn gói, giá giờ vượt và giá km vượt của cả hai loại xe; các trang sàn ghi một hai số.
+- **Slug:** `/{locale}/hourly-car-hire`, như nhau ở 6 ngôn ngữ.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Thuê xe theo giờ: Đà Nẵng, Hội An, Huế | Hourly car hire: Da Nang, Hoi An, Hue |
+| Title đầy đủ | Thuê xe theo giờ: Đà Nẵng, Hội An, Huế · Lantern Drivers (56 ký tự) | Hourly car hire: Da Nang, Hoi An, Hue · Lantern Drivers (55 ký tự) |
+| Meta description | Thuê xe có tài xế theo giờ ở Đà Nẵng, Hội An và Huế. Chọn gói giờ và km, xe 4 chỗ hoặc 7 chỗ, rồi tự chọn nơi muốn đi. Nhắn tin cho chúng tôi để đặt xe. (159 ký tự) | Hire a car with a driver by the hour in Da Nang, Hoi An and Hue. Pick hours and km, choose a 4- or 7-seat car, and go where you like. Message us to book. (155 ký tự) |
+| Nhãn [2] | Thuê xe theo giờ | Hourly car hire |
+| H1 [3] (cụm nhấn in đậm) | Thuê xe theo giờ **có tài xế** | Hourly car hire **with a driver** |
+| Đoạn mô tả [4] | Chọn một gói giờ và km ở Đà Nẵng, Hội An hay Huế, rồi tự chọn nơi muốn đi trong khu vực. Giá cố định theo xe, xe 4 chỗ hoặc 7 chỗ, có tài xế địa phương. | Choose a package of hours and kilometres in Da Nang, Hoi An or Hue, then go wherever you like in the area. The price is fixed per car, in a 4-seat or 7-seat car, with a local driver. |
+| Nhãn khu vực [5] | Khu vực phục vụ | Service area |
+| Chip khu vực [5] | Huế · Đà Nẵng · Hội An | Hue · Da Nang · Hoi An |
+| H2 [6] | Gói và giá | Packages and prices |
+| H3 tên gói [9] | {hours} giờ · tối đa {km} km | {hours} hours · up to {km} km |
+| Nhãn loại xe [10] | Xe 4 chỗ · Xe 7 chỗ | 4 seats · 7 seats |
+| Sức chứa [10] | Hợp cho tối đa 3 khách · tối đa 6 khách | Fits up to 3 passengers · 6 passengers |
+| Giá vượt [11] | Mỗi giờ vượt · Mỗi km vượt | Extra hour · Extra km |
+| Ghi chú giá [12] | Giá tính theo xe, không tính theo người. | Price per car, not per person. |
+| H2 chưa có gói [13] | Chưa có gói nào | No packages yet |
+| Mô tả chưa có gói [13] | Các gói thuê theo giờ sẽ sớm có. Hãy nhắn cho chúng tôi kế hoạch của bạn. | Hourly packages are coming soon. Message us with your plans. |
+| H3 form [14] | Đặt một gói | Book a package |
+| Nhãn ô Gói [15] | Gói | Package |
+| Chữ ẩn đọc khi đổi gói [15] | Đã cập nhật các loại xe | Car options updated |
+| Nhãn các ô Ngày, Số khách, Loại xe, nút [16] đến [20] | như USR-TRIP02 | như USR-TRIP02 |
+| H2 giá gồm, không gồm [21] | Giá đã gồm gì | What's included |
+| H3 [21] | Đã gồm · Chưa gồm | Included · Not included |
+| Mục đã gồm [21] | Xe riêng và tài xế · Xăng · Phí cầu đường và bến bãi | Private car and driver · Fuel · Tolls and parking fees |
+| Mục chưa gồm [21] | Vé tham quan · Ăn uống · Hướng dẫn viên · Phần vượt giờ hoặc vượt km | Entrance tickets · Meals and drinks · Tour guide · Extra hours or extra kilometres |
+| H2 dải kêu gọi [22] | Sẵn sàng đặt xe? Nhắn cho chúng tôi. | Ready to book? Message us. |
+| Mô tả dải kêu gọi [22] | Cho chúng tôi biết ngày đi và số khách. | Tell us the date and the number of passengers. |
+
+- **Chữ ghép của gói:** `{hours}` và `{km}` là số viết theo ngôn ngữ trang; "1 hour" (en) dùng số ít khi `{hours}` là 1 (ICU plural).
+- **Outline:** một H1; H2 "Packages and prices", mỗi gói một H3 là tên gói; H2 "What's included"; H2 của dải kêu gọi; "Book a package" là H3 của form. H1 có primary "hourly car hire" (en) và "thuê xe theo giờ" (vi); title thêm tên ba thành phố. Đoạn mô tả trả lời ngay: ở đâu, gói gì, tự chọn nơi đi, giá theo xe.
+- **Alt:** trang không có ảnh nội dung; icon trang trí `aria-hidden`.
+- **Information gain:** giá trọn gói, giá giờ vượt và giá km vượt của cả xe 4 và 7 chỗ trong một thẻ; các trang sàn thường giấu phụ phí ở điều khoản và ghi giới hạn km khác nhau từng nơi. Đó là dữ liệu của chính Lantern Drivers.
+- **E-E-A-T:** kênh liên hệ thật; điều gồm và không gồm rõ ràng, kể cả phần vượt giờ và vượt km; không điểm đánh giá hay "rẻ nhất". Giá do bạn nhập.
+- **Internal links:** menu "Day trips" → `/{locale}/day-trips`; wordmark → `/{locale}`; footer → "Popular routes", "Popular day trips". Trang không có link tới trang tour hay tuyến: cuối trang là các nút liên hệ.
+- **Technical:**
+  - **JSON-LD:** một `@graph`: Organization và WebSite; WebPage (`mainEntity` → Product, `breadcrumb`); BreadcrumbList Home → Hourly car hire; Product có `name` là H1 và một Offer cho mỗi cặp gói và loại xe có giá, với `name` như "4 hours, up to 50 km, 4-seat car" và `price` là giá VND hiện trên trang. Không có `availability`, giá USD, hay giá vượt trong Offer. Không FAQPage, không `aggregateRating`. Mẫu:
+
+    ```json
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Organization", "@id": "{origin}/#organization", "name": "Lantern Drivers", "url": "{origin}/" },
+        {
+          "@type": "WebPage",
+          "@id": "{origin}/en/hourly-car-hire#webpage",
+          "url": "{origin}/en/hourly-car-hire",
+          "name": "Hourly car hire: Da Nang, Hoi An, Hue",
+          "description": "Hire a car with a driver by the hour in Da Nang, Hoi An and Hue. Pick hours and km, choose a 4- or 7-seat car, and go where you like. Message us to book.",
+          "inLanguage": "en",
+          "isPartOf": { "@id": "{origin}/#website" },
+          "breadcrumb": { "@id": "{origin}/en/hourly-car-hire#breadcrumb" },
+          "mainEntity": { "@id": "{origin}/en/hourly-car-hire#product" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "{origin}/en/hourly-car-hire#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "{origin}/en" },
+            { "@type": "ListItem", "position": 2, "name": "Hourly car hire", "item": "{origin}/en/hourly-car-hire" }
+          ]
+        },
+        {
+          "@type": "Product",
+          "@id": "{origin}/en/hourly-car-hire#product",
+          "name": "Hourly car hire with a driver",
+          "brand": { "@type": "Brand", "name": "Lantern Drivers" },
+          "offers": [
+            { "@type": "Offer", "name": "4 hours, up to 50 km, 4-seat car", "price": "800000", "priceCurrency": "VND", "url": "{origin}/en/hourly-car-hire", "seller": { "@id": "{origin}/#organization" } },
+            { "@type": "Offer", "name": "4 hours, up to 50 km, 7-seat car", "price": "1000000", "priceCurrency": "VND", "url": "{origin}/en/hourly-car-hire", "seller": { "@id": "{origin}/#organization" } }
+          ]
+        }
+      ]
+    }
+    ```
+
+    Mẫu rút gọn (thiếu WebSite và gói 8 giờ); bản thật có đủ như mẫu của trang tour. Giá là số của dữ liệu thử, không phải giá thật. Bản ngôn ngữ khác có `@id`, `url`, `inLanguage` và chữ của riêng nó.
+  - **Canonical** chính nó; **hreflang** tới 6 ngôn ngữ và `x-default` → `/en/hourly-car-hire` khi có gói; có trong sitemap với `xhtml:link` của 6 bản; `index, follow` khi cờ bật.
+  - **Chưa có gói nào** (AC11): trang 200 với `noindex, follow`, không có trong sitemap, không canonical, không hreflang, và JSON-LD chỉ có Organization và WebSite. Gói không theo ngôn ngữ, nên cả 6 ngôn ngữ cùng trạng thái. Khi có gói đầu tiên, trang thành `index, follow` trong 30 giây.
+  - Khi api lỗi và chưa có bản nào: 5xx với `noindex` (NFR3), không hiện trạng thái "chưa có gói" với mã 200. Đây là câu trả lời của seo cho USR-TRIP03.7.
+  - Ảnh chia sẻ theo mục chung, ảnh của ngôn ngữ.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1. Trang không có ảnh nội dung, nên LCP là H1 hay đoạn mô tả, từ HTML của server. Form không đổi chiều cao khi tải; ô Loại xe đổi theo gói, nên dòng của nó có chiều cao cố định (một hàng) cho cả hai trường hợp, để không làm CLS.
+
+**Hướng dẫn nhập cho hướng dẫn dùng** (admin, mục "Thuê theo giờ"):
+
+- Gói theo số giờ phổ biến và giới hạn km thật mà bạn chạy; ghi giá vượt giờ và vượt km cho mọi gói đã có giá, vì khách tìm chúng. Trang tự ghép tên gói từ số giờ và km, nên không có ô tên.
+- Thứ tự gói là thứ tự trên web: gói ngắn trước. Gói đầu tiên là gói chọn sẵn trong form.
+- Chữ của trang (H1, mô tả, điều gồm và không gồm) cố định; muốn đổi thì cần một Task.
+
+### Chuyên mục, tag và blog
+
+Epic này không có trang blog, chuyên mục hay tag. Trang tác giả, ngày đăng và ngày sửa của blog là việc của Epic Blog.
+
+### Kiểm
+
+Thêm vào E2E của AC8, AC9 và AC11, đọc trên HTML của response, không đọc DOM sau khi hydrate:
+
+1. `/en/day-trips` có title "Private day trips: Hue, Da Nang, Hoi An · Lantern Drivers" và `/vi/day-trips` có "Tour trong ngày: Huế, Đà Nẵng, Hội An · Lantern Drivers"; meta description đúng nguyên văn bảng USR-TRIP01; một H1; một `application/ld+json` có `CollectionPage` và BreadcrumbList.
+2. `/{locale}/day-trips` của ngôn ngữ không có tour hiện: 200, `noindex`, không trong sitemap, không trong hreflang của trang khác, và JSON-LD không có CollectionPage.
+3. `/en/hourly-car-hire` có title "Hourly car hire: Da Nang, Hoi An, Hue · Lantern Drivers" và `/vi/hourly-car-hire` có "Thuê xe theo giờ: Đà Nẵng, Hội An, Huế · Lantern Drivers"; meta description đúng nguyên văn; một H1; mỗi gói là một H3; một `application/ld+json` có Product với số Offer bằng số cặp gói và loại xe có giá.
+4. Không có gói nào: `/en/hourly-car-hire` 200, `noindex`, không trong sitemap, không canonical, không hreflang.
+5. Mỗi trang tour có đúng một H1 bằng tên tour của bản dịch; title bằng `title` của bản dịch cộng ` · Lantern Drivers`; meta description bằng bản dịch; không có "http" thừa hay `undefined` trong chúng.
+6. Câu tóm tắt đầu trang tour có trong HTML, có thành phố xuất phát, thời lượng, tên các điểm Địa điểm (tối đa 4) và giá thấp nhất, cùng định dạng với giá "từ"; ghi chú giá có câu "giá gồm xe và tài xế".
+7. `application/ld+json` của trang tour: đúng một thẻ; `@graph` có Organization, WebSite, WebPage, BreadcrumbList và Product; mọi `@id` được trỏ tới có trong graph; `name` của Product là H1; `inLanguage` bằng `lang`; số Offer bằng số loại xe có giá; `price` bằng giá VND hiện trên trang; vị trí breadcrumb là 1, 2, 3; không `aggregateRating`, `review` hay FAQPage; không có `<` trong script; mọi URL tuyệt đối.
+8. Canonical là chính trang; hreflang chỉ có các ngôn ngữ có bản Đã đăng, mỗi bản trỏ đúng slug của ngôn ngữ đó, kèm `x-default` → bản `en` khi có; `zh` hiện là `zh-Hans`.
+9. `og:image` của tour có ảnh bìa là URL tuyệt đối của ảnh, trả 200 không cần đăng nhập; tour không có ảnh bìa dùng ảnh chia sẻ của ngôn ngữ; `og:image:alt` có mặt.
+10. Alt của ảnh bìa trang tour là tên tour; ảnh của dòng lịch trình và ảnh thẻ có `alt=""`; không ảnh nào thiếu `width` và `height`.
+11. Trang tour có một ảnh `fetchpriority="high"` và không lazy; các ảnh khác lazy.
+12. `sitemap.xml` có danh sách tour ở các ngôn ngữ có tour, mỗi trang tour ở các ngôn ngữ có bản Đã đăng, và trang thuê theo giờ ở 6 ngôn ngữ khi có gói, mỗi URL với `xhtml:link` của các bản đó; không có tour Ẩn, bản Nháp, slug cũ hay `lastmod`.
+13. Tên mỗi dòng Địa điểm ở lịch trình là H3, tên thẻ ở danh sách tour là H2; không trang nào nhảy từ H1 sang H3.
+14. Menu có "Day trips" ở en và "Tour trong ngày" ở vi; cột footer có nhãn "Popular day trips" và "Tour phổ biến", với chữ link là tên tour.
+15. Ba tour Huế City Tour có ba title khác nhau, ba meta description khác nhau và ba primary khác nhau (theo bảng "Không tranh từ khóa").
+
 ## Open Questions
 
-Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và các câu đó không đổi AC nào:
+Q7. Link ngang giữa các tour cùng thành phố (ba và ux). Ba tour Huế City Tour (3, 4 và 5 điểm) và hai tour DMZ và Khe Sanh gần nhau, nên dễ tranh nhau trên Google. Chữ trong đoạn giới thiệu là chữ thuần (NFR10), không có link. Đề xuất: USR-TRIP02 có thêm một khối cuối nội dung, H2 "More day trips from {city}" (vi "Các tour khác từ {thành phố}"), tối đa 3 thẻ tour cùng thành phố xuất phát theo thứ tự của admin, bỏ tour đang xem, dùng thẻ của danh sách tour với tên tour là H3, như "More routes from {from}" của PCAR-52. Không khối này thì các tour cùng thành phố chỉ nối với nhau qua danh sách. Nếu bạn đồng ý, ux thêm khối vào `design.md` (Q2 của `design.md` đã nói "nếu seo muốn nối trang nội bộ giữa các tour, seo nêu ở mục SEO") và ba thêm một AC.
+
+Q8. Tên tour trong dữ liệu thử. Bảng "Dữ liệu thử" ghi tên hiện có của hue-car-tours ("Huế – DMZ – Huế", "Huế – Khe Sanh – Huế"). Đề xuất: dữ liệu thử dùng tên của bảng ví dụ ở mục USR-TRIP02 ("Tour DMZ từ Huế", "Tour căn cứ Khe Sanh từ Huế"), vì tên là H1 và là chữ link ở footer, và khách tìm "DMZ tour from Hue", không tìm "Hue – DMZ – Hue". Ba tour city tour giữ tên như AC6. Đây là dữ liệu thử; bạn đặt tên thật khi nhập ở admin.
+
+Q9. Số lượt tìm kiếm. Epic chưa có số của Google Keyword Planner hay Search Console, nên mọi từ khóa là "chưa có số liệu". Khi bạn có số của "Hue day tour", "DMZ tour from Hue", "hourly car hire Da Nang" thì gửi cho seo để chọn lại giữa "day trip" và "day tour" và giữa các từ khóa phụ; không đổi AC nào.
+
+Các câu trả lời đã có trước đó. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC; câu Q1–Q5 là các Open Points của Epic. Các quyết định đã ghi vào chỗ của chúng, và các câu đó không đổi AC nào:
 
 - Câu Q1 (một bảng giá thuê theo giờ chung cho ba thành phố) và câu Q2 (gói và giá nhập trên admin, số tạm cho dữ liệu thử, chữ giá gồm và không gồm của trang): story Trang thuê xe theo giờ, và bảng "Gói thuê theo giờ thử" của mục Dữ liệu thử.
 - Câu Q3 (mục menu "Day trips" và các đường dẫn): quyết định "Đường dẫn" của mục Quyết định chung, và quyết định "Menu và footer" của story Danh sách tour. seo vẫn xác nhận theo từ khóa ở mục SEO trước cổng ①.
