@@ -1,6 +1,6 @@
 # Design: Tour trong ngày: trang tour có SEO, giá xe 4 và 7 chỗ, lịch trình, và trang thuê xe theo giờ
 
-> **Epic:** PCAR-104 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-104 · **Spec:** docs/specs/PCAR-104/spec.md · **Status:** Draft
+> **Epic:** PCAR-104 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-104 · **Spec:** docs/specs/PCAR-104/spec.md · **Status:** Approved 2026-12-19
 >
 > **Figma version:** none
 
