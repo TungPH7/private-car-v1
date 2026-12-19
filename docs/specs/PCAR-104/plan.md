@@ -24,6 +24,11 @@ Hai package mới dưới `com.tungph7.learnpostgres`, cạnh `feature/route`:
 **Ghi bằng JPA, đọc công khai bằng JDBC,** như tuyến:
 - `Tour` là entity kế thừa `BaseEntity` (id UUIDv7, cột audit, `@Version`). Giá và bản dịch là `@ElementCollection`; dòng lịch trình là entity con `TourItineraryItem`, có chữ của dòng tự do theo ngôn ngữ. Một lần lưu là một transaction (NFR15).
 - **`version` của tour tăng ở mọi lần lưu,** kể cả khi chỉ chữ của một dòng lịch trình đổi: Hibernate không tự tăng `version` của tour khi chỉ một entity con đổi. `AdminTourService` so `version` của request với tour trong DB trước khi đổi gì, rồi khóa tour với `OPTIMISTIC_FORCE_INCREMENT`. Lệch thì 409 `OPTIMISTIC_LOCK_CONFLICT`, có sẵn trong `ErrorCode` (NFR9).
+- **Mỗi lần lưu thay cả lịch trình,** vì ADM-TRIP02.13 cho đổi loại một dòng giữa Địa điểm và Chữ tự do:
+  - `AdminTourService` xóa mọi dòng cũ của tour, chữ của chúng đi theo `ON DELETE CASCADE`, rồi thêm các dòng của request với id mới, trong transaction của lần lưu;
+  - không dòng nào được cập nhật tại chỗ, nên không lệnh UPDATE nào đổi `kind` của một dòng còn chữ, và khóa ngoại (`item_id`, `item_kind`) của chữ không cần `DEFERRABLE`. Cập nhật tại chỗ theo vị trí thì Hibernate chạy UPDATE `kind` trước khi xóa chữ, và khóa ngoại chặn lần lưu;
+  - thứ tự của lệnh xóa và lệnh thêm không quan trọng: dòng mới có id mới, và `UNIQUE (tour_id, position)` là `DEFERRABLE`;
+  - `ItineraryItemInput` không có id, và không API nào trả id của dòng, nên id đổi ở mỗi lần lưu là vô hại, như id của gói.
 - Bảng gói ghi bằng JDBC. Một lần lưu: `UPDATE app.hourly_package_set SET version = version + 1 … WHERE id = 1 AND version = ?`; 0 dòng thì 409 `OPTIMISTIC_LOCK_CONFLICT` và không gì đổi. Rồi xóa mọi gói và thêm lại danh sách mới, trong cùng transaction. Gói không có URL, nên id của gói đổi ở mỗi lần lưu là vô hại: web chỉ dùng id làm giá trị của ô Gói trong một lần render.
 - API công khai đọc bằng `JdbcClient`, theo mẫu `PublicRouteQueryRepository`: vài truy vấn có index mỗi request, trả record DTO.
 
@@ -38,11 +43,12 @@ Hai package mới dưới `com.tungph7.learnpostgres`, cạnh `feature/route`:
 
 | Quyền | Module | Dòng `http_method`, `path` | api kiểm quyền này ở |
 |---|---|---|---|
-| `tour:manage` | `tour` | `PUT /api/v1/admin/tours/{tourId}` | mọi method của `/api/v1/admin/tours`, `/api/v1/admin/tours/**`, `/api/v1/admin/tour-order` |
-| `hourly-hire:manage` | `hourly-hire` | `PUT /api/v1/admin/hourly-packages` | mọi method của `/api/v1/admin/hourly-packages` |
+| `tour:manage` | `tour` | `PUT /api/v1/admin/tours/{tourId}` | mọi method của `/api/v1/admin/tours`, `/api/v1/admin/tours/**`, `/api/v1/admin/tour-order`, `/api/v1/admin/tour-order/**` |
+| `hourly-hire:manage` | `hourly-hire` | `PUT /api/v1/admin/hourly-packages` | mọi method của `/api/v1/admin/hourly-packages`, `/api/v1/admin/hourly-packages/**` |
 
 - `SecurityConfig` kiểm quyền cho mọi method trên các path của nhóm, kể cả `GET`, vì API admin trả tour Ẩn và bản Nháp. Matcher đặt trước `/api/**`, từng path một.
-- `GET /api/v1/tours`, `GET /api/v1/tours/**` và `GET /api/v1/hourly-packages` mở, không cần token.
+- Mỗi path admin có thêm dạng `/**`, như `route-order/**` và `exchange-rate/**` có sẵn: path con, như `/api/v1/admin/tour-order/x` hay dấu `/` ở cuối, không có handler, nhưng vẫn đóng, không rơi xuống `/api/**` còn mở.
+- `GET /api/v1/tours`, `GET /api/v1/tours/*` và `GET /api/v1/hourly-packages` mở, không cần token. Mẫu `/api/v1/tours/*` khớp đúng một đoạn, là slug, như `/api/v1/routes/*`.
 - Task 2 thêm mọi matcher này một lần, trước khi có endpoint nào, nên các Story không sửa `SecurityConfig`, và phần bảo mật nằm trong một item (Task List).
 - Ảnh bìa tải lên qua `POST /api/v1/admin/images` với quyền `image:upload` có sẵn (NFR12).
 - Admin dùng `hasModule('tour')` và `hasModule('hourly-hire')` cho route, mục sidebar và nút.
@@ -90,7 +96,7 @@ NFR2 để plan chọn. Plan dùng lại tag `routes`, không thêm tag:
 - **Trước khi JS tải,** nút là thẻ `a` tới `https://wa.me/<số>`, `target="_blank"`, `rel="noopener noreferrer"`. Sau khi hydrate, bấm nút thì kiểm ô Ngày, dựng tin, `window.open(url, '_blank', 'noopener,noreferrer')`, rồi gửi `generate_lead` (NFR11).
 - **Hàm thuần, có unit test** ở `src/features/trip-booking/model/`:
   - `build-trip-message.ts`: hai tin của SPEC, mỗi ngôn ngữ, ô Ngày trống (dòng Ngày để trống sau dấu hai chấm, dòng tóm tắt bỏ phần ngày cùng dấu phẩy), số ít và số nhiều, tour chưa có bản `en` Đã đăng; dùng lại `whatsAppMessageUrl` của `features/message-bar/model/build-message.ts`;
-  - `trip-date.ts`: giá trị `YYYY-MM-DD` tách thành số, không qua `Date` của máy khách. "Hôm nay ở Việt Nam" là `new Date(nowMs + 7 giờ).toISOString().slice(0, 10)`, tính lúc bấm. vi viết `dd/MM/yyyy` và en viết `d MMM yyyy` với tên tháng tiếng Anh cố định, dựng bằng tay như `pickup-time.ts`; ko, zh, ja, fr qua `Intl.DateTimeFormat` với `timeZone: 'UTC'`;
+  - `trip-date.ts`: giá trị `YYYY-MM-DD` tách thành số, không qua `Date` của máy khách. "Hôm nay ở Việt Nam" tính như Tech Stack của SPEC: `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'`, `year: 'numeric'`, `month: '2-digit'`, `day: '2-digit'`, rồi `formatToParts(nowMs)` ghép `year`, `month`, `day` thành `YYYY-MM-DD`, tính lúc bấm. `trip-date.ts` không dùng cách cộng 7 giờ của `vietnamNow` trong `pickup-time.ts`, để plan và SPEC nói cùng một cách. vi viết `dd/MM/yyyy` và en viết `d MMM yyyy` với tên tháng tiếng Anh cố định, dựng bằng tay như `pickup-time.ts`; ko, zh, ja, fr qua `Intl.DateTimeFormat` với `timeZone: 'UTC'`;
   - số khách dùng lại `passengers.ts` của `features/message-bar/model` (1 tới 20, mặc định 2).
 - Không thêm thư viện. JS mà form thêm vào trang ≤ 10 KB sau nén (NFR4), đo bằng `analyze:output` như PCAR-52.
 
@@ -130,11 +136,11 @@ Một migration `V23__create_tours_and_hourly_packages.sql` (Task 2), theo mẫu
 
 | Bảng | Cột chính | Ràng buộc |
 |---|---|---|
-| `tours` | `id`, `start_place_id`, `duration_minutes`, `is_visible`, `position`, `cover_image_id`, cột audit, `version` | `start_place_id` → `places` `ON DELETE RESTRICT`; `duration_minutes` 1–1.440; `is_visible` mặc định `false`; `position` UNIQUE `DEFERRABLE INITIALLY DEFERRED`; `cover_image_id` → `images` `ON DELETE RESTRICT` |
+| `tours` | `id`, `start_place_id`, `duration_minutes`, `is_visible`, `position`, `cover_image_id`, cột audit, `version` | `start_place_id` → `places` `ON DELETE RESTRICT`, tên `fk_tours_start_place`; `duration_minutes` 1–1.440; `is_visible` mặc định `false`; `position` UNIQUE `DEFERRABLE INITIALLY DEFERRED`; `cover_image_id` → `images` `ON DELETE RESTRICT`, tên `fk_tours_cover_image` |
 | `tour_prices` | `tour_id`, `vehicle_type`, `price_vnd` | PK (`tour_id`, `vehicle_type`); `tour_id` → `tours` `ON DELETE CASCADE`; `vehicle_type` → `vehicle_types`; `price_vnd` 1.000–100.000.000 |
 | `tour_translations` | `tour_id`, `locale`, `status`, `published_at`, `slug`, `name`, `seo_title`, `seo_description`, `intro`, `included` TEXT[], `excluded` TEXT[] | Như `route_translations`: PK (`tour_id`, `locale`); `UNIQUE (locale, slug)`; CHECK slug; `status` `DRAFT` hay `PUBLISHED`; `PUBLISHED` cần slug, tên, title, meta description; giới hạn của NFR9; `app.has_text`, `app.text_items_valid(…, 30, 200)` có sẵn |
-| `tour_itinerary_items` | `id`, `tour_id`, `position`, `kind`, `time_of_day`, `place_id` | `tour_id` → `tours` `ON DELETE CASCADE`; `position` 1–20, `UNIQUE (tour_id, position) DEFERRABLE INITIALLY DEFERRED`; `kind` `PLACE` hay `TEXT`; CHECK `(kind = 'PLACE') = (place_id IS NOT NULL)`; `place_id` → `places` `ON DELETE RESTRICT`; `time_of_day` `TIME(0)` hay `NULL`; `UNIQUE (id, kind)` cho khóa ngoại của bảng chữ |
-| `tour_itinerary_texts` | `item_id`, `item_kind`, `locale`, `text` | PK (`item_id`, `locale`); (`item_id`, `item_kind`) → `tour_itinerary_items (id, kind)` `ON DELETE CASCADE`; CHECK `item_kind = 'TEXT'`, nên dòng `PLACE` không có chữ; `locale` → `locales`; `text` 1–120 và không trắng |
+| `tour_itinerary_items` | `id`, `tour_id`, `position`, `kind`, `time_of_day`, `place_id` | `tour_id` → `tours` `ON DELETE CASCADE`; `position` 1–20, `UNIQUE (tour_id, position) DEFERRABLE INITIALLY DEFERRED`; `kind` `PLACE` hay `TEXT`; CHECK `(kind = 'PLACE') = (place_id IS NOT NULL)`; `place_id` → `places` `ON DELETE RESTRICT`, tên `fk_tour_itinerary_items_place`; `time_of_day` `TIME(0)` hay `NULL`; `UNIQUE (id, kind)` cho khóa ngoại của bảng chữ |
+| `tour_itinerary_texts` | `item_id`, `item_kind`, `locale`, `text` | PK (`item_id`, `locale`); (`item_id`, `item_kind`) → `tour_itinerary_items (id, kind)` `ON DELETE CASCADE`, không `DEFERRABLE`, vì không dòng nào đổi `kind` tại chỗ (mục "Code của api"); CHECK `item_kind = 'TEXT'`, nên dòng `PLACE` không có chữ; `locale` → `locales`; `text` 1–120 và không trắng |
 | `tour_slug_redirects` | `locale`, `slug`, `tour_id`, `created_at` | Như `route_slug_redirects`: PK (`locale`, `slug`); `tour_id` → `tours` `ON DELETE CASCADE`; CHECK slug |
 | `hourly_packages` | `id`, `position`, `hours`, `km_limit`, cột audit | `position` 1–30, UNIQUE; `hours` 1–24; `km_limit` 1–1.000 |
 | `hourly_package_prices` | `package_id`, `vehicle_type`, `price_vnd`, `extra_hour_vnd`, `extra_km_vnd` | PK (`package_id`, `vehicle_type`); `package_id` → `hourly_packages` `ON DELETE CASCADE`; `vehicle_type` → `vehicle_types`; `price_vnd` `NOT NULL`, hai giá vượt `NULL` được; cả ba 1.000–100.000.000. Giá vượt nằm cùng dòng với giá trọn gói `NOT NULL`, nên DB không giữ giá vượt nào thiếu giá trọn gói |
@@ -146,7 +152,12 @@ Một migration `V23__create_tours_and_hourly_packages.sql` (Task 2), theo mẫu
 - **Tour hiện ở ngôn ngữ L** (truy vấn công khai): `is_visible`, bản dịch L `PUBLISHED`, và ít nhất một dòng `tour_prices`.
 - **Chuyển hướng slug** như tuyến (NFR16): đổi slug của bản có `published_at` thì slug cũ vào `tour_slug_redirects`; slug mới trùng một slug cũ của chính tour đó thì dòng đó bị xóa; trùng slug cũ của tour khác thì dòng đó bị xóa và slug đang dùng thắng; mọi việc trong transaction lưu. Slug đang dùng của tour khác ở cùng ngôn ngữ thì 409 `TOUR_SLUG_TAKEN`.
 - **`published_at`** là lần đầu bản dịch sang Đã đăng, giữ nguyên khi về Nháp rồi đăng lại.
-- **Tương thích với bản trước** (NFR14): V23 chỉ tạo bảng và thêm dòng. Bản api trước chạy trên lược đồ mới trong lúc deployer chuyển bản và sau rollback: nó không đọc bảng mới, token mang thêm quyền mà nó không kiểm, khóa ngoại chặn xóa địa điểm hay ảnh mà tour dùng. Không có bước thu hẹp; không release nào sau xóa gì của V23.
+- **Tương thích với bản trước** (NFR14): V23 chỉ tạo bảng và thêm dòng. Bản api trước chạy trên lược đồ mới trong lúc deployer chuyển bản và sau rollback:
+  - nó không đọc bảng mới, và token mang thêm quyền mà nó không kiểm;
+  - khóa ngoại chặn xóa địa điểm hay ảnh mà tour dùng. `PlaceService` của bản trước chỉ biết ba khóa ngoại của tuyến (`ROUTE_FOREIGN_KEYS`), nên xóa một địa điểm mà chỉ tour dùng trả 409 `DATA_INTEGRITY_VIOLATION` chung, không phải `PLACE_IN_USE`, và admin báo lỗi chung "Chưa xóa được địa điểm. Kiểm tra mạng rồi thử lại."; transaction rollback, không gì mất. Địa điểm mà một tuyến dùng vẫn nhận `PLACE_IN_USE` với các tuyến, vì lần kiểm tuyến chạy trước lệnh xóa;
+  - trên Development, api của Epic cũng trả như vậy từ khi seed của Story 3 có tour cho tới khi Story 11 merge.
+
+  Không có bước thu hẹp; không release nào sau xóa gì của V23.
 - **Seed của Development** (Story 3): `db/seed/dev/R__seed_dev_tours.sql`, xếp sau `R__seed_dev_routes.sql` theo tên, theo mẫu seed của tuyến:
   - id cố định, `ON CONFLICT DO NOTHING`, không ghi đè dòng QA đã sửa;
   - 8 tour và 2 gói của mục Dữ liệu thử, tên tour, title và meta description theo bảng "Ví dụ" của USR-TRIP02 trong mục SEO, slug theo ví dụ của mục SEO; chữ ko, zh, ja, fr dịch bằng AI;
@@ -164,7 +175,8 @@ Một migration `V23__create_tours_and_hourly_packages.sql` (Task 2), theo mẫu
   - V23 trên DB trống và trên DB ở V22; mỗi CHECK và khóa ngoại, kể cả chữ cho một dòng `PLACE` bị từ chối;
   - API công khai: chỉ tour hiện, chỉ bản Đã đăng trong `alternates` và chữ của dòng tự do, `nameEn` chỉ từ bản `en` Đã đăng, slug cũ trả slug đang dùng, 400 với locale hay slug sai;
   - API admin: AC16 và AC19 ở biên, 409 khi lệch `version` (kể cả khi chỉ chữ của một dòng lịch trình đổi), 409 khi trùng slug, 409 khi tập tour của `tour-order` lệch; lỗi giữa chừng thì không gì đổi (NFR15);
-  - AC18: 401 và 403 cho mọi method của mọi path admin mới, kể cả `GET`; AC17: chặn xóa địa điểm mà tour dùng.
+  - đổi loại một dòng lịch trình: một dòng `TEXT` có chữ thành `PLACE`, và một dòng `PLACE` thành `TEXT`, rồi lưu; lần lưu thành công, và DB có đúng lịch trình mới, không còn chữ của dòng cũ;
+  - AC18: 401 và 403 cho mọi method của mọi path admin mới, kể cả `GET` và path con dưới `/**`; AC17: chặn xóa địa điểm mà tour dùng, với 409 `PLACE_IN_USE` nêu tour, cả khi lỗi khóa ngoại của tour chen vào giữa lần kiểm và lần xóa.
 - **E2E** (Playwright; mỗi file mới ghi "Epic PCAR-104" ở comment đầu file, vì số AC trùng PCAR-8 và PCAR-52):
   - web và admin chạy trên api có seed của Story 3;
   - hai form của AC13 chạy trên Chromium, Firefox, WebKit; AC7 chạy thêm với `timezoneId` `America/Los_Angeles` và `Asia/Seoul`, với đồng hồ cố định gần nửa đêm ở Việt Nam (NFR18); các AC khác chạy trên Chromium;
@@ -363,7 +375,7 @@ interface TourRef {
 // DELETE /api/v1/admin/places/{placeId}: 409 PLACE_IN_USE thêm tours: TourRef[], cạnh routes: RouteRef[]
 ```
 
-`PLACE_IN_USE` trả khi tuyến hay tour dùng địa điểm. Lỗi khóa ngoại khi một lần lưu tour chen vào giữa lần kiểm và lần xóa cũng thành 409 `PLACE_IN_USE`, như với tuyến.
+`PLACE_IN_USE` trả khi tuyến hay tour dùng địa điểm. Lỗi khóa ngoại khi một lần lưu tour chen vào giữa lần kiểm và lần xóa cũng thành 409 `PLACE_IN_USE`, như với tuyến: `PlaceService` thêm `fk_tours_start_place` và `fk_tour_itinerary_items_place` vào danh sách khóa ngoại mà nó đổi thành `PLACE_IN_USE` (`ROUTE_FOREIGN_KEYS`, hiện chỉ có ba khóa ngoại của tuyến), rồi đọc lại cả tuyến và tour. Trước Story 11, lỗi đó là 409 `DATA_INTEGRITY_VIOLATION` chung (mục Database Changes, phần Tương thích).
 
 ### Gói thuê theo giờ của admin: `apps/api/src/main/java/com/tungph7/learnpostgres/feature/hourlyhire/controller/AdminHourlyPackageController.java`, `apps/admin/src/features/hourly-packages/api/hourly-packages.ts`
 
@@ -423,10 +435,10 @@ Mức: chỉ Task 2 là heavy, không item nào có effort xhigh hay max. Các S
 - [ ] Task 2: Lược đồ, quyền và matcher của tour và gói thuê theo giờ · be-dev · level heavy: hai quyền mới và matcher của mọi API mới; sai một matcher thì người không đăng nhập sửa được tour hay gói trên web (AC18) · task: nền dùng chung cho mọi Story của Epic; matcher của API chưa có endpoint
   - NFR9, NFR13, NFR14; mục Database Changes và "Quyền của admin":
     - `V23__create_tours_and_hourly_packages.sql`;
-    - `common/security/SecurityConfig.java`: hằng `TOUR_MANAGE`, `HOURLY_HIRE_MANAGE`, matcher của mọi path admin mới, và ba path công khai mở.
+    - `common/security/SecurityConfig.java`: hằng `TOUR_MANAGE`, `HOURLY_HIRE_MANAGE`, matcher của mọi path admin mới, mỗi path cùng dạng `/**` của nó, và ba path công khai mở (`/api/v1/tours/*` khớp đúng một đoạn).
   - Test:
     - V23 chạy trên DB trống và trên DB ở V22; mỗi CHECK từ chối giá trị sai; dòng chữ cho một dòng `PLACE` bị từ chối; khóa ngoại `RESTRICT` chặn xóa địa điểm mà tour dùng và ảnh bìa đang gắn; `UNIQUE (locale, slug)`;
-    - AC18: mọi method của mọi path admin mới trả 401 khi không có token và 403 khi token thiếu quyền, kể cả `GET`; token có quyền thì không bị 401 hay 403. Test không đòi mã nào khác, nên vẫn đúng khi các Story thêm endpoint. Ba path công khai không cần token.
+    - AC18: mọi method của mọi path admin mới trả 401 khi không có token và 403 khi token thiếu quyền, kể cả `GET` và path con như `/api/v1/admin/tour-order/x` và `/api/v1/admin/hourly-packages/x`; token có quyền thì không bị 401 hay 403. Test không đòi mã nào khác, nên vẫn đúng khi các Story thêm endpoint. Ba path công khai không cần token.
 
 Task 1 và Task 2 build cùng lúc, một lane fe-dev và một lane be-dev.
 
@@ -534,7 +546,7 @@ Task 1 và Task 2 build cùng lúc, một lane fe-dev và một lane be-dev.
   - BE:
     - `feature/tour/domain/Tour.java`: entity, giá và bản dịch; `feature/tour/domain/TourItineraryItem.java`: dòng lịch trình và chữ theo ngôn ngữ;
     - `AdminTourController`: `GET` một tour, `POST`, `PUT`;
-    - `AdminTourService`: lưu, `published_at`, chuyển hướng slug, gắn và thôi dùng ảnh bìa, `OPTIMISTIC_FORCE_INCREMENT`;
+    - `AdminTourService`: lưu, `published_at`, chuyển hướng slug, gắn và thôi dùng ảnh bìa, `OPTIMISTIC_FORCE_INCREMENT`, thay cả lịch trình mỗi lần lưu (mục "Code của api"); integration test đổi một dòng `TEXT` có chữ thành `PLACE`, và ngược lại, rồi lưu;
     - `feature/tour/service/TourInputRules.java`: luật của AC16 và NFR9, kể cả hai luật của dòng tự do;
     - `feature/tour/repository/TourSlugRedirectRepository.java`; `dto/*`; `ErrorCode`: `TOUR_SLUG_TAKEN`.
   - FE admin:
@@ -547,7 +559,7 @@ Task 1 và Task 2 build cùng lúc, một lane fe-dev và một lane be-dev.
   - E2E qua hai app: `e2e/tour-edit.spec.ts` (AC15), `e2e/tour-slug.spec.ts` (AC9, đổi slug).
 - [ ] Story 11: Địa điểm đang dùng ở tour (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard
   - AC17; ADM-ROUT03.8, ADM-ROUT04.17, ADM-ROUT04.18. API Contract "Địa điểm của admin, phần thêm".
-  - BE: `feature/place/repository/PlaceQueryRepository.java` (tour dùng địa điểm: thành phố xuất phát, dòng lịch trình); `feature/place/service/PlaceService.java` (409 `PLACE_IN_USE` nêu cả tour); `feature/place/dto/AdminPlace.java`, `AdminPlaceListResponse.java`, `TourRef.java`.
+  - BE: `feature/place/repository/PlaceQueryRepository.java` (tour dùng địa điểm: thành phố xuất phát, dòng lịch trình); `feature/place/service/PlaceService.java` (409 `PLACE_IN_USE` nêu cả tour; `fk_tours_start_place` và `fk_tour_itinerary_items_place` vào danh sách khóa ngoại mà nó đổi thành `PLACE_IN_USE`, nay là `ROUTE_FOREIGN_KEYS`); `feature/place/dto/AdminPlace.java`, `AdminPlaceListResponse.java`, `TourRef.java`.
   - FE admin: `src/features/places/api/places.ts`; `place-list.tsx` ("Dùng ở 2 tuyến, 3 tour"); `place-delete.tsx` (tên tour là link tới ADM-TRIP02).
   - Sửa E2E AC37 của PCAR-52. E2E qua hai app: `e2e/place-in-tour.spec.ts` (AC17: xóa bị chặn và nêu tour; sửa tên địa điểm thì trang tour đổi trong 30 giây).
 - [ ] Story 12: Thuê theo giờ trong admin (Sub-task BE, FE) · be-dev, fe-dev (Sub-task) · level standard
@@ -600,7 +612,8 @@ Không có.
 | Ngày của form lệch một ngày ở máy có múi giờ khác Việt Nam | Medium | Ngày tách thành số, không qua `Date` của máy; "đã qua" tính theo giờ Việt Nam lúc bấm; E2E với `timezoneId` `America/Los_Angeles` và `Asia/Seoul`, đồng hồ cố định gần nửa đêm |
 | Chỉ chữ của một dòng lịch trình đổi mà `version` của tour không tăng, nên lần lưu ở tab khác đè mất chữ | Medium | `OPTIMISTIC_FORCE_INCREMENT` ở mọi lần lưu; integration test cho đúng trường hợp đó |
 | Chữ của dòng tự do lệch giữa các ngôn ngữ, hay thiếu ở bản Đã đăng | Medium | Chữ gắn với dòng, không theo vị trí (ADR-0009); hai luật của dòng tự do kiểm ở admin, api và AC16 |
-| Matcher của API admin mới đặt sau `/api/**`, hay thiếu một method | High | Mọi matcher ở Task 2, mức heavy; integration test 401, 403 cho mọi method của mọi path, kể cả `GET` |
+| Matcher của API admin mới đặt sau `/api/**`, thiếu một method, hay thiếu dạng `/**` của một path | High | Mọi matcher ở Task 2, mức heavy; integration test 401, 403 cho mọi method của mọi path, kể cả `GET` và path con |
+| Đổi loại một dòng lịch trình mà khóa ngoại của chữ chặn lần lưu | Medium | Mỗi lần lưu thay cả lịch trình, không cập nhật dòng tại chỗ; integration test đổi `TEXT` thành `PLACE` và ngược lại ở Story 10 |
 | Lưu bảng gói xóa mất gói vừa thêm ở tab khác | Medium | `version` của cả bảng, 409 khi lệch, không gói nào đổi (NFR9) |
 | Dùng lại tag `routes`: lưu một tour làm mới cả trang tuyến | Low | Dưới 100 tuyến và 60 tour; cache tự hết sau 15 phút làm lưới đỡ |
 | Lane song song sửa trùng `sitemap.ts`, `structured-data.ts`, `lead.ts`, file `messages`, các file đăng ký của admin | Medium | Thứ tự dưới mỗi phase; namespace riêng, chèn theo chữ cái |

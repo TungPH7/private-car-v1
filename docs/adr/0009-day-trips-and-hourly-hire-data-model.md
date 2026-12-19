@@ -53,6 +53,7 @@ Epic PCAR-104 thêm tour trong ngày và gói thuê xe theo giờ (SPEC của PC
 
 - Migration V23 chỉ tạo bảng và thêm dòng quyền; không bước thu hẹp nào cho release sau.
 - Code của tour lặp lại một phần mẫu của tuyến (bản dịch, chuyển hướng slug, thứ tự). Các Story của Epic dùng lại hàm và component của tuyến khi được, không viết lớp trừu tượng chung cho hai loại.
-- Kiểm "địa điểm đang dùng" và việc dọn ảnh tính thêm các bảng của tour; khóa ngoại `RESTRICT` là lớp chặn thứ hai.
+- Khóa ngoại (`id`, `kind`) của chữ chặn việc đổi `kind` của một dòng còn chữ. Vì vậy mỗi lần lưu tour thay cả lịch trình bằng các dòng có id mới, không cập nhật dòng tại chỗ (mục "Code của api" của plan PCAR-104), và khóa ngoại đó không cần `DEFERRABLE`.
+- Kiểm "địa điểm đang dùng" và việc dọn ảnh tính thêm các bảng của tour; khóa ngoại `RESTRICT` là lớp chặn thứ hai. Bản api trước không biết khóa ngoại của tour, nên với nó, xóa một địa điểm mà chỉ tour dùng là 409 `DATA_INTEGRITY_VIOLATION` chung; không gì mất (NFR14 của SPEC).
 - Epic 7 thêm loại xe bằng một dòng của `app.vehicle_types`, như với tuyến; không đổi cột của bảng giá tour hay gói.
 - Một loại dịch vụ mới sau này có bảng riêng như vậy, trừ khi một ADR mới thay quyết định này.

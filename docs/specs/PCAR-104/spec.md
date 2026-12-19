@@ -444,7 +444,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Slug của tour duy nhất trong các tour cùng ngôn ngữ, tính cả slug cũ của tour (NFR18 của PCAR-52). Tour và tuyến nằm dưới hai đường dẫn khác nhau, nên một tour và một tuyến có thể cùng slug.
 - NFR14. **Migration chỉ thêm** (NFR16 của PCAR-52). Flyway từ V23: tạo bảng, thêm quyền; không đổi hay xóa bảng, cột, CHECK hay dòng nào có sẵn. Epic không bỏ gì, nên không có bước contract nào cho release sau. Bản trước vẫn chạy trên lược đồ mới trong lúc deployer chuyển bản, và sau một lần rollback:
   - các bảng mới nằm yên, và web cũ không có trang tour;
-  - api cũ không biết tour. Xóa một Địa điểm mà tour dùng bị khóa ngoại chặn, và admin báo địa điểm đang được dùng, có thể không nêu tên tour; không gì mất;
+  - api cũ không biết tour. Xóa một Địa điểm mà chỉ tour dùng bị khóa ngoại chặn, và transaction rollback, nên không gì mất. Nhưng api cũ chỉ biết khóa ngoại của tuyến, nên nó trả 409 `DATA_INTEGRITY_VIOLATION` chung, không phải `PLACE_IN_USE`, và admin báo lỗi chung "Chưa xóa được địa điểm", không nói địa điểm đang được dùng. Địa điểm mà một tuyến dùng vẫn được báo là đang được dùng, với các tuyến;
   - việc dọn ảnh của bản cũ không xóa ảnh bìa của tour: ảnh đó đã gắn, chưa thôi dùng, và khóa ngoại chặn xóa dòng của nó.
 
   Không tour, gói hay giá nào nằm trong migration (Boundaries).
