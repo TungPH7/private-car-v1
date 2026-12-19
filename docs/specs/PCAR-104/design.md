@@ -21,7 +21,7 @@ Cách đọc:
 |---|---|---|---|---|---|
 | USR-HOME01 | Trang chủ | `/{locale}` | Danh sách tour: mục "Day trips" của menu chính và menu mobile, cột "Popular day trips" của footer (AC3) | ASCII | web |
 | USR-TRIP01 | Danh sách tour | `/{locale}/day-trips` | Danh sách tour (AC1, AC2, AC3) | ASCII | web |
-| USR-TRIP02 | Trang tour | `/{locale}/day-trips/{slug}` | Trang của một tour (AC4 đến AC10) | ASCII | web |
+| USR-TRIP02 | Trang tour | `/{locale}/day-trips/{slug}` | Trang của một tour (AC4 đến AC10, AC21) | ASCII | web |
 | USR-TRIP03 | Thuê xe theo giờ | `/{locale}/hourly-car-hire` | Trang thuê xe theo giờ (AC11, AC12) | ASCII | web |
 | ADM-ROUT01 | Tuyến xe | `/routes` | Tour trong admin, Thuê theo giờ trong admin: hai mục mới của sidebar (AC14, AC19) | ASCII | admin |
 | ADM-ROUT03 | Địa điểm | `/places` | Tour trong admin: số tour đang dùng một địa điểm (AC17) | ASCII | admin |
@@ -43,6 +43,7 @@ flowchart LR
   USR-TRIP01 -->|"[11] Thuê xe theo giờ"| USR-TRIP03[USR-TRIP03 Thuê xe theo giờ]
   USR-TRIP02 -->|"[3] All day trips"| USR-TRIP01
   USR-TRIP02 -->|"[1] Ngôn ngữ chưa có bản dịch"| USR-TRIP01
+  USR-TRIP02 -->|"[26] Thẻ tour khác cùng thành phố"| USR-TRIP02
   USR-TRIP03 -->|"[1] Day trips"| USR-TRIP01
   ADM-ROUT01[ADM-ROUT01 Tuyến xe] -->|"[1] Tour trong ngày"| ADM-TRIP01[ADM-TRIP01 Tour trong ngày]
   ADM-ROUT01 -->|"[1] Thuê theo giờ"| ADM-TRIP03[ADM-TRIP03 Thuê theo giờ]
@@ -364,9 +365,9 @@ blocks:
       700 ink, mũi tên phải 20px blue-text ở cuối; rê chuột viền blue-text. Chữ do seo chốt.
     behavior: Mở USR-TRIP03 của cùng ngôn ngữ.
     states:
-      chưa có gói thuê theo giờ nào: Không có link, không có khoảng trống (AC1).
-      chưa có tour hiện mà đã có gói: Link vẫn hiện, dưới [12], để khách vào danh sách tour trống vẫn tới được bảng giá thuê theo giờ (Q6; bạn đồng ý ngày 2026-12-19).
-    ac: [AC1]
+      chưa có gói thuê theo giờ nào: Không có link, không có khoảng trống (AC1, AC2).
+      chưa có tour hiện mà đã có gói: Link vẫn hiện, dưới [12], để khách vào danh sách tour trống vẫn tới được bảng giá thuê theo giờ (Q6; bạn đồng ý ngày 2026-12-19; AC2).
+    ac: [AC1, AC2]
   12:
     name: Trạng thái chưa có tour
     type: empty
@@ -403,11 +404,13 @@ blocks:
 
 ### USR-TRIP02 · Trang tour
 
-Trang đích của một tour, mobile-first, như trang tuyến: ảnh bìa tràn ngang ở đầu; tấm nội dung đè lên mép dưới ảnh có tên tour, giá "từ", thời lượng, nơi đón và chip loại xe. Dưới đó theo thứ tự: giới thiệu, lịch trình theo giờ, giá và form WhatsApp, giá gồm và không gồm, dải kêu gọi. Mọi khối đều có trong HTML của server, không cần JS (AC5).
+Trang đích của một tour, mobile-first, như trang tuyến: ảnh bìa tràn ngang ở đầu; tấm nội dung đè lên mép dưới ảnh có tên tour, giá "từ", thời lượng, nơi đón và chip loại xe. Dưới đó theo thứ tự: giới thiệu, lịch trình theo giờ, giá và form WhatsApp, giá gồm và không gồm, các tour khác cùng thành phố, dải kêu gọi. Mọi khối đều có trong HTML của server, không cần JS (AC5, AC21).
 
-Khác trang tuyến: lịch trình theo giờ thay cho điểm dừng; khối giá có form WhatsApp (ô Ngày, Số khách, Loại xe) thay cho hàng nút liên hệ cạnh giá, và trang không có các khối "Đón sân bay", "Chiều ngược lại" và "Tuyến khác cùng điểm đi" (Q2; bạn đồng ý ngày 2026-12-19): không có khối "More day trips from…", vì SPEC không đòi. Nếu seo muốn nối trang nội bộ giữa các tour, seo nêu ở mục SEO và ux thêm khối vào USR-TRIP02. Các nút liên hệ đã có vẫn có: thanh cố định [25] dưới 900px, dải kêu gọi [23], và nút "Chat with us" của header.
+Khác trang tuyến: lịch trình theo giờ thay cho điểm dừng; khối giá có form WhatsApp (ô Ngày, Số khách, Loại xe) thay cho hàng nút liên hệ cạnh giá, và trang không có các khối "Đón sân bay", "Chiều ngược lại" và "Tuyến khác cùng điểm đi". Thay cho khối cuối đó là khối [26] "More day trips from {city}": tối đa 3 tour khác cùng thành phố xuất phát, để các tour link tới nhau (Q7 của seo; bạn đồng ý ngày 2026-12-19, AC21). Các nút liên hệ đã có vẫn có: thanh cố định [25] dưới 900px, dải kêu gọi [23], và nút "Chat with us" của header.
 
-Trang không có chữ trên ảnh bìa, nên không phụ thuộc ảnh sáng hay tối. Ảnh bìa là LCP (AC10). Chuyển động trang trí chỉ có xe chạy dọc lịch trình, và tắt khi máy bật giảm chuyển động. Khối nào dữ liệu không có thì không hiện, không để khoảng trống: loại xe không có giá, giá gồm hay không gồm trống, đoạn giới thiệu trống.
+Trang không có chữ trên ảnh bìa, nên không phụ thuộc ảnh sáng hay tối. Ảnh bìa là LCP (AC10). Chuyển động trang trí chỉ có xe chạy dọc lịch trình, và tắt khi máy bật giảm chuyển động. Khối nào dữ liệu không có thì không hiện, không để khoảng trống: loại xe không có giá, giá gồm hay không gồm trống, tour khác cùng thành phố. Khối [8] là ngoại lệ: luôn hiện, vì web tự dựng câu tóm tắt ở đầu khối.
+
+Số khối [26] là số kế tiếp của file, và khối đứng giữa [22] và [23] ở các khung: [23], [24] và [25] giữ số, vì file này, SPEC và USR-TRIP03 ghi chúng bằng số đó.
 
 ```text
 USR-TRIP02 · Trang tour · desktop 1440 px, đầu trang
@@ -426,7 +429,9 @@ USR-TRIP02 · Trang tour · desktop 1440 px, đầu trang
 | | [7] (4 chỗ) (7 chỗ)                                                              |         |
 | +----------------------------------------------------------------------------------+         |
 |                                                                                              |
-| [8] Đoạn giới thiệu bạn soạn ở admin (trống thì không có khối)                               |
+| [8] Câu tóm tắt web tự dựng, luôn có: "Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội,   |
+|     chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4    |
+|     chỗ hoặc 7 chỗ." Rồi đến đoạn giới thiệu bạn soạn ở admin, khi có                        |
 +----------------------------------------------------------------------------------------------+
 ```
 
@@ -455,10 +460,23 @@ USR-TRIP02 · Trang tour · desktop 1440 px, nội dung
 | | Hợp cho tối đa 6 khách           |    +----------------------------------------------+     |
 | +----------------------------------+                                                         |
 | Price per car, not per person.                                                               |
+| The price covers the car and driver;                                                         |
+| entrance tickets and a tour guide                                                            |
+| are not included.                                                                            |
 |                                                                                              |
 | [21] Giá đã gồm                               [22] Giá chưa gồm                              |
 | v Xe riêng và tài xế                          x Vé tham quan                                 |
 | v Xăng, phí cầu đường                         x Hướng dẫn viên                               |
+|                                                                                              |
+| [26] MORE DAY TRIPS FROM HUẾ (H2), tối đa 3 thẻ, tên mỗi thẻ là H3                           |
+| +--------------------------+    +--------------------------+    +--------------------------+ |
+| | (ảnh, lazy)              |    | (ảnh, lazy)              |    | (ảnh, lazy)              | |
+| |                          |    |                          |    |                          | |
+| | Huế City Tour - 4 Điểm   |    | Huế City Tour - 5 Điểm   |    | Tour DMZ từ Huế          | |
+| | Từ Huế · ≈ 8 giờ         |    | Từ Huế · ≈ 8 giờ         |    | Từ Huế · ≈ 10 giờ        | |
+| | 4 chỗ        7 chỗ       |    | 4 chỗ        7 chỗ       |    | 4 chỗ        7 chỗ       | |
+| | 850.000 ₫    950.000 ₫   |    | 1.000.000 ₫  1.100.000 ₫ |    | 1.750.000 ₫  1.950.000 ₫ | |
+| +--------------------------+    +--------------------------+    +--------------------------+ |
 |                                                                                              |
 | +------------------------------------------------------------------------------------------+ |
 | | [23] Dải kêu gọi, màu thương hiệu:   (WhatsApp) (KakaoTalk) (LINE) ...                   | |
@@ -490,7 +508,8 @@ USR-TRIP02 · Trang tour · mobile 390 px, màn hình đầu
 ```text
 USR-TRIP02 · Trang tour · mobile 390 px, nội dung
 +--------------------------------------+
-| [8] Đoạn giới thiệu (nếu có)         |
+| [8] Câu tóm tắt web tự dựng, luôn    |
+|     có, rồi đoạn giới thiệu (khi có) |
 | [9] ITINERARY                        |
 | o 08:00 · Đón tại khách sạn          |
 | :                                    |
@@ -506,6 +525,9 @@ USR-TRIP02 · Trang tour · mobile 390 px, nội dung
 | [14] 7 chỗ  800.000 ₫ (~$31)         |
 |      Hợp cho tối đa 6 khách          |
 |      Price per car, not per person.  |
+|      The price covers the car and    |
+|      driver; entrance tickets and a  |
+|      tour guide are not included.    |
 | [15] Book this day trip              |
 | [16] Ngày [dd/mm/yyyy____]           |
 | [17] Lỗi: ngày đã qua                |
@@ -516,6 +538,8 @@ USR-TRIP02 · Trang tour · mobile 390 px, nội dung
 |      v Xe riêng và tài xế            |
 | [22] Giá chưa gồm                    |
 |      x Vé tham quan                  |
+| [26] MORE DAY TRIPS  (vuốt ngang)    |
+|      [thẻ][thẻ] ->  (tên thẻ là H3)  |
 | [23] Dải kêu gọi + nút liên hệ       |
 | [24] Footer, chừa chỗ cho thanh đáy  |
 +--------------------------------------+
@@ -592,15 +616,25 @@ blocks:
       ld-chip cao 34px, không bấm được: "4 seats", "7 seats", chỉ loại xe có giá. Cách nhau space-2, cách [6] space-3.
     ac: [AC4]
   8:
-    name: Giới thiệu
+    name: Câu tóm tắt và giới thiệu
     type: text
     content: >-
-      Khối đầu tiên dưới phần tên tour, cách [7] space-6, rộng tối đa 68ch: đoạn giới thiệu bạn soạn ở admin, body 16px/26px
-      màu ink, nhiều đoạn thì mỗi đoạn một thẻ p cách space-4. seo có thể thêm một câu tóm tắt web tự dựng đứng đầu khối như
-      USR-ROUT02.8; khi mục SEO chốt câu đó thì khối luôn hiện. Khối không nằm trong màn hình đầu trên điện thoại.
+      Khối đầu tiên dưới phần tên tour, cách [7] space-6, rộng tối đa 68ch, luôn hiện. Đứng đầu là câu tóm tắt web tự dựng: một
+      thẻ p kiểu lead (18px/29px) màu ink, như USR-ROUT02.8. Chữ của câu là dòng "Câu tóm tắt đầu trang" ở bảng chuỗi cố định
+      USR-TRIP02 trong mục SEO của SPEC; admin không có ô nhập cho câu này. Ví dụ ở vi: "Tour riêng trong ngày từ Huế: ≈ 8
+      giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
+      Sau câu, cách space-4, là đoạn giới thiệu bạn soạn ở admin: body 16px/26px màu ink, nhiều đoạn thì mỗi đoạn một thẻ p
+      cách space-4. Khối không nằm trong màn hình đầu trên điện thoại.
+    behavior: >-
+      Web điền câu từ thành phố xuất phát, thời lượng, tên của tối đa 4 dòng Địa điểm đầu của lịch trình, giá "từ" và các loại
+      xe có giá; thời lượng và giá viết theo cùng bộ định dạng với [6] và [5]. Câu và đoạn giới thiệu đều có trong HTML của
+      server, không cần JS.
     states:
-      đoạn giới thiệu trống và không có câu tóm tắt: Không có khối (AC16).
-    a11y: Là các thẻ p thường, không phải tiêu đề.
+      đoạn giới thiệu trống: Khối vẫn hiện, chỉ có câu tóm tắt.
+      tour không có dòng Địa điểm nào: Câu bỏ cụm "gồm …" (vi), "including …" (en).
+      chỉ một loại xe có giá: Câu chỉ nêu loại đó, như "chọn xe 4 chỗ".
+      chưa có tỷ giá: Câu chỉ có giá VND, không có USD trong ngoặc.
+    a11y: Câu là thẻ p thường, không phải tiêu đề, và không ẩn khỏi mắt.
     ac: [AC5]
   9:
     name: Lịch trình
@@ -641,9 +675,14 @@ blocks:
     type: section
     content: >-
       Section có H2 "Prices" (h2-sm) và aria-labelledby, cách khối trên space-12 (space-20 từ 900px). Từ 900px hai cột: bên trái
-      các thẻ giá [13], [14] và dòng ghi chú "Price per car, not per person." (body-sm, ink-muted, cách thẻ space-3); bên phải
-      form [15], hai cột cách space-8, cột trái rộng tối đa 380px. Dưới 900px xếp dọc: thẻ giá, ghi chú, rồi form. Form không
+      các thẻ giá [13], [14] và ghi chú giá (body-sm, ink-muted, một thẻ p, cách thẻ space-3); bên phải form [15], hai cột cách
+      space-8, cột trái rộng tối đa 380px nên ghi chú xuống dòng. Dưới 900px xếp dọc: thẻ giá, ghi chú, rồi form. Form không
       dính khi cuộn (position: sticky tốn chỗ ở màn hình thấp và thêm việc cho check độ mượt, AC10).
+      Ghi chú giá là chuỗi cố định, chữ ở dòng "Ghi chú giá" của bảng chuỗi USR-TRIP02 trong mục SEO của SPEC, ở 6 ngôn ngữ. Ở
+      en: "Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not
+      included." Ở vi: "Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không
+      gồm."
+    a11y: Ghi chú là thẻ p thường, không ẩn khỏi mắt; không dùng tooltip hay "i" để giấu nó.
     ac: [AC4, AC6]
   13:
     name: Thẻ giá xe 4 chỗ
@@ -796,6 +835,37 @@ blocks:
       không có kênh liên hệ nào: Không có thanh, và không có đệm dưới ở [24].
     a11y: Thẻ nav có aria-label "Contact"; scroll-padding-bottom của trang bằng chiều cao thanh (WCAG 2.4.11).
     ac: [AC7, AC13]
+  26:
+    name: Tour khác cùng thành phố
+    type: list
+    content: >-
+      Section có H2 "More day trips from Hue" (vi "Các tour khác từ Huế"; h2-sm) và aria-labelledby, đứng giữa [22] và [23] (mang
+      số 26 vì [23] đến [25] giữ số), cách khối trên space-12. Tên thành phố là tên Địa điểm xuất phát của tour đang xem ở ngôn
+      ngữ trang; chữ ở dòng "H2 tour cùng thành phố" của bảng chuỗi USR-TRIP02 trong mục SEO của SPEC, ở 6 ngôn ngữ. Dưới H2 là
+      tối đa 3 thẻ USR-TRIP01.6 của các tour khác hiện ở ngôn ngữ trang và có cùng thành phố xuất phát, theo thứ tự của admin,
+      bỏ tour đang xem. Thẻ giữ nguyên hình thẻ của danh sách tour (ảnh 4:5, tên, "From Hue · ≈ 8 hours", giá từng loại xe bằng
+      VND và USD), khác ở ba chỗ: tên tour là H3, không phải H2 của USR-TRIP01.8, vì thẻ nằm dưới H2 của section này; tên tour
+      là chữ link của thẻ; ảnh của cả ba thẻ lazy, với srcset và sizes theo cỡ thẻ, và không thẻ nào có fetchpriority="high"
+      (ảnh bìa [2] là ảnh duy nhất có). Từ 900px lưới 3 cột, cách space-6; một hay hai thẻ thì giữ cỡ của lưới 3 cột và căn
+      trái. Dưới 900px một hàng vuốt ngang như USR-ROUT02.18: scroll-snap-type x mandatory, mỗi thẻ rộng 78% khung, cách
+      space-3, lề đầu và cuối bằng lề trang, thanh cuộn ẩn trên màn hình cảm ứng.
+    behavior: >-
+      Bấm thẻ mở USR-TRIP02 của tour đó, theo slug của ngôn ngữ trang (AC21). Khối là HTML của server, đọc cùng dữ liệu đã cache
+      của danh sách tour như cột "Popular day trips" của footer, không thêm lần gọi api (mục SEO, quyết định "Link ngang giữa
+      các tour"); sau bao lâu khối đổi khi bạn sửa tour hay Địa điểm là việc của NFR trong SPEC.
+    states:
+      không có tour nào khác cùng thành phố xuất phát hiện ở ngôn ngữ trang: >-
+        Không có khối, kể cả H2, không để khoảng trống: [23] cách [21] và [22] space-16 như khi chưa có khối. Gặp khi tour là
+        tour duy nhất của thành phố ở ngôn ngữ đó, hay các tour kia đang Ẩn hay chưa có bản ở ngôn ngữ trang (AC21).
+      chưa có bản nào của danh sách tour: Không có khối, như cột "Popular day trips" của footer.
+      loại xe của thẻ không có giá: Như USR-TRIP01.10, thẻ không có cột đó.
+      chưa có tỷ giá: Như USR-TRIP01.10, thẻ không có dòng USD.
+    a11y: >-
+      Section có tên truy cập là H2. Mỗi thẻ là một link phủ bằng pseudo-element, một tab stop, tên truy cập là tên tour (H3),
+      như USR-TRIP01.6; nên bàn phím không cần vùng cuộn riêng, và thẻ đang focus tự cuộn vào khung dưới 900px. Hàng vuốt
+      ngang là role="group" có aria-label là chữ của H2. Ảnh bìa của thẻ alt rỗng, vì link đã có tên tour. Cấp tiêu đề không
+      nhảy: H1, H2 của section, H3 của thẻ.
+    ac: [AC21]
 ```
 
 ### USR-TRIP03 · Thuê xe theo giờ
@@ -1904,7 +1974,8 @@ Cả mười màn hình là khung chữ, không có ảnh, nên không có giá 
 | Kích thước | control-md, control-lg, tap-min, chip-h, stepper-btn, icon-sm đến icon-xl, timeline-dot, stop-photo | Như web.md. Ô của form control-md (46px), hàng Số khách control-lg (56px), nút nhắn tin control-lg | có |
 | Điểm ngắt | 420, 600, 900, 1200 px | Như web.md. Form và danh sách gói đổi bố cục ở 600 và 900 | có |
 | Chuyển động | dur-base, ease-out | Như web.md. Xe chạy dọc lịch trình bằng CSS thuần, chỉ transform; giảm chuyển động thì tắt | có |
-| Component | Thẻ tour ld-route-card | Dùng lại thẻ của danh sách tuyến, không có nhãn kính "Airport pickup", tên tour là H2 | có |
+| Component | Thẻ tour ld-route-card | Dùng lại thẻ của danh sách tuyến, không có nhãn kính "Airport pickup". Tên tour là H2 ở danh sách tour (USR-TRIP01.8) và H3 ở khối "More day trips from…" của trang tour (USR-TRIP02.26), như "More routes from…" của PCAR-52 | có |
+| Component | Hàng thẻ vuốt ngang dưới 900px, lưới 3 cột từ 900px | Như khối "More routes from…" của USR-ROUT02.18: scroll-snap-type x mandatory, thẻ rộng 78% khung, cách space-3. Component `features/routes/components/more-routes.tsx` (chưa ghi ở web.md); fe-dev dùng lại cho USR-TRIP02.26, chữ H2 và các thẻ là tham số | có |
 | Component | Thẻ giá ld-price-card, chip giá, ld-chip, ld-eyebrow, ld-checklist, ld-cta, ld-contactbar, ld-chat, link dạng thẻ ngang (return-trip-link), ld-steps ngoài | Như web.md và `features/routes/components`. Link dạng thẻ ngang dùng cho "Thuê xe theo giờ" ở USR-TRIP01.11; chữ eyebrow và tiêu đề là tham số | có |
 | Component | Dòng lịch trình ld-timeline có giờ | `ld-timeline` của web.md thêm: giờ ở đầu dòng (`ld-timeline__time`, 15/20 700 blue-text, số cùng độ rộng), dòng Địa điểm (chấm đặc, ảnh, H3, mô tả) và dòng chữ tự do (chấm rỗng, giờ, dấu "·" và chữ 16/26 600). Không có mốc điểm đi và điểm đến riêng | mới |
 | Component | Thẻ đặt chỗ ld-booking và ô của form ld-field | Thẻ surface viền line radius-lg padding space-5; ô có nhãn trên, ô nhập hay select cao control-md, bo radius-md, nền surface, viền line, focus-ring; lỗi: viền 2px accent-text, icon alert và chữ 13/18 600 ink bên dưới (như `ld-search__error`) | mới |
@@ -1931,13 +2002,13 @@ Cả mười màn hình là khung chữ, không có ảnh, nên không có giá 
 Không còn câu hỏi mở. Ngày 2026-12-19 bạn đồng ý mọi đề xuất của sáu câu Q1–Q6 của file này (không phải Q1–Q6 của SPEC). Các quyết định đã ghi vào chỗ của chúng:
 
 - Câu Q1 (footer 5 cột từ 900px, "Popular day trips" ở cột 3): USR-HOME01.16 và USR-HOME01.31.
-- Câu Q2 (trang tour không có khối "More day trips from…"): phần mở đầu của USR-TRIP02.
+- Câu Q2 (trang tour không có khối "More day trips from…"): bị thay bởi Q7 của seo, mà bạn cũng đồng ý ngày 2026-12-19 (link ngang giữa các tour cùng thành phố, AC21). Trang tour có khối đó, ở USR-TRIP02.26; phần mở đầu của USR-TRIP02 nói điều này.
 - Câu Q3 (trang thuê theo giờ không có thanh liên hệ cố định ở đáy): USR-TRIP03.23.
 - Câu Q4 (USD của giá mỗi km vượt hiện hai chữ số thập phân khi dưới 10 đô): USR-TRIP03.11.
 - Câu Q5 (dòng lịch trình chữ tự do báo lỗi khi không ngôn ngữ nào có chữ; bản Đã đăng cần chữ ở ngôn ngữ của nó): ADM-TRIP02.14 và ADM-TRIP02.24.
 - Câu Q6 (link thuê theo giờ vẫn hiện ở danh sách tour trống khi đã có gói): USR-TRIP01.11.
 
-Các câu trả lời cho Q4, Q5 và Q6 thêm điều mà spec.md chưa nói (cách hiện USD của giá vượt km; khi nào dòng chữ tự do báo lỗi; link ở danh sách trống): ux đã nhờ ba cập nhật spec.md bằng comment `Cần ba:` trên PCAR-104. Q1, Q2 và Q3 không đổi điều gì trong spec.md.
+Các câu trả lời cho Q4, Q5 và Q6 thêm điều mà spec.md chưa nói (cách hiện USD của giá vượt km; khi nào dòng chữ tự do báo lỗi; link ở danh sách trống): ux đã nhờ ba cập nhật spec.md bằng comment `Cần ba:` trên PCAR-104, và ba đã làm. Q1 và Q3 không đổi điều gì trong spec.md. Q2 không còn đúng: seo đề xuất khối "More day trips from…" (Q7), spec.md có khối đó ở quyết định "Tour khác cùng thành phố" và AC21, và USR-TRIP02.26 vẽ nó.
 
 Ghi chú về các quyết định của ux (không phải câu hỏi):
 
