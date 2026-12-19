@@ -46,6 +46,35 @@ export function basicAuthEnv(envAuth) {
   return { E2E_HTTP_USER: envAuth.slice(0, at), E2E_HTTP_PASSWORD: envAuth.slice(at + 1) };
 }
 
+// The Java apps of a worktree, as folders relative to it: each folder of apps/ that holds a pom.xml, sorted, and "." for
+// a project of one app at its root. list(dir) gives the names in a folder, [] when there is none; exists(path) whether
+// a file is there.
+export function javaAppDirs({ path, list, exists }) {
+  const root = exists(`${path}/pom.xml`) ? ['.'] : [];
+  return [...root, ...list(`${path}/apps`).filter((name) => exists(`${path}/apps/${name}/pom.xml`)).toSorted().map((name) => `apps/${name}`)];
+}
+
+// What mvnw.mjs runs for each Java app before qa: compile with the lint skipped (the typecheck script), then the tests.
+// spring-boot:run, the dev command the E2E starts the app with, compiles up to test-compile itself; done before, it
+// finds nothing to compile.
+const COMPILE_FIRST = ['typecheck', 'test-compile'];
+
+// Before qa starts, each Java app of its worktree compiled with its tests (private-car-v1, QA of PCAR-59, PCAR-60 and
+// PCAR-63): in a new worktree the Spring Boot API compiled for longer than the 120 s Playwright waits for a server, so
+// the first E2E run of each QA failed and the second passed. path: the worktree; dirs: javaAppDirs; mvnw: the path of
+// mvnw.mjs of the kit; run(args) runs node with args and returns what spawnSync returns. A failure is no setup to hide:
+// { ok: false, reason } with the end of what Maven printed, and the run does not start. Else { ok: true, notes }.
+export function compileFirst({ path, dirs, mvnw, run }) {
+  for (const dir of dirs) {
+    const done = run([mvnw, dir === '.' ? path : `${path}/${dir}`, ...COMPILE_FIRST]);
+    if (done.status !== 0) {
+      const said = (done.error?.message ?? `${done.stdout ?? ''}${done.stderr ?? ''}`).trim().slice(-500);
+      return { ok: false, reason: `${dir} of the qa worktree does not compile with its tests (mvnw.mjs ${dir} ${COMPILE_FIRST.join(' ')}): ${said}` };
+    }
+  }
+  return { ok: true, notes: dirs.length > 0 ? [`Compiled ${dirs.join(', ')} with their tests in the qa worktree, so the E2E starts them without compiling`] : [] };
+}
+
 const short = (sha) => (sha ? sha.slice(0, 8) : 'nothing');
 const title = (env) => `${env[0].toUpperCase()}${env.slice(1)}`;
 const TRACE = /(^|\/)trace\.zip$/;

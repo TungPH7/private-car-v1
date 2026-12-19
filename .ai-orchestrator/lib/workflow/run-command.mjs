@@ -32,7 +32,11 @@ export function spentSince(keys, since, readState) {
   return total;
 }
 
-export function dispatcherEffects({ kitDir, projectDir, spawn, fs, alive, now = Date.now, execPath = process.execPath, env = process.env, print = console.log }) {
+// A dry command that gives no answer in askTimeoutMs is ended, so a round of the dispatcher ends and the board is read
+// again (/ao-run PCAR-52 of private-car-v1, 2026-12-17: rounds stayed quiet for 20 to 40 minutes).
+export const ASK_TIMEOUT_MS = 10 * 60000;
+
+export function dispatcherEffects({ kitDir, projectDir, spawn, fs, alive, now = Date.now, execPath = process.execPath, env = process.env, print = console.log, askTimeoutMs = ASK_TIMEOUT_MS }) {
   const script = join(kitDir, 'scripts', 'ao-step.mjs');
   const runDir = join(projectDir, ...RUN_DIR);
   const lockFile = join(projectDir, ...DISPATCHER_FILE);
@@ -50,11 +54,20 @@ export function dispatcherEffects({ kitDir, projectDir, spawn, fs, alive, now = 
     new Promise((done) => {
       let stdout = '';
       let stderr = '';
+      let timedOut = false;
       const child = spawn(execPath, [script, ...args], { cwd: projectDir, env, windowsHide: true });
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill();
+      }, askTimeoutMs);
+      const answer = (result) => {
+        clearTimeout(timer);
+        done(timedOut ? { code: 1, stdout: '', stderr: `it gave no answer in ${Math.round(askTimeoutMs / 60000)} min` } : result);
+      };
       child.stdout?.on('data', (data) => (stdout += data));
       child.stderr?.on('data', (data) => (stderr += data));
-      child.on('error', (error) => done({ code: 1, stdout, stderr: error.message }));
-      child.on('close', (code) => done({ code, stdout, stderr }));
+      child.on('error', (error) => answer({ code: 1, stdout, stderr: error.message }));
+      child.on('close', (code) => answer({ code, stdout, stderr }));
     });
   const lastLine = (text) => String(text ?? '').trim().split('\n').at(-1) ?? '';
 

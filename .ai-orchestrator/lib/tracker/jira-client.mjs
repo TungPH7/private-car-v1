@@ -4,6 +4,24 @@
 // language, and the service accounts' language is not English.
 const API = 'https://api.atlassian.com/ex/jira';
 
+// A read is tried again after these waits, on an answer of TRANSIENT, a network error or a timeout, as the GitHub
+// client does; a write is sent once, since it may have been done. Every request has a timeout. /ao-run PCAR-52 of
+// private-car-v1 (2026-12-16 and 2026-12-18): one "fetch failed" of a read ended the dispatcher, and rounds stayed
+// quiet for 20 to 40 minutes, maybe on a request that never answered.
+const RETRY_WAITS = [1000, 2000, 4000];
+const TRANSIENT = [429, 500, 502, 503, 504];
+export const TIMEOUT_MS = 30_000;
+// An attachment may be a few MB of screenshots.
+const UPLOAD_TIMEOUT_MS = 120_000;
+
+// The error of a request that got no answer: what it was, and why, with the error of fetch as its cause.
+export function noAnswer(service, method, path, error, timeoutMs) {
+  const timedOut = error?.name === 'TimeoutError' || error?.cause?.name === 'TimeoutError';
+  const code = error?.cause?.code ?? error?.code;
+  const why = timedOut ? ` in ${timeoutMs / 1000} s` : `: ${error?.message ?? error}${code ? ` (${code})` : ''}`;
+  return new Error(`${service} ${method} ${path} got no answer${why}`, { cause: error });
+}
+
 // Your email and a token with scopes, for jira:check.
 export function basicAuth(email, token) {
   return `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
@@ -14,18 +32,35 @@ export function bearerAuth(token) {
   return `Bearer ${token}`;
 }
 
-export function createJiraClient({ cloudId, authorization, fetch = globalThis.fetch, write = false }) {
+export function createJiraClient({ cloudId, authorization, fetch = globalThis.fetch, write = false, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), timeoutMs = TIMEOUT_MS }) {
   async function request(method, path, query = {}, body) {
     if (method !== 'GET' && !write) throw new Error(`Read-only Jira client refused ${method} ${path}`);
     const url = new URL(`${API}/${cloudId}${path}`);
     for (const [key, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(key, String(value));
     const headers = { Authorization: authorization, Accept: 'application/json', 'Accept-Language': 'en-US' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (!res.ok) throw new Error(`Jira ${method} ${path} returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    // Writes often answer 204 with no body.
-    const text = await res.text();
-    return text ? JSON.parse(text) : null;
+    const waits = method === 'GET' ? RETRY_WAITS : [];
+    for (let attempt = 0; ; attempt++) {
+      const last = attempt >= waits.length;
+      let res;
+      let text;
+      try {
+        res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
+        // The body is read under the same timeout.
+        text = await res.text();
+      } catch (error) {
+        if (last) throw noAnswer('Jira', method, path, error, timeoutMs);
+        await sleep(waits[attempt]);
+        continue;
+      }
+      if (!res.ok && !last && TRANSIENT.includes(res.status)) {
+        await sleep(waits[attempt]);
+        continue;
+      }
+      if (!res.ok) throw new Error(`Jira ${method} ${path} returned ${res.status}: ${text.slice(0, 300)}`);
+      // Writes often answer 204 with no body.
+      return text ? JSON.parse(text) : null;
+    }
   }
 
   const get = (path, query) => request('GET', path, query);
@@ -84,7 +119,12 @@ export function createJiraClient({ cloudId, authorization, fetch = globalThis.fe
     if (!write) throw new Error(`Read-only Jira client refused POST ${path}`);
     const form = new FormData();
     form.append('file', new Blob([data]), name);
-    const res = await fetch(new URL(`${API}/${cloudId}${path}`), { method: 'POST', headers: { Authorization: authorization, Accept: 'application/json', 'X-Atlassian-Token': 'no-check' }, body: form });
+    let res;
+    try {
+      res = await fetch(new URL(`${API}/${cloudId}${path}`), { method: 'POST', headers: { Authorization: authorization, Accept: 'application/json', 'X-Atlassian-Token': 'no-check' }, body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) });
+    } catch (error) {
+      throw noAnswer('Jira', 'POST', path, error, UPLOAD_TIMEOUT_MS);
+    }
     if (!res.ok) throw new Error(`Jira POST ${path} returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return res.json();
   }

@@ -139,8 +139,8 @@ try {
     const problems = [];
     const scanned = pomsToScan(poms, changed);
     for (const pom of poms.filter((path) => !scanned.includes(path))) notes.push(`${pom}: not scanned, since the PR changes nothing in its app; the push to the base scans it`);
-    // Ten seconds before a failed scan is tried again.
-    const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10_000);
+    // The wait before a failed scan is tried again: 10 s, or longer for a 429 of Maven Central (scanTries).
+    const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     for (const pom of scanned) {
       // It exits 0 when it finds nothing and 1 when it finds advisories; anything else is a failed scan, tried again.
       const scan = scanTries(() => run(scanner, ['scan', 'source', '--format', 'json', '--data-source', 'native', '--lockfile', pom], { cwd: root }), { pause });

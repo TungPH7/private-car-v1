@@ -36,7 +36,7 @@ export function credentialHelper(kitDir) {
 
 // args: the caller's arguments for claude, such as -p "<prompt>" --output-format json. skills: Map of skill name →
 // { dir, text } for the SKILL.md files the role preloads. roster: already merged with roster.local.yaml. identity:
-// { repo, readToken, helper, bot: { name, email } }, what ao-agent.mjs resolved with the Apps.
+// { repo, readToken, expiresAt?, helper, bot: { name, email } }, what ao-agent.mjs resolved with the Apps.
 // Returns the command and its arguments, the skills file, and the variables to set (env) and to remove (clear).
 export function launchPlan({ role, roster, args, skills, projectDir, identity }) {
   const entry = roster.roles[role];
@@ -77,6 +77,8 @@ function agentEnv(role, identity) {
   ];
   return {
     GH_TOKEN: identity.readToken,
+    // When GH_TOKEN ends: a hook buys a new token near it (sessionToken of lib/quality/github-app.mjs, PCAR-91).
+    ...(identity.expiresAt && { AO_GH_TOKEN_EXPIRES_AT: identity.expiresAt }),
     GH_PROMPT_DISABLED: '1',
     GIT_TERMINAL_PROMPT: '0',
     GIT_CONFIG_COUNT: String(config.length),

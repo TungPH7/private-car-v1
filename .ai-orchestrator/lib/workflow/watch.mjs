@@ -58,6 +58,7 @@ const ENDS = [
   [/usage limit/, 'usage limit'],
   [/--stop asked/, '--stop'],
   [/nothing to start/, 'idle'],
+  [/the board could not be read/, 'board unreadable'],
 ];
 
 // The event log of /ao-run (lib/workflow/run-command.mjs): "HH:MM text". What is worth telling: a line that waits for

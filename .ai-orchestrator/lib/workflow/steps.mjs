@@ -23,7 +23,8 @@ import { appUrls } from './qa.mjs';
 import { SCREENS, SEO_OFF, pendingRuns, seoScreens, seoWord, stageRoles, stageRuns } from './conditions.mjs';
 import { seoSection, seoTextProblems } from './seo-check.mjs';
 import { WEB_ROLES } from '../rules/references.mjs';
-import { answersPrompt, promptFor, resumePrompt, seoFileName, seoNote } from './prompts.mjs';
+import { answersPrompt, itemsLeftPrompt, promptFor, resumePrompt, seoFileName, seoNote } from './prompts.mjs';
+import { itemCounts, planItemsProblems } from './plan-items.mjs';
 import { openQuestions } from './runs.mjs';
 import { fullReviewEffort, reviewScope } from './security-scope.mjs';
 import { deltaEffort } from '../quality/review-tiers.mjs';
@@ -47,7 +48,8 @@ export const runnableRequest = ({ to, from }) => ADVISERS.includes(to) && !WEB_R
 const webRequest = ({ to, from }) => ADVISERS.includes(to) && WEB_ROLES.includes(from);
 // The roles whose open questions you answer: seo's too, so its questions never go to ba or sa, which have Bash.
 const ANSWERING = [...ASKING, 'seo'];
-// A run that stopped before its end goes on in its session; one that failed counts towards the retry limit.
+// A run that stopped before its end goes on in its session; one that failed counts towards the retry limit. A run
+// Claude Code could not make (environment) is neither: the next one starts afresh.
 const STOPPED = ['unfinished', 'usage-limit'];
 const FAILED = ['error', 'max-turns'];
 // The purposes of the review runs, each on the head of a PR in a worktree.
@@ -170,7 +172,9 @@ function carryOn(command, facts, options, asker) {
     // session, and is made afresh (reviewer of ao-pilot PR #23).
     if (!last.session) return null;
     // The head and the note stay on the record of the run: /ao-fix reads them to know a note is done.
-    const goOn = { role: last.role, key, effort: last.effort, purpose: last.purpose, resume: last.session, prompt: resumePrompt(key, last.role), ...(last.head && { head: last.head }), ...(last.note && { note: last.note }), ...(last.rebuild && { rebuild: last.rebuild }), ...(last.request && { request: last.request }) };
+    // A run in a lane goes on in the same lane: that of its Story, or of its item when it took one outside /ao-build and
+    // /ao-fix (lib/workflow/places.mjs laneOf; private-car-v1, PCAR-97).
+    const goOn = { role: last.role, key, effort: last.effort, purpose: last.purpose, resume: last.session, prompt: resumePrompt(key, last.role), ...(last.head && { head: last.head }), ...(last.note && { note: last.note }), ...(last.rebuild && { rebuild: last.rebuild }), ...(last.request && { request: last.request }), ...(last.story && { story: last.story }), ...(last.lane !== undefined && { lane: last.lane }) };
     if (REVIEWS.includes(last.purpose)) {
       // A review goes on only on the head it was reviewing, with its worktree back, while its report is not on that
       // head: on a new head, ao-pr would post what it wrote about the old one as the report of the new head. Those that
@@ -206,12 +210,23 @@ function notAnEpic(item, command) {
 }
 
 // The run of the oldest open request to ba, ux, sa, security or seo on the item, or null (human-loop spec 3.3). On an Epic in stage spec
-// or plan the role works on the docs branch, and pushes once the docs PR is open; anywhere else it works on Jira only,
-// from develop. `request` is the time of the comment: two requests to one role are two runs, not the same one again.
+// or plan the role works on the docs branch, and pushes once the docs PR is open. ba, ux or sa asked on an item whose
+// own PR is open (its Story's, for a Sub-task) work on the branch of that PR, in its lane, and push there. Anywhere else
+// the role works on Jira only, from develop. `request` is the time of the comment: two requests to one role are two
+// runs, not the same one again.
 function requestRun(facts, options) {
   const { item, docs } = facts;
   const [asked] = (item.requests ?? []).filter(runnableRequest);
   if (!asked) return null;
+  // private-car-v1, PCAR-97: be-dev opened PR #65, then asked sa for a line of NFR13 and of the plan; from develop sa
+  // could only paste its text into a comment, and the PR needed an /ao-fix for the documents (PCAR-99 and PCAR-100 too,
+  // with ux on their bugfix branches). security changes no file, and seo, with no git, keeps develop.
+  const own = facts.pr;
+  if (item.workType !== 'epic' && ASKING.includes(asked.to) && own?.state === 'open' && !own.merged) {
+    const story = item.workType === 'sub-task' ? item.parent?.key : undefined;
+    const context = { key: item.key, role: asked.to, from: asked.from, at: asked.at, branch: own.headRef, pr: own.number, item: story ?? item.key, requested: true };
+    return run(asked.to, 'request', context, options, { checkout: { branch: own.headRef, pull: true }, request: asked.at, lane: true, ...(story && { story }) });
+  }
   const shaping = item.workType === 'epic' && ['specifying', 'planning'].includes(item.state) && docs;
   const pr = shaping && docs.pr?.state === 'open' ? docs.pr.number : undefined;
   const context = { key: item.key, role: asked.to, from: asked.from, at: asked.at, ...(shaping && { branch: docs.branch }), ...(pr && { pr }) };
@@ -361,6 +376,36 @@ function specQuestions(facts) {
   return design.length > 0 ? { artifact: 'design.md', questions: design, asker: 'ux' } : null;
 }
 
+// How many times the run of ba that creates the items goes on after its turn limit.
+const MAX_ITEMS_RESUMES = 2;
+
+// ba's run that creates the items stopped on max-turns (private-car-v1, plan of PCAR-52: 91 turns, 42 of the items, no
+// Blocks link, and ao-step said the items were done). It goes on in its session while its last run made items or
+// links, at most MAX_ITEMS_RESUMES times: the turn limit stays a net against a loop, and no run is cut off for good by
+// it. undefined when the last run of /ao-plan is no such run; null when the items are done anyway; else a decision.
+function itemsCutOff(facts) {
+  const runs = (facts.run?.runs ?? []).filter((r) => r.command === 'plan');
+  const cut = (r) => r.role === 'ba' && r.purpose === 'plan-items' && r.outcome === 'max-turns';
+  const last = runs.at(-1);
+  if (!last || !cut(last)) return undefined;
+  const { item: epic, docs } = facts;
+  const left = planItemsProblems(docs.plan, epic);
+  if (left.length === 0) return null;
+  let cuts = 0;
+  for (const r of [...runs].reverse()) {
+    if (!cut(r)) break;
+    cuts += 1;
+  }
+  const counts = itemCounts(epic);
+  const before = last.before ?? { items: 0, links: 0 };
+  const why = left.join('; ');
+  const next = `Read .ai/runs/${epic.key}/last.md and the log of run ${last.n}, then comment "Cần ba:" on ${epic.key} with what is left (your session may write it), and /ao-plan ${epic.key}`;
+  if (cuts > MAX_ITEMS_RESUMES) return stop('you', `ba stopped on max-turns ${cuts} times before the items of ${epic.key} were done: ${why}`, next);
+  if (!last.session) return stop('you', `ba stopped on max-turns before the items of ${epic.key} were done, with no session to go on in: ${why}`, next);
+  if (counts.items <= before.items && counts.links <= before.links) return stop('you', `ba stopped on max-turns before the items of ${epic.key} were done, and made no item or link in its last run: ${why}`, next);
+  return go([{ role: 'ba', key: epic.key, effort: last.effort, purpose: 'plan-items', resume: last.session, prompt: itemsLeftPrompt(epic.key, left), checkout: last.checkout, before: counts }]);
+}
+
 // /ao-plan <EPIC>: sa writes the plan, ba creates the items; it ends at gate ②. Once you approved the plan, the second
 // run asks jira-sync to refine the items, and merge-gate then merges the docs PR.
 function decidePlan(facts, options) {
@@ -380,7 +425,10 @@ function decidePlan(facts, options) {
   if (blocked) return { ...blocked, lines };
   if (epic.state === 'in-progress') return { ...afterPlanGate(facts), lines };
   if (epic.state !== 'planning') return { ...stop('fix', `${key} is ${epic.status}: stage plan is over`, `/ao-status ${key}`), lines };
-  const carried = carryOn('plan', facts, options, docs.plan && openQuestions(docs.plan).length > 0 ? 'sa' : undefined);
+  const cutOff = options.answers === undefined ? itemsCutOff(facts) : undefined;
+  if (cutOff) return { ...cutOff, lines };
+  // A cut-off run whose items are done anyway is no failure of ba: on to gate ②.
+  const carried = cutOff === null ? null : carryOn('plan', facts, options, docs.plan && openQuestions(docs.plan).length > 0 ? 'sa' : undefined);
   if (carried) return { ...carried, lines };
   if (docs.pr?.state !== 'open') return { ...stop('fix', `${key} has no open docs PR on ${docs.branch}`, `/ao-spec ${key} opens it; if it was closed, reopen it`), lines };
   // The day of gate ① in UTC, as the changelog of the Epic records it: sa writes it in the Status of the SPEC and design.
@@ -394,14 +442,20 @@ function decidePlan(facts, options) {
   // A change you ask for before gate ② (human-loop spec 3.2), unless the same one was made already.
   const revise = note && !noteDone(facts, 'plan', 'plan-revise', note) ? note : undefined;
   if (revise && !docs.plan) return { ...stop('fix', `${key} has no plan yet: a change waits for stage plan to write one`, `/ao-plan ${key}`), lines };
-  // The runs of the stage still to make, in the order of contract/stages.yaml (C1 spec section 6).
-  const rest = pendingRuns(options.contract, 'plan', facts).map(({ role, purpose }) => at(role, purpose));
+  // The runs of the stage still to make, in the order of contract/stages.yaml (C1 spec section 6). The run that creates
+  // the items keeps the count of items and links it starts from, which tells whether it made any (itemsCutOff).
+  const rest = pendingRuns(options.contract, 'plan', facts).map(({ role, purpose }) => (purpose === 'plan-items' ? run(role, purpose, context, options, { checkout, before: itemCounts(epic) }) : at(role, purpose)));
   if (!docs.plan) return go([...first, ...rest], lines);
   const questions = openQuestions(docs.plan);
   if (questions.length > 0) return { ...questionsStop(key, 'plan.md', questions, 'sa'), lines };
   const lead = [...(revise ? [run('sa', 'plan-revise', { ...context, note: revise }, options, { checkout, note: noteKey(revise) })] : []), ...first];
   if (rest.length > 0) return go([...lead, ...rest], lines);
   if (lead.length > 0) return go(lead, lines);
+  // Items exist, but stage plan is done only when every line of the Task List has its item, named as the line, with
+  // its links, and the keys commented on the Epic (agents/prompts/ba.md). ao-step said "done" after ba stopped at 42 of
+  // them, with no link (private-car-v1, plan of PCAR-52).
+  const left = planItemsProblems(docs.plan, epic);
+  if (left.length > 0) return { ...stop('you', `ba has not finished the items of ${key}: ${left.join('; ')}`, `Comment "Cần ba:" on ${key} with what is left (your session may write it), then /ao-plan ${key}: ba finishes the items before gate ②`), lines };
   // The Stories and Tasks of the Epic, and their Sub-tasks, which carry the labels when a Story is split.
   const items = epic.children.flatMap((child) => [child, ...(child.subtasks ?? [])]);
   const effort = items.filter(({ effort: e }) => e).length;
@@ -628,7 +682,8 @@ function epicCostLine({ item, run, itemRuns = [], docs }) {
   const known = runs.filter((r) => typeof r.costUsd === 'number');
   const total = known.reduce((sum, r) => sum + r.costUsd, 0);
   const unknown = runs.length - known.length;
-  const acs = acCount(docs?.spec);
+  // The SPEC of the docs branch, or once its PR is merged and the branch deleted, the SPEC as merged.
+  const acs = acCount(docs?.spec ?? docs?.mergedSpec);
   const per = acs > 0 ? `, ${usd(total / acs)} per AC over ${acs} AC${acs > 1 ? 's' : ''}` : ', no AC in the SPEC yet';
   return `Cost of ${item.key}: ${usd(total)} in ${known.length} run${known.length === 1 ? '' : 's'} of the Epic and its items${per}${unknown > 0 ? `; ${unknown} run${unknown > 1 ? 's have' : ' has'} no known cost, not counted` : ''}`;
 }
@@ -708,7 +763,11 @@ function decideBuild(facts, options) {
     const why = item.state === 'in-progress' ? `${key} is In Progress but has no ledger in .ai/ledger/: its run did not come from an agent of the kit` : `${key} is ${item.status}, not Ready`;
     return out(stop('fix', why, nextFor(item, pr)));
   }
-  if (!facts.dependenciesMerged) return out(stop('item', `an item ${key} depends on (${item.blockedBy.join(', ')}) is not merged yet`, `/ao-status ${item.blockedBy[0]}`));
+  // The items that hold it, not the first link, which may be merged long ago (/ao-run PCAR-52 of private-car-v1).
+  if (!facts.dependenciesMerged) {
+    const holding = facts.unmergedDependencies?.length > 0 ? facts.unmergedDependencies : item.blockedBy;
+    return out(stop('item', `${holding.join(', ')} ${holding.length > 1 ? 'are' : 'is'} not merged yet (of ${item.blockedBy.join(', ')}, which ${key} depends on)`, `/ao-status ${holding[0]}`));
+  }
   if (item.parent && docs && !docs.pr?.merged) {
     return out(stop('item', `the docs PR of Epic ${item.parent.key} is not merged yet`, `/ao-plan ${item.parent.key} after you approve its plan`));
   }
@@ -723,7 +782,12 @@ function decideBuild(facts, options) {
   const unlabelled = item.subtasks.length > 0 ? todo.filter(({ roles }) => roles.length !== 1) : item.roles.length !== 1 ? [item] : [];
   if (unlabelled.length > 0) {
     const which = unlabelled.map(({ key: k, roles }) => `${k} ${roles.length === 0 ? 'has no role label' : `has ${roles.length} role labels`}`).join('; ');
-    return out(stop('you', `${which}: /ao-build does not guess who builds it`, `Ask ba to label it ${options.mapping?.work_labels?.role_prefix ?? 'ao-'}<role> (be-dev, fe-dev or devops), then /ao-build ${key}`));
+    // An item of its own with two role labels, as the findings Task PCAR-96 of private-car-v1 had: Sub-tasks, one role
+    // each, are how /ao-build runs work of two roles.
+    const next = item.subtasks.length === 0 && item.roles.length > 1
+      ? `Ask ba to keep one role label on ${key}, or to split it into Sub-tasks with one role label each, BE first, then /ao-build ${key}`
+      : `Ask ba to label it ${options.mapping?.work_labels?.role_prefix ?? 'ao-'}<role> (be-dev, fe-dev or devops), then /ao-build ${key}`;
+    return out(stop('you', `${which}: /ao-build does not guess who builds it`, next));
   }
   if (item.subtasks.length > 0 && todo.length === 0) return out(stop('fix', `every Sub-task of ${key} is done, and it has no open PR`, `/ao-status ${key}`));
   const effortOf = (work) => work.effort ?? item.effort ?? options.roster.roles[work.role].effort;
@@ -1305,7 +1369,13 @@ function decideFix(facts, options) {
   // A forecast: the reviews run again on the new head, each on the new part or the whole PR, at the effort of its tier
   // (C1 spec section 3); security only when the merge needs its report.
   const later = '(decided after the fix: the new part only, or the whole PR)';
-  const reviews = (pr.requiredRoles ?? ['reviewer', 'security']).map((role) => ({ role, key: item.key, effort: role === 'security' ? 'high or max' : 'high or xhigh', purpose: 'review', prompt: later, when: 'the fix is pushed and CI is green' }));
+  const pushed = 'the fix is pushed and CI is green';
+  // An item that skips review gets only the trace of the skip on the new head, as the step after the fix decides above
+  // (private-car-v1, PCAR-97 PR #65: the forecast named a reviewer and a security run that never came).
+  const skip = skipOf(facts, options);
+  const reviews = skip
+    ? [{ action: 'review-skip', key: item.key, forecast: `review skipped (${skip.reason}): ao-step posts its trace on the new head`, when: pushed }]
+    : (pr.requiredRoles ?? ['reviewer', 'security']).map((role) => ({ role, key: item.key, effort: role === 'security' ? 'high or max' : 'high or xhigh', purpose: 'review', prompt: later, when: pushed }));
   return go([...first, ...follow, ...devs, ...reviews], lines);
 }
 
@@ -1397,7 +1467,9 @@ function decideQa(facts, options) {
   const { level } = levelOf(facts);
   const light = !item.ops && !defect && !retest && level === 'light';
   const states = stopped || superseded || defect || retest || light ? ['ready-for-qa', 'in-qa'] : ['ready-for-qa'];
-  if (!states.includes(item.state)) return stop('fix', `${item.key} is ${item.status}, not Ready for QA`, nextFor(item, pr));
+  // It waits for the item: the dispatcher may read it Ready for QA just before a QA fail sends it back (/ao-run PCAR-52
+  // of private-car-v1, PCAR-59), and starts /ao-qa again once it is.
+  if (!states.includes(item.state)) return stop('item', `${item.key} is ${item.status}, not Ready for QA`, nextFor(item, pr));
   // An ops Task (kit followups, batch 4 item 14) has no PR and no deploy: qa checks its Verification where it names, from
   // the evidence of devops, with the basic auth and no worktree. No sha: nothing to watch for a new deploy.
   if (item.ops) {
@@ -1429,6 +1501,15 @@ function decideQa(facts, options) {
   // (C1 spec section 2). At level heavy, and after a NOT TESTED, it checks every criterion, as before.
   const again = level === 'standard' && !defect && facts.qaReport?.result === 'FAIL' && facts.qaReport.failed?.length > 0 ? { failed: facts.qaReport.failed, at: facts.qaReport.at, id: facts.qaReport.id } : null;
   const auth = qa.environment !== 'production';
+  // A newer head on its way to the environment would replace what qa tests during its run, which then stops and starts
+  // again on the new version (qaWatcher): it waits for that deploy instead (private-car-v1, PCAR-21 and PCAR-22).
+  if (qa.incoming) {
+    const head = `${eight(qa.incoming.sha)}, the head of develop`;
+    const reason = qa.incoming.deploying
+      ? `the deployer is putting ${head}, on ${env}: it would replace ${env} during the QA`
+      : `${env} runs ${eight(qa.running.sha)}, but the deployer has yet to put ${head}, there: it would replace ${env} during the QA`;
+    return stop('deploy', reason, `Wait for the deployer, which puts ${eight(qa.incoming.sha)} on ${env} once its CI is green, then run /ao-qa ${item.key} again; if its CI fails, the deployer keeps ${eight(qa.running.sha)} and /ao-qa goes on`);
+  }
   const context = { key: item.key, type: item.type, environment: env, sha: qa.running.sha, url: qa.running.url, pr: pr.number, auth, ...(Object.keys(apps.apps).length > 0 && { apps: apps.apps }), ...(defect && { note: defect, picked: item.state === 'in-qa' }), ...(again && { again }) };
   const qaRun = run('qa', defect ? 'qa-defect' : 'qa', context, options, {
     worktree: { kind: 'qa', name: `${item.key}-qa`, sha: qa.running.sha, install: true },

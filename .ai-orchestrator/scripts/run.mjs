@@ -45,6 +45,6 @@ mkdirSync(logDir, { recursive: true });
 const log = join(logDir, `run-${app === '.' ? 'root' : app}-${script.replaceAll(':', '-')}.log`);
 writeFileSync(log, output);
 const code = done.status ?? 1;
-for (const line of summarize(output)) console.log(line);
+for (const line of summarize(output, { code })) console.log(line);
 console.log(`run: ${app} ${script} exited with ${code}. The whole output is in ${log.replaceAll('\\', '/')}`);
 process.exit(code);

@@ -4,10 +4,13 @@
 
 // The comment that records the findings of PR `pr` of item `key`: its first line names the PR, which is how ao-step
 // tells it recorded them already. findings: [{ role, severity, where, finding, id, asked? }].
-// source: where they come from, when not from one PR: a review after merge (SPEC-review-per-item.md 4.5.4).
-export function findingsComment({ key, pr, findings, source }) {
+// source: where they come from, when not from one PR: a review after merge (SPEC-review-per-item.md 4.5.4). builtBy:
+// the dev roles that built the PR, from the role labels of its item or of its Sub-tasks, so you tell the findings of the
+// BE from those of the FE when you split the Task (private-car-v1, PCAR-96); the role of a finding is who found it.
+export function findingsComment({ key, pr, findings, source, builtBy = [] }) {
   const lines = findings.map(({ role, severity, where, finding, id, asked }) => `- ${severity}${asked ? ` (${asked} không có dòng tái hiện)` : ''} ${id}, ${role}: ${oneLine(where)}: ${oneLine(finding)}`);
-  return [`Finding chưa sửa của ${source ?? `PR #${pr} (${key})`}:`, '', ...lines].join('\n');
+  const by = builtBy.length > 0 ? `, do ${builtBy.join(' và ')} làm` : '';
+  return [`Finding chưa sửa của ${source ?? `PR #${pr} (${key}${by})`}:`, '', ...lines].join('\n');
 }
 
 export const recordedLine = (pr) => `Finding chưa sửa của PR #${pr} `;
@@ -28,7 +31,8 @@ export function findingsTask({ epic }) {
       '## Technical Checklist',
       '',
       '- [ ] Với từng finding: sửa nếu nó còn đúng trên develop, hoặc ghi vì sao bỏ.',
-      '- [ ] Gắn nhãn role của dev agent sẽ làm (ao-be-dev, ao-fe-dev) trước khi Refine.',
+      // private-car-v1, PCAR-96: it said to put both role labels on the Task, and /ao-build stops on an item with two.
+      '- [ ] Trước khi Refine, xem đầu mỗi comment ghi PR đó do role nào làm. Finding chỉ của một phía: gắn một nhãn role lên Task này (ao-be-dev hay ao-fe-dev). Finding của cả hai phía: tạo hai Sub-task dưới Task này, BE và FE, mỗi Sub-task một nhãn role, như một Story: /ao-build chạy Sub-task BE rồi FE trên cùng nhánh. Task mang hai nhãn role thì /ao-build dừng.',
       '',
       '## Dependencies',
       '',
@@ -46,8 +50,11 @@ export function findingsTask({ epic }) {
 export function findingsStep({ item, epic, pr, findings }) {
   const minor = pr?.minorFindings ?? [];
   if (!epic || !pr?.merged || minor.length === 0 || findings?.recorded || ownFindings({ item, findings })) return null;
-  return { action: 'findings-task', key: item.key, epic: epic.key, task: findings?.key ?? null, pr: pr.number, findings: minor, continue: true };
+  return { action: 'findings-task', key: item.key, epic: epic.key, task: findings?.key ?? null, pr: pr.number, findings: minor, builtBy: builtBy(item), continue: true };
 }
+
+// The roles that built an item: those of its Sub-tasks, or its own role labels, each once.
+const builtBy = (item) => [...new Set((item.subtasks?.length > 0 ? item.subtasks.map(({ role }) => role) : item.roles ?? []).filter(Boolean))];
 
 // The findings Task does not record the findings of its own PR in itself: its QA checks every finding of its comments,
 // so it would never pass (SHOP-85 of shop, T14 of C2). They stay on the reports of the PR.

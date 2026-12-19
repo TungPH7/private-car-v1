@@ -51,9 +51,14 @@ export async function decide(input, { contract, mapping, jira, github, approvers
     if (!result.ok) return deny(`"${name}" on ${key} needs ${result.missingGuards.join(', ')}`);
     return { allow: true };
   } catch (error) {
-    return deny(`could not check ${key}: ${error.message}`);
+    return deny(`could not check ${key}: ${error.message}${error.status === 401 && /^GitHub /.test(error.message) ? EXPIRED : ''}`);
   }
 }
+
+// GitHub answers 401 to an App token past its hour (private-car-v1, PCAR-91 and PCAR-93): the hook buys a new one near
+// the end of GH_TOKEN (sessionToken of lib/quality/github-app.mjs), so this is left for a session that could not, or
+// that started before the kit said when its token ends. The agent stops; you only run its command again.
+const EXPIRED = '. Most likely the GitHub token of this agent session has expired: an App token lives one hour. You need not get a token by hand: run the same command again, such as /ao-build <KEY>, and its new session gets a new token';
 
 // The name of the transition a call of transitionJiraIssue makes, or why the guard cannot tell. Since December 2026 the
 // atlassian MCP server takes transition: {id | name}, or targetStatus: {name} of the status to land on (its id is a

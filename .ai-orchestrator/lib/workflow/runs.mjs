@@ -6,11 +6,16 @@
 // whole session, earlier runs of it included when the run is a --resume (agent-roster T18, dev-workflow T1).
 
 const LIMIT_TEXT = /hit your .*limit/i;
+// An error of Claude Code itself, not of the agent: it could not use the subscription or the login, or reach the API
+// (/ao-run PCAR-52 of private-car-v1, 2026-12-13: "Claude Code can't use your Claude subscription, usually because a
+// payment is past due", 1 turn, 0 USD, twice, counted as failures of qa).
+const ENVIRONMENT_TEXT = /can't use your Claude subscription|payment is past due|Invalid API key|Please run \/login|OAuth token (?:has )?expired|authentication_error|Credit balance is too low|API Error: Connection error|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|overloaded_error/i;
 const round = (usd) => Math.round(usd * 1e6) / 1e6;
 
 // lines: the log as lines. previous: what readRun gave for the run this one resumed, if any. Returns
 //   { outcome, session, model, turns, durationMs, tokens, costUsd, cumulative, denials, text }
-// outcome is done, max-turns, usage-limit, error, or unfinished when the log has no result event (the process was
+// outcome is done, max-turns, usage-limit, environment (an error of Claude Code that cost nothing, ENVIRONMENT_TEXT),
+// error, or unfinished when the log has no result event (the process was
 // stopped) or its success result has an empty answer. tokens and costUsd are this run's; cumulative is the session's so
 // far, for the run that resumes it.
 export function readRun(lines, previous) {
@@ -41,7 +46,7 @@ export function readRun(lines, previous) {
   // stays that of the run before, for the run that goes on after it.
   if (!last) return { outcome: 'unfinished', session, model: init?.model ?? null, turns: 0, durationMs: 0, tokens: null, costUsd: null, cumulative: before, denials: [], text: '' };
   return {
-    outcome: outcomeOf(last),
+    outcome: outcomeOf(last, round((last?.total_cost_usd ?? 0) - before.costUsd)),
     session,
     model: init?.model ?? null,
     turns: results.reduce((total, result) => total + (result.num_turns ?? 0), 0),
@@ -64,10 +69,11 @@ export function withLoggedSession(state, readLog) {
   return session ? { ...state, runs: [...state.runs.slice(0, -1), { ...last, session }] } : state;
 }
 
-function outcomeOf(result) {
+function outcomeOf(result, costUsd) {
   if (!result) return 'unfinished';
   if (result.subtype === 'error_max_turns') return 'max-turns';
   if (result.is_error && (result.api_error_status === 429 || LIMIT_TEXT.test(result.result ?? ''))) return 'usage-limit';
+  if (result.is_error && costUsd === 0 && ENVIRONMENT_TEXT.test(result.result ?? '')) return 'environment';
   if (result.is_error || result.subtype !== 'success') return 'error';
   // An agent always ends with its report: success with nothing to say means it ended its turn while a command it
   // started in the background still ran (QA SHOP-64 of shop, Pilot 3). It goes on in its session, not as done.

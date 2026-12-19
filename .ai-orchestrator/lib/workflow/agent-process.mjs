@@ -4,6 +4,7 @@
 // agent woke up for one more turn that cost a cache write (SMP-6, SMP-7, SMP-10, SMP-11 of ao-sample). So a minute after
 // the result the process is stopped, with everything it started. Every effect is a parameter, so tests run it without
 // a process.
+import { StringDecoder } from 'node:string_decoder';
 
 // How long after its result an agent may take to exit by itself.
 export const EXIT_GRACE_MS = 60 * 1000;
@@ -79,18 +80,27 @@ export function stopProcessesUnder(dir, { platform = process.platform, spawnSync
 }
 
 // Runs the agent and resolves { lines, stopped } when its process closes: the lines of its output, and whether it was
-// stopped for staying alive after its result. append(stream, chunk) writes the log files.
-export function startAgentProcess({ spawn, command, args, env, cwd, append, kill, graceMs = EXIT_GRACE_MS, setTimer = setTimeout, clearTimer = clearTimeout }) {
+// stopped for staying alive after its result. append(stream, chunk) writes the log files. mask(line), when given, is
+// applied to each whole line before the log and the lines get it, so a secret cut between two chunks is masked too
+// (private-car-v1, PCAR-94); the log then gets a line once it ends.
+export function startAgentProcess({ spawn, command, args, env, cwd, append, kill, mask, graceMs = EXIT_GRACE_MS, setTimer = setTimeout, clearTimer = clearTimeout }) {
   return new Promise((done) => {
     const lines = [];
     let rest = '';
+    let errRest = '';
     let timer = null;
     let stopped = false;
     const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const ended = (parts) => Buffer.from(parts.map((line) => `${line}\n`).join(''));
+    // A character of more than one byte may be cut between two chunks.
+    const out = new StringDecoder('utf8');
+    const err = new StringDecoder('utf8');
     child.stdout.on('data', (chunk) => {
-      append('stdout', chunk);
-      const parts = (rest + chunk.toString('utf8')).split('\n');
-      rest = parts.pop();
+      if (!mask) append('stdout', chunk);
+      const whole = (rest + out.write(chunk)).split('\n');
+      rest = whole.pop();
+      const parts = mask ? whole.map((line) => mask(line)) : whole;
+      if (mask && parts.length > 0) append('stdout', ended(parts));
       lines.push(...parts);
       if (timer === null && parts.some(isResult)) {
         timer = setTimer(() => {
@@ -99,14 +109,25 @@ export function startAgentProcess({ spawn, command, args, env, cwd, append, kill
         }, graceMs);
       }
     });
-    child.stderr.on('data', (chunk) => append('stderr', chunk));
+    child.stderr.on('data', (chunk) => {
+      if (!mask) return append('stderr', chunk);
+      const whole = (errRest + err.write(chunk)).split('\n');
+      errRest = whole.pop();
+      if (whole.length > 0) append('stderr', ended(whole.map((line) => mask(line))));
+    });
     child.on('error', (error) => {
       append('stderr', Buffer.from(`cannot start the agent: ${error.message}\n`));
       done({ lines, stopped });
     });
     child.on('close', () => {
       if (timer !== null) clearTimer(timer);
-      done({ lines: rest ? [...lines, rest] : lines, stopped });
+      // The last line of a stream with no line end, masked as the others.
+      rest += out.end();
+      const last = rest && mask ? mask(rest) : rest;
+      if (mask && last) append('stdout', Buffer.from(last));
+      errRest += err.end();
+      if (mask && errRest) append('stderr', Buffer.from(mask(errRest)));
+      done({ lines: last ? [...lines, last] : lines, stopped });
     });
   });
 }

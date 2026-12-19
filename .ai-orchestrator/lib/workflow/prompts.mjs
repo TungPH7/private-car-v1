@@ -64,12 +64,15 @@ export const PURPOSES = {
   // an item: what a merged document needs goes to the human through the comment and the final answer.
   // seo, a web role, has no git (C1 spec 6.4): ao-step commits its change under docs/specs/ after its run, and pushes
   // it when the branch is on GitHub (6.6).
-  request: ({ key, role, from, at, branch, pr, item }) => {
+  // requested: /ao-request runs it on the branch of the item's open PR (private-car-v1, PCAR-97), and no dev agent goes
+  // on after it: what the code of the PR needs goes to the human, who runs /ao-fix.
+  request: ({ key, role, from, at, branch, pr, item, requested }) => {
     const noGit = WEB_ROLES.includes(role);
     const byAoStep = (shows) => `change only files in docs/specs/ there. You have no git: ao-step commits your change after your run${pr ? `, and pushes it, so ${shows} shows it` : ''}.`;
+    const noCode = requested ? `Change no code: when the code of PR #${pr} has to change for it too, say what in your comment, for /ao-fix ${pr}.` : `Change no code: the dev agents of ${item} go on after you.`;
     const onItem = item && (noGit
-      ? `The branch ${branch} of ${item} is checked out${pr ? ` and up to date with origin, with its PR #${pr} open` : ', new from develop'}: ${byAoStep(`PR #${pr}`)} Change no code: the dev agents of ${item} go on after you.`
-      : `The branch ${branch} of ${item} is checked out${pr ? ` and up to date with origin, with its PR #${pr} open` : ', new from develop'}: change only documents there, such as those in docs/specs/, commit, and push the branch${pr ? `, so PR #${pr} shows it` : ''}. Change no code: the dev agents of ${item} go on after you.`);
+      ? `The branch ${branch} of ${item} is checked out${pr ? ` and up to date with origin, with its PR #${pr} open` : ', new from develop'}: ${byAoStep(`PR #${pr}`)} ${noCode}`
+      : `The branch ${branch} of ${item} is checked out${pr ? ` and up to date with origin, with its PR #${pr} open` : ', new from develop'}: change only documents there, such as those in docs/specs/, commit, and push the branch${pr ? `, so PR #${pr} shows it` : ''}. ${noCode}`);
     const where = onItem || (branch
       ? noGit ? `The branch ${branch} is checked out: ${byAoStep(`the docs PR #${pr}`)}` : `The branch ${branch} is checked out: commit your change there${pr ? `, then push it, so the docs PR #${pr} shows it` : ''}.`
       : `The branch develop is checked out: ${noGit ? 'change no file' : 'commit nothing'}, and work on Jira only. If the request needs a change to a document that is already merged, say what has to change in your comment and in your final answer: it is not made from here, and the human decides how.`);
@@ -185,6 +188,10 @@ export const ledgerPath = (key, role) => (OWN_LEDGER.includes(role) ? `.ai/ledge
 
 // A run that stopped before its end (the process was stopped, or the usage limit), resumed in its session.
 export const resumePrompt = (key, role) => `Your run stopped before it ended. Read ${ledgerPath(key, role)} and go on from where you stopped.`;
+
+// The run of ba that creates the items of Epic `key` goes on after its turn limit, with what ao-step found still to do
+// (private-car-v1, plan of PCAR-52).
+export const itemsLeftPrompt = (key, left) => `${resumePrompt(key, 'ba')}\n\nYour run stopped at its turn limit before stage plan was done. Still to do:\n${left.map((line) => `- ${line}`).join('\n')}`;
 
 // Added to the prompt of that run when ao-step had put aside the work it left uncommitted (live-run-fixes spec 2.1).
 export const wipNote = 'When your run stopped, ao-step put aside what you had not committed yet, and has put it back in the checkout: run git status and read the diff before you go on.';

@@ -37,7 +37,7 @@ async function resolveIdentity(appEnv) {
   const { token, expiresAt } = await installationToken({ ...appCredentials('review', { env }), repo, permissions: READ_PERMISSIONS });
   if (!env.AO_DEV_APP) throw new Error('AO_DEV_APP is not set');
   const bot = await botIdentity({ slug: env.AO_DEV_APP, token });
-  return { identity: { repo, readToken: token, helper: credentialHelper(kitDir), bot }, expiresAt };
+  return { identity: { repo, readToken: token, expiresAt, helper: credentialHelper(kitDir), bot }, expiresAt };
 }
 
 let plan;

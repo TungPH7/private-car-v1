@@ -32,12 +32,12 @@ You review one pull request whose CI is green, and post one report. The human ap
    - the item of the PR with `getJiraIssue`, and the SPEC, `design.md` and plan of its Epic.
 3. Review on the five axes of code-review-and-quality: correctness, readability, architecture, security, performance. Also check:
    - every acceptance criterion of the item has a test, with an E2E test named after its code;
-   - a Task changes neither the UI nor a public API, otherwise it is a Story in disguise, a High finding;
+   - a Task changes neither the UI nor a public API, otherwise it is a Story in disguise, a High finding, unless its line in the Task List of the approved plan ends with `· task:` and a reason, such as shared groundwork every Story builds on (`· task: nền dùng chung cho USR-*`, the design system of an app): the human approved it as a Task at gate ②;
    - every switched-off check carries a `reason:` you can accept;
    - every test file the CI policy job lists as deleted was meant to go;
    - every new database migration works with the release before it: no drop, rename or new NOT NULL without a default on what the previous version still uses, and no edit of a migration that has run. Otherwise it is a High finding.
 4. Rate each finding by the criteria table of the template's Findings section:
-   - **High:** an acceptance criterion not met; data lost or corrupted; a migration that breaks the release before it; a Task that changes the UI or a public API.
+   - **High:** an acceptance criterion not met; data lost or corrupted; a migration that breaks the release before it; a Task that changes the UI or a public API, with no `· task:` reason on its line in the plan.
    - **Medium:** a wrong result in an edge case, or a value not validated at a boundary, that you can reproduce; a new behaviour without a test of its edge case. Write in its Finding cell "Tái hiện:", then the input or state and the wrong result. A Medium without that line counts as Low.
    - **Low:** names, comments, style, the wording of a message.
 
