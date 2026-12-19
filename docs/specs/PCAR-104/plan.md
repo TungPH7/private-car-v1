@@ -409,6 +409,8 @@ Hai item sau đổi giao diện hay API mà vẫn là Task, không là Story:
 - Task 1 thêm class CSS và icon dùng chung, chưa có trang nào dùng chúng. Kit đòi nó đứng trước mọi Story có màn hình của app đó. Một Task cho cả hai app, vì phần của admin chỉ là hai icon và `admin.md`.
 - Task 2 thêm matcher của API chưa có endpoint, để phần bảo mật của Epic nằm trong một item heavy, và các Story không sửa `SecurityConfig`.
 
+Số item: 12, hơn mức "khoảng 6–10" của Epic. Ngày 2026-12-19 bạn chọn giữ 12 item, không gộp Story 5 vào Story 4 hay Story 11 vào Story 10: mỗi Sub-task giữ khoảng 5 file code trở xuống, để agent làm trong một lần và review ít vòng.
+
 Mức: chỉ Task 2 là heavy, không item nào có effort xhigh hay max. Các Story có API ghi là standard, vì quyền và matcher của chúng nằm ở Task 2, và mỗi Story vẫn có test 401, 403 cho endpoint của nó.
 
 ### Phase 1: Nền
@@ -607,7 +609,9 @@ Không có.
 
 ## Open Questions
 
-Q1. Plan có 12 item, hơn mức "khoảng 6–10" của Epic. Lý do: mỗi Sub-task giữ khoảng 5 file code trở xuống, để agent làm trong một lần và review ít vòng; trang tour và form tour mỗi thứ có nhiều khối mới. Đề xuất: giữ 12 item. Nếu bạn muốn 10 item: gộp Story 5 vào Story 4, và Story 11 vào Story 10. Hai Sub-task FE và hai Sub-task BE đó khi ấy có khoảng 9–10 file mỗi Sub-task, nên dễ phải sửa nhiều vòng hơn.
+Plan không còn câu hỏi mở.
+
+Ngày 2026-12-19 bạn đồng ý đề xuất của câu Q1 (số item): giữ 12 item. Quyết định đã ghi ở đầu mục Task List.
 
 Các điểm SPEC và `design.md` để sa chốt, đã chốt trong plan:
 
