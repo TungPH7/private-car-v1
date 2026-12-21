@@ -672,10 +672,16 @@ describe('trips.css (PCAR-104)', () => {
       declarationsOf('.ld-choice__option:has(.ld-choice__input:focus-visible)')?.get('box-shadow'),
     ).toBe('var(--focus-ring)');
     expect(
-      declarationsOf('.ld-choice__option:has(.ld-choice__input:checked:focus-visible)')?.get(
-        'box-shadow',
-      ),
+      declarationsOf('.ld-choice__option:has(.ld-choice__input:checked:focus-visible)')
+        ?.get('box-shadow')
+        ?.replace(/\s+/g, ' '),
     ).toBe('inset 0 0 0 1px var(--blue-text), var(--focus-ring)');
+  });
+
+  it('keeps the 2px edge of an invalid field under the focus ring', () => {
+    expect(
+      declarationsOf(`${INVALID}:focus-visible`)?.get('box-shadow')?.replace(/\s+/g, ' '),
+    ).toBe('inset 0 0 0 1px var(--accent-text), var(--focus-ring)');
   });
 
   it.each([CHOICE, CONTROL])('makes %s as tall as --control-md', (selector) => {
