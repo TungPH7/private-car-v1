@@ -23,6 +23,7 @@ const tokensCss = readText('./tokens.css');
 const baseCss = readText('./base.css');
 const componentsCss = readText('./components.css');
 const routesCss = readText('./routes.css');
+const tripsCss = readText('./trips.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
 const tokenBlocks = parseCssBlocks(tokensCss);
@@ -252,7 +253,7 @@ describe('fallback font of Zalando Sans', () => {
   });
 });
 
-describe('base.css, components.css and routes.css', () => {
+describe('base.css, components.css, routes.css and trips.css', () => {
   const declaredTokens = new Set(
     tokenBlocks
       .flatMap((block) => [...block.declarations.keys()])
@@ -263,6 +264,7 @@ describe('base.css, components.css and routes.css', () => {
     ['base.css', baseCss],
     ['components.css', componentsCss],
     ['routes.css', routesCss],
+    ['trips.css', tripsCss],
   ])('%s uses only tokens that tokens.css declares', (_file, css) => {
     const used = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name ?? '');
 
@@ -273,6 +275,7 @@ describe('base.css, components.css and routes.css', () => {
     ['base.css', baseCss],
     ['components.css', componentsCss],
     ['routes.css', routesCss],
+    ['trips.css', tripsCss],
   ])('%s takes every colour from a token, with no raw colour value', (_file, css) => {
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -283,6 +286,7 @@ describe('base.css, components.css and routes.css', () => {
     ['base.css', baseCss],
     ['components.css', componentsCss],
     ['routes.css', routesCss],
+    ['trips.css', tripsCss],
     ['tokens.css', tokensCss],
   ])('%s puts its rules in the layer order of ADR-0003', (_file, css) => {
     expect(css).toContain('@layer reset, tokens, base, components, utilities;');
@@ -580,6 +584,168 @@ describe('routes.css (PCAR-52)', () => {
   });
 });
 
+// Epic PCAR-104 (PCAR-107): the classes of the day trip page (USR-TRIP02) and the hourly car hire page (USR-TRIP03),
+// from the items "mới" of the Design System section of docs/specs/PCAR-104/design.md. No new token: every colour is a
+// token of tokens.css, so the contrast of each pair below is read from the declarations of trips.css itself.
+describe('trips.css (PCAR-104)', () => {
+  const tripBlocks = parseCssBlocks(tripsCss);
+  const declarationsOf = (selector: string, ...media: string[]) =>
+    tripBlocks.find(
+      (candidate) =>
+        candidate.path.join(' | ') === ['@layer components', ...media, selector].join(' | '),
+    )?.declarations;
+
+  /** The colour token a declaration of trips.css draws with, such as --blue-text of `inset 0 0 0 1px var(--blue-text)`. */
+  function colourTokenOf(selector: string, property: string): string {
+    const value = declarationsOf(selector)?.get(property);
+    const token = value ? /var\((--[\w-]+)\)/.exec(value)?.[1] : undefined;
+    if (!token) throw new Error(`trips.css draws no colour token in ${selector} { ${property} }`);
+    return token;
+  }
+
+  const CHOICE = '.ld-choice__option';
+  const CHOSEN = '.ld-choice__option:has(.ld-choice__input:checked)';
+  const CONTROL = '.ld-field__control';
+  const INVALID = ".ld-field__control[aria-invalid='true']";
+  const ERROR = '.ld-field__error';
+  const CARD = '.ld-booking';
+
+  // USR-TRIP02.19, USR-TRIP03.19: the chosen pill is blue-strong 600 on blue-tint, in a 2px ring of blue-text, with a
+  // check before its text, so the choice does not rest on colour alone (WCAG 1.4.1). Text at 4.5:1, the ring at 3:1
+  // against the inside of the pill and the card around it (WCAG 1.4.11).
+  it.each(COMBINATIONS)(
+    'keeps the chosen ld-choice readable in %s mode with the %s holiday theme',
+    (mode, holiday) => {
+      const tokens = tokensOf(mode, holiday);
+      const colour = (selector: string, property: string) =>
+        resolveColor(tokens, colourTokenOf(selector, property));
+      const pill = colour(CHOSEN, 'background');
+      const ring = colour(CHOSEN, 'border-color');
+
+      expect(contrast(colour(CHOSEN, 'color'), pill)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ring, pill)).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring, colour(CARD, 'background'))).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(colour(CHOICE, 'color'), colour(CHOICE, 'background')),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  // USR-TRIP02.17: a date in the past draws a 2px edge of accent-text around the field, and under it an alert icon of
+  // accent-text and a line of ink, on the surface of the booking card.
+  it.each(COMBINATIONS)(
+    'keeps the error of ld-field readable in %s mode with the %s holiday theme',
+    (mode, holiday) => {
+      const tokens = tokensOf(mode, holiday);
+      const colour = (selector: string, property: string) =>
+        resolveColor(tokens, colourTokenOf(selector, property));
+      const card = colour(CARD, 'background');
+      const edge = colour(INVALID, 'border-color');
+
+      expect(contrast(edge, colour(CONTROL, 'background'))).toBeGreaterThanOrEqual(3);
+      expect(contrast(edge, card)).toBeGreaterThanOrEqual(3);
+      expect(contrast(colour(ERROR, 'color'), card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(colour(`${ERROR} svg`, 'color'), card)).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(colour(CONTROL, 'color'), colour(CONTROL, 'background')),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  // A ring of 2px drawn as a 1px border plus a 1px inset shadow of the same colour, so choosing a pill or showing an
+  // error moves nothing.
+  it.each([
+    [CHOSEN, 'var(--blue-text)'],
+    [INVALID, 'var(--accent-text)'],
+  ])('thickens the edge of %s to 2px without changing its size', (selector, colour) => {
+    expect(declarationsOf(selector)?.get('border-color')).toBe(colour);
+    expect(declarationsOf(selector)?.get('box-shadow')).toBe(`inset 0 0 0 1px ${colour}`);
+  });
+
+  it('shows the check of a pill only when it is chosen', () => {
+    expect(declarationsOf(`${CHOICE} svg`)?.get('display')).toBe('none');
+    expect(declarationsOf(`${CHOSEN} svg`)?.get('display')).toBe('block');
+  });
+
+  it('draws the focus ring around the pill of a focused radio, and keeps the 2px edge of a chosen one', () => {
+    expect(
+      declarationsOf('.ld-choice__option:has(.ld-choice__input:focus-visible)')?.get('box-shadow'),
+    ).toBe('var(--focus-ring)');
+    expect(
+      declarationsOf('.ld-choice__option:has(.ld-choice__input:checked:focus-visible)')?.get(
+        'box-shadow',
+      ),
+    ).toBe('inset 0 0 0 1px var(--blue-text), var(--focus-ring)');
+  });
+
+  it.each([CHOICE, CONTROL])('makes %s as tall as --control-md', (selector) => {
+    expect(declarationsOf(selector)?.get('min-height')).toBe('var(--control-md)');
+  });
+
+  // USR-TRIP02.18: on the solid surface of the booking card there is no glass for liquid-sheen to light up.
+  it('draws the buttons of ld-stepper--solid on bg-alt with a line edge, not liquid-sheen', () => {
+    const buttons = declarationsOf('.ld-stepper--solid .ld-stepper__btn');
+
+    expect(buttons?.get('background')).toBe('var(--bg-alt)');
+    expect(buttons?.get('border-color')).toBe('var(--line)');
+  });
+
+  // USR-TRIP02.9–.11: the time of a row is 15/20 700 blue-text with figures of one width, so the times line up.
+  it('draws the time of an itinerary row in blue-text with tabular figures', () => {
+    const time = declarationsOf('.ld-timeline__time');
+
+    expect(time?.get('color')).toBe('var(--blue-text)');
+    expect(time?.get('font-size')).toBe('var(--text-label)');
+    expect(time?.get('font-weight')).toBe('var(--weight-bold)');
+    expect(time?.get('font-variant-numeric')).toBe('tabular-nums');
+  });
+
+  it('gives a row of free text a hollow dot and a row of a place a solid one', () => {
+    expect(declarationsOf('.ld-timeline__item--note::before')?.get('border')).toBe(
+      '2px solid var(--blue-text)',
+    );
+    expect(declarationsOf('.ld-timeline__item--place::before')).toBeUndefined();
+  });
+
+  // USR-TRIP03.8: one column of car blocks under 600px, two even columns from 600px, so a package with only a 4-seat
+  // price keeps the size of one column on the left.
+  it('lays the cars of ld-package in one column under 600px and two even ones from 600px', () => {
+    expect(declarationsOf('.ld-package__cars')?.get('grid-template-columns')).toBe(
+      'minmax(0, 1fr)',
+    );
+    expect(
+      declarationsOf('.ld-package__cars', '@media (min-width: 600px)')?.get(
+        'grid-template-columns',
+      ),
+    ).toBe('repeat(2, minmax(0, 1fr))');
+  });
+});
+
+// The plan of PCAR-104: only the layouts of /{locale}/day-trips and /{locale}/hourly-car-hire import trips.css, after
+// routes.css. With inline CSS (ADR-0007) the route list and the route pages do not carry it.
+describe('CSS of the route pages (PCAR-104)', () => {
+  it('does not load trips.css', () => {
+    const routeCss = cssReachedFrom(
+      [
+        fileURLToPath(new URL('../app/[locale]/layout.tsx', import.meta.url)),
+        fileURLToPath(new URL('../app/[locale]/routes/layout.tsx', import.meta.url)),
+      ],
+      fileURLToPath(new URL('../', import.meta.url)),
+    );
+
+    expect(routeCss.some((file) => file.replace(/\\/g, '/').endsWith('/styles/routes.css'))).toBe(
+      true,
+    );
+    expect(
+      routeCss.filter((file) => file.replace(/\\/g, '/').endsWith('/styles/trips.css')),
+    ).toEqual([]);
+  });
+
+  it.each(['base.css', 'components.css', 'routes.css'])('%s does not @import trips.css', (file) => {
+    expect(readText(`./${file}`)).not.toMatch(/@import[^;]*trips\.css/);
+  });
+});
+
 // NFR4 of PCAR-8: on /en the CSS loaded before the load event is 30 KB or less once compressed. With inline CSS
 // (ADR-0007) the CSS of a page is every stylesheet its layout and page import, so this follows the imports of the home
 // page and compresses them. The source is larger than the minified CSS of the build, so the real size is below this.
@@ -605,6 +771,12 @@ describe('CSS of the home page (NFR4 of PCAR-8)', () => {
     ).toEqual([]);
   });
 
+  it('does not load trips.css, which only the day trip and the hourly car hire pages import', () => {
+    expect(
+      homeCss.filter((file) => file.replace(/\\/g, '/').endsWith('/styles/trips.css')),
+    ).toEqual([]);
+  });
+
   it('stays within 30 KB once compressed', () => {
     const css = homeCss.map((file) => readFileSync(file, 'utf8')).join('\n');
 
@@ -624,6 +796,7 @@ describe('docs/design-system/web.md', () => {
   it.each([
     ['components.css', componentsCss],
     ['routes.css', routesCss],
+    ['trips.css', tripsCss],
   ])('lists every ld-* class of %s', (_file, css) => {
     const classes = [...new Set([...css.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? ''))];
 
