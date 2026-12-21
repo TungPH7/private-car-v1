@@ -23,8 +23,9 @@ import { test } from "../apps/web/e2e/support/fixtures";
 // the routes that use Marble Mountains of the seed). The tests run serially, on the route the first one adds. The
 // footer lists the first 5 visible routes, so a test moves the route to the top of the Routes page for it, and
 // afterEach puts it back at the bottom, where the order of the seed is again what the other E2E read
-// (apps/web/e2e/route-list.spec.ts, e2e/route-order.spec.ts): run this file on its own, not next to those. The admin
-// speaks English here.
+// (apps/web/e2e/route-list.spec.ts, e2e/route-order.spec.ts): run this file on its own, not next to those. The project
+// shared of playwright.config.ts runs the files of e2e/ one at a time, so a full run keeps it away from the second
+// (PCAR-106). The admin speaks English here.
 
 const WEB_DEADLINE_MS = 30_000;
 const LANGUAGE_KEY = "tungph7.i18n.lang"; // gitleaks:allow reason: the name of a localStorage key, not a secret
