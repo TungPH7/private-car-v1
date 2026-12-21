@@ -107,6 +107,35 @@ public class SecurityConfig {
   static final String EXCHANGE_RATE_MANAGE = "exchange-rate:manage";
 
   /**
+   * Tour của admin (AC18, NFR9 của PCAR-104): mọi method của các path này đòi {@link #TOUR_MANAGE},
+   * kể cả {@code GET}, vì API admin trả tour Ẩn và bản Nháp. Matcher từng path, không {@code
+   * /api/v1/admin/**}, và đứng trước {@code /api/**} còn mở: đặt sau thì ai cũng sửa được tour hay
+   * thứ tự tour. Path dưới nó mà không có handler, như {@code tour-order/x} hay dấu {@code /} ở
+   * cuối, vẫn đóng.
+   */
+  static final String[] ADMIN_TOUR_PATHS = {
+    "/api/v1/admin/tours",
+    "/api/v1/admin/tours/**",
+    "/api/v1/admin/tour-order",
+    "/api/v1/admin/tour-order/**"
+  };
+
+  /** Quyền của V23 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String TOUR_MANAGE = "tour:manage";
+
+  /**
+   * Gói thuê theo giờ của admin (AC18, NFR9 của PCAR-104): mọi method của path này, và của mọi path
+   * dưới nó, đòi {@link #HOURLY_HIRE_MANAGE}, kể cả {@code GET}. Matcher đứng trước {@code /api/**}
+   * còn mở: đặt sau thì ai cũng thay được bảng gói.
+   */
+  static final String[] ADMIN_HOURLY_PACKAGE_PATHS = {
+    "/api/v1/admin/hourly-packages", "/api/v1/admin/hourly-packages/**"
+  };
+
+  /** Quyền của V23 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String HOURLY_HIRE_MANAGE = "hourly-hire:manage";
+
+  /**
    * Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. Khi {@code
    * /api/**} đóng, path này vẫn mở.
    */
@@ -117,6 +146,15 @@ public class SecurityConfig {
    * {@code /api/**} đóng, hai path này vẫn mở. Mẫu thứ hai khớp đúng một đoạn: slug.
    */
   static final String[] PUBLIC_ROUTES_PATHS = {"/api/v1/routes", "/api/v1/routes/*"};
+
+  /**
+   * Danh sách tour, trang tour theo slug và các gói thuê theo giờ: công khai (NFR8 của PCAR-104),
+   * chỉ {@code GET}. Khi {@code /api/**} đóng, ba path này vẫn mở. Mẫu {@code /api/v1/tours/*} khớp
+   * đúng một đoạn: slug.
+   */
+  static final String[] PUBLIC_TRIPS_PATHS = {
+    "/api/v1/tours", "/api/v1/tours/*", "/api/v1/hourly-packages"
+  };
 
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
@@ -245,8 +283,22 @@ public class SecurityConfig {
         .requestMatchers(EXCHANGE_RATE_PATHS)
         .hasAuthority(EXCHANGE_RATE_MANAGE)
 
+        // === Tour của admin (AC18 của PCAR-104): phải đứng trước /api/** còn mở ở dưới ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_TOUR_PATHS)
+        .hasAuthority(TOUR_MANAGE)
+
+        // === Gói thuê theo giờ của admin (AC18 của PCAR-104): trước /api/** còn mở ở dưới ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_HOURLY_PACKAGE_PATHS)
+        .hasAuthority(HOURLY_HIRE_MANAGE)
+
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATHS)
+        .permitAll()
+
+        // === Tour và gói thuê theo giờ công khai (NFR8 của PCAR-104): chỉ GET, không token ===
+        .requestMatchers(HttpMethod.GET, PUBLIC_TRIPS_PATHS)
         .permitAll()
 
         // === Tài khoản đang đăng nhập ===
