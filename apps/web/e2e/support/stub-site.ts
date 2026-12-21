@@ -38,6 +38,8 @@ export const STUB_SITE_PORTS = {
   routeListSeo: portsFrom(3066),
   messageBar: portsFrom(3068),
   routesAccessibility: portsFrom(3070),
+  dayTripsSeo: portsFrom(3072),
+  dayTripsAccessibility: portsFrom(3074),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -65,6 +67,23 @@ export type StubRouteMode =
   | { kind: 'hang' }
   | { kind: 'answer'; bodyOf: (locale: string, slug: string) => unknown };
 
+/**
+ * What the stub api does with `GET /api/v1/tours?locale=` (Epic PCAR-104): hold the request with no answer, or answer
+ * the body of the locale of the request.
+ */
+export type StubTourListMode =
+  | { kind: 'hang' }
+  | { kind: 'answer'; bodyOf: (locale: string) => unknown };
+
+/**
+ * The answer of `GET /api/v1/tours?locale=` with no tour: what the stub api answers until a test sets the mode of the
+ * tours, so that the sitemap of a stub site, which reads the tours of every language, answers 200 as before Epic
+ * PCAR-104. With an upstream api, the tours of its seed instead.
+ */
+export function noTours(locale: string) {
+  return { locale, vndPerUsd: null, localesWithTours: [], tours: [] };
+}
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -72,12 +91,15 @@ export interface StubApi {
   setRouteListMode(mode: StubRouteListMode): void;
   /** The mode of `GET /api/v1/routes/{slug}?locale=` (Epic PCAR-52: the route page). */
   setRouteMode(mode: StubRouteMode): void;
+  /** The mode of `GET /api/v1/tours?locale=` (Epic PCAR-104: the list of day trips). */
+  setTourListMode(mode: StubTourListMode): void;
   close(): Promise<void>;
 }
 
 const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 const ROUTE_LIST_PATH = '/api/v1/routes';
 const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
+const TOUR_LIST_PATH = '/api/v1/tours';
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -96,7 +118,8 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
- * answer, and answers 404 for the route list until a test sets its mode.
+ * answer, answers 404 for the route list until a test sets its mode, and no tour until a test sets the mode of the
+ * tours.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -108,6 +131,7 @@ export async function startStubApi(
   let mode: StubApiMode = { kind: 'hang' };
   let routeListMode: StubRouteListMode | undefined;
   let routeMode: StubRouteMode | undefined;
+  let tourListMode: StubTourListMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -142,6 +166,12 @@ export async function startStubApi(
       else answer(response, body);
       return;
     }
+    if (url.pathname === TOUR_LIST_PATH && (tourListMode !== undefined || upstream === undefined)) {
+      const tours: StubTourListMode = tourListMode ?? { kind: 'answer', bodyOf: noTours };
+      if (tours.kind === 'hang') hold(response);
+      else answer(response, tours.bodyOf(url.searchParams.get('locale') ?? ''));
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -159,6 +189,9 @@ export async function startStubApi(
     },
     setRouteMode(next) {
       routeMode = next;
+    },
+    setTourListMode(next) {
+      tourListMode = next;
     },
     close() {
       for (const response of held) response.destroy();
