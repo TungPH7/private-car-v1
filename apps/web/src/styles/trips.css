@@ -1,0 +1,358 @@
+/* The ld-* classes of the day trip page (USR-TRIP02) and the hourly car hire page (USR-TRIP03) of Epic PCAR-104, from
+   the items "mới" of the Design System section of docs/specs/PCAR-104/design.md. Only the layouts of
+   src/app/[locale]/day-trips and src/app/[locale]/hourly-car-hire import this file, after routes.css: with inline CSS
+   (ADR-0007) the home page and the route pages do not carry it. Colours, sizes, radii and timing come from tokens.css
+   only, and this Epic adds no token; the catalogue and the markup each class expects is docs/design-system/web.md. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer components {
+  /* ---------- Itinerary rows with a time (USR-TRIP02.9–.11) ----------
+     ld-timeline of routes.css, with two kinds of row and no start or end of its own:
+       <li class="ld-timeline__item ld-timeline__item--place"> <span class="ld-timeline__time">08:30</span>
+         <img class="ld-timeline__photo" alt=""> <div> h3.ld-timeline__name, p.ld-timeline__text
+       <li class="ld-timeline__item ld-timeline__item--note">
+         <p class="ld-timeline__note"><span class="ld-timeline__time">12:00</span> · Lunch</p>
+     The time comes first in the row, so a screen reader reads it before the name. Figures of one width line the times
+     up. */
+  .ld-timeline__time {
+    color: var(--blue-text);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-label);
+    white-space: nowrap;
+  }
+
+  /* A place: the solid dot of ld-timeline__item, the time on a line of its own, then the photo and the text */
+  .ld-timeline__item--place {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .ld-timeline__item--place > .ld-timeline__time {
+    grid-column: 1 / -1;
+  }
+
+  /* The dot sits on the middle of the first line, which is the time when the row has one */
+  .ld-timeline__item--place:has(> .ld-timeline__time)::before {
+    top: calc((var(--leading-label) - var(--timeline-dot)) / 2);
+  }
+
+  /* Free text: a hollow dot, as the start of the stops of a route, and one line of text that wraps */
+  .ld-timeline__item--note::before {
+    border: 2px solid var(--blue-text);
+    background: var(--bg);
+  }
+
+  .ld-timeline__note {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body);
+  }
+
+  /* ---------- Booking card: the WhatsApp form of a tour and of the hourly car hire (USR-TRIP02.15, USR-TRIP03.14) ----------
+     A card of surface, the title, the fields in one column 16px apart, then the button 20px under the last field. A
+     page lays the fields out in a grid in its own CSS module when it needs one (USR-TRIP03.14 from 900px). */
+  .ld-booking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ld-booking__title {
+    margin: 0;
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-booking > .ld-btn {
+    margin-top: var(--space-1);
+  }
+
+  /* ---------- Field: a label above a control, and the error under it (USR-TRIP02.16–.19) ----------
+       <div class="ld-field"> label.ld-field__label, input.ld-field__control (or select), p.ld-field__error
+       <fieldset class="ld-field"> legend.ld-field__label, div.ld-choice
+       <div class="ld-field ld-field--row"> span.ld-field__label, div.ld-stepper.ld-stepper--solid
+     The error renders only when there is one, so it takes no room otherwise. */
+  .ld-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* A floating legend is not the rendered legend of its fieldset, so it lays out as the label of any other field */
+  .ld-field > legend {
+    float: inline-start;
+    width: 100%;
+    padding: 0;
+  }
+
+  /* The passengers: the label on the left, the stepper on the right, on a row as tall as --control-lg */
+  .ld-field--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-lg);
+  }
+
+  .ld-field--row > .ld-stepper {
+    margin-block-start: 0;
+  }
+
+  .ld-field__label {
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+  }
+
+  .ld-field__control {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-md);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
+  }
+
+  .ld-field__control:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* A select draws its own arrow: two halves of a chevron in ink-muted at the end of the field */
+  select.ld-field__control {
+    padding-inline-end: var(--space-10);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+      linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - var(--space-5) - var(--space-1-5)) 50%,
+      calc(100% - var(--space-5)) 50%;
+    background-repeat: no-repeat;
+    background-size: var(--space-1-5) var(--space-1-5);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* An invalid field: an edge of 2px of accent-text, a 1px border and a 1px inset shadow, so nothing moves */
+  .ld-field__control[aria-invalid='true'] {
+    border-color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+  }
+
+  .ld-field__control[aria-invalid='true']:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--accent-text),
+      var(--focus-ring);
+  }
+
+  .ld-field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-field__error svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    margin-block: calc((var(--leading-caption) - var(--icon-sm)) / 2);
+    color: var(--accent-text);
+  }
+
+  /* ---------- Choice: native radios drawn as pills (USR-TRIP02.19, USR-TRIP03.19) ----------
+       <div class="ld-choice"> <label class="ld-choice__option">
+         <input class="ld-choice__input" type="radio" name="car"> <svg aria-hidden="true"> (check) 4 seats
+     The radio covers its pill and stays focusable, so arrows change the choice as in any radio group. The chosen pill
+     has a check before its text: the choice does not rest on colour alone. */
+  .ld-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ld-choice__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-height: var(--control-md);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ld-choice__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .ld-choice__option svg {
+    display: none;
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ld-choice__option:has(.ld-choice__input:checked) {
+    border-color: var(--blue-text);
+    background: var(--blue-tint);
+    box-shadow: inset 0 0 0 1px var(--blue-text);
+    color: var(--blue-strong);
+  }
+
+  .ld-choice__option:has(.ld-choice__input:checked) svg {
+    display: block;
+  }
+
+  .ld-choice__option:has(.ld-choice__input:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-choice__option:has(.ld-choice__input:checked:focus-visible) {
+    box-shadow:
+      inset 0 0 0 1px var(--blue-text),
+      var(--focus-ring);
+  }
+
+  /* ---------- Stepper on a solid surface (USR-TRIP02.18) ----------
+     ld-stepper of components.css on the booking card: no glass behind it for liquid-sheen to light up, so its round
+     buttons are bg-alt with a line edge. */
+  .ld-stepper--solid .ld-stepper__btn {
+    border-color: var(--line);
+    background: var(--bg-alt);
+  }
+
+  /* ---------- Package card of the hourly car hire (USR-TRIP03.8–.11) ----------
+       <article class="ld-package"> h3.ld-package__title (svg clock, name)
+         <dl class="ld-package__cars"> <div class="ld-package__car"> dt.ld-price-card__head, dd.ld-price-card__vnd,
+           dd.ld-price-card__usd, dd.ld-price-card__fits, dd.ld-package__extras > p.ld-package__extra
+             (span, span.ld-package__extra-value)
+     The price of each car reuses the parts of ld-price-card of routes.css, which the same layouts import. One column of
+     cars under 600px, a line between them; two even columns from 600px, each car in a box, so a package with only a
+     4-seat price keeps the size of one column on the left. */
+  .ld-package {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ld-package__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-package__title svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ld-package__cars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .ld-package__car {
+    min-width: 0;
+  }
+
+  .ld-package__car + .ld-package__car {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .ld-package__extras {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .ld-package__extra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-2);
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-package__extra-value {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  @media (min-width: 600px) {
+    .ld-package__cars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ld-package__car,
+    .ld-package__car + .ld-package__car {
+      padding: var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+  }
+}

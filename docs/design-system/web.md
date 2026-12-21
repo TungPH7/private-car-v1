@@ -1,6 +1,6 @@
 # Design system của web: Lantern Drivers Web
 
-Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
 
 ## Files
 
@@ -10,6 +10,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
+| `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
 | `apps/web/src/components/icon.tsx` | 16 icon của Epic tuyến và giá (mục Icons). |
 | `apps/web/src/components/media-image.tsx` | Ảnh của api qua `next/image`, và ảnh giữ chỗ `ld-photo` khi chưa có ảnh (mục Image of the api, PCAR-62). |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
@@ -23,7 +24,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 - **Đơn vị.** Cỡ chữ, khoảng cách và chiều cao control tính bằng `rem` (1rem = 16px), để theo cỡ chữ người xem chọn; bo góc, viền, bóng và blur bằng `px`.
 - **CSS module cạnh component** giữ bố cục riêng của màn hình (header, hero, footer…), và dùng class `ld-*` cho phần mọi màn hình dùng chung.
 - **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó. Icon dùng chung ở `icon.tsx` (mục Icons).
-- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` lọt vào.
+- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` hay `trips.css` lọt vào; test `CSS of the route pages` chặn `trips.css` lọt vào trang tuyến.
 
 ## Themes
 
@@ -543,6 +544,101 @@ Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space
 ### Contact bar: `ld-contactbar`
 
 Thanh `nav` cố định ở đáy trang tuyến, chỉ dưới 900px: cao `--contactbar-h` cộng `env(safe-area-inset-bottom)`, nền `--surface` đặc (không kính, AC40 của PCAR-8), viền trên `--line`, `--shadow-up`. Bên trong, `ld-contactbar__row` là một hàng nút cao `--tap-min` cách `--space-2` (nút đầu `ld-btn ld-btn--primary`, các nút sau `ld-chat__btn`), cuộn ngang với `scroll-snap` (`scroll-padding-inline` bằng đệm, để nút được căn theo đệm chứ không theo mép màn hình), ẩn thanh cuộn; mép phải của hàng, không phải của thanh, mờ dần trên `--space-10`, nên nền thanh vẫn đặc và không lộ nội dung trang phía sau; đệm cuối hàng cũng `--space-10`, nên nút cuối hiện rõ khi cuộn hết, và không gì bị mờ khi hàng vừa khung. Component `apps/web/src/features/routes/components/contact-bar.tsx` (PCAR-71). Khi trang có thanh, dưới 900px `body` có đệm dưới và `:root` có `scroll-padding-bottom` bằng chiều cao thanh, để chữ cuối và phần tử đang focus không nằm sau thanh (WCAG 2.4.11).
+
+## Day trip pages: `trips.css`
+
+Các class của trang tour (USR-TRIP02) và trang thuê xe theo giờ (USR-TRIP03) của PCAR-104, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md); PCAR-107 dựng chúng. Epic này không thêm token. `layout.tsx` của `src/app/[locale]/day-trips` (Story "Danh sách tour") và của `src/app/[locale]/hourly-car-hire` (Story "Trang thuê xe theo giờ") import `routes.css` rồi `trips.css`, vì vài class ở đây dựng trên class của `routes.css` (`ld-timeline`, `ld-price-card`); layout gốc, trang chủ, trang tuyến và CSS chung không import nó. `design-system.test.ts` kiểm token, màu, thứ tự lớp, danh mục này, và tương phản của `ld-choice` khi được chọn và của lỗi `ld-field` ở cả bốn tổ hợp theme.
+
+### Itinerary rows: `ld-timeline__time`, `ld-timeline__item--place`, `ld-timeline__item--note`
+
+`ld-timeline` của `routes.css` (mục Timeline) với hai kiểu dòng, không có mốc điểm đi hay điểm đến riêng (USR-TRIP02.9–.11):
+
+- `ld-timeline__time`: giờ ở đầu dòng, 15/20 700 `--blue-text`, số cùng độ rộng (`tabular-nums`), không xuống dòng. Giờ đứng trước tên trong DOM, nên trình đọc màn hình đọc "08:30" trước.
+- `ld-timeline__item--place` (dòng Địa điểm): chấm đặc `--blue` của `ld-timeline__item`; lưới hai cột, giờ (nếu có) trải hết hàng đầu, rồi `ld-timeline__photo` và khối chữ (`ld-timeline__name` H3, `ld-timeline__text`), cách `--space-2` theo dọc và `--space-4` theo ngang. Khi dòng có giờ, chấm nằm giữa dòng giờ.
+- `ld-timeline__item--note` (dòng chữ tự do): chấm rỗng, viền 2px `--blue-text` trên `--bg`, như mốc đầu của trang tuyến; một `ld-timeline__note` (`p`, 16/26 600 `--ink`, xuống dòng được) chứa giờ, dấu "·" rồi chữ.
+
+```html
+<ol class="ld-timeline">
+  <li class="ld-timeline__item ld-timeline__item--place">
+    <span class="ld-timeline__time">08:30</span>
+    <img class="ld-timeline__photo" src="…" alt="" />
+    <div><h3 class="ld-timeline__name">Thien Mu Pagoda</h3><p class="ld-timeline__text">…</p></div>
+  </li>
+  <li class="ld-timeline__item ld-timeline__item--note">
+    <p class="ld-timeline__note"><span class="ld-timeline__time">12:00</span> · Lunch</p>
+  </li>
+</ol>
+```
+
+### Booking card: `ld-booking`
+
+Thẻ của form WhatsApp (USR-TRIP02.15, USR-TRIP03.14): `form` nền `--surface`, viền `--line`, bo `--radius-lg`, đệm `--space-5`, các phần xếp một cột cách `--space-4`. `ld-booking__title` là H3 18/24 700, đích của `aria-labelledby` của form. Nút `ld-btn ld-btn--primary ld-btn--lg ld-btn--block` là con trực tiếp, cách ô cuối `--space-5`. Trang nào cần xếp ô thành lưới (USR-TRIP03.14 từ 900px) thì làm ở CSS module của trang.
+
+### Field: `ld-field`
+
+Một ô của form trên nền đặc: nhãn trên, ô dưới, lỗi dưới cùng, cách nhau `--space-1-5`.
+
+- `ld-field` trên `div` hay `fieldset` (bỏ viền và đệm gốc). `legend` của `fieldset` nổi (`float`), nên nó xếp như nhãn của ô khác.
+- `ld-field__label`: 15/20 600 `--ink`, trên `label`, `legend` hay `span`.
+- `ld-field__control`: `input` (như `type="date"` gốc) hay `select`, cao tối thiểu `--control-md`, bo `--radius-md`, nền `--surface`, viền `--line`, chữ 15/20 `--ink`; focus bằng `--focus-ring`. `select` bỏ mũi tên gốc và vẽ mũi tên bằng hai nửa gradient `--ink-muted` ở cuối ô.
+- Lỗi: ô có `aria-invalid="true"` thì viền 2px `--accent-text` (viền 1px cộng bóng trong 1px, nên không gì xê dịch), và `aria-describedby` trỏ tới `ld-field__error`: icon `alert` `--icon-sm` `--accent-text`, chữ 13/18 600 `--ink`, như `ld-search__error`. Không có lỗi thì không render `ld-field__error`.
+- `ld-field--row`: nhãn bên trái, control bên phải, hàng cao tối thiểu `--control-lg`, cho ô Số khách; `ld-stepper` trong nó không có khoảng cách trên.
+
+```html
+<div class="ld-field">
+  <label class="ld-field__label" for="trip-date">Date (optional)</label>
+  <input class="ld-field__control" id="trip-date" type="date" aria-invalid="true" aria-describedby="trip-date-error" />
+  <p class="ld-field__error" id="trip-date-error" role="alert"><svg aria-hidden="true">…</svg>This date has passed…</p>
+</div>
+<div class="ld-field ld-field--row">
+  <span class="ld-field__label" id="trip-passengers-label">Passengers</span>
+  <div class="ld-stepper ld-stepper--solid" role="group" aria-labelledby="trip-passengers-label">…</div>
+</div>
+```
+
+### Choice: `ld-choice`
+
+Nhóm radio gốc vẽ thành viên thuốc (USR-TRIP02.19, USR-TRIP03.19), trong `fieldset.ld-field` có `legend`. `ld-choice` xếp các viên cách `--space-2`, xuống dòng khi không đủ chỗ. Mỗi `ld-choice__option` là `label` cao tối thiểu `--control-md`, bo `--radius-full`, đệm 0 `--space-4`, nền `--surface`, viền `--line`, chữ 15/20 600 `--ink`. `ld-choice__input` (radio) phủ cả viên, trong suốt, vẫn nhận focus và phím mũi tên như mọi nhóm radio. Viên được chọn: nền `--blue-tint`, viền 2px `--blue-text` (viền 1px cộng bóng trong 1px), chữ `--blue-strong`, và icon `check` `--icon-sm` hiện trước chữ, nên lựa chọn không chỉ dựa vào màu. Radio có focus bằng phím thì `--focus-ring` vẽ quanh viên.
+
+```html
+<fieldset class="ld-field">
+  <legend class="ld-field__label">Car</legend>
+  <div class="ld-choice">
+    <label class="ld-choice__option"><input class="ld-choice__input" type="radio" name="car" value="4" checked /><svg aria-hidden="true">…</svg>4 seats</label>
+    <label class="ld-choice__option"><input class="ld-choice__input" type="radio" name="car" value="7" /><svg aria-hidden="true">…</svg>7 seats</label>
+  </div>
+</fieldset>
+```
+
+### Stepper on a solid surface: `ld-stepper--solid`
+
+`ld-stepper` (mục Message bar) trên nền đặc của `ld-booking` (USR-TRIP02.18): nút tròn nền `--bg-alt` viền `--line` thay cho `--liquid-sheen` và `--rim-low`, vì không có kính phía sau để sáng lên. Cỡ, vùng bấm và `aria-disabled` giữ như `ld-stepper`.
+
+### Package card: `ld-package`
+
+Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surface`, viền `--line`, bo `--radius-lg`, đệm `--space-5`.
+
+- `ld-package__title`: H3 18/24 700 `--ink`, icon `clock` `--icon-sm` ở đầu.
+- `ld-package__cars`: `dl`, mỗi loại xe có giá một `ld-package__car` (`div`). Dưới 600px một cột, các xe ngăn bằng vạch `--line`; từ 600px hai cột đều nhau, mỗi xe trong một ô viền `--line` bo `--radius-md` đệm `--space-4`, nên gói chỉ có xe 4 chỗ giữ cỡ một cột bên trái.
+- Giá của mỗi xe dùng lại các phần của `ld-price-card` (mục Price card): `ld-price-card__head` (`dt`), `ld-price-card__vnd`, `ld-price-card__usd`, `ld-price-card__fits` (`dd`).
+- `ld-package__extras` (`dd`): giá vượt giờ và vượt km, trên vạch `--line`; mỗi `ld-package__extra` một dòng body-sm, nhãn `--ink-muted` và `ld-package__extra-value` `--ink` 600. Không có giá vượt nào thì không render nó.
+
+```html
+<article class="ld-package">
+  <h3 class="ld-package__title"><svg aria-hidden="true">…</svg>4 hours · up to 50 km</h3>
+  <dl class="ld-package__cars">
+    <div class="ld-package__car">
+      <dt class="ld-price-card__head"><svg aria-hidden="true">…</svg>4 seats</dt>
+      <dd class="ld-price-card__vnd">₫800,000</dd>
+      <dd class="ld-price-card__usd" aria-label="about 31 US dollars">~$31</dd>
+      <dd class="ld-price-card__fits"><svg aria-hidden="true">…</svg>Fits up to 3 passengers</dd>
+      <dd class="ld-package__extras">
+        <p class="ld-package__extra"><span>Extra hour</span><span class="ld-package__extra-value">₫150,000 (~$6)</span></p>
+      </dd>
+    </div>
+  </dl>
+</article>
+```
 
 ## Not yet in the design system
 
