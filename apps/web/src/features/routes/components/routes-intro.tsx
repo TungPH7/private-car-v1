@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import styles from './routes-intro.module.css';
 
 /** The highlighted words of the H1, which each language marks with `<accent>`: blue, on one line, underlined. */
-function Accent(chunks: ReactNode) {
+export function Accent(chunks: ReactNode) {
   return (
     <span className={styles.accent}>
       {chunks}
@@ -18,7 +18,7 @@ function Accent(chunks: ReactNode) {
 }
 
 /** A place where the H1 may break, in Japanese and Chinese, which have no spaces between their words. */
-function WordBreak() {
+export function WordBreak() {
   return <wbr />;
 }
 

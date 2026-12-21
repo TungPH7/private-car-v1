@@ -19,7 +19,7 @@ export const ROUTE_CARD_SIZES =
  * How the image of the card at an index loads (SEO section of the SPEC of PCAR-52, USR-ROUT01, Core Web Vitals): the
  * first one, the LCP of the page, first with `fetchpriority="high"`; the second at once; from the third one on, lazily.
  */
-function imageLoadingAt(index: number): RouteCardImageLoading {
+export function imageLoadingAt(index: number): RouteCardImageLoading {
   if (index === 0) return 'priority';
   return index === 1 ? 'eager' : 'lazy';
 }
