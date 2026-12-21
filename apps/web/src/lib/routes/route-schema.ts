@@ -128,16 +128,21 @@ const positiveInteger = z.number().int().positive();
 const localeSchema = z.enum(locales);
 const slugSchema = z.string().refine(isRouteSlug);
 
-const imageRefSchema = z.object({
+/** An image of the contract; the day trips of Epic PCAR-104 reuse it. */
+export const imageRefSchema = z.object({
   key: z.string().regex(IMAGE_KEY_PATTERN),
   width: positiveInteger,
   height: positiveInteger,
 });
 
-const routePriceSchema = z.object({
+/** The price of one car; the day trips of Epic PCAR-104 reuse it. */
+export const routePriceSchema = z.object({
   vehicleType: z.enum(vehicleTypes),
   vnd: positiveInteger,
 });
+
+/** A published version of a page by its slug in that language; the day trips of Epic PCAR-104 reuse it. */
+export const localizedSlugSchema = z.object({ locale: localeSchema, slug: slugSchema });
 
 const placeRefSchema = z.object({
   id: z.string(),
@@ -156,7 +161,7 @@ const routeSummaryShape = {
   durationMinutes: positiveInteger,
   prices: z.array(routePriceSchema).min(1),
   coverImage: imageRefSchema.nullable(),
-  alternates: z.array(z.object({ locale: localeSchema, slug: slugSchema })),
+  alternates: z.array(localizedSlugSchema),
 };
 
 const routeDetailSchema = z.object({

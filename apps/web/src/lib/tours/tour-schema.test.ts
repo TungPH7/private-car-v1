@@ -1,0 +1,104 @@
+// @vitest-environment node
+import { describe, expect, test } from 'vitest';
+
+import { isTourSlug, TOURS_API_PATH, tourListResponseSchema } from '~/lib/tours/tour-schema';
+
+// Epic PCAR-104. The public day trips of the api as the web reads them (API Contract "Tour công khai" of the plan):
+// `GET /api/v1/tours?locale=`. The response is data from outside the web: the schema checks its shape, and a response
+// of another shape counts as an error of the api, so the page keeps its last good list (NFR3).
+
+// A made-up image: 32 lowercase hex digits, as the api stores them.
+const COVER_IMAGE_HEX = '0123456789abcdef0123456789abcdef';
+
+const hueCityTour = {
+  id: '0193b1e2-7c4a-7000-8000-000000000501',
+  slug: 'hue-city-tour-3-diem',
+  name: 'Huế City Tour – 3 điểm',
+  startPlace: { id: '0193b1e2-7c4a-7000-8000-000000000401', name: 'Huế' },
+  durationMinutes: 480,
+  prices: [
+    { vehicleType: 'seat-4', vnd: 700_000 },
+    { vehicleType: 'seat-7', vnd: 800_000 },
+  ],
+  coverImage: { key: COVER_IMAGE_HEX, width: 2048, height: 1365 },
+  alternates: [
+    { locale: 'en', slug: 'hue-city-tour-3-sites' },
+    { locale: 'vi', slug: 'hue-city-tour-3-diem' },
+  ],
+};
+
+const listResponse = {
+  locale: 'vi',
+  vndPerUsd: 26_000,
+  localesWithTours: ['en', 'vi'],
+  tours: [hueCityTour],
+};
+
+describe('tourListResponseSchema', () => {
+  test('reads the list of the API Contract as it is', () => {
+    expect(tourListResponseSchema.parse(listResponse)).toEqual(listResponse);
+  });
+
+  test('reads a list with no exchange rate, no tour and a tour with no cover', () => {
+    const empty = { locale: 'ko', vndPerUsd: null, localesWithTours: [], tours: [] };
+    const noCover = { ...listResponse, tours: [{ ...hueCityTour, coverImage: null }] };
+
+    expect(tourListResponseSchema.parse(empty)).toEqual(empty);
+    expect(tourListResponseSchema.parse(noCover)).toEqual(noCover);
+  });
+
+  test('drops the fields the contract does not have', () => {
+    const parsed = tourListResponseSchema.parse({
+      ...listResponse,
+      extra: true,
+      tours: [{ ...hueCityTour, version: 3 }],
+    });
+
+    expect(parsed).toEqual(listResponse);
+  });
+
+  test.each([
+    ['a language the web does not have', { locale: 'de' }],
+    ['a tour with no price', { tours: [{ ...hueCityTour, prices: [] }] }],
+    [
+      'a price of an unknown car',
+      { tours: [{ ...hueCityTour, prices: [{ vehicleType: 'seat-16', vnd: 1 }] }] },
+    ],
+    [
+      'a price that is not a whole number',
+      { tours: [{ ...hueCityTour, prices: [{ vehicleType: 'seat-4', vnd: 1.5 }] }] },
+    ],
+    ['a slug with a capital letter', { tours: [{ ...hueCityTour, slug: 'Hue-tour' }] }],
+    ['a duration of 0 minutes', { tours: [{ ...hueCityTour, durationMinutes: 0 }] }],
+    ['a start place with no name', { tours: [{ ...hueCityTour, startPlace: { id: 'x' } }] }],
+    [
+      'an image key that is not 32 hex digits',
+      { tours: [{ ...hueCityTour, coverImage: { key: '../x', width: 10, height: 10 } }] },
+    ],
+    [
+      'an alternate in an unknown language',
+      { tours: [{ ...hueCityTour, alternates: [{ locale: 'de', slug: 'hue' }] }] },
+    ],
+    ['a missing list of languages with tours', { localesWithTours: undefined }],
+    ['an exchange rate of 0', { vndPerUsd: 0 }],
+  ])('refuses %s', (_case, change) => {
+    expect(tourListResponseSchema.safeParse({ ...listResponse, ...change }).success).toBe(false);
+  });
+});
+
+describe('isTourSlug', () => {
+  test('takes the slugs of the SEO section of the SPEC', () => {
+    expect(isTourSlug('hue-city-tour-3-sites')).toBe(true);
+    expect(isTourSlug('da-nang-marble-mountains-tour')).toBe(true);
+  });
+
+  test('refuses a slug the api answers 400 to: other characters, or more than 100 of them', () => {
+    expect(isTourSlug('hue--tour')).toBe(false);
+    expect(isTourSlug('huế-tour')).toBe(false);
+    expect(isTourSlug('a'.repeat(101))).toBe(false);
+  });
+});
+
+test('the path of the public day trips is the one of the API Contract', () => {
+  expect(TOURS_API_PATH).toBe('/api/v1/tours');
+});
