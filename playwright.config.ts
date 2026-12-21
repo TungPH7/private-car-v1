@@ -60,7 +60,11 @@ const LOCAL_TAG = /(^|[\s'"`[,(])@local\b/m;
 const localTests = [...open.map(([, app]) => `${app.path}/e2e`), 'e2e'].flatMap(specs).some((file) => LOCAL_TAG.test(readFileSync(file, 'utf8')));
 
 const projects: Project[] = open.flatMap(([name, app], i) => projectsOf(name, `${app.path}/e2e`, app, remoteUrl(name, i === 0)));
-if (open.length > 0) projects.push(...projectsOf('shared', 'e2e', open[0][1], remoteUrl(open[0][0], true)));
+// The tests in e2e/ go through several apps and save on the one api the apps started here share: a route added, the order
+// of the routes, a slug, a place. Two files at once break each other, as when e2e/route-edit.spec.ts adds a route while
+// e2e/route-order.spec.ts saves the order, which the api then refuses with 409 (PCAR-106). So their project runs one
+// file at a time, while the projects of the apps keep their workers.
+if (open.length > 0) projects.push(...projectsOf('shared', 'e2e', open[0][1], remoteUrl(open[0][0], true)).map((project) => ({ ...project, workers: 1 })));
 
 export default defineConfig({
   fullyParallel: true,

@@ -14,8 +14,9 @@ import { test } from "../apps/web/e2e/support/fixtures";
 // run it on its own, not next to those. The admin speaks English here, so the names of its rows are those of the cards
 // of /en/routes.
 //
-// Other E2E write routes and places in the same database while a full run goes on, and may add a route, rename one or
-// move one to the top. So the test counts only its own two routes, the first two of the seed: it finds their rows by
+// The files of e2e/ run one at a time (the project shared of playwright.config.ts): e2e/route-edit.spec.ts adds a route
+// and saves the order too, and the api refuses an order whose routes differ from its own with 409 (PCAR-106). Earlier
+// runs leave their routes, so the test counts only its own two routes, the first two of the seed: it finds their rows by
 // the id in their link, never by a name another route may share, and reads on the web only the order of those two.
 
 const WEB_DEADLINE_MS = 30_000;
