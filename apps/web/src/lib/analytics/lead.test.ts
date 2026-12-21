@@ -80,6 +80,17 @@ describe('trackLead', () => {
     },
   );
 
+  it.each(['day_trips_empty', 'day_trips_cta'] as const)(
+    'Epic PCAR-104 names %s, a place of the chat buttons of the list of day trips (USR-TRIP01.12, .13)',
+    (location) => {
+      const tag = startedTag();
+
+      trackLead('whatsapp', location, tag);
+
+      expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: location });
+    },
+  );
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

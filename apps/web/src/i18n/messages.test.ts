@@ -64,6 +64,8 @@ const SAMPLE_VALUES = {
   pickup: '15/12/2026 08:00',
   passengers: '2',
   details: 'Hue → Hoi An, 2 passengers',
+  // The cards of the day trips (Epic PCAR-104): the start city of a tour.
+  city: 'City name',
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };

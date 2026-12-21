@@ -1,4 +1,16 @@
 {
+  "DayTrips": {
+    "metaTitle": "Private day trips: Hue, Da Nang, Hoi An",
+    "metaDescription": "Private day trips from Hue, Da Nang and Hoi An by car and driver. Fixed price per car in 4- or 7-seat cars, with itineraries. Message us to book your day tour.",
+    "eyebrow": "Day trips",
+    "title": "Private day trips in <accent>Central Vietnam</accent>",
+    "lead": "Day trips from Hue, Da Nang and Hoi An with a local driver: a fixed price per car, in a 4-seat or 7-seat car. Choose a trip to see its itinerary and what the price includes.",
+    "startAndDuration": "From {city} · ≈ {duration}",
+    "emptyTitle": "No day trips yet",
+    "emptyText": "Day trips are coming soon. Message us with where you want to go.",
+    "ctaTitle": "Can't find your day trip?",
+    "ctaText": "Message us with where you want to go."
+  },
   "Home": {
     "metaTitle": "Private car with driver in Central Vietnam",
     "metaDescription": "Private car with driver in Central Vietnam: Da Nang, Hoi An, Hue. Airport transfers, Hai Van Pass, day trips, fixed price per car. Chat with us to book.",

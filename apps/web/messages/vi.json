@@ -1,4 +1,16 @@
 {
+  "DayTrips": {
+    "metaTitle": "Tour trong ngày: Huế, Đà Nẵng, Hội An",
+    "metaDescription": "Tour riêng trong ngày từ Huế, Đà Nẵng và Hội An bằng xe có tài xế. Giá cố định theo xe 4 chỗ hoặc 7 chỗ, có lịch trình. Nhắn tin để đặt tour trong ngày.",
+    "eyebrow": "Tour trong ngày",
+    "title": "Tour riêng trong ngày ở <accent>miền Trung</accent> Việt Nam",
+    "lead": "Tour trong ngày từ Huế, Đà Nẵng và Hội An với tài xế địa phương: giá cố định theo xe, xe 4 chỗ hoặc 7 chỗ. Chọn một tour để xem lịch trình và giá gồm những gì.",
+    "startAndDuration": "Từ {city} · ≈ {duration}",
+    "emptyTitle": "Chưa có tour nào",
+    "emptyText": "Các tour sẽ sớm có. Hãy nhắn cho chúng tôi nơi bạn muốn đi.",
+    "ctaTitle": "Chưa thấy tour bạn cần?",
+    "ctaText": "Nhắn cho chúng tôi nơi bạn muốn đến."
+  },
   "Home": {
     "metaTitle": "Thuê xe riêng có tài xế ở miền Trung",
     "metaDescription": "Thuê xe riêng có tài xế miền Trung: Đà Nẵng, Hội An, Huế. Đón tiễn sân bay, đèo Hải Vân, tour trong ngày, xe 4, 7 chỗ, giá cố định theo xe. Nhắn tin để đặt xe.",
