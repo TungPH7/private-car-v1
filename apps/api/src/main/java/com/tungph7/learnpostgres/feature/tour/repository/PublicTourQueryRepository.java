@@ -1,0 +1,192 @@
+package com.tungph7.learnpostgres.feature.tour.repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.ImageRef;
+import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.LocalizedSlug;
+import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.RoutePrice;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.PlaceName;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.TourSummary;
+
+/**
+ * Đọc công khai của tour (V23) bằng SQL, không nạp entity (mục "Code của api" của plan PCAR-104):
+ * vài truy vấn có index, trả record DTO của API Contract "Tour công khai", theo mẫu {@code
+ * PublicRouteQueryRepository}. Không đọc trường nào của admin: {@code version}, cột audit, bản
+ * Nháp, tour Ẩn.
+ *
+ * <p><b>Tour hiện ở ngôn ngữ L:</b> {@code is_visible}, bản dịch L {@code PUBLISHED}, và ít nhất
+ * một dòng {@code tour_prices}.
+ */
+@Repository
+public class PublicTourQueryRepository {
+
+  /** Tên địa điểm thay khi chưa có bản dịch ở ngôn ngữ của request. */
+  private static final String ENGLISH = "en";
+
+  private final JdbcClient jdbc;
+
+  public PublicTourQueryRepository(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  /** {@code code} có trong {@code app.locales}, đúng chữ thường như ở đó. */
+  public boolean localeExists(String code) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM app.locales WHERE code = :code)")
+        .param("code", code)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Số đồng cho 1 USD; trống khi admin chưa đặt tỷ giá. */
+  public Optional<Integer> vndPerUsd() {
+    return jdbc.sql(
+            """
+            SELECT vnd_per_usd
+            FROM app.usd_exchange_rate
+            WHERE id = 1 AND vnd_per_usd IS NOT NULL
+            """)
+        .query(Integer.class)
+        .optional();
+  }
+
+  /** Ngôn ngữ có ít nhất một tour hiện, theo {@code position} của {@code app.locales}. */
+  public List<String> localesWithTours() {
+    return jdbc.sql(
+            """
+            SELECT l.code
+            FROM app.locales l
+            WHERE EXISTS (
+                SELECT 1
+                FROM app.tour_translations t
+                JOIN app.tours r ON r.id = t.tour_id
+                WHERE t.locale = l.code
+                  AND t.status = 'PUBLISHED'
+                  AND r.is_visible
+                  AND EXISTS (SELECT 1 FROM app.tour_prices p WHERE p.tour_id = r.id))
+            ORDER BY l.position
+            """)
+        .query(String.class)
+        .list();
+  }
+
+  /**
+   * Tour hiện ở ngôn ngữ {@code locale}, theo {@code position} của tour. Tên thành phố xuất phát ở
+   * ngôn ngữ đó, hay tên tiếng Anh khi chưa có bản dịch đó.
+   */
+  public List<TourSummary> visibleTours(String locale) {
+    List<TourRow> rows =
+        jdbc.sql(
+                """
+                SELECT r.id, t.slug, t.name, r.duration_minutes,
+                       sp.id AS start_id, coalesce(sl.name, se.name) AS start_name,
+                       i.storage_key AS cover_key, i.width AS cover_width, i.height AS cover_height
+                FROM app.tours r
+                JOIN app.tour_translations t ON t.tour_id = r.id AND t.locale = :locale
+                JOIN app.places sp ON sp.id = r.start_place_id
+                LEFT JOIN app.place_translations sl ON sl.place_id = sp.id AND sl.locale = :locale
+                LEFT JOIN app.place_translations se ON se.place_id = sp.id AND se.locale = :english
+                LEFT JOIN app.images i ON i.id = r.cover_image_id
+                WHERE r.is_visible
+                  AND t.status = 'PUBLISHED'
+                  AND EXISTS (SELECT 1 FROM app.tour_prices p WHERE p.tour_id = r.id)
+                ORDER BY r.position
+                """)
+            .param("locale", locale)
+            .param("english", ENGLISH)
+            .query(PublicTourQueryRepository::tourRow)
+            .list();
+    if (rows.isEmpty()) {
+      return List.of();
+    }
+    List<UUID> ids = rows.stream().map(TourRow::id).toList();
+    Map<UUID, List<RoutePrice>> prices = pricesOf(ids);
+    Map<UUID, List<LocalizedSlug>> alternates = alternatesOf(ids);
+    return rows.stream()
+        .map(
+            row ->
+                new TourSummary(
+                    row.id(),
+                    row.slug(),
+                    row.name(),
+                    row.startPlace(),
+                    row.durationMinutes(),
+                    prices.getOrDefault(row.id(), List.of()),
+                    row.coverImage(),
+                    alternates.getOrDefault(row.id(), List.of())))
+        .toList();
+  }
+
+  /** Giá của các tour, theo {@code position} của loại xe. */
+  private Map<UUID, List<RoutePrice>> pricesOf(List<UUID> tourIds) {
+    Map<UUID, List<RoutePrice>> prices = new HashMap<>();
+    jdbc.sql(
+            """
+            SELECT p.tour_id, p.vehicle_type, p.price_vnd
+            FROM app.tour_prices p
+            JOIN app.vehicle_types v ON v.code = p.vehicle_type
+            WHERE p.tour_id IN (:ids)
+            ORDER BY v.position
+            """)
+        .param("ids", tourIds)
+        .query(
+            (ResultSet rs) -> {
+              prices
+                  .computeIfAbsent(rs.getObject("tour_id", UUID.class), id -> new ArrayList<>())
+                  .add(new RoutePrice(rs.getString("vehicle_type"), rs.getInt("price_vnd")));
+            });
+    return prices;
+  }
+
+  /** Slug của mọi bản Đã đăng của các tour, theo {@code position} của ngôn ngữ. */
+  private Map<UUID, List<LocalizedSlug>> alternatesOf(List<UUID> tourIds) {
+    Map<UUID, List<LocalizedSlug>> alternates = new HashMap<>();
+    jdbc.sql(
+            """
+            SELECT t.tour_id, t.locale, t.slug
+            FROM app.tour_translations t
+            JOIN app.locales l ON l.code = t.locale
+            WHERE t.tour_id IN (:ids) AND t.status = 'PUBLISHED'
+            ORDER BY l.position
+            """)
+        .param("ids", tourIds)
+        .query(
+            (ResultSet rs) -> {
+              alternates
+                  .computeIfAbsent(rs.getObject("tour_id", UUID.class), id -> new ArrayList<>())
+                  .add(new LocalizedSlug(rs.getString("locale"), rs.getString("slug")));
+            });
+    return alternates;
+  }
+
+  private static TourRow tourRow(ResultSet rs, int rowNum) throws SQLException {
+    String coverKey = rs.getString("cover_key");
+    return new TourRow(
+        rs.getObject("id", UUID.class),
+        rs.getString("slug"),
+        rs.getString("name"),
+        new PlaceName(rs.getObject("start_id", UUID.class), rs.getString("start_name")),
+        rs.getInt("duration_minutes"),
+        coverKey == null
+            ? null
+            : new ImageRef(coverKey, rs.getInt("cover_width"), rs.getInt("cover_height")));
+  }
+
+  /** Một dòng của truy vấn tour, trước khi có giá và các bản dịch. */
+  private record TourRow(
+      UUID id,
+      String slug,
+      String name,
+      PlaceName startPlace,
+      int durationMinutes,
+      ImageRef coverImage) {}
+}
