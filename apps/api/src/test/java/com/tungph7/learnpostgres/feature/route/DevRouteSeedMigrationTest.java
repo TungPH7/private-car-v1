@@ -43,6 +43,12 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
   private static final String DEV_SEED = "classpath:db/seed/dev";
   private static final String SEED_SCRIPT = "R__seed_dev_routes.sql";
 
+  /**
+   * Đầu chung của id cố định của seed; chữ số tiếp theo là loại dòng: 1 địa điểm, 2 tuyến, 3 ảnh.
+   * Seed tour dùng 4 tới 8, nên các test ở đây chỉ đếm dòng của seed tuyến.
+   */
+  private static final String ROUTE_SEED_IDS = "01970000-0000-7000-8000-000000000";
+
   private static final UUID DA_NANG = UUID.fromString("01970000-0000-7000-8000-000000000101");
   private static final UUID DA_NANG_TO_HOI_AN =
       UUID.fromString("01970000-0000-7000-8000-000000000201");
@@ -168,7 +174,7 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
-  @DisplayName("Với location seed của dev: seed tuyến chạy, sau seed kênh liên hệ")
+  @DisplayName("Với location seed của dev: seed tuyến chạy, sau seed kênh liên hệ, trước seed tour")
   void migrate_withTheDevLocation_runsTheRouteSeed() throws SQLException {
     withFreshDatabase(
         database -> {
@@ -181,7 +187,7 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                   result.migrations.stream()
                       .map(migration -> migration.description.toLowerCase(Locale.ROOT))
                       .toList())
-              .containsExactly("seed dev contact channels", "seed dev routes");
+              .containsExactly("seed dev contact channels", "seed dev routes", "seed dev tours");
         });
   }
 
@@ -207,6 +213,7 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                                           WHERE a.place_id = p.id AND a.description IS NOT NULL)
                       FROM app.places p
                       JOIN app.place_translations t ON t.place_id = p.id AND t.locale = 'en'
+                      WHERE p.id::text LIKE '01970000-0000-7000-8000-0000000001%'
                       ORDER BY p.id
                       """))
               .containsExactly(
@@ -221,7 +228,9 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                   lines(
                       jdbc,
                       "SELECT name FROM app.place_translations WHERE locale = 'vi'"
-                          + " ORDER BY place_id"))
+                          + " AND place_id::text LIKE '"
+                          + ROUTE_SEED_IDS
+                          + "1%' ORDER BY place_id"))
               .containsExactly(
                   "Đà Nẵng",
                   "Hội An",
@@ -497,8 +506,8 @@ ORDER BY r.position, s.position
 
   @Test
   @DisplayName(
-      "Ảnh thử: 9 dòng đã gắn với key cố định; mỗi dòng có file JPEG ≤ 50 KB đúng cỡ, rộng, cao;"
-          + " không file thừa")
+      "Ảnh thử: 9 dòng của tuyến đã gắn với key cố định; mỗi dòng có file JPEG ≤ 50 KB đúng cỡ,"
+          + " rộng, cao; không file nào thừa, kể cả ảnh của seed tour")
   void seed_givesAttachedImagesThatMatchTheirFiles() throws SQLException {
     withSeededDatabase(
         jdbc -> {
@@ -507,7 +516,9 @@ ORDER BY r.position, s.position
                       """
                       SELECT storage_key, width, height, byte_size,
                              attached_at IS NOT NULL AS attached, retired_at IS NULL AS in_use
-                      FROM app.images ORDER BY storage_key
+                      FROM app.images
+                      WHERE id::text LIKE '01970000-0000-7000-8000-0000000003%'
+                      ORDER BY storage_key
                       """)
                   .query()
                   .listOfRows();
@@ -515,7 +526,8 @@ ORDER BY r.position, s.position
 
           assertThat(images).hasSize(9);
           assertThat(Arrays.stream(files).map(Resource::getFilename).sorted().toList())
-              .isEqualTo(images.stream().map(row -> row.get("storage_key") + ".jpg").toList());
+              .isEqualTo(
+                  lines(jdbc, "SELECT storage_key || '.jpg' FROM app.images ORDER BY storage_key"));
           for (Map<String, Object> image : images) {
             byte[] bytes = bytesOf(DEV_SEED_IMAGES + image.get("storage_key") + ".jpg");
             BufferedImage decoded = decode(bytes);
@@ -648,7 +660,11 @@ ORDER BY r.position, s.position
                       .query(String.class)
                       .single())
               .isEqualTo((hiddenPosition + 1) + " false 6 2");
-          assertThat(jdbc.sql("SELECT count(*) FROM app.images").query(Long.class).single())
+          assertThat(
+                  jdbc.sql("SELECT count(*) FROM app.images WHERE id::text LIKE ?")
+                      .param(ROUTE_SEED_IDS + "3%")
+                      .query(Long.class)
+                      .single())
               .isEqualTo(9L);
         });
   }
