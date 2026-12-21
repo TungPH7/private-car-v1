@@ -38,3 +38,25 @@ describe('Icon of PCAR-52', () => {
     expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
   });
 });
+
+// The icons of the new pages of PCAR-104 (design.md, Design System, app admin): the sidebar items "Tour trong ngày"
+// (compass) and "Thuê theo giờ" (clock); clock also draws the state with no package yet (ADM-TRIP03).
+describe('Icon of PCAR-104', () => {
+  it.each(['compass', 'clock'] as const)('draws %s on the same 24px stroke grid', (name) => {
+    const { container } = render(<Icon name={name} />);
+    const svg = container.querySelector('svg');
+
+    expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+    expect(svg).toHaveAttribute('stroke', 'currentColor');
+    expect(svg?.querySelectorAll('path').length).toBeGreaterThan(1);
+  });
+
+  it('draws compass and clock as two different shapes', () => {
+    const paths = (name: 'compass' | 'clock') =>
+      [...render(<Icon name={name} />).container.querySelectorAll('path')].map((path) =>
+        path.getAttribute('d'),
+      );
+
+    expect(paths('compass')).not.toEqual(paths('clock'));
+  });
+});
