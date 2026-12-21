@@ -62,10 +62,11 @@ export function formatPrice(
 }
 
 /**
- * The duration of a route in hours and minutes of the language, as `≈ 3 giờ` or `≈ 2 giờ 30 phút`: each unit in its
- * long form, joined as a list of units, both from the CLDR data of `Intl`. A part that is 0 is left out.
+ * A duration in hours and minutes of the language, with no prefix, as `3 giờ` or `2 giờ 30 phút`: each unit in its long
+ * form, joined as a list of units, both from the CLDR data of `Intl`. A part that is 0 is left out. The card of a day
+ * trip (Epic PCAR-104) writes the `≈` in its own message.
  */
-export function formatDuration(format: RouteFormatter, totalMinutes: number): string {
+export function formatHoursAndMinutes(format: RouteFormatter, totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
   const minutes = totalMinutes % MINUTES_PER_HOUR;
   const parts: string[] = [];
@@ -74,7 +75,12 @@ export function formatDuration(format: RouteFormatter, totalMinutes: number): st
   if (minutes > 0 || hours === 0) {
     parts.push(format.number(minutes, { style: 'unit', unit: 'minute', unitDisplay: 'long' }));
   }
-  return `${APPROX_DURATION_PREFIX}${format.list(parts, { type: 'unit', style: 'narrow' })}`;
+  return format.list(parts, { type: 'unit', style: 'narrow' });
+}
+
+/** The duration of a route in hours and minutes of the language, approximate, as `≈ 3 giờ` or `≈ 2 giờ 30 phút`. */
+export function formatDuration(format: RouteFormatter, totalMinutes: number): string {
+  return `${APPROX_DURATION_PREFIX}${formatHoursAndMinutes(format, totalMinutes)}`;
 }
 
 /** The distance of a route in kilometres of the language, as `120 km` in English or `1.250 km` in Vietnamese. */
