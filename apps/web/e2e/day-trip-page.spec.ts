@@ -232,6 +232,52 @@ test.describe('the page of a tour on the seed @local', () => {
     expect((await animationOf()).animationName).toBe('none');
   });
 
+  for (const locale of ['en', 'ko', 'zh', 'ja']) {
+    test(`AC5 on /${locale}, the dashed line runs along the itinerary, and the dot of a free text sits on its line`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/day-trips/hue-dmz-tour`);
+
+      const { lineHeight, listHeight, dots } = await page
+        .locator('ol.ld-timeline')
+        .evaluate((list) => ({
+          listHeight: list.getBoundingClientRect().height,
+          lineHeight: parseFloat(getComputedStyle(list, '::before').height),
+          dots: Array.from(list.querySelectorAll('.ld-timeline__item--note'), (row) => {
+            const dot = getComputedStyle(row, '::before');
+            const text = getComputedStyle(row.firstElementChild!);
+            return {
+              dot: parseFloat(dot.top) + parseFloat(dot.height) / 2,
+              text: parseFloat(text.lineHeight) / 2,
+            };
+          }),
+        }));
+
+      expect(lineHeight).toBeGreaterThan(listHeight - 40);
+      expect(dots).toHaveLength(3);
+      for (const { dot, text } of dots) expect(Math.abs(dot - text)).toBeLessThanOrEqual(1);
+    });
+  }
+
+  for (const locale of ['en', 'ja']) {
+    test(`AC4 on /${locale}, the mark of each line of the lists sits on the middle of its line`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/day-trips/hue-dmz-tour`);
+
+      const offsets = await page.locator('.ld-checklist__item').evaluateAll((items) =>
+        items.map((item) => {
+          const mark = item.querySelector('svg')!.getBoundingClientRect();
+          const line = parseFloat(getComputedStyle(item).lineHeight);
+          return mark.top + mark.height / 2 - (item.getBoundingClientRect().top + line / 2);
+        }),
+      );
+
+      expect(offsets).toHaveLength(5);
+      for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+    });
+  }
+
   for (const width of [320, 390, 600, 900, 1440]) {
     test(`AC13 at ${width} px, the page does not scroll sideways`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

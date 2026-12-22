@@ -321,6 +321,17 @@
     list-style: none;
   }
 
+  /* The height of a line of body text as a length, which places a mark beside its first line. In Korean, Japanese and
+     Chinese --leading-body is a multiple of the font size (base.css), which a calc() with a length refuses. */
+  .ld-checklist__item,
+  .ld-timeline {
+    --body-line: var(--leading-body);
+  }
+
+  :is(.ld-checklist__item, .ld-timeline):is(:lang(ko), :lang(ja), :lang(zh)) {
+    --body-line: calc(var(--text-body) * var(--leading-body));
+  }
+
   .ld-checklist__item {
     display: flex;
     align-items: flex-start;
@@ -333,7 +344,7 @@
     flex: none;
     width: var(--icon-md);
     height: var(--icon-md);
-    margin-top: calc((var(--leading-body) - var(--icon-md)) / 2);
+    margin-top: calc((var(--body-line) - var(--icon-md)) / 2);
     color: var(--blue-text);
   }
 
@@ -448,8 +459,8 @@
   .ld-timeline::before {
     content: '';
     position: absolute;
-    top: calc(var(--leading-body) / 2);
-    bottom: calc(var(--leading-body) / 2);
+    top: calc(var(--body-line) / 2);
+    bottom: calc(var(--body-line) / 2);
     left: calc(var(--timeline-dot) / 2 - 1px);
     width: 2px;
     background: repeating-linear-gradient(to bottom, var(--blue-text) 0 2px, transparent 2px 10px);
@@ -467,7 +478,7 @@
   .ld-timeline__item::before {
     content: '';
     position: absolute;
-    top: calc((var(--leading-body) - var(--timeline-dot)) / 2);
+    top: calc((var(--body-line) - var(--timeline-dot)) / 2);
     left: 0;
     width: var(--timeline-dot);
     height: var(--timeline-dot);
