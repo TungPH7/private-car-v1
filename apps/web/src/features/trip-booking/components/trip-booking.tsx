@@ -1,9 +1,13 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+
 import { type Locale } from '~/config/i18n';
 import { TripBookingForm } from '~/features/trip-booking/components/trip-booking-form';
 import {
   type TripOption,
   type TripSummaryMessages,
 } from '~/features/trip-booking/model/build-trip-message';
+import { tripBookingClientMessages } from '~/i18n/client-messages';
 import { type LeadLocation } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
@@ -33,21 +37,24 @@ export interface TripBookingProps {
  * page of the hourly car hire uses too (USR-TRIP03.14): a server component. It reads the brand and the WhatsApp channel
  * of the configuration from the cache of the web; `buildContactLinks()` has checked the number (E.164) and put it in the
  * fixed pattern https://wa.me/<number>. With no valid number it renders nothing, and the page keeps its chat buttons
- * (AC7). The form gets the strings of the English summary line on every page but /en (AC6).
+ * (AC7). The form gets the strings of the English summary line on every page but /en (AC6), and its own strings from a
+ * provider around it, so the pages with no form do not load them.
  */
 export async function TripBooking({ locale, ...form }: TripBookingProps) {
-  const settings = await getSiteSettings();
+  const [settings, messages] = await Promise.all([getSiteSettings(), getMessages({ locale })]);
   const whatsApp = buildContactLinks(settings.contactChannels).find(
     (link) => link.channel === 'whatsapp',
   );
   if (!whatsApp) return null;
 
   return (
-    <TripBookingForm
-      {...form}
-      whatsAppHref={whatsApp.href}
-      brandName={settings.brandName}
-      {...(locale === SUMMARY_LOCALE ? {} : { summaryMessages: ENGLISH_SUMMARY })}
-    />
+    <NextIntlClientProvider locale={locale} messages={tripBookingClientMessages(messages)}>
+      <TripBookingForm
+        {...form}
+        whatsAppHref={whatsApp.href}
+        brandName={settings.brandName}
+        {...(locale === SUMMARY_LOCALE ? {} : { summaryMessages: ENGLISH_SUMMARY })}
+      />
+    </NextIntlClientProvider>
   );
 }

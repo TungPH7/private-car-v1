@@ -1,3 +1,4 @@
+import { type Messages } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Locale } from '~/config/i18n';
@@ -11,6 +12,13 @@ import { renderWithProviders, screen } from '~/testing/render';
 // renders nothing when WhatsApp has no valid number (AC7).
 
 vi.mock('~/lib/site-settings/get-site-settings', () => ({ getSiteSettings: vi.fn() }));
+// The messages of the request, which next-intl reads in a server component only: the real file of the language.
+vi.mock('next-intl/server', () => ({
+  getMessages: ({ locale }: { locale: Locale }) =>
+    import(`../../../../messages/${locale}.json`).then(
+      (file: { default: Messages }) => file.default,
+    ),
+}));
 
 const settings = (whatsapp?: string): SiteSettings => ({
   brandName: 'Lantern Drivers',

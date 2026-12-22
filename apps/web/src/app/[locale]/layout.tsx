@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { type ReactNode } from 'react';
 
 import { NextIntlClientProvider } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
@@ -18,6 +18,7 @@ import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { selectPopularRoutes } from '~/features/site/model/popular-routes';
 import { findChatWithUsLink } from '~/features/site/model/site';
+import { layoutClientMessages } from '~/i18n/client-messages';
 import { googleTagIdsOf } from '~/lib/analytics/gtag';
 import { GtagLoader } from '~/lib/analytics/gtag-loader';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -84,8 +85,8 @@ export async function generateMetadata({
  * ROOT LAYOUT trong segment [locale] (KHÔNG có app/layout.tsx riêng). Folder 09:
  * - validate locale bằng `isLocale` (next-intl 4.13 chưa export `hasLocale`) → notFound;
  * - `setRequestLocale` cho RSC đọc locale khi RENDER TĨNH (gọi ở MỌI layout+page tĩnh);
- * - `NextIntlClientProvider` (v4 tự kế thừa locale+messages từ getRequestConfig) → client
- *   component (LanguageSwitcher of the header) dùng `useTranslations`/`useLocale` được.
+ * - `NextIntlClientProvider` (v4 tự kế thừa locale từ getRequestConfig) → client component (LanguageSwitcher of the
+ *   header) dùng `useTranslations`/`useLocale` được, chỉ với chuỗi của client component (client-messages.ts).
  */
 export default async function LocaleLayout({
   children,
@@ -142,7 +143,7 @@ export default async function LocaleLayout({
             content, so data-mode is set before the first paint. Outside NextIntlClientProvider, so the theme controls of
             the header and the footer have both contexts. */}
         <ThemeProvider>
-          <NextIntlClientProvider>
+          <NextIntlClientProvider messages={layoutClientMessages(await getMessages())}>
             {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
                 value (AC4), the main menu with "Routes" (AC15), the theme button from 900px (AC19), and the language
                 switcher, which keeps the page of a route (AC28). */}
