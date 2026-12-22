@@ -531,6 +531,14 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
     assertThat(item.get("discriminator").get("propertyName").asString()).isEqualTo("kind");
     assertThat(item.get("discriminator").get("mapping").propertyNames())
         .containsExactlyInAnyOrder("PLACE", "TEXT");
+    // Hai loại dòng kế thừa ItineraryItem (allOf); oneOf ở đây nữa thì schema trỏ vòng.
+    assertThat(item.has("oneOf")).isFalse();
+    assertThat(
+            openApi()
+                .at("/components/schemas/TourDetail/properties/itinerary/items/oneOf")
+                .findValuesAsString("$ref"))
+        .containsExactlyInAnyOrder(
+            "#/components/schemas/PlaceItem", "#/components/schemas/TextItem");
   }
 
   private void expectNotFound(String slug, String locale) throws Exception {

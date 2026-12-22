@@ -82,7 +82,6 @@ public record PublicTourDetailResponse(
     @JsonSubTypes.Type(value = TextItem.class, name = "TEXT")
   })
   @Schema(
-      oneOf = {PlaceItem.class, TextItem.class},
       discriminatorProperty = "kind",
       discriminatorMapping = {
         @DiscriminatorMapping(value = "PLACE", schema = PlaceItem.class),
