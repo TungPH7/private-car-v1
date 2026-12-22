@@ -159,6 +159,19 @@ describe('<MessageBarForm />', () => {
     expect(swap).toHaveFocus();
   });
 
+  // Bug PCAR-103: Firefox keeps a field scrolled to the end of the text the guest typed, with no ellipsis.
+  it.each(['From', 'To'])('AC12 shows %s from its start once the guest leaves it', async (name) => {
+    const { user } = renderForm();
+    const input = screen.getByRole('combobox', { name });
+    await user.type(input, 'Da Nang International Airport');
+    input.scrollLeft = 120;
+
+    await user.tab();
+
+    expect(input.scrollLeft).toBe(0);
+    expect(input).toHaveValue('Da Nang International Airport');
+  });
+
   describe('AC8 passengers', () => {
     it('starts at 2', () => {
       renderForm();
