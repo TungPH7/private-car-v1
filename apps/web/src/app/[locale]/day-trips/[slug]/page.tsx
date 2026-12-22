@@ -7,18 +7,24 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { isLocale, type Locale } from '~/config/i18n';
+import { TourCard } from '~/features/day-trips/components/tour-card';
 import { TourHero } from '~/features/day-trips/components/tour-hero';
 import { TourItinerary } from '~/features/day-trips/components/tour-itinerary';
 import { TourSummary } from '~/features/day-trips/components/tour-summary';
+import { findMoreDayTrips } from '~/features/day-trips/model/more-day-trips';
 import { Checklist } from '~/features/routes/components/checklist';
+import { ContactBar } from '~/features/routes/components/contact-bar';
+import { CtaBand } from '~/features/routes/components/cta-band';
+import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
 import { PriceCards } from '~/features/routes/components/price-cards';
 import { localizedPathname } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { routeShareImage } from '~/lib/seo/share-image';
 import { siteGraphLd } from '~/lib/seo/structured-data';
-import { telephoneOf } from '~/lib/site-settings/contact-links';
+import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getTour, type TourLookup } from '~/lib/tours/get-tour';
+import { getTourList } from '~/lib/tours/get-tour-list';
 import { tourHref } from '~/lib/tours/tour-href';
 import { type TourDetailResponse } from '~/lib/tours/tour-schema';
 import { tourHrefs, tourWebPageLd } from '~/lib/tours/tour-seo';
@@ -91,7 +97,10 @@ export async function generateMetadata(
  * of the page, with the name of the tour as the one H1, the "from" price, the duration and the hotel pickup (AC4); the
  * summary sentence the web builds and the intro of the admin, then the itinerary (AC5); the price of each car with a
  * price, in VND and about how much in USD, with what it covers (AC4); and what the price includes and does not (AC5).
- * The itinerary and that last block are gone, with no empty space, when their data is empty.
+ * The itinerary and that last block are gone, with no empty space, when their data is empty. At its end, at most 3 other
+ * day trips from the same city (AC21) and the call to action with the chat buttons; below 900px, the contact bar fixed at
+ * the bottom of the screen. The other day trips come from the list of the same language, in the order of the admin: with
+ * no list yet, the page still answers, without them (NFR3).
  *
  * The tour comes from the cache of the web, or from the last good page of that language and slug when the api fails
  * (NFR3). A slug the api does not know, a hidden tour or a language with no published translation is `not-found`: the
@@ -111,8 +120,9 @@ export default async function DayTripPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [lookup, settings, t, tDayTrips, tRoutePage, tSeo] = await Promise.all([
+  const [lookup, list, settings, t, tDayTrips, tRoutePage, tSeo] = await Promise.all([
     getTour(locale, slug),
+    getTourList(locale),
     getSiteSettings(),
     getTranslations({ locale, namespace: 'DayTrip' }),
     getTranslations({ locale, namespace: 'DayTrips' }),
@@ -124,6 +134,8 @@ export default async function DayTripPage({
   }
 
   const { tour, vndPerUsd } = foundAtSlug(locale, slug, lookup);
+  // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
+  const contactLinks = buildContactLinks(settings.contactChannels);
 
   return (
     <>
@@ -165,8 +177,35 @@ export default async function DayTripPage({
           </div>
           {/* USR-TRIP02.21, .22 */}
           <Checklist className={styles.block} included={tour.included} excluded={tour.excluded} />
+          {/* USR-TRIP02.26 */}
+          <MoreRoutes
+            className={styles.block}
+            title={t('moreDayTripsTitle', { city: tour.startPlace.name })}
+            items={findMoreDayTrips(list?.tours ?? [], tour)}
+            renderCard={(other) => (
+              <TourCard
+                tour={other}
+                vndPerUsd={vndPerUsd}
+                headingLevel={3}
+                sizes={MORE_ROUTES_CARD_SIZES}
+              />
+            )}
+          />
+          {/* USR-TRIP02.23: with no channel, no band and no space for it. */}
+          {contactLinks.length > 0 ? (
+            <div className={styles.cta}>
+              <CtaBand
+                title={t('ctaTitle')}
+                text={t('ctaText')}
+                contactLinks={contactLinks}
+                location="day_trip_cta"
+              />
+            </div>
+          ) : null}
         </div>
       </main>
+      {/* USR-TRIP02.25: below 900px, after the main content, as a landmark of its own. */}
+      <ContactBar contactLinks={contactLinks} location="day_trip_contact_bar" />
     </>
   );
 }

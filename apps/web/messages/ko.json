@@ -5,7 +5,10 @@
     "summary": "{city} 출발 단독 차량 당일 투어: {duration}{siteCount, plural, =0 {} other {, {sites} 포함}}. 차량당 고정 요금 {price}부터, {vehicles, select, both {4인승 또는 7인승 차량} four {4인승 차량} other {7인승 차량}}.",
     "itineraryTitle": "일정",
     "pricesTitle": "차량별 요금",
-    "priceNote": "요금은 1인당이 아닌 차량당 요금입니다. 차량과 기사가 포함되며, 입장권과 투어 가이드는 포함되지 않습니다."
+    "priceNote": "요금은 1인당이 아닌 차량당 요금입니다. 차량과 기사가 포함되며, 입장권과 투어 가이드는 포함되지 않습니다.",
+    "moreDayTripsTitle": "{city} 출발 다른 당일 투어",
+    "ctaTitle": "예약할 준비가 되셨나요? 메시지를 보내 주세요.",
+    "ctaText": "날짜와 탑승 인원을 알려 주세요."
   },
   "DayTrips": {
     "metaTitle": "후에 다낭 호이안 단독 차량 당일 투어",
