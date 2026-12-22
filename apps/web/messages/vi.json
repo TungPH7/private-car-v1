@@ -1,4 +1,12 @@
 {
+  "DayTrip": {
+    "allDayTrips": "Tất cả tour trong ngày",
+    "hotelPickup": "Đón tại khách sạn ở {city}",
+    "summary": "Tour riêng trong ngày từ {city}: {duration}{siteCount, plural, =0 {} other {, gồm {sites}}}. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}.",
+    "itineraryTitle": "Lịch trình",
+    "pricesTitle": "Giá theo xe",
+    "priceNote": "Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không gồm."
+  },
   "DayTrips": {
     "metaTitle": "Tour trong ngày: Huế, Đà Nẵng, Hội An",
     "metaDescription": "Tour riêng trong ngày từ Huế, Đà Nẵng và Hội An bằng xe có tài xế. Giá cố định theo xe 4 chỗ hoặc 7 chỗ, có lịch trình. Nhắn tin để đặt tour trong ngày.",

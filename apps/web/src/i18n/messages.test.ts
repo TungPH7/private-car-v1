@@ -66,6 +66,9 @@ const SAMPLE_VALUES = {
   details: 'Hue → Hoi An, 2 passengers',
   // The cards of the day trips (Epic PCAR-104): the start city of a tour.
   city: 'City name',
+  // The summary sentence of a tour page (Story PCAR-112): the places of its itinerary, and how many it names.
+  sites: 'Place A, Place B and Place C',
+  siteCount: 3,
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };
