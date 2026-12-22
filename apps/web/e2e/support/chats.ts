@@ -1,0 +1,55 @@
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+
+// The chat buttons of the end of a page (the call to action and the contact bar): the pages of the chat apps, answered
+// here, the click that opens one, and the generate_lead events of the data layer.
+
+/** The hosts of the chat apps of the contact channels (plan of PCAR-8, "Kênh liên hệ"). */
+const CHAT_HOSTS = new Set(['wa.me', 'zalo.me', 'm.me', 'pf.kakao.com', 'line.me']);
+
+/** Answers the pages of the chat apps here, so a click on a channel opens no page of theirs. */
+export async function stubChats(context: BrowserContext): Promise<void> {
+  await context.route(
+    (url) => CHAT_HOSTS.has(url.hostname),
+    (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Chat</title>' }),
+  );
+}
+
+/** Opens a page and waits for hydration, when the theme switch of the footer presses the choice saved. */
+export async function openHydrated(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1);
+}
+
+/** The parameters of each generate_lead in the data layer, in order. */
+export function leadsOf(page: Page): Promise<unknown[]> {
+  return page.evaluate(() => {
+    const dataLayer = (window as unknown as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    return Array.from(dataLayer, (entry) => Array.from(entry))
+      .filter(([command, name]) => command === 'event' && name === 'generate_lead')
+      .map(([, , params]) => params);
+  });
+}
+
+/** Records, for each click from now on, whether the web held the link back. */
+export async function recordClicks(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const record = window as unknown as { clicksPrevented: boolean[] };
+    record.clicksPrevented = [];
+    window.addEventListener('click', (event) =>
+      record.clicksPrevented.push(event.defaultPrevented),
+    );
+  });
+}
+
+export function clicksPreventedOf(page: Page): Promise<boolean[]> {
+  return page.evaluate(() => (window as unknown as { clicksPrevented: boolean[] }).clicksPrevented);
+}
+
+/** Clicks a link of a chat app and checks that its page opens in a new tab at once. */
+export async function clickChat(page: Page, link: Locator): Promise<void> {
+  const href = await link.getAttribute('href');
+  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+  expect(popup.url()).toBe(href);
+  await popup.close();
+}
