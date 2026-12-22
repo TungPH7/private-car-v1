@@ -1028,6 +1028,13 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
           const input = messageBar(page).getByRole('combobox', { name });
           await input.click();
           await page.keyboard.type(LONG_PLACE);
+          // Firefox scrolls to the caret in the frame after a key, and no guest leaves the field within that frame.
+          await page.evaluate(
+            () =>
+              new Promise((resolve) => {
+                requestAnimationFrame(() => requestAnimationFrame(resolve));
+              }),
+          );
           await page.keyboard.press('Tab');
 
           await expect(input).toHaveValue(LONG_PLACE);
