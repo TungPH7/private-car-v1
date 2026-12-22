@@ -1,6 +1,6 @@
 // The images of the stub api (NFR8 of PCAR-52; plan, "Measuring speed and smoothness"): drawn with a canvas in the
-// Chromium of Playwright, so Lighthouse measures the LCP of the route page with an image as heavy as a photo, not a
-// flat gradient, and no one's photo is used. Each image is a landscape made of a sky gradient, a sun, fractal ridges,
+// Chromium of Playwright, so Lighthouse measures the LCP of the route page and the tour page with an image as heavy as a
+// photo, not a flat gradient, and no one's photo is used. Each image is a landscape made of a sky gradient, a sun, fractal ridges,
 // water or sand, shapes in the foreground and the grain of a camera, all from a seeded random generator, then written
 // as a JPEG of 2048 × 1365, the largest size the api keeps, at quality 0.82. The files are committed in fixtures/; the
 // stub api serves them and CI never draws them.
@@ -18,8 +18,8 @@ export const FIXTURE_QUALITY = 0.82;
 const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
 /**
- * The images, each with its seed and its colours: the cover of the measured route, a coast road at dusk, and the
- * images of its two stops.
+ * The images, each with its seed and its colours: the cover of the measured route, a coast road at dusk, the images of
+ * its two stops, and the cover of the measured tour, a river below green hills in the morning (NFR7 of PCAR-104).
  */
 export const FIXTURE_IMAGES = Object.freeze([
   {
@@ -56,6 +56,18 @@ export const FIXTURE_IMAGES = Object.freeze([
       ridges: ['#7aa0b8', '#5d8399', '#46677a'],
       ground: ['#2b8fb3', '#e8d5a8'],
       shapes: ['#d9503f', '#f2c14e', '#ffffff', '#1f5f7a'],
+    },
+  },
+  {
+    name: 'tour-cover',
+    seed: 1802,
+    palette: {
+      skyTop: '#5b8fb9',
+      skyBottom: '#f6dcb8',
+      sun: '#fff1cf',
+      ridges: ['#8fa79a', '#5f7f68', '#36543f'],
+      ground: ['#4f8a86', '#20484a'],
+      shapes: ['#8f2f26', '#c58b3a', '#2f4a2c', '#e3d6b5'],
     },
   },
 ]);

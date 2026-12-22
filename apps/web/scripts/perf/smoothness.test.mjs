@@ -29,7 +29,12 @@ describe('DEVICES', () => {
 });
 
 describe('PAGES', () => {
-  it('AC32 scrolls /en, /ja and the route page of the stub api', () => {
-    expect(PAGES).toEqual(['/en', '/ja', '/en/routes/da-nang-airport-to-hoi-an']);
+  it('scrolls /en, /ja, and the route page (AC32 of PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api', () => {
+    expect(PAGES).toEqual([
+      '/en',
+      '/ja',
+      '/en/routes/da-nang-airport-to-hoi-an',
+      '/en/day-trips/hue-city-tour-3-sites',
+    ]);
   });
 });

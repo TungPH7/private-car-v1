@@ -6,7 +6,8 @@ import {
   routeListResponseSchema,
 } from '../../src/lib/routes/route-schema';
 import { siteSettingsSchema } from '../../src/lib/site-settings/site-settings-schema';
-import { MEASURED_ROUTE_SLUG } from './measured-pages.cjs';
+import { tourDetailResponseSchema, tourListResponseSchema } from '../../src/lib/tours/tour-schema';
+import { MEASURED_ROUTE_SLUG, MEASURED_TOUR_SLUG } from './measured-pages.cjs';
 import { handleStubRequest, SITE_SETTINGS_PATH } from './stub-api.mjs';
 
 const JPEG_START = [0xff, 0xd8];
@@ -146,6 +147,109 @@ describe('the routes of the stub api (AC32, NFR8)', () => {
 
     expect(answer.status).toBe(404);
     expect(json(answer)).toMatchObject({ status: 404, code: 'RESOURCE_NOT_FOUND' });
+  });
+});
+
+describe('the day trips of the stub api (AC10, NFR7 of PCAR-104)', () => {
+  it('lists the measured tour and three more tours from the same city in English', () => {
+    const answer = call('GET', '/api/v1/tours?locale=en');
+
+    expect(answer.status).toBe(200);
+    expect(answer.headers['Cache-Control']).toBe('no-cache');
+    const list = tourListResponseSchema.parse(json(answer));
+    expect(list.locale).toBe('en');
+    expect(list.localesWithTours).toEqual(['en']);
+    expect(list.tours).toHaveLength(4);
+    expect(list.tours[0]?.slug).toBe(MEASURED_TOUR_SLUG);
+    expect(new Set(list.tours.map((tour) => tour.startPlace.id)).size).toBe(1);
+    expect(new Set(list.tours.map((tour) => tour.id)).size).toBe(4);
+    expect(new Set(list.tours.map((tour) => tour.slug)).size).toBe(4);
+  });
+
+  it('gives the cards of the three other tours the fixtures there already, not a new image each', () => {
+    const list = tourListResponseSchema.parse(json(call('GET', '/api/v1/tours?locale=en')));
+    const routes = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=en')));
+    const [measured, ...others] = imageKeysOf(list.tours);
+
+    expect(others).toHaveLength(3);
+    expect(imageKeysOf(routes.routes)).toEqual(expect.arrayContaining(others));
+    expect(imageKeysOf(routes.routes)).not.toContain(measured);
+  });
+
+  it('lists no tour in a language with no published tour, as the api does', () => {
+    const list = tourListResponseSchema.parse(json(call('GET', '/api/v1/tours?locale=ja')));
+
+    expect(list.locale).toBe('ja');
+    expect(list.localesWithTours).toEqual(['en']);
+    expect(list.tours).toEqual([]);
+  });
+
+  it.each(['/api/v1/tours?locale=xx', '/api/v1/tours', `/api/v1/tours/${MEASURED_TOUR_SLUG}`])(
+    'answers 400 VALIDATION_FAILED to %s, with no language of the web',
+    (url) => {
+      const answer = call('GET', url);
+
+      expect(answer.status).toBe(400);
+      expect(json(answer)).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    },
+  );
+
+  it('gives the measured tour with every block: two prices, the lists, an intro, a cover, and an itinerary of the three kinds of row', () => {
+    const answer = call('GET', `/api/v1/tours/${MEASURED_TOUR_SLUG}?locale=en`);
+
+    expect(answer.status).toBe(200);
+    const { tour } = tourDetailResponseSchema.parse(json(answer));
+    expect(tour.slug).toBe(MEASURED_TOUR_SLUG);
+    expect(tour.nameEn).toBe(tour.name);
+    expect(tour.prices.map((price) => price.vehicleType)).toEqual(['seat-4', 'seat-7']);
+    expect(tour.included.length).toBeGreaterThan(0);
+    expect(tour.excluded.length).toBeGreaterThan(0);
+    expect(tour.intro).not.toBeNull();
+    expect(tour.coverImage).not.toBeNull();
+    const places = tour.itinerary.flatMap((item) => (item.kind === 'PLACE' ? [item.place] : []));
+    expect(places.some((place) => place.image !== null)).toBe(true);
+    expect(places.some((place) => place.image === null)).toBe(true);
+    expect(tour.itinerary.some((item) => item.kind === 'TEXT')).toBe(true);
+  });
+
+  it('gives the measured tour the same summary in the list and on its page', () => {
+    const list = tourListResponseSchema.parse(json(call('GET', '/api/v1/tours?locale=en')));
+    const { tour } = tourDetailResponseSchema.parse(
+      json(call('GET', `/api/v1/tours/${MEASURED_TOUR_SLUG}?locale=en`)),
+    );
+
+    expect(tour).toMatchObject(list.tours[0]);
+  });
+
+  it.each([
+    `/api/v1/tours/${MEASURED_TOUR_SLUG}?locale=ja`,
+    '/api/v1/tours/hue-nowhere-tour?locale=en',
+  ])('answers 404 RESOURCE_NOT_FOUND to %s', (url) => {
+    const answer = call('GET', url);
+
+    expect(answer.status).toBe(404);
+    expect(json(answer)).toMatchObject({ status: 404, code: 'RESOURCE_NOT_FOUND' });
+  });
+
+  it('serves every image the tours name', () => {
+    const list = tourListResponseSchema.parse(json(call('GET', '/api/v1/tours?locale=en')));
+    const { tour } = tourDetailResponseSchema.parse(
+      json(call('GET', `/api/v1/tours/${MEASURED_TOUR_SLUG}?locale=en`)),
+    );
+    const placeKeys = tour.itinerary.flatMap((item) =>
+      item.kind === 'PLACE' && item.place.image ? [item.place.image.key] : [],
+    );
+
+    for (const key of [...imageKeysOf(list.tours), ...placeKeys]) {
+      expect(call('GET', `/api/v1/media/${key}.jpg`).status, key).toBe(200);
+    }
+  });
+
+  it('has no hourly package, as the api answers it', () => {
+    const answer = call('GET', '/api/v1/hourly-packages');
+
+    expect(answer.status).toBe(200);
+    expect(json(answer)).toEqual({ vndPerUsd: 26_000, packages: [] });
   });
 });
 

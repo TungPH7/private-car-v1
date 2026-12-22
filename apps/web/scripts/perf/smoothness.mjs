@@ -29,7 +29,7 @@ import {
 
 export const TRACE_DIR = '.perf-traces';
 export const RUNS = 3;
-/** The pages of measured-pages.cjs: /en, /ja and the route page of the stub api (AC32 of PCAR-52). */
+/** The pages of measured-pages.cjs: /en, /ja, and the route page and the tour page of the stub api. */
 export const PAGES = measuredPages.MEASURED_PATHS;
 /** The categories of NFR2: the timeline and the frames of DevTools. */
 export const TRACE_CATEGORIES = [
