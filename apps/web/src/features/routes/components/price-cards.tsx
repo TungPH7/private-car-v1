@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { CarIcon, UsersIcon } from '~/components/icon';
 import { usePriceCards } from '~/features/routes/components/use-price-cards';
@@ -24,6 +24,11 @@ export interface PriceCardsProps {
   readonly contactLinks?: readonly ContactLinkModel[];
   /** From 900px, the cards one under the other in a column of 380px, as on a tour page (USR-TRIP02.12). */
   readonly stacked?: boolean;
+  /**
+   * What stands beside the cards from 900px and under their note below it, as the WhatsApp form of a tour page
+   * (USR-TRIP02.15). A child that renders nothing leaves no space.
+   */
+  readonly children?: ReactNode;
 }
 
 /**
@@ -32,7 +37,8 @@ export interface PriceCardsProps {
  * routes.css), the note of what the price covers, in sight and not in a tooltip; then, for a page that gives channels,
  * "Book by chat" and the chat buttons of the configuration. Those open each channel as the header does, with no message
  * written in advance, and send generate_lead with `route_prices`; they show from 900px only, where the contact bar of
- * the bottom of the page does not (USR-ROUT02.21). With no channel, no buttons. A server component.
+ * the bottom of the page does not (USR-ROUT02.21). With no channel, no buttons. A tour page gives its WhatsApp form as
+ * the child, which stands beside the cards. A server component.
  */
 export function PriceCards({
   title,
@@ -41,16 +47,13 @@ export function PriceCards({
   vndPerUsd,
   contactLinks = [],
   stacked = false,
+  children,
 }: PriceCardsProps) {
   const titleId = useId();
   const text = usePriceCards(prices, vndPerUsd);
 
-  return (
-    <section className={stacked ? styles.stacked : undefined} aria-labelledby={titleId}>
-      {/* USR-ROUT02.9, USR-TRIP02.12 */}
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
+  const cards = (
+    <>
       <ul className={styles.cards}>
         {/* USR-ROUT02.10, .11, USR-TRIP02.13, .14: only the cars with a price (AC24). */}
         {text.cards.map((card) => (
@@ -73,6 +76,23 @@ export function PriceCards({
         ))}
       </ul>
       <p className={styles.note}>{note}</p>
+    </>
+  );
+
+  return (
+    <section className={stacked ? styles.stacked : undefined} aria-labelledby={titleId}>
+      {/* USR-ROUT02.9, USR-TRIP02.12 */}
+      <h2 id={titleId} className={styles.title}>
+        {title}
+      </h2>
+      {children === undefined ? (
+        cards
+      ) : (
+        <div className={styles.columns}>
+          <div>{cards}</div>
+          {children}
+        </div>
+      )}
       {/* USR-ROUT02.12: from 900px. */}
       {contactLinks.length > 0 ? (
         <div className={styles.chat}>
