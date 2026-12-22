@@ -16,7 +16,6 @@ import { defaultLocale, isLocale } from '~/config/i18n';
 import {
   buildWhatsAppMessage,
   type SummaryMessages,
-  whatsAppMessageUrl,
 } from '~/features/message-bar/model/build-message';
 import { type MessagePlace } from '~/features/message-bar/model/match-airport';
 import {
@@ -28,6 +27,7 @@ import {
 } from '~/features/message-bar/model/passengers';
 import { isPickupTimePast, vietnamNow } from '~/features/message-bar/model/pickup-time';
 import { trackLead } from '~/lib/analytics/lead';
+import { whatsAppMessageUrl } from '~/lib/chat/message-link';
 
 /** The features of `window.open` for a chat app: a new tab that cannot reach back to this page (NFR12). */
 const OPEN_FEATURES = 'noopener,noreferrer';

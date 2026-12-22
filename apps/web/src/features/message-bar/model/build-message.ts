@@ -7,6 +7,7 @@ import {
   type MessagePlace,
 } from '~/features/message-bar/model/match-airport';
 import { parsePickupTime, type PickupTime } from '~/features/message-bar/model/pickup-time';
+import { ENGLISH_MONTHS } from '~/lib/date/calendar';
 
 /**
  * The message written in advance of the message bar (USR-HOME01.29, story "Thanh nhắn WhatsApp ở trang chủ" of the
@@ -53,25 +54,6 @@ export interface WhatsAppMessageText {
   /** The English summary line; none on /en, where the whole message is English already (AC3). */
   readonly summary?: Translate<SummaryKey> | undefined;
 }
-
-/**
- * The months in English, fixed: Intl writes a date differently from one browser or ICU version to another, such as a
- * comma after the year, and AC2 compares the message word for word (plan, "Thời gian đón trong tin").
- */
-export const ENGLISH_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const;
 
 /** Between the parts of the English summary: route, pickup time, passengers. */
 const SUMMARY_SEPARATOR = ', ';
@@ -156,12 +138,4 @@ export function buildWhatsAppMessage(
   ];
   if (text.summary) lines.push(summaryLine(text.summary, typed, places, pickup));
   return lines.join(LINE_BREAK);
-}
-
-/**
- * The link that opens WhatsApp with the message (NFR12): the link of the configuration, https://wa.me/<number>, whose
- * number is checked, and the message, encoded, as its only parameter, so what the guest typed stays inside `text`.
- */
-export function whatsAppMessageUrl(whatsAppHref: string, message: string): string {
-  return `${whatsAppHref}?text=${encodeURIComponent(message)}`;
 }

@@ -1,6 +1,5 @@
 import { type Locale, localeSettings } from '~/config/i18n';
-import { ENGLISH_MONTHS } from '~/features/message-bar/model/build-message';
-import { daysInMonth } from '~/features/message-bar/model/pickup-time';
+import { daysInMonth, ENGLISH_MONTHS } from '~/lib/date/calendar';
 
 /**
  * The date of the WhatsApp forms of Epic PCAR-104 (USR-TRIP02.16, USR-TRIP03.16; AC7, NFR18): a day of the calendar in

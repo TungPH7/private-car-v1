@@ -6,7 +6,6 @@ import {
   buildWhatsAppMessage,
   formatPickupTime,
   type WhatsAppMessageText,
-  whatsAppMessageUrl,
   type WhatsAppTrip,
 } from '~/features/message-bar/model/build-message';
 import { type MessagePlace } from '~/features/message-bar/model/match-airport';
@@ -260,25 +259,5 @@ describe('formatPickupTime', () => {
     expect(formatPickupTime(pickup, 'zh')).toBe('2027年1月5日 00:05');
     expect(formatPickupTime(pickup, 'ja')).toBe('2027年1月5日 00:05');
     expect(formatPickupTime(pickup, 'fr')).toBe('5 janvier 2027 à 00:05');
-  });
-});
-
-describe('whatsAppMessageUrl', () => {
-  const HREF = 'https://wa.me/15555550100';
-
-  it('puts the message, encoded, in the text parameter of the link of the configuration', () => {
-    const message = build('vi');
-    const url = new URL(whatsAppMessageUrl(HREF, message));
-
-    expect(`${url.origin}${url.pathname}`).toBe(HREF);
-    expect([...url.searchParams.keys()]).toEqual(['text']);
-    expect(url.searchParams.get('text')).toBe(message);
-  });
-
-  it('keeps what the guest typed inside the text parameter, whatever it holds', () => {
-    const url = whatsAppMessageUrl(HREF, 'a&phone=1#x?y=2 /%');
-
-    expect(url).toBe(`${HREF}?text=a%26phone%3D1%23x%3Fy%3D2%20%2F%25`);
-    expect(new URL(url).searchParams.get('text')).toBe('a&phone=1#x?y=2 /%');
   });
 });
