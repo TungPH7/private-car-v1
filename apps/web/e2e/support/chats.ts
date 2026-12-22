@@ -53,3 +53,19 @@ export async function clickChat(page: Page, link: Locator): Promise<void> {
   expect(popup.url()).toBe(href);
   await popup.close();
 }
+
+/** The URLs of the tabs a context opens from now on, once each has loaded. */
+export function openedTabs(context: BrowserContext): string[] {
+  const urls: string[] = [];
+  context.on('page', (tab) => {
+    void tab.waitForLoadState('domcontentloaded').then(() => urls.push(tab.url()));
+  });
+  return urls;
+}
+
+/** The link of a tab, without its message. */
+export const linkOf = (url: string) => url.split('?')[0];
+
+/** The message written in advance in the link of a tab. */
+export const messageOf = (url: string | undefined) =>
+  url === undefined ? undefined : new URL(url).searchParams.get('text');
