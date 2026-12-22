@@ -336,8 +336,8 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void get_leavesOutAFreeTextThatExistsOnlyInADraftLanguage() throws Exception {
-    // Api admin không cho đăng một bản thiếu chữ (NFR9); DB thì cho, nên trang không được lộ chữ của
-    // bản Nháp hay hiện một dòng trống.
+    // Api admin không cho đăng một bản thiếu chữ (NFR9), nhưng DB không chặn: response không được
+    // mang chữ của bản Nháp hay một dòng trống.
     inTransaction(
         () -> {
           UUID item = item(CITY_TOUR, 4, "TEXT", "15:00", null);
