@@ -949,6 +949,132 @@ for (const width of ONE_ROW_WIDTHS) {
   });
 }
 
+// Bug PCAR-103: a long text of From ran under the swap button, and in Firefox it was cut with no ellipsis.
+const LONG_PLACE = 'Da Nang International Airport, international arrivals hall, door number 3';
+/** The swap button lies between From and To, side by side: in the 2 × 2 grid from 420px, in the one row from 900px. */
+const SIDE_BY_SIDE_WIDTHS = [420, 600, ...ONE_ROW_WIDTHS] as const;
+/**
+ * Firefox 151 and 152 draw no ellipsis in an input at all: a bug of the browser, fixed in 153 for a placeholder and in
+ * 154 and ESR 153 for a value (bugzilla.mozilla.org, 2045660 and 2047669). No CSS of the page brings it back there.
+ */
+const FIREFOX_WITHOUT_ELLIPSIS = [151, 152];
+
+/**
+ * Whether the browser draws an ellipsis in a field: its picture then differs from the one with the text just clipped.
+ * The clipped picture is taken twice, so a page that still changes on its own does not pass for an ellipsis.
+ */
+async function drawsEllipsis(input: Locator): Promise<boolean> {
+  const picture = () => input.screenshot({ animations: 'disabled' });
+  const setTextOverflow = (value: string) =>
+    input.evaluate((element, textOverflow) => {
+      (element as HTMLElement).style.textOverflow = textOverflow;
+    }, value);
+  await setTextOverflow('clip');
+  const clipped = await picture();
+  await setTextOverflow('');
+  const drawn = await picture();
+  await setTextOverflow('clip');
+  expect((await picture()).equals(clipped), 'the clipped field stays the same').toBe(true);
+  await setTextOverflow('');
+  return !drawn.equals(clipped);
+}
+
+for (const engine of Object.keys(ENGINES) as Engine[]) {
+  test.describe(`AC12 ${engine} long places @local`, () => {
+    test.describe.configure({ timeout: 180_000 });
+
+    test(`AC12 ${engine} keeps the text of From and To clear of the swap button`, async ({}, testInfo) => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        const { baseURL, httpCredentials } = testInfo.project.use;
+        const context = await newEngineContext(browser, {
+          viewport: DESKTOP,
+          ...(baseURL ? { baseURL } : {}),
+          ...(httpCredentials ? { httpCredentials } : {}),
+        });
+        const page = await context.newPage();
+        await openHome(page, '/en', 90_000);
+        const bar = messageBar(page);
+
+        for (const width of SIDE_BY_SIDE_WIDTHS) {
+          await page.setViewportSize({ width, height: DESKTOP.height });
+          const from = await bar.getByRole('combobox', { name: 'From' }).boundingBox();
+          const swap = await bar.getByRole('button', { name: 'Swap From and To' }).boundingBox();
+          const to = await bar.getByRole('combobox', { name: 'To' }).boundingBox();
+          if (!from || !swap || !to)
+            throw new Error(`From, To or the swap is not drawn at ${width}px`);
+
+          expect(from.x + from.width, `From at ${width}px`).toBeLessThanOrEqual(swap.x);
+          expect(to.x, `To at ${width}px`).toBeGreaterThanOrEqual(swap.x + swap.width);
+        }
+      } finally {
+        await browser.close();
+      }
+    });
+
+    test(`AC12 ${engine} shows a long place from its start once the guest leaves the field`, async ({}, testInfo) => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        const { baseURL, httpCredentials } = testInfo.project.use;
+        const context = await newEngineContext(browser, {
+          viewport: { width: 900, height: DESKTOP.height },
+          ...(baseURL ? { baseURL } : {}),
+          ...(httpCredentials ? { httpCredentials } : {}),
+        });
+        const page = await context.newPage();
+        await openHome(page, '/en', 90_000);
+
+        for (const name of ['From', 'To']) {
+          const input = messageBar(page).getByRole('combobox', { name });
+          await input.click();
+          await page.keyboard.type(LONG_PLACE);
+          await page.keyboard.press('Tab');
+
+          await expect(input).toHaveValue(LONG_PLACE);
+          expect(await input.evaluate((element) => element.scrollLeft), name).toBe(0);
+        }
+      } finally {
+        await browser.close();
+      }
+    });
+
+    test(`AC12 ${engine} ends a placeholder or a value wider than From and To in an ellipsis`, async ({}, testInfo) => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        const noEllipsis =
+          engine === 'firefox' &&
+          FIREFOX_WITHOUT_ELLIPSIS.includes(Number.parseInt(browser.version(), 10));
+        test.skip(noEllipsis, 'reason: Mozilla bugs 2045660 and 2047669, in Firefox 151 and 152');
+        const { baseURL, httpCredentials } = testInfo.project.use;
+        const context = await newEngineContext(browser, {
+          viewport: { width: 900, height: DESKTOP.height },
+          ...(baseURL ? { baseURL } : {}),
+          ...(httpCredentials ? { httpCredentials } : {}),
+        });
+        const page = await context.newPage();
+        // Less motion makes the bar solid (AC1), so the photo behind it never shows in the pictures of the fields.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        for (const path of ['/en', '/ko']) {
+          await openHome(page, path, 90_000);
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+          });
+          for (const name of ['from', 'to']) {
+            const input = anyBar(page).locator(`input[name="${name}"]`);
+            expect(await drawsEllipsis(input), `the placeholder of ${name} on ${path}`).toBe(true);
+            await input.fill(LONG_PLACE);
+            // A browser shows the end of the text, not the ellipsis, in the field the guest types in.
+            await input.blur();
+            expect(await drawsEllipsis(input), `the value of ${name} on ${path}`).toBe(true);
+          }
+        }
+      } finally {
+        await browser.close();
+      }
+    });
+  });
+}
+
 // A web of its own on a stub api: the steps below run in order on the same server, and the build takes a while.
 const PORTS = STUB_SITE_PORTS.messageBar;
 const WEB_URL = `http://localhost:${PORTS.web}`;
