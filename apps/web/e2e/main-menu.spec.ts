@@ -219,8 +219,9 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     // Tab from "Close menu", where the focus is when the menu opens, goes to "Routes", then to "Day trips".
     await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
     for (const link of await links.all()) {
-      // A row of --control-lg, a touch target of more than 44 px (NFR25 of PCAR-8).
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+      // A row of --control-lg, a touch target of more than 44 px (NFR25 of PCAR-8), to the pixel: the row of a panel that
+      // still moves in may measure a float a hair under 56.
+      expect(Math.round((await link.boundingBox())!.height)).toBeGreaterThanOrEqual(56);
       await page.keyboard.press('Tab');
       await expect(link).toBeFocused();
     }
