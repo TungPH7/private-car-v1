@@ -1,10 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
 
-import { isTourSlug, TOURS_API_PATH, tourListResponseSchema } from '~/lib/tours/tour-schema';
+import {
+  isTourSlug,
+  tourDetailResponseSchema,
+  tourListResponseSchema,
+  TOURS_API_PATH,
+} from '~/lib/tours/tour-schema';
 
 // Epic PCAR-104. The public day trips of the api as the web reads them (API Contract "Tour công khai" of the plan):
-// `GET /api/v1/tours?locale=`. The response is data from outside the web: the schema checks its shape, and a response
+// `GET /api/v1/tours?locale=` and `GET /api/v1/tours/{slug}?locale=`. The response is data from outside the web: the schema checks its shape, and a response
 // of another shape counts as an error of the api, so the page keeps its last good list (NFR3).
 
 // A made-up image: 32 lowercase hex digits, as the api stores them.
@@ -83,6 +88,72 @@ describe('tourListResponseSchema', () => {
     ['an exchange rate of 0', { vndPerUsd: 0 }],
   ])('refuses %s', (_case, change) => {
     expect(tourListResponseSchema.safeParse({ ...listResponse, ...change }).success).toBe(false);
+  });
+});
+
+/** The itinerary of AC5: a place with a photo, free text, and a place with no photo and no time. */
+const itinerary = [
+  {
+    kind: 'PLACE',
+    time: '08:00',
+    place: {
+      id: 'place-imperial-city',
+      name: 'Đại Nội',
+      description: 'Kinh thành của các vua Nguyễn.',
+      image: { key: COVER_IMAGE_HEX, width: 800, height: 600 },
+    },
+  },
+  { kind: 'TEXT', time: '12:00', text: 'Ăn trưa' },
+  {
+    kind: 'PLACE',
+    time: null,
+    place: { id: 'place-tu-duc', name: 'Lăng Tự Đức', description: null, image: null },
+  },
+];
+
+const detailResponse = {
+  locale: 'vi',
+  vndPerUsd: 26_000,
+  tour: {
+    ...hueCityTour,
+    nameEn: 'Hue City Tour – 3 Sites',
+    seoTitle: 'City tour Huế 3 điểm bằng xe riêng',
+    seoDescription: 'Tour Huế 1 ngày bằng xe riêng có tài xế.',
+    intro: 'Đoạn một.\n\nĐoạn hai.',
+    included: ['Xe riêng và tài xế'],
+    excluded: [],
+    itinerary,
+  },
+};
+
+describe('tourDetailResponseSchema', () => {
+  test('reads the tour of the API Contract as it is, places and free text in their order', () => {
+    expect(tourDetailResponseSchema.parse(detailResponse)).toEqual(detailResponse);
+  });
+
+  test('reads a tour with no English name, no intro and no itinerary', () => {
+    const bare = {
+      ...detailResponse,
+      vndPerUsd: null,
+      tour: { ...detailResponse.tour, nameEn: null, intro: null, included: [], itinerary: [] },
+    };
+
+    expect(tourDetailResponseSchema.parse(bare)).toEqual(bare);
+  });
+
+  test.each([
+    ['a tour with no price', { prices: [] }],
+    ['a row of an unknown kind', { itinerary: [{ kind: 'MEAL', time: null, text: 'Lunch' }] }],
+    ['a place row with no place', { itinerary: [{ kind: 'PLACE', time: null, text: 'Lunch' }] }],
+    ['a free text row with no text', { itinerary: [{ kind: 'TEXT', time: '12:00' }] }],
+    ['a time that is not HH:mm', { itinerary: [{ kind: 'TEXT', time: '8:00', text: 'Pickup' }] }],
+    ['an hour that is not', { itinerary: [{ kind: 'TEXT', time: '24:00', text: 'Pickup' }] }],
+    ['a missing title', { seoTitle: undefined }],
+    ['a missing English name', { nameEn: undefined }],
+  ])('refuses %s', (_case, change) => {
+    const changed = { ...detailResponse, tour: { ...detailResponse.tour, ...change } };
+
+    expect(tourDetailResponseSchema.safeParse(changed).success).toBe(false);
   });
 });
 
