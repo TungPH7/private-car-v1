@@ -1,5 +1,6 @@
 package com.tungph7.learnpostgres.feature.tour.repository;
 
+import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.ImageRef;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.LocalizedSlug;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.RoutePrice;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.TourDetail;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.PlaceName;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.TourSummary;
 
@@ -32,6 +34,31 @@ public class PublicTourQueryRepository {
 
   /** Tên địa điểm thay khi chưa có bản dịch ở ngôn ngữ của request. */
   private static final String ENGLISH = "en";
+
+  /** Cột của {@code TourSummary}, đọc bằng {@link #tourRow}. */
+  private static final String TOUR_COLUMNS =
+      """
+      r.id, t.slug, t.name, r.duration_minutes,
+             sp.id AS start_id, coalesce(sl.name, se.name) AS start_name,
+             i.storage_key AS cover_key, i.width AS cover_width, i.height AS cover_height
+      """;
+
+  /**
+   * Tour hiện ở ngôn ngữ {@code :locale}, với tên thành phố xuất phát ở ngôn ngữ đó hay ở tiếng Anh
+   * ({@code :english}) và ảnh bìa.
+   */
+  private static final String VISIBLE_TOURS =
+      """
+      FROM app.tours r
+      JOIN app.tour_translations t ON t.tour_id = r.id AND t.locale = :locale
+      JOIN app.places sp ON sp.id = r.start_place_id
+      LEFT JOIN app.place_translations sl ON sl.place_id = sp.id AND sl.locale = :locale
+      LEFT JOIN app.place_translations se ON se.place_id = sp.id AND se.locale = :english
+      LEFT JOIN app.images i ON i.id = r.cover_image_id
+      WHERE r.is_visible
+        AND t.status = 'PUBLISHED'
+        AND EXISTS (SELECT 1 FROM app.tour_prices p WHERE p.tour_id = r.id)
+      """;
 
   private final JdbcClient jdbc;
 
@@ -85,22 +112,7 @@ public class PublicTourQueryRepository {
    */
   public List<TourSummary> visibleTours(String locale) {
     List<TourRow> rows =
-        jdbc.sql(
-                """
-                SELECT r.id, t.slug, t.name, r.duration_minutes,
-                       sp.id AS start_id, coalesce(sl.name, se.name) AS start_name,
-                       i.storage_key AS cover_key, i.width AS cover_width, i.height AS cover_height
-                FROM app.tours r
-                JOIN app.tour_translations t ON t.tour_id = r.id AND t.locale = :locale
-                JOIN app.places sp ON sp.id = r.start_place_id
-                LEFT JOIN app.place_translations sl ON sl.place_id = sp.id AND sl.locale = :locale
-                LEFT JOIN app.place_translations se ON se.place_id = sp.id AND se.locale = :english
-                LEFT JOIN app.images i ON i.id = r.cover_image_id
-                WHERE r.is_visible
-                  AND t.status = 'PUBLISHED'
-                  AND EXISTS (SELECT 1 FROM app.tour_prices p WHERE p.tour_id = r.id)
-                ORDER BY r.position
-                """)
+        jdbc.sql("SELECT " + TOUR_COLUMNS + VISIBLE_TOURS + "ORDER BY r.position")
             .param("locale", locale)
             .param("english", ENGLISH)
             .query(PublicTourQueryRepository::tourRow)
@@ -124,6 +136,71 @@ public class PublicTourQueryRepository {
                     row.coverImage(),
                     alternates.getOrDefault(row.id(), List.of())))
         .toList();
+  }
+
+  /**
+   * Tour mà {@code slug} chỉ tới ở ngôn ngữ {@code locale}: slug đang dùng, hay slug cũ của bản đã
+   * đăng (NFR16). Slug đang dùng thắng slug cũ cùng chữ. Tour có thể không hiện: {@link
+   * #visibleTour} kiểm.
+   */
+  public Optional<UUID> tourIdBySlug(String locale, String slug) {
+    return jdbc.sql(
+            """
+            SELECT s.tour_id
+            FROM (SELECT tour_id, 1 AS rank
+                  FROM app.tour_translations
+                  WHERE locale = :locale AND slug = :slug
+                  UNION ALL
+                  SELECT tour_id, 2 AS rank
+                  FROM app.tour_slug_redirects
+                  WHERE locale = :locale AND slug = :slug) s
+            ORDER BY s.rank
+            LIMIT 1
+            """)
+        .param("locale", locale)
+        .param("slug", slug)
+        .query(UUID.class)
+        .optional();
+  }
+
+  /**
+   * Tour {@code tourId} khi nó hiện ở ngôn ngữ {@code locale}, với mọi trường của trang tour.
+   *
+   * @return trống khi không có tour đó, tour Ẩn, bản dịch {@code locale} chưa Đã đăng, hay tour
+   *     không có giá nào
+   */
+  public Optional<TourDetail> visibleTour(String locale, UUID tourId) {
+    Optional<DetailRow> found =
+        jdbc.sql(
+                "SELECT "
+                    + TOUR_COLUMNS
+                    + ", t.seo_title, t.seo_description, t.intro, t.included, t.excluded\n"
+                    + VISIBLE_TOURS
+                    + "AND r.id = :id")
+            .param("locale", locale)
+            .param("english", ENGLISH)
+            .param("id", tourId)
+            .query(PublicTourQueryRepository::detailRow)
+            .optional();
+    return found.map(
+        row -> {
+          TourRow tour = row.tour();
+          List<UUID> ids = List.of(tour.id());
+          return new TourDetail(
+              tour.id(),
+              tour.slug(),
+              tour.name(),
+              tour.startPlace(),
+              tour.durationMinutes(),
+              pricesOf(ids).getOrDefault(tour.id(), List.of()),
+              tour.coverImage(),
+              alternatesOf(ids).getOrDefault(tour.id(), List.of()),
+              row.seoTitle(),
+              row.seoDescription(),
+              row.intro(),
+              row.included(),
+              row.excluded());
+        });
   }
 
   /** Giá của các tour, theo {@code position} của loại xe. */
@@ -169,16 +246,42 @@ public class PublicTourQueryRepository {
   }
 
   private static TourRow tourRow(ResultSet rs, int rowNum) throws SQLException {
-    String coverKey = rs.getString("cover_key");
     return new TourRow(
         rs.getObject("id", UUID.class),
         rs.getString("slug"),
         rs.getString("name"),
         new PlaceName(rs.getObject("start_id", UUID.class), rs.getString("start_name")),
         rs.getInt("duration_minutes"),
-        coverKey == null
-            ? null
-            : new ImageRef(coverKey, rs.getInt("cover_width"), rs.getInt("cover_height")));
+        imageRef(rs, "cover"));
+  }
+
+  private static DetailRow detailRow(ResultSet rs, int rowNum) throws SQLException {
+    return new DetailRow(
+        tourRow(rs, rowNum),
+        rs.getString("seo_title"),
+        rs.getString("seo_description"),
+        rs.getString("intro"),
+        texts(rs.getArray("included")),
+        texts(rs.getArray("excluded")));
+  }
+
+  /**
+   * Ảnh từ ba cột {@code <prefix>_key}, {@code _width}, {@code _height}; {@code null} khi không có.
+   */
+  private static ImageRef imageRef(ResultSet rs, String prefix) throws SQLException {
+    String storageKey = rs.getString(prefix + "_key");
+    return storageKey == null
+        ? null
+        : new ImageRef(storageKey, rs.getInt(prefix + "_width"), rs.getInt(prefix + "_height"));
+  }
+
+  /** Mảng {@code TEXT[]} của Postgres, theo thứ tự lưu; cột {@code NOT NULL DEFAULT '{}'}. */
+  private static List<String> texts(Array array) throws SQLException {
+    try {
+      return List.of((String[]) array.getArray());
+    } finally {
+      array.free();
+    }
   }
 
   /** Một dòng của truy vấn tour, trước khi có giá và các bản dịch. */
@@ -189,4 +292,13 @@ public class PublicTourQueryRepository {
       PlaceName startPlace,
       int durationMinutes,
       ImageRef coverImage) {}
+
+  /** Một dòng của truy vấn chi tiết: tour, cộng chữ của trang tour. */
+  private record DetailRow(
+      TourRow tour,
+      String seoTitle,
+      String seoDescription,
+      String intro,
+      List<String> included,
+      List<String> excluded) {}
 }
