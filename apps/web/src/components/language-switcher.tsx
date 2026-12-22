@@ -12,11 +12,13 @@ import { useLanguageSwitcher } from './use-language-switcher';
 interface LanguageSwitcherProps {
   /** The slugs of the routes of the page's language in the other languages, for the rows on a route page (AC28). */
   routeSlugs?: RouteSlugMap | undefined;
+  /** The slugs of the tours in the other languages, for the rows on the page of a tour (AC8 of PCAR-104). */
+  tourSlugs?: RouteSlugMap | undefined;
 }
 
 // USR-HOME01.5: the language switcher, a disclosure button over the list of the six languages. The rows are in the HTML
 // the server sends even while the list is closed, so crawlers follow them (AC12, AC13); LanguageList draws them.
-export function LanguageSwitcher({ routeSlugs }: LanguageSwitcherProps = {}) {
+export function LanguageSwitcher({ routeSlugs, tourSlugs }: LanguageSwitcherProps = {}) {
   const t = useTranslations('LanguageSwitcher');
   const activeLocale = useLocale();
   const current = isLocale(activeLocale) ? activeLocale : defaultLocale;
@@ -56,6 +58,7 @@ export function LanguageSwitcher({ routeSlugs }: LanguageSwitcherProps = {}) {
         id={listId}
         search={search}
         routeSlugs={routeSlugs}
+        tourSlugs={tourSlugs}
         className={`ld-menu ld-glass-thick ${styles.list}`}
         data-align={align}
         hidden={!open}

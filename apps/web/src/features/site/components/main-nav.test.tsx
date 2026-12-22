@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { type Locale } from '~/config/i18n';
 import { MainNav } from '~/features/site/components/main-nav';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
-// Epic PCAR-52. The main menu of the web (USR-HOME01.3 in the bar, USR-HOME01.30 in the mobile menu): a nav named
+// Epics PCAR-52 and PCAR-104. The main menu of the web (USR-HOME01.3 in the bar, USR-HOME01.30 in the mobile menu): a nav named
 // "Main" in the language of the page, with "Routes" linked to the route list of the language, marked as the current
-// page on the route list and on the page of each route (AC15). The locale-aware navigation of next-intl needs the App
-// Router: a faithful stub stands in for it, as in the test of the header.
+// page on the route list and on the page of each route (AC15); then "Day trips", linked to the list of day trips and
+// marked on it, on the page of each tour and on the hourly car hire (AC3 of PCAR-104). The locale-aware navigation of
+// next-intl needs the App Router: a faithful stub stands in for it, as in the test of the header.
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('~/i18n/navigation', () => ({
   usePathname: () => navigation.pathname,
@@ -19,13 +21,14 @@ afterEach(() => {
 });
 
 describe('<MainNav />', () => {
-  it('AC15 is a nav named "Main" with "Routes" linked to the route list of the language', () => {
+  it('AC3 is a nav named "Main" with "Routes", then "Day trips", linked to the two lists of the language', () => {
     renderWithProviders(<MainNav variant="bar" />);
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const links = within(nav).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Routes', '/en/routes'],
+      ['Day trips', '/en/day-trips'],
     ]);
   });
 
@@ -71,4 +74,31 @@ describe('<MainNav />', () => {
 
     expect(screen.getByRole('link', { name: 'Routes' }).querySelector('svg')).toBeNull();
   });
+
+  it.each<[Locale, string]>([
+    ['en', 'Day trips'],
+    ['vi', 'Tour trong ngày'],
+    ['ko', '당일 투어'],
+    ['zh', '一日游'],
+    ['ja', '日帰りツアー'],
+    ['fr', "Excursions d'une journée"],
+  ])('AC3 in %s, writes "Day trips" in the language of the page', (locale, name) => {
+    renderWithProviders(<MainNav variant="bar" />, { locale });
+
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/${locale}/day-trips`);
+  });
+
+  it.each(['/day-trips', '/day-trips/hue-city-tour-3-sites', '/hourly-car-hire'])(
+    'AC3 marks "Day trips" only as the current page on %s',
+    (pathname) => {
+      navigation.pathname = pathname;
+      renderWithProviders(<MainNav variant="bar" />);
+
+      expect(screen.getByRole('link', { name: 'Day trips' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(screen.getByRole('link', { name: 'Routes' })).not.toHaveAttribute('aria-current');
+    },
+  );
 });

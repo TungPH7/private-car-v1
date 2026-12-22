@@ -19,9 +19,9 @@ interface MainNavProps {
 
 /**
  * The main menu of the web (USR-HOME01.3, USR-HOME01.30): a nav named "Main" in the language of the page, with one link
- * per item that has a page, "Routes" in Epic PCAR-52 (AC15). The link of the section the visitor is in, the route list
- * or the page of a route, has `aria-current="page"` and the blue-text colour. A client component, for `usePathname`,
- * so the current item stays right after a client navigation; the links are in the HTML of the server. Each link is a
+ * per item that has a page, "Routes" (AC15 of PCAR-52) then "Day trips" (AC3 of PCAR-104). The link of the section the
+ * visitor is in, such as the route list or the page of a route, has `aria-current="page"` and the blue-text colour. A
+ * client component, for `usePathname`, so the current item stays right after a client navigation; the links are in the HTML of the server. Each link is a
  * plain link, as the wordmark and the rows of the languages: the page loads in full, which also closes the mobile menu.
  */
 export function MainNav({ variant }: MainNavProps) {
@@ -38,7 +38,7 @@ export function MainNav({ variant }: MainNavProps) {
             <a
               className={styles.link}
               href={getPathname({ href: item.pathname, locale })}
-              aria-current={isCurrentMenuItem(pathname, item.pathname) ? 'page' : undefined}
+              aria-current={isCurrentMenuItem(pathname, item) ? 'page' : undefined}
             >
               {t(item.key)}
               {variant === 'menu' ? <ArrowRightIcon className={styles.arrow} /> : null}

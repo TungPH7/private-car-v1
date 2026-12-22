@@ -153,12 +153,14 @@
     "closeMenu": "메뉴 닫기",
     "menu": "메뉴",
     "mainMenu": "주 메뉴",
-    "routes": "노선"
+    "routes": "노선",
+    "dayTrips": "당일 투어"
   },
   "Footer": {
     "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량.",
     "popularRoutes": "인기 노선",
-    "popularRoute": "{from}에서 {to}"
+    "popularRoute": "{from}에서 {to}",
+    "popularDayTrips": "인기 당일 투어"
   },
   "ContactChannel": {
     "phone": "전화하기"

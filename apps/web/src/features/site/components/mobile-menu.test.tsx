@@ -7,9 +7,9 @@ import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
 // The mobile menu of the web (USR-HOME01.7 of PCAR-8, AC3, AC6): "Open menu" opens a modal dialog named "Menu" with the
-// wordmark, "Close menu", the main menu with "Routes" (USR-HOME01.30, AC15 of PCAR-52), the six languages, the theme
-// switch and "Chat with us"; no link of a page not made yet. The
-// close button and Escape close it and give the focus back to "Open menu"; Tab stays in it.
+// wordmark, "Close menu", the main menu with "Routes" and "Day trips" (USR-HOME01.30, AC15 of PCAR-52, AC3 of
+// PCAR-104), the six languages, the theme switch and "Chat with us"; no link of a page not made yet. The close button
+// and Escape close it and give the focus back to "Open menu"; Tab stays in it.
 //
 // jsdom has <dialog> but neither showModal() nor close(): a fake of the two, faithful to what the page needs (the open
 // attribute, and the close event), stands in for them. e2e/mobile-menu.spec.ts runs the real dialog of Chrome.
@@ -157,6 +157,39 @@ describe('<MobileMenu />', () => {
     ]);
   });
 
+  it('AC8 on the page of a tour, links each language to the same tour by its slug there, or to its list of day trips', async () => {
+    navigation.pathname = '/day-trips/hue-city-tour-3-sites';
+    const { user } = renderWithProviders(
+      <MobileMenu
+        brandName="Lantern Drivers"
+        tourSlugs={{
+          'hue-city-tour-3-sites': {
+            en: 'hue-city-tour-3-sites',
+            vi: 'hue-city-tour-3-diem',
+            ko: 'hue-city-tour-3-sites',
+          },
+        }}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+
+    const list = within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('list', {
+      name: 'Language',
+    });
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((row) => row.getAttribute('href')),
+    ).toEqual([
+      '/en/day-trips/hue-city-tour-3-sites',
+      '/vi/day-trips/hue-city-tour-3-diem',
+      '/ko/day-trips/hue-city-tour-3-sites',
+      '/zh/day-trips',
+      '/ja/day-trips',
+      '/fr/day-trips',
+    ]);
+  });
+
   it('AC3 keeps the query of the page on the rows of the languages, so gclid and utm_* survive', async () => {
     window.history.replaceState(null, '', '/en?gclid=abc&utm_source=x');
     try {
@@ -247,11 +280,14 @@ describe('<MobileMenu />', () => {
     expect(chat).toHaveFocus();
   });
 
-  it('AC3 lets Tab move on between the controls inside the menu: "Close menu", "Routes", then the languages', async () => {
+  it('AC3 lets Tab move on between the controls inside the menu: "Close menu", "Routes", "Day trips", then the languages', async () => {
     const { user, dialog } = await openMenu();
 
     await user.tab();
     expect(within(dialog).getByRole('link', { name: 'Routes' })).toHaveFocus();
+
+    await user.tab();
+    expect(within(dialog).getByRole('link', { name: 'Day trips' })).toHaveFocus();
 
     await user.tab();
     expect(within(dialog).getByRole('link', { name: /English/ })).toHaveFocus();
@@ -281,7 +317,7 @@ describe('<MobileMenu />', () => {
     );
   });
 
-  it('AC6 links only to the route list, the home pages of the six languages and WhatsApp: no page not made yet', async () => {
+  it('AC6 links only to the route list, the list of day trips, the home pages of the six languages and WhatsApp: no page not made yet', async () => {
     const { dialog } = await openMenu();
 
     const hrefs = within(dialog)
@@ -291,6 +327,7 @@ describe('<MobileMenu />', () => {
       [
         '/en',
         '/en/routes',
+        '/en/day-trips',
         '/en',
         '/vi',
         '/ko',
@@ -300,7 +337,7 @@ describe('<MobileMenu />', () => {
         'https://wa.me/15555550100',
       ].sort(),
     );
-    for (const item of ['Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
+    for (const item of ['Fleet', 'Reviews', 'Travel guide']) {
       expect(dialog).not.toHaveTextContent(item);
     }
   });

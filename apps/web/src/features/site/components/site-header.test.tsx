@@ -140,7 +140,7 @@ describe('<SiteHeader />', () => {
   it('AC6 shows no item of the main menu whose page is not made yet', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
 
-    for (const item of ['Day trips', 'Fleet', 'Reviews', 'Travel guide']) {
+    for (const item of ['Fleet', 'Reviews', 'Travel guide']) {
       expect(screen.getByRole('banner')).not.toHaveTextContent(item);
     }
   });
@@ -151,10 +151,11 @@ describe('<SiteHeader />', () => {
     const hrefs = within(screen.getByRole('banner'))
       .getAllByRole('link', { hidden: true })
       .map((link) => link.getAttribute('href'));
-    // The bar: the wordmark, "Routes", the six languages and WhatsApp; the closed mobile menu: the same again.
+    // The bar: the wordmark, "Routes", "Day trips", the six languages and WhatsApp; the closed mobile menu: the same again.
     const bar = [
       '/en',
       '/en/routes',
+      '/en/day-trips',
       '/en',
       '/vi',
       '/ko',
@@ -190,6 +191,33 @@ describe('<SiteHeader />', () => {
         '/zh/routes',
         '/ja/routes',
         '/fr/routes/hoi-an-a-hue',
+      ]);
+    }
+  });
+
+  it('AC8 hands the slugs of the tours to the language switcher of the bar and to the mobile menu', () => {
+    navigation.pathname = '/day-trips/hue-city-tour';
+    const tourSlugs: RouteSlugMap = {
+      'hue-city-tour': { en: 'hue-city-tour', ko: 'hue-city-tour-ko', fr: 'tour-de-hue' },
+    };
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" tourSlugs={tourSlugs} />);
+
+    const lists = within(screen.getByRole('banner'))
+      .getAllByRole('list', { hidden: true })
+      .filter((list) => list.closest('nav') === null);
+    expect(lists).toHaveLength(2);
+    for (const list of lists) {
+      expect(
+        within(list)
+          .getAllByRole('link', { hidden: true })
+          .map((link) => link.getAttribute('href')),
+      ).toEqual([
+        '/en/day-trips/hue-city-tour',
+        '/vi/day-trips',
+        '/ko/day-trips/hue-city-tour-ko',
+        '/zh/day-trips',
+        '/ja/day-trips',
+        '/fr/day-trips/tour-de-hue',
       ]);
     }
   });

@@ -4,10 +4,12 @@ import { ThemeSwitcher } from '~/components/theme-switcher';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { ContactLink } from '~/features/site/components/contact-link';
 import { Wordmark } from '~/features/site/components/wordmark';
+import { type PopularDayTrip } from '~/features/site/model/popular-day-trips';
 import { type PopularRoute } from '~/features/site/model/popular-routes';
 import { buildCopyrightNotice } from '~/features/site/model/site';
 import { getPathname } from '~/i18n/navigation';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
+import { tourHref } from '~/lib/tours/tour-href';
 
 import styles from './site-footer.module.css';
 
@@ -21,19 +23,31 @@ interface SiteFooterProps {
    * (`selectPopularRoutes`). None, by default: the footer has no column at all (AC14).
    */
   popularRoutes?: readonly PopularRoute[] | undefined;
+  /**
+   * The tours of the column "Popular day trips" (USR-HOME01.31), at most five, in the order of the admin
+   * (`selectPopularDayTrips`). None, by default: the footer has no column at all (AC2 of PCAR-104).
+   */
+  popularDayTrips?: readonly PopularDayTrip[] | undefined;
   /** The year of the copyright line, from the layout. */
   year: number;
 }
 
 /**
  * The footer of the web (USR-HOME01): the brand block [14], the chat buttons [15], the column "Popular routes" [16]
- * when a route shows in the language of the page (Epic PCAR-52, AC14, AC15), and a bottom row with the copyright line
- * [19] and the theme switch [20]. The other columns of links [17], [18] and the legal links [21] come with their own
- * items; their places in the grid stay empty, so this column never moves when they come. A server component with no
- * state: every value comes from the layout, which reads the site settings and the routes; the theme switch and the
- * chat buttons, which send the event of a contact (AC36), are its client islands.
+ * when a route shows in the language of the page (Epic PCAR-52, AC14, AC15), the column "Popular day trips" [31] when a
+ * tour does (Epic PCAR-104, AC2, AC3), and a bottom row with the copyright line [19] and the theme switch [20]. The
+ * other columns of links [17], [18] and the legal links [21] come with their own items. Each column has a place of its
+ * own in the grid, empty without it, so no column ever moves when another one comes or goes. A server component with no
+ * state: every value comes from the layout, which reads the site settings, the routes and the tours; the theme switch
+ * and the chat buttons, which send the event of a contact (AC36), are its client islands.
  */
-export function SiteFooter({ brandName, contactLinks, popularRoutes = [], year }: SiteFooterProps) {
+export function SiteFooter({
+  brandName,
+  contactLinks,
+  popularRoutes = [],
+  popularDayTrips = [],
+  year,
+}: SiteFooterProps) {
   const t = useTranslations('Footer');
   const activeLocale = useLocale();
   const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
@@ -56,26 +70,25 @@ export function SiteFooter({ brandName, contactLinks, popularRoutes = [], year }
             </ul>
           ) : null}
         </div>
-        {/* USR-HOME01.16: no column at all, label included, when no route shows in the language (AC14). The label is
-            not a heading, so the outline of each page stays the one of its SEO section; the nav takes the same words as
-            its aria-label, as written, since a name taken from the label would be its upper case. Each link is the names of the
-            two places, "{from} to {to}" in English (SEO section of the SPEC of PCAR-52, USR-HOME01). */}
-        {popularRoutes.length > 0 ? (
-          <nav className={styles.column} aria-label={t('popularRoutes')}>
-            <p className={styles.title} aria-hidden="true">
-              {t('popularRoutes')}
-            </p>
-            <ul className={styles.list}>
-              {popularRoutes.map((route) => (
-                <li key={route.slug}>
-                  <a href={getPathname({ href: `/routes/${route.slug}`, locale })}>
-                    {t('popularRoute', { from: route.from, to: route.to })}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
+        {/* USR-HOME01.16: each link is the names of the two places, "{from} to {to}" in English (SEO section of the SPEC
+            of PCAR-52, USR-HOME01). */}
+        <LinkColumn
+          className={styles.popularRoutes}
+          label={t('popularRoutes')}
+          links={popularRoutes.map((route) => ({
+            href: getPathname({ href: `/routes/${route.slug}`, locale }),
+            text: t('popularRoute', { from: route.from, to: route.to }),
+          }))}
+        />
+        {/* USR-HOME01.31: each link is the name of the tour (SEO section of the SPEC of PCAR-104, USR-HOME01). */}
+        <LinkColumn
+          className={styles.popularDayTrips}
+          label={t('popularDayTrips')}
+          links={popularDayTrips.map((dayTrip) => ({
+            href: getPathname({ href: tourHref(dayTrip.slug), locale }),
+            text: dayTrip.name,
+          }))}
+        />
       </div>
       {/* USR-HOME01.19 and USR-HOME01.20: the copyright line, then the theme switch, at the two ends of the row. */}
       <div className={styles.bottom}>
@@ -83,5 +96,38 @@ export function SiteFooter({ brandName, contactLinks, popularRoutes = [], year }
         <ThemeSwitcher />
       </div>
     </footer>
+  );
+}
+
+interface LinkColumnProps {
+  /** The class of the place of the column in the grid. */
+  className: string | undefined;
+  /** The name of the column, in the language of the page. */
+  label: string;
+  links: readonly { readonly href: string; readonly text: string }[];
+}
+
+/**
+ * A column of links of the footer: no column at all, label included, with no link (AC14 of PCAR-52, AC2 of PCAR-104).
+ * The label is not a heading, so the outline of each page stays the one of its SEO section; the nav takes the same
+ * words as its aria-label, as written, since a name taken from the label would be its upper case.
+ */
+function LinkColumn({ className, label, links }: LinkColumnProps) {
+  if (links.length === 0) return null;
+  return (
+    <nav className={`${styles.column} ${className}`} aria-label={label}>
+      <p className={styles.title} aria-hidden="true">
+        {label}
+      </p>
+      <ul className={styles.list}>
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>
+              <span className={styles.linkText}>{link.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

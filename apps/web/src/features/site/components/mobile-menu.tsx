@@ -22,15 +22,17 @@ interface MobileMenuProps {
   chatLink?: ContactLinkModel | undefined;
   /** The slugs of the routes of the page's language in the other languages, for the rows on a route page (AC28). */
   routeSlugs?: RouteSlugMap | undefined;
+  /** The slugs of the tours in the other languages, for the rows on the page of a tour (AC8 of PCAR-104). */
+  tourSlugs?: RouteSlugMap | undefined;
 }
 
 /**
  * The menu button of the header and its mobile menu (USR-HOME01.7), under 900px only. The menu is a modal panel of
  * thick glass: the wordmark and "Close menu", the main menu (USR-HOME01.30), the six languages, the theme switch, then
- * "Chat with us" across the panel (AC3). The main menu holds the items that have a page, "Routes" from Epic PCAR-52
- * (AC15), and no other (AC6 of PCAR-8). The panel is in the HTML of the server, closed, like the language list.
+ * "Chat with us" across the panel (AC3). The main menu holds the items that have a page, "Routes" (AC15 of
+ * PCAR-52) and "Day trips" (AC3 of PCAR-104), and no other (AC6 of PCAR-8). The panel is in the HTML of the server, closed, like the language list.
  */
-export function MobileMenu({ brandName, chatLink, routeSlugs }: MobileMenuProps) {
+export function MobileMenu({ brandName, chatLink, routeSlugs, tourSlugs }: MobileMenuProps) {
   const t = useTranslations('Header');
   const tLanguage = useTranslations('LanguageSwitcher');
   const tTheme = useTranslations('Theme');
@@ -90,6 +92,7 @@ export function MobileMenu({ brandName, chatLink, routeSlugs }: MobileMenuProps)
         <LanguageList
           search={search}
           routeSlugs={routeSlugs}
+          tourSlugs={tourSlugs}
           className={`ld-menu ${styles.languages}`}
           labelledBy={languageLabelId}
         />

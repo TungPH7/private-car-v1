@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { type Locale } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
+import { type PopularDayTrip } from '~/features/site/model/popular-day-trips';
 import { type PopularRoute } from '~/features/site/model/popular-routes';
 import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
@@ -10,7 +11,8 @@ import { fireEvent, renderWithProviders, screen, within } from '~/testing/render
 // The footer of the web (USR-HOME01.14, USR-HOME01.15, USR-HOME01.19 of PCAR-8): the brand block, the chat buttons and
 // the copyright line, every brand value from the configuration (AC30), and no button for a channel with no value
 // (AC31). Epic PCAR-52 adds the column "Popular routes" (USR-HOME01.16): the routes the layout picks, each linked to its
-// page with the text of the SEO section of the SPEC, and no column at all when there is none (AC14, AC15).
+// page with the text of the SEO section of the SPEC, and no column at all when there is none (AC14, AC15). Epic PCAR-104
+// adds the column "Popular day trips" (USR-HOME01.31) in the same way, with the name of each tour (AC2, AC3).
 
 // AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
@@ -249,5 +251,75 @@ describe('<SiteFooter />', () => {
     renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
 
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('AC3 has a column named "Popular day trips", with the name of each tour linked to its page, in the order given', () => {
+    const dayTrips: PopularDayTrip[] = [
+      { slug: 'hue-city-tour-3-sites', name: 'Hue City Tour – 3 Sites' },
+      { slug: 'hue-dmz-tour', name: 'DMZ Tour from Hue' },
+    ];
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[{ slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' }]}
+        popularDayTrips={dayTrips}
+        year={2027}
+      />,
+    );
+
+    const column = screen.getByRole('navigation', { name: 'Popular day trips' });
+    expect(column).toHaveAttribute('aria-label', 'Popular day trips');
+    expect(within(column).getByText('Popular day trips')).toHaveAttribute('aria-hidden', 'true');
+    const links = within(column).getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Hue City Tour – 3 Sites', '/en/day-trips/hue-city-tour-3-sites'],
+      ['DMZ Tour from Hue', '/en/day-trips/hue-dmz-tour'],
+    ]);
+    // Right after "Popular routes", and the outline of the page stays the same.
+    const routes = screen.getByRole('navigation', { name: 'Popular routes' });
+    expect(routes.compareDocumentPosition(column)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+
+  it.each<[Locale, string]>([
+    ['en', 'Popular day trips'],
+    ['vi', 'Tour phổ biến'],
+    ['ko', '인기 당일 투어'],
+    ['zh', '热门一日游'],
+    ['ja', '人気の日帰りツアー'],
+    ['fr', 'Excursions populaires'],
+  ])('AC3 in %s, names the column in the language of the page', (locale, name) => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularDayTrips={[{ slug: 'hue-dmz-tour', name: 'DMZ' }]}
+        year={2027}
+      />,
+      { locale },
+    );
+
+    const column = screen.getByRole('navigation', { name });
+    expect(within(column).getByRole('link', { name: 'DMZ' })).toHaveAttribute(
+      'href',
+      `/${locale}/day-trips/hue-dmz-tour`,
+    );
+  });
+
+  it('AC2 has no column "Popular day trips" when no tour shows in the language, and keeps "Popular routes"', () => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[{ slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' }]}
+        popularDayTrips={[]}
+        year={2027}
+      />,
+    );
+
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(screen.getByRole('navigation', { name: 'Popular routes' })).toBeInTheDocument();
+    expect(screen.queryByText('Popular day trips')).not.toBeInTheDocument();
   });
 });
