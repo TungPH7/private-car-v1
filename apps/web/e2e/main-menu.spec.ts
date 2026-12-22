@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { test } from './support/fixtures';
+import { expectHeaderInsideGlass } from './support/header-fit';
 
 // Epic PCAR-52 (Story PCAR-75). The main menu and the column "Popular routes" of every page (USR-HOME01.3,
 // USR-HOME01.16, USR-HOME01.30): "Routes", in the language of the page, linked to /{locale}/routes, in the header from
@@ -8,6 +9,12 @@ import { test } from './support/fixtures';
 // footer lists the first five visible routes of the language, in the order of the admin, as "{from} to {to}" (SEO
 // section of the SPEC, USR-HOME01); every one of these links answers 200 (AC15). The footer with no visible route in
 // the language (AC14) runs on a stub api, in route-list.spec.ts.
+//
+// Epic PCAR-104 (Story PCAR-116) adds, in the same way, "Day trips" right after "Routes", linked to /{locale}/day-trips
+// and current on the list of day trips and on the page of each tour, and the column "Popular day trips" (USR-HOME01.31):
+// the first five visible tours of the language, by name (AC3 of PCAR-104). The hourly car hire, where "Day trips" is
+// current too, is checked by the Story of that page. The footer with no visible tour in the language (AC2 of PCAR-104)
+// is in day-trips-seo.spec.ts.
 //
 // The tests are tagged @local: they need an api with the data of the dev profile (PCAR-61), which the apps this machine
 // starts have.
@@ -22,19 +29,60 @@ const TAP_MIN = 44;
 const ROUTE_LIST = '/en/routes';
 const ROUTE_PAGE = '/en/routes/hue-to-hoi-an';
 
-/** The text of "Routes", the name of the main menu, and the pattern of a link of "Popular routes", per language. */
+/** The list of day trips, and the page of a tour of the seed. */
+const TOUR_LIST = '/en/day-trips';
+const TOUR_PAGE = '/en/day-trips/hue-city-tour-3-sites';
+
+/** The texts of the main menu and of the two columns, with the pattern of a link of "Popular routes", per language. */
 const COPY = {
-  en: { routes: 'Routes', main: 'Main', popular: 'Popular routes', link: '{from} to {to}' },
-  vi: { routes: 'Tuyến xe', main: 'Menu chính', popular: 'Tuyến phổ biến', link: '{from} đi {to}' },
+  en: {
+    routes: 'Routes',
+    main: 'Main',
+    popular: 'Popular routes',
+    link: '{from} to {to}',
+    dayTrips: 'Day trips',
+    popularDayTrips: 'Popular day trips',
+  },
+  vi: {
+    routes: 'Tuyến xe',
+    main: 'Menu chính',
+    popular: 'Tuyến phổ biến',
+    link: '{from} đi {to}',
+    dayTrips: 'Tour trong ngày',
+    popularDayTrips: 'Tour phổ biến',
+  },
   fr: {
     routes: 'Trajets',
     main: 'Menu principal',
     popular: 'Trajets populaires',
     link: '{from} à {to}',
+    dayTrips: "Excursions d'une journée",
+    popularDayTrips: 'Excursions populaires',
   },
-  ko: { routes: '노선', main: '주 메뉴', popular: '인기 노선', link: '{from}에서 {to}' },
-  ja: { routes: 'ルート', main: 'メインメニュー', popular: '人気のルート', link: '{from}から{to}' },
-  zh: { routes: '线路', main: '主菜单', popular: '热门线路', link: '{from}到{to}' },
+  ko: {
+    routes: '노선',
+    main: '주 메뉴',
+    popular: '인기 노선',
+    link: '{from}에서 {to}',
+    dayTrips: '당일 투어',
+    popularDayTrips: '인기 당일 투어',
+  },
+  ja: {
+    routes: 'ルート',
+    main: 'メインメニュー',
+    popular: '人気のルート',
+    link: '{from}から{to}',
+    dayTrips: '日帰りツアー',
+    popularDayTrips: '人気の日帰りツアー',
+  },
+  zh: {
+    routes: '线路',
+    main: '主菜单',
+    popular: '热门线路',
+    link: '{from}到{to}',
+    dayTrips: '一日游',
+    popularDayTrips: '热门一日游',
+  },
 } as const;
 
 type CopyLocale = keyof typeof COPY;
@@ -46,6 +94,39 @@ function mainMenu(page: Page, locale: CopyLocale = 'en') {
 
 function popularRoutes(page: Page, locale: CopyLocale = 'en') {
   return page.getByRole('contentinfo').getByRole('navigation', { name: COPY[locale].popular });
+}
+
+function popularDayTrips(page: Page, locale: CopyLocale = 'en') {
+  return page
+    .getByRole('contentinfo')
+    .getByRole('navigation', { name: COPY[locale].popularDayTrips });
+}
+
+/** Checks that no visible link or button of the header lies over its neighbour. */
+async function expectNoOverlap(page: Page) {
+  const banner = page.getByRole('banner');
+  const controls = await banner.getByRole('link').or(banner.getByRole('button')).all();
+  const boxes = await Promise.all(controls.map((control) => control.boundingBox()));
+  const inOrder = boxes.filter((box) => box !== null).sort((a, b) => a.x - b.x);
+  for (const [index, box] of inOrder.entries()) {
+    const next = inOrder[index + 1];
+    if (next) expect(next.x).toBeGreaterThanOrEqual(box.x + box.width);
+  }
+}
+
+/** Checks that the name of each tour of "Popular day trips" takes two lines at most. */
+async function expectTwoLinesAtMost(page: Page) {
+  const lines = await popularDayTrips(page)
+    .getByRole('link')
+    .locator('span')
+    .evaluateAll((names) =>
+      names.map(
+        (name) =>
+          name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight),
+      ),
+    );
+  expect(lines).toHaveLength(5);
+  for (const count of lines) expect(Math.round(count)).toBeLessThanOrEqual(2);
 }
 
 /** Waits for hydration: the theme switch of the footer marks its current choice once React has run. */
@@ -76,17 +157,19 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
   test.describe.configure({ timeout: 120_000 });
 
   for (const locale of LOCALES) {
-    test(`AC15 /${locale} from 900 px has "Routes" in the main menu of the header, in the language of the page`, async ({
+    test(`AC15 /${locale} from 900 px has "Routes", then "Day trips" (AC3 of PCAR-104), in the main menu of the header, in the language of the page`, async ({
       page,
     }) => {
       await page.setViewportSize(DESKTOP);
       await page.goto(`/${locale}`);
 
       const links = mainMenu(page, locale).getByRole('link');
-      await expect(links).toHaveText([COPY[locale].routes]);
+      await expect(links).toHaveText([COPY[locale].routes, COPY[locale].dayTrips]);
       await expect(links.first()).toBeVisible();
       await expect(links.first()).toHaveAttribute('href', `/${locale}/routes`);
-      await expect(links.first()).not.toHaveAttribute('aria-current');
+      await expect(links.last()).toBeVisible();
+      await expect(links.last()).toHaveAttribute('href', `/${locale}/day-trips`);
+      for (const link of await links.all()) await expect(link).not.toHaveAttribute('aria-current');
     });
   }
 
@@ -119,7 +202,7 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     });
   }
 
-  test('AC15 under 900 px the header shows no main menu, and the mobile menu holds "Routes" before the languages', async ({
+  test('AC15 under 900 px the header shows no main menu, and the mobile menu holds "Routes", then "Day trips" (AC3 of PCAR-104), before the languages', async ({
     page,
   }) => {
     await page.setViewportSize(PHONE);
@@ -129,15 +212,18 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     await expect(mainMenu(page)).toBeHidden();
     await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
     const dialog = page.getByRole('dialog', { name: 'Menu' });
-    const routes = dialog.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    await expect(routes).toHaveText(['Routes']);
-    await expect(routes).toHaveAttribute('href', '/en/routes');
-    // A row of --control-lg, a touch target of more than 44 px (NFR25 of PCAR-8).
-    expect((await routes.boundingBox())!.height).toBeGreaterThanOrEqual(56);
-    // Tab from "Close menu", where the focus is when the menu opens, goes to "Routes".
+    const links = dialog.getByRole('navigation', { name: 'Main' }).getByRole('link');
+    await expect(links).toHaveText(['Routes', 'Day trips']);
+    await expect(links.first()).toHaveAttribute('href', '/en/routes');
+    await expect(links.last()).toHaveAttribute('href', '/en/day-trips');
+    // Tab from "Close menu", where the focus is when the menu opens, goes to "Routes", then to "Day trips".
     await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(routes).toBeFocused();
+    for (const link of await links.all()) {
+      // A row of --control-lg, a touch target of more than 44 px (NFR25 of PCAR-8).
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+    }
   });
 
   test('AC15 "Routes" of the mobile menu opens the route list, with the menu closed and "Routes" marked current', async ({
@@ -209,8 +295,8 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     }
   });
 
-  for (const path of ['/en', '/vi', ROUTE_LIST, ROUTE_PAGE]) {
-    test(`AC15 on ${path}, every link of the main menu and of Popular routes answers 200`, async ({
+  for (const path of ['/en', '/vi', ROUTE_LIST, ROUTE_PAGE, TOUR_LIST, TOUR_PAGE]) {
+    test(`AC15 on ${path}, every link of the main menu, of Popular routes and of Popular day trips (AC3 of PCAR-104) answers 200`, async ({
       page,
       request,
     }) => {
@@ -224,12 +310,147 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
         ...(await popularRoutes(page, locale)
           .getByRole('link')
           .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))),
+        ...(await popularDayTrips(page, locale)
+          .getByRole('link')
+          .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))),
       ];
 
-      expect(hrefs.length).toBeGreaterThan(1);
+      expect(hrefs).toHaveLength(12);
       for (const href of new Set(hrefs)) {
         const response = await request.get(href, { maxRedirects: 0 });
         expect(response.status(), href).toBe(200);
+      }
+    });
+  }
+});
+
+test.describe('AC3 "Day trips" of the main menu and Popular day trips on the seed @local', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  for (const path of [TOUR_LIST, TOUR_PAGE]) {
+    test(`AC3 on ${path}, "Day trips" has aria-current="page" in the header and in the mobile menu, "Routes" has not`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(DESKTOP);
+      await page.goto(path);
+      const inBar = mainMenu(page);
+      await expect(inBar.getByRole('link', { name: 'Day trips' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(inBar.getByRole('link', { name: 'Routes' })).not.toHaveAttribute('aria-current');
+
+      await page.setViewportSize(PHONE);
+      await waitForHydration(page);
+      await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
+      const inMenu = page.getByRole('dialog', { name: 'Menu' });
+      await expect(inMenu.getByRole('link', { name: 'Day trips' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(inMenu.getByRole('link', { name: 'Routes' })).not.toHaveAttribute(
+        'aria-current',
+      );
+    });
+  }
+
+  test('AC3 "Day trips" of the mobile menu opens the list of day trips, with the menu closed', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/vi');
+    await waitForHydration(page);
+
+    await page.getByRole('banner').getByRole('button', { name: 'Mở menu' }).click();
+    await page
+      .getByRole('dialog', { name: 'Menu của trang' })
+      .getByRole('link', { name: 'Tour trong ngày' })
+      .click();
+
+    await expect(page).toHaveURL(/\/vi\/day-trips$/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  for (const locale of LOCALES) {
+    test(`AC3 at 900 px in ${locale}, the bar holds the brand name in full, the two items and the buttons, each on one line`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 900, height: 800 });
+      await page.goto(`/${locale}`);
+
+      // "Chat with us" shows with the WhatsApp of the seed: the bar at its fullest.
+      await expect(
+        page.getByRole('banner').locator('a[href^="https://wa.me/"]:visible'),
+      ).toHaveCount(1);
+      await expect(mainMenu(page, locale).getByRole('link')).toHaveCount(2);
+      await expectHeaderInsideGlass(page, locale);
+      const wordmark = page.getByRole('banner').getByRole('link', { name: 'Lantern Drivers' });
+      expect(await wordmark.evaluate((link) => link.scrollWidth > link.clientWidth)).toBe(false);
+      await expectNoOverlap(page);
+    });
+
+    test(`AC3 the footer of /${locale} lists the first five tours of the list of day trips, by name, in the order of the admin`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/day-trips`);
+      const names = await page
+        .getByRole('main')
+        .locator('.ld-route-card')
+        .getByRole('heading', { level: 2 })
+        .allInnerTexts();
+      expect(names.length).toBeGreaterThan(5);
+
+      await page.goto(`/${locale}`);
+
+      const column = popularDayTrips(page, locale);
+      await expect(column.getByText(COPY[locale].popularDayTrips, { exact: true })).toBeVisible();
+      await expect(column.getByRole('link')).toHaveText(names.slice(0, 5));
+      for (const link of await column.getByRole('link').all()) {
+        await expect(link).toHaveAttribute('href', new RegExp(`^/${locale}/day-trips/[a-z0-9-]+$`));
+      }
+    });
+  }
+
+  for (const width of [1440, 900]) {
+    test(`AC3 at ${width} px, Popular day trips is the third of five columns, after Popular routes, each name on two lines at most`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/en');
+
+      const routes = (await popularRoutes(page).boundingBox())!;
+      const dayTrips = (await popularDayTrips(page).boundingBox())!;
+      expect(Math.abs(dayTrips.y - routes.y)).toBeLessThan(1);
+      expect(dayTrips.x).toBeGreaterThan(routes.x + routes.width);
+      expect(Math.abs(dayTrips.width - routes.width)).toBeLessThan(1);
+      // The places of the last two columns stay empty.
+      expect(dayTrips.x + dayTrips.width).toBeLessThan(width * 0.65);
+      await expectTwoLinesAtMost(page);
+    });
+  }
+
+  for (const width of [390, 320]) {
+    test(`AC3 at ${width} px, Popular day trips is on the right of Popular routes, with touch targets of 44 px and no sideways scroll`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/en');
+
+      const routes = (await popularRoutes(page).boundingBox())!;
+      const dayTrips = (await popularDayTrips(page).boundingBox())!;
+      expect(Math.abs(dayTrips.y - routes.y)).toBeLessThan(1);
+      expect(dayTrips.x).toBeGreaterThan(routes.x + routes.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expectTwoLinesAtMost(page);
+      const boxes = await popularDayTrips(page)
+        .getByRole('link')
+        .evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().toJSON() as DOMRect),
+        );
+      for (const [index, box] of boxes.entries()) {
+        expect(box.height).toBeGreaterThanOrEqual(TAP_MIN);
+        const next = boxes[index + 1];
+        if (next) expect(next.top).toBeGreaterThanOrEqual(box.bottom - 0.5);
       }
     });
   }
