@@ -1,4 +1,12 @@
 {
+  "DayTrip": {
+    "allDayTrips": "All day trips",
+    "hotelPickup": "Hotel pickup in {city}",
+    "summary": "Private day trip from {city}: {duration}{siteCount, plural, =0 {} other {, including {sites}}}. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}.",
+    "itineraryTitle": "Itinerary",
+    "pricesTitle": "Prices by car",
+    "priceNote": "Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included."
+  },
   "DayTrips": {
     "metaTitle": "Private day trips: Hue, Da Nang, Hoi An",
     "metaDescription": "Private day trips from Hue, Da Nang and Hoi An by car and driver. Fixed price per car in 4- or 7-seat cars, with itineraries. Message us to book your day tour.",

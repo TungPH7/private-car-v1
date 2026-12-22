@@ -7,7 +7,6 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { defaultLocale, isLocale, type Locale, localeSettings, locales } from '~/config/i18n';
-import { DAY_TRIPS_HREF } from '~/features/day-trips/components/tour-card';
 import { TourList } from '~/features/day-trips/components/tour-list';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
@@ -15,6 +14,7 @@ import { siteGraphLd } from '~/lib/seo/structured-data';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getTourList } from '~/lib/tours/get-tour-list';
+import { DAY_TRIPS_HREF } from '~/lib/tours/tour-href';
 import { type TourListResponse } from '~/lib/tours/tour-schema';
 
 import styles from './page.module.css';

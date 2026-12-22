@@ -169,7 +169,16 @@ export default async function RoutePage({
           <RouteSummary route={route} vndPerUsd={vndPerUsd} />
           {/* USR-ROUT02.9–.12 */}
           <div className={styles.prices}>
-            <PriceCards route={route} vndPerUsd={vndPerUsd} contactLinks={contactLinks} />
+            <PriceCards
+              title={tPage('pricesTitle', {
+                from: route.origin.name,
+                to: route.destination.name,
+              })}
+              note={tPage('priceNote')}
+              prices={route.prices}
+              vndPerUsd={vndPerUsd}
+              contactLinks={contactLinks}
+            />
           </div>
           {/* USR-ROUT02.13, .14 */}
           <Checklist className={styles.block} included={route.included} excluded={route.excluded} />

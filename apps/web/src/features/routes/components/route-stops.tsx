@@ -8,7 +8,7 @@ import { type PlaceRef, type RouteStop } from '~/lib/routes/route-schema';
 import styles from './route-stops.module.css';
 
 /** The photo of a stop is a square of 96px from 600px and 72px below (`--stop-photo`, `--stop-photo-sm`). */
-const STOP_PHOTO_SIZES = '(min-width: 600px) 96px, 72px';
+export const STOP_PHOTO_SIZES = '(min-width: 600px) 96px, 72px';
 
 export interface RouteStopsProps {
   readonly origin: PlaceRef;

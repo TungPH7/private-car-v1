@@ -337,6 +337,12 @@
     color: var(--blue-text);
   }
 
+  /* In Korean, Japanese and Chinese --leading-body is a multiple of the font size (base.css), which a calc() with a
+     length refuses: the height of the line is then the product of the two. The same for ld-timeline below. */
+  .ld-checklist__item:is(:lang(ko), :lang(ja), :lang(zh)) svg {
+    margin-top: calc((var(--text-body) * var(--leading-body) - var(--icon-md)) / 2);
+  }
+
   .ld-checklist__list--excluded .ld-checklist__item svg {
     color: var(--ink-muted);
   }
@@ -473,6 +479,16 @@
     height: var(--timeline-dot);
     border-radius: var(--radius-full);
     background: var(--blue);
+  }
+
+  .ld-timeline:is(:lang(ko), :lang(ja), :lang(zh))::before {
+    top: calc(var(--text-body) * var(--leading-body) / 2);
+    bottom: calc(var(--text-body) * var(--leading-body) / 2);
+  }
+
+  /* Through :where(), so that a row of trips.css, whose first line is its time, still places its own dot. */
+  .ld-timeline__item:where(:lang(ko), :lang(ja), :lang(zh))::before {
+    top: calc((var(--text-body) * var(--leading-body) - var(--timeline-dot)) / 2);
   }
 
   .ld-timeline__item--end::before {

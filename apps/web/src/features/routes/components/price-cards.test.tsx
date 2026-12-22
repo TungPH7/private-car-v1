@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PriceCards } from '~/features/routes/components/price-cards';
 import { trackLead } from '~/lib/analytics/lead';
-import { type RouteDetail } from '~/lib/routes/route-schema';
+import { type RoutePrice } from '~/lib/routes/route-schema';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
@@ -16,28 +16,17 @@ vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 
 const CHANNELS = buildContactLinks({ whatsapp: '15555550100', phone: '15555550102' });
 
-/** Huế → Hội An in English, with the prices of AC24: 1,200,000 ₫ and 1,313,000 ₫. */
-const HUE_TO_HOI_AN: RouteDetail = {
-  id: '01970000-0000-7000-8000-000000000203',
-  slug: 'hue-to-hoi-an',
-  name: 'Hue to Hoi An private car',
-  origin: { id: 'p-hue', name: 'Hue', nameEn: 'Hue', isAirport: false },
-  destination: { id: 'p-hoi-an', name: 'Hoi An', nameEn: 'Hoi An', isAirport: false },
-  distanceKm: 120,
-  durationMinutes: 180,
-  prices: [
-    { vehicleType: 'seat-4', vnd: 1_200_000 },
-    { vehicleType: 'seat-7', vnd: 1_313_000 },
-  ],
-  coverImage: null,
-  alternates: [{ locale: 'en', slug: 'hue-to-hoi-an' }],
-  seoTitle: 'Hue to Hoi An Private Car with Driver',
-  seoDescription: 'Hue to Hoi An by private car over the Hai Van Pass.',
-  intro: null,
-  included: [],
-  excluded: [],
-  stops: [],
-  airportPickup: null,
+/** The prices of AC24: 1,200,000 ₫ and 1,313,000 ₫. */
+const PRICES: readonly RoutePrice[] = [
+  { vehicleType: 'seat-4', vnd: 1_200_000 },
+  { vehicleType: 'seat-7', vnd: 1_313_000 },
+];
+
+/** What the page of Huế → Hội An in English gives the block. */
+const HUE_TO_HOI_AN = {
+  title: 'Prices: Hue to Hoi An',
+  note: 'Price per car, not per person.',
+  prices: PRICES,
 };
 
 /** The text of each card, one line per part, with the spaces of Intl as plain spaces. */
@@ -53,7 +42,7 @@ function cards(): string[][] {
 describe('<PriceCards />', () => {
   it('AC17 is a section named by its H2, "Prices: {from} to {to}"', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
     );
 
     expect(screen.getByRole('region', { name: 'Prices: Hue to Hoi An' })).toContainElement(
@@ -63,7 +52,7 @@ describe('<PriceCards />', () => {
 
   it('AC17 AC24 has a card per car with its name, its price in VND and USD, and how many it fits', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
     );
 
     expect(cards()).toEqual([
@@ -75,11 +64,10 @@ describe('<PriceCards />', () => {
 
   it('AC17 AC24 writes the cards of /vi in Vietnamese', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
       { locale: 'vi' },
     );
 
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Giá xe Hue đi Hoi An');
     expect(cards()).toEqual([
       ['Xe 4 chỗ', '1.200.000 ₫', '~$46', 'Hợp cho tối đa 3 khách'],
       ['Xe 7 chỗ', '1.313.000 ₫', '~$51', 'Hợp cho tối đa 6 khách'],
@@ -89,7 +77,8 @@ describe('<PriceCards />', () => {
   it('AC24 a car with no price has no card: no empty card, "0 ₫" or "Contact"', () => {
     renderWithProviders(
       <PriceCards
-        route={{ ...HUE_TO_HOI_AN, prices: [{ vehicleType: 'seat-4', vnd: 1_200_000 }] }}
+        {...HUE_TO_HOI_AN}
+        prices={[{ vehicleType: 'seat-4', vnd: 1_200_000 }]}
         vndPerUsd={26_000}
         contactLinks={CHANNELS}
       />,
@@ -99,9 +88,7 @@ describe('<PriceCards />', () => {
   });
 
   it('AC25 with no exchange rate, the cards have no USD price', () => {
-    renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={null} contactLinks={CHANNELS} />,
-    );
+    renderWithProviders(<PriceCards {...HUE_TO_HOI_AN} vndPerUsd={null} contactLinks={CHANNELS} />);
 
     expect(cards()).toEqual([
       ['4 seats', '₫1,200,000', 'Fits up to 3 passengers'],
@@ -114,7 +101,7 @@ describe('<PriceCards />', () => {
 
   it('says the price is per car, not per person', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
     );
 
     expect(screen.getByText('Price per car, not per person.')).toBeInTheDocument();
@@ -122,7 +109,7 @@ describe('<PriceCards />', () => {
 
   it('has "Book by chat" and a button per channel, opening it with no message written in advance', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
     );
 
     expect(screen.getByText('Book by chat')).toBeInTheDocument();
@@ -136,7 +123,7 @@ describe('<PriceCards />', () => {
 
   it('sends generate_lead with route_prices when a chat button is clicked', () => {
     renderWithProviders(
-      <PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={CHANNELS} />,
     );
 
     fireEvent.click(screen.getByRole('link', { name: 'WhatsApp' }));
@@ -144,8 +131,11 @@ describe('<PriceCards />', () => {
     expect(trackLead).toHaveBeenCalledWith('whatsapp', 'route_prices');
   });
 
-  it('has no chat buttons, nor "Book by chat", with no channel', () => {
-    renderWithProviders(<PriceCards route={HUE_TO_HOI_AN} vndPerUsd={26_000} contactLinks={[]} />);
+  it.each([
+    ['no channel', { contactLinks: [] }],
+    ['no list of channels, as on a tour page', {}],
+  ])('has no chat buttons, nor "Book by chat", with %s', (_case, props) => {
+    renderWithProviders(<PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} {...props} />);
 
     const section = screen.getByRole('region', { name: 'Prices: Hue to Hoi An' });
     expect(within(section).queryByRole('link')).toBeNull();

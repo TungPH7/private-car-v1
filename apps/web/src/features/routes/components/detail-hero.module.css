@@ -1,4 +1,5 @@
-/* The top of a route page (USR-ROUT02.2–.7 of docs/specs/PCAR-52/design.md). The cover spans the screen and slides
+/* The top of a route page (USR-ROUT02.2–.7 of docs/specs/PCAR-52/design.md) and of a tour page (USR-TRIP02.2–.7 of
+   docs/specs/PCAR-104/design.md, the same block with other text). The cover spans the screen and slides
    under the glass header of the layout, as the hero of the home page does: it starts at the top of the page, the bar
    above it being its top offset and the height of the header (site-header.module.css). The sheet (ld-sheet of
    routes.css) lies over its bottom edge. */

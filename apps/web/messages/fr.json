@@ -1,4 +1,12 @@
 {
+  "DayTrip": {
+    "allDayTrips": "Toutes les excursions",
+    "hotelPickup": "Prise en charge à l'hôtel à {city}",
+    "summary": "Excursion privée d'une journée au départ de {city} : {duration}{siteCount, plural, =0 {} other {, avec {sites}}}. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
+    "itineraryTitle": "Itinéraire",
+    "pricesTitle": "Prix par voiture",
+    "priceNote": "Prix par voiture, pas par personne. Le prix comprend la voiture et le chauffeur ; les billets d'entrée et un guide ne sont pas inclus."
+  },
   "DayTrips": {
     "metaTitle": "Excursions privées : Hué, Da Nang, Hoi An",
     "metaDescription": "Excursions privées d'une journée depuis Hué, Da Nang et Hoi An, en voiture avec chauffeur. Prix fixe par voiture 4 ou 7 places, avec itinéraire. Écrivez-nous.",

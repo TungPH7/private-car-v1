@@ -1,4 +1,12 @@
 {
+  "DayTrip": {
+    "allDayTrips": "全部一日游",
+    "hotelPickup": "{city}酒店接客",
+    "summary": "{city}出发包车一日游：{duration}{siteCount, plural, =0 {} other {，包括{sites}}}。每车固定价格{price}起，可选{vehicles, select, both {4座或7座车} four {4座车} other {7座车}}。",
+    "itineraryTitle": "行程",
+    "pricesTitle": "各车型价格",
+    "priceNote": "按车计价，不按人计价。价格包含车辆和司机；不包含门票和导游。"
+  },
   "DayTrips": {
     "metaTitle": "顺化 岘港 会安 包车一日游",
     "metaDescription": "从顺化、岘港和会安出发的包车一日游，含司机。4座或7座车按车固定价格，附行程安排。在线留言预订一日游。",

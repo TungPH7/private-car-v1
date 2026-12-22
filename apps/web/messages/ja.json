@@ -1,4 +1,12 @@
 {
+  "DayTrip": {
+    "allDayTrips": "すべての日帰りツアー",
+    "hotelPickup": "{city}のホテルでお出迎え",
+    "summary": "{city}発の専用車日帰りツアー：{duration}{siteCount, plural, =0 {} other {、{sites}を巡ります}}。1台あたりの定額料金は{price}から、{vehicles, select, both {4人乗りまたは7人乗りの車} four {4人乗りの車} other {7人乗りの車}}をご利用いただけます。",
+    "itineraryTitle": "行程",
+    "pricesTitle": "車種別の料金",
+    "priceNote": "料金は1人あたりではなく、1台あたりです。料金には車とドライバーが含まれます。入場券とツアーガイドは含まれません。"
+  },
   "DayTrips": {
     "metaTitle": "フエ ダナン ホイアン 専用車 日帰りツアー",
     "metaDescription": "フエ、ダナン、ホイアン発、ドライバー付き専用車の日帰りツアー。4人乗り・7人乗りの車両ごとの定額料金、行程付き。メッセージで予約。",

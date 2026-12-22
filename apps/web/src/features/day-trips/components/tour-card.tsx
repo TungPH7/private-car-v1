@@ -2,10 +2,8 @@ import { MediaImage } from '~/components/media-image';
 import { useTourCard } from '~/features/day-trips/components/use-tour-card';
 import { type RouteCardImageLoading } from '~/features/routes/components/route-card';
 import { Link } from '~/i18n/navigation';
+import { tourHref } from '~/lib/tours/tour-href';
 import { type TourSummary } from '~/lib/tours/tour-schema';
-
-/** The logical href of the list of day trips, under which each tour page sits. */
-export const DAY_TRIPS_HREF = '/day-trips';
 
 export interface TourCardProps {
   readonly tour: TourSummary;
@@ -50,7 +48,7 @@ export function TourCard({
       <div className="ld-route-card__body">
         {/* USR-TRIP01.8 */}
         <Heading className="ld-route-card__title">
-          <Link className="ld-route-card__link" href={`${DAY_TRIPS_HREF}/${tour.slug}`}>
+          <Link className="ld-route-card__link" href={tourHref(tour.slug)}>
             {tour.name}
           </Link>
         </Heading>

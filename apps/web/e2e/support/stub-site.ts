@@ -40,6 +40,8 @@ export const STUB_SITE_PORTS = {
   routesAccessibility: portsFrom(3070),
   dayTripsSeo: portsFrom(3072),
   dayTripsAccessibility: portsFrom(3074),
+  dayTripPage: portsFrom(3076),
+  dayTripPageSeo: portsFrom(3078),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -76,6 +78,13 @@ export type StubTourListMode =
   | { kind: 'answer'; bodyOf: (locale: string) => unknown };
 
 /**
+ * What the stub api does with `GET /api/v1/tours/{slug}?locale=` (Epic PCAR-104): hold the request with no answer, or
+ * answer the body of the locale and the slug of the request, or 404 when that body is `null`. Until a test sets it, a
+ * tour answers 404, as any other path does, or the answer of the upstream api.
+ */
+export type StubTourMode = StubRouteMode;
+
+/**
  * The answer of `GET /api/v1/tours?locale=` with no tour: what the stub api answers until a test sets the mode of the
  * tours, so that the sitemap of a stub site, which reads the tours of every language, answers 200 as before Epic
  * PCAR-104. With an upstream api, the tours of its seed instead.
@@ -93,6 +102,8 @@ export interface StubApi {
   setRouteMode(mode: StubRouteMode): void;
   /** The mode of `GET /api/v1/tours?locale=` (Epic PCAR-104: the list of day trips). */
   setTourListMode(mode: StubTourListMode): void;
+  /** The mode of `GET /api/v1/tours/{slug}?locale=` (Epic PCAR-104: the page of a tour). */
+  setTourMode(mode: StubTourMode): void;
   close(): Promise<void>;
 }
 
@@ -100,6 +111,7 @@ const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 const ROUTE_LIST_PATH = '/api/v1/routes';
 const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
 const TOUR_LIST_PATH = '/api/v1/tours';
+const TOUR_PATH_PREFIX = `${TOUR_LIST_PATH}/`;
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -132,6 +144,7 @@ export async function startStubApi(
   let routeListMode: StubRouteListMode | undefined;
   let routeMode: StubRouteMode | undefined;
   let tourListMode: StubTourListMode | undefined;
+  let tourMode: StubTourMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -141,6 +154,23 @@ export async function startStubApi(
   const answer = (response: ServerResponse, body: unknown) => {
     response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' });
     response.end(JSON.stringify(body));
+  };
+
+  /** Answers one route or one tour, by the slug at the end of the path, in the locale of the request. */
+  const answerDetail = (
+    response: ServerResponse,
+    detail: StubRouteMode,
+    prefix: string,
+    url: URL,
+  ) => {
+    if (detail.kind === 'hang') {
+      hold(response);
+      return;
+    }
+    const slug = decodeURIComponent(url.pathname.slice(prefix.length));
+    const body = detail.bodyOf(url.searchParams.get('locale') ?? '', slug);
+    if (body === null) response.writeHead(404).end();
+    else answer(response, body);
   };
 
   const server: Server = createServer((request, response) => {
@@ -156,14 +186,11 @@ export async function startStubApi(
       return;
     }
     if (url.pathname.startsWith(ROUTE_PATH_PREFIX) && routeMode !== undefined) {
-      if (routeMode.kind === 'hang') {
-        hold(response);
-        return;
-      }
-      const slug = decodeURIComponent(url.pathname.slice(ROUTE_PATH_PREFIX.length));
-      const body = routeMode.bodyOf(url.searchParams.get('locale') ?? '', slug);
-      if (body === null) response.writeHead(404).end();
-      else answer(response, body);
+      answerDetail(response, routeMode, ROUTE_PATH_PREFIX, url);
+      return;
+    }
+    if (url.pathname.startsWith(TOUR_PATH_PREFIX) && tourMode !== undefined) {
+      answerDetail(response, tourMode, TOUR_PATH_PREFIX, url);
       return;
     }
     if (url.pathname === TOUR_LIST_PATH && (tourListMode !== undefined || upstream === undefined)) {
@@ -192,6 +219,9 @@ export async function startStubApi(
     },
     setTourListMode(next) {
       tourListMode = next;
+    },
+    setTourMode(next) {
+      tourMode = next;
     },
     close() {
       for (const response of held) response.destroy();

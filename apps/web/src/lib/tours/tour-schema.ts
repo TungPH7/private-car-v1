@@ -13,13 +13,16 @@ import {
 
 /**
  * The public day trips of the api as the web uses them (API Contract "Tour công khai" of the plan of Epic PCAR-104):
- * `GET /api/v1/tours?locale=`. The response is data from outside the web: the schema checks its shape, and a response
- * of another shape fails as a whole, so the page keeps its last good list (NFR3). Fields the contract does not have are
- * left out. The types of PCAR-52 the contract reuses (`ImageRef`, `RoutePrice`, `LocalizedSlug`) come from
+ * `GET /api/v1/tours?locale=` and `GET /api/v1/tours/{slug}?locale=`. The response is data from outside the web: the
+ * schemas check its shape, and a response of another shape fails as a whole, so the page keeps its last good data (NFR3).
+ * Fields the contract does not have are left out. The types of PCAR-52 the contract reuses (`ImageRef`, `RoutePrice`, `LocalizedSlug`) come from
  * `route-schema.ts`, with their schemas.
  */
 
-/** The endpoint of the public day trips: `GET TOURS_API_PATH?locale=` lists the visible tours of a language. */
+/**
+ * The endpoint of the public day trips: `GET TOURS_API_PATH?locale=` lists the visible tours of a language, and
+ * `GET TOURS_API_PATH/{slug}?locale=` reads one of them.
+ */
 export const TOURS_API_PATH = '/api/v1/tours';
 
 /**
@@ -63,9 +66,55 @@ export interface TourListResponse {
   readonly tours: readonly TourSummary[];
 }
 
+/** A place of an itinerary, in the language of the request. */
+export interface ItineraryPlace {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string | null;
+  readonly image: ImageRef | null;
+}
+
+/** One row of the itinerary of a tour: a place, or free text such as "Lunch". */
+export type ItineraryItem =
+  | {
+      readonly kind: 'PLACE';
+      /** The time on the clock in Vietnam, as `08:30`, or `null`: the row shows no time. */
+      readonly time: string | null;
+      readonly place: ItineraryPlace;
+    }
+  | {
+      readonly kind: 'TEXT';
+      readonly time: string | null;
+      /** The text of the published translation in the language of the request. */
+      readonly text: string;
+    };
+
+export interface TourDetail extends TourSummary {
+  /** The name of the published English translation, for the message of the booking form; `null` with none (NFR8). */
+  readonly nameEn: string | null;
+  readonly seoTitle: string;
+  readonly seoDescription: string;
+  /** Plain text; a blank line separates paragraphs. */
+  readonly intro: string | null;
+  readonly included: readonly string[];
+  readonly excluded: readonly string[];
+  /** In the order of the admin, at most 20 rows. */
+  readonly itinerary: readonly ItineraryItem[];
+}
+
+export interface TourDetailResponse {
+  readonly locale: Locale;
+  readonly vndPerUsd: number | null;
+  /** A `tour.slug` other than the slug of the URL means an old slug: the page redirects with 308 (AC9). */
+  readonly tour: TourDetail;
+}
+
+/** A time of an itinerary, `HH:mm` on a 24-hour clock. */
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 const positiveInteger = z.number().int().positive();
 
-const tourSummarySchema = z.object({
+const tourSummaryShape = {
   id: z.string(),
   slug: z.string().refine(isTourSlug),
   name: z.string(),
@@ -74,12 +123,44 @@ const tourSummarySchema = z.object({
   prices: z.array(routePriceSchema).min(1),
   coverImage: imageRefSchema.nullable(),
   alternates: z.array(localizedSlugSchema),
-});
+};
+
+const itineraryTimeSchema = z.string().regex(TIME_PATTERN).nullable();
+
+const itineraryItemSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('PLACE'),
+    time: itineraryTimeSchema,
+    place: z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+      image: imageRefSchema.nullable(),
+    }),
+  }),
+  z.object({ kind: z.literal('TEXT'), time: itineraryTimeSchema, text: z.string() }),
+]);
 
 /** The response of `GET /api/v1/tours?locale=`. */
 export const tourListResponseSchema: z.ZodType<TourListResponse, unknown> = z.object({
   locale: z.enum(locales),
   vndPerUsd: positiveInteger.nullable(),
   localesWithTours: z.array(z.enum(locales)),
-  tours: z.array(tourSummarySchema),
+  tours: z.array(z.object(tourSummaryShape)),
+});
+
+/** The response of `GET /api/v1/tours/{slug}?locale=`. */
+export const tourDetailResponseSchema: z.ZodType<TourDetailResponse, unknown> = z.object({
+  locale: z.enum(locales),
+  vndPerUsd: positiveInteger.nullable(),
+  tour: z.object({
+    ...tourSummaryShape,
+    nameEn: z.string().nullable(),
+    seoTitle: z.string(),
+    seoDescription: z.string(),
+    intro: z.string().nullable(),
+    included: z.array(z.string()),
+    excluded: z.array(z.string()),
+    itinerary: z.array(itineraryItemSchema),
+  }),
 });
