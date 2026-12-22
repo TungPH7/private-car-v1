@@ -28,6 +28,8 @@ export interface DetailHeroProps {
   /** The cover, or `null`: the ld-photo placeholder. */
   readonly cover: ImageRef | null;
   readonly coverAlt: string;
+  /** The `sizes` of the cover, when the page asks for another width than `COVER_SIZES`. */
+  readonly coverSizes?: string;
   /** The link back to the list, without the language, such as `/routes`. */
   readonly backHref: string;
   readonly backLabel: string;
@@ -51,6 +53,7 @@ export interface DetailHeroProps {
 export function DetailHero({
   cover,
   coverAlt,
+  coverSizes = COVER_SIZES,
   backHref,
   backLabel,
   title,
@@ -65,7 +68,7 @@ export function DetailHero({
       <MediaImage
         image={cover}
         alt={coverAlt}
-        sizes={COVER_SIZES}
+        sizes={coverSizes}
         className={styles.cover}
         priority
       />

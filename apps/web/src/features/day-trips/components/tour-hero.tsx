@@ -4,6 +4,13 @@ import { DetailHero } from '~/features/routes/components/detail-hero';
 import { DAY_TRIPS_HREF } from '~/lib/tours/tour-href';
 import { type TourDetail } from '~/lib/tours/tour-schema';
 
+/**
+ * The width the browser asks for the cover, which spans the screen: 80% of it at every size, so a phone gets a smaller
+ * LCP image too, stretched by at most 1.25 times. The plan of PCAR-104 shrinks the `sizes` of this cover when the page
+ * of a tour misses a threshold of the Lighthouse check (table of risks).
+ */
+const COVER_SIZES = '80vw';
+
 export interface TourHeroProps {
   readonly tour: TourDetail;
   /** The exchange rate of the admin, or `null` when it has none: the "from" price is in VND only. */
@@ -22,6 +29,7 @@ export function TourHero({ tour, vndPerUsd }: TourHeroProps) {
     <DetailHero
       cover={tour.coverImage}
       coverAlt={tour.name}
+      coverSizes={COVER_SIZES}
       backHref={DAY_TRIPS_HREF}
       backLabel={text.backLabel}
       title={tour.name}
