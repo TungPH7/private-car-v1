@@ -1,7 +1,8 @@
 /* The prices of a route page (USR-ROUT02.9–.12 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm style; the cards
    stacked below 600px, side by side from 600px, each at most 380px wide, a single one on the left at that size; the
    note 12px under the cards; the chat buttons 24px under them, from 900px only. On a tour page (USR-TRIP02.12 of
-   docs/specs/PCAR-104/design.md), from 900px the cards and the note stack in a column of at most 380px. */
+   docs/specs/PCAR-104/design.md), from 900px the cards and the note stack in a column of at most 380px, with the WhatsApp
+   form beside them (USR-TRIP02.15); below 900px the form is under the note. */
 .title {
   margin: 0 0 var(--space-6);
   color: var(--ink);
@@ -27,6 +28,14 @@
   line-height: var(--leading-body-sm);
 }
 
+/* USR-TRIP02.12: a grid, so its gap is there only with a form. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
 /* USR-ROUT02.12: the contact bar holds the chat buttons below 900px. */
 .chat {
   display: none;
@@ -50,6 +59,11 @@
   .chat {
     display: block;
     margin-top: var(--space-6);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 23.75rem) minmax(0, 1fr);
+    gap: var(--space-8);
   }
 
   .stacked .cards {

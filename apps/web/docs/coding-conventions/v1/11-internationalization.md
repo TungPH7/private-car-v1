@@ -38,7 +38,7 @@ Thêm locale mới = sửa **`config/i18n.ts`** + thêm file trong `messages/`. 
 ## 11.4 Giữ trang tĩnh — `[MUST]`
 
 - Gọi `setRequestLocale(locale)` ở **mọi** layout và page.
-- `NextIntlClientProvider` bọc ở `app/[locale]/layout.tsx` (v4 tự kế thừa messages/locale từ `getRequestConfig`).
+- `NextIntlClientProvider` bọc ở `app/[locale]/layout.tsx` (v4 tự kế thừa locale từ `getRequestConfig`), với chuỗi do `i18n/client-messages.ts` chọn: thêm client component dùng namespace mới thì thêm namespace đó ở đây, `client-messages.test.ts` sẽ báo nếu thiếu.
 - ❌ **Không** gọi `getTranslations` bên trong scope `'use cache'` (→ §07). Giải i18n ở orchestrator, truyền **string** xuống.
 
 ## 11.5 Type-safe key — `[MUST]`

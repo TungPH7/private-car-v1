@@ -6,6 +6,7 @@
     "itineraryTitle": "Itinéraire",
     "pricesTitle": "Prix par voiture",
     "priceNote": "Prix par voiture, pas par personne. Le prix comprend la voiture et le chauffeur ; les billets d'entrée et un guide ne sont pas inclus.",
+    "bookingTitle": "Réserver cette excursion",
     "moreDayTripsTitle": "Autres excursions depuis {city}",
     "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
     "ctaText": "Indiquez-nous la date et le nombre de passagers."
@@ -114,6 +115,32 @@
   "Seo": {
     "ogImageAlt": "{brand} : voiture privée avec chauffeur dans tout le centre du Vietnam",
     "home": "Accueil"
+  },
+  "TripBooking": {
+    "package": "Forfait",
+    "packageName": "{hours, plural, one {# heure} other {# heures}} · jusqu'à {km} km",
+    "carOptionsUpdated": "Choix de voitures mis à jour",
+    "date": "Date (facultatif)",
+    "datePast": "Cette date est passée. Choisissez aujourd'hui ou une date ultérieure (heure du Vietnam).",
+    "passengers": "Passagers",
+    "fewerPassengers": "Un passager de moins",
+    "morePassengers": "Un passager de plus",
+    "car": "Voiture",
+    "submit": "Écrire sur WhatsApp",
+    "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
+    "message": {
+      "tourGreeting": "Bonjour {brand}, je souhaite réserver une excursion d'une journée :",
+      "packageGreeting": "Bonjour {brand}, je souhaite louer une voiture avec chauffeur à l'heure :",
+      "tour": "• Excursion : {tour}",
+      "package": "• Forfait : {hours, plural, one {# heure} other {# heures}}, jusqu'à {km} km",
+      "date": "• Date : {date}",
+      "passengers": "• Passagers : {passengers}",
+      "car": "• Véhicule : {car}",
+      "carName": {
+        "seat-4": "voiture de 4 places",
+        "seat-7": "voiture de 7 places"
+      }
+    }
   },
   "NotFound": {
     "title": "Page introuvable",

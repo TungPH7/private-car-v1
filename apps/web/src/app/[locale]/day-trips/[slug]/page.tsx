@@ -17,6 +17,8 @@ import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
 import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
 import { PriceCards } from '~/features/routes/components/price-cards';
+import { TripBooking } from '~/features/trip-booking/components/trip-booking';
+import { tourOption } from '~/features/trip-booking/model/trip-options';
 import { localizedPathname } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { routeShareImage } from '~/lib/seo/share-image';
@@ -96,7 +98,8 @@ export async function generateMetadata(
  * The page of a tour `/{locale}/day-trips/{slug}` (USR-TRIP02 of docs/specs/PCAR-104/design.md): the cover and the top
  * of the page, with the name of the tour as the one H1, the "from" price, the duration and the hotel pickup (AC4); the
  * summary sentence the web builds and the intro of the admin, then the itinerary (AC5); the price of each car with a
- * price, in VND and about how much in USD, with what it covers (AC4); and what the price includes and does not (AC5).
+ * price, in VND and about how much in USD, with what it covers (AC4), beside the form that opens WhatsApp with a message
+ * about this tour (AC6, AC7); and what the price includes and does not (AC5).
  * The itinerary and that last block are gone, with no empty space, when their data is empty. At its end, at most 3 other
  * day trips from the same city (AC21) and the call to action with the chat buttons; below 900px, the contact bar fixed at
  * the bottom of the screen. The other day trips come from the list of the same language, in the order of the admin: with
@@ -173,7 +176,15 @@ export default async function DayTripPage({
               prices={tour.prices}
               vndPerUsd={vndPerUsd}
               stacked
-            />
+            >
+              {/* USR-TRIP02.15–.20: with no WhatsApp number, nothing and no space for it. */}
+              <TripBooking
+                locale={locale}
+                title={t('bookingTitle')}
+                options={[tourOption(tour)]}
+                location="day_trip_form"
+              />
+            </PriceCards>
           </div>
           {/* USR-TRIP02.21, .22 */}
           <Checklist className={styles.block} included={tour.included} excluded={tour.excluded} />

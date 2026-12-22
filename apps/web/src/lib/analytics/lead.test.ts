@@ -102,6 +102,17 @@ describe('trackLead', () => {
     },
   );
 
+  it('Epic PCAR-104 names day_trip_form, the button of the WhatsApp form of a tour (USR-TRIP02.20)', () => {
+    const tag = startedTag();
+
+    trackLead('whatsapp', 'day_trip_form', tag);
+
+    expect(lastCommand()?.[2]).toEqual({
+      lead_source: 'whatsapp',
+      lead_location: 'day_trip_form',
+    });
+  });
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

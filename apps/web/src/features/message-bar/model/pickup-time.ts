@@ -1,3 +1,5 @@
+import { daysInMonth } from '~/lib/date/calendar';
+
 /**
  * The pickup time of the message bar (USR-HOME01.26, AC7 of PCAR-52; "Thanh nhắn tin" of the plan). The time is the
  * one at the place of pickup, Vietnam time, whatever the time zone of the device: a guest in Korea or in France books
@@ -23,12 +25,6 @@ export interface PickupTime {
   /** 0 to 23. */
   readonly hour: number;
   readonly minute: number;
-}
-
-/** The days of a month of a year of the Gregorian calendar. */
-function daysInMonth(year: number, month: number): number {
-  // Day 0 of the next month is the last day of this one; UTC, so no time zone of the device takes part.
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
 /** The numbers of a datetime-local value, or null when it is empty or no real date and time. */

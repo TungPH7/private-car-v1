@@ -6,6 +6,7 @@
     "itineraryTitle": "行程",
     "pricesTitle": "車種別の料金",
     "priceNote": "料金は1人あたりではなく、1台あたりです。料金には車とドライバーが含まれます。入場券とツアーガイドは含まれません。",
+    "bookingTitle": "このツアーを予約",
     "moreDayTripsTitle": "{city}発のその他の日帰りツアー",
     "ctaTitle": "ご予約はお決まりですか？メッセージをお送りください。",
     "ctaText": "日付と人数をお知らせください。"
@@ -114,6 +115,32 @@
   "Seo": {
     "ogImageAlt": "{brand}：ベトナム中部を運転手付き専用車で",
     "home": "ホーム"
+  },
+  "TripBooking": {
+    "package": "プラン",
+    "packageName": "{hours}時間 · {km} kmまで",
+    "carOptionsUpdated": "車種の選択肢を更新しました",
+    "date": "日付（任意）",
+    "datePast": "この日付は過ぎています。本日以降の日付を選んでください（ベトナム時間）。",
+    "passengers": "人数",
+    "fewerPassengers": "人数を減らす",
+    "morePassengers": "人数を増やす",
+    "car": "車種",
+    "submit": "WhatsAppでメッセージ",
+    "opensInNewTab": "（新しいタブで開きます）",
+    "message": {
+      "tourGreeting": "こんにちは {brand}、日帰りツアーを予約したいです：",
+      "packageGreeting": "こんにちは {brand}、時間貸しで車をチャーターしたいです：",
+      "tour": "• ツアー：{tour}",
+      "package": "• プラン：{hours}時間、{km} kmまで",
+      "date": "• 日付：{date}",
+      "passengers": "• 人数：{passengers}",
+      "car": "• 車種：{car}",
+      "carName": {
+        "seat-4": "4人乗りの車",
+        "seat-7": "7人乗りの車"
+      }
+    }
   },
   "NotFound": {
     "title": "ページが見つかりません",
