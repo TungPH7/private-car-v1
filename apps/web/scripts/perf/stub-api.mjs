@@ -5,6 +5,9 @@
 // - `GET /api/v1/routes?locale=` and `GET /api/v1/routes/{slug}?locale=` as the API Contract "Tuyến công khai" of
 //   PCAR-52 says, with the routes of stub-routes.mjs (AC32, NFR8 of PCAR-52): 400 for a language the web does not
 //   have, 404 for a route it does not have in that language;
+// - `GET /api/v1/tours?locale=`, `GET /api/v1/tours/{slug}?locale=` and `GET /api/v1/hourly-packages` as the API Contracts
+//   "Tour công khai" and "Gói thuê theo giờ công khai" of PCAR-104 say, with the day trips of stub-tours.mjs and no
+//   hourly package (AC10, NFR7 of PCAR-104);
 // - `GET /api/v1/media/{key}.jpg` with the fixture images of stub-routes.mjs, cached as the api caches them.
 // Any other request gets the 404 problem+json of the api. It listens on the loopback address only.
 //
@@ -20,9 +23,17 @@ import {
   STUB_ROUTE_LOCALE,
   stubImage,
 } from './stub-routes.mjs';
+import {
+  emptyTourList,
+  STUB_HOURLY_PACKAGES,
+  STUB_TOUR_DETAIL,
+  STUB_TOUR_LIST,
+} from './stub-tours.mjs';
 
 export const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 const ROUTES_PATH = '/api/v1/routes';
+const TOURS_PATH = '/api/v1/tours';
+const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
 const MEDIA_PATH = /^\/api\/v1\/media\/([^/]+)\.jpg$/;
 
 /** The languages of the web (`app.locales`): the api answers 400 to any other. */
@@ -74,8 +85,32 @@ function sendImage(response, bytes) {
   response.end(bytes);
 }
 
-/** The list of routes, or the route of `slug`, in the language of the query. */
-function answerRoutes(response, path, slug, locale) {
+/**
+ * What the stub answers under the path of each list: the list and the one page it has, both in STUB_ROUTE_LOCALE, and
+ * the list of a language with none.
+ */
+const COLLECTIONS = [
+  {
+    path: ROUTES_PATH,
+    name: 'route',
+    list: STUB_ROUTE_LIST,
+    emptyList: emptyRouteList,
+    detail: STUB_ROUTE_DETAIL,
+    detailSlug: STUB_ROUTE_DETAIL.route.slug,
+  },
+  {
+    path: TOURS_PATH,
+    name: 'tour',
+    list: STUB_TOUR_LIST,
+    emptyList: emptyTourList,
+    detail: STUB_TOUR_DETAIL,
+    detailSlug: STUB_TOUR_DETAIL.tour.slug,
+  },
+];
+
+/** The list of a collection, or its page of `slug`, in the language of the query. */
+function answerCollection(response, collection, path, locale) {
+  const slug = path === collection.path ? undefined : path.slice(collection.path.length + 1);
   if (!LOCALES.has(locale)) {
     sendProblem(response, {
       status: 400,
@@ -91,19 +126,19 @@ function answerRoutes(response, path, slug, locale) {
       response,
       200,
       'application/json',
-      locale === STUB_ROUTE_LOCALE ? STUB_ROUTE_LIST : emptyRouteList(locale),
+      locale === STUB_ROUTE_LOCALE ? collection.list : collection.emptyList(locale),
     );
     return;
   }
-  if (locale === STUB_ROUTE_LOCALE && slug === STUB_ROUTE_DETAIL.route.slug) {
-    send(response, 200, 'application/json', STUB_ROUTE_DETAIL);
+  if (locale === STUB_ROUTE_LOCALE && slug === collection.detailSlug) {
+    send(response, 200, 'application/json', collection.detail);
     return;
   }
   sendProblem(response, {
     status: 404,
     title: 'Not Found',
     code: 'RESOURCE_NOT_FOUND',
-    detail: `The stub api has no route ${slug} in ${locale}`,
+    detail: `The stub api has no ${collection.name} ${slug} in ${locale}`,
     instance: path,
   });
 }
@@ -117,9 +152,15 @@ export function handleStubRequest(request, response) {
       send(response, 200, 'application/json', STUB_SITE_SETTINGS);
       return;
     }
-    if (path === ROUTES_PATH || path.startsWith(`${ROUTES_PATH}/`)) {
-      const slug = path === ROUTES_PATH ? undefined : path.slice(ROUTES_PATH.length + 1);
-      answerRoutes(response, path, slug, url.searchParams.get('locale') ?? '');
+    const collection = COLLECTIONS.find(
+      (candidate) => path === candidate.path || path.startsWith(`${candidate.path}/`),
+    );
+    if (collection !== undefined) {
+      answerCollection(response, collection, path, url.searchParams.get('locale') ?? '');
+      return;
+    }
+    if (path === HOURLY_PACKAGES_PATH) {
+      send(response, 200, 'application/json', STUB_HOURLY_PACKAGES);
       return;
     }
     const image = stubImage(MEDIA_PATH.exec(path)?.[1] ?? '');

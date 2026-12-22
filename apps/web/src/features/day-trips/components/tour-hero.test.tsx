@@ -61,7 +61,7 @@ describe('<TourHero />', () => {
     const cover = screen.getByRole('img', { name: 'Hue City Tour – 3 Sites' });
     expect(cover).toHaveAttribute('fetchpriority', 'high');
     expect(cover).not.toHaveAttribute('loading', 'lazy');
-    expect(cover).toHaveAttribute('sizes', '(min-width: 900px) 80vw, 100vw');
+    expect(cover).toHaveAttribute('sizes', '80vw');
   });
 
   it('AC4 a tour with no cover shows the ld-photo placeholder, hidden from assistive technology', () => {

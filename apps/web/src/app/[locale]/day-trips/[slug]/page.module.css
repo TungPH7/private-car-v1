@@ -1,6 +1,6 @@
 /* The page of a tour (USR-TRIP02 of docs/specs/PCAR-104/design.md): under the top of the page, the blocks on the 1200px
-   column. The summary 24px under the chips; the itinerary and what the price includes 48px under the block above them;
-   the prices 48px too, 80px from 900px; the end of the page 48px above the footer, 80px from 900px. */
+   column. The summary 24px under the chips; the itinerary, what the price includes and the other day trips 48px under
+   the block above them; the prices 48px too, 80px from 900px; the call to action 64px under the block above it; the end of the page 48px above the footer, 80px from 900px. */
 .content {
   max-width: var(--content-max);
   margin: 0 auto;
@@ -14,6 +14,11 @@
 
 .prices {
   margin-top: var(--space-12);
+}
+
+/* USR-TRIP02.23 */
+.cta {
+  margin-top: var(--space-16);
 }
 
 @media (min-width: 900px) {

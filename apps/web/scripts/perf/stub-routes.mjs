@@ -11,20 +11,22 @@ import { readFileSync } from 'node:fs';
 import { fixturePath, FIXTURE_HEIGHT, FIXTURE_WIDTH } from './make-fixture-images.mjs';
 import measuredPages from './measured-pages.cjs';
 
-/** The one language of the routes of the stub. */
+/** The one language of the routes of the stub, and of its day trips (stub-tours.mjs). */
 export const STUB_ROUTE_LOCALE = 'en';
 
 /** The exchange rate, the example of AC24. */
-const VND_PER_USD = 26_000;
+export const VND_PER_USD = 26_000;
 
 /** The key of each image the stub serves, by the name of its fixture. */
 const IMAGE_KEYS = Object.freeze({
   'route-cover': 'cafe0000000000000000000000000001',
   'stop-marble-mountains': 'cafe0000000000000000000000000002',
   'stop-my-khe-beach': 'cafe0000000000000000000000000003',
+  'tour-cover': 'cafe0000000000000000000000000004',
 });
 
-const imageRef = (name) => ({
+/** The image of a fixture, as the api names an image. */
+export const imageRef = (name) => ({
   key: IMAGE_KEYS[name],
   width: FIXTURE_WIDTH,
   height: FIXTURE_HEIGHT,
@@ -39,12 +41,14 @@ const DA_NANG_AIRPORT = {
 
 const place = (id, name) => ({ id, name, nameEn: name, isAirport: false });
 
-const prices = (seat4, seat7) => [
+/** The prices of both cars. */
+export const prices = (seat4, seat7) => [
   { vehicleType: 'seat-4', vnd: seat4 },
   { vehicleType: 'seat-7', vnd: seat7 },
 ];
 
-const englishOnly = (slug) => [{ locale: STUB_ROUTE_LOCALE, slug }];
+/** The published translations of a page in English only. */
+export const englishOnly = (slug) => [{ locale: STUB_ROUTE_LOCALE, slug }];
 
 /** The summary of the measured route, as the list and its page give it. */
 const MEASURED_ROUTE_SUMMARY = {

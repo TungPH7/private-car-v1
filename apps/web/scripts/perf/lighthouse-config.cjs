@@ -1,14 +1,14 @@
 // The Lighthouse CI config of one preset of `perf:lighthouse` (PCAR-32), built from the thresholds of AC39 of PCAR-8 that
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
-// - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja and the route page of the stub api
-//   (AC32 of PCAR-52), 3 runs of each, none of them warmed up first;
+// - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja, and the route page (AC32 of
+//   PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, 3 runs of each, none of them warmed up first;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
 // - the audits that only pass or fail (Crawling & Indexing, Content best practices, Accessibility) required in all 3 runs,
 //   each asserted by name, so a failing run names the audit that fell;
 // - every assertion on every measured page, but for the waivers of WAIVERS and the thresholds of PAGE_THRESHOLDS below.
-const { MEASURED_PATHS, MEASURED_ROUTE_SLUG } = require('./measured-pages.cjs');
+const { MEASURED_PATHS, MEASURED_ROUTE_SLUG, MEASURED_TOUR_SLUG } = require('./measured-pages.cjs');
 const { PERF_WEB_URL } = require('./perf-ports.cjs');
 
 const NUMBER_OF_RUNS = 3;
@@ -114,8 +114,15 @@ const PAGE_THRESHOLDS = [
     // but the simulated throttling of Lighthouse (Lantern) counts every script loaded and run before an image LCP, about
     // 240 KB of Next and React, where /en and /ja paint text with their FCP. On CI, 3 runs of each gave 2.71 to 3.22 s on
     // mobile and 0.77 to 0.90 s on desktop. Decided by the human on 2026-12-17 (comment on PCAR-69): mobile 3.5 s and
-    // desktop 1 s on this page alone, to look at again with the CrUX numbers of Production.
+    // desktop 1 s on the pages of a cover alone, to look at again with the CrUX numbers of Production.
     path: `/en/routes/${MEASURED_ROUTE_SLUG}`,
+    audit: 'largest-contentful-paint',
+    maxNumericValue: { mobile: 3500, desktop: 1000 },
+  },
+  {
+    // The cover image of a tour page is its LCP element, as on the route page above, so it has the threshold of that page
+    // (AC10 and NFR7 of PCAR-104, decided by the human on 2026-12-19).
+    path: `/en/day-trips/${MEASURED_TOUR_SLUG}`,
     audit: 'largest-contentful-paint',
     maxNumericValue: { mobile: 3500, desktop: 1000 },
   },

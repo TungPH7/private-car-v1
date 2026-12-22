@@ -5,7 +5,10 @@
     "summary": "Excursion privée d'une journée au départ de {city} : {duration}{siteCount, plural, =0 {} other {, avec {sites}}}. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
     "itineraryTitle": "Itinéraire",
     "pricesTitle": "Prix par voiture",
-    "priceNote": "Prix par voiture, pas par personne. Le prix comprend la voiture et le chauffeur ; les billets d'entrée et un guide ne sont pas inclus."
+    "priceNote": "Prix par voiture, pas par personne. Le prix comprend la voiture et le chauffeur ; les billets d'entrée et un guide ne sont pas inclus.",
+    "moreDayTripsTitle": "Autres excursions depuis {city}",
+    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
+    "ctaText": "Indiquez-nous la date et le nombre de passagers."
   },
   "DayTrips": {
     "metaTitle": "Excursions privées : Hué, Da Nang, Hoi An",

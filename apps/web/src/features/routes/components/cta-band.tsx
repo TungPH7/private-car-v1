@@ -39,7 +39,8 @@ function CtaDecoration() {
 }
 
 /**
- * The call to action (USR-ROUT01.13, `ld-cta` of routes.css; USR-ROUT02.19 uses it again with its own words): a band of
+ * The call to action (USR-ROUT01.13, `ld-cta` of routes.css; USR-ROUT02.19, USR-TRIP01.13 and USR-TRIP02.23 use it again
+ * with their own words): a band of
  * blue with an H2, a line of text and the chat buttons of the configuration, which open each channel as the footer
  * does, with no message written in advance, and send generate_lead with the location of the band. The car stands still:
  * the design makes its motion optional. With no channel there is nothing to do, so there is no band.

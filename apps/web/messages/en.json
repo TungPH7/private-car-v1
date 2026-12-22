@@ -5,7 +5,10 @@
     "summary": "Private day trip from {city}: {duration}{siteCount, plural, =0 {} other {, including {sites}}}. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}.",
     "itineraryTitle": "Itinerary",
     "pricesTitle": "Prices by car",
-    "priceNote": "Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included."
+    "priceNote": "Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included.",
+    "moreDayTripsTitle": "More day trips from {city}",
+    "ctaTitle": "Ready to book? Message us.",
+    "ctaText": "Tell us the date and the number of passengers."
   },
   "DayTrips": {
     "metaTitle": "Private day trips: Hue, Da Nang, Hoi An",

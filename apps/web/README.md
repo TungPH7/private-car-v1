@@ -365,20 +365,22 @@ pnpm e2e:report            # xem báo cáo
 
 **Đo tốc độ (Lighthouse):** `pnpm build && pnpm perf:lighthouse` chạy bản standalone (như `Dockerfile`) trên
 `127.0.0.1:3070`, đọc stub api `scripts/perf/stub-api.mjs` (`127.0.0.1:3071`, đủ 6 kênh liên hệ, và tuyến `da-nang-airport-to-hoi-an`
-đủ các khối của NFR8 PCAR-52 trong `scripts/perf/stub-routes.mjs`), rồi chạy Lighthouse CI 3 lần cho mỗi trang đo của
-`scripts/perf/measured-pages.cjs` (`/en`, `/ja`, `/en/routes/da-nang-airport-to-hoi-an`), preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
+đủ các khối của NFR8 PCAR-52 trong `scripts/perf/stub-routes.mjs`, và tour `hue-city-tour-3-sites` đủ các khối của NFR7
+PCAR-104 cùng 3 tour khác từ Huế trong `scripts/perf/stub-tours.mjs`), rồi chạy Lighthouse CI 3 lần cho mỗi trang đo của
+`scripts/perf/measured-pages.cjs` (`/en`, `/ja`, `/en/routes/da-nang-airport-to-hoi-an`,
+`/en/day-trips/hue-city-tour-3-sites`), preset mobile (`lighthouserc.cjs`) rồi desktop (`lighthouserc.desktop.cjs`). Hai cổng dời theo `AO_PORT_OFFSET`
 (hay đặt `PERF_WEB_PORT`, `PERF_API_PORT`).
 Script fail và nêu tên từng điểm, chỉ số hay audit dưới ngưỡng của AC39 (PCAR-8). Riêng trang tuyến tạm không assert audit
 `meta-description` và điểm SEO, tới khi PCAR-73 thêm meta description và xóa mục đó trong `WAIVERS` của
-`scripts/perf/lighthouse-config.cjs`; báo cáo vẫn ghi hai số này. LCP của trang tuyến có ngưỡng riêng, mobile 3,5 s
+`scripts/perf/lighthouse-config.cjs`; báo cáo vẫn ghi hai số này. LCP của trang tuyến và trang tour có ngưỡng riêng, mobile 3,5 s
 và desktop 1 s, trong `PAGE_THRESHOLDS` cùng file: Lighthouse tính cả JS của Next và React trước khi vẽ ảnh bìa, phần
 tử LCP của trang; `/en`, `/ja` giữ ngưỡng của AC39. Xem lại khi có số CrUX của Production. Báo cáo HTML, JSON và kết quả assert của
 mỗi preset nằm ở `.lighthouseci/mobile/` và `.lighthouseci/desktop/`. Cần Google Chrome trên máy (hay `CHROME_PATH`).
 
 **Đo độ mượt (AC40):** `pnpm build && pnpm perf:smoothness` dùng cùng server đo (`scripts/perf/serve.mjs`, cùng cổng),
-cuộn cùng ba trang đo trên Google Chrome, mobile rồi desktop, 3 lần mỗi trang, và giữ trace ở `.perf-traces/`.
+cuộn cùng bốn trang đo trên Google Chrome, mobile rồi desktop, 3 lần mỗi trang, và giữ trace ở `.perf-traces/`.
 
-**Ảnh của stub api:** ba ảnh JPEG 2.048 × 1.365 ở `scripts/perf/fixtures/` (ảnh bìa và ảnh hai điểm dừng), tự vẽ bằng
+**Ảnh của stub api:** bốn ảnh JPEG 2.048 × 1.365 ở `scripts/perf/fixtures/` (ảnh bìa của tuyến và của tour, ảnh hai điểm dừng), tự vẽ bằng
 canvas trong Chromium của Playwright, có chi tiết như ảnh chụp, không dùng ảnh của ai. Vẽ lại sau khi sửa script:
 `node scripts/perf/make-fixture-images.mjs`.
 
