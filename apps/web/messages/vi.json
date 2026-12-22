@@ -183,12 +183,14 @@
     "closeMenu": "Đóng menu",
     "menu": "Menu của trang",
     "mainMenu": "Menu chính",
-    "routes": "Tuyến xe"
+    "routes": "Tuyến xe",
+    "dayTrips": "Tour trong ngày"
   },
   "Footer": {
     "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình.",
     "popularRoutes": "Tuyến phổ biến",
-    "popularRoute": "{from} đi {to}"
+    "popularRoute": "{from} đi {to}",
+    "popularDayTrips": "Tour phổ biến"
   },
   "ContactChannel": {
     "phone": "Gọi điện"

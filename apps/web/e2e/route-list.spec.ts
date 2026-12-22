@@ -386,10 +386,10 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
     await expect(footer).toBeVisible();
     await expect(footer.getByRole('navigation')).toHaveCount(0);
     await expect(footer.getByText('Popular routes')).toHaveCount(0);
-    // "Routes" of the main menu stays: the route list answers 200 (AC15).
+    // The main menu stays: the route list and the list of day trips answer 200 (AC15, AC3 of PCAR-104).
     await expect(
       page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
-    ).toHaveText(['Routes']);
+    ).toHaveText(['Routes', 'Day trips']);
   });
 
   test('AC15 with two visible routes, the footer of every page lists both in a column "Popular routes"', async ({

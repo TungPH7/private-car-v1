@@ -1,5 +1,5 @@
 /* The footer of the web (USR-HOME01.14 to .20), `ld-footer` of the design of PCAR-8: the brand block, then the columns
-   of links. Epic PCAR-52 adds the column "Popular routes" [16]. */
+   of links. Epic PCAR-52 adds the column "Popular routes" [16], Epic PCAR-104 "Popular day trips" [31]. */
 .footer {
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -7,12 +7,12 @@
   font-size: var(--text-label);
 }
 
-/* The grid of four columns of the design: the brand block, "Popular routes", then "Lantern Drivers" and "Help", which
-   come with their own Epics. Their places stay empty rather than let the others close up, so a column never moves when
-   another one comes (USR-HOME01.16 of PCAR-52). */
+/* The grid of five columns of the design: the brand block, "Popular routes", "Popular day trips", then "Lantern Drivers"
+   and "Help", which come with their own Epics. Each column has a place of its own, which stays empty without it rather
+   than let the others close up, so a column never moves when another one comes or goes (USR-HOME01.16 of PCAR-104). */
 .inner {
   display: grid;
-  grid-template-columns: 1.5fr repeat(3, 1fr);
+  grid-template-columns: 1.5fr repeat(4, 1fr);
   gap: var(--space-8);
   max-width: var(--content-max);
   margin: 0 auto;
@@ -23,6 +23,14 @@
 .brand,
 .column {
   min-width: 0;
+}
+
+.popularRoutes {
+  grid-column: 2;
+}
+
+.popularDayTrips {
+  grid-column: 3;
 }
 
 /* "rộng tối đa 320px" of USR-HOME01.14, in rem so that it follows the font size the visitor picks. */
@@ -56,6 +64,16 @@
   color: var(--ink-muted);
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+/* USR-HOME01.31: the name of a tour takes two lines at most, of about the same length: a column is narrow. */
+.popularDayTrips .linkText {
+  display: -webkit-box;
+  overflow: hidden;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .list a:hover {
@@ -95,6 +113,14 @@
 
   .brand {
     grid-column: 1 / -1;
+  }
+
+  .popularRoutes {
+    grid-column: 1;
+  }
+
+  .popularDayTrips {
+    grid-column: 2;
   }
 
   /* Each link a touch target of --tap-min high, one under the other, so the targets touch without overlapping (NFR25

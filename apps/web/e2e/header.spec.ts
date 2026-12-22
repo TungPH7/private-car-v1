@@ -5,8 +5,9 @@ import { test } from './support/fixtures';
 // The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
 // the WhatsApp of the configuration and does not show when WhatsApp has no value (AC4, AC31); every internal link of
 // the header and the footer answers 200, and no item of a page not made yet shows (AC6). Since Epic PCAR-52 (Story
-// PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show; their
-// own tests are in main-menu.spec.ts (AC15 of PCAR-52). These tests read the api the
+// PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show, and
+// since Epic PCAR-104 (Story PCAR-116) "Day trips" and "Popular day trips"; their own tests are in main-menu.spec.ts
+// (AC15 of PCAR-52, AC3 of PCAR-104). These tests read the api the
 // web reads, so they hold whatever its channels are; the cases with and without WhatsApp on chosen values run on a stub
 // api, in site-settings.spec.ts.
 
@@ -22,7 +23,6 @@ const API_HEADERS: Record<string, string> =
 
 /** The items of pages that do not exist yet (AC6). */
 const PAGES_NOT_MADE = [
-  'Day trips',
   'Fleet',
   'Reviews',
   'Travel guide',
@@ -109,10 +109,10 @@ test.describe('AC6 links of the header and the footer', () => {
   test('AC6 the header and the footer show no item of a page not made yet', async ({ page }) => {
     await page.goto('/en');
 
-    // The main menu holds "Routes" only, the one item with a page (AC15 of PCAR-52).
+    // The main menu holds the two items with a page (AC15 of PCAR-52, AC3 of PCAR-104).
     await expect(
       page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
-    ).toHaveText(['Routes']);
+    ).toHaveText(['Routes', 'Day trips']);
     for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
       for (const item of PAGES_NOT_MADE) {
         await expect(region.getByRole('link', { name: item, exact: true })).toHaveCount(0);

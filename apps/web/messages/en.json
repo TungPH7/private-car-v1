@@ -200,12 +200,14 @@
     "closeMenu": "Close menu",
     "menu": "Menu",
     "mainMenu": "Main",
-    "routes": "Routes"
+    "routes": "Routes",
+    "dayTrips": "Day trips"
   },
   "Footer": {
     "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh.",
     "popularRoutes": "Popular routes",
-    "popularRoute": "{from} to {to}"
+    "popularRoute": "{from} to {to}",
+    "popularDayTrips": "Popular day trips"
   },
   "ContactChannel": {
     "phone": "Call"

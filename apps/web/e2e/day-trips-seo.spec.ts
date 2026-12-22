@@ -368,6 +368,16 @@ test.describe('AC2 and NFR3 on a stub api with the indexing flag on @local', () 
     expect(html).toMatch(/<meta name="robots" content="[^"]*noindex/);
   });
 
+  test('NFR3 while the web has never read a list of day trips, the home page answers 200 with no column "Popular day trips"', async ({
+    page,
+  }) => {
+    const response = await page.goto(`${WEB_URL}/en`);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expect(page.getByRole('contentinfo').getByRole('navigation')).toHaveCount(0);
+  });
+
   test('AC2 with no visible tour in the language, the page answers 200 with "No day trips yet" and the chat buttons', async ({
     page,
   }) => {
@@ -401,6 +411,26 @@ test.describe('AC2 and NFR3 on a stub api with the indexing flag on @local', () 
     await expect(
       main.getByRole('list', { name: 'Private day trips in Central Vietnam' }),
     ).toHaveCount(0);
+  });
+
+  test('AC2 a language with no visible tour has no column "Popular day trips" in the footer, and a language with one has it', async ({
+    page,
+  }) => {
+    for (const path of ['/en/day-trips', '/en']) {
+      await page.goto(`${WEB_URL}${path}`);
+      const footer = page.getByRole('contentinfo');
+      await expect(footer).toBeVisible();
+      await expect(footer.getByRole('navigation')).toHaveCount(0);
+      await expect(footer.getByText('Popular day trips')).toHaveCount(0);
+    }
+
+    await page.goto(`${WEB_URL}/fr`);
+    const column = page
+      .getByRole('contentinfo')
+      .getByRole('navigation', { name: 'Excursions populaires' });
+    await expect(column.getByRole('link')).toHaveCount(1);
+    // With no visible route, the place of "Popular routes" stays empty: this column keeps its own.
+    await expect(column).toHaveCSS('grid-column-start', '3');
   });
 
   test('AC2 a language with no visible tour answers 200 with noindex, follow, and no canonical or hreflang', async ({

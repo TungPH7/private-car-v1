@@ -3,10 +3,12 @@ import { describe, expect, test } from 'vitest';
 import { type RouteListResponse, type RouteSummary } from '~/lib/routes/route-schema';
 import {
   buildRouteSlugMap,
+  buildTourSlugMap,
   NO_ROUTE_SLUGS,
   pathnameInLocale,
   type RouteSlugMap,
 } from '~/lib/routes/route-slug-map';
+import { type TourListResponse, type TourSummary } from '~/lib/tours/tour-schema';
 
 // The language switcher on the page of a route (AC28; "Bộ chọn ngôn ngữ trên trang tuyến" of the plan of PCAR-52): the
 // map the layout builds from the route list of the page's language, and the page each language of the switcher links to.
@@ -108,5 +110,93 @@ describe('pathnameInLocale', () => {
 
   test('does not read a key the map inherits, such as the constructor of an object', () => {
     expect(pathnameInLocale('/routes/constructor', 'ko', NO_ROUTE_SLUGS)).toBe('/routes');
+  });
+});
+
+// Epic PCAR-104. The same on the page of a tour (AC8; "Bộ chọn ngôn ngữ trên trang tour" of the plan of PCAR-104).
+
+/** A visible tour of the list, with the published translations given. */
+function tour(slug: string, alternates: TourSummary['alternates']): TourSummary {
+  return {
+    id: `id-${slug}`,
+    slug,
+    name: slug,
+    startPlace: { id: 'p1', name: 'A' },
+    durationMinutes: 480,
+    prices: [{ vehicleType: 'seat-4', vnd: 700_000 }],
+    coverImage: null,
+    alternates,
+  };
+}
+
+function tourList(tours: TourSummary[]): TourListResponse {
+  return { locale: 'en', vndPerUsd: 26_000, localesWithTours: ['en'], tours };
+}
+
+describe('buildTourSlugMap', () => {
+  test('maps the current slug of each tour to its slug in every language with a published translation', () => {
+    const map = buildTourSlugMap(
+      tourList([
+        tour('hue-city-tour-3-sites', [
+          { locale: 'en', slug: 'hue-city-tour-3-sites' },
+          { locale: 'vi', slug: 'hue-city-tour-3-diem' },
+        ]),
+        tour('hoi-an-my-son-tour', [{ locale: 'en', slug: 'hoi-an-my-son-tour' }]),
+      ]),
+    );
+
+    expect(map).toEqual({
+      'hue-city-tour-3-sites': { en: 'hue-city-tour-3-sites', vi: 'hue-city-tour-3-diem' },
+      'hoi-an-my-son-tour': { en: 'hoi-an-my-son-tour' },
+    });
+  });
+
+  test('is empty when the web has never read the list of tours, or when the language has no visible tour', () => {
+    expect(buildTourSlugMap(null)).toEqual({});
+    expect(buildTourSlugMap(tourList([]))).toEqual({});
+  });
+});
+
+describe('pathnameInLocale on the page of a tour', () => {
+  const tourSlugs: RouteSlugMap = {
+    'hue-city-tour': { en: 'hue-city-tour', ko: 'hue-city-tour-ko', fr: 'tour-de-hue' },
+  };
+
+  test('AC8 gives the page of the same tour by the slug of a language it is published in', () => {
+    expect(pathnameInLocale('/day-trips/hue-city-tour', 'ko', NO_ROUTE_SLUGS, tourSlugs)).toBe(
+      '/day-trips/hue-city-tour-ko',
+    );
+    expect(pathnameInLocale('/day-trips/hue-city-tour', 'fr', NO_ROUTE_SLUGS, tourSlugs)).toBe(
+      '/day-trips/tour-de-hue',
+    );
+  });
+
+  test('AC8 gives the list of day trips of a language the tour is not published in', () => {
+    expect(pathnameInLocale('/day-trips/hue-city-tour', 'vi', NO_ROUTE_SLUGS, tourSlugs)).toBe(
+      '/day-trips',
+    );
+  });
+
+  test('gives the list of day trips for a slug the map does not know, such as the 404 of a tour', () => {
+    expect(pathnameInLocale('/day-trips/no-such-tour', 'ko', NO_ROUTE_SLUGS, tourSlugs)).toBe(
+      '/day-trips',
+    );
+    expect(pathnameInLocale('/day-trips/no-such-tour', 'ko', NO_ROUTE_SLUGS)).toBe('/day-trips');
+  });
+
+  test('keeps the list of day trips as it is, in every language', () => {
+    expect(pathnameInLocale('/day-trips', 'ko', NO_ROUTE_SLUGS, tourSlugs)).toBe('/day-trips');
+  });
+
+  test('never reads the slug of a route as the slug of a tour, or the other way round', () => {
+    const slugsOfRoutes: RouteSlugMap = { 'same-slug': { en: 'same-slug', ko: 'route-ko' } };
+    const slugsOfTours: RouteSlugMap = { 'same-slug': { en: 'same-slug', ko: 'tour-ko' } };
+
+    expect(pathnameInLocale('/routes/same-slug', 'ko', slugsOfRoutes, slugsOfTours)).toBe(
+      '/routes/route-ko',
+    );
+    expect(pathnameInLocale('/day-trips/same-slug', 'ko', slugsOfRoutes, slugsOfTours)).toBe(
+      '/day-trips/tour-ko',
+    );
   });
 });

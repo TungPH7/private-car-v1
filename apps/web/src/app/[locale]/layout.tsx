@@ -16,17 +16,19 @@ import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
+import { selectPopularDayTrips } from '~/features/site/model/popular-day-trips';
 import { selectPopularRoutes } from '~/features/site/model/popular-routes';
 import { findChatWithUsLink } from '~/features/site/model/site';
 import { layoutClientMessages } from '~/i18n/client-messages';
 import { googleTagIdsOf } from '~/lib/analytics/gtag';
 import { GtagLoader } from '~/lib/analytics/gtag-loader';
 import { getRouteList } from '~/lib/routes/get-route-list';
-import { buildRouteSlugMap } from '~/lib/routes/route-slug-map';
+import { buildRouteSlugMap, buildTourSlugMap } from '~/lib/routes/route-slug-map';
 import { buildSiteMetadata } from '~/lib/seo/metadata';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
+import { getTourList } from '~/lib/tours/get-tour-list';
 
 // The design system (ADR-0003): tokens, reset and base type, then the shared ld-* classes. Each screen keeps its own
 // layout in the CSS module of its component, such as the hero of the home page (PCAR-23).
@@ -104,10 +106,17 @@ export default async function LocaleLayout({
   // The visible routes of the language, read beside them, for the language switcher on the page of a route (AC28): the
   // slug of each route in the languages it is published in; and for the column "Popular routes" of the footer, the
   // first five (AC15 of PCAR-52). A list the web has never read counts as no route, so every page still answers 200
-  // (NFR3) and the footer has no column (AC14).
-  const [settings, routeList] = await Promise.all([getSiteSettings(), getRouteList(locale)]);
+  // (NFR3) and the footer has no column (AC14). The visible tours of the language, in the same way, for the page of a
+  // tour (AC8 of PCAR-104) and for the column "Popular day trips" (AC2, AC3 of PCAR-104).
+  const [settings, routeList, tourList] = await Promise.all([
+    getSiteSettings(),
+    getRouteList(locale),
+    getTourList(locale),
+  ]);
   const routeSlugs = buildRouteSlugMap(routeList);
+  const tourSlugs = buildTourSlugMap(tourList);
   const popularRoutes = selectPopularRoutes(routeList);
+  const popularDayTrips = selectPopularDayTrips(tourList);
   const contactLinks = buildContactLinks(settings.contactChannels);
   // The IDs of GA4 and Google Ads of the environment, read at request time and already checked by the env schema: a
   // malformed one counts as missing (NFR15). Empty on Development and Staging, and on Production until the Privacy page.
@@ -145,20 +154,24 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <NextIntlClientProvider messages={layoutClientMessages(await getMessages())}>
             {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
-                value (AC4), the main menu with "Routes" (AC15), the theme button from 900px (AC19), and the language
-                switcher, which keeps the page of a route (AC28). */}
+                value (AC4), the main menu with "Routes" (AC15) and "Day trips" (AC3 of PCAR-104), the theme button from
+                900px (AC19), and the language switcher, which keeps the page of a route (AC28) or of a tour (AC8 of
+                PCAR-104). */}
             <SiteHeader
               brandName={settings.brandName}
               chatLink={findChatWithUsLink(contactLinks)}
               routeSlugs={routeSlugs}
+              tourSlugs={tourSlugs}
             />
             {/* The brand for the client components under the layout, such as the title of error.tsx. */}
             <BrandNameProvider brandName={settings.brandName}>{children}</BrandNameProvider>
-            {/* app → feature: composition root ghép feature `site`. USR-HOME01.16: the column "Popular routes". */}
+            {/* app → feature: composition root ghép feature `site`. USR-HOME01.16, USR-HOME01.31: the columns "Popular routes"
+                and "Popular day trips". */}
             <SiteFooter
               brandName={settings.brandName}
               contactLinks={contactLinks}
               popularRoutes={popularRoutes}
+              popularDayTrips={popularDayTrips}
               year={copyrightYear}
             />
           </NextIntlClientProvider>
