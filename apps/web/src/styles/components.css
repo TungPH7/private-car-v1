@@ -635,7 +635,8 @@
     font-size: var(--text-label);
     font-weight: var(--weight-semibold);
     line-height: var(--leading-label);
-    /* A placeholder or a value wider than the field ends in an ellipsis, as the values of the prototype of PCAR-8 */
+    /* A placeholder or a value wider than the field ends in an ellipsis, as the values of the prototype of PCAR-8.
+       Firefox 151 and 152 draw none in an input, a bug of theirs that 153, 154 and ESR 153 fixed (Bug PCAR-103) */
     text-overflow: ellipsis;
   }
 
@@ -790,7 +791,12 @@
       margin: auto;
     }
 
-    /* The field after the swap leaves room for the half of the button that sits over its edge */
+    /* The fields on both sides of the swap leave room for the half of the button that sits over their edge: From ends
+       its text, or the ellipsis of a longer one, before the button (Bug PCAR-103), and To starts after it */
+    .ld-search__field:has(+ .ld-search__swap) {
+      padding-right: calc(var(--stepper-btn) / 2);
+    }
+
     .ld-search__swap + .ld-search__field {
       padding-left: calc(var(--space-3) + var(--stepper-btn) / 2);
     }
