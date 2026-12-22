@@ -1,93 +1,98 @@
+// @vitest-environment node
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import enMessages from '../../messages/en.json';
+import {
+  layoutClientMessages,
+  messageBarClientMessages,
+  tripBookingClientMessages,
+} from '~/i18n/client-messages';
 
-import { CLIENT_NAMESPACES, pickClientMessages } from './client-messages';
+import messages from '../../messages/en.json';
 
-const SRC = resolve('src');
+// The strings the HTML of a page gives the browser (Epic PCAR-104, Story PCAR-117): only those of its client components,
+// as every string there makes the first bytes of the page heavier (AC10). A client component that reads another string
+// would show a raw key (AC13), so the first test follows the imports of every client file.
 
-/** The files a component of the browser may be in: no test, no helper of the tests. */
-const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+const SRC = fileURLToPath(new URL('..', import.meta.url));
+/** The forms that have a provider of their own, with their strings: message-bar.tsx and trip-booking.tsx. */
+const MESSAGE_BAR_FORM = join(SRC, 'features/message-bar/components/message-bar-form.tsx');
+const TRIP_BOOKING_FORM = join(SRC, 'features/trip-booking/components/trip-booking-form.tsx');
+
+const sourceFiles = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((path) => /\.tsx?$/.test(path) && !/\.(test|d)\.tsx?$/.test(path))
-  .map((path) => join(SRC, path))
-  .filter((path) => !path.startsWith(join(SRC, 'testing')));
+  .map((path) => join(SRC, path));
 
-/** The file of `src` an import names, or undefined for a package, a stylesheet or a JSON file. */
-function fileOf(specifier: string, importer: string): string | undefined {
-  const base = specifier.startsWith('~/')
-    ? join(SRC, specifier.slice(2))
-    : specifier.startsWith('.')
-      ? resolve(dirname(importer), specifier)
-      : undefined;
-  return base === undefined ? undefined : [`${base}.ts`, `${base}.tsx`].find(existsSync);
+/** The files of src a file runs: its imports, but not those of types alone. */
+function importsOf(file: string): string[] {
+  const source = readFileSync(file, 'utf8');
+  return [...source.matchAll(/^(?:import|export) (?!type )[^;]*?from '((?:~|\.)[^']+)'/gms)]
+    .map(([, path = '']) =>
+      path.startsWith('~/') ? join(SRC, path.slice(2)) : join(dirname(file), path),
+    )
+    .flatMap((path) => [`${path}.ts`, `${path}.tsx`].filter((candidate) => existsSync(candidate)));
 }
 
-/** Whether an import clause brings a value, not only types: a type is gone from the code of the browser. */
-function bringsValue(clause: string): boolean {
-  if (clause.startsWith('type ')) return false;
-  const names = /^\{([\s\S]*)\}$/.exec(clause.trim())?.[1];
-  if (names === undefined) return true;
-  return names.split(',').some((name) => name.trim() !== '' && !name.trim().startsWith('type '));
+/** A file and every file of src it runs. */
+function reachableFrom(entry: string): Set<string> {
+  const seen = new Set([entry]);
+  for (const file of seen) for (const imported of importsOf(file)) seen.add(imported);
+  return seen;
 }
 
-/** Every file of `src` that runs in the browser: the ones with 'use client', then all they import. */
-function browserFiles(): Map<string, string> {
-  const found = new Map<string, string>();
-  const queue = sources.filter((path) => /^\s*'use client'/.test(readFileSync(path, 'utf8')));
-  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
-    if (found.has(file)) continue;
-    const code = readFileSync(file, 'utf8');
-    found.set(file, code);
-    const imports = [
-      ...[...code.matchAll(/^(?:import|export)\s+([^;'"]*?)\s+from\s+'([^']+)'/gm)].filter(
-        ([, clause = '']) => bringsValue(clause),
-      ),
-      ...code.matchAll(/(import)\(\s*'([^']+)'\s*\)/g),
-    ];
-    for (const [, , specifier = ''] of imports) {
-      const next = fileOf(specifier, file);
-      if (next !== undefined) queue.push(next);
-    }
-  }
-  return found;
+/** The namespaces the files translate from, such as `MessageBar.message`. */
+function namespacesOf(files: Iterable<string>): string[] {
+  const names = [...files].flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/useTranslations\('([^']+)'\)/g)].map(
+      ([, name = '']) => name,
+    ),
+  );
+  return [...new Set(names)].sort();
 }
 
-describe('CLIENT_NAMESPACES', () => {
-  // A namespace missing here shows its raw keys to the visitor; one too many is paid for by every page.
-  it('is each namespace that code of the browser reads, and no other', () => {
-    const read = new Set<string>();
-    for (const code of browserFiles().values()) {
-      for (const [, namespace = ''] of code.matchAll(/useTranslations\(\s*'([A-Za-z]+)/g)) {
-        read.add(namespace);
-      }
-    }
+const topOf = (namespace: string) => namespace.split('.')[0] ?? '';
 
-    expect([...CLIENT_NAMESPACES].toSorted()).toEqual([...read].toSorted());
+describe('layoutClientMessages', () => {
+  it('has the strings of every client component under the layout, and no other', () => {
+    const inForms = new Set(
+      [MESSAGE_BAR_FORM, TRIP_BOOKING_FORM].flatMap((form) => [...reachableFrom(form)]),
+    );
+    const clientFiles = sourceFiles.filter(
+      (file) => /^'use client';/.test(readFileSync(file, 'utf8')) && !inForms.has(file),
+    );
+    const read = namespacesOf(new Set(clientFiles.flatMap((file) => [...reachableFrom(file)])));
+
+    expect(Object.keys(layoutClientMessages(messages)).sort()).toEqual([
+      ...new Set(read.map(topOf)),
+    ]);
   });
 
-  it('has no call of useTranslations in the browser without the name of its namespace', () => {
-    const unnamed = [...browserFiles()]
-      .filter(([, code]) => /useTranslations\(\s*[^'\s]/.test(code))
-      .map(([file]) => file);
-
-    expect(unnamed).toEqual([]);
+  it('keeps the strings as they are', () => {
+    expect(layoutClientMessages(messages).Header).toBe(messages.Header);
   });
 });
 
-describe('pickClientMessages', () => {
-  it('keeps the namespaces of the browser whole', () => {
-    const picked = pickClientMessages(enMessages);
-
-    expect(Object.keys(picked).toSorted()).toEqual([...CLIENT_NAMESPACES].toSorted());
-    expect(picked.Header).toEqual(enMessages.Header);
-    expect(picked.MessageBar).toEqual(enMessages.MessageBar);
+describe('messageBarClientMessages', () => {
+  it('has the strings the message bar reads', () => {
+    expect([...new Set(namespacesOf(reachableFrom(MESSAGE_BAR_FORM)).map(topOf))]).toEqual([
+      'MessageBar',
+    ]);
+    expect(messageBarClientMessages(messages)).toEqual({ MessageBar: messages.MessageBar });
   });
+});
 
-  it('leaves out the text that only the server renders', () => {
-    expect(pickClientMessages(enMessages)).not.toHaveProperty('DayTrips');
-    expect(pickClientMessages(enMessages)).not.toHaveProperty('Footer');
+describe('tripBookingClientMessages', () => {
+  it('has the strings the form reads, and only the names of the cars of Routes', () => {
+    expect([...new Set(namespacesOf(reachableFrom(TRIP_BOOKING_FORM)).map(topOf))]).toEqual([
+      'Routes',
+      'TripBooking',
+    ]);
+    expect(tripBookingClientMessages(messages)).toEqual({
+      Routes: { vehicle: messages.Routes.vehicle },
+      TripBooking: messages.TripBooking,
+    });
   });
 });

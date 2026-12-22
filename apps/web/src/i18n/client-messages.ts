@@ -1,23 +1,26 @@
-import type { Messages } from 'next-intl';
+import { type Messages } from 'next-intl';
 
-/**
- * The namespaces of `messages/*.json` that the client components read. The layout gives the browser these alone: what
- * the provider gets sits in the HTML of every page, while the rest is text the server has already rendered. Add a
- * namespace here when a client component starts to read it; client-messages.test.ts fails until the list is right.
- */
-export const CLIENT_NAMESPACES = [
-  'ContactChannel',
-  'Error',
-  'Header',
-  'LanguageSwitcher',
-  'MessageBar',
-  'Theme',
-] as const satisfies readonly (keyof Messages)[];
+// The strings a provider of next-intl gives the browser travel in the HTML of the page, so a provider gets those of its
+// client components only: the server translates every other string itself. client-messages.test.ts follows the imports
+// of the client files and fails when one of them reads a string that is not here.
 
-/** The messages of the browser, for `NextIntlClientProvider`: the namespaces of {@link CLIENT_NAMESPACES}. */
-export function pickClientMessages(
-  messages: Messages,
-): Pick<Messages, (typeof CLIENT_NAMESPACES)[number]> {
-  const { ContactChannel, Error, Header, LanguageSwitcher, MessageBar, Theme } = messages;
-  return { ContactChannel, Error, Header, LanguageSwitcher, MessageBar, Theme };
+/** The strings of the client components of every page: the header, the footer, the contact links, the error page. */
+export function layoutClientMessages({
+  ContactChannel,
+  Error,
+  Header,
+  LanguageSwitcher,
+  Theme,
+}: Messages) {
+  return { ContactChannel, Error, Header, LanguageSwitcher, Theme };
+}
+
+/** The strings of the message bar of the home page, which has a provider of its own: no other page loads them. */
+export function messageBarClientMessages({ MessageBar }: Messages) {
+  return { MessageBar };
+}
+
+/** The strings of the WhatsApp form of a tour, which has a provider of its own: no other page loads them. */
+export function tripBookingClientMessages({ Routes, TripBooking }: Messages) {
+  return { Routes: { vehicle: Routes.vehicle }, TripBooking };
 }

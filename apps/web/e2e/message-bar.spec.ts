@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { linkOf, messageOf, openedTabs } from './support/chats';
 import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
 import { test } from './support/fixtures';
 import {
@@ -43,13 +44,6 @@ const vietnamTime = (minutes = 0) =>
   new Date(Date.now() + VIETNAM_OFFSET_MS + minutes * 60_000).toISOString().slice(0, 16);
 
 const messageBar = (page: Page) => page.getByRole('form', { name: FORM_NAME });
-
-/** The link of a tab, without its message. */
-const linkOf = (url: string) => url.split('?')[0];
-
-/** The message written in advance in the link of a tab. */
-const messageOf = (url: string | undefined) =>
-  url === undefined ? undefined : new URL(url).searchParams.get('text');
 
 /** The months as the English line of the message writes them. */
 const ENGLISH_MONTHS = [
@@ -92,15 +86,6 @@ async function openHome(page: Page, path = '/en', timeout = 60_000) {
   const response = await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(anyBar(page).locator('button[type="submit"]')).toHaveCount(1, { timeout });
-}
-
-/** The URLs of the tabs this context opens from now on. */
-function openedTabs(context: BrowserContext): string[] {
-  const urls: string[] = [];
-  context.on('page', (tab) => {
-    void tab.waitForLoadState('domcontentloaded').then(() => urls.push(tab.url()));
-  });
-  return urls;
 }
 
 /**

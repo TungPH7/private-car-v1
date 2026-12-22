@@ -42,6 +42,7 @@ export const STUB_SITE_PORTS = {
   dayTripsAccessibility: portsFrom(3074),
   dayTripPage: portsFrom(3076),
   dayTripPageSeo: portsFrom(3078),
+  dayTripBooking: portsFrom(3080),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;

@@ -6,6 +6,7 @@
     "itineraryTitle": "Lịch trình",
     "pricesTitle": "Giá theo xe",
     "priceNote": "Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không gồm.",
+    "bookingTitle": "Đặt tour này",
     "moreDayTripsTitle": "Các tour khác từ {city}",
     "ctaTitle": "Sẵn sàng đặt tour? Nhắn cho chúng tôi.",
     "ctaText": "Cho chúng tôi biết ngày đi và số khách."
@@ -114,6 +115,32 @@
   "Seo": {
     "ogImageAlt": "{brand}: thuê xe riêng có tài xế khắp miền Trung",
     "home": "Trang chủ"
+  },
+  "TripBooking": {
+    "package": "Gói",
+    "packageName": "{hours} giờ · tối đa {km} km",
+    "carOptionsUpdated": "Đã cập nhật các loại xe",
+    "date": "Ngày (không bắt buộc)",
+    "datePast": "Ngày này đã qua. Hãy chọn hôm nay hoặc ngày muộn hơn (giờ Việt Nam).",
+    "passengers": "Số khách",
+    "fewerPassengers": "Bớt một khách",
+    "morePassengers": "Thêm một khách",
+    "car": "Loại xe",
+    "submit": "Nhắn WhatsApp",
+    "opensInNewTab": "(mở trong tab mới)",
+    "message": {
+      "tourGreeting": "Xin chào {brand}, tôi muốn đặt tour trong ngày:",
+      "packageGreeting": "Xin chào {brand}, tôi muốn thuê xe theo giờ:",
+      "tour": "• Tour: {tour}",
+      "package": "• Gói: {hours} giờ, tối đa {km} km",
+      "date": "• Ngày: {date}",
+      "passengers": "• Số khách: {passengers}",
+      "car": "• Loại xe: {car}",
+      "carName": {
+        "seat-4": "Xe 4 chỗ",
+        "seat-7": "Xe 7 chỗ"
+      }
+    }
   },
   "NotFound": {
     "title": "Không tìm thấy trang",

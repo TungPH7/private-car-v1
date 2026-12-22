@@ -141,4 +141,16 @@ describe('<PriceCards />', () => {
     expect(within(section).queryByRole('link')).toBeNull();
     expect(within(section).queryByText('Book by chat')).toBeNull();
   });
+
+  it('has what the page gives beside the cards, in the section, after the note (USR-TRIP02.15 of PCAR-104)', () => {
+    renderWithProviders(
+      <PriceCards {...HUE_TO_HOI_AN} vndPerUsd={26_000} stacked>
+        <form aria-label="Book this day trip" />
+      </PriceCards>,
+    );
+
+    const section = screen.getByRole('region', { name: 'Prices: Hue to Hoi An' });
+    const form = within(section).getByRole('form', { name: 'Book this day trip' });
+    expect(screen.getByText('Price per car, not per person.')).toAppearBefore(form);
+  });
 });

@@ -6,6 +6,7 @@
     "itineraryTitle": "行程",
     "pricesTitle": "各车型价格",
     "priceNote": "按车计价，不按人计价。价格包含车辆和司机；不包含门票和导游。",
+    "bookingTitle": "预订此一日游",
     "moreDayTripsTitle": "从{city}出发的更多一日游",
     "ctaTitle": "准备好预订了吗？给我们发消息。",
     "ctaText": "告诉我们出发日期和乘客人数。"
@@ -114,6 +115,32 @@
   "Seo": {
     "ogImageAlt": "{brand}：越南中部包车，专职司机全程接送",
     "home": "首页"
+  },
+  "TripBooking": {
+    "package": "套餐",
+    "packageName": "{hours}小时 · 最多{km}公里",
+    "carOptionsUpdated": "车型选项已更新",
+    "date": "日期（可选）",
+    "datePast": "该日期已过。请选择今天或更晚的日期（越南时间）。",
+    "passengers": "乘客人数",
+    "fewerPassengers": "减少一位乘客",
+    "morePassengers": "增加一位乘客",
+    "car": "车型",
+    "submit": "通过 WhatsApp 发消息",
+    "opensInNewTab": "（在新标签页中打开）",
+    "message": {
+      "tourGreeting": "您好 {brand}，我想预订一日游：",
+      "packageGreeting": "您好 {brand}，我想按小时包车：",
+      "tour": "• 一日游：{tour}",
+      "package": "• 套餐：{hours}小时，最多{km}公里",
+      "date": "• 日期：{date}",
+      "passengers": "• 乘客人数：{passengers}",
+      "car": "• 车型：{car}",
+      "carName": {
+        "seat-4": "4座车",
+        "seat-7": "7座车"
+      }
+    }
   },
   "NotFound": {
     "title": "找不到页面",

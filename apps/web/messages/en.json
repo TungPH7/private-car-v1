@@ -6,6 +6,7 @@
     "itineraryTitle": "Itinerary",
     "pricesTitle": "Prices by car",
     "priceNote": "Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included.",
+    "bookingTitle": "Book this day trip",
     "moreDayTripsTitle": "More day trips from {city}",
     "ctaTitle": "Ready to book? Message us.",
     "ctaText": "Tell us the date and the number of passengers."
@@ -121,6 +122,42 @@
   "Seo": {
     "ogImageAlt": "{brand}: private car with driver across Central Vietnam",
     "home": "Home"
+  },
+  "TripBooking": {
+    "package": "Package",
+    "packageName": "{hours, plural, one {# hour} other {# hours}} · up to {km} km",
+    "carOptionsUpdated": "Car options updated",
+    "date": "Date (optional)",
+    "datePast": "This date has passed. Choose today or a later date (Vietnam time).",
+    "passengers": "Passengers",
+    "fewerPassengers": "Fewer passengers",
+    "morePassengers": "More passengers",
+    "car": "Car",
+    "submit": "Message on WhatsApp",
+    "opensInNewTab": "(opens in a new tab)",
+    "message": {
+      "tourGreeting": "Hello {brand}, I'd like to book a day trip:",
+      "packageGreeting": "Hello {brand}, I'd like to hire a car by the hour:",
+      "tour": "• Tour: {tour}",
+      "package": "• Package: {hours, plural, one {# hour} other {# hours}}, up to {km} km",
+      "date": "• Date: {date}",
+      "passengers": "• Passengers: {passengers}",
+      "car": "• Car: {car}",
+      "carName": {
+        "seat-4": "4-seat car",
+        "seat-7": "7-seat car"
+      }
+    },
+    "summary": {
+      "tourRequest": "Day trip request: {details}.",
+      "packageRequest": "Hourly car hire request: {details}.",
+      "package": "{hours, plural, one {# hour} other {# hours}} up to {km} km",
+      "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+      "carName": {
+        "seat-4": "4-seat car",
+        "seat-7": "7-seat car"
+      }
+    }
   },
   "NotFound": {
     "title": "Page not found",
