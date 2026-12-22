@@ -12,6 +12,7 @@ import {
 } from '~/lib/seo/alternates';
 import { absoluteUrl } from '~/lib/seo/site-url';
 import { getTourList } from '~/lib/tours/get-tour-list';
+import { DAY_TRIPS_HREF } from '~/lib/tours/tour-href';
 import { type TourListResponse } from '~/lib/tours/tour-schema';
 
 /** The logical hrefs of the pages that answer 200 and are indexed in every language: the home page. */
@@ -19,14 +20,6 @@ const INDEXED_HREFS = ['/'];
 
 /** The logical href of the route list (USR-ROUT01). */
 const ROUTES_HREF = '/routes';
-
-/** The logical href of the list of day trips (USR-TRIP01 of Epic PCAR-104). */
-const DAY_TRIPS_HREF = '/day-trips';
-
-/** The logical href of the page of a route in one language, by its current slug there (USR-ROUT02). */
-function routeHref(slug: string): string {
-  return `${ROUTES_HREF}/${slug}`;
-}
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -79,44 +72,42 @@ async function tourListsOf(): Promise<Record<Locale, TourListResponse>> {
   ) as Record<Locale, TourListResponse>;
 }
 
-/**
- * The list of day trips in each language with a visible tour, each with an `xhtml:link` to its versions in the sitemap
- * only, and `x-default` to `/en` when `/en` has one; none of a language with no visible tour (AC2, AC9 of Epic
- * PCAR-104). The tour pages come with them in a later Story.
- */
-function tourEntriesOf(lists: Record<Locale, TourListResponse>): SitemapEntry[] {
-  const listVersions: VersionsByLocale = {};
-  for (const locale of locales) {
-    if (lists[locale].tours.length > 0) listVersions[locale] = localizedUrl(locale, DAY_TRIPS_HREF);
-  }
-  return entriesOf(listVersions);
+/** What the sitemap reads of a route or of a day trip in one language: its id, and its current slug there. */
+interface ListedPage {
+  readonly id: string;
+  readonly slug: string;
 }
 
 /**
- * The route list in each language with a visible route, and the page of each route in each language in which it shows
- * (AC14, AC29). Each route is known by its id, the same in every language, so the versions of its page are the URLs of
- * that id in the lists of the languages: only versions that are in the sitemap, each by the current slug of its language.
- * A hidden route, a draft translation or an old slug is in no list of the api, so in no URL here.
+ * A list, such as the route list, in each language with a visible item, and the page of each item in each language in
+ * which it shows, at `{listHref}/{slug}` (AC14 and AC29 of Epic PCAR-52; AC2 and AC9 of Epic PCAR-104). Each item is
+ * known by its id, the same in every language, so the versions of its page are the URLs of that id in the lists of the
+ * languages: only versions that are in the sitemap, each by the current slug of its language. A hidden item, a draft
+ * translation or an old slug is in no list of the api, so in no URL here.
  */
-function routeEntriesOf(lists: Record<Locale, RouteListResponse>): SitemapEntry[] {
+function listAndPageEntriesOf(
+  listHref: string,
+  itemsOf: (locale: Locale) => readonly ListedPage[],
+): SitemapEntry[] {
+  const urlOf = (locale: Locale, slug: string) => localizedUrl(locale, `${listHref}/${slug}`);
   const listVersions: VersionsByLocale = {};
   const pageVersions = new Map<string, VersionsByLocale>();
   for (const locale of locales) {
-    const { routes } = lists[locale];
-    if (routes.length === 0) continue;
-    listVersions[locale] = localizedUrl(locale, ROUTES_HREF);
-    for (const route of routes) {
-      const versions = pageVersions.get(route.id) ?? {};
-      versions[locale] = localizedUrl(locale, routeHref(route.slug));
-      pageVersions.set(route.id, versions);
+    const items = itemsOf(locale);
+    if (items.length === 0) continue;
+    listVersions[locale] = localizedUrl(locale, listHref);
+    for (const { id, slug } of items) {
+      const versions = pageVersions.get(id) ?? {};
+      versions[locale] = urlOf(locale, slug);
+      pageVersions.set(id, versions);
     }
   }
 
   // The pages in the order of the languages, then of the admin within a language.
   const pageEntries = locales.flatMap((locale) =>
-    lists[locale].routes.map((route) => ({
-      url: localizedUrl(locale, routeHref(route.slug)),
-      alternates: { languages: hreflangAlternates(pageVersions.get(route.id) ?? {}) },
+    itemsOf(locale).map(({ id, slug }) => ({
+      url: urlOf(locale, slug),
+      alternates: { languages: hreflangAlternates(pageVersions.get(id) ?? {}) },
     })),
   );
   return [...entriesOf(listVersions), ...pageEntries];
@@ -130,7 +121,8 @@ function routeEntriesOf(lists: Record<Locale, RouteListResponse>): SitemapEntry[
  *  - The route list in each language with a visible route, none of a language with no visible route (AC14), and the
  *    page of each route in each language with a published translation, each with an `xhtml:link` to its versions in the
  *    sitemap only, and `x-default` to its `/en` version when it has one.
- *  - The list of day trips in each language with a visible tour, in the same way (AC2, AC9 of Epic PCAR-104).
+ *  - The list of day trips in each language with a visible tour, and the page of each tour in each language with a
+ *    published translation, in the same way (AC2, AC9 of Epic PCAR-104).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -148,5 +140,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   });
   const [routeLists, tourLists] = await Promise.all([routeListsOf(), tourListsOf()]);
-  return [...homeEntries, ...routeEntriesOf(routeLists), ...tourEntriesOf(tourLists)];
+  return [
+    ...homeEntries,
+    ...listAndPageEntriesOf(ROUTES_HREF, (locale) => routeLists[locale].routes),
+    ...listAndPageEntriesOf(DAY_TRIPS_HREF, (locale) => tourLists[locale].tours),
+  ];
 }

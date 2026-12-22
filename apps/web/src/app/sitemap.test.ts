@@ -271,13 +271,54 @@ describe('sitemap', () => {
     await expect(sitemap()).rejects.toThrow(/ja/);
   });
 
-  test('AC9 lists the list of day trips in the languages with a visible tour only, after the routes', async () => {
+  test('AC9 lists the list of day trips in the languages with a visible tour only, then each tour page, after the routes', async () => {
     getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
 
     const urls = (await sitemap()).map((entry) => entry.url);
 
-    expect(urls.slice(-2)).toEqual([`${ORIGIN}/en/day-trips`, `${ORIGIN}/vi/day-trips`]);
+    expect(urls.slice(-4)).toEqual([
+      `${ORIGIN}/en/day-trips`,
+      `${ORIGIN}/vi/day-trips`,
+      `${ORIGIN}/en/day-trips/hue-city-tour-3-sites`,
+      `${ORIGIN}/vi/day-trips/hue-city-tour-3-diem`,
+    ]);
     expect(urls.filter((url) => url.endsWith('/day-trips'))).toHaveLength(2);
+  });
+
+  test('AC9 gives each tour page its published versions, each by the slug of its language, and x-default to /en', async () => {
+    getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
+    const versions = {
+      en: `${ORIGIN}/en/day-trips/hue-city-tour-3-sites`,
+      vi: `${ORIGIN}/vi/day-trips/hue-city-tour-3-diem`,
+      'x-default': `${ORIGIN}/en/day-trips/hue-city-tour-3-sites`,
+    };
+
+    expect((await entryOf('/en/day-trips/hue-city-tour-3-sites'))?.alternates?.languages).toEqual(
+      versions,
+    );
+    expect((await entryOf('/vi/day-trips/hue-city-tour-3-diem'))?.alternates?.languages).toEqual(
+      versions,
+    );
+  });
+
+  test('AC9 lists the tour pages in the order of the languages, then of the admin', async () => {
+    const dmz: LocalizedSlug[] = [{ locale: 'en', slug: 'hue-dmz-tour' }];
+    getTourList.mockImplementation(
+      tourListOf({
+        ...TOURS_BY_LOCALE,
+        en: [tour('t2', 'hue-dmz-tour', dmz), ...TOURS_BY_LOCALE.en],
+      }),
+    );
+
+    const pages = (await sitemap())
+      .map((entry) => entry.url)
+      .filter((url) => url.includes('/day-trips/'));
+
+    expect(pages).toEqual([
+      `${ORIGIN}/en/day-trips/hue-dmz-tour`,
+      `${ORIGIN}/en/day-trips/hue-city-tour-3-sites`,
+      `${ORIGIN}/vi/day-trips/hue-city-tour-3-diem`,
+    ]);
   });
 
   test('AC9 gives each list of day trips the versions in the sitemap, and x-default to /en', async () => {
