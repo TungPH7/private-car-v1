@@ -24,6 +24,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.jdbc.test.autoconfigure.JdbcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.convert.ConversionFailedException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -393,19 +394,21 @@ WHERE o.status IN ('PAID', 'SHIPPED', 'DELIVERED')
    * Vì sao service chặn {@code minTotalSpent} theo số chữ số (bài 04): pgjdbc gửi {@code
    * BigDecimal} dạng nhị phân, ghi {@code weight} — số nhóm 4 chữ số trước dấu phẩy — bằng 16 bit.
    * {@code 1E+131071} (weight 32767) tới Postgres nguyên vẹn; {@code 1E+131072} (weight 32768)
-   * tràn, Postgres nhận một số cực nhỏ rồi cắt theo 0 chữ số lẻ — thành 0. Không lỗi nào báo.
+   * tràn. Tới pgjdbc 42.7.14, Postgres nhận một số cực nhỏ rồi cắt thành 0, không lỗi nào báo; từ
+   * 42.7.15 (Spring Boot 4.0.11), Postgres từ chối với "value overflows numeric format".
    */
   @Test
-  @DisplayName("ngưỡng từ 1E+131072 tới Postgres thành 0 — không ai đạt hóa ra mọi khách (pgjdbc)")
-  void hugeThresholdReachesPostgresAsZero() {
+  @DisplayName("ngưỡng từ 1E+131072 tràn weight 16 bit — Postgres từ chối (pgjdbc 42.7.15)")
+  void hugeThresholdOverflowsNumericFormat() {
     LocalDate from = date("2025-01-01");
     LocalDate to = date("2025-12-31");
 
     assertThat(repository.topNCustomersBySpend(10, new BigDecimal("1E+131071"), from, to))
         .isEmpty();
-    assertThat(repository.topNCustomersBySpend(10, new BigDecimal("1E+131072"), from, to))
-        .extracting(TopCustomerResponse::customerId)
-        .containsExactly(world.c2(), world.c1(), world.c3());
+    assertThatThrownBy(
+            () -> repository.topNCustomersBySpend(10, new BigDecimal("1E+131072"), from, to))
+        .isInstanceOf(DataAccessException.class)
+        .hasMessageContaining("value overflows numeric format");
   }
 
   // -----------------------------------------------------------------

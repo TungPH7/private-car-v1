@@ -7,6 +7,7 @@ import {
   formatApproxUsd,
   formatDistance,
   formatDuration,
+  formatHoursAndMinutes,
   formatPrice,
   formatVnd,
   usdFromVnd,
@@ -145,6 +146,30 @@ describe('formatDuration, hours and minutes of the language', () => {
 
   test('writes the longest duration of the api, 2,880 minutes, as 48 hours', () => {
     expect(formatDuration(formatterOf('en'), 2880)).toBe('≈ 48 hours');
+  });
+});
+
+// The card of a day trip (Epic PCAR-104, USR-TRIP01.9) puts the `≈` in its message, "From {city} · ≈ {duration}", as
+// the SEO section of the SPEC writes it: the duration alone, with no prefix.
+describe('formatHoursAndMinutes, a duration of the language with no prefix', () => {
+  test.each([
+    ['vi', 480, '8 giờ'],
+    ['en', 480, '8 hours'],
+    ['vi', 150, '2 giờ 30 phút'],
+    ['en', 45, '45 minutes'],
+  ] as const)('writes %s %i minutes as %s', (locale, minutes, expected) => {
+    const text = formatHoursAndMinutes(formatterOf(locale), minutes).replace(
+      /[\u00a0\u202f]/g,
+      ' ',
+    );
+
+    expect(text).toBe(expected);
+  });
+
+  test('is formatDuration with no "≈ " in front', () => {
+    expect(formatDuration(formatterOf('fr'), 150)).toBe(
+      `≈ ${formatHoursAndMinutes(formatterOf('fr'), 150)}`,
+    );
   });
 });
 

@@ -1,4 +1,16 @@
 {
+  "DayTrips": {
+    "metaTitle": "Excursions privées : Hué, Da Nang, Hoi An",
+    "metaDescription": "Excursions privées d'une journée depuis Hué, Da Nang et Hoi An, en voiture avec chauffeur. Prix fixe par voiture 4 ou 7 places, avec itinéraire. Écrivez-nous.",
+    "eyebrow": "Excursions d'une journée",
+    "title": "Excursions privées d'une journée dans le <accent>centre du Vietnam</accent>",
+    "lead": "Excursions d'une journée depuis Hué, Da Nang et Hoi An avec un chauffeur local : un prix fixe par voiture, en 4 ou 7 places. Choisissez une excursion pour voir son itinéraire et ce que le prix comprend.",
+    "startAndDuration": "Au départ de {city} · ≈ {duration}",
+    "emptyTitle": "Aucune excursion pour le moment",
+    "emptyText": "Les excursions arrivent bientôt. Écrivez-nous où vous voulez aller.",
+    "ctaTitle": "Vous ne trouvez pas votre excursion ?",
+    "ctaText": "Écrivez-nous où vous voulez aller."
+  },
   "Home": {
     "metaTitle": "Voiture avec chauffeur, centre du Vietnam",
     "metaDescription": "Voiture privée avec chauffeur au centre du Vietnam : Da Nang, Hoi An, Hué. Transferts aéroport, col de Hai Van, excursions, prix fixe par voiture. Écrivez-nous.",

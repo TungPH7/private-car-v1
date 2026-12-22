@@ -8,6 +8,7 @@ import {
   type RouteListResponse,
   type RouteSummary,
 } from '~/lib/routes/route-schema';
+import { type TourListResponse, type TourSummary } from '~/lib/tours/tour-schema';
 
 // next-intl's createNavigation imports next/navigation, which Vitest cannot resolve: a faithful stub of getPathname, as
 // in alternates.test.ts (localePrefix 'always').
@@ -24,6 +25,46 @@ const getRouteList = vi.hoisted(() =>
   vi.fn<(locale: Locale) => Promise<RouteListResponse | null>>(),
 );
 vi.mock('~/lib/routes/get-route-list', () => ({ getRouteList }));
+
+// The visible day trips of each language, as the cache of the web gives them (Epic PCAR-104, plan "Dữ liệu tour trên
+// web"). Every test of the routes runs with no tour, so the sitemap has no list of day trips there.
+const getTourList = vi.hoisted(() => vi.fn<(locale: Locale) => Promise<TourListResponse | null>>());
+vi.mock('~/lib/tours/get-tour-list', () => ({ getTourList }));
+
+/** A visible day trip in one language, by its current slug there. */
+function tour(id: string, slug: string, alternates: LocalizedSlug[]): TourSummary {
+  return {
+    id,
+    slug,
+    name: slug,
+    startPlace: { id: 'hue', name: 'Hue' },
+    durationMinutes: 480,
+    prices: [{ vehicleType: 'seat-4', vnd: 700_000 }],
+    coverImage: null,
+    alternates,
+  };
+}
+
+function tourListOf(toursByLocale: Record<Locale, TourSummary[]>) {
+  const localesWithTours = locales.filter((locale) => toursByLocale[locale].length > 0);
+  return (locale: Locale): Promise<TourListResponse> =>
+    Promise.resolve({ locale, vndPerUsd: 26_000, localesWithTours, tours: toursByLocale[locale] });
+}
+
+const NO_TOURS: Record<Locale, TourSummary[]> = { en: [], vi: [], ko: [], zh: [], ja: [], fr: [] };
+
+/** Hue City Tour – 3 sites, published in en and vi. */
+const HUE_CITY_TOUR: LocalizedSlug[] = [
+  { locale: 'en', slug: 'hue-city-tour-3-sites' },
+  { locale: 'vi', slug: 'hue-city-tour-3-diem' },
+];
+
+/** The visible tours of each language: en and vi one each, the others none. */
+const TOURS_BY_LOCALE: Record<Locale, TourSummary[]> = {
+  ...NO_TOURS,
+  en: [tour('t1', 'hue-city-tour-3-sites', HUE_CITY_TOUR)],
+  vi: [tour('t1', 'hue-city-tour-3-diem', HUE_CITY_TOUR)],
+};
 
 /** A visible route in one language: its id, its current slug there, and the published versions the api lists. */
 function route(id: string, slug: string, alternates: LocalizedSlug[]): RouteSummary {
@@ -77,6 +118,8 @@ function listOf(routesByLocale: Record<Locale, RouteSummary[]>) {
 beforeEach(() => {
   getRouteList.mockReset();
   getRouteList.mockImplementation(listOf(ROUTES_BY_LOCALE));
+  getTourList.mockReset();
+  getTourList.mockImplementation(tourListOf(NO_TOURS));
 });
 
 const ORIGIN = 'https://site.example.test';
@@ -226,6 +269,61 @@ describe('sitemap', () => {
     );
 
     await expect(sitemap()).rejects.toThrow(/ja/);
+  });
+
+  test('AC9 lists the list of day trips in the languages with a visible tour only, after the routes', async () => {
+    getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
+
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls.slice(-2)).toEqual([`${ORIGIN}/en/day-trips`, `${ORIGIN}/vi/day-trips`]);
+    expect(urls.filter((url) => url.endsWith('/day-trips'))).toHaveLength(2);
+  });
+
+  test('AC9 gives each list of day trips the versions in the sitemap, and x-default to /en', async () => {
+    getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
+    const versions = {
+      en: `${ORIGIN}/en/day-trips`,
+      vi: `${ORIGIN}/vi/day-trips`,
+      'x-default': `${ORIGIN}/en/day-trips`,
+    };
+
+    expect((await entryOf('/en/day-trips'))?.alternates?.languages).toEqual(versions);
+    expect((await entryOf('/vi/day-trips'))?.alternates?.languages).toEqual(versions);
+  });
+
+  test('AC2 has no list of day trips of a language with no visible tour, nor in the xhtml:link of the others', async () => {
+    getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
+
+    const urls = (await sitemap()).flatMap((entry) => [
+      entry.url,
+      ...Object.values(entry.alternates?.languages ?? {}),
+    ]);
+
+    for (const prefix of ['ko', 'zh', 'ja', 'fr']) {
+      expect(urls).not.toContain(`${ORIGIN}/${prefix}/day-trips`);
+    }
+  });
+
+  test('AC9 a list of day trips with no English version has no x-default', async () => {
+    getTourList.mockImplementation(
+      tourListOf({
+        ...NO_TOURS,
+        vi: [tour('t2', 'hue-dmz-tour', [{ locale: 'vi', slug: 'hue-dmz-tour' }])],
+      }),
+    );
+
+    expect((await entryOf('/vi/day-trips'))?.alternates?.languages).toEqual({
+      vi: `${ORIGIN}/vi/day-trips`,
+    });
+  });
+
+  test('NFR3 fails, so that the sitemap answers 500, while the web has never read the tours of a language', async () => {
+    getTourList.mockImplementation((locale) =>
+      locale === 'ko' ? Promise.resolve(null) : tourListOf(TOURS_BY_LOCALE)(locale),
+    );
+
+    await expect(sitemap()).rejects.toThrow(/day trips of ko/);
   });
 
   test('writes no lastmod, changefreq or priority', async () => {
