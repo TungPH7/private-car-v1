@@ -107,6 +107,7 @@ export function MessageBarForm({
             value={form.from}
             onChange={form.onFromChange}
             onKeyDown={form.onPlaceKeyDown}
+            onBlur={form.onPlaceBlur}
             placeholder={t('placePlaceholder')}
             maxLength={PLACE_MAX_LENGTH}
             autoComplete="off"
@@ -139,6 +140,7 @@ export function MessageBarForm({
             value={form.to}
             onChange={form.onToChange}
             onKeyDown={form.onPlaceKeyDown}
+            onBlur={form.onPlaceBlur}
             placeholder={t('placePlaceholder')}
             maxLength={PLACE_MAX_LENGTH}
             autoComplete="off"

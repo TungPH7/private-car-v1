@@ -2,6 +2,7 @@
 
 import {
   type ChangeEvent,
+  type FocusEvent,
   type FormEvent,
   type KeyboardEvent,
   type RefObject,
@@ -60,6 +61,7 @@ interface MessageBarFormState {
   readonly onFromChange: (event: ChangeEvent<HTMLInputElement>) => void;
   readonly onToChange: (event: ChangeEvent<HTMLInputElement>) => void;
   readonly onPlaceKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  readonly onPlaceBlur: (event: FocusEvent<HTMLInputElement>) => void;
   readonly onSwap: () => void;
   readonly onPickupFocus: () => void;
   readonly onPickupChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -168,6 +170,10 @@ export function useMessageBarForm({
     onFromChange: (event) => setFrom(event.target.value),
     onToChange: (event) => setTo(event.target.value),
     onPlaceKeyDown,
+    // Firefox keeps the field scrolled to where the guest typed, so a long place would show its end and no ellipsis.
+    onPlaceBlur: (event) => {
+      event.currentTarget.scrollLeft = 0;
+    },
     onSwap: () => {
       setFrom(to);
       setTo(from);

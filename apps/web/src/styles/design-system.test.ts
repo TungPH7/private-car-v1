@@ -523,6 +523,18 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     ).toBe('1 / 3');
   });
 
+  // Bug PCAR-103: the text of From ran 2px under the button, which hid the end of a long name or its ellipsis.
+  it('keeps the text of From and To clear of the half of the swap button over their edge from 420px', () => {
+    const media = '@media (min-width: 420px)';
+
+    expect(
+      declarationsOf('.ld-search__field:has(+ .ld-search__swap)', media)?.get('padding-right'),
+    ).toBe('calc(var(--stepper-btn) / 2)');
+    expect(declarationsOf('.ld-search__swap + .ld-search__field', media)?.get('padding-left')).toBe(
+      'calc(var(--space-3) + var(--stepper-btn) / 2)',
+    );
+  });
+
   it('dims a stepper button with aria-disabled, which keeps its focus, rather than the disabled attribute', () => {
     expect(declarationsOf(".ld-stepper__btn[aria-disabled='true']")?.get('opacity')).toBe(
       'var(--disabled-opacity)',
