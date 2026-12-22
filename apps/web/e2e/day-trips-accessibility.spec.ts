@@ -91,7 +91,10 @@ async function holidayOf(page: Page, path: string): Promise<string | undefined> 
   return /<html[^>]*\sdata-holiday="([^"]*)"/.exec(html)?.[1];
 }
 
-/** Opens a page of the stub web in a mode of the device, and waits for its H1 and its theme. */
+/**
+ * Opens a page of the stub web in a mode of the device, and waits for its H1 and its theme, and for the WhatsApp form of
+ * a tour, where the page has one, to hydrate: its button then takes the place of its link.
+ */
 async function openPage(
   page: Page,
   path: string,
@@ -104,6 +107,7 @@ async function openPage(
   await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
   await expect(page.locator('html')).toHaveAttribute('data-holiday', holiday);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('form.ld-booking a')).toHaveCount(0);
 }
 
 const COMBINATIONS = [

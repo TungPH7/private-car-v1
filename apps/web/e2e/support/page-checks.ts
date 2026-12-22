@@ -102,7 +102,8 @@ function ringStylesOf(
 /**
  * Tabs through the whole page from its top, and returns each control that took the focus, with whether a ring showed
  * on it or on one of its four nearest ancestors: their `outline` or `box-shadow` differ from the same styles once the
- * focus has left. Then every visible control of the page that the keyboard never reached.
+ * focus has left. Then every visible control of the page that the keyboard never reached. A group of radios is one stop
+ * of Tab, at the radio chosen, and the arrows move inside it: its other radios are not missing.
  */
 export async function keyboardPass(
   page: Page,
@@ -142,6 +143,7 @@ export async function keyboardPass(
       .filter((element) => {
         if (element.closest('[inert], [hidden], nextjs-portal')) return false;
         if ((element as HTMLButtonElement).disabled) return false;
+        if (element.matches('input[type="radio"]:not(:checked)')) return false;
         const box = element.getBoundingClientRect();
         return (
           box.width > 0 && box.height > 0 && element.checkVisibility({ visibilityProperty: true })
