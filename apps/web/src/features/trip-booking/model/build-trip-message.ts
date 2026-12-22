@@ -41,6 +41,16 @@ export type TripSubject =
     }
   | { readonly kind: 'package'; readonly hours: number; readonly km: number };
 
+/**
+ * What a form can book. The page of a tour gives its form one option, the tour (USR-TRIP02.15); the page of the hourly
+ * car hire gives one per package, for the field Package (USR-TRIP03.15).
+ */
+export interface TripOption {
+  readonly subject: TripSubject;
+  /** The cars with a price, in the order of the field Car: the 4-seat car before the 7-seat car. At least one. */
+  readonly vehicleTypes: readonly VehicleType[];
+}
+
 /** The trip as the guest filled the form. */
 export interface TripBookingRequest {
   readonly subject: TripSubject;
