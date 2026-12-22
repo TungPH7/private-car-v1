@@ -23,13 +23,14 @@ import {
   STUB_SITE_PORTS,
 } from './support/stub-site';
 
-// Epic PCAR-104 (Story PCAR-109, Sub-task PCAR-111). AC13 on the list of day trips (USR-TRIP01), in the six languages:
+// Epic PCAR-104 (Story PCAR-109, Sub-task PCAR-111; Story PCAR-112, Sub-task PCAR-114). AC13 on the list of day trips
+// (USR-TRIP01) and on the page of a tour (USR-TRIP02), in the six languages:
 // no string of the interface shows as a raw key, or in English on a page of another language, proper names aside; /ko,
 // /zh and /ja load no CJK font file; axe finds no violation in the four combinations of the default and the Christmas
 // theme with the light and the dark mode; every control works from the keyboard with a focus ring one can see; every
 // touch target is at least 44 px on a phone.
 //
-// The holiday theme comes from the site settings of the api only, so the page runs on a web of its own: its stub api
+// The holiday theme comes from the site settings of the api only, so the pages run on a web of its own: its stub api
 // answers the site settings the test chooses, and passes every other request on to the api this machine starts, with the
 // seed of the dev profile (PCAR-110): the tours, places and images. Hence the tag @local.
 
@@ -44,8 +45,28 @@ type Locale = (typeof LOCALES)[number];
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
-/** The list of day trips of a language. */
-const pathOf = (locale: Locale): string => `/${locale}/day-trips`;
+interface CheckedPage {
+  readonly name: string;
+  readonly pathOf: (locale: Locale) => string;
+  /** An element of the page with the data of the api. */
+  readonly loaded: string;
+}
+
+/** The slug of the DMZ Tour from Hue in the seed, the same in every language: an itinerary with every kind of row. */
+const TOUR_SLUG = 'hue-dmz-tour';
+
+const PAGES: readonly CheckedPage[] = [
+  {
+    name: 'the list of day trips',
+    pathOf: (locale) => `/${locale}/day-trips`,
+    loaded: '.ld-route-card',
+  },
+  {
+    name: 'the page of a tour',
+    pathOf: (locale) => `/${locale}/day-trips/${TOUR_SLUG}`,
+    loaded: '.ld-price-card',
+  },
+];
 
 /** The site settings of the stub api: three chat channels, and the holiday theme. */
 const settingsWith = (holidayTheme: 'default' | 'christmas') => ({
@@ -70,7 +91,7 @@ async function holidayOf(page: Page, path: string): Promise<string | undefined> 
   return /<html[^>]*\sdata-holiday="([^"]*)"/.exec(html)?.[1];
 }
 
-/** Opens the list of day trips of the stub web in a mode of the device, and waits for its H1 and its theme. */
+/** Opens a page of the stub web in a mode of the device, and waits for its H1 and its theme. */
 async function openPage(
   page: Page,
   path: string,
@@ -85,7 +106,14 @@ async function openPage(
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
-test.describe('AC13 on the list of day trips @local', () => {
+const COMBINATIONS = [
+  { holiday: 'christmas', mode: 'light' },
+  { holiday: 'christmas', mode: 'dark' },
+  { holiday: 'default', mode: 'light' },
+  { holiday: 'default', mode: 'dark' },
+] as const;
+
+test.describe('AC13 on the list of day trips and the page of a tour @local', () => {
   test.describe.configure({ mode: 'serial', timeout: 600_000 });
 
   let api: StubApi | undefined;
@@ -106,103 +134,100 @@ test.describe('AC13 on the list of day trips @local', () => {
     await api?.close();
   });
 
-  for (const locale of LOCALES) {
-    test(`AC13 /${locale}/day-trips shows no raw key${locale === 'en' ? '' : ' and no English string'}`, async ({
-      page,
-    }) => {
-      const webDir = dirname(test.info().project.testDir);
-      const english = leaves(readMessages(webDir, 'en'));
-      const keys = new Set(english.map(([key]) => key));
-      const own = new Map(leaves(readMessages(webDir, locale)));
-      // The strings of en.json that this language writes differently; a proper name that stays the same in every
-      // language, such as WhatsApp, is not one of them.
-      const englishOnly = new Set(
-        english.filter(([key, text]) => own.get(key) !== text).map(([, text]) => plain(text)),
-      );
+  for (const { name, pathOf, loaded } of PAGES) {
+    test.describe(name, () => {
+      for (const locale of LOCALES) {
+        test(`AC13 ${pathOf(locale)} shows no raw key${locale === 'en' ? '' : ' and no English string'}`, async ({
+          page,
+        }) => {
+          const webDir = dirname(test.info().project.testDir);
+          const english = leaves(readMessages(webDir, 'en'));
+          const keys = new Set(english.map(([key]) => key));
+          const own = new Map(leaves(readMessages(webDir, locale)));
+          // The strings of en.json that this language writes differently; a proper name that stays the same in every
+          // language, such as WhatsApp, is not one of them.
+          const englishOnly = new Set(
+            english.filter(([key, text]) => own.get(key) !== text).map(([, text]) => plain(text)),
+          );
 
-      const response = await page.goto(`${WEB_URL}${pathOf(locale)}`);
-      expect(response?.status()).toBe(200);
-      await expect(page.locator('html')).toHaveAttribute(
-        'lang',
-        locale === 'zh' ? 'zh-Hans' : locale,
-      );
-      await expect(page.locator('.ld-route-card').first()).toBeVisible();
+          const response = await page.goto(`${WEB_URL}${pathOf(locale)}`);
+          expect(response?.status()).toBe(200);
+          await expect(page.locator('html')).toHaveAttribute(
+            'lang',
+            locale === 'zh' ? 'zh-Hans' : locale,
+          );
+          await expect(page.locator(loaded).first()).toBeVisible();
 
-      const texts = await textsOf(page);
-      expect(texts.filter((text) => keys.has(text))).toEqual([]);
-      if (locale !== 'en') {
-        expect(texts.filter((text) => englishOnly.has(text))).toEqual([]);
+          const texts = await textsOf(page);
+          expect(texts.filter((text) => keys.has(text))).toEqual([]);
+          if (locale !== 'en') {
+            expect(texts.filter((text) => englishOnly.has(text))).toEqual([]);
+          }
+        });
       }
-    });
-  }
 
-  for (const locale of ['ko', 'zh', 'ja'] as const) {
-    test(`AC13 /${locale}/day-trips loads no CJK font file`, async ({ page }) => {
-      const { zalandoFiles, others } = await fontFilesBesidesZalando(
-        page,
-        `${WEB_URL}${pathOf(locale)}`,
-      );
+      for (const locale of ['ko', 'zh', 'ja'] as const) {
+        test(`AC13 ${pathOf(locale)} loads no CJK font file`, async ({ page }) => {
+          const { zalandoFiles, others } = await fontFilesBesidesZalando(
+            page,
+            `${WEB_URL}${pathOf(locale)}`,
+          );
 
-      expect(zalandoFiles).toBeGreaterThan(0);
-      expect(others).toEqual([]);
-    });
-  }
+          expect(zalandoFiles).toBeGreaterThan(0);
+          expect(others).toEqual([]);
+        });
+      }
 
-  const COMBINATIONS = [
-    { holiday: 'christmas', mode: 'light' },
-    { holiday: 'christmas', mode: 'dark' },
-    { holiday: 'default', mode: 'light' },
-    { holiday: 'default', mode: 'dark' },
-  ] as const;
+      for (const { holiday, mode } of COMBINATIONS) {
+        test(`AC13 axe finds no violation on ${pathOf('en')}, ${holiday} ${mode}, on a phone and a desktop`, async ({
+          page,
+        }) => {
+          api?.setMode({ kind: 'answer', body: settingsWith(holiday) });
+          await revalidateHolidayTheme(page);
+          await expect
+            .poll(() => holidayOf(page, '/en'), { timeout: 30_000, intervals: [1_000] })
+            .toBe(holiday);
 
-  for (const { holiday, mode } of COMBINATIONS) {
-    test(`AC13 axe finds no violation on /en/day-trips, ${holiday} ${mode}, on a phone and a desktop`, async ({
-      page,
-    }) => {
-      api?.setMode({ kind: 'answer', body: settingsWith(holiday) });
-      await revalidateHolidayTheme(page);
-      await expect
-        .poll(() => holidayOf(page, '/en'), { timeout: 30_000, intervals: [1_000] })
-        .toBe(holiday);
+          for (const viewport of [PHONE, DESKTOP]) {
+            await page.setViewportSize(viewport);
+            await openPage(page, pathOf('en'), mode, holiday);
+            const { violations } = await scanWcag(page);
+            const found = violations.map((violation) => ({
+              rule: violation.id,
+              targets: violation.nodes.map((node) => node.target.join(' ')),
+            }));
+            expect(found, `at ${viewport.width} px`).toEqual([]);
+          }
+        });
+      }
 
       for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await openPage(page, pathOf('en'), mode, holiday);
-        const { violations } = await scanWcag(page);
-        const found = violations.map((violation) => ({
-          rule: violation.id,
-          targets: violation.nodes.map((node) => node.target.join(' ')),
-        }));
-        expect(found, `at ${viewport.width} px`).toEqual([]);
+        test(`AC13 at ${viewport.width} px, the keyboard reaches every control of ${pathOf('en')}, with a focus ring`, async ({
+          page,
+        }) => {
+          api?.setMode({ kind: 'answer', body: settingsWith('default') });
+          await revalidateHolidayTheme(page);
+          await expect
+            .poll(() => holidayOf(page, '/en'), { timeout: 30_000, intervals: [1_000] })
+            .toBe('default');
+          await page.setViewportSize(viewport);
+          await openPage(page, pathOf('en'), 'light', 'default');
+
+          const { withoutRing, unreached } = await keyboardPass(page);
+
+          expect.soft(unreached, 'not reached by Tab').toEqual([]);
+          expect.soft(withoutRing, 'no focus ring').toEqual([]);
+        });
       }
+
+      test(`AC13 at 390 px, every touch target of ${pathOf('en')} is at least 44 px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(PHONE);
+        await openPage(page, pathOf('en'), 'light', 'default');
+
+        expect(await smallTargets(page)).toEqual([]);
+      });
     });
   }
-
-  for (const viewport of [PHONE, DESKTOP]) {
-    test(`AC13 at ${viewport.width} px, the keyboard reaches every control of /en/day-trips, with a focus ring`, async ({
-      page,
-    }) => {
-      api?.setMode({ kind: 'answer', body: settingsWith('default') });
-      await revalidateHolidayTheme(page);
-      await expect
-        .poll(() => holidayOf(page, '/en'), { timeout: 30_000, intervals: [1_000] })
-        .toBe('default');
-      await page.setViewportSize(viewport);
-      await openPage(page, pathOf('en'), 'light', 'default');
-
-      const { withoutRing, unreached } = await keyboardPass(page);
-
-      expect.soft(unreached, 'not reached by Tab').toEqual([]);
-      expect.soft(withoutRing, 'no focus ring').toEqual([]);
-    });
-  }
-
-  test('AC13 at 390 px, every touch target of /en/day-trips is at least 44 px', async ({
-    page,
-  }) => {
-    await page.setViewportSize(PHONE);
-    await openPage(page, pathOf('en'), 'light', 'default');
-
-    expect(await smallTargets(page)).toEqual([]);
-  });
 });
