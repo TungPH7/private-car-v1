@@ -475,8 +475,10 @@ test.describe('AC5 and NFR3 on a stub api @local', () => {
     await revalidateTours(page);
     await expectRows(page, 0);
 
+    // Only the prices and the call to action: this api lists no tour, so no other day trip from the city either (AC21).
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Giá theo xe',
+      'Sẵn sàng đặt tour? Nhắn cho chúng tôi.',
     ]);
     await expect(page.locator('.ld-timeline__car')).toHaveCount(0);
   });

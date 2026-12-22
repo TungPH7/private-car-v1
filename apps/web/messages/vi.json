@@ -5,7 +5,10 @@
     "summary": "Tour riêng trong ngày từ {city}: {duration}{siteCount, plural, =0 {} other {, gồm {sites}}}. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}.",
     "itineraryTitle": "Lịch trình",
     "pricesTitle": "Giá theo xe",
-    "priceNote": "Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không gồm."
+    "priceNote": "Giá tính theo xe, không tính theo người. Giá gồm xe và tài xế; vé tham quan và hướng dẫn viên không gồm.",
+    "moreDayTripsTitle": "Các tour khác từ {city}",
+    "ctaTitle": "Sẵn sàng đặt tour? Nhắn cho chúng tôi.",
+    "ctaText": "Cho chúng tôi biết ngày đi và số khách."
   },
   "DayTrips": {
     "metaTitle": "Tour trong ngày: Huế, Đà Nẵng, Hội An",

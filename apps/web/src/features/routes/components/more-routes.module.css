@@ -1,5 +1,6 @@
-/* The other routes from the same origin (USR-ROUT02.18 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm style,
-   then the cards (ld-route-card of routes.css). Below 900px, a row that scrolls sideways, edge to edge: each card 78%
+/* The other routes from the same origin (USR-ROUT02.18 of docs/specs/PCAR-52/design.md), or the other day trips from the
+   same city (USR-TRIP02.26 of docs/specs/PCAR-104/design.md): the H2 in the h2-sm style, then the cards (ld-route-card
+   of routes.css). Below 900px, a row that scrolls sideways, edge to edge: each card 78%
    of the frame, 12px apart, snapped to the margin of the page, which also pads the start and the end of the row; its
    scrollbar hides on a touch screen. From 900px, a grid of three columns, 24px apart. CSS only, no JS. */
 .title {

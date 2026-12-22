@@ -7,16 +7,20 @@ import desktop from './lighthouserc.desktop.cjs';
 // The two Lighthouse CI configs of `perf:lighthouse` hold the thresholds of AC39 of PCAR-8, measured as NFR1 says:
 // Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; each score
 // and metric compared on its own median over the 3 runs, and the audits that only pass or fail required in all 3 runs.
-// The route page asserts every audit and score of AC39, its meta description among them since PCAR-73. Its LCP has a
-// threshold of its own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before its cover image paints
-// (decided by the human on 2026-12-17); /en and /ja keep those of AC39.
+// The route page and the tour page assert every audit and score of AC39, their meta description among them. Their LCP
+// has a threshold of its own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before their
+// cover image paints (decided by the human on 2026-12-17 for the route page, on 2026-12-19 for the tour page, AC10 of
+// PCAR-104); /en and /ja keep those of AC39.
 
 const MEDIAN = 'median';
 const PESSIMISTIC = 'pessimistic';
 
 const HOME_PATHS = ['/en', '/ja'];
 const ROUTE_PATH = '/en/routes/da-nang-airport-to-hoi-an';
-const MEASURED_PATHS = [...HOME_PATHS, ROUTE_PATH];
+const TOUR_PATH = '/en/day-trips/hue-city-tour-3-sites';
+/** The pages whose LCP element is a cover image. */
+const COVER_PATHS = [ROUTE_PATH, TOUR_PATH];
+const MEASURED_PATHS = [...HOME_PATHS, ...COVER_PATHS];
 
 /** The 10 audits of the SEO category besides structured data: Crawling & Indexing and Content best practices. */
 const CRAWL_AND_CONTENT_AUDITS = [
@@ -76,7 +80,7 @@ describe.each([
   { preset: 'mobile', config: mobile, reportDir: '.lighthouseci/mobile' },
   { preset: 'desktop', config: desktop, reportDir: '.lighthouseci/desktop' },
 ])('the $preset config', ({ config, reportDir }) => {
-  test('AC32 measures /en, /ja and the route page of the measurement server on the loopback address, 3 runs each', () => {
+  test('AC10 measures /en, /ja, the route page and the tour page of the measurement server on the loopback address, 3 runs each', () => {
     const urls = config.ci.collect.url.map((url) => new URL(url));
 
     expect(urls.map((url) => url.pathname)).toEqual(MEASURED_PATHS);
@@ -154,20 +158,26 @@ describe('the mobile config', () => {
     ]);
   });
 
-  test('asserts an LCP of at most 3.5 s on the route page, on its median over the 3 runs', () => {
-    expect(assertionOf(mobile, ROUTE_PATH, 'largest-contentful-paint')).toEqual([
-      'error',
-      { maxNumericValue: 3500, aggregationMethod: MEDIAN },
-    ]);
-  });
+  test.each(COVER_PATHS)(
+    'AC10 asserts an LCP of at most 3.5 s on %s, on its median over the 3 runs',
+    (path) => {
+      expect(assertionOf(mobile, path, 'largest-contentful-paint')).toEqual([
+        'error',
+        { maxNumericValue: 3500, aggregationMethod: MEDIAN },
+      ]);
+    },
+  );
 
-  test('asserts the LCP of AC39 on any other URL, such as one the route page would redirect to', () => {
-    const redirected = `${urlOf(mobile, ROUTE_PATH)}/redirected`;
+  test.each(COVER_PATHS)(
+    'asserts the LCP of AC39 on any other URL, such as one %s would redirect to',
+    (path) => {
+      const redirected = `${urlOf(mobile, path)}/redirected`;
 
-    expect(assertionsAt(mobile, redirected, 'largest-contentful-paint')).toEqual([
-      ['error', { maxNumericValue: 2000, aggregationMethod: MEDIAN }],
-    ]);
-  });
+      expect(assertionsAt(mobile, redirected, 'largest-contentful-paint')).toEqual([
+        ['error', { maxNumericValue: 2000, aggregationMethod: MEDIAN }],
+      ]);
+    },
+  );
 });
 
 describe('the desktop config', () => {
@@ -197,18 +207,24 @@ describe('the desktop config', () => {
     ]);
   });
 
-  test('asserts an LCP of at most 1 s on the route page, on its median over the 3 runs', () => {
-    expect(assertionOf(desktop, ROUTE_PATH, 'largest-contentful-paint')).toEqual([
-      'error',
-      { maxNumericValue: 1000, aggregationMethod: MEDIAN },
-    ]);
-  });
+  test.each(COVER_PATHS)(
+    'AC10 asserts an LCP of at most 1 s on %s, on its median over the 3 runs',
+    (path) => {
+      expect(assertionOf(desktop, path, 'largest-contentful-paint')).toEqual([
+        'error',
+        { maxNumericValue: 1000, aggregationMethod: MEDIAN },
+      ]);
+    },
+  );
 
-  test('asserts the LCP of AC39 on any other URL, such as one the route page would redirect to', () => {
-    const redirected = `${urlOf(desktop, ROUTE_PATH)}/redirected`;
+  test.each(COVER_PATHS)(
+    'asserts the LCP of AC39 on any other URL, such as one %s would redirect to',
+    (path) => {
+      const redirected = `${urlOf(desktop, path)}/redirected`;
 
-    expect(assertionsAt(desktop, redirected, 'largest-contentful-paint')).toEqual([
-      ['error', { maxNumericValue: 500, aggregationMethod: MEDIAN }],
-    ]);
-  });
+      expect(assertionsAt(desktop, redirected, 'largest-contentful-paint')).toEqual([
+        ['error', { maxNumericValue: 500, aggregationMethod: MEDIAN }],
+      ]);
+    },
+  );
 });

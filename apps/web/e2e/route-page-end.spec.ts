@@ -1,5 +1,13 @@
-import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
+import {
+  clickChat,
+  clicksPreventedOf,
+  leadsOf,
+  openHydrated,
+  recordClicks,
+  stubChats,
+} from './support/chats';
 import { collectErrors } from './support/engines';
 import { test } from './support/fixtures';
 
@@ -14,25 +22,13 @@ import { test } from './support/fixtures';
 // api with that data runs only on the apps this machine starts. Of its visible routes, Da Nang → Hoi An and
 // Hoi An → Da Nang go both ways in every language; Hoi An → Hue has no Vietnamese page, and Hue → Da Nang is hidden, so
 // Hue → Hoi An has the way back in English only, and no other route from Hue. Nothing goes to Google or to a chat app:
-// support/google.ts answers Google here, and stubChats below the chat apps.
+// support/google.ts answers Google here, and support/chats.ts the chat apps.
 
 /** A phone of 390 px, as in AC21. */
 const PHONE = { width: 390, height: 844 };
 
 /** The six channels of the seed, in the order of the design. */
 const CHANNELS = ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger', 'Call'];
-
-/** The hosts of the chat apps of the contact channels (plan of PCAR-8, "Kênh liên hệ"). */
-const CHAT_HOSTS = new Set(['wa.me', 'zalo.me', 'm.me', 'pf.kakao.com', 'line.me']);
-
-/** Answers the pages of the chat apps here, so a click on a channel opens no page of theirs. */
-async function stubChats(context: BrowserContext): Promise<void> {
-  await context.route(
-    (url) => CHAT_HOSTS.has(url.hostname),
-    (route) =>
-      route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Chat</title>' }),
-  );
-}
 
 /** The link to the way back: the card with the eyebrow "Return trip" (USR-ROUT02.17). */
 function returnTrip(page: Page, eyebrow = 'Return trip'): Locator {
@@ -47,45 +43,6 @@ function returnTrip(page: Page, eyebrow = 'Return trip'): Locator {
 /** The contact bar at the bottom of the page (USR-ROUT02.21). */
 function contactBar(page: Page): Locator {
   return page.getByRole('navigation', { name: 'Contact', exact: true });
-}
-
-/** Opens a page and waits for hydration, when the theme switch of the footer presses the choice saved. */
-async function openHydrated(page: Page, path: string): Promise<void> {
-  await page.goto(path);
-  await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1);
-}
-
-/** The parameters of each generate_lead in the data layer, in order. */
-function leadsOf(page: Page): Promise<unknown[]> {
-  return page.evaluate(() => {
-    const dataLayer = (window as unknown as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
-    return Array.from(dataLayer, (entry) => Array.from(entry))
-      .filter(([command, name]) => command === 'event' && name === 'generate_lead')
-      .map(([, , params]) => params);
-  });
-}
-
-/** Records, for each click from now on, whether the web held the link back. */
-async function recordClicks(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const record = window as unknown as { clicksPrevented: boolean[] };
-    record.clicksPrevented = [];
-    window.addEventListener('click', (event) =>
-      record.clicksPrevented.push(event.defaultPrevented),
-    );
-  });
-}
-
-function clicksPreventedOf(page: Page): Promise<boolean[]> {
-  return page.evaluate(() => (window as unknown as { clicksPrevented: boolean[] }).clicksPrevented);
-}
-
-/** Clicks a link of a chat app and checks that its page opens in a new tab at once. */
-async function clickChat(page: Page, link: Locator): Promise<void> {
-  const href = await link.getAttribute('href');
-  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
-  expect(popup.url()).toBe(href);
-  await popup.close();
 }
 
 /** Whether the whole of an element lies on the screen now. */

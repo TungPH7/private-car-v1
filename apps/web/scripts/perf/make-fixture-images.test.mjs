@@ -42,11 +42,12 @@ describe('seededRandom', () => {
 });
 
 describe('the fixture images (NFR8)', () => {
-  it('has a cover and the images of two stops, each with a seed of its own', () => {
+  it('has the covers of the measured route and tour and the images of two stops, each with a seed of its own', () => {
     expect(FIXTURE_IMAGES.map((image) => image.name)).toEqual([
       'route-cover',
       'stop-marble-mountains',
       'stop-my-khe-beach',
+      'tour-cover',
     ]);
     expect(new Set(FIXTURE_IMAGES.map((image) => image.seed)).size).toBe(FIXTURE_IMAGES.length);
   });

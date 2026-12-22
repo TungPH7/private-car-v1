@@ -5,7 +5,10 @@
     "summary": "{city}発の専用車日帰りツアー：{duration}{siteCount, plural, =0 {} other {、{sites}を巡ります}}。1台あたりの定額料金は{price}から、{vehicles, select, both {4人乗りまたは7人乗りの車} four {4人乗りの車} other {7人乗りの車}}をご利用いただけます。",
     "itineraryTitle": "行程",
     "pricesTitle": "車種別の料金",
-    "priceNote": "料金は1人あたりではなく、1台あたりです。料金には車とドライバーが含まれます。入場券とツアーガイドは含まれません。"
+    "priceNote": "料金は1人あたりではなく、1台あたりです。料金には車とドライバーが含まれます。入場券とツアーガイドは含まれません。",
+    "moreDayTripsTitle": "{city}発のその他の日帰りツアー",
+    "ctaTitle": "ご予約はお決まりですか？メッセージをお送りください。",
+    "ctaText": "日付と人数をお知らせください。"
   },
   "DayTrips": {
     "metaTitle": "フエ ダナン ホイアン 専用車 日帰りツアー",

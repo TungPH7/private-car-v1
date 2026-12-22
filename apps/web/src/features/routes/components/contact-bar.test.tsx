@@ -5,9 +5,10 @@ import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
 
-// Epic PCAR-52. The contact bar at the bottom of a route page (USR-ROUT02.21; AC21): a nav named "Contact" with the
-// chat buttons of the configuration in one row, the first one the primary button; each opens its channel at once, with
-// no message written in advance, and sends generate_lead with route_contact_bar. No bar when no channel has a value.
+// Epic PCAR-52. The contact bar at the bottom of a route page (USR-ROUT02.21; AC21), and of the page of a tour of Epic
+// PCAR-104 (USR-TRIP02.25): a nav named "Contact" with the chat buttons of the configuration in one row, the first one
+// the primary button; each opens its channel at once, with no message written in advance, and sends generate_lead with
+// the lead_location of the bar. No bar when no channel has a value.
 
 // The chat buttons send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
@@ -23,13 +24,15 @@ const ALL_CHANNELS = buildContactLinks({
 
 describe('<ContactBar />', () => {
   it('AC21 is a nav named "Contact" in the language of the page', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />, { locale: 'vi' });
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />, {
+      locale: 'vi',
+    });
 
     expect(screen.getByRole('navigation', { name: 'Liên hệ' })).toHaveClass('ld-contactbar');
   });
 
   it('holds its buttons in a row of their own, which scrolls and fades at its end while the bar stays solid', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
     const row = screen.getByRole('navigation').firstElementChild;
     expect(row).toHaveClass('ld-contactbar__row');
@@ -37,7 +40,7 @@ describe('<ContactBar />', () => {
   });
 
   it('AC21 has a button for every channel of the configuration, in the order of the design, even more than three', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
     const bar = screen.getByRole('navigation', { name: 'Contact' });
     expect(
@@ -55,7 +58,7 @@ describe('<ContactBar />', () => {
   });
 
   it('makes the first button, WhatsApp when it has a value, the primary one, and the others chat buttons', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
     const [first, ...others] = within(screen.getByRole('navigation')).getAllByRole('link');
     expect(first).toHaveClass('ld-btn', 'ld-btn--primary');
@@ -63,34 +66,45 @@ describe('<ContactBar />', () => {
   });
 
   it('makes the first channel there the primary button when WhatsApp has no value', () => {
-    renderWithProviders(<ContactBar contactLinks={buildContactLinks({ phone: '15555550102' })} />, {
-      locale: 'vi',
-    });
+    renderWithProviders(
+      <ContactBar
+        contactLinks={buildContactLinks({ phone: '15555550102' })}
+        location="route_contact_bar"
+      />,
+      {
+        locale: 'vi',
+      },
+    );
 
     expect(screen.getByRole('link', { name: 'Gọi điện' })).toHaveClass('ld-btn--primary');
   });
 
   it('AC21 opens a chat app in a new tab, and a call on the page', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
     expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Call' })).not.toHaveAttribute('target');
   });
 
-  it('AC21 sends generate_lead with route_contact_bar when a button is clicked', () => {
-    renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} />);
+  it.each(['route_contact_bar', 'day_trip_contact_bar'] as const)(
+    'sends generate_lead with %s, the lead_location it is given, when a button is clicked',
+    (location) => {
+      renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location={location} />);
 
-    fireEvent.click(screen.getByRole('link', { name: 'WhatsApp' }));
-    fireEvent.click(screen.getByRole('link', { name: 'LINE' }));
+      fireEvent.click(screen.getByRole('link', { name: 'WhatsApp' }));
+      fireEvent.click(screen.getByRole('link', { name: 'LINE' }));
 
-    expect(vi.mocked(trackLead).mock.calls).toEqual([
-      ['whatsapp', 'route_contact_bar'],
-      ['line', 'route_contact_bar'],
-    ]);
-  });
+      expect(vi.mocked(trackLead).mock.calls).toEqual([
+        ['whatsapp', location],
+        ['line', location],
+      ]);
+    },
+  );
 
   it('is not there when no channel has a value', () => {
-    const { container } = renderWithProviders(<ContactBar contactLinks={[]} />);
+    const { container } = renderWithProviders(
+      <ContactBar contactLinks={[]} location="route_contact_bar" />,
+    );
 
     expect(container).toBeEmptyDOMElement();
   });
