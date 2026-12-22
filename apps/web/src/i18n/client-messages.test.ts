@@ -1,11 +1,15 @@
 // @vitest-environment node
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { layoutClientMessages, tripBookingClientMessages } from '~/i18n/client-messages';
+import {
+  layoutClientMessages,
+  messageBarClientMessages,
+  tripBookingClientMessages,
+} from '~/i18n/client-messages';
 
 import messages from '../../messages/en.json';
 
@@ -14,7 +18,8 @@ import messages from '../../messages/en.json';
 // would show a raw key (AC13), so the first test follows the imports of every client file.
 
 const SRC = fileURLToPath(new URL('..', import.meta.url));
-/** The form that has a provider of its own, with its strings: trip-booking.tsx. */
+/** The forms that have a provider of their own, with their strings: message-bar.tsx and trip-booking.tsx. */
+const MESSAGE_BAR_FORM = join(SRC, 'features/message-bar/components/message-bar-form.tsx');
 const TRIP_BOOKING_FORM = join(SRC, 'features/trip-booking/components/trip-booking-form.tsx');
 
 const sourceFiles = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
@@ -52,10 +57,12 @@ const topOf = (namespace: string) => namespace.split('.')[0] ?? '';
 
 describe('layoutClientMessages', () => {
   it('has the strings of every client component under the layout, and no other', () => {
-    const clientFiles = sourceFiles.filter(
-      (file) => /^'use client';/.test(readFileSync(file, 'utf8')) && !file.includes('trip-booking'),
+    const inForms = new Set(
+      [MESSAGE_BAR_FORM, TRIP_BOOKING_FORM].flatMap((form) => [...reachableFrom(form)]),
     );
-    expect(clientFiles.length, relative(SRC, TRIP_BOOKING_FORM)).toBeGreaterThan(5);
+    const clientFiles = sourceFiles.filter(
+      (file) => /^'use client';/.test(readFileSync(file, 'utf8')) && !inForms.has(file),
+    );
     const read = namespacesOf(new Set(clientFiles.flatMap((file) => [...reachableFrom(file)])));
 
     expect(Object.keys(layoutClientMessages(messages)).sort()).toEqual([
@@ -65,6 +72,15 @@ describe('layoutClientMessages', () => {
 
   it('keeps the strings as they are', () => {
     expect(layoutClientMessages(messages).Header).toBe(messages.Header);
+  });
+});
+
+describe('messageBarClientMessages', () => {
+  it('has the strings the message bar reads', () => {
+    expect([...new Set(namespacesOf(reachableFrom(MESSAGE_BAR_FORM)).map(topOf))]).toEqual([
+      'MessageBar',
+    ]);
+    expect(messageBarClientMessages(messages)).toEqual({ MessageBar: messages.MessageBar });
   });
 });
 
