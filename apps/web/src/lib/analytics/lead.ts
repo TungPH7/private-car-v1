@@ -23,9 +23,10 @@ export type LeadSource = ContactChannel | 'wechat';
  * USR-ROUT02.12), of the call to action at its end (`route_cta`, USR-ROUT02.19) and of the contact bar fixed at the
  * bottom of the screen (`route_contact_bar`, USR-ROUT02.21), as the plan of PCAR-52 names them ("`lead_location` mới");
  * on the list of day trips, the chat buttons of the state with no tour (`day_trips_empty`, USR-TRIP01.12) and of the
- * call to action under the cards (`day_trips_cta`, USR-TRIP01.13); on the page of a tour, the chat buttons of the call to
- * action at its end (`day_trip_cta`, USR-TRIP02.23) and of the contact bar fixed at the bottom of the screen
- * (`day_trip_contact_bar`, USR-TRIP02.25), as the plan of Epic PCAR-104 names them.
+ * call to action under the cards (`day_trips_cta`, USR-TRIP01.13); on the page of a tour, the button "Message on
+ * WhatsApp" of its form (`day_trip_form`, USR-TRIP02.20), and the chat buttons of the call to action at its end
+ * (`day_trip_cta`, USR-TRIP02.23) and of the contact bar fixed at the bottom of the screen (`day_trip_contact_bar`,
+ * USR-TRIP02.25), as the plan of Epic PCAR-104 names them.
  */
 export type LeadLocation =
   | 'header'
@@ -39,6 +40,7 @@ export type LeadLocation =
   | 'route_contact_bar'
   | 'day_trips_empty'
   | 'day_trips_cta'
+  | 'day_trip_form'
   | 'day_trip_cta'
   | 'day_trip_contact_bar';
 

@@ -29,17 +29,21 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
 
 /**
  * The keys that only en.json has: the English summary line at the end of the WhatsApp message of the message bar (story
- * "Thanh nhắn WhatsApp ở trang chủ" of the SPEC of PCAR-52). It is English on every page, for the owner to read
- * whatever the language of the guest, so no other language translates it; the bar takes it from en.json on the server.
+ * "Thanh nhắn WhatsApp ở trang chủ" of the SPEC of PCAR-52) and of the booking forms ("Chuỗi của hai tin" of the SPEC of
+ * PCAR-104). It is English on every page, for the owner to read whatever the language of the guest, so no other language
+ * translates it; the server part of the bar and of the forms takes it from en.json.
  */
-const ENGLISH_ONLY_PREFIX = 'MessageBar.summary.';
+const ENGLISH_ONLY_PREFIXES = ['MessageBar.summary.', 'TripBooking.summary.'];
+
+/** The strings the SPEC writes the same in two languages, word for word, as `locale:key`. */
+const SAME_AS_ENGLISH = new Set(['vi:TripBooking.message.tour']);
 
 const allEnglish = leaves(readMessages(defaultLocale));
 const english = new Map(allEnglish);
 /** The keys every language has. */
 const translatedKeys = allEnglish
   .map(([key]) => key)
-  .filter((key) => !key.startsWith(ENGLISH_ONLY_PREFIX))
+  .filter((key) => !ENGLISH_ONLY_PREFIXES.some((prefix) => key.startsWith(prefix)))
   .sort();
 
 // One value for every ICU argument the messages use, and a function for every tag of rich text, such as the highlighted
@@ -69,6 +73,12 @@ const SAMPLE_VALUES = {
   // The summary sentence of a tour page (Story PCAR-112): the places of its itinerary, and how many it names.
   sites: 'Place A, Place B and Place C',
   siteCount: 3,
+  // The booking forms (Epic PCAR-104, Story PCAR-117): the tour or the package, the date and the car.
+  tour: 'Tour name',
+  hours: 4,
+  km: 50,
+  date: '15/12/2026',
+  car: '4-seat car',
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };
@@ -110,7 +120,7 @@ describe.each(locales.filter((locale) => locale !== defaultLocale))(
   (locale) => {
     test('translates every string of en.json', () => {
       const untranslated = leaves(readMessages(locale)).filter(
-        ([key, text]) => english.get(key) === text,
+        ([key, text]) => english.get(key) === text && !SAME_AS_ENGLISH.has(`${locale}:${key}`),
       );
 
       expect(untranslated).toEqual([]);

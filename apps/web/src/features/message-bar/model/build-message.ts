@@ -58,7 +58,7 @@ export interface WhatsAppMessageText {
  * The months in English, fixed: Intl writes a date differently from one browser or ICU version to another, such as a
  * comma after the year, and AC2 compares the message word for word (plan, "Thời gian đón trong tin").
  */
-const ENGLISH_MONTHS = [
+export const ENGLISH_MONTHS = [
   'Jan',
   'Feb',
   'Mar',

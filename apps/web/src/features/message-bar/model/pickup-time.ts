@@ -26,7 +26,7 @@ export interface PickupTime {
 }
 
 /** The days of a month of a year of the Gregorian calendar. */
-function daysInMonth(year: number, month: number): number {
+export function daysInMonth(year: number, month: number): number {
   // Day 0 of the next month is the last day of this one; UTC, so no time zone of the device takes part.
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
