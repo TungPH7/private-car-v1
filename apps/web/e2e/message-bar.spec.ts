@@ -859,9 +859,19 @@ const BROWSER_LOCALES = {
 const ONE_ROW_WIDTHS = [900, 1440] as const;
 
 /**
- * The width the pickup time takes, and the width its date and time need as the browser draws them now. The needed
- * width is that of a copy of the field sized by its content: by `field-sizing: content` in Chromium and WebKit, and by
- * the auto width in Firefox, which has no field-sizing and sizes its date and time box by its content already.
+ * A pickup time whose text takes a fraction of a pixel in Firefox: 225.3px. The digits of a date change the width of its
+ * text, so the date is fixed, not tomorrow, for the test to say the same every day (Bug PCAR-133).
+ */
+const FRACTIONAL_WIDTH_PICKUP = '2026-12-22T17:13';
+
+/** How much narrower than its text the field may measure: a rounding of the layout, too little to cut a character. */
+const FIT_TOLERANCE_PX = 0.5;
+
+/**
+ * The width the pickup time takes, and the width its date and time need as the browser draws them now, both with their
+ * fraction of a pixel, which clientWidth would round off. The needed width is that of a copy of the field sized by its
+ * content: by `field-sizing: content` in Chromium and WebKit, and by the auto width in Firefox, which has no field-sizing
+ * and sizes its date and time box by its content already.
  */
 const pickupFit = (pickup: Locator) =>
   pickup.evaluate((input: HTMLInputElement) => {
@@ -871,9 +881,9 @@ const pickupFit = (pickup: Locator) =>
     copy.style.cssText =
       'field-sizing: content; width: auto; min-width: 0; position: absolute; visibility: hidden';
     input.parentElement?.append(copy);
-    const needed = Math.ceil(copy.getBoundingClientRect().width);
+    const needed = copy.getBoundingClientRect().width;
     copy.remove();
-    return { value: input.value, width: input.clientWidth, needed };
+    return { value: input.value, width: input.getBoundingClientRect().width, needed };
   });
 
 for (const engine of Object.keys(ENGINES) as Engine[]) {
@@ -899,11 +909,11 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
               const pickup = anyBar(page).locator('input[type="datetime-local"]');
 
               const empty = await pickupFit(pickup);
-              await pickup.fill(`${vietnamTime(24 * 60).slice(0, 10)}T17:13`);
+              await pickup.fill(FRACTIONAL_WIDTH_PICKUP);
               const filled = await pickupFit(pickup);
 
               for (const fit of [empty, filled]) {
-                if (fit.width < fit.needed) {
+                if (fit.width < fit.needed - FIT_TOLERANCE_PX) {
                   cut.push(
                     `/${language} (${locale}) "${fit.value}": ${fit.width}px of ${fit.needed}px`,
                   );
