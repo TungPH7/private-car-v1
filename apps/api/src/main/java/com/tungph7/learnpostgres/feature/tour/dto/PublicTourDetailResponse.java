@@ -34,6 +34,8 @@ public record PublicTourDetailResponse(
    * @param prices ít nhất một, theo {@code position} của loại xe
    * @param coverImage {@code null} khi tour chưa có ảnh bìa
    * @param alternates mọi bản Đã đăng, kể cả bản của request, theo thứ tự của ngôn ngữ
+   * @param nameEn tên của bản {@code en} Đã đăng; {@code null} khi không có bản đó, kể cả khi nó là
+   *     Nháp (NFR8)
    * @param seoTitle title của trang
    * @param seoDescription meta description của trang
    * @param intro chữ thuần, dòng trống tách đoạn; {@code null} khi trống
@@ -49,6 +51,7 @@ public record PublicTourDetailResponse(
       List<RoutePrice> prices,
       @Schema(nullable = true) ImageRef coverImage,
       List<LocalizedSlug> alternates,
+      @Schema(example = "Hue City Tour – 3 Sites", nullable = true) String nameEn,
       @Schema(example = "Hue City Tour by Private Car | Lantern Drivers") String seoTitle,
       @Schema(example = "Hue city tour by private car, fixed price per car.") String seoDescription,
       @Schema(nullable = true) String intro,

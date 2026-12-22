@@ -226,6 +226,32 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
+  void get_givesTheNameOfThePublishedEnglishTranslation_inEveryLanguage() throws Exception {
+    assertThat(read(SLUG_VI, "vi").get("tour").get("nameEn").asString()).isEqualTo("Name " + SLUG);
+    assertThat(read(SLUG, "en").get("tour").get("nameEn").asString()).isEqualTo("Name " + SLUG);
+  }
+
+  @Test
+  void get_whenTheEnglishTranslationIsADraft_givesNothingOfIt() throws Exception {
+    JsonNode tour = read(VI_ONLY_SLUG, "vi").get("tour");
+
+    assertThat(tour.has("nameEn")).isTrue();
+    assertThat(tour.get("nameEn").isNull()).isTrue();
+    assertThat(tour.toString()).doesNotContain("marble-mountains");
+  }
+
+  @Test
+  void get_whenThereIsNoEnglishTranslation_givesANullEnglishName() throws Exception {
+    inTransaction(
+        () ->
+            jdbc.sql("DELETE FROM app.tour_translations WHERE tour_id = :id AND locale = 'en'")
+                .param("id", VI_ONLY)
+                .update());
+
+    assertThat(read(VI_ONLY_SLUG, "vi").get("tour").get("nameEn").isNull()).isTrue();
+  }
+
+  @Test
   void get_withAnOldSlug_givesTheTourWithItsCurrentSlug() throws Exception {
     JsonNode tour = read(OLD_SLUG, "en").get("tour");
 

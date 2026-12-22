@@ -32,7 +32,7 @@ import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.TourSum
 @Repository
 public class PublicTourQueryRepository {
 
-  /** Tên địa điểm thay khi chưa có bản dịch ở ngôn ngữ của request. */
+  /** Tên địa điểm thay khi chưa có bản dịch ở ngôn ngữ của request; {@code nameEn} của tour. */
   private static final String ENGLISH = "en";
 
   /** Cột của {@code TourSummary}, đọc bằng {@link #tourRow}. */
@@ -174,7 +174,14 @@ public class PublicTourQueryRepository {
         jdbc.sql(
                 "SELECT "
                     + TOUR_COLUMNS
-                    + ", t.seo_title, t.seo_description, t.intro, t.included, t.excluded\n"
+                    + """
+                      , (SELECT te.name
+                         FROM app.tour_translations te
+                         WHERE te.tour_id = r.id
+                           AND te.locale = :english
+                           AND te.status = 'PUBLISHED') AS name_en,
+                        t.seo_title, t.seo_description, t.intro, t.included, t.excluded
+                      """
                     + VISIBLE_TOURS
                     + "AND r.id = :id")
             .param("locale", locale)
@@ -195,6 +202,7 @@ public class PublicTourQueryRepository {
               pricesOf(ids).getOrDefault(tour.id(), List.of()),
               tour.coverImage(),
               alternatesOf(ids).getOrDefault(tour.id(), List.of()),
+              row.nameEn(),
               row.seoTitle(),
               row.seoDescription(),
               row.intro(),
@@ -258,6 +266,7 @@ public class PublicTourQueryRepository {
   private static DetailRow detailRow(ResultSet rs, int rowNum) throws SQLException {
     return new DetailRow(
         tourRow(rs, rowNum),
+        rs.getString("name_en"),
         rs.getString("seo_title"),
         rs.getString("seo_description"),
         rs.getString("intro"),
@@ -296,6 +305,7 @@ public class PublicTourQueryRepository {
   /** Một dòng của truy vấn chi tiết: tour, cộng chữ của trang tour. */
   private record DetailRow(
       TourRow tour,
+      String nameEn,
       String seoTitle,
       String seoDescription,
       String intro,
