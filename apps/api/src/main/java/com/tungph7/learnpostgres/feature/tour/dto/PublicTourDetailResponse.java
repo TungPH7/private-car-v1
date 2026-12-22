@@ -3,11 +3,14 @@ package com.tungph7.learnpostgres.feature.tour.dto;
 import java.util.List;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.ImageRef;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.LocalizedSlug;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.RoutePrice;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.PlaceName;
 
+import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -41,6 +44,7 @@ public record PublicTourDetailResponse(
    * @param intro chữ thuần, dòng trống tách đoạn; {@code null} khi trống
    * @param included giá gồm, theo thứ tự bạn nhập; trống khi không có
    * @param excluded giá không gồm, như {@code included}
+   * @param itinerary lịch trình theo thứ tự của admin, tối đa 20 dòng; trống khi không có
    */
   public record TourDetail(
       UUID id,
@@ -56,13 +60,66 @@ public record PublicTourDetailResponse(
       @Schema(example = "Hue city tour by private car, fixed price per car.") String seoDescription,
       @Schema(nullable = true) String intro,
       @Schema(example = "[\"Fuel\", \"Tolls\"]") List<String> included,
-      @Schema(example = "[\"Tickets\"]") List<String> excluded) {
+      @Schema(example = "[\"Tickets\"]") List<String> excluded,
+      List<ItineraryItem> itinerary) {
 
     public TourDetail {
       prices = List.copyOf(prices);
       alternates = List.copyOf(alternates);
       included = List.copyOf(included);
       excluded = List.copyOf(excluded);
+      itinerary = List.copyOf(itinerary);
     }
   }
+
+  /**
+   * Một dòng lịch trình: một Địa điểm ({@code kind = PLACE}) hay chữ tự do ({@code kind = TEXT}).
+   * JSON có {@code kind} và chỉ các trường của loại đó.
+   */
+  @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
+  @JsonSubTypes({
+    @JsonSubTypes.Type(value = PlaceItem.class, name = "PLACE"),
+    @JsonSubTypes.Type(value = TextItem.class, name = "TEXT")
+  })
+  @Schema(
+      oneOf = {PlaceItem.class, TextItem.class},
+      discriminatorProperty = "kind",
+      discriminatorMapping = {
+        @DiscriminatorMapping(value = "PLACE", schema = PlaceItem.class),
+        @DiscriminatorMapping(value = "TEXT", schema = TextItem.class)
+      })
+  public sealed interface ItineraryItem permits PlaceItem, TextItem {
+
+    /** Giờ treo tường ở Việt Nam, {@code HH:mm} (NFR13); {@code null} khi dòng không có giờ. */
+    String time();
+  }
+
+  /** Dòng lịch trình là một Địa điểm. */
+  public record PlaceItem(
+      @Schema(example = "08:00", nullable = true) String time, ItineraryPlace place)
+      implements ItineraryItem {}
+
+  /**
+   * Dòng lịch trình là chữ tự do.
+   *
+   * @param text chữ thuần ở ngôn ngữ của request, của bản Đã đăng; 1–120 ký tự
+   */
+  public record TextItem(
+      @Schema(example = "12:00", nullable = true) String time,
+      @Schema(example = "Lunch in the city") String text)
+      implements ItineraryItem {}
+
+  /**
+   * Địa điểm của một dòng lịch trình.
+   *
+   * @param id id của địa điểm
+   * @param name tên ở ngôn ngữ của request; tên tiếng Anh khi chưa có bản dịch đó
+   * @param description mô tả ngắn ở ngôn ngữ của request; {@code null} khi trống
+   * @param image {@code null} khi địa điểm chưa có ảnh
+   */
+  public record ItineraryPlace(
+      UUID id,
+      @Schema(example = "Imperial Citadel") String name,
+      @Schema(nullable = true) String description,
+      @Schema(nullable = true) ImageRef image) {}
 }

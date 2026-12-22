@@ -3,6 +3,8 @@ package com.tungph7.learnpostgres.feature.tour.repository;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,6 +18,10 @@ import org.springframework.stereotype.Repository;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.ImageRef;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.LocalizedSlug;
 import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.RoutePrice;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.ItineraryItem;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.ItineraryPlace;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.PlaceItem;
+import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.TextItem;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourDetailResponse.TourDetail;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.PlaceName;
 import com.tungph7.learnpostgres.feature.tour.dto.PublicTourListResponse.TourSummary;
@@ -34,6 +40,9 @@ public class PublicTourQueryRepository {
 
   /** Tên địa điểm thay khi chưa có bản dịch ở ngôn ngữ của request; {@code nameEn} của tour. */
   private static final String ENGLISH = "en";
+
+  /** Giờ của dòng lịch trình trong JSON, như {@code 08:00} (NFR13). */
+  private static final DateTimeFormatter TIME_OF_DAY = DateTimeFormatter.ofPattern("HH:mm");
 
   /** Cột của {@code TourSummary}, đọc bằng {@link #tourRow}. */
   private static final String TOUR_COLUMNS =
@@ -207,8 +216,38 @@ public class PublicTourQueryRepository {
               row.seoDescription(),
               row.intro(),
               row.included(),
-              row.excluded());
+              row.excluded(),
+              itineraryOf(tour.id(), locale));
         });
+  }
+
+  /**
+   * Lịch trình của tour theo thứ tự của admin. Tên địa điểm ở ngôn ngữ {@code locale}, hay tên
+   * tiếng Anh khi chưa có bản dịch đó; mô tả và chữ tự do chỉ ở ngôn ngữ {@code locale}, mà {@link
+   * #visibleTour} đã kiểm là bản Đã đăng. Dòng chữ tự do không có chữ ở ngôn ngữ đó thì không ra:
+   * api admin không cho đăng bản dịch thiếu chữ (NFR9), nhưng DB không chặn.
+   */
+  private List<ItineraryItem> itineraryOf(UUID tourId, String locale) {
+    return jdbc.sql(
+            """
+            SELECT n.kind, n.time_of_day, x.text,
+                   p.id AS place_id, coalesce(pl.name, pe.name) AS place_name, pl.description,
+                   i.storage_key AS image_key, i.width AS image_width, i.height AS image_height
+            FROM app.tour_itinerary_items n
+            LEFT JOIN app.tour_itinerary_texts x ON x.item_id = n.id AND x.locale = :locale
+            LEFT JOIN app.places p ON p.id = n.place_id
+            LEFT JOIN app.place_translations pl ON pl.place_id = p.id AND pl.locale = :locale
+            LEFT JOIN app.place_translations pe ON pe.place_id = p.id AND pe.locale = :english
+            LEFT JOIN app.images i ON i.id = p.image_id
+            WHERE n.tour_id = :id
+              AND (n.kind = 'PLACE' OR x.text IS NOT NULL)
+            ORDER BY n.position
+            """)
+        .param("id", tourId)
+        .param("locale", locale)
+        .param("english", ENGLISH)
+        .query(PublicTourQueryRepository::itineraryItem)
+        .list();
   }
 
   /** Giá của các tour, theo {@code position} của loại xe. */
@@ -272,6 +311,21 @@ public class PublicTourQueryRepository {
         rs.getString("intro"),
         texts(rs.getArray("included")),
         texts(rs.getArray("excluded")));
+  }
+
+  private static ItineraryItem itineraryItem(ResultSet rs, int rowNum) throws SQLException {
+    LocalTime timeOfDay = rs.getObject("time_of_day", LocalTime.class);
+    String time = timeOfDay == null ? null : TIME_OF_DAY.format(timeOfDay);
+    if ("TEXT".equals(rs.getString("kind"))) {
+      return new TextItem(time, rs.getString("text"));
+    }
+    return new PlaceItem(
+        time,
+        new ItineraryPlace(
+            rs.getObject("place_id", UUID.class),
+            rs.getString("place_name"),
+            rs.getString("description"),
+            imageRef(rs, "image")));
   }
 
   /**

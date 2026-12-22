@@ -37,7 +37,8 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <ul>
  *   <li>{@code CITY_TOUR}: hiện, en và vi Đã đăng, fr Nháp, giá 4 và 7 chỗ, ảnh bìa, từ Huế; bản en
- *       có giới thiệu, giá gồm, giá không gồm; slug en cũ {@code OLD_SLUG};
+ *       có giới thiệu, giá gồm, giá không gồm; slug en cũ {@code OLD_SLUG}; lịch trình của AC5:
+ *       08:00 Đại Nội (có ảnh), 12:00 ăn trưa (chữ tự do), Lăng Tự Đức (không giờ, không ảnh);
  *   <li>{@code DMZ}: hiện, en Đã đăng, chỉ giá 4 chỗ, không ảnh bìa, giới thiệu hay lịch trình;
  *   <li>{@code HIDDEN}: Ẩn, en Đã đăng, có giá, có slug en cũ;
  *   <li>{@code VI_ONLY}: hiện, en Nháp, vi Đã đăng, có giá;
@@ -53,8 +54,13 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
   private static final UUID COVER = UUID.fromString("01970000-0000-7000-8000-00000000f301");
   private static final String COVER_HEX = "f3000000000000000000000000000001";
 
+  private static final UUID CITADEL_PHOTO = UUID.fromString("01970000-0000-7000-8000-00000000f302");
+  private static final String CITADEL_PHOTO_HEX = "f3000000000000000000000000000002";
+
   private static final UUID HUE = UUID.fromString("01970000-0000-7000-8000-00000000f311");
   private static final UUID DA_NANG = UUID.fromString("01970000-0000-7000-8000-00000000f312");
+  private static final UUID CITADEL = UUID.fromString("01970000-0000-7000-8000-00000000f313");
+  private static final UUID TU_DUC = UUID.fromString("01970000-0000-7000-8000-00000000f314");
 
   private static final UUID CITY_TOUR = UUID.fromString("01970000-0000-7000-8000-00000000f321");
   private static final UUID DMZ = UUID.fromString("01970000-0000-7000-8000-00000000f322");
@@ -69,8 +75,8 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
   private static final String VI_ONLY_SLUG = "test-detail-tour-ngu-hanh-son";
 
   private static final List<UUID> TOURS = List.of(CITY_TOUR, DMZ, HIDDEN, VI_ONLY, NO_PRICE);
-  private static final List<UUID> PLACES = List.of(HUE, DA_NANG);
-  private static final List<UUID> IMAGES = List.of(COVER);
+  private static final List<UUID> PLACES = List.of(HUE, DA_NANG, CITADEL, TU_DUC);
+  private static final List<UUID> IMAGES = List.of(COVER, CITADEL_PHOTO);
 
   @Autowired MockMvc mockMvc;
   @Autowired ObjectMapper json;
@@ -82,8 +88,19 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
     inTransaction(
         () -> {
           image(COVER, COVER_HEX, 2048, 1365);
+          image(CITADEL_PHOTO, CITADEL_PHOTO_HEX, 1600, 1200);
           place(HUE, null, "Hue", "Huế");
           place(DA_NANG, null, "Da Nang", "Đà Nẵng");
+          place(CITADEL, CITADEL_PHOTO, "Imperial Citadel", "Đại Nội");
+          place(TU_DUC, null, "Tu Duc Tomb", "Lăng Tự Đức");
+          jdbc.sql(
+                  """
+                  UPDATE app.place_translations
+                  SET description = 'The walled palace of the Nguyen kings.'
+                  WHERE place_id = :id AND locale = 'en'
+                  """)
+              .param("id", CITADEL)
+              .update();
 
           tour(CITY_TOUR, HUE, 1, true, COVER, 480);
           translation(CITY_TOUR, "en", "PUBLISHED", SLUG);
@@ -102,6 +119,10 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
           price(CITY_TOUR, "seat-7", 800_000);
           price(CITY_TOUR, "seat-4", 700_000);
           redirect("en", OLD_SLUG, CITY_TOUR);
+          // Dòng tạo ngược thứ tự, để test thấy api xếp theo position.
+          placeItem(CITY_TOUR, 3, null, TU_DUC);
+          textItem(CITY_TOUR, 2, "12:00", "Lunch in the city", "Ăn trưa trong thành phố");
+          placeItem(CITY_TOUR, 1, "08:00", CITADEL);
 
           tour(DMZ, HUE, 2, true, null, 600);
           translation(DMZ, "en", "PUBLISHED", DMZ_SLUG);
@@ -252,6 +273,113 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
+  void get_givesTheItineraryInTheOrderOfTheAdmin_withPlacesAndFreeText() throws Exception {
+    JsonNode itinerary = read(SLUG, "en").get("tour").get("itinerary");
+
+    assertThat(itinerary).hasSize(3);
+    JsonNode citadel = itinerary.get(0);
+    assertThat(citadel.propertyNames()).containsExactlyInAnyOrder("kind", "time", "place");
+    assertThat(citadel.get("kind").asString()).isEqualTo("PLACE");
+    assertThat(citadel.get("time").asString()).isEqualTo("08:00");
+    JsonNode place = citadel.get("place");
+    assertThat(place.propertyNames())
+        .containsExactlyInAnyOrder("id", "name", "description", "image");
+    assertThat(place.get("id").asString()).isEqualTo(CITADEL.toString());
+    assertThat(place.get("name").asString()).isEqualTo("Imperial Citadel");
+    assertThat(place.get("description").asString())
+        .isEqualTo("The walled palace of the Nguyen kings.");
+    assertThat(place.get("image").propertyNames())
+        .containsExactlyInAnyOrder("key", "width", "height");
+    assertThat(place.get("image").get("key").asString()).isEqualTo(CITADEL_PHOTO_HEX);
+    assertThat(place.get("image").get("width").asInt()).isEqualTo(1600);
+    assertThat(place.get("image").get("height").asInt()).isEqualTo(1200);
+
+    JsonNode lunch = itinerary.get(1);
+    assertThat(lunch.propertyNames()).containsExactlyInAnyOrder("kind", "time", "text");
+    assertThat(lunch.get("kind").asString()).isEqualTo("TEXT");
+    assertThat(lunch.get("time").asString()).isEqualTo("12:00");
+    assertThat(lunch.get("text").asString()).isEqualTo("Lunch in the city");
+
+    JsonNode tuDuc = itinerary.get(2);
+    assertThat(tuDuc.get("kind").asString()).isEqualTo("PLACE");
+    assertThat(tuDuc.has("time")).isTrue();
+    assertThat(tuDuc.get("time").isNull()).isTrue();
+    assertThat(tuDuc.get("place").get("name").asString()).isEqualTo("Tu Duc Tomb");
+    assertThat(tuDuc.get("place").get("description").isNull()).isTrue();
+    assertThat(tuDuc.get("place").get("image").isNull()).isTrue();
+  }
+
+  @Test
+  void get_givesTheItineraryInTheLanguageOfTheRequest_withoutTheEnglishDescription()
+      throws Exception {
+    JsonNode itinerary = read(SLUG_VI, "vi").get("tour").get("itinerary");
+
+    assertThat(itinerary.get(0).get("place").get("name").asString()).isEqualTo("Đại Nội");
+    assertThat(itinerary.get(0).get("place").get("description").isNull()).isTrue();
+    assertThat(itinerary.get(1).get("text").asString()).isEqualTo("Ăn trưa trong thành phố");
+    assertThat(itinerary.get(2).get("place").get("name").asString()).isEqualTo("Lăng Tự Đức");
+  }
+
+  @Test
+  void get_whenAPlaceHasNoNameInTheLanguage_givesItsEnglishName() throws Exception {
+    inTransaction(
+        () ->
+            jdbc.sql("DELETE FROM app.place_translations WHERE place_id = :id AND locale = 'vi'")
+                .param("id", CITADEL)
+                .update());
+
+    JsonNode place = read(SLUG_VI, "vi").get("tour").get("itinerary").get(0).get("place");
+
+    assertThat(place.get("name").asString()).isEqualTo("Imperial Citadel");
+    assertThat(place.get("description").isNull()).isTrue();
+  }
+
+  @Test
+  void get_leavesOutAFreeTextThatExistsOnlyInADraftLanguage() throws Exception {
+    // Api admin không cho đăng một bản thiếu chữ (NFR9); DB thì cho, nên trang không được lộ chữ của
+    // bản Nháp hay hiện một dòng trống.
+    inTransaction(
+        () -> {
+          UUID item = item(CITY_TOUR, 4, "TEXT", "15:00", null);
+          text(item, "fr", "Brouillon secret");
+        });
+
+    JsonNode tour = read(SLUG, "en").get("tour");
+
+    assertThat(tour.get("itinerary")).hasSize(3);
+    assertThat(tour.toString()).doesNotContain("Brouillon");
+  }
+
+  @Test
+  void get_givesAnEmptyItinerary_whenTheTourHasNone() throws Exception {
+    JsonNode itinerary = read(DMZ_SLUG, "en").get("tour").get("itinerary");
+
+    assertThat(itinerary.isArray()).isTrue();
+    assertThat(itinerary.isEmpty()).isTrue();
+  }
+
+  @Test
+  void get_givesEveryFieldOfTourDetail_andNoFieldOfTheAdmin() throws Exception {
+    assertThat(read(SLUG, "en").get("tour").propertyNames())
+        .containsExactlyInAnyOrder(
+            "id",
+            "slug",
+            "name",
+            "startPlace",
+            "durationMinutes",
+            "prices",
+            "coverImage",
+            "alternates",
+            "nameEn",
+            "seoTitle",
+            "seoDescription",
+            "intro",
+            "included",
+            "excluded",
+            "itinerary");
+  }
+
+  @Test
   void get_withAnOldSlug_givesTheTourWithItsCurrentSlug() throws Exception {
     JsonNode tour = read(OLD_SLUG, "en").get("tour");
 
@@ -396,6 +524,15 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
     assertThat(responses.propertyNames()).contains("200", "400", "404");
   }
 
+  @Test
+  void openApi_describesTheTwoKindsOfAnItineraryItem() throws Exception {
+    JsonNode item = openApi().get("components").get("schemas").get("ItineraryItem");
+
+    assertThat(item.get("discriminator").get("propertyName").asString()).isEqualTo("kind");
+    assertThat(item.get("discriminator").get("mapping").propertyNames())
+        .containsExactlyInAnyOrder("PLACE", "TEXT");
+  }
+
   private void expectNotFound(String slug, String locale) throws Exception {
     mockMvc
         .perform(get(PATH, slug).param("locale", locale))
@@ -503,6 +640,44 @@ class PublicTourDetailIntegrationTest extends AbstractContainerBaseTest {
         .param("tour", tour)
         .param("type", vehicleType)
         .param("vnd", vnd)
+        .update();
+  }
+
+  private void placeItem(UUID tour, int position, String time, UUID place) {
+    item(tour, position, "PLACE", time, place);
+  }
+
+  private void textItem(UUID tour, int position, String time, String en, String vi) {
+    UUID item = item(tour, position, "TEXT", time, null);
+    text(item, "en", en);
+    text(item, "vi", vi);
+  }
+
+  private UUID item(UUID tour, int position, String kind, String time, UUID place) {
+    return jdbc.sql(
+            """
+            INSERT INTO app.tour_itinerary_items (tour_id, position, kind, time_of_day, place_id)
+            VALUES (:tour, :position, :kind, CAST(:time AS TIME), :place)
+            RETURNING id
+            """)
+        .param("tour", tour)
+        .param("position", position)
+        .param("kind", kind)
+        .param("time", time)
+        .param("place", place)
+        .query(UUID.class)
+        .single();
+  }
+
+  private void text(UUID item, String locale, String text) {
+    jdbc.sql(
+            """
+            INSERT INTO app.tour_itinerary_texts (item_id, locale, text)
+            VALUES (:item, :locale, :text)
+            """)
+        .param("item", item)
+        .param("locale", locale)
+        .param("text", text)
         .update();
   }
 
