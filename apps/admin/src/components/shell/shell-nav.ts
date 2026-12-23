@@ -29,7 +29,7 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
   {
     id: 'content',
     labelKey: 'shell.groups.content',
-    // ADM-ROUT01.1 (AC38): Routes first, Places right under it.
+    // ADM-ROUT01.1: Routes first, Places right under it (AC38 of PCAR-52), then Day trips (AC14 of PCAR-104).
     items: [
       {
         id: 'routes',
@@ -44,6 +44,13 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
         labelKey: 'nav.places',
         icon: 'mapPin',
         module: 'place',
+      },
+      {
+        id: 'day-trips',
+        to: paths.dayTrips.getHref(),
+        labelKey: 'nav.dayTrips',
+        icon: 'compass',
+        module: 'tour',
       },
     ],
   },

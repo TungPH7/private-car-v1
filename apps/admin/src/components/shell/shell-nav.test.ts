@@ -29,6 +29,19 @@ describe('the navigation of the sidebar', () => {
     ]);
   });
 
+  it('AC14 ends the Content group with Day trips, after Routes and Places, for an account that manages the three', () => {
+    const groups = visibleNavGroups((module) => ['route', 'place', 'tour'].includes(module));
+
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/routes', '/places', '/day-trips']);
+    expect(groups[0]?.items[2]).toMatchObject({ labelKey: 'nav.dayTrips', icon: 'compass' });
+  });
+
+  it('shows Day trips only to an account with a permission of the tour module', () => {
+    const groups = visibleNavGroups((module) => module === 'tour');
+
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/day-trips']);
+  });
+
   it('shows Places only to an account with a permission of the place module', () => {
     const groups = visibleNavGroups((module) => module === 'place');
 

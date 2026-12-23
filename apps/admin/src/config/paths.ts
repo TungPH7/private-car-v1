@@ -25,7 +25,7 @@ export const paths = {
     newId: 'new',
     getHref: (routeId: string) => `/routes/${encodeURIComponent(routeId)}`,
   },
-  /** The Places page (ADM-ROUT03): every place, with its airport mark and the number of routes using it. */
+  /** The Places page (ADM-ROUT03): every place, with its airport mark and the number of routes and tours using it. */
   places: {
     path: '/places',
     getHref: () => '/places',
@@ -35,6 +35,17 @@ export const paths = {
     path: '/places/:placeId',
     newId: 'new',
     getHref: (placeId: string) => `/places/${encodeURIComponent(placeId)}`,
+  },
+  /** The Day trips page (ADM-TRIP01): every tour, its prices and its order on the web. */
+  dayTrips: {
+    path: '/day-trips',
+    getHref: () => '/day-trips',
+  },
+  /** The form of one tour (ADM-TRIP02); `new` as the id is the empty form of a new tour. */
+  dayTrip: {
+    path: '/day-trips/:tourId',
+    newId: 'new',
+    getHref: (tourId: string) => `/day-trips/${encodeURIComponent(tourId)}`,
   },
   holidayTheme: {
     path: '/settings/holiday-theme',

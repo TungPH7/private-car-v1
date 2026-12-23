@@ -98,6 +98,31 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="tour" />,
+                    children: [
+                      {
+                        path: paths.dayTrips.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { TourListRoute } =
+                            await import('@/app/routes/day-trips/tour-list-route');
+                          return { Component: TourListRoute };
+                        },
+                      },
+                      {
+                        // One route for /day-trips/new and /day-trips/:tourId, so the page stays mounted when a new
+                        // tour, once saved, moves to its own URL.
+                        path: paths.dayTrip.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { TourEditRoute } =
+                            await import('@/app/routes/day-trips/tour-edit-route');
+                          return { Component: TourEditRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,
                     lazy: async () => {

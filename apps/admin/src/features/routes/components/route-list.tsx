@@ -109,7 +109,7 @@ export function RouteList() {
         <p className="visually-hidden" role="status">
           {list.announcement
             ? t('move.position', {
-                name: routeName(list.announcement.route),
+                name: routeName(list.announcement.item),
                 position: list.announcement.position,
                 count: list.announcement.count,
               })

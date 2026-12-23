@@ -39,7 +39,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  */
 @RestController
 @RequestMapping("/api/v1/admin/places")
-@Tag(name = "Admin places", description = "The places of the admin, used by the routes")
+@Tag(
+    name = "Admin places",
+    description = "The places of the admin, used by the routes and the tours")
 @SecurityRequirement(name = "bearerAuth")
 @SecurityRequirement(name = "accessToken")
 @ApiResponse(
@@ -71,8 +73,8 @@ public class AdminPlaceController {
       summary = "Every place, with its names in the six languages",
       description =
           "Needs the permission place:manage. Each place has its names, whether it is an airport,"
-              + " and the number of routes it is the origin, the destination or a stop of. Not"
-              + " paginated.")
+              + " the number of routes it is the origin, the destination or a stop of, and the"
+              + " number of tours it is the start place or an itinerary item of. Not paginated.")
   @ApiResponse(responseCode = "200", description = "OK")
   public AdminPlaceListResponse list() {
     return places.list();
@@ -83,7 +85,7 @@ public class AdminPlaceController {
       summary = "One place, as the form reads it",
       description =
           "Needs the permission place:manage. The place has its six translations, its image, the"
-              + " routes that use it, and the version to send back when saving it.")
+              + " routes and the tours that use it, and the version to send back when saving it.")
   @ApiResponse(responseCode = "200", description = "OK")
   @ApiResponse(
       responseCode = "404",
@@ -166,12 +168,13 @@ public class AdminPlaceController {
 
   @DeleteMapping("/{placeId}")
   @Operation(
-      summary = "Delete a place no route uses",
+      summary = "Delete a place no route or tour uses",
       description =
-          "Needs the permission place:manage. A place that is the origin, the destination or a"
-              + " stop of a route is not deleted, and the answer names those routes. Otherwise the"
-              + " place and its translations are deleted, and its image is retired, in one"
-              + " transaction. After the commit, the web is asked to revalidate the routes.")
+          "Needs the permission place:manage. A place that is the origin, the destination or a stop"
+              + " of a route, or the start place or an itinerary item of a tour, is not deleted,"
+              + " and the answer names those routes and tours. Otherwise the place and its"
+              + " translations are deleted, and its image is retired, in one transaction. After the"
+              + " commit, the web is asked to revalidate the routes.")
   @ApiResponse(responseCode = "204", description = "Deleted")
   @ApiResponse(
       responseCode = "404",
@@ -184,7 +187,9 @@ public class AdminPlaceController {
       responseCode = "409",
       description =
           "PLACE_IN_USE: routes[] are the routes that use the place, each with its id and the"
-              + " names of its origin and destination in the six languages. Nothing is deleted.",
+              + " names of its origin and destination in the six languages; tours[] are the tours"
+              + " that use it, each with its id and its names in the six languages, null where it"
+              + " has none. Nothing is deleted.",
       content =
           @Content(
               mediaType = PROBLEM_JSON,

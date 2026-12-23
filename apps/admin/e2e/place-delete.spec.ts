@@ -4,11 +4,12 @@ import { scanWcag } from './support/axe';
 import { signIn } from './support/sign-in';
 
 // Epic PCAR-52. Deleting a place in the admin (Story PCAR-85, AC37; ADM-ROUT04.17 and ADM-ROUT04.18 of
-// docs/specs/PCAR-52/design.md): a place that routes use is not deleted, no dialog opens, and the page names the
-// routes; a place no route uses is deleted once the dialog is confirmed, and the Places page says "Đã xóa địa điểm".
+// docs/specs/PCAR-52/design.md), and the same for tours (Story PCAR-127, AC17 of PCAR-104): a place that routes or tours
+// use is not deleted, no dialog opens, and the page names them, each a link to its form; a place nothing uses is deleted
+// once the dialog is confirmed, and the Places page says "Đã xóa địa điểm".
 // The admin speaks Vietnamese here, as its owner does. The test that deletes is tagged @local: it adds a place of its
 // own, with a name of its own, and deletes that one. The refusal through the admin and the web is
-// e2e/place-name.spec.ts.
+// e2e/place-name.spec.ts, and e2e/place-in-tour.spec.ts for the tours.
 
 const LANGUAGE_KEY = 'tungph7.i18n.lang'; // gitleaks:allow reason: the name of a localStorage key, not a secret
 const DESKTOP = { width: 1440, height: 900 };
@@ -18,6 +19,10 @@ const TABS = ['English', 'Tiếng Việt', '한국어', '中文', '日本語', '
 /** The airport of the seed of Development (R__seed_dev_routes.sql of the api), the origin of a route. */
 const SEED_AIRPORT = 'Sân bay Đà Nẵng';
 const SEED_AIRPORT_ROUTE = 'Sân bay Đà Nẵng → Hội An';
+/** A city of the seed that both routes and tours use, more than any other place (R__seed_dev_tours.sql). */
+const SEED_CITY = 'Huế';
+const SEED_CITY_ROUTE = 'Huế → Hội An';
+const SEED_CITY_TOUR = 'Huế City Tour – 3 Điểm';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'vi');`);
@@ -70,13 +75,13 @@ test('AC37 does not delete a place that routes use: no dialog, and the page name
   const errors = collectErrors(page);
   await openPlace(page, baseURL, SEED_AIRPORT);
   const area = deleteArea(page);
-  await expect(area).toContainText('Chỉ xóa được địa điểm không tuyến nào dùng.');
+  await expect(area).toContainText('Chỉ xóa được địa điểm không tuyến hay tour nào dùng.');
 
   await area.getByRole('button', { name: 'Xóa địa điểm' }).click();
 
   const message = area.getByRole('alert');
   await expect(message).toContainText(`Chưa xóa được "${SEED_AIRPORT}" vì đang dùng ở: `);
-  await expect(message).toContainText(SEED_AIRPORT_ROUTE);
+  await expect(message).toContainText(`tuyến ${SEED_AIRPORT_ROUTE}`);
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
   expect((await scanWcag(page)).violations).toEqual([]);
@@ -105,18 +110,59 @@ test('AC37 shows the message of a place in use under its button on a phone of 39
   ).toBe(true);
 });
 
+for (const mode of ['light', 'dark'] as const) {
+  test(`AC17 names the routes and the tours using a place, each a link, with no axe violation, ${mode}, at 1440 px and 390 px`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.emulateMedia({ colorScheme: mode });
+    await page.setViewportSize(DESKTOP);
+    const errors = collectErrors(page);
+    await openPlace(page, baseURL, SEED_CITY);
+    await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+    const area = deleteArea(page);
+
+    await area.getByRole('button', { name: 'Xóa địa điểm' }).click();
+
+    const message = area.getByRole('alert');
+    await expect(message).toContainText(`Chưa xóa được "${SEED_CITY}" vì đang dùng ở: tuyến `);
+    await expect(message).toContainText(`tuyến ${SEED_CITY_ROUTE}`);
+    await expect(message).toContainText(`tour ${SEED_CITY_TOUR}`);
+    await expect(message.getByRole('link', { name: SEED_CITY_ROUTE })).toHaveAttribute(
+      'href',
+      /^\/routes\/[0-9a-f-]{36}$/,
+    );
+    await expect(message.getByRole('link', { name: SEED_CITY_TOUR })).toHaveAttribute(
+      'href',
+      /^\/day-trips\/[0-9a-f-]{36}$/,
+    );
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    for (const viewport of [DESKTOP, PHONE]) {
+      await page.setViewportSize(viewport);
+      expect((await scanWcag(page)).violations).toEqual([]);
+      // The long list wraps: nothing is wider than the screen.
+      expect(
+        await page.evaluate<boolean>(
+          'document.documentElement.scrollWidth <= document.documentElement.clientWidth',
+        ),
+      ).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
 for (const [where, viewport] of [
   ['at 1440 px', DESKTOP],
   ['on a phone of 390 px', PHONE],
 ] as const) {
-  test(`AC37 deletes a place no route uses once the dialog is confirmed, and Places says so, ${where} @local`, async ({
+  test(`AC37 deletes a place nothing uses once the dialog is confirmed, and Places says so, ${where} @local`, async ({
     page,
     baseURL,
   }) => {
     await page.setViewportSize(viewport);
     const errors = collectErrors(page);
     await signIn(page, baseURL);
-    // A place of its own, which no route uses, with a name of its own.
+    // A place of its own, which no route or tour uses, with a name of its own.
     const name = `E2E xóa ${String(Date.now())}`;
     await addPlace(page, name);
     const area = deleteArea(page);

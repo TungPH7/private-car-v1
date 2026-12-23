@@ -14,9 +14,9 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * Một dòng của {@code app.route_translations}: trang của một tuyến ở một ngôn ngữ (V22, ADR-0005).
- * Giá trị bất biến: đổi một bản dịch là thay cả giá trị, nên {@link Route} so được bản cũ với bản
- * mới và chỉ ghi ngôn ngữ đổi.
+ * Một dòng của {@code app.route_translations}, hay của {@code app.tour_translations} (V23) có cùng
+ * cột: trang của một tuyến hay tour ở một ngôn ngữ (V22, ADR-0005). Giá trị bất biến: đổi một bản
+ * dịch là thay cả giá trị, nên {@link Route} so được bản cũ với bản mới và chỉ ghi ngôn ngữ đổi.
  *
  * <p>Chữ đã chuẩn hóa (NFR11): không khoảng trắng đầu và cuối, ô trống là {@code null}. Bản Đã đăng
  * có đủ slug, tên, title và meta description, như CHECK của V22.
@@ -88,7 +88,7 @@ public class RouteTranslation {
    *
    * @param previous bản đang lưu; {@code null}: chưa có
    */
-  static RouteTranslation after(
+  public static RouteTranslation after(
       RouteTranslation previous, RouteContent.Translation text, Instant now) {
     Instant publishedAt = previous == null ? null : previous.publishedAt;
     if (publishedAt == null && text.status() == Status.PUBLISHED) {

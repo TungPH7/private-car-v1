@@ -46,8 +46,11 @@ import com.tungph7.learnpostgres.feature.route.dto.UpdateRouteInput;
  * GlobalExceptionHandler}: {@code field} là đường dẫn của request, như {@code translations.vi.slug}
  * hay {@code prices[1].vnd}. Slug trùng tuyến khác và ảnh bìa không gắn được là việc của {@link
  * AdminRouteService}, vì chúng cần đọc DB trong transaction lưu.
+ *
+ * <p>Tour có cùng luật cho giá và bản dịch, nên {@code TourInputRules} dùng các phần {@code public}
+ * ở đây.
  */
-final class RouteInputRules {
+public final class RouteInputRules {
 
   static final int MIN_DISTANCE_KM = 1;
   static final int MAX_DISTANCE_KM = 2000;
@@ -169,7 +172,7 @@ final class RouteInputRules {
   }
 
   /** Số nguyên trong [min, max]; {@code null} khi sai. {@code 120.0} là số nguyên. */
-  private static Integer whole(String field, BigDecimal value, int min, int max, Errors errors) {
+  public static Integer whole(String field, BigDecimal value, int min, int max, Errors errors) {
     if (value == null) {
       errors.add(field, null, NOT_NULL);
       return null;
@@ -184,7 +187,7 @@ final class RouteInputRules {
   }
 
   /** Giá theo thứ tự của {@code vehicleTypes}. */
-  private static Map<String, Integer> prices(
+  public static Map<String, Integer> prices(
       List<RoutePriceInput> sent, List<String> vehicleTypes, Errors errors) {
     if (sent == null) {
       errors.add("prices", null, NOT_NULL);
@@ -237,7 +240,8 @@ final class RouteInputRules {
     return sent.stream().anyMatch(Objects::isNull) ? List.of() : List.copyOf(sent);
   }
 
-  private static Map<String, Translation> translations(
+  /** Bản dịch đã chuẩn hóa của mỗi ngôn ngữ trong {@code locales}, theo thứ tự đó. */
+  public static Map<String, Translation> translations(
       Map<String, RouteTranslationInput> sent, List<String> locales, Errors errors) {
     if (sent == null) {
       errors.add("translations", null, NOT_NULL);
@@ -348,7 +352,7 @@ final class RouteInputRules {
   }
 
   /** Chữ không khoảng trắng đầu và cuối; {@code null} khi trống (NFR11). */
-  private static String strip(String text) {
+  public static String strip(String text) {
     if (text == null) {
       return null;
     }
@@ -357,11 +361,11 @@ final class RouteInputRules {
   }
 
   /** Các ô sai của một lần lưu, theo thứ tự được thấy. */
-  private static final class Errors {
+  public static final class Errors {
 
     private final List<Map<String, Object>> list = new ArrayList<>();
 
-    void add(String field, Object rejectedValue, String message) {
+    public void add(String field, Object rejectedValue, String message) {
       Map<String, Object> error = new LinkedHashMap<>();
       error.put("field", field);
       error.put("rejectedValue", rejectedValue);
@@ -370,17 +374,17 @@ final class RouteInputRules {
     }
 
     /** Ô quá {@code max} ký tự Unicode sau khi bỏ khoảng trắng. */
-    void checkLength(String field, Object rejectedValue, String text, int max) {
+    public void checkLength(String field, Object rejectedValue, String text, int max) {
       if (text.codePointCount(0, text.length()) > max) {
         add(field, rejectedValue, "must be at most %d characters".formatted(max));
       }
     }
 
-    boolean any() {
+    public boolean any() {
       return !list.isEmpty();
     }
 
-    void throwIfAny() {
+    public void throwIfAny() {
       if (list.isEmpty()) {
         return;
       }

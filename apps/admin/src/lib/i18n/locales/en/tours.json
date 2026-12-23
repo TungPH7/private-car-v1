@@ -1,0 +1,140 @@
+{
+  "title": "Day trips",
+  "description": "Manage the day trips, their prices and their order on the web. A hidden day trip is not on the web in any language.",
+  "add": "Add day trip",
+  "list": {
+    "title": "Day trip list",
+    "hint": "The order here is the order on the web and in the Popular day trips column of the footer.",
+    "loading": "Loading the day trips"
+  },
+  "tour": {
+    "unnamed": "(No name yet)",
+    "summary": "From {{place}} · {{duration}}"
+  },
+  "prices": {
+    "label": "Price per car",
+    "seat-4": "4 seats",
+    "seat-7": "7 seats",
+    "none": "Not set"
+  },
+  "visibility": {
+    "visible": "Visible",
+    "hidden": "Hidden"
+  },
+  "published": {
+    "label": "Published in {{languages}}",
+    "none": "Not published"
+  },
+  "move": {
+    "up": "Move the day trip {{name}} up",
+    "down": "Move the day trip {{name}} down",
+    "position": "{{name}}: position {{position}} of {{count}}"
+  },
+  "save": {
+    "submit": "Save order",
+    "saving": "Saving…"
+  },
+  "empty": {
+    "title": "No day trips yet",
+    "description": "Add the first day trip so customers see its prices on the web. Each day trip needs a departure city, so add the place first if there is none.",
+    "addPlace": "Add place"
+  },
+  "errors": {
+    "loadFailed": "The day trips did not load. Check the network, then try again.",
+    "retry": "Try again",
+    "saveFailed": "The order was not saved. Check the network, then press Save order again.",
+    "forbidden": "This account may not change the order of the day trips.",
+    "stale": "The day trips changed elsewhere, so the order was not saved. Reload the list, then order it again.",
+    "reload": "Reload the list"
+  },
+  "form": {
+    "back": "Day trips",
+    "addTitle": "Add day trip",
+    "editTitle": "Edit day trip: {{name}}",
+    "editFallback": "Edit day trip",
+    "description": "The departure city, the duration, the prices, the image and the itinerary are the same in every language; the text of each language goes in the last card.",
+    "loading": "Loading the day trip",
+    "loadFailed": "The day trip did not load. Check the network, then try again.",
+    "notFound": "There is no such day trip.",
+    "placesFailed": "The places did not load, so the departure city and the places of the itinerary cannot be chosen. Check the network, then try again.",
+    "general": "General",
+    "start": "Departure city",
+    "duration": "Duration",
+    "isVisible": "Visible on the web",
+    "isVisibleHint": "A hidden day trip is not on the web in any language. The admin does not delete day trips: to take one down, hide it.",
+    "cover": "Cover image",
+    "coverField": "Image",
+    "coverDescription": "Shown on the day trip card and at the top of its page. Optional, even for a visible day trip.",
+    "coverEmpty": "No image: the web shows a colour band instead",
+    "content": "Content by language",
+    "name": "Day trip name (the H1 of the page)",
+    "namePlaceholder": "Such as Hue City Tour – 3 Sites",
+    "includedPlaceholder": "One item per line. Such as: private car and driver.",
+    "excludedPlaceholder": "One item per line. Such as: entrance tickets, tour guide.",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "itinerary": {
+    "title": "Itinerary",
+    "hint": "In the order of the day, at most {{max}} lines. Each line is a place or a free text, such as Lunch.",
+    "empty": "No lines yet",
+    "add": "Add line",
+    "full": "The itinerary has the most lines it can, {{max}}",
+    "line": "Itinerary, line {{number}}",
+    "time": "Time, line {{number}}",
+    "timePlaceholder": "HH:MM",
+    "kind": "Kind of line, line {{number}}",
+    "kinds": {
+      "PLACE": "Place",
+      "TEXT": "Free text"
+    },
+    "place": "Place, line {{number}}",
+    "textHint": "The text is entered in each language, in the last card.",
+    "preview": "“{{text}}”",
+    "enterText": "Enter text",
+    "enterTextOf": "Enter text, line {{number}}",
+    "name": "line {{number}}",
+    "nameWithContent": "line {{number}}, {{content}},",
+    "up": "Move {{line}} up",
+    "down": "Move {{line}} down",
+    "remove": "Remove line {{number}}",
+    "removeWithContent": "Remove line {{number}}, {{content}}",
+    "position": "{{content}}: line {{position}} of {{count}}",
+    "positionOnly": "Line {{position}} of {{count}}",
+    "texts": "Text of the itinerary lines",
+    "textsEmpty": "The itinerary has no free text line yet.",
+    "textLabel": "Line {{number}}",
+    "textLabelWithTime": "Line {{number}} · {{time}}"
+  },
+  "fieldErrors": {
+    "startRequired": "Choose the departure city.",
+    "placeGone": "This place no longer exists. Choose another place.",
+    "durationRequired": "Enter a duration from {{min, number}} to {{max, number}} minutes.",
+    "durationOutOfRange": "Enter a duration from {{min, number}} to {{max, number}} minutes.",
+    "visibleNeedsPrice": "A visible day trip needs at least one price.",
+    "tooManyItems": "At most {{max, number}} lines.",
+    "timeFormat": "Enter a time as HH:MM, such as 08:30.",
+    "itemPlaceRequired": "Choose a place.",
+    "itemTextRequired": "Enter the text of this line in one language.",
+    "itemTextMissing": "Enter the text of this line.",
+    "slugTaken": "Another day trip already uses this slug.",
+    "nameRequired": "Enter the day trip name.",
+    "priceNotNumber": "The price must be a number.",
+    "priceOutOfRange": "Enter a price from {{min, number}} to {{max, number}} ₫.",
+    "slugRequired": "Enter the slug.",
+    "slugFormat": "A slug has only lowercase letters without accents, digits and hyphens.",
+    "seoTitleRequired": "Enter the title.",
+    "seoDescriptionRequired": "Enter the meta description.",
+    "tooLong": "At most {{max, number}} characters.",
+    "tooManyLines": "At most {{max, number}} lines.",
+    "lineTooLong": "Each line has at most {{max, number}} characters.",
+    "image": "Choose another image, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page, then try again."
+  },
+  "saveErrors": {
+    "failed": "The day trip was not saved. Check the network, then press Save again.",
+    "forbidden": "This account may not edit day trips.",
+    "conflict": "This day trip was edited somewhere else. Reload the page, then edit it again.",
+    "reload": "Reload the day trip"
+  }
+}
