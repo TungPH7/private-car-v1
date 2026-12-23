@@ -21,7 +21,9 @@
     "emptyTitle": "日帰りツアーはまだありません",
     "emptyText": "日帰りツアーは近日公開予定です。行きたい場所をメッセージでお知らせください。",
     "ctaTitle": "ご希望の日帰りツアーが見つかりませんか？",
-    "ctaText": "行きたい場所をメッセージでお知らせください。"
+    "ctaText": "行きたい場所をメッセージでお知らせください。",
+    "hourlyHireLabel": "時間貸しチャーター",
+    "hourlyHireText": "ドライバー付きの車で、行き先はお好みで"
   },
   "Home": {
     "metaTitle": "ベトナム中部 運転手付き専用車",
@@ -29,6 +31,39 @@
     "chip": "ダナン · ホイアン · フエ",
     "title": "<accent>ベトナム中部</accent>を<wbr></wbr>運転手付き<wbr></wbr>専用車で",
     "lead": "空港送迎、ハイヴァン峠越え、日帰りツアーを4人乗りまたは7人乗りの車で。料金は車両ごとの定額で、好きな場所で自由に停まれます。"
+  },
+  "HourlyHire": {
+    "metaTitle": "ダナン ホイアン フエ 時間貸しチャーター",
+    "metaDescription": "ダナン、ホイアン、フエで、ドライバー付きの車を時間貸しでチャーター。時間と距離のプラン、4人乗りか7人乗りを選び、行きたい場所へ。メッセージで予約。",
+    "eyebrow": "時間貸しチャーター",
+    "title": "<accent>ドライバー付き</accent><wbr></wbr>時間貸しチャーター",
+    "lead": "ダナン、ホイアン、フエで時間と距離のプランを選び、エリア内のお好きな場所へ。料金は1台あたりの定額で、4人乗りまたは7人乗りの車を地元ドライバーが運転します。",
+    "areaTitle": "対応エリア",
+    "area": {
+      "hue": "フエ",
+      "daNang": "ダナン",
+      "hoiAn": "ホイアン"
+    },
+    "packagesTitle": "プランと料金",
+    "extraHour": "超過1時間ごと",
+    "extraKm": "超過1 kmごと",
+    "bookingTitle": "プランを予約",
+    "included": {
+      "carAndDriver": "専用車とドライバー",
+      "fuel": "燃料費",
+      "tollsAndParking": "通行料と駐車料金"
+    },
+    "excluded": {
+      "tickets": "入場券",
+      "meals": "食事と飲み物",
+      "guide": "ツアーガイド",
+      "extras": "超過した時間または距離"
+    },
+    "emptyTitle": "プランはまだありません",
+    "emptyText": "時間貸しプランは近日公開予定です。ご予定をメッセージでお知らせください。",
+    "ctaTitle": "ご予約はお決まりですか？メッセージをお送りください。",
+    "ctaText": "日付と人数をお知らせください。",
+    "offerName": "{hours}時間、{km, number} kmまで、{car}"
   },
   "MessageBar": {
     "formLabel": "WhatsAppで専用車を予約",
@@ -118,7 +153,7 @@
   },
   "TripBooking": {
     "package": "プラン",
-    "packageName": "{hours}時間 · {km} kmまで",
+    "packageName": "{hours}時間 · {km, number} kmまで",
     "carOptionsUpdated": "車種の選択肢を更新しました",
     "date": "日付（任意）",
     "datePast": "この日付は過ぎています。本日以降の日付を選んでください（ベトナム時間）。",

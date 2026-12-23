@@ -1,0 +1,50 @@
+/* The page of the hourly car hire (USR-TRIP03 of docs/specs/PCAR-104/design.md): the service area 24px under the
+   description; the packages 48px under it, 80px from 900px; what the price includes 48px under the form; the call to
+   action 64px under that. The top and the state with no package, 40px under it, are the styles of the route list. */
+
+/* USR-TRIP03.5: the label in the eyebrow size, then the chips, which wrap when there is no room. */
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.areaTitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-eyebrow);
+}
+
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.packages {
+  margin-top: var(--space-12);
+}
+
+.included {
+  margin-top: var(--space-12);
+}
+
+.cta {
+  margin-top: var(--space-16);
+}
+
+.empty {
+  margin-top: var(--space-10);
+}
+
+@media (min-width: 900px) {
+  .packages {
+    margin-top: var(--space-20);
+  }
+}

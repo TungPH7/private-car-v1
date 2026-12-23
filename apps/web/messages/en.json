@@ -21,7 +21,9 @@
     "emptyTitle": "No day trips yet",
     "emptyText": "Day trips are coming soon. Message us with where you want to go.",
     "ctaTitle": "Can't find your day trip?",
-    "ctaText": "Message us with where you want to go."
+    "ctaText": "Message us with where you want to go.",
+    "hourlyHireLabel": "Hourly car hire",
+    "hourlyHireText": "Hire a car with a driver and choose where to go"
   },
   "Home": {
     "metaTitle": "Private car with driver in Central Vietnam",
@@ -29,6 +31,39 @@
     "chip": "Da Nang · Hoi An · Hue",
     "title": "Private car with driver across <accent>Central Vietnam</accent>",
     "lead": "Airport transfers, the Hai Van Pass and day trips in a 4- or 7-seat car, with a fixed price per car and stops wherever you like."
+  },
+  "HourlyHire": {
+    "metaTitle": "Hourly car hire: Da Nang, Hoi An, Hue",
+    "metaDescription": "Hire a car with a driver by the hour in Da Nang, Hoi An and Hue. Pick hours and km, choose a 4- or 7-seat car, and go where you like. Message us to book.",
+    "eyebrow": "Hourly car hire",
+    "title": "Hourly car hire <accent>with a driver</accent>",
+    "lead": "Choose a package of hours and kilometres in Da Nang, Hoi An or Hue, then go wherever you like in the area. The price is fixed per car, in a 4-seat or 7-seat car, with a local driver.",
+    "areaTitle": "Service area",
+    "area": {
+      "hue": "Hue",
+      "daNang": "Da Nang",
+      "hoiAn": "Hoi An"
+    },
+    "packagesTitle": "Packages and prices",
+    "extraHour": "Extra hour",
+    "extraKm": "Extra km",
+    "bookingTitle": "Book a package",
+    "included": {
+      "carAndDriver": "Private car and driver",
+      "fuel": "Fuel",
+      "tollsAndParking": "Tolls and parking fees"
+    },
+    "excluded": {
+      "tickets": "Entrance tickets",
+      "meals": "Meals and drinks",
+      "guide": "Tour guide",
+      "extras": "Extra hours or extra kilometres"
+    },
+    "emptyTitle": "No packages yet",
+    "emptyText": "Hourly packages are coming soon. Message us with your plans.",
+    "ctaTitle": "Ready to book? Message us.",
+    "ctaText": "Tell us the date and the number of passengers.",
+    "offerName": "{hours, plural, one {# hour} other {# hours}}, up to {km, number} km, {car}"
   },
   "MessageBar": {
     "formLabel": "Book a private car on WhatsApp",
@@ -125,7 +160,7 @@
   },
   "TripBooking": {
     "package": "Package",
-    "packageName": "{hours, plural, one {# hour} other {# hours}} · up to {km} km",
+    "packageName": "{hours, plural, one {# hour} other {# hours}} · up to {km, number} km",
     "carOptionsUpdated": "Car options updated",
     "date": "Date (optional)",
     "datePast": "This date has passed. Choose today or a later date (Vietnam time).",

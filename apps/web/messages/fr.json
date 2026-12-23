@@ -21,7 +21,9 @@
     "emptyTitle": "Aucune excursion pour le moment",
     "emptyText": "Les excursions arrivent bientôt. Écrivez-nous où vous voulez aller.",
     "ctaTitle": "Vous ne trouvez pas votre excursion ?",
-    "ctaText": "Écrivez-nous où vous voulez aller."
+    "ctaText": "Écrivez-nous où vous voulez aller.",
+    "hourlyHireLabel": "Voiture à l'heure",
+    "hourlyHireText": "Louez une voiture avec chauffeur et choisissez où aller"
   },
   "Home": {
     "metaTitle": "Voiture avec chauffeur, centre du Vietnam",
@@ -29,6 +31,39 @@
     "chip": "Da Nang · Hoi An · Hué",
     "title": "Voiture privée avec chauffeur dans tout le <accent>centre du Vietnam</accent>",
     "lead": "Transferts aéroport, col de Hai Van et excursions à la journée en voiture 4 ou 7 places, avec un prix fixe par voiture et des arrêts où vous voulez."
+  },
+  "HourlyHire": {
+    "metaTitle": "Voiture à l'heure : Da Nang, Hoi An, Hué",
+    "metaDescription": "Louez une voiture avec chauffeur à l'heure à Da Nang, Hoi An et Hué. Choisissez heures et km, 4 ou 7 places, et allez où vous voulez. Réservez par message.",
+    "eyebrow": "Voiture à l'heure",
+    "title": "Location de voiture à l'heure <accent>avec chauffeur</accent>",
+    "lead": "Choisissez un forfait d'heures et de kilomètres à Da Nang, Hoi An ou Hué, puis allez où vous voulez dans la région. Le prix est fixe par voiture, en 4 ou 7 places, avec un chauffeur local.",
+    "areaTitle": "Zone desservie",
+    "area": {
+      "hue": "Hué",
+      "daNang": "Da Nang",
+      "hoiAn": "Hoi An"
+    },
+    "packagesTitle": "Forfaits et prix",
+    "extraHour": "Heure supplémentaire",
+    "extraKm": "Km supplémentaire",
+    "bookingTitle": "Réserver un forfait",
+    "included": {
+      "carAndDriver": "Voiture privée et chauffeur",
+      "fuel": "Carburant",
+      "tollsAndParking": "Péages et frais de stationnement"
+    },
+    "excluded": {
+      "tickets": "Billets d'entrée",
+      "meals": "Repas et boissons",
+      "guide": "Guide touristique",
+      "extras": "Heures ou kilomètres supplémentaires"
+    },
+    "emptyTitle": "Aucun forfait pour le moment",
+    "emptyText": "Les forfaits à l'heure arrivent bientôt. Écrivez-nous vos projets.",
+    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
+    "ctaText": "Indiquez-nous la date et le nombre de passagers.",
+    "offerName": "{hours, plural, one {# heure} other {# heures}}, jusqu'à {km, number} km, {car}"
   },
   "MessageBar": {
     "formLabel": "Réserver une voiture privée sur WhatsApp",
@@ -118,7 +153,7 @@
   },
   "TripBooking": {
     "package": "Forfait",
-    "packageName": "{hours, plural, one {# heure} other {# heures}} · jusqu'à {km} km",
+    "packageName": "{hours, plural, one {# heure} other {# heures}} · jusqu'à {km, number} km",
     "carOptionsUpdated": "Choix de voitures mis à jour",
     "date": "Date (facultatif)",
     "datePast": "Cette date est passée. Choisissez aujourd'hui ou une date ultérieure (heure du Vietnam).",

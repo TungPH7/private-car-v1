@@ -8,7 +8,8 @@ import { fireEvent, renderWithProviders, screen, within } from '~/testing/render
 
 // Epic PCAR-104. The list of day trips (USR-TRIP01.2–.5, .12, .13): the label, the one H1 and the description, then one
 // card per visible tour in the order of the admin (AC1) and the call to action; or, with no visible tour, the state
-// that says so, with the chat buttons of the configuration (AC2).
+// that says so, with the chat buttons of the configuration (AC2). With an hourly package, both have the link to the
+// hourly car hire (USR-TRIP01.11, Story PCAR-118).
 
 // The chat buttons send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
@@ -38,7 +39,9 @@ const TOURS = [
 
 describe('<TourList /> with tours', () => {
   it('AC1 has the label, the one H1 and the description of the SEO section of the SPEC', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} />);
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+    );
 
     expect(screen.getByText('Day trips')).toHaveClass('ld-eyebrow');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -53,9 +56,12 @@ describe('<TourList /> with tours', () => {
   });
 
   it('AC1 has the H1 in Vietnamese, "Tour riêng trong ngày ở miền Trung Việt Nam"', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} />, {
-      locale: 'vi',
-    });
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+      {
+        locale: 'vi',
+      },
+    );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Tour riêng trong ngày ở miền Trung Việt Nam',
@@ -63,7 +69,9 @@ describe('<TourList /> with tours', () => {
   });
 
   it('AC1 has one card per tour, in the order of the admin, in a list named by the H1', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} />);
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+    );
 
     const list = screen.getByRole('list', { name: 'Private day trips in Central Vietnam' });
 
@@ -75,7 +83,9 @@ describe('<TourList /> with tours', () => {
   });
 
   it('NFR5 loads the image of the first card first, the second at once and the others lazily', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} />);
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+    );
 
     const images = screen
       .getByRole('list', { name: 'Private day trips in Central Vietnam' })
@@ -89,7 +99,9 @@ describe('<TourList /> with tours', () => {
   });
 
   it('has the call to action under the cards, whose buttons send day_trips_cta', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} />);
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+    );
 
     const band = screen.getByRole('region', { name: "Can't find your day trip?" });
     expect(within(band).getByText('Message us with where you want to go.')).toBeInTheDocument();
@@ -100,7 +112,9 @@ describe('<TourList /> with tours', () => {
   });
 
   it('has no call to action when no channel has a value', () => {
-    renderWithProviders(<TourList tours={TOURS} vndPerUsd={26_000} contactLinks={[]} />);
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={[]} hasHourlyPackages={false} />,
+    );
 
     expect(screen.queryByRole('region')).toBeNull();
   });
@@ -108,9 +122,12 @@ describe('<TourList /> with tours', () => {
 
 describe('<TourList /> with no tour', () => {
   it('AC2 says there is no day trip yet, with an H2 and a line of text, and no list of cards', () => {
-    renderWithProviders(<TourList tours={[]} vndPerUsd={26_000} contactLinks={CHANNELS} />, {
-      locale: 'vi',
-    });
+    renderWithProviders(
+      <TourList tours={[]} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages={false} />,
+      {
+        locale: 'vi',
+      },
+    );
 
     expect(screen.getByRole('heading', { level: 2, name: 'Chưa có tour nào' })).toBeInTheDocument();
     expect(
@@ -120,7 +137,9 @@ describe('<TourList /> with no tour', () => {
   });
 
   it('AC2 has the chat buttons of the configuration, which send day_trips_empty, and no call to action', () => {
-    renderWithProviders(<TourList tours={[]} vndPerUsd={26_000} contactLinks={CHANNELS} />);
+    renderWithProviders(
+      <TourList tours={[]} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages={false} />,
+    );
 
     expect(
       screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
@@ -136,9 +155,59 @@ describe('<TourList /> with no tour', () => {
   });
 
   it('has the text alone, and no empty list, when no channel has a value', () => {
-    renderWithProviders(<TourList tours={[]} vndPerUsd={26_000} contactLinks={[]} />);
+    renderWithProviders(
+      <TourList tours={[]} vndPerUsd={26_000} contactLinks={[]} hasHourlyPackages={false} />,
+    );
 
     expect(screen.getByRole('heading', { level: 2, name: 'No day trips yet' })).toBeInTheDocument();
     expect(screen.queryByRole('list')).toBeNull();
+  });
+});
+
+describe('<TourList /> and the hourly car hire', () => {
+  const NAME = 'Hourly car hire Hire a car with a driver and choose where to go';
+
+  it('AC1 has the link to the hourly car hire between the cards and the call to action', () => {
+    renderWithProviders(
+      <TourList tours={TOURS} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+    );
+
+    const link = screen.getByRole('link', { name: NAME });
+
+    expect(link).toHaveAttribute('href', '/en/hourly-car-hire');
+    const order = Node.DOCUMENT_POSITION_FOLLOWING;
+    const cards = screen.getByRole('list', { name: 'Private day trips in Central Vietnam' });
+    const band = screen.getByRole('region', { name: "Can't find your day trip?" });
+    expect(cards.compareDocumentPosition(link) & order).toBe(order);
+    expect(link.compareDocumentPosition(band) & order).toBe(order);
+  });
+
+  it('AC2 has the link in the language of the page under the state with no tour', () => {
+    renderWithProviders(
+      <TourList tours={[]} vndPerUsd={26_000} contactLinks={CHANNELS} hasHourlyPackages />,
+      { locale: 'vi' },
+    );
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Thuê xe theo giờ Thuê xe có tài xế và tự chọn nơi muốn đi',
+      }),
+    ).toHaveAttribute('href', '/vi/hourly-car-hire');
+  });
+
+  it.each([
+    ['AC1 with tours', TOURS],
+    ['AC2 with no tour', []],
+  ])('%s, has no link while the admin has no hourly package', (_case, tours) => {
+    renderWithProviders(
+      <TourList
+        tours={tours}
+        vndPerUsd={26_000}
+        contactLinks={CHANNELS}
+        hasHourlyPackages={false}
+      />,
+    );
+
+    expect(screen.queryByRole('link', { name: /Hourly car hire/ })).toBeNull();
   });
 });

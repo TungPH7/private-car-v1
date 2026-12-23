@@ -21,7 +21,9 @@
     "emptyTitle": "아직 당일 투어가 없습니다",
     "emptyText": "당일 투어가 곧 추가됩니다. 가고 싶은 곳을 메시지로 알려 주세요.",
     "ctaTitle": "원하는 당일 투어가 없나요?",
-    "ctaText": "가고 싶은 곳을 메시지로 알려 주세요."
+    "ctaText": "가고 싶은 곳을 메시지로 알려 주세요.",
+    "hourlyHireLabel": "시간제 차량 대절",
+    "hourlyHireText": "기사 포함 차량을 대절하고 갈 곳을 직접 고르세요"
   },
   "Home": {
     "metaTitle": "베트남 중부 기사 포함 차량",
@@ -29,6 +31,39 @@
     "chip": "다낭 · 호이안 · 후에",
     "title": "<accent>베트남 중부</accent> 기사 포함 차량",
     "lead": "공항 픽업·샌딩, 하이반 고개, 당일 투어를 4인승 또는 7인승 차량으로. 요금은 차량당 고정이며, 원하는 곳 어디서든 멈출 수 있습니다."
+  },
+  "HourlyHire": {
+    "metaTitle": "다낭 호이안 후에 시간제 차량 대절",
+    "metaDescription": "다낭, 호이안, 후에에서 기사 포함 차량을 시간제로 대절하세요. 시간과 km 패키지, 4인승 또는 7인승을 고르고 원하는 곳으로 가세요. 메시지로 예약하세요.",
+    "eyebrow": "시간제 차량 대절",
+    "title": "<accent>기사 포함</accent> 시간제 차량 대절",
+    "lead": "다낭, 호이안 또는 후에에서 시간과 km 패키지를 고른 뒤 지역 안에서 원하는 곳으로 가세요. 요금은 차량당 고정이며, 4인승 또는 7인승 차량을 현지 기사가 운전합니다.",
+    "areaTitle": "서비스 지역",
+    "area": {
+      "hue": "후에",
+      "daNang": "다낭",
+      "hoiAn": "호이안"
+    },
+    "packagesTitle": "패키지와 요금",
+    "extraHour": "추가 1시간",
+    "extraKm": "추가 1 km",
+    "bookingTitle": "패키지 예약하기",
+    "included": {
+      "carAndDriver": "단독 차량과 기사",
+      "fuel": "연료비",
+      "tollsAndParking": "통행료와 주차비"
+    },
+    "excluded": {
+      "tickets": "입장권",
+      "meals": "식사와 음료",
+      "guide": "투어 가이드",
+      "extras": "초과 시간 또는 초과 km"
+    },
+    "emptyTitle": "아직 패키지가 없습니다",
+    "emptyText": "시간제 패키지가 곧 추가됩니다. 계획을 메시지로 알려 주세요.",
+    "ctaTitle": "예약할 준비가 되셨나요? 메시지를 보내 주세요.",
+    "ctaText": "날짜와 탑승 인원을 알려 주세요.",
+    "offerName": "{hours}시간, 최대 {km, number} km, {car}"
   },
   "MessageBar": {
     "formLabel": "WhatsApp으로 전용 차량 예약",
@@ -118,7 +153,7 @@
   },
   "TripBooking": {
     "package": "패키지",
-    "packageName": "{hours}시간 · 최대 {km} km",
+    "packageName": "{hours}시간 · 최대 {km, number} km",
     "carOptionsUpdated": "차량 선택 항목이 변경되었습니다",
     "date": "날짜 (선택 사항)",
     "datePast": "이미 지난 날짜입니다. 오늘 또는 이후 날짜를 선택하세요 (베트남 시간).",

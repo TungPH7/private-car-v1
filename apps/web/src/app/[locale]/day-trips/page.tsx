@@ -13,6 +13,7 @@ import { buildPageMetadata } from '~/lib/seo/metadata';
 import { siteGraphLd } from '~/lib/seo/structured-data';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
+import { getHourlyPackages } from '~/lib/tours/get-hourly-packages';
 import { getTourList } from '~/lib/tours/get-tour-list';
 import { DAY_TRIPS_HREF } from '~/lib/tours/tour-href';
 import { type TourListResponse } from '~/lib/tours/tour-schema';
@@ -75,10 +76,11 @@ export async function generateMetadata(
 }
 
 /**
- * The list of day trips `/{locale}/day-trips` (USR-TRIP01 of docs/specs/PCAR-104/design.md, but USR-TRIP01.11, the link
- * to the hourly car hire, which comes with its page): the label, the H1 and the description, then one card per visible
- * tour of the language in the order of the admin (AC1), and the call to action with the chat buttons; or, with no
- * visible tour, the state that says so, with the chat buttons, and still 200 (AC2).
+ * The list of day trips `/{locale}/day-trips` (USR-TRIP01 of docs/specs/PCAR-104/design.md): the label, the H1 and the
+ * description, then one card per visible tour of the language in the order of the admin (AC1), and the call to action
+ * with the chat buttons; or, with no visible tour, the state that says so, with the chat buttons, and still 200 (AC2).
+ * Under either, the link to the hourly car hire while there is a package; packages the web has never read are no reason
+ * to fail this page, which then has no link.
  *
  * The tours come from the cache of the web, or from the last good list when the api fails (NFR3). When the web has
  * never read a list, the page throws, so `error.tsx` answers 500 with noindex, rather than a page "with no tour" that
@@ -93,8 +95,9 @@ export default async function DayTripsPage({ params }: { params: Promise<{ local
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [list, settings, t, tSeo] = await Promise.all([
+  const [list, hourlyPackages, settings, t, tSeo] = await Promise.all([
     getTourList(locale),
+    getHourlyPackages(),
     getSiteSettings(),
     getTranslations({ locale, namespace: 'DayTrips' }),
     getTranslations({ locale, namespace: 'Seo' }),
@@ -132,7 +135,12 @@ export default async function DayTripsPage({ params }: { params: Promise<{ local
       />
       {/* No photo behind the header: its bar is solid, as on the route list (USR-TRIP01.1). */}
       <main className={styles.page} data-header="solid">
-        <TourList tours={list.tours} vndPerUsd={list.vndPerUsd} contactLinks={contactLinks} />
+        <TourList
+          tours={list.tours}
+          vndPerUsd={list.vndPerUsd}
+          contactLinks={contactLinks}
+          hasHourlyPackages={hourlyPackages !== null && hourlyPackages.packages.length > 0}
+        />
       </main>
     </>
   );
