@@ -87,12 +87,33 @@ describe('PlaceList', () => {
     expect(within(row('Hoi An')).queryByText('Airport')).not.toBeInTheDocument();
   });
 
-  it('says how many routes use each place, or that none does', async () => {
+  it('AC17 says how many routes and day trips use each place, or that none does (ADM-ROUT03.8)', async () => {
     await renderList();
 
-    expect(within(row('Hoi An')).getByText('Used by 3 routes')).toBeInTheDocument();
+    expect(within(row('Hoi An')).getByText('Used by 3 routes, 2 day trips')).toBeInTheDocument();
     expect(within(row('Da Nang Airport')).getByText('Used by 1 route')).toBeInTheDocument();
     expect(within(row('Hai Van Pass')).getByText('Not used')).toBeInTheDocument();
+  });
+
+  it('AC17 says so in Vietnamese, for a place only a day trip uses too', async () => {
+    await testI18n.changeLanguage('vi');
+    const [hoiAn, airport, haiVanPass] = ADMIN_PLACES.places;
+    answerPlaces(() =>
+      HttpResponse.json({
+        places: [
+          { ...hoiAn, routeCount: 2, tourCount: 3 },
+          airport,
+          { ...haiVanPass, tourCount: 1 },
+        ],
+      }),
+    );
+
+    renderWithProviders(<PlaceList />);
+
+    await screen.findByRole('list', { name: 'Danh sách địa điểm' });
+    expect(screen.getByText('Dùng ở 2 tuyến, 3 tour')).toBeInTheDocument();
+    expect(screen.getByText('Dùng ở 1 tuyến')).toBeInTheDocument();
+    expect(screen.getByText('Dùng ở 1 tour')).toBeInTheDocument();
   });
 
   it('shows a pin in place of the image of each place, hidden from a screen reader', async () => {

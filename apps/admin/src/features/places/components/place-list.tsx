@@ -5,6 +5,7 @@ import { Link, Navigate } from 'react-router';
 
 import { Icon } from '@/components/icon/icon';
 import { paths } from '@/config/paths';
+import { useLocale } from '@/lib/i18n/use-locale';
 
 import styles from './place-list.module.css';
 import { type PlaceRowModel, usePlaceList } from './use-place-list';
@@ -79,10 +80,15 @@ export function PlaceList() {
 }
 
 // ADM-ROUT03.6–.8: the image (a pin until the list carries images), the name as a link to the form with the name in the
-// other language of the admin under it, the airport badge, and the number of routes using the place.
+// other language of the admin under it, the airport badge, and the number of routes and tours using the place.
 function PlaceRow({ row }: { row: PlaceRowModel }) {
   const { t } = useTranslation(NS);
+  const { locale } = useLocale();
   const { place } = row;
+  const uses = [
+    ...(place.routeCount > 0 ? [t('usage.routes', { count: place.routeCount })] : []),
+    ...(place.tourCount > 0 ? [t('usage.tours', { count: place.tourCount })] : []),
+  ];
 
   return (
     <li className="rows__item">
@@ -108,7 +114,11 @@ function PlaceRow({ row }: { row: PlaceRowModel }) {
       ) : null}
 
       <span className={`rows__meta ${styles['usage'] ?? ''}`}>
-        {place.routeCount > 0 ? t('usage.count', { count: place.routeCount }) : t('usage.none')}
+        {uses.length > 0
+          ? t('usage.used', {
+              uses: new Intl.ListFormat(locale, { type: 'unit', style: 'short' }).format(uses),
+            })
+          : t('usage.none')}
       </span>
     </li>
   );

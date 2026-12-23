@@ -12,10 +12,11 @@ import { server } from '@/testing/msw/server';
 import { renderWithProviders, renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
 
-// The delete area of the page of a place (ADM-ROUT04.17) and its message when routes use the place (ADM-ROUT04.18),
-// AC37: a place used by a route is not deleted and the page names the routes; a place no route uses is deleted after
-// the confirmation, and the Places page says so on the status line. In English (the test i18n) unless a test says
-// otherwise. The focus inside the dialog is confirm-dialog.test.tsx's.
+// The delete area of the page of a place (ADM-ROUT04.17) and its message when routes or tours use the place
+// (ADM-ROUT04.18), AC37 of PCAR-52 and AC17 of PCAR-104: a place in use is not deleted and the page names the routes and
+// the tours, each a link to its form; a place nothing uses is deleted after the confirmation, and the Places page says
+// so on the status line. In English (the test i18n) unless a test says otherwise. The focus inside the dialog is
+// confirm-dialog.test.tsx's.
 
 /** The routes using the place, as the 409 of a delete that lost the race with a new route names them. */
 const HUE_TO_HAI_VAN = {
@@ -30,6 +31,32 @@ const HUE_TO_HAI_VAN = {
     fr: 'Col de Hai Van',
   },
 };
+
+/** Tours as `usedByTours` and the 409 name them: one named in every language of the admin, one in English only. */
+const HUE_CITY_TOUR = {
+  id: '01970000-0000-7000-8000-000000000501',
+  names: {
+    en: 'Hue City Tour – 3 Sites',
+    vi: 'Huế City Tour – 3 Điểm',
+    ko: null,
+    zh: null,
+    ja: null,
+    fr: null,
+  },
+};
+const DMZ_TOUR = {
+  id: '01970000-0000-7000-8000-000000000504',
+  names: { en: 'DMZ Tour from Hue', vi: null, ko: null, zh: null, ja: null, fr: null },
+};
+
+/** Answers the page of Da Nang Airport with these uses in place of those of the fixture. */
+function answerAirport(uses: { usedByRoutes?: unknown[]; usedByTours?: unknown[] }) {
+  server.use(
+    http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () =>
+      HttpResponse.json({ ...DA_NANG_AIRPORT, ...uses }),
+    ),
+  );
+}
 
 function LocationProbe() {
   const { pathname } = useLocation();
@@ -118,7 +145,7 @@ describe('the delete area of a place (ADM-ROUT04.17)', () => {
     await renderHaiVanPass();
 
     expect(
-      within(deleteArea()).getByText('Only a place no route uses can be deleted.'),
+      within(deleteArea()).getByText('Only a place no route or day trip uses can be deleted.'),
     ).toBeInTheDocument();
     expect(deleteButton()).toHaveClass('btn', 'btn--danger');
   });
@@ -256,7 +283,7 @@ describe('a place that routes use (ADM-ROUT04.18)', () => {
 
     const message = within(deleteArea()).getByRole('alert');
     expect(message).toHaveTextContent(
-      '"Da Nang Airport" was not deleted: it is used on Da Nang Airport → Hoi An.',
+      '"Da Nang Airport" was not deleted: it is used by route Da Nang Airport → Hoi An.',
     );
     expect(dialog()).not.toBeInTheDocument();
     expect(ids).toHaveLength(0);
@@ -265,28 +292,21 @@ describe('a place that routes use (ADM-ROUT04.18)', () => {
 
   it('AC37 names every route, in the language of the admin, in Vietnamese', async () => {
     await testI18n.changeLanguage('vi');
-    server.use(
-      http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () =>
-        HttpResponse.json({
-          ...DA_NANG_AIRPORT,
-          usedByRoutes: [...DA_NANG_AIRPORT.usedByRoutes, HUE_TO_HAI_VAN],
-        }),
-      ),
-    );
+    answerAirport({ usedByRoutes: [...DA_NANG_AIRPORT.usedByRoutes, HUE_TO_HAI_VAN] });
     const { user } = renderPage(DA_NANG_AIRPORT_ID);
     await screen.findByRole('heading', { level: 1, name: 'Sửa địa điểm: Sân bay Đà Nẵng' });
 
     await user.click(screen.getByRole('button', { name: 'Xóa địa điểm' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Chưa xóa được "Sân bay Đà Nẵng" vì đang dùng ở: Sân bay Đà Nẵng → Hội An, Huế → Đèo Hải Vân.',
+      'Chưa xóa được "Sân bay Đà Nẵng" vì đang dùng ở: tuyến Sân bay Đà Nẵng → Hội An; tuyến Huế → Đèo Hải Vân.',
     );
   });
 
   it('AC37 names the routes of a 409 PLACE_IN_USE when a route took the place after the page opened', async () => {
     captureDelete(() =>
       HttpResponse.json(
-        { code: 'PLACE_IN_USE', status: 409, routes: [HUE_TO_HAI_VAN] },
+        { code: 'PLACE_IN_USE', status: 409, routes: [HUE_TO_HAI_VAN], tours: [] },
         { status: 409 },
       ),
     );
@@ -298,7 +318,104 @@ describe('a place that routes use (ADM-ROUT04.18)', () => {
     );
 
     expect(await within(deleteArea()).findByRole('alert')).toHaveTextContent(
-      '"Hai Van Pass" was not deleted: it is used on Hue → Hai Van Pass.',
+      '"Hai Van Pass" was not deleted: it is used by route Hue → Hai Van Pass.',
+    );
+    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    expect(screen.getByTestId('location')).toHaveTextContent(HAI_VAN_PASS_ID);
+  });
+});
+
+describe('a place that tours use (ADM-ROUT04.18)', () => {
+  it('AC17 deletes nothing and opens no dialog, and names the routes and the tours using it, in Vietnamese', async () => {
+    await testI18n.changeLanguage('vi');
+    const ids = captureDelete();
+    answerAirport({ usedByTours: [HUE_CITY_TOUR, DMZ_TOUR] });
+    const { user } = renderPage(DA_NANG_AIRPORT_ID);
+    await screen.findByRole('heading', { level: 1, name: 'Sửa địa điểm: Sân bay Đà Nẵng' });
+
+    await user.click(screen.getByRole('button', { name: 'Xóa địa điểm' }));
+
+    // The DMZ tour has no Vietnamese name: it shows its English one, as on the Day trips page (ADM-TRIP01.8).
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Chưa xóa được "Sân bay Đà Nẵng" vì đang dùng ở: tuyến Sân bay Đà Nẵng → Hội An; tour Huế City Tour – 3 Điểm; tour DMZ Tour from Hue.',
+    );
+    expect(dialog()).not.toBeInTheDocument();
+    expect(ids).toHaveLength(0);
+  });
+
+  it('AC17 links each name to its form, a route to ADM-ROUT02 and a tour to ADM-TRIP02', async () => {
+    answerAirport({ usedByTours: [HUE_CITY_TOUR] });
+    const { user } = await renderAirport();
+
+    await user.click(deleteButton());
+
+    const links = within(within(deleteArea()).getByRole('alert')).getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Da Nang Airport → Hoi An', `/routes/${DA_NANG_AIRPORT.usedByRoutes[0]?.id ?? ''}`],
+      ['Hue City Tour – 3 Sites', `/day-trips/${HUE_CITY_TOUR.id}`],
+    ]);
+  });
+
+  it('marks the language of a tour name that is not in the language of the admin', async () => {
+    await testI18n.changeLanguage('vi');
+    answerAirport({ usedByTours: [HUE_CITY_TOUR, DMZ_TOUR] });
+    const { user } = renderPage(DA_NANG_AIRPORT_ID);
+    await user.click(await screen.findByRole('button', { name: 'Xóa địa điểm' }));
+
+    expect(await screen.findByRole('link', { name: 'DMZ Tour from Hue' })).toHaveAttribute(
+      'lang',
+      'en',
+    );
+    expect(screen.getByRole('link', { name: 'Huế City Tour – 3 Điểm' })).not.toHaveAttribute(
+      'lang',
+    );
+  });
+
+  it('names a tour that has no name in any language "(No name yet)", still a link', async () => {
+    const unnamed = {
+      id: '01970000-0000-7000-8000-000000000599',
+      names: { en: null, vi: null, ko: null, zh: null, ja: null, fr: null },
+    };
+    answerAirport({ usedByRoutes: [], usedByTours: [unnamed] });
+    const { user } = await renderAirport();
+
+    await user.click(deleteButton());
+
+    expect(within(deleteArea()).getByRole('link', { name: '(No name yet)' })).toHaveAttribute(
+      'href',
+      `/day-trips/${unnamed.id}`,
+    );
+  });
+
+  it('shows a name with the signs of HTML as it was typed', async () => {
+    const name = 'Tour <b>A</b> & {{name}} <route>';
+    answerAirport({
+      usedByRoutes: [],
+      usedByTours: [{ ...HUE_CITY_TOUR, names: { ...HUE_CITY_TOUR.names, en: name } }],
+    });
+    const { user } = await renderAirport();
+
+    await user.click(deleteButton());
+
+    expect(within(deleteArea()).getByRole('link').textContent).toBe(name);
+  });
+
+  it('AC17 names the tours of a 409 PLACE_IN_USE when a tour took the place after the page opened', async () => {
+    captureDelete(() =>
+      HttpResponse.json(
+        { code: 'PLACE_IN_USE', status: 409, routes: [], tours: [HUE_CITY_TOUR] },
+        { status: 409 },
+      ),
+    );
+    const { user } = await renderHaiVanPass();
+    await user.click(deleteButton());
+
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+    );
+
+    expect(await within(deleteArea()).findByRole('alert')).toHaveTextContent(
+      '"Hai Van Pass" was not deleted: it is used by day trip Hue City Tour – 3 Sites.',
     );
     await waitFor(() => expect(dialog()).not.toBeInTheDocument());
     expect(screen.getByTestId('location')).toHaveTextContent(HAI_VAN_PASS_ID);

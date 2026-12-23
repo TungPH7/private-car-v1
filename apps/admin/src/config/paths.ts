@@ -25,7 +25,7 @@ export const paths = {
     newId: 'new',
     getHref: (routeId: string) => `/routes/${encodeURIComponent(routeId)}`,
   },
-  /** The Places page (ADM-ROUT03): every place, with its airport mark and the number of routes using it. */
+  /** The Places page (ADM-ROUT03): every place, with its airport mark and the number of routes and tours using it. */
   places: {
     path: '/places',
     getHref: () => '/places',

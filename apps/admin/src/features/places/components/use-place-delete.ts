@@ -7,25 +7,24 @@ import { paths } from '@/config/paths';
 import {
   type AdminPlace,
   forgetAdminPlace,
-  type RouteRef,
-  routesUsingPlaceOf,
+  type PlaceUses,
+  placeUsesOf,
   useDeletePlace,
 } from '@/features/places/api/places';
 import { isApiError } from '@/lib/api/api-error';
 import { getApiAuth } from '@/lib/api/auth-bridge';
-import { type Locale } from '@/lib/i18n/config';
 import { STATUS_NOTICE } from '@/stores/ui/ui-slice';
 import { useSaveStatus } from '@/stores/ui/use-save-status';
 
-// The logic of the delete area of a place (ADM-ROUT04.17, .18; AC37). A place that routes use is not deleted: the area
-// names those routes, and no dialog opens. Any other place asks first; once deleted, the Places page opens and says so
-// on the status line. place-delete.tsx lays it out.
+// The logic of the delete area of a place (ADM-ROUT04.17, .18; AC37 of PCAR-52, AC17 of PCAR-104). A place that routes or
+// tours use is not deleted: the area names them, and no dialog opens. Any other place asks first; once deleted, the
+// Places page opens and says so on the status line. place-delete.tsx lays it out.
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 
-/** Why a delete did not go, other than the routes using the place. */
+/** Why a delete did not go, other than the routes and tours using the place. */
 export const DELETE_ERROR = {
   failed: 'failed',
   forbidden: 'forbidden',
@@ -44,25 +43,12 @@ function isPlaceDeletedState(state: unknown): state is PlaceDeletedState {
   return typeof state === 'object' && state !== null && 'placeDeleted' in state;
 }
 
-/**
- * The routes as the message names them, "Huế → Hội An, Sân bay Đà Nẵng → Hội An": each by `nameOf` its origin and
- * destination in the language of the admin, listed as a speaker of it lists them.
- */
-export function routeNames(
-  routes: readonly RouteRef[],
-  locale: Locale,
-  nameOf: (origin: string, destination: string) => string,
-): string {
-  const names = routes.map((route) => nameOf(route.origin[locale], route.destination[locale]));
-  return new Intl.ListFormat(locale, { type: 'unit', style: 'short' }).format(names);
-}
-
 export function usePlaceDelete(place: AdminPlace) {
   const navigate = useNavigate();
   const remove = useDeletePlace();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // The routes that keep the place: the ones the page read, or the ones a 409 named when a route took it since.
-  const [blockingRoutes, setBlockingRoutes] = useState<RouteRef[] | null>(null);
+  // What keeps the place: the uses the page read, or the ones a 409 named when a route or a tour took it since.
+  const [blockedBy, setBlockedBy] = useState<PlaceUses | null>(null);
   const [errorKey, setErrorKey] = useState<DeleteErrorKey | null>(null);
   const [deleted, setDeleted] = useState(false);
   const queryClient = useQueryClient();
@@ -81,11 +67,11 @@ export function usePlaceDelete(place: AdminPlace) {
 
   function requestDelete() {
     setErrorKey(null);
-    if (place.usedByRoutes.length > 0) {
-      setBlockingRoutes(place.usedByRoutes);
+    if (place.usedByRoutes.length > 0 || place.usedByTours.length > 0) {
+      setBlockedBy({ routes: place.usedByRoutes, tours: place.usedByTours });
       return;
     }
-    setBlockingRoutes(null);
+    setBlockedBy(null);
     setConfirmOpen(true);
   }
 
@@ -106,8 +92,8 @@ export function usePlaceDelete(place: AdminPlace) {
           getApiAuth().onUnauthorized();
           return;
         }
-        const routes = routesUsingPlaceOf(error);
-        if (routes) setBlockingRoutes(routes);
+        const uses = placeUsesOf(error);
+        if (uses) setBlockedBy(uses);
         else setErrorKey(status === HTTP_FORBIDDEN ? DELETE_ERROR.forbidden : DELETE_ERROR.failed);
       },
     });
@@ -119,7 +105,7 @@ export function usePlaceDelete(place: AdminPlace) {
     confirmDelete,
     cancelDelete: () => setConfirmOpen(false),
     isDeleting: remove.isPending,
-    blockingRoutes,
+    blockedBy,
     errorKey,
   };
 }

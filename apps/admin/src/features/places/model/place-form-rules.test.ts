@@ -43,6 +43,7 @@ const SAVED_AIRPORT: AdminPlace = {
     fr: { name: 'Aéroport de Da Nang', description: null, airportPickup: null },
   },
   usedByRoutes: [],
+  usedByTours: [],
   version: 3,
   updatedAt: '2026-12-16T16:22:06.509087Z',
 };

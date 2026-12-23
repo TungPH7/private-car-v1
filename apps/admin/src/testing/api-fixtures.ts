@@ -188,6 +188,7 @@ export const ADMIN_PLACES = {
       names: { en: 'Hoi An', vi: 'Hội An', ko: '호이안', zh: '会安', ja: 'ホイアン', fr: 'Hoi An' },
       isAirport: false,
       routeCount: 3,
+      tourCount: 2,
     },
     {
       id: DA_NANG_AIRPORT_ID,
@@ -201,6 +202,7 @@ export const ADMIN_PLACES = {
       },
       isAirport: true,
       routeCount: 1,
+      tourCount: 0,
     },
     {
       id: HAI_VAN_PASS_ID,
@@ -214,6 +216,7 @@ export const ADMIN_PLACES = {
       },
       isAirport: false,
       routeCount: 0,
+      tourCount: 0,
     },
   ],
 };
@@ -259,11 +262,12 @@ export const DA_NANG_AIRPORT = {
       },
     },
   ],
+  usedByTours: [],
   version: 4,
   updatedAt: '2026-12-16T03:42:00Z',
 };
 
-/** `GET /api/v1/admin/places/{placeId}` of Hai Van Pass: a place no route uses, so it can be deleted (AC37). */
+/** `GET /api/v1/admin/places/{placeId}` of Hai Van Pass: a place no route or tour uses, so it can be deleted (AC37). */
 export const HAI_VAN_PASS = {
   id: HAI_VAN_PASS_ID,
   isAirport: false,
@@ -277,6 +281,7 @@ export const HAI_VAN_PASS = {
     fr: { name: 'Col de Hai Van', description: null, airportPickup: null },
   },
   usedByRoutes: [],
+  usedByTours: [],
   version: 2,
   updatedAt: '2026-12-16T03:42:00Z',
 };
@@ -312,6 +317,7 @@ export function savedPlace(
     image: body.imageId ? { ...UPLOADED_IMAGE, id: body.imageId } : null,
     translations: body.translations,
     usedByRoutes: [],
+    usedByTours: [],
     version,
     updatedAt,
   };
