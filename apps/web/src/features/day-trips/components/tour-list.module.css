@@ -1,6 +1,6 @@
 /* The list of day trips (USR-TRIP01 of docs/specs/PCAR-104/design.md), spaced as the route list (USR-ROUT01): the cards,
-   or the state with no tour, 40px under the description; the link to the hourly car hire 48px under them; the call to action 64px under that. The top, the grid
-   and the empty state are the styles of the route list. */
+   or the state with no tour, 40px under the description; the link to the hourly car hire 48px under them; the call to
+   action 64px under that. The top, the grid and the empty state are the styles of the route list. */
 .list {
   margin-top: var(--space-10);
 }
