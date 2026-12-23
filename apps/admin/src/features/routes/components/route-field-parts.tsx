@@ -234,3 +234,28 @@ export function VisibleSwitch({ id, hint, isVisible, error, onChange }: VisibleS
     </>
   );
 }
+
+interface LineButtonProps {
+  id?: string;
+  label: string;
+  icon: 'arrowUp' | 'arrowDown' | 'x';
+  disabled: boolean;
+  onClick: () => void;
+}
+
+// ADM-ROUT02.15 as ADM-ROUT01.7: a .icon-btn--sm named after its line; aria-disabled, not disabled, so the focus stays
+// on the button of a line that just reached the top or the bottom. A line of an itinerary has the same (ADM-TRIP02.14).
+export function LineButton({ id, label, icon, disabled, onClick }: LineButtonProps) {
+  return (
+    <button
+      id={id}
+      type="button"
+      className={`icon-btn icon-btn--sm ${styles['stopButton'] ?? ''}`}
+      aria-label={label}
+      aria-disabled={disabled ? true : undefined}
+      onClick={disabled ? undefined : onClick}
+    >
+      <Icon name={icon} className="icon-btn__icon" />
+    </button>
+  );
+}
