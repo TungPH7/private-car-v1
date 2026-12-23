@@ -4,6 +4,7 @@ import {
   ADMIN_PLACES,
   ADMIN_PROFILE,
   ADMIN_ROUTES,
+  ADMIN_TOURS,
   AIRPORT_ROUTE,
   AIRPORT_ROUTE_ID,
   DA_NANG_AIRPORT,
@@ -38,6 +39,8 @@ export const handlers = [
   }),
   http.get('*/v1/admin/routes', () => HttpResponse.json(ADMIN_ROUTES)),
   http.put('*/v1/admin/route-order', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/admin/tours', () => HttpResponse.json(ADMIN_TOURS)),
+  http.put('*/v1/admin/tour-order', () => new HttpResponse(null, { status: 204 })),
   http.get(`*/v1/admin/routes/${AIRPORT_ROUTE_ID}`, () => HttpResponse.json(AIRPORT_ROUTE)),
   http.post('*/v1/admin/routes', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedRoute>[1];

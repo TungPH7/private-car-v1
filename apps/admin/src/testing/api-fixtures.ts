@@ -403,3 +403,74 @@ export function savedRoute<
     updatedAt,
   };
 }
+
+/** `GET /v1/users/me` of an ADMIN who manages the tours: tour:manage, as the api grants it. */
+export const TOUR_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'tour:manage',
+        module: 'tour',
+        method: 'PUT',
+        path: '/api/v1/admin/tours/{tourId}',
+      },
+    ],
+  },
+};
+
+const NO_NAMES = { en: null, vi: null, ko: null, zh: null, ja: null, fr: null };
+
+/**
+ * `GET /api/v1/admin/tours` (API Contract "Tour của admin" of the plan of PCAR-104): every tour by position. The Hue
+ * city tour is visible in three languages, 8 hours; the Ba Na Hills tour is hidden, published in English only and named
+ * in no other language, with no price of the 7-seat car, 7 hours; the last tour is a draft with a Korean name only, no
+ * cover and no price, 4 hours 30 minutes.
+ */
+export const ADMIN_TOURS = {
+  tours: [
+    {
+      id: '01970000-0000-7000-8000-000000000501',
+      position: 1,
+      names: {
+        ...NO_NAMES,
+        en: 'Hue City Tour – 3 Sites',
+        vi: 'Huế City Tour – 3 Điểm',
+        ko: '후에 시티투어 – 3곳',
+      },
+      startPlace: placeName('Hue', 'Huế'),
+      durationMinutes: 480,
+      prices: [
+        { vehicleType: 'seat-4', vnd: 700000 },
+        { vehicleType: 'seat-7', vnd: 800000 },
+      ],
+      isVisible: true,
+      publishedLocales: ['en', 'vi', 'ko'],
+      coverImage: { key: '5eed0000000000000000000000000010', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000507',
+      position: 2,
+      names: { ...NO_NAMES, en: 'Ba Na Hills Tour from Da Nang' },
+      startPlace: placeName('Da Nang', 'Đà Nẵng'),
+      durationMinutes: 420,
+      prices: [{ vehicleType: 'seat-4', vnd: 1000000 }],
+      isVisible: false,
+      publishedLocales: ['en'],
+      coverImage: { key: '5eed0000000000000000000000000014', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000509',
+      position: 3,
+      names: { ...NO_NAMES, ko: '호이안 투어' },
+      startPlace: placeName('Hoi An', 'Hội An'),
+      durationMinutes: 270,
+      prices: [],
+      isVisible: false,
+      publishedLocales: [],
+      coverImage: null,
+    },
+  ],
+};
