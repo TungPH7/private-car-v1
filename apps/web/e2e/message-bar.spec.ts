@@ -842,6 +842,8 @@ const BROWSER_LOCALES = {
   fr: 'fr-FR',
 } as const;
 const ONE_ROW_WIDTHS = [900, 1440] as const;
+/** The grid of 2 × 2, from its first width to its last, with the widths where Bug PCAR-135 was measured. */
+const TWO_BY_TWO_WIDTHS = [420, 430, 480, 540, 599, 600, 899] as const;
 
 /**
  * A pickup time whose text takes a fraction of a pixel in Firefox: 225.3px. The digits of a date change the width of its
@@ -914,6 +916,53 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
         }
       });
     }
+  });
+}
+
+// Bug PCAR-135: the same in the grid of 2 × 2, from 420px. The page opens once in each language and the window then takes
+// each width, since only the layout changes between them.
+for (const engine of Object.keys(ENGINES) as Engine[]) {
+  test.describe(`AC12 ${engine} pickup time in the grid of 2 × 2 @local`, () => {
+    test.describe.configure({ timeout: 240_000 });
+
+    test(`AC12 ${engine} shows the whole pickup date and time from 420px to 899px, empty and filled, in every language`, async ({}, testInfo) => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        const { baseURL, httpCredentials } = testInfo.project.use;
+        const cut: string[] = [];
+        for (const [language, locale] of Object.entries(BROWSER_LOCALES)) {
+          const context = await newEngineContext(browser, {
+            viewport: { width: TWO_BY_TWO_WIDTHS[0], height: DESKTOP.height },
+            locale,
+            ...(baseURL ? { baseURL } : {}),
+            ...(httpCredentials ? { httpCredentials } : {}),
+          });
+          try {
+            const page = await context.newPage();
+            await openHome(page, `/${language}`, 90_000);
+            const pickup = anyBar(page).locator('input[type="datetime-local"]');
+
+            for (const value of ['', FRACTIONAL_WIDTH_PICKUP]) {
+              await pickup.fill(value);
+              for (const width of TWO_BY_TWO_WIDTHS) {
+                await page.setViewportSize({ width, height: DESKTOP.height });
+                const fit = await pickupFit(pickup);
+                if (fit.width < fit.needed - FIT_TOLERANCE_PX) {
+                  cut.push(
+                    `/${language} (${locale}) at ${width}px "${fit.value}": ${fit.width}px of ${fit.needed}px`,
+                  );
+                }
+              }
+            }
+          } finally {
+            await context.close();
+          }
+        }
+        expect(cut).toEqual([]);
+      } finally {
+        await browser.close();
+      }
+    });
   });
 }
 
