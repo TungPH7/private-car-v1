@@ -192,10 +192,19 @@ public enum ErrorCode {
   // slug, để admin báo lỗi ở ô slug của tab đó. Không gì được lưu.
   ROUTE_SLUG_TAKEN(HttpStatus.CONFLICT, "Route slug already in use"),
 
+  // ==== PCAR-104 Tour của admin =====================================
+  // PUT /api/v1/admin/tour-order: tập tour của body khác tập trong DB, như khi một tour vừa được
+  // thêm ở tab khác. Không gì đổi; admin tải lại danh sách rồi đổi thứ tự lại.
+  TOUR_ORDER_STALE(HttpStatus.CONFLICT, "Tour order is stale"),
+  // POST, PUT /api/v1/admin/tours: như ROUTE_SLUG_TAKEN, với tour. Body có locale và slug. Không gì
+  // được lưu.
+  TOUR_SLUG_TAKEN(HttpStatus.CONFLICT, "Tour slug already in use"),
+
   // ==== PCAR-52 Địa điểm của admin ==================================
   // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
-  // tuyến (AC37). Body có routes: RouteRef[] để admin nêu tên các tuyến đó. Không gì đổi.
-  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is used by routes");
+  // tuyến (AC37), hay là thành phố xuất phát hay một dòng lịch trình của một tour (AC17 của
+  // PCAR-104). Body có routes: RouteRef[] và tours: TourRef[] để admin nêu tên chúng. Không gì đổi.
+  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is in use");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

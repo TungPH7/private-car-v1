@@ -19,13 +19,16 @@ import com.tungph7.learnpostgres.feature.place.dto.AdminPlaceListResponse.AdminP
 import com.tungph7.learnpostgres.feature.place.dto.AirportPickupInput;
 import com.tungph7.learnpostgres.feature.place.dto.PlaceTranslationInput;
 import com.tungph7.learnpostgres.feature.place.dto.RouteRef;
+import com.tungph7.learnpostgres.feature.place.dto.TourRef;
 
 /**
  * Đọc địa điểm cho admin bằng SQL, không nạp entity (API Contract "Địa điểm của admin" của plan
  * PCAR-52), như {@code AdminRouteQueryRepository}. Trong transaction của một lần lưu, nó đọc cái
  * transaction đó vừa ghi, sau khi entity đã flush.
  *
- * <p>Một địa điểm được một tuyến dùng khi nó là điểm đi, điểm đến hay một điểm dừng của tuyến đó.
+ * <p>Một địa điểm được một tuyến dùng khi nó là điểm đi, điểm đến hay một điểm dừng của tuyến đó,
+ * và được một tour dùng khi nó là thành phố xuất phát hay một dòng lịch trình của tour đó (API
+ * Contract "Địa điểm của admin, phần thêm" của plan PCAR-104).
  */
 @Repository
 public class PlaceQueryRepository {
@@ -45,8 +48,8 @@ public class PlaceQueryRepository {
   }
 
   /**
-   * Mọi địa điểm theo thứ tự tạo, mỗi địa điểm với tên ở cả 6 ngôn ngữ và số tuyến dùng nó. Admin
-   * xếp lại theo tên ở ngôn ngữ giao diện.
+   * Mọi địa điểm theo thứ tự tạo, mỗi địa điểm với tên ở cả 6 ngôn ngữ, số tuyến và số tour dùng
+   * nó. Admin xếp lại theo tên ở ngôn ngữ giao diện.
    */
   public List<AdminPlaceListItem> list() {
     Map<UUID, Map<String, String>> names = new LinkedHashMap<>();
@@ -69,14 +72,20 @@ public class PlaceQueryRepository {
             });
     return jdbc.sql(
             """
-            SELECT p.id, p.is_airport, count(DISTINCT u.route_id) AS route_count
+            SELECT p.id, p.is_airport, count(DISTINCT u.route_id) AS route_count,
+                   count(DISTINCT u.tour_id) AS tour_count
             FROM app.places p
             LEFT JOIN (
-                SELECT id AS route_id, origin_place_id AS place_id FROM app.routes
+                SELECT id AS route_id, NULL::uuid AS tour_id, origin_place_id AS place_id
+                FROM app.routes
                 UNION ALL
-                SELECT id, destination_place_id FROM app.routes
+                SELECT id, NULL, destination_place_id FROM app.routes
                 UNION ALL
-                SELECT route_id, place_id FROM app.route_stops
+                SELECT route_id, NULL, place_id FROM app.route_stops
+                UNION ALL
+                SELECT NULL, id, start_place_id FROM app.tours
+                UNION ALL
+                SELECT NULL, tour_id, place_id FROM app.tour_itinerary_items
             ) u ON u.place_id = p.id
             GROUP BY p.id, p.is_airport
             ORDER BY p.id
@@ -88,7 +97,8 @@ public class PlaceQueryRepository {
                   id,
                   names.getOrDefault(id, Map.of()),
                   rs.getBoolean("is_airport"),
-                  rs.getInt("route_count"));
+                  rs.getInt("route_count"),
+                  rs.getInt("tour_count"));
             })
         .list();
   }
@@ -120,6 +130,7 @@ public class PlaceQueryRepository {
                 place.image(),
                 translations(id),
                 usedByRoutes(id),
+                usedByTours(id),
                 place.version(),
                 place.updatedAt().toInstant()));
   }
@@ -195,6 +206,38 @@ public class PlaceQueryRepository {
     return refs;
   }
 
+  /**
+   * Tour dùng địa điểm, kể cả tour Ẩn, theo {@code position}, tức thứ tự trên web, mỗi tour một
+   * lần, với tên ở cả 6 ngôn ngữ, kể cả của bản Nháp; {@code null} ở ngôn ngữ chưa có tên.
+   *
+   * <p>UNION thay cho OR: mỗi nhánh dùng index của nó, {@code tours (start_place_id)} và {@code
+   * tour_itinerary_items (place_id)}.
+   */
+  public List<TourRef> usedByTours(UUID place) {
+    Map<UUID, Map<String, String>> tours = new LinkedHashMap<>();
+    jdbc.sql(
+            """
+            SELECT t.id AS tour_id, l.code AS locale, n.name
+            FROM app.tours t
+            CROSS JOIN app.locales l
+            LEFT JOIN app.tour_translations n ON n.tour_id = t.id AND n.locale = l.code
+            WHERE t.id IN (SELECT id FROM app.tours WHERE start_place_id = :place
+                           UNION
+                           SELECT tour_id FROM app.tour_itinerary_items WHERE place_id = :place)
+            ORDER BY t.position, l.position
+            """)
+        .param("place", place)
+        .query(
+            (ResultSet rs) -> {
+              tours
+                  .computeIfAbsent(rs.getObject("tour_id", UUID.class), id -> new LinkedHashMap<>())
+                  .put(rs.getString("locale"), rs.getString("name"));
+            });
+    List<TourRef> refs = new ArrayList<>();
+    tours.forEach((id, names) -> refs.add(new TourRef(id, names)));
+    return refs;
+  }
+
   private static PlaceRow placeRow(ResultSet rs, int rowNum) throws SQLException {
     UUID imageId = rs.getObject("image_id", UUID.class);
     PlaceImage image =
@@ -210,7 +253,7 @@ public class PlaceQueryRepository {
         rs.getObject("updated_at", OffsetDateTime.class));
   }
 
-  /** Một dòng của {@code app.places} với ảnh của nó, trước khi có bản dịch và tuyến. */
+  /** Một dòng của {@code app.places} với ảnh của nó, trước khi có bản dịch, tuyến và tour. */
   private record PlaceRow(
       UUID id, boolean airport, PlaceImage image, long version, OffsetDateTime updatedAt) {}
 

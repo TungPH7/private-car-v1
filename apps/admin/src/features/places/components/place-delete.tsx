@@ -1,14 +1,17 @@
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { Icon } from '@/components/icon/icon';
-import { type AdminPlace } from '@/features/places/api/places';
+import { paths } from '@/config/paths';
+import { type AdminPlace, type PlaceUses } from '@/features/places/api/places';
+import { tourNameOf } from '@/features/tours/model/tour-name';
 import { useLocale } from '@/lib/i18n/use-locale';
 
 import styles from './place-delete.module.css';
-import { routeNames, usePlaceDelete } from './use-place-delete';
+import { usePlaceDelete } from './use-place-delete';
 
 const DELETE_ERROR_KEY = {
   failed: 'delete.errors.failed',
@@ -20,8 +23,8 @@ interface PlaceDeleteProps {
 }
 
 // ADM-ROUT04.17: the card "Xóa địa điểm" at the end of the page of a saved place, with its .btn--danger and the
-// confirmation of ConfirmDialog. ADM-ROUT04.18: the message under the button when routes use the place, naming them.
-// The names are no links yet: the page of a route (ADM-ROUT02) comes with the Story "Thêm và sửa tuyến".
+// confirmation of ConfirmDialog. ADM-ROUT04.18: the message under the button when routes or tours use the place, naming
+// them, each name a link to its form.
 export function PlaceDelete({ place }: PlaceDeleteProps) {
   const { t } = useTranslation('places');
   const { locale } = useLocale();
@@ -45,17 +48,7 @@ export function PlaceDelete({ place }: PlaceDeleteProps) {
             {t('delete.button')}
           </button>
 
-          {area.blockingRoutes ? (
-            <p className="alert" role="alert">
-              <Icon name="alertCircle" className="alert__icon" />
-              {t('delete.inUse', {
-                name,
-                routes: routeNames(area.blockingRoutes, locale, (origin, destination) =>
-                  t('delete.route', { origin, destination }),
-                ),
-              })}
-            </p>
-          ) : null}
+          {area.blockedBy ? <PlaceInUse name={name} uses={area.blockedBy} /> : null}
 
           {area.errorKey ? (
             <p className="alert" role="alert">
@@ -77,5 +70,74 @@ export function PlaceDelete({ place }: PlaceDeleteProps) {
         onCancel={area.cancelDelete}
       />
     </>
+  );
+}
+
+interface PlaceUse {
+  id: string;
+  /** The sentence part that names it, with its link in <use>. */
+  textKey: 'delete.byRoute' | 'delete.byTour';
+  href: string;
+  name: string;
+  /** The language of the name when it is not the one of the admin, as of a tour with no name in it yet. */
+  lang?: string | undefined;
+}
+
+// ADM-ROUT04.18: "Chưa xóa được "Huế" vì đang dùng ở: tuyến Huế → Hội An; tour Huế City Tour – 3 Điểm." The names of the
+// tours follow the Day trips page (ADM-TRIP01.8).
+function PlaceInUse({ name, uses }: { name: string; uses: PlaceUses }) {
+  const { t } = useTranslation('places');
+  const { locale } = useLocale();
+  const items: PlaceUse[] = [
+    ...uses.routes.map((route) => ({
+      id: route.id,
+      textKey: 'delete.byRoute' as const,
+      href: paths.route.getHref(route.id),
+      name: t('delete.route', {
+        origin: route.origin[locale],
+        destination: route.destination[locale],
+      }),
+    })),
+    ...uses.tours.map((tour) => {
+      const tourName = tourNameOf(tour.names, locale);
+      return {
+        id: tour.id,
+        textKey: 'delete.byTour' as const,
+        href: paths.dayTrip.getHref(tour.id),
+        name: tourName?.text ?? t('delete.unnamedTour'),
+        lang: tourName && tourName.language !== locale ? tourName.language : undefined,
+      };
+    }),
+  ];
+  const list = items.map((item, index) => (
+    <Fragment key={item.id}>
+      {index > 0 ? t('delete.separator') : null}
+      <Trans
+        t={t}
+        i18nKey={item.textKey}
+        components={{
+          use: (
+            <Link to={item.href} lang={item.lang}>
+              {item.name}
+            </Link>
+          ),
+        }}
+      />
+    </Fragment>
+  ));
+
+  return (
+    <p className="alert" role="alert">
+      <Icon name="alertCircle" className="alert__icon" />
+      {/* One flex item, so the sentence wraps as text around its links. */}
+      <span className={styles['inUse']}>
+        <Trans
+          t={t}
+          i18nKey="delete.inUse"
+          values={{ name }}
+          components={{ uses: <Fragment>{list}</Fragment> }}
+        />
+      </span>
+    </p>
   );
 }

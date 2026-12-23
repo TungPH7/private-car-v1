@@ -25,13 +25,15 @@ public record AdminPlaceListResponse(List<AdminPlaceListItem> places) {
    * @param names tên ở cả 6 ngôn ngữ, theo thứ tự của {@code app.locales}; tên tiếng Anh ở ngôn ngữ
    *     chưa có bản dịch
    * @param routeCount số tuyến có nó là điểm đi, điểm đến hay điểm dừng
+   * @param tourCount số tour có nó là thành phố xuất phát hay một dòng lịch trình, kể cả tour Ẩn
    */
   public record AdminPlaceListItem(
       UUID id,
       @Schema(example = "{\"en\": \"Da Nang Airport\", \"vi\": \"Sân bay Đà Nẵng\"}")
           Map<String, String> names,
       boolean isAirport,
-      @Schema(example = "2") int routeCount) {
+      @Schema(example = "2") int routeCount,
+      @Schema(example = "3") int tourCount) {
 
     public AdminPlaceListItem {
       names = Collections.unmodifiableMap(new LinkedHashMap<>(names));

@@ -1,0 +1,182 @@
+/* The tour list of the Day trips page (ADM-TRIP01.5–.13). The card, the rows, the pills, the buttons and the skeleton
+   are those of components.css; this module lays a row out at each width, as the route list does (ADM-ROUT01.6). Colours
+   and sizes come from tokens.css. */
+
+/* ADM-TRIP01.6 from 1280px: one line, Up and Down | cover and name | prices | Visible or Hidden | languages. Each row
+   is a grid of its own, so every column but the name has a fixed width, for the columns of all rows to line up; the
+   languages column fits the six pills on one line. */
+.rows {
+  --rows-columns: 74px minmax(0, 1fr) 176px 96px 340px;
+}
+
+.rows > li {
+  grid-template-areas: 'moves tour prices visibility locales';
+}
+
+.moves {
+  display: flex;
+  grid-area: moves;
+  gap: 6px;
+}
+
+/* ADM-TRIP01.7: 34px buttons with a 44px target. */
+.move {
+  position: relative;
+}
+
+.move::after {
+  position: absolute;
+  inset: -5px;
+  content: '';
+}
+
+.move[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.move[aria-disabled='true']:hover {
+  background: var(--glass);
+}
+
+.tour {
+  display: flex;
+  grid-area: tour;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ADM-TRIP01.8: the cover, 56 × 42px, or an image icon on card-3 when the tour has none. */
+.cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  background: var(--card-3);
+  color: var(--muted);
+  object-fit: cover;
+}
+
+.coverIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ADM-TRIP01.8: the name, then the departure city and the duration. A long name wraps rather than pushing the columns. */
+.names {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ADM-TRIP01.9: a line per car, its label in muted then its price. */
+.prices {
+  display: grid;
+  grid-area: prices;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.amount {
+  color: var(--ink);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+/* A pill keeps its own width in its column. */
+.visibility {
+  grid-area: visibility;
+  justify-self: start;
+}
+
+/* ADM-TRIP01.11: a pill per published language. */
+.locales {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: locales;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ADM-TRIP01.13: "No day trips yet" in place of the list. */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.emptyIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+}
+
+/* A failed load in the card, or a failed save under "Save order". */
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ADM-TRIP01.12 under the list. */
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* The save status line is in the top bar from 761px; below, it is here. An empty one takes no room. */
+.status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+/* The rail, 761–1279px: prices and languages go to a line under the name. */
+@media (max-width: 1279px) {
+  .rows {
+    --rows-columns: 74px minmax(0, 1fr) 340px;
+  }
+
+  .rows > li {
+    grid-template-areas:
+      'moves tour visibility'
+      '. prices locales';
+  }
+}
+
+/* Below 761px: each tour a stacked block, as the mobile frame of ADM-TRIP01 shows; Up and Down last. */
+@media (max-width: 760px) {
+  /* components.css stacks a row in one column here; this one keeps two, for Visible or Hidden beside the languages. */
+  .rows > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'tour tour'
+      'prices prices'
+      'visibility locales'
+      'moves moves';
+    align-items: center;
+  }
+
+  .status {
+    display: flex;
+  }
+}

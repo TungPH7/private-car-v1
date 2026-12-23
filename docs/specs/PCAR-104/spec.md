@@ -136,7 +136,7 @@ Quyết định:
 - **Form WhatsApp:** ô Ngày, Số khách, Loại xe và nút "Message on WhatsApp". Ô Loại xe chỉ có các loại xe mà tour có giá, và chọn sẵn loại đầu tiên (4 chỗ trước 7 chỗ). ux đặt vị trí của form trên điện thoại và desktop.
 - Trang vẫn có các nút liên hệ đã có, như trang tuyến.
 - **Tour khác cùng thành phố** (Q7 của seo; bạn đồng ý ngày 2026-12-19): cuối nội dung, trước dải kêu gọi, trang có khối "More day trips from {city}" (vi "Các tour khác từ {thành phố}"), với tối đa 3 tour khác hiện ở ngôn ngữ trang và có cùng thành phố xuất phát, theo thứ tự của admin. Thẻ là thẻ của danh sách tour, với tên tour là H3. Không có tour nào như vậy thì không có khối, kể cả H2. Chữ và luật SEO của khối ở quyết định "Link ngang giữa các tour" của mục SEO; ux đặt khối ở `design.md`.
-- **Đo trong CI** (Q6; bạn đồng ý ngày 2026-12-19): trang tour vào các trang đo của CI với ngưỡng của trang tuyến, LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52), vì ảnh bìa cũng là LCP của trang tour. Mọi ngưỡng khác giữ như AC39 của PCAR-8 (AC10).
+- **Đo trong CI** (Q6; bạn đồng ý ngày 2026-12-19): trang tour vào các trang đo của CI với ngưỡng của trang tuyến, LCP ≤ 4 s ở mobile (cảnh báo khi trên 3,5 s; bạn quyết ngày 2026-12-23) và ≤ 1 s ở desktop (NFR8 của PCAR-52), vì ảnh bìa cũng là LCP của trang tour. Mọi ngưỡng khác giữ như AC39 của PCAR-8 (AC10).
 
 Tiêu chí:
 
@@ -183,7 +183,7 @@ Tiêu chí:
   - với mỗi URL, các bản ngôn ngữ khác của nó có trong sitemap.
 
   Tour Ẩn, bản Nháp và slug cũ không có trong sitemap. Given bản `en` Đã đăng của một tour, When bạn đổi slug của nó và lưu, Then trong 30 giây URL cũ trả 308 tới URL mới, và sitemap chỉ có slug mới.
-- AC10: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then các trang đo có thêm một trang tour ở `/en`, với dữ liệu của stub api, ở mobile và desktop, với ngưỡng của trang tuyến: LCP ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8 của PCAR-52; quyết định "Đo trong CI"), và mọi ngưỡng khác như AC39 của PCAR-8.
+- AC10: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then các trang đo có thêm một trang tour ở `/en`, với dữ liệu của stub api, ở mobile và desktop, với ngưỡng của trang tuyến: LCP ≤ 4 s ở mobile, với cảnh báo khi trên 3,5 s, và ≤ 1 s ở desktop (NFR8 của PCAR-52; quyết định "Đo trong CI"), và mọi ngưỡng khác như AC39 của PCAR-8.
 - AC21: Given 5 tour xuất phát từ Huế hiện ở `/en`, theo thứ tự của admin: "Hue City Tour – 3 Sites", "Hue City Tour – 4 Sites", "Hue City Tour – 5 Sites", "DMZ Tour from Hue" và "Khe Sanh Combat Base Tour from Hue", When mở trang `/en` của "Hue City Tour – 3 Sites", Then cuối nội dung, trước dải kêu gọi, có khối với H2 "More day trips from Hue" và đúng 3 thẻ, theo thứ tự: "Hue City Tour – 4 Sites", "Hue City Tour – 5 Sites", "DMZ Tour from Hue". Mỗi thẻ:
   - có ảnh bìa hay dải màu `ld-photo`, tên tour, thành phố xuất phát và thời lượng, và giá của từng loại xe có giá, như thẻ của AC1;
   - có tên tour là H3, và là link tới trang tour đó ở ngôn ngữ trang, với chữ link là tên tour.
@@ -394,7 +394,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
     - ở `/en`, danh sách có tour đó và 3 tour khác cùng thành phố xuất phát. Nhờ vậy trang tour được đo với khối "More day trips from {city}" đủ 3 thẻ, và các trang `/en` khác được đo với cột "Popular day trips";
     - thẻ của 3 tour đó dùng lại ảnh thử đã có của stub;
     - các ngôn ngữ khác nhận danh sách trống.
-  - Ngưỡng LCP của `/en/day-trips/<slug>` là ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, trong `PAGE_THRESHOLDS` của `apps/web/scripts/perf/lighthouse-config.cjs`, như trang tuyến. Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour như mọi trang, kể cả Performance 100 ở desktop.
+  - Ngưỡng LCP của `/en/day-trips/<slug>` là ≤ 4 s ở mobile (cảnh báo khi trên 3,5 s) và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, trong `PAGE_THRESHOLDS` của `apps/web/scripts/perf/lighthouse-config.cjs`, như trang tuyến. Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour như mọi trang, kể cả Performance 100 ở desktop.
 
 #### Security
 

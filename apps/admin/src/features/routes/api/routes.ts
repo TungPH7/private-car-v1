@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { type ContentLocale, isContentLocale } from '@/config/content-locales';
 import { env } from '@/config/env';
-import { OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
+import { forgetPlaceUses, OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
 import { api } from '@/lib/api/api';
 import { isApiError } from '@/lib/api/api-error';
 import { adminRoutePath, API_ENDPOINTS, mediaPath } from '@/lib/api/endpoints';
@@ -92,12 +92,14 @@ function localized<T extends z.ZodType>(schema: T) {
   return z.object({ en: schema, vi: schema, ko: schema, zh: schema, ja: schema, fr: schema });
 }
 
-const routePriceSchema = z.object({
+/** A price as the api sends it; a tour has the same (PCAR-104). */
+export const routePriceSchema = z.object({
   vehicleType: z.enum(VEHICLE_TYPES),
   vnd: z.number().int(),
 });
 
-const adminRouteTranslationSchema = z.object({
+/** A translation as the form reads it; a tour has the same (PCAR-104). */
+export const adminRouteTranslationSchema = z.object({
   status: z.enum([TRANSLATION_STATUS.draft, TRANSLATION_STATUS.published]),
   slug: z.string().nullable(),
   name: z.string().nullable(),
@@ -309,6 +311,7 @@ export function useSaveRoute() {
     onSuccess: (route) => {
       queryClient.setQueryData(adminRoutesKeys.detail(route.id), route);
       void queryClient.invalidateQueries({ queryKey: adminRoutesKeys.all, exact: true });
+      forgetPlaceUses(queryClient);
     },
   });
 }

@@ -8,9 +8,11 @@ import desktop from './lighthouserc.desktop.cjs';
 // Lighthouse with simulated throttling, as PageSpeed Insights runs it, 3 runs of each page for each preset; each score
 // and metric compared on its own median over the 3 runs, and the audits that only pass or fail required in all 3 runs.
 // The route page and the tour page assert every audit and score of AC39, their meta description among them. Their LCP
-// has a threshold of its own, mobile 3.5 s and desktop 1 s, as Lighthouse counts the JS of Next and React before their
+// has a threshold of its own, mobile 4 s and desktop 1 s, as Lighthouse counts the JS of Next and React before their
 // cover image paints (decided by the human on 2026-12-17 for the route page, on 2026-12-19 for the tour page, AC10 of
 // PCAR-104); /en and /ja keep those of AC39.
+// The thresholds the human relaxed on 2026-12-23, as the speed of the CI machine varies (PCAR-136), are still compared
+// at their old value, as a warning that fails nothing.
 
 const MEDIAN = 'median';
 const PESSIMISTIC = 'pessimistic';
@@ -55,17 +57,28 @@ function urlOf(config: Config, path: string): string {
 }
 
 /**
- * The assertion `name` that Lighthouse CI applies to the runs of `url`: Lighthouse CI applies every entry of the assert
- * matrix whose matchingUrlPattern matches the final URL of the run, and an entry with no pattern to every URL.
+ * Every assertion that Lighthouse CI applies to the runs of `url`, with its name: Lighthouse CI applies every entry of
+ * the assert matrix whose matchingUrlPattern matches the final URL of the run, and an entry with no pattern to every URL.
  */
-function assertionsAt(config: Config, url: string, name: string): unknown[] {
+function entriesAt(config: Config, url: string) {
   return config.ci.assert.assertMatrix
     .filter((entry) => !entry.matchingUrlPattern || new RegExp(entry.matchingUrlPattern).test(url))
-    .filter((entry) => name in entry.assertions)
-    .map((entry) => entry.assertions[name]);
+    .flatMap((entry) => Object.entries(entry.assertions));
 }
 
-/** The one assertion `name` on the measured `path`, or undefined when no entry asserts it there. */
+/** The assertions `name` that block a merge on the runs of `url`. */
+function assertionsAt(config: Config, url: string, name: string): unknown[] {
+  return entriesAt(config, url)
+    .filter(([asserted, [level]]) => asserted === name && level === 'error')
+    .map(([, assertion]) => assertion);
+}
+
+/** Every assertion that only warns on the runs of `url`, by name. */
+function warningsAt(config: Config, url: string): unknown[] {
+  return entriesAt(config, url).filter(([, [level]]) => level === 'warn');
+}
+
+/** The one assertion `name` that blocks a merge on the measured `path`, or undefined when no entry asserts it there. */
 function assertionOf(config: Config, path: string, name: string): unknown {
   const assertions = assertionsAt(config, urlOf(config, path), name);
   if (assertions.length > 1)
@@ -141,8 +154,8 @@ describe('the mobile config', () => {
 
   test.each([
     ...onEveryPage<[string, Record<string, number>]>([
-      ['categories:performance', { minScore: 0.9 }],
-      ['first-contentful-paint', { maxNumericValue: 900 }],
+      ['categories:performance', { minScore: 0.85 }],
+      ['first-contentful-paint', { maxNumericValue: 1100 }],
       ['total-blocking-time', { maxNumericValue: 300 }],
       ['cumulative-layout-shift', { maxNumericValue: 0 }],
       ['speed-index', { maxNumericValue: 1100 }],
@@ -159,11 +172,11 @@ describe('the mobile config', () => {
   });
 
   test.each(COVER_PATHS)(
-    'AC10 asserts an LCP of at most 3.5 s on %s, on its median over the 3 runs',
+    'AC10 asserts an LCP of at most 4 s on %s, on its median over the 3 runs',
     (path) => {
       expect(assertionOf(mobile, path, 'largest-contentful-paint')).toEqual([
         'error',
-        { maxNumericValue: 3500, aggregationMethod: MEDIAN },
+        { maxNumericValue: 4000, aggregationMethod: MEDIAN },
       ]);
     },
   );
@@ -180,6 +193,33 @@ describe('the mobile config', () => {
   );
 });
 
+describe('the warnings of the mobile config', () => {
+  const PERFORMANCE_AND_FCP = [
+    ['categories:performance', ['warn', { minScore: 0.9, aggregationMethod: MEDIAN }]],
+    ['first-contentful-paint', ['warn', { maxNumericValue: 900, aggregationMethod: MEDIAN }]],
+  ];
+
+  test.each(HOME_PATHS)(
+    'AC39 warns on %s below 90 in performance and above 0.9 s of FCP, and on nothing else',
+    (path) => {
+      expect(warningsAt(mobile, urlOf(mobile, path))).toEqual(PERFORMANCE_AND_FCP);
+    },
+  );
+
+  test.each(COVER_PATHS)(
+    'AC10 warns on %s above 3.5 s of LCP too, on its median over the 3 runs',
+    (path) => {
+      expect(warningsAt(mobile, urlOf(mobile, path))).toEqual([
+        ...PERFORMANCE_AND_FCP,
+        [
+          'largest-contentful-paint',
+          ['warn', { maxNumericValue: 3500, aggregationMethod: MEDIAN }],
+        ],
+      ]);
+    },
+  );
+});
+
 describe('the desktop config', () => {
   test('runs the desktop preset of Lighthouse', () => {
     expect(desktop.ci.collect.settings).toEqual({
@@ -191,7 +231,7 @@ describe('the desktop config', () => {
   test.each([
     ...onEveryPage<[string, Record<string, number>]>([
       ['categories:performance', { minScore: 1 }],
-      ['first-contentful-paint', { maxNumericValue: 300 }],
+      ['first-contentful-paint', { maxNumericValue: 350 }],
       ['total-blocking-time', { maxNumericValue: 10 }],
       ['cumulative-layout-shift', { maxNumericValue: 0.001 }],
       ['speed-index', { maxNumericValue: 400 }],
@@ -227,4 +267,12 @@ describe('the desktop config', () => {
       ]);
     },
   );
+});
+
+describe('the warnings of the desktop config', () => {
+  test.each(MEASURED_PATHS)('AC39 warns on %s above 0.3 s of FCP, and on nothing else', (path) => {
+    expect(warningsAt(desktop, urlOf(desktop, path))).toEqual([
+      ['first-contentful-paint', ['warn', { maxNumericValue: 300, aggregationMethod: MEDIAN }]],
+    ]);
+  });
 });

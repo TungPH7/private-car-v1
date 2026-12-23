@@ -9,8 +9,11 @@
   "airport": "Sân bay",
   "usage": {
     "none": "Chưa dùng",
-    "count_one": "Dùng ở {{count}} tuyến",
-    "count_other": "Dùng ở {{count}} tuyến"
+    "used": "Dùng ở {{uses}}",
+    "routes_one": "{{count}} tuyến",
+    "routes_other": "{{count}} tuyến",
+    "tours_one": "{{count}} tour",
+    "tours_other": "{{count}} tour"
   },
   "empty": {
     "title": "Chưa có địa điểm nào",
@@ -93,12 +96,16 @@
   },
   "delete": {
     "title": "Xóa địa điểm",
-    "description": "Chỉ xóa được địa điểm không tuyến nào dùng.",
+    "description": "Chỉ xóa được địa điểm không tuyến hay tour nào dùng.",
     "button": "Xóa địa điểm",
     "confirmTitle": "Xóa \"{{name}}\"?",
     "confirmDescription": "Không hoàn tác được.",
     "confirm": "Xóa",
-    "inUse": "Chưa xóa được \"{{name}}\" vì đang dùng ở: {{routes}}.",
+    "inUse": "Chưa xóa được \"{{name}}\" vì đang dùng ở: <uses/>.",
+    "byRoute": "tuyến <use/>",
+    "byTour": "tour <use/>",
+    "separator": "; ",
+    "unnamedTour": "(Chưa có tên)",
     "route": "{{origin}} → {{destination}}",
     "errors": {
       "failed": "Chưa xóa được địa điểm. Kiểm tra mạng rồi thử lại.",

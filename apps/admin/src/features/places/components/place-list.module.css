@@ -1,10 +1,10 @@
 /* The place list of the Places page (ADM-ROUT03.5–.9). The card, the rows, the pills, the buttons and the skeleton are
    those of components.css; this module lays a row out. Colours and sizes come from tokens.css. */
 
-/* ADM-ROUT03.6–.8 from 761px: one line, image and name | airport badge | number of routes. The badge and the number
+/* ADM-ROUT03.6–.8 from 761px: one line, image and name | airport badge | routes and tours using it. The badge and the uses
    have a fixed width, so the columns of all rows line up. */
 .rows {
-  --rows-columns: minmax(0, 1fr) 120px 150px;
+  --rows-columns: minmax(0, 1fr) 120px 200px;
 }
 
 .rows > li {

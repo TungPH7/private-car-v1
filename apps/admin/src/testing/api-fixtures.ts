@@ -188,6 +188,7 @@ export const ADMIN_PLACES = {
       names: { en: 'Hoi An', vi: 'Hội An', ko: '호이안', zh: '会安', ja: 'ホイアン', fr: 'Hoi An' },
       isAirport: false,
       routeCount: 3,
+      tourCount: 2,
     },
     {
       id: DA_NANG_AIRPORT_ID,
@@ -201,6 +202,7 @@ export const ADMIN_PLACES = {
       },
       isAirport: true,
       routeCount: 1,
+      tourCount: 0,
     },
     {
       id: HAI_VAN_PASS_ID,
@@ -214,6 +216,7 @@ export const ADMIN_PLACES = {
       },
       isAirport: false,
       routeCount: 0,
+      tourCount: 0,
     },
   ],
 };
@@ -259,11 +262,12 @@ export const DA_NANG_AIRPORT = {
       },
     },
   ],
+  usedByTours: [],
   version: 4,
   updatedAt: '2026-12-16T03:42:00Z',
 };
 
-/** `GET /api/v1/admin/places/{placeId}` of Hai Van Pass: a place no route uses, so it can be deleted (AC37). */
+/** `GET /api/v1/admin/places/{placeId}` of Hai Van Pass: a place no route or tour uses, so it can be deleted (AC37). */
 export const HAI_VAN_PASS = {
   id: HAI_VAN_PASS_ID,
   isAirport: false,
@@ -277,6 +281,7 @@ export const HAI_VAN_PASS = {
     fr: { name: 'Col de Hai Van', description: null, airportPickup: null },
   },
   usedByRoutes: [],
+  usedByTours: [],
   version: 2,
   updatedAt: '2026-12-16T03:42:00Z',
 };
@@ -312,6 +317,7 @@ export function savedPlace(
     image: body.imageId ? { ...UPLOADED_IMAGE, id: body.imageId } : null,
     translations: body.translations,
     usedByRoutes: [],
+    usedByTours: [],
     version,
     updatedAt,
   };
@@ -376,7 +382,7 @@ export const AIRPORT_ROUTE = {
 };
 
 /**
- * The AdminRoute the api answers a POST or PUT with: the body it was sent, saved as `id`, with the cover of its
+ * The AdminRoute, or the AdminTour, the api answers a POST or PUT with: the body it was sent, saved as `id`, with the cover of its
  * `coverImageId` as the key of UPLOADED_IMAGE and each translation published when it is Published.
  */
 export function savedRoute<
@@ -403,3 +409,124 @@ export function savedRoute<
     updatedAt,
   };
 }
+
+/** `GET /v1/users/me` of an ADMIN who manages the tours: tour:manage, as the api grants it. */
+export const TOUR_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'tour:manage',
+        module: 'tour',
+        method: 'PUT',
+        path: '/api/v1/admin/tours/{tourId}',
+      },
+    ],
+  },
+};
+
+const NO_NAMES = { en: null, vi: null, ko: null, zh: null, ja: null, fr: null };
+
+/**
+ * `GET /api/v1/admin/tours` (API Contract "Tour của admin" of the plan of PCAR-104): every tour by position. The Hue
+ * city tour is visible in three languages, 8 hours; the Ba Na Hills tour is hidden, published in English only and named
+ * in no other language, with no price of the 7-seat car, 7 hours; the last tour is a draft with a Korean name only, no
+ * cover and no price, 4 hours 30 minutes.
+ */
+export const ADMIN_TOURS = {
+  tours: [
+    {
+      id: '01970000-0000-7000-8000-000000000501',
+      position: 1,
+      names: {
+        ...NO_NAMES,
+        en: 'Hue City Tour – 3 Sites',
+        vi: 'Huế City Tour – 3 Điểm',
+        ko: '후에 시티투어 – 3곳',
+      },
+      startPlace: placeName('Hue', 'Huế'),
+      durationMinutes: 480,
+      prices: [
+        { vehicleType: 'seat-4', vnd: 700000 },
+        { vehicleType: 'seat-7', vnd: 800000 },
+      ],
+      isVisible: true,
+      publishedLocales: ['en', 'vi', 'ko'],
+      coverImage: { key: '5eed0000000000000000000000000010', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000507',
+      position: 2,
+      names: { ...NO_NAMES, en: 'Ba Na Hills Tour from Da Nang' },
+      startPlace: placeName('Da Nang', 'Đà Nẵng'),
+      durationMinutes: 420,
+      prices: [{ vehicleType: 'seat-4', vnd: 1000000 }],
+      isVisible: false,
+      publishedLocales: ['en'],
+      coverImage: { key: '5eed0000000000000000000000000014', width: 1280, height: 854 },
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000509',
+      position: 3,
+      names: { ...NO_NAMES, ko: '호이안 투어' },
+      startPlace: placeName('Hoi An', 'Hội An'),
+      durationMinutes: 270,
+      prices: [],
+      isVisible: false,
+      publishedLocales: [],
+      coverImage: null,
+    },
+  ],
+};
+
+export const CITY_TOUR_ID = '01970000-0000-7000-8000-000000000501';
+
+/**
+ * `GET /api/v1/admin/tours/{tourId}` (API Contract "Tour của admin") of the Hue city tour: visible, 8 hours, both
+ * prices, no cover; a free text line at 08:00, Hai Van Pass at 08:30, then a free text line with no time; Published in
+ * English, a Vietnamese Draft with a name and the text of the first line only, the other languages empty. It starts from
+ * Hoi An, a place of ADMIN_PLACES, as Hue is not there.
+ */
+export const CITY_TOUR = {
+  id: CITY_TOUR_ID,
+  position: 1,
+  startPlaceId: HOI_AN_ID,
+  durationMinutes: 480,
+  prices: [
+    { vehicleType: 'seat-4', vnd: 700000 },
+    { vehicleType: 'seat-7', vnd: 800000 },
+  ],
+  isVisible: true,
+  coverImage: null,
+  itinerary: [
+    {
+      kind: 'TEXT',
+      time: '08:00',
+      texts: { en: 'Pick-up at your hotel', vi: 'Đón tại khách sạn' },
+    },
+    { kind: 'PLACE', time: '08:30', placeId: HAI_VAN_ID },
+    { kind: 'TEXT', time: null, texts: { en: 'Lunch' } },
+  ],
+  translations: {
+    en: {
+      status: 'PUBLISHED',
+      slug: 'hue-city-tour-3-sites',
+      name: 'Hue City Tour – 3 Sites',
+      seoTitle: 'Hue City Tour by Private Car',
+      seoDescription: 'Hue City Tour by private car: three sites in one day.',
+      intro: 'Three sites in one day.',
+      included: ['Private car and driver', 'Fuel and tolls'],
+      excluded: ['Entrance tickets'],
+      publishedAt: '2026-12-10T03:00:00Z',
+    },
+    vi: { ...EMPTY_ROUTE_TRANSLATION, name: 'Huế City Tour – 3 Điểm' },
+    ko: EMPTY_ROUTE_TRANSLATION,
+    zh: EMPTY_ROUTE_TRANSLATION,
+    ja: EMPTY_ROUTE_TRANSLATION,
+    fr: EMPTY_ROUTE_TRANSLATION,
+  },
+  version: 7,
+  updatedAt: '2026-12-16T03:42:00Z',
+};

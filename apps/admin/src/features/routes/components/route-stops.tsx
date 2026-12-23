@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon/icon';
 import { ROUTE_LIMITS, type RouteField } from '@/features/routes/model/route-form-schema';
 
 import styles from './route-form.module.css';
-import { FieldError, type PlaceOption, PlaceSelect } from './route-field-parts';
+import { FieldError, LineButton, type PlaceOption, PlaceSelect } from './route-field-parts';
 import { describedBy, useRouteFieldText } from './use-route-field-text';
 import { type RouteFormModel } from './use-route-form';
 
@@ -81,21 +81,21 @@ export function RouteStops({ form, places }: RouteStopsProps) {
                   <FieldError id={`${id}-error`} message={error} />
                 </div>
                 <div className={styles['stopActions']}>
-                  <StopButton
+                  <LineButton
                     id={form.stopButtonId(index, -1)}
                     label={t('form.moveStopUp', { name })}
                     icon="arrowUp"
                     disabled={index === 0}
                     onClick={() => form.moveStop(index, -1)}
                   />
-                  <StopButton
+                  <LineButton
                     id={form.stopButtonId(index, 1)}
                     label={t('form.moveStopDown', { name })}
                     icon="arrowDown"
                     disabled={index === stops.length - 1}
                     onClick={() => form.moveStop(index, 1)}
                   />
-                  <StopButton
+                  <LineButton
                     label={t('form.removeStop', { name })}
                     icon="x"
                     disabled={false}
@@ -136,30 +136,5 @@ export function RouteStops({ form, places }: RouteStopsProps) {
         }
       />
     </section>
-  );
-}
-
-interface StopButtonProps {
-  id?: string;
-  label: string;
-  icon: 'arrowUp' | 'arrowDown' | 'x';
-  disabled: boolean;
-  onClick: () => void;
-}
-
-// ADM-ROUT02.15 as ADM-ROUT01.7: a .icon-btn--sm named after the place; aria-disabled, not disabled, so the focus stays
-// on the button of a stop that just reached the top or the bottom.
-function StopButton({ id, label, icon, disabled, onClick }: StopButtonProps) {
-  return (
-    <button
-      id={id}
-      type="button"
-      className={`icon-btn icon-btn--sm ${styles['stopButton'] ?? ''}`}
-      aria-label={label}
-      aria-disabled={disabled ? true : undefined}
-      onClick={disabled ? undefined : onClick}
-    >
-      <Icon name={icon} className="icon-btn__icon" />
-    </button>
   );
 }

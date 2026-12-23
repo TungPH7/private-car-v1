@@ -1,0 +1,153 @@
+/* The itinerary of the form of a tour (ADM-TRIP02.13, .14, .24). The rest of the form is laid out as that of a route, by
+   features/routes/components/route-form.module.css. Colours and sizes come from tokens.css. */
+
+.lines {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* From 1280px a line is one row: its number, its time, its kind, what it says, then Up, Down and Remove. The error of
+   the time goes under the row from the time on, as the field is too narrow for it. */
+.line {
+  display: grid;
+  grid-template-columns: 24px 96px auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'number time kind content actions'
+    '. error error error error';
+  align-items: start;
+  column-gap: 12px;
+}
+
+.number {
+  display: grid;
+  grid-area: number;
+  place-items: center;
+  height: 42px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  grid-area: time;
+}
+
+.kind {
+  display: flex;
+  grid-area: kind;
+  align-items: center;
+  min-height: 42px;
+}
+
+.kindOption {
+  position: relative;
+}
+
+.content {
+  display: grid;
+  grid-area: content;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* A free text line: where its text is entered, the text in the language of the admin, then "Nhập chữ". */
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 42px;
+}
+
+.preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+}
+
+.timeError {
+  grid-area: error;
+}
+
+.timeError > * {
+  margin-top: 6px;
+}
+
+/* ADM-TRIP02.24: the texts of the free text lines, under a label of their own. */
+.texts {
+  display: grid;
+  gap: 16px;
+}
+
+/* The rail, 761px to 1279px: what the line says goes to a row under it. */
+@media (max-width: 1279px) {
+  .line {
+    grid-template-columns: 24px 96px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number time kind actions'
+      '. error error error'
+      '. content content content';
+  }
+
+  .content {
+    margin-top: 6px;
+  }
+}
+
+/* Below 761px a line is stacked: its number and its buttons, its time and its kind, then what it says. */
+@media (max-width: 760px) {
+  .line {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number actions actions'
+      'time kind kind'
+      'error error error'
+      'content content content';
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .number {
+    justify-content: start;
+  }
+
+  .actions {
+    justify-content: end;
+  }
+
+  /* 30px buttons with a 44px target. */
+  .kindOption::after {
+    position: absolute;
+    inset: -7px 0;
+    content: '';
+  }
+}
+
+/* The time and the kind do not fit side by side on the narrowest phones. */
+@media (max-width: 379px) {
+  .line {
+    grid-template-areas:
+      'number actions actions'
+      'time time time'
+      'error error error'
+      'kind kind kind'
+      'content content content';
+  }
+
+  .time {
+    width: 96px;
+  }
+}

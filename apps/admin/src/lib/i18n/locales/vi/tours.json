@@ -1,0 +1,140 @@
+{
+  "title": "Tour trong ngày",
+  "description": "Quản lý tour, giá và thứ tự hiện trên web. Tour Ẩn không có trên web ở mọi ngôn ngữ.",
+  "add": "Thêm tour",
+  "list": {
+    "title": "Danh sách tour",
+    "hint": "Thứ tự ở đây là thứ tự trên web và ở cột Popular day trips của footer.",
+    "loading": "Đang tải danh sách tour"
+  },
+  "tour": {
+    "unnamed": "(Chưa có tên)",
+    "summary": "Xuất phát: {{place}} · {{duration}}"
+  },
+  "prices": {
+    "label": "Giá theo xe",
+    "seat-4": "4 chỗ",
+    "seat-7": "7 chỗ",
+    "none": "Chưa có"
+  },
+  "visibility": {
+    "visible": "Hiện",
+    "hidden": "Ẩn"
+  },
+  "published": {
+    "label": "Đã đăng ở {{languages}}",
+    "none": "Chưa đăng"
+  },
+  "move": {
+    "up": "Chuyển tour {{name}} lên",
+    "down": "Chuyển tour {{name}} xuống",
+    "position": "{{name}}: vị trí {{position}} trên {{count}}"
+  },
+  "save": {
+    "submit": "Lưu thứ tự",
+    "saving": "Đang lưu…"
+  },
+  "empty": {
+    "title": "Chưa có tour nào",
+    "description": "Thêm tour đầu tiên để khách thấy giá trên web. Mỗi tour cần một thành phố xuất phát, nên thêm địa điểm trước nếu chưa có.",
+    "addPlace": "Thêm địa điểm"
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được danh sách tour. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "saveFailed": "Chưa lưu được thứ tự. Kiểm tra mạng rồi bấm Lưu thứ tự lần nữa.",
+    "forbidden": "Tài khoản này không có quyền đổi thứ tự tour.",
+    "stale": "Danh sách tour vừa đổi ở nơi khác, nên thứ tự chưa được lưu. Tải lại danh sách rồi xếp lại.",
+    "reload": "Tải lại danh sách"
+  },
+  "form": {
+    "back": "Tour trong ngày",
+    "addTitle": "Thêm tour",
+    "editTitle": "Sửa tour: {{name}}",
+    "editFallback": "Sửa tour",
+    "description": "Thành phố xuất phát, thời lượng, giá, ảnh và lịch trình dùng chung cho mọi ngôn ngữ; chữ nhập riêng cho từng ngôn ngữ ở thẻ cuối.",
+    "loading": "Đang tải tour",
+    "loadFailed": "Chưa tải được tour. Kiểm tra mạng rồi thử lại.",
+    "notFound": "Không có tour này.",
+    "placesFailed": "Chưa tải được danh sách địa điểm, nên chưa chọn được thành phố xuất phát hay địa điểm của lịch trình. Kiểm tra mạng rồi thử lại.",
+    "general": "Thông tin chung",
+    "start": "Xuất phát",
+    "duration": "Thời lượng",
+    "isVisible": "Hiện trên web",
+    "isVisibleHint": "Tour Ẩn không có trên web ở mọi ngôn ngữ. Admin không xóa tour: muốn gỡ tour, chuyển sang Ẩn.",
+    "cover": "Ảnh bìa",
+    "coverField": "Ảnh",
+    "coverDescription": "Hiện ở thẻ tour và đầu trang tour. Không bắt buộc, kể cả khi tour Hiện.",
+    "coverEmpty": "Chưa có ảnh: web hiện dải màu thay ảnh",
+    "content": "Nội dung theo ngôn ngữ",
+    "name": "Tên tour (tiêu đề H1 của trang)",
+    "namePlaceholder": "Ví dụ Huế City Tour – 3 Điểm",
+    "includedPlaceholder": "Mỗi dòng một mục. Ví dụ: xe riêng và tài xế.",
+    "excludedPlaceholder": "Mỗi dòng một mục. Ví dụ: vé tham quan, hướng dẫn viên.",
+    "save": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "itinerary": {
+    "title": "Lịch trình",
+    "hint": "Theo thứ tự trong ngày, tối đa {{max}} dòng. Mỗi dòng là một địa điểm hay một dòng chữ tự do, như Ăn trưa.",
+    "empty": "Chưa có dòng lịch trình",
+    "add": "Thêm dòng",
+    "full": "Đã đủ {{max}} dòng",
+    "line": "Lịch trình, dòng {{number}}",
+    "time": "Giờ, dòng {{number}}",
+    "timePlaceholder": "HH:MM",
+    "kind": "Loại dòng, dòng {{number}}",
+    "kinds": {
+      "PLACE": "Địa điểm",
+      "TEXT": "Chữ tự do"
+    },
+    "place": "Địa điểm, dòng {{number}}",
+    "textHint": "Chữ nhập ở từng ngôn ngữ, ở thẻ cuối.",
+    "preview": "“{{text}}”",
+    "enterText": "Nhập chữ",
+    "enterTextOf": "Nhập chữ, dòng {{number}}",
+    "name": "dòng {{number}}",
+    "nameWithContent": "dòng {{number}}, {{content}},",
+    "up": "Chuyển {{line}} lên",
+    "down": "Chuyển {{line}} xuống",
+    "remove": "Bỏ dòng {{number}}",
+    "removeWithContent": "Bỏ dòng {{number}}, {{content}}",
+    "position": "{{content}}: dòng {{position}} trên {{count}}",
+    "positionOnly": "Dòng {{position}} trên {{count}}",
+    "texts": "Chữ của các dòng lịch trình",
+    "textsEmpty": "Lịch trình chưa có dòng chữ tự do.",
+    "textLabel": "Dòng {{number}}",
+    "textLabelWithTime": "Dòng {{number}} · {{time}}"
+  },
+  "fieldErrors": {
+    "startRequired": "Chọn thành phố xuất phát.",
+    "placeGone": "Địa điểm này không còn. Chọn địa điểm khác.",
+    "durationRequired": "Nhập thời lượng từ {{min, number}} đến {{max, number}} phút.",
+    "durationOutOfRange": "Nhập thời lượng từ {{min, number}} đến {{max, number}} phút.",
+    "visibleNeedsPrice": "Tour Hiện cần ít nhất một giá.",
+    "tooManyItems": "Tối đa {{max, number}} dòng.",
+    "timeFormat": "Nhập giờ dạng HH:MM, như 08:30.",
+    "itemPlaceRequired": "Chọn địa điểm.",
+    "itemTextRequired": "Nhập chữ cho dòng này ở một ngôn ngữ.",
+    "itemTextMissing": "Nhập chữ cho dòng này.",
+    "slugTaken": "Slug này đã có ở tour khác.",
+    "nameRequired": "Nhập tên tour.",
+    "priceNotNumber": "Giá phải là một số.",
+    "priceOutOfRange": "Nhập giá từ {{min, number}} đến {{max, number}} ₫.",
+    "slugRequired": "Nhập slug.",
+    "slugFormat": "Slug chỉ có chữ thường không dấu, số và gạch ngang.",
+    "seoTitleRequired": "Nhập title.",
+    "seoDescriptionRequired": "Nhập meta description.",
+    "tooLong": "Dài tối đa {{max, number}} ký tự.",
+    "tooManyLines": "Tối đa {{max, number}} dòng.",
+    "lineTooLong": "Mỗi dòng dài tối đa {{max, number}} ký tự.",
+    "image": "Chọn ảnh khác, hay xóa ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được tour. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa tour.",
+    "conflict": "Tour này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại.",
+    "reload": "Tải lại tour"
+  }
+}

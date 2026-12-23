@@ -10,7 +10,8 @@ import { test } from "../apps/web/e2e/support/fixtures";
 // - the owner gives it a new English name on its form in the admin (ADM-ROUT04.10) and saves; within 30 seconds the
 //   English page of the route, /en/routes/hue-to-hoi-an, shows the new name among its stops;
 // - the owner asks to delete it (ADM-ROUT04.17): the admin names the route using it and deletes nothing (.18), and the
-//   route page still shows the stop.
+//   route page still shows the stop. A tour uses it too, so the admin names that one as well (PCAR-127); tours are the
+//   part of e2e/place-in-tour.spec.ts.
 //
 // Tagged @local: only the apps started here reach this api, and the test saves a place of the seed on it. It runs
 // serially and puts the name of the seed back after each test, as the E2E of the web reads it
@@ -127,8 +128,8 @@ test.describe("a place through the admin and the web @local", () => {
 
     await area.getByRole("button", { name: "Delete place" }).click();
 
-    await expect(area.getByRole("alert")).toHaveText(
-      `"${STOP}" was not deleted: it is used on ${ROUTE}.`,
+    await expect(area.getByRole("alert")).toContainText(
+      `"${STOP}" was not deleted: it is used by route ${ROUTE}; day trip `,
     );
     await expect(admin.getByRole("alertdialog")).toHaveCount(0);
     await page.goto(ROUTE_PAGE);
