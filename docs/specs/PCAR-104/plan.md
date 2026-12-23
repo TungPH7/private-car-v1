@@ -188,7 +188,7 @@ Một migration `V23__create_tours_and_hourly_packages.sql` (Task 2), theo mẫu
 ### Measuring speed and smoothness
 
 - **Story 5 thêm trang tour `/en/day-trips/hue-city-tour-3-sites` vào các trang đo** của `perf:lighthouse` và `perf:smoothness` (`scripts/perf/measured-pages.cjs`), ở mobile và desktop (AC10).
-- Ngưỡng LCP của trang này trong `PAGE_THRESHOLDS` của `scripts/perf/lighthouse-config.cjs`: ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, như trang tuyến (NFR7). Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour, kể cả Performance 1 ở desktop.
+- Ngưỡng LCP của trang này trong `PAGE_THRESHOLDS` của `scripts/perf/lighthouse-config.cjs`: ≤ 4 s ở mobile (cảnh báo khi trên 3,5 s; bạn quyết ngày 2026-12-23) và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, như trang tuyến (NFR7). Mọi ngưỡng khác của AC39 của PCAR-8 áp cho trang tour, kể cả Performance 1 ở desktop.
 - **Stub api** (NFR7) thêm:
   - `GET /api/v1/tours?locale=en` với tour đó và 3 tour khác cùng thành phố xuất phát; các ngôn ngữ khác nhận danh sách trống;
   - `GET /api/v1/tours/hue-city-tour-3-sites?locale=en` với đủ các khối: hai giá, đoạn giới thiệu, giá gồm và không gồm, lịch trình có dòng Địa điểm có ảnh, dòng Địa điểm chưa có ảnh và dòng chữ tự do;
