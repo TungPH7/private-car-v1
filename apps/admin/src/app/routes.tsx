@@ -98,6 +98,20 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="tour" />,
+                    children: [
+                      {
+                        path: paths.dayTrips.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { TourListRoute } =
+                            await import('@/app/routes/day-trips/tour-list-route');
+                          return { Component: TourListRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,
                     lazy: async () => {

@@ -36,6 +36,11 @@ export const paths = {
     newId: 'new',
     getHref: (placeId: string) => `/places/${encodeURIComponent(placeId)}`,
   },
+  /** The Day trips page (ADM-TRIP01): every tour, its prices and its order on the web. */
+  dayTrips: {
+    path: '/day-trips',
+    getHref: () => '/day-trips',
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',
