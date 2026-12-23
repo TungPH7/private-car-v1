@@ -23,8 +23,9 @@ import {
   STUB_SITE_PORTS,
 } from './support/stub-site';
 
-// Epic PCAR-104 (Story PCAR-109, Sub-task PCAR-111; Story PCAR-112, Sub-task PCAR-114). AC13 on the list of day trips
-// (USR-TRIP01) and on the page of a tour (USR-TRIP02), in the six languages:
+// Epic PCAR-104 (Story PCAR-109, Sub-task PCAR-111; Story PCAR-112, Sub-task PCAR-114; Story PCAR-118). AC13
+// on the list of day trips (USR-TRIP01), on the page of a tour (USR-TRIP02) and on the hourly car hire (USR-TRIP03), in
+// the six languages:
 // no string of the interface shows as a raw key, or in English on a page of another language, proper names aside; /ko,
 // /zh and /ja load no CJK font file; axe finds no violation in the four combinations of the default and the Christmas
 // theme with the light and the dark mode; every control works from the keyboard with a focus ring one can see; every
@@ -66,6 +67,11 @@ const PAGES: readonly CheckedPage[] = [
     pathOf: (locale) => `/${locale}/day-trips/${TOUR_SLUG}`,
     loaded: '.ld-price-card',
   },
+  {
+    name: 'the hourly car hire',
+    pathOf: (locale) => `/${locale}/hourly-car-hire`,
+    loaded: '.ld-package',
+  },
 ];
 
 /** The site settings of the stub api: three chat channels, and the holiday theme. */
@@ -93,7 +99,7 @@ async function holidayOf(page: Page, path: string): Promise<string | undefined> 
 
 /**
  * Opens a page of the stub web in a mode of the device, and waits for its H1 and its theme, and for the WhatsApp form of
- * a tour, where the page has one, to hydrate: its button then takes the place of its link.
+ * the page, where the page has one, to hydrate: its button then takes the place of its link.
  */
 async function openPage(
   page: Page,
@@ -117,7 +123,7 @@ const COMBINATIONS = [
   { holiday: 'default', mode: 'dark' },
 ] as const;
 
-test.describe('AC13 on the list of day trips and the page of a tour @local', () => {
+test.describe('AC13 on the list of day trips, the page of a tour and the hourly car hire @local', () => {
   test.describe.configure({ mode: 'serial', timeout: 600_000 });
 
   let api: StubApi | undefined;

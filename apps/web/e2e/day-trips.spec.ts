@@ -6,7 +6,7 @@ import { test } from './support/fixtures';
 // Epic PCAR-104 (Story PCAR-109, Sub-task PCAR-111). The list of day trips /{locale}/day-trips (USR-TRIP01): one card per
 // visible tour of the language, in the order of the admin, with its cover or the ld-photo placeholder, its name, the
 // start city and the duration, and the price of each car that has one, in VND and USD (AC1); and the test data of the
-// dev profile it shows (AC20). The link to the hourly car hire of AC1 is the Story of that page. The state with no tour
+// dev profile it shows (AC20). The link to the hourly car hire of AC1 is hourly-car-hire.spec.ts. The state with no tour
 // (AC2), the SEO and the sitemap (AC9) are day-trips-seo.spec.ts; the languages and the accessibility (AC13) are
 // day-trips-accessibility.spec.ts.
 //
