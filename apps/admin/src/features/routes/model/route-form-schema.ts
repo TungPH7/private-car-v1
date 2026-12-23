@@ -23,6 +23,9 @@ import { type Locale } from '@/lib/i18n/config';
 // - the hard limits of NFR10 on every text, counted in characters (code points) after trimming, as the api and the
 //   VARCHAR of Postgres count them.
 // What the price includes or not is a line per item, and an empty line is left out.
+//
+// A tour has the same prices and translations as a route, with the same rules, so the form of a tour
+// (features/tours/model/tour-form-schema.ts) takes the parts below that say nothing of a route.
 
 /** The hard limits of the api (NFR10 of docs/specs/PCAR-52/spec.md), above the SEO guide; `maxlength` of the fields. */
 export const ROUTE_LIMITS = {
@@ -100,18 +103,24 @@ export type TranslationPart = (typeof TRANSLATION_PARTS)[number];
 /** The cover of the route, the one field outside the general card, the stops and the tabs (ADM-ROUT02.14). */
 export const COVER_IMAGE_FIELD = 'coverImageId';
 
+/** The price of a car, which the form names by the car; the api names it by its place in the body. */
+export type PriceField = `prices.${VehicleType}`;
+
+/** A text field of a language, named as the api names it. */
+export type TranslationField = `translations.${ContentLocale}.${TranslationPart}`;
+
 /** The name of a field of the form; most are also the `field` of the api, a price is `prices.<car>` here. */
 export type RouteField =
   | 'originPlaceId'
   | 'destinationPlaceId'
   | 'distanceKm'
   | 'durationMinutes'
-  | `prices.${VehicleType}`
+  | PriceField
   | 'isVisible'
   | typeof COVER_IMAGE_FIELD
   | 'stopPlaceIds'
   | `stopPlaceIds[${number}]`
-  | `translations.${ContentLocale}.${TranslationPart}`;
+  | TranslationField;
 
 export interface RouteFieldError {
   /** The wrong field, or null for one the form does not show. */
@@ -121,12 +130,24 @@ export interface RouteFieldError {
   error: RouteErrorCode;
 }
 
+export interface PriceFieldError {
+  field: PriceField;
+  locale: null;
+  error: RouteErrorCode;
+}
+
+export interface TranslationFieldError {
+  field: TranslationField;
+  locale: ContentLocale;
+  error: RouteErrorCode;
+}
+
 /** The error of the cover in the summary of the form; the field itself says why. */
-export const COVER_IMAGE_FIELD_ERROR: RouteFieldError = {
+export const COVER_IMAGE_FIELD_ERROR = {
   field: COVER_IMAGE_FIELD,
   locale: null,
   error: ROUTE_ERROR.image,
-};
+} as const satisfies RouteFieldError;
 
 /** The text of one language as the admin types it; a list of what the price includes is one item per line. */
 export interface RouteTranslationValues {
@@ -220,12 +241,14 @@ export function stopOf(placeId: string): RouteStopValue {
   return { key: `stop-${String(stopCount)}`, placeId };
 }
 
-function byLocale<T>(make: (locale: ContentLocale) => T): Record<ContentLocale, T> {
+/** A record of the 6 languages, made one by one. */
+export function byLocale<T>(make: (locale: ContentLocale) => T): Record<ContentLocale, T> {
   const entries = CONTENT_LOCALES.map((locale) => [locale, make(locale)] as const);
   return Object.fromEntries(entries) as Record<ContentLocale, T>;
 }
 
-function emptyTranslation(): RouteTranslationValues {
+/** The text of a language nothing is typed in yet: an empty Draft. */
+export function emptyTranslation(): RouteTranslationValues {
   return {
     status: TRANSLATION_STATUS.draft,
     slug: '',
@@ -252,33 +275,43 @@ export function emptyRouteForm(): RouteFormValues {
   };
 }
 
-/** The form of a saved route, its prices in the digit groups of `locale`, the language of the admin. */
-export function routeFormOf(route: AdminRoute, locale: Locale): RouteFormValues {
+/** The text of each price field of saved prices, in the digit groups of `locale`, the language of the admin. */
+export function priceTextsOf(
+  prices: readonly RoutePrice[],
+  locale: Locale,
+): Record<VehicleType, string> {
   const priceOf = (vehicleType: VehicleType) => {
-    const price = route.prices.find((candidate) => candidate.vehicleType === vehicleType);
+    const price = prices.find((candidate) => candidate.vehicleType === vehicleType);
     return price ? formatWholeNumber(price.vnd, locale) : '';
   };
+  return { 'seat-4': priceOf('seat-4'), 'seat-7': priceOf('seat-7') };
+}
+
+/** The fields of a saved translation. */
+export function translationValuesOf(translation: RouteTranslationInput): RouteTranslationValues {
+  return {
+    status: translation.status,
+    slug: translation.slug ?? '',
+    name: translation.name ?? '',
+    seoTitle: translation.seoTitle ?? '',
+    seoDescription: translation.seoDescription ?? '',
+    intro: translation.intro ?? '',
+    included: translation.included.join('\n'),
+    excluded: translation.excluded.join('\n'),
+  };
+}
+
+/** The form of a saved route, its prices in the digit groups of `locale`, the language of the admin. */
+export function routeFormOf(route: AdminRoute, locale: Locale): RouteFormValues {
   return {
     originPlaceId: route.originPlaceId,
     destinationPlaceId: route.destinationPlaceId,
     distanceKm: String(route.distanceKm),
     durationMinutes: String(route.durationMinutes),
-    prices: { 'seat-4': priceOf('seat-4'), 'seat-7': priceOf('seat-7') },
+    prices: priceTextsOf(route.prices, locale),
     isVisible: route.isVisible,
     stops: route.stopPlaceIds.map(stopOf),
-    translations: byLocale((code) => {
-      const translation = route.translations[code];
-      return {
-        status: translation.status,
-        slug: translation.slug ?? '',
-        name: translation.name ?? '',
-        seoTitle: translation.seoTitle ?? '',
-        seoDescription: translation.seoDescription ?? '',
-        intro: translation.intro ?? '',
-        included: translation.included.join('\n'),
-        excluded: translation.excluded.join('\n'),
-      };
-    }),
+    translations: byLocale((code) => translationValuesOf(route.translations[code])),
   };
 }
 
@@ -287,8 +320,26 @@ export function lengthOf(text: string): number {
   return [...text.trim()].length;
 }
 
-function isBlank(text: string): boolean {
+export function isBlank(text: string): boolean {
   return text.trim() === '';
+}
+
+/** What is wrong with the prices: each one typed wrong, on its own field. */
+export function priceErrors(prices: Readonly<Record<VehicleType, string>>): PriceFieldError[] {
+  return VEHICLE_TYPES.flatMap((vehicleType): PriceFieldError[] => {
+    const read = readPrice(prices[vehicleType]);
+    const field = `prices.${vehicleType}` as const;
+    if (read.status === 'notNumber')
+      return [{ field, locale: null, error: ROUTE_ERROR.priceNotNumber }];
+    if (read.status === 'outOfRange')
+      return [{ field, locale: null, error: ROUTE_ERROR.priceOutOfRange }];
+    return [];
+  });
+}
+
+/** Whether no car has a price, which a visible route or tour may not be saved with. */
+export function hasNoPrice(prices: Readonly<Record<VehicleType, string>>): boolean {
+  return VEHICLE_TYPES.every((vehicleType) => isBlank(prices[vehicleType]));
 }
 
 function generalErrors(values: RouteFormValues): RouteFieldError[] {
@@ -313,13 +364,9 @@ function generalErrors(values: RouteFormValues): RouteFieldError[] {
       add(field, outOfRange);
   }
 
-  for (const vehicleType of VEHICLE_TYPES) {
-    const read = readPrice(values.prices[vehicleType]);
-    if (read.status === 'notNumber') add(`prices.${vehicleType}`, ROUTE_ERROR.priceNotNumber);
-    if (read.status === 'outOfRange') add(`prices.${vehicleType}`, ROUTE_ERROR.priceOutOfRange);
-  }
+  errors.push(...priceErrors(values.prices));
   // Under the switch (ADM-ROUT02.13), as the api names it: a price typed wrong is wrong on its own field.
-  if (values.isVisible && VEHICLE_TYPES.every((type) => isBlank(values.prices[type])))
+  if (values.isVisible && hasNoPrice(values.prices))
     add('isVisible', ROUTE_ERROR.visibleNeedsPrice);
   return errors;
 }
@@ -342,11 +389,12 @@ const REQUIRED_ERROR = {
   seoDescription: ROUTE_ERROR.seoDescriptionRequired,
 } as const;
 
-function translationErrors(
+/** What is wrong with the text of a language, field by field in the order of its tab. */
+export function translationErrors(
   locale: ContentLocale,
   values: RouteTranslationValues,
-): RouteFieldError[] {
-  const errors: RouteFieldError[] = [];
+): TranslationFieldError[] {
+  const errors: TranslationFieldError[] = [];
   const add = (part: TranslationPart, error: RouteErrorCode) =>
     errors.push({ field: `translations.${locale}.${part}`, locale, error });
   const published = values.status === TRANSLATION_STATUS.published;
@@ -391,20 +439,37 @@ export function withCoverImageError(errors: readonly RouteFieldError[]): RouteFi
   return [...errors.slice(0, at), COVER_IMAGE_FIELD_ERROR, ...errors.slice(at)];
 }
 
-function textOrNull(text: string): string | null {
+/** The text of a field as the api takes it: trimmed, null when there is none. */
+export function textOrNull(text: string): string | null {
   return isBlank(text) ? null : text.trim();
 }
 
-function pricesOf(values: RouteFormValues): RoutePrice[] {
+/** The prices of the body: one for each car whose field has one. */
+export function pricesInputOf(prices: Readonly<Record<VehicleType, string>>): RoutePrice[] {
   return VEHICLE_TYPES.flatMap((vehicleType): RoutePrice[] => {
-    const read = readPrice(values.prices[vehicleType]);
+    const read = readPrice(prices[vehicleType]);
     return read.status === 'valid' ? [{ vehicleType, vnd: read.value }] : [];
   });
 }
 
-function numberOf(text: string): number {
+/** The number of a field readWholeNumber found valid. */
+export function numberOf(text: string): number {
   const read = readWholeNumber(text);
   return read.status === 'valid' ? read.value : Number.NaN;
+}
+
+/** The text of a language as the api takes it: trimmed, null for an empty text, a list of its lines. */
+export function translationInputOf(translation: RouteTranslationValues): RouteTranslationInput {
+  return {
+    status: translation.status,
+    slug: textOrNull(translation.slug),
+    name: textOrNull(translation.name),
+    seoTitle: textOrNull(translation.seoTitle),
+    seoDescription: textOrNull(translation.seoDescription),
+    intro: textOrNull(translation.intro),
+    included: linesOf(translation.included),
+    excluded: linesOf(translation.excluded),
+  };
 }
 
 /**
@@ -418,23 +483,11 @@ export function routeInputOf(values: RouteFormValues, coverImageId: string | nul
     destinationPlaceId: values.destinationPlaceId,
     distanceKm: numberOf(values.distanceKm),
     durationMinutes: numberOf(values.durationMinutes),
-    prices: pricesOf(values),
+    prices: pricesInputOf(values.prices),
     isVisible: values.isVisible,
     coverImageId,
     stopPlaceIds: values.stops.map((stop) => stop.placeId),
-    translations: byLocale((locale): RouteTranslationInput => {
-      const translation = values.translations[locale];
-      return {
-        status: translation.status,
-        slug: textOrNull(translation.slug),
-        name: textOrNull(translation.name),
-        seoTitle: textOrNull(translation.seoTitle),
-        seoDescription: textOrNull(translation.seoDescription),
-        intro: textOrNull(translation.intro),
-        included: linesOf(translation.included),
-        excluded: linesOf(translation.excluded),
-      };
-    }),
+    translations: byLocale((locale) => translationInputOf(values.translations[locale])),
   };
 }
 
@@ -453,7 +506,8 @@ const STOP_FIELD = /^stopPlaceIds\[(\d+)\]$/;
 const TRANSLATION_FIELD =
   /^translations\.([a-z]{2})\.(slug|name|seoTitle|seoDescription|intro|included|excluded)(\[\d+\])?$/;
 
-function isBlankValue(value: unknown): boolean {
+/** Whether the value the api refused was missing or blank. */
+export function isBlankValue(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === 'string' && isBlank(value));
 }
 
@@ -461,20 +515,39 @@ function isTranslationPart(value: string): value is TranslationPart {
   return (TRANSLATION_PARTS as readonly string[]).includes(value);
 }
 
-function translationErrorOf(
-  locale: ContentLocale,
-  part: TranslationPart,
-  isLine: boolean,
-  rejectedValue: unknown,
-): RouteFieldError {
-  const at = (error: RouteErrorCode): RouteFieldError => ({
+/** The error of a price a 400 names by its place in the body, `prices[0].vnd`, or null for any other field. */
+export function priceErrorOf(field: string, sent: readonly RoutePrice[]): PriceFieldError | null {
+  const price = PRICE_FIELD.exec(field);
+  const vehicleType = price ? sent[Number(price[1])]?.vehicleType : undefined;
+  return vehicleType
+    ? { field: `prices.${vehicleType}`, locale: null, error: ROUTE_ERROR.priceOutOfRange }
+    : null;
+}
+
+/** The error of a text field a 400 names, `translations.vi.slug` or a line of a list, or null for any other field. */
+export function translationErrorOf({
+  field,
+  rejectedValue,
+}: ApiFieldError): TranslationFieldError | null {
+  const translation = TRANSLATION_FIELD.exec(field);
+  const locale = translation?.[1];
+  const part = translation?.[2];
+  if (
+    locale === undefined ||
+    part === undefined ||
+    !isContentLocale(locale) ||
+    !isTranslationPart(part)
+  )
+    return null;
+  const isLine = translation?.[3] !== undefined;
+  const at = (error: RouteErrorCode): TranslationFieldError => ({
     field: `translations.${locale}.${part}`,
     locale,
     error,
   });
   if (part === 'included' || part === 'excluded') {
     if (isLine) return at(ROUTE_ERROR.lineTooLong);
-    return typeof rejectedValue === 'number' ? at(ROUTE_ERROR.tooManyLines) : INVALID;
+    return typeof rejectedValue === 'number' ? at(ROUTE_ERROR.tooManyLines) : null;
   }
   if (part === 'intro') return at(ROUTE_ERROR.tooLong);
   if (isBlankValue(rejectedValue)) return at(REQUIRED_ERROR[part]);
@@ -526,29 +599,26 @@ function fieldErrorOf({ field, rejectedValue }: ApiFieldError, sent: RouteInput)
   if (field === 'stopPlaceIds')
     return typeof rejectedValue === 'number' ? general(field, ROUTE_ERROR.tooManyStops) : INVALID;
 
-  const price = PRICE_FIELD.exec(field);
-  if (price) {
-    // The api names a price by its place in the body: the car is that of the price sent there.
-    const vehicleType = sent.prices[Number(price[1])]?.vehicleType;
-    return vehicleType ? general(`prices.${vehicleType}`, ROUTE_ERROR.priceOutOfRange) : INVALID;
-  }
   const stop = STOP_FIELD.exec(field);
   if (stop)
     return general(
       `stopPlaceIds[${Number(stop[1])}]`,
       isBlankValue(rejectedValue) ? ROUTE_ERROR.stopRequired : ROUTE_ERROR.placeGone,
     );
-  const translation = TRANSLATION_FIELD.exec(field);
-  const locale = translation?.[1];
-  const part = translation?.[2];
-  if (
-    locale === undefined ||
-    part === undefined ||
-    !isContentLocale(locale) ||
-    !isTranslationPart(part)
-  )
-    return INVALID;
-  return translationErrorOf(locale, part, translation?.[3] !== undefined, rejectedValue);
+  return (
+    priceErrorOf(field, sent.prices) ?? translationErrorOf({ field, rejectedValue }) ?? INVALID
+  );
+}
+
+/** `errors` with only the first of each field; an error of no field stays. */
+export function onePerField<T extends { field: string | null }>(errors: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return errors.filter(({ field }) => {
+    if (field === null) return true;
+    if (seen.has(field)) return false;
+    seen.add(field);
+    return true;
+  });
 }
 
 /**
@@ -560,14 +630,7 @@ export function routeFieldErrorsOf(
   errors: readonly ApiFieldError[],
   sent: RouteInput,
 ): RouteFieldError[] {
-  const seen = new Set<RouteField>();
-  return errors.flatMap((error) => {
-    const found = fieldErrorOf(error, sent);
-    if (found.field === null) return [found];
-    if (seen.has(found.field)) return [];
-    seen.add(found.field);
-    return [found];
-  });
+  return onePerField(errors.map((error) => fieldErrorOf(error, sent)));
 }
 
 /** The error of a 409 ROUTE_SLUG_TAKEN: the slug of `locale` is that of another route (AC41). */
