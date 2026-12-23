@@ -967,8 +967,9 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
 }
 
 // From 900px the column of the pickup time is as wide as its field, and its error sits under the field in that column:
-// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26).
-for (const width of ONE_ROW_WIDTHS) {
+// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26). In the
+// grid of 2 × 2 the error keeps the split of the row too.
+for (const width of [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS]) {
   test.describe(`AC12 at ${width}px`, () => {
     test.use({ viewport: { width, height: DESKTOP.height } });
 
@@ -996,7 +997,7 @@ for (const width of ONE_ROW_WIDTHS) {
 // Bug PCAR-103: a long text of From ran under the swap button, and in Firefox it was cut with no ellipsis.
 const LONG_PLACE = 'Da Nang International Airport, international arrivals hall, door number 3';
 /** The swap button lies between From and To, side by side: in the 2 × 2 grid from 420px, in the one row from 900px. */
-const SIDE_BY_SIDE_WIDTHS = [420, 600, ...ONE_ROW_WIDTHS] as const;
+const SIDE_BY_SIDE_WIDTHS = [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS] as const;
 /**
  * Firefox 151 and 152 draw no ellipsis in an input at all: a bug of the browser, fixed in 153 for a placeholder and in
  * 154 and ESR 153 for a value (bugzilla.mozilla.org, 2045660 and 2047669). No CSS of the page brings it back there.
@@ -1050,6 +1051,23 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
 
           expect(from.x + from.width, `From at ${width}px`).toBeLessThanOrEqual(swap.x);
           expect(to.x, `To at ${width}px`).toBeGreaterThanOrEqual(swap.x + swap.width);
+
+          // From and To are as wide as each other, and the button sits on the line between them (USR-HOME01.24).
+          const [fromField, toField] = await bar.locator('.ld-search__field').evaluateAll((all) =>
+            all.slice(0, 2).map((field) => {
+              const { left, right, width: fieldWidth } = field.getBoundingClientRect();
+              return { left, right, width: fieldWidth };
+            }),
+          );
+          if (!fromField || !toField) throw new Error(`From or To is not drawn at ${width}px`);
+          expect(
+            Math.abs(fromField.width - toField.width),
+            `From and To at ${width}px`,
+          ).toBeLessThanOrEqual(1);
+          expect(
+            Math.abs(swap.x + swap.width / 2 - (fromField.right + toField.left) / 2),
+            `the swap at ${width}px`,
+          ).toBeLessThanOrEqual(1);
         }
       } finally {
         await browser.close();

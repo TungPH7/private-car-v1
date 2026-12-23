@@ -494,11 +494,13 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     },
   );
 
+  const twoByTwo = '@media (min-width: 420px) and (max-width: 899px)';
+
   it('lays the message bar out in one row from 900px, 2 × 2 from 420px and one column below', () => {
     expect(declarationsOf('.ld-search')?.get('grid-template-columns')).toBe('minmax(0, 1fr)');
-    expect(
-      declarationsOf('.ld-search', '@media (min-width: 420px)')?.get('grid-template-columns'),
-    ).toBe('repeat(2, minmax(0, 1fr))');
+    expect(declarationsOf('.ld-search', twoByTwo)?.get('grid-template-columns')).toBe(
+      'calc(50% - var(--space-1) / 2) minmax(0, 1fr) auto',
+    );
     expect(
       declarationsOf('.ld-search', '@media (min-width: 900px)')?.get('grid-template-columns'),
     ).toBe('minmax(0, 1fr) minmax(0, 1fr) auto auto auto');
@@ -521,6 +523,34 @@ describe('liquid glass and the message bar in components.css (PCAR-52)', () => {
     expect(
       declarationsOf('.ld-search__swap', '@media (min-width: 420px)')?.get('grid-column'),
     ).toBe('1 / 3');
+  });
+
+  // Bug PCAR-135: halves cut the pickup time in the grid of 2 × 2. Row 2 has its own split, Passengers as wide as its
+  // content, while From and To keep the halves of row 1, with the swap button on the line between them.
+  it('gives the pickup time the room Passengers leaves in row 2 from 420px to 899px, and halves to From and To', () => {
+    expect(
+      declarationsOf('.ld-search__swap + .ld-search__field', twoByTwo)?.get('grid-column'),
+    ).toBe('2 / 4');
+    expect(declarationsOf('.ld-search__cell', twoByTwo)?.get('grid-column')).toBe('1 / 3');
+    expect(declarationsOf('.ld-search__swap', twoByTwo)?.get('grid-column')).toBe('1 / 4');
+  });
+
+  it.each([
+    '@media (min-width: 420px) and (max-width: 599px)',
+    '@media (min-width: 900px) and (max-width: 1199px)',
+  ])('gives the room of the icons to the text of the fields in %s', (media) => {
+    expect(declarationsOf('.ld-search__icon', media)?.get('display')).toBe('none');
+  });
+
+  it('narrows the padding of Pickup time and Passengers from 420px to 479px, where Firefox still cut the time', () => {
+    const narrow = '@media (min-width: 420px) and (max-width: 479px)';
+    const pickup = declarationsOf('.ld-search__cell > .ld-search__field', narrow);
+
+    expect(pickup?.get('padding-left')).toBe('var(--space-2)');
+    expect(pickup?.get('padding-right')).toBe('0');
+    expect(
+      declarationsOf('.ld-search__cell + .ld-search__field', narrow)?.get('padding-inline'),
+    ).toBe('var(--space-1)');
   });
 
   // Bug PCAR-103: the text of From ran 2px under the button, which hid the end of a long name or its ellipsis.
