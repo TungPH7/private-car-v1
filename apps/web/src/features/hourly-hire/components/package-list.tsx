@@ -45,7 +45,7 @@ export function PackageList({ packages, vndPerUsd, className, children }: Packag
                 <ClockIcon />
                 {card.name}
               </h3>
-              <dl className="ld-package__cars">
+              <dl className={`ld-package__cars ${styles.cars}`}>
                 {/* USR-TRIP03.10 */}
                 {card.cars.map((car) => (
                   <div key={car.vehicleType} className="ld-package__car">

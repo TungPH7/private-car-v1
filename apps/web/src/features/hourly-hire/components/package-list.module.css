@@ -34,3 +34,15 @@
     gap: var(--space-6);
   }
 }
+
+/* Two columns of cards with two cars each are at their narrowest here: a price of seven digits, such as 1.300.000 ₫ in
+   26px, needs 8px less between the cars and 4px less inside each. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .cars {
+    gap: var(--space-2);
+  }
+
+  .cars > div {
+    padding: var(--space-3);
+  }
+}
