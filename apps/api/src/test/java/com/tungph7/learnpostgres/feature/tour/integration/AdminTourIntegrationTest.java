@@ -1,21 +1,42 @@
 package com.tungph7.learnpostgres.feature.tour.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,11 +46,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.tungph7.learnpostgres.AbstractContainerBaseTest;
+import com.tungph7.learnpostgres.LockTestSupport;
 import com.tungph7.learnpostgres.feature.auth.AuthFixtures;
 import com.tungph7.learnpostgres.feature.auth.domain.UserAccount;
 import com.tungph7.learnpostgres.feature.auth.repository.RefreshTokenRepository;
 import com.tungph7.learnpostgres.feature.auth.repository.UserAccountRepository;
 import com.tungph7.learnpostgres.feature.auth.service.TokenService;
+import com.tungph7.learnpostgres.feature.tour.service.AdminTourService;
+import com.tungph7.learnpostgres.infrastructure.web.RevalidationTag;
 import com.tungph7.learnpostgres.infrastructure.web.WebRevalidationClient;
 
 import tools.jackson.databind.JsonNode;
@@ -54,9 +78,11 @@ import tools.jackson.databind.ObjectMapper;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class AdminTourIntegrationTest extends AbstractContainerBaseTest {
 
   private static final String TOURS_PATH = "/api/v1/admin/tours";
+  private static final String ORDER_PATH = "/api/v1/admin/tour-order";
 
   private static final List<String> LOCALES = List.of("en", "vi", "ko", "zh", "ja", "fr");
 
@@ -81,6 +107,9 @@ class AdminTourIntegrationTest extends AbstractContainerBaseTest {
   @Autowired RefreshTokenRepository refreshTokens;
   @Autowired PasswordEncoder passwordEncoder;
   @Autowired TokenService tokenService;
+  @Autowired AdminTourService adminTours;
+  @Autowired DataSource dataSource;
+  @Autowired JdbcTemplate jdbcTemplate;
 
   @MockitoBean WebRevalidationClient webRevalidation;
 
@@ -255,11 +284,256 @@ class AdminTourIntegrationTest extends AbstractContainerBaseTest {
   }
 
   // ============================================================
+  // PUT /api/v1/admin/tour-order: 204
+  // ============================================================
+
+  @Test
+  void reorder_swappingTwoTours_savesTheNewOrderThatTheListGives() throws Exception {
+    List<String> order = swapped(DMZ, CITY_TOUR);
+
+    mockMvc
+        .perform(reorder(adminBearer, order))
+        .andExpect(status().isNoContent())
+        .andExpect(content().string(""));
+
+    assertThat(idsByPosition()).isEqualTo(order);
+    assertThat(ids(read(list(adminBearer)).get("tours"))).isEqualTo(order);
+  }
+
+  @Test
+  void reorder_givesThePublicListTheNewOrder() throws Exception {
+    mockMvc
+        .perform(reorder(adminBearer, swapped(DMZ, CITY_TOUR)))
+        .andExpect(status().isNoContent());
+
+    JsonNode body = read(get("/api/v1/tours").param("locale", "en"));
+    assertThat(ids(body.get("tours")))
+        .containsSubsequence(CITY_TOUR.toString(), DMZ.toString())
+        .doesNotContain(HIDDEN.toString());
+  }
+
+  @Test
+  void reorder_recordsTheAdmin_andKeepsTheVersionThatAnOpenFormHolds() throws Exception {
+    mockMvc
+        .perform(reorder(adminBearer, swapped(DMZ, CITY_TOUR)))
+        .andExpect(status().isNoContent());
+
+    for (UUID tour : List.of(DMZ, CITY_TOUR)) {
+      assertThat(updatedBy(tour)).isEqualTo(admin.getId().toString());
+      assertThat(version(tour)).isZero();
+    }
+  }
+
+  @Test
+  void reorder_asksTheWebToRevalidateTheRoutesTagAfterTheCommit() throws Exception {
+    mockMvc.perform(reorder(adminBearer, swapped(DMZ, HIDDEN))).andExpect(status().isNoContent());
+
+    verify(webRevalidation, times(1)).revalidate(RevalidationTag.ROUTES);
+  }
+
+  @Test
+  void reorder_logsTheAccountAndTheIds_withoutAnyText(CapturedOutput output) throws Exception {
+    mockMvc
+        .perform(reorder(adminBearer, swapped(DMZ, CITY_TOUR)))
+        .andExpect(status().isNoContent());
+
+    assertThat(output.getOut().lines().filter(line -> line.contains("Tour order")))
+        .singleElement()
+        .asString()
+        .contains(admin.getId().toString(), DMZ.toString(), CITY_TOUR.toString())
+        .doesNotContain("Hue");
+  }
+
+  @Test
+  void reorder_inTheSameOrder_changesNothingAndDoesNotAskTheWeb() throws Exception {
+    List<Integer> positions = positions();
+
+    mockMvc.perform(reorder(adminBearer, idsByPosition())).andExpect(status().isNoContent());
+
+    assertThat(positions()).isEqualTo(positions);
+    assertThat(updatedBy(DMZ)).isEqualTo("system");
+    verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
+  }
+
+  @Test
+  void reorder_rolledBack_neitherSavesNorAsksTheWeb() {
+    List<String> before = idsByPosition();
+    List<UUID> order = reversed().stream().map(UUID::fromString).toList();
+
+    new TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status -> {
+              adminTours.reorder(admin.getId(), order);
+              status.setRollbackOnly();
+            });
+
+    assertThat(idsByPosition()).isEqualTo(before);
+    verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
+  }
+
+  /**
+   * Hai tab lưu cùng lúc: tab kia đổi chỗ hai tour và commit khi lần lưu này đang chờ khóa. Lần lưu
+   * này gửi đúng thứ tự cũ, nên phải so với thứ tự mà tab kia vừa lưu, không với thứ tự nó thấy
+   * trước khi chờ: lần lưu sau thắng.
+   */
+  @Test
+  void reorder_whileAnotherSaveMovesTheTours_savesItsOwnOrderAfterIt() throws Exception {
+    List<String> order = idsByPosition();
+    List<UUID> tourIds = order.stream().map(UUID::fromString).toList();
+
+    CompletableFuture<Void> waiting;
+    try (Connection other =
+        LockTestSupport.holdRowLock(
+            dataSource,
+            """
+            UPDATE app.tours r
+            SET position = o.position
+            FROM app.tours o
+            WHERE r.id IN (?, ?) AND o.id IN (?, ?) AND o.id <> r.id
+            RETURNING r.id
+            """,
+            DMZ,
+            CITY_TOUR,
+            DMZ,
+            CITY_TOUR)) {
+      waiting = CompletableFuture.runAsync(() -> adminTours.reorder(admin.getId(), tourIds));
+      LockTestSupport.awaitLockWaiters(jdbcTemplate, 1);
+      other.commit();
+      waiting.get(LockTestSupport.WAIT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    assertThat(idsByPosition()).isEqualTo(order);
+    verify(webRevalidation, times(1)).revalidate(RevalidationTag.ROUTES);
+  }
+
+  // ============================================================
+  // PUT /api/v1/admin/tour-order: 409, 400
+  // ============================================================
+
+  @Test
+  void reorder_withoutATourOfTheDatabase_givesTourOrderStaleAndChangesNothing() throws Exception {
+    List<String> order = swapped(DMZ, CITY_TOUR);
+    order.remove(HIDDEN.toString());
+
+    expectProblemAndNothingChanged(reorder(adminBearer, order), 409, "TOUR_ORDER_STALE");
+  }
+
+  @Test
+  void reorder_withATourThatIsNotInTheDatabase_givesTourOrderStaleAndChangesNothing()
+      throws Exception {
+    List<String> order = swapped(DMZ, CITY_TOUR);
+    order.add("01970000-0000-7000-8000-00000000c2ff");
+
+    expectProblemAndNothingChanged(reorder(adminBearer, order), 409, "TOUR_ORDER_STALE");
+  }
+
+  @Test
+  void reorder_withATourTwice_givesValidationFailedOnTourIdsAndChangesNothing() throws Exception {
+    List<String> order = swapped(DMZ, CITY_TOUR);
+    order.add(HIDDEN.toString());
+
+    expectProblemAndNothingChanged(reorder(adminBearer, order), 400, "VALIDATION_FAILED");
+    mockMvc
+        .perform(reorder(adminBearer, order))
+        .andExpect(jsonPath("$.errors[0].field").value("tourIds"));
+  }
+
+  @ParameterizedTest(name = "{0} gives VALIDATION_FAILED")
+  @MethodSource("bodiesWithoutEveryId")
+  void reorder_withoutEveryId_givesValidationFailedAndChangesNothing(String body) throws Exception {
+    expectProblemAndNothingChanged(reorderWith(body), 400, "VALIDATION_FAILED");
+  }
+
+  static Stream<String> bodiesWithoutEveryId() {
+    return Stream.of("{}", "{\"tourIds\":null}", "{\"tourIds\":[null]}");
+  }
+
+  @Test
+  void reorder_withATourIdThatIsNotAUuid_givesABadRequest() throws Exception {
+    mockMvc
+        .perform(reorderWith("{\"tourIds\":[\"not-a-uuid\"]}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+  }
+
+  // ============================================================
+  // AC18: 401, 403 với một body lưu được, và không gì đổi
+  // ============================================================
+
+  @Test
+  void ac18_reorderWithoutAToken_givesUnauthenticatedAndChangesNothing() throws Exception {
+    expectProblemAndNothingChanged(reorder(null, reversed()), 401, "UNAUTHENTICATED");
+  }
+
+  @Test
+  void ac18_reorderWithoutThePermission_givesAccessDeniedAndChangesNothing() throws Exception {
+    expectProblemAndNothingChanged(reorder(customerBearer, reversed()), 403, "ACCESS_DENIED");
+  }
+
+  @Test
+  void ac18_listWithoutATokenOrThePermission_isClosed() throws Exception {
+    expectProblemAndNothingChanged(list(null), 401, "UNAUTHENTICATED");
+    expectProblemAndNothingChanged(list(customerBearer), 403, "ACCESS_DENIED");
+  }
+
+  @Test
+  void apiDocs_declareTheStatusesOfBothOperations() throws Exception {
+    JsonNode paths = read(get("/v3/api-docs")).get("paths");
+
+    assertThat(paths.get(TOURS_PATH).get("get").get("responses").propertyNames())
+        .contains("200", "401", "403");
+    assertThat(paths.get(ORDER_PATH).get("put").get("responses").propertyNames())
+        .contains("204", "400", "401", "403", "409");
+  }
+
+  // ============================================================
   // Helpers
   // ============================================================
 
   private MockHttpServletRequestBuilder list(String authorization) {
     return withAuthorization(get(TOURS_PATH), authorization);
+  }
+
+  private MockHttpServletRequestBuilder reorder(String authorization, List<String> tourIds) {
+    String body =
+        tourIds.stream()
+            .map(id -> "\"" + id + "\"")
+            .collect(Collectors.joining(",", "{\"tourIds\":[", "]}"));
+    return withAuthorization(
+        put(ORDER_PATH).contentType(MediaType.APPLICATION_JSON).content(body), authorization);
+  }
+
+  private MockHttpServletRequestBuilder reorderWith(String body) {
+    return withAuthorization(
+        put(ORDER_PATH).contentType(MediaType.APPLICATION_JSON).content(body), adminBearer);
+  }
+
+  /** Mọi tour theo thứ tự đang lưu, với hai tour đổi chỗ cho nhau. */
+  private List<String> swapped(UUID first, UUID second) {
+    List<String> order = new ArrayList<>(idsByPosition());
+    Collections.swap(order, order.indexOf(first.toString()), order.indexOf(second.toString()));
+    return order;
+  }
+
+  private List<String> reversed() {
+    List<String> order = new ArrayList<>(idsByPosition());
+    Collections.reverse(order);
+    return order;
+  }
+
+  private void expectProblemAndNothingChanged(
+      MockHttpServletRequestBuilder request, int status, String code) throws Exception {
+    List<Integer> positions = positions();
+
+    mockMvc
+        .perform(request)
+        .andExpect(status().is(status))
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.status").value(status))
+        .andExpect(jsonPath("$.code").value(code));
+
+    assertThat(positions()).isEqualTo(positions);
+    verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
   }
 
   private static MockHttpServletRequestBuilder withAuthorization(
@@ -332,6 +606,25 @@ class AdminTourIntegrationTest extends AbstractContainerBaseTest {
   /** Mọi tour trong DB, kể cả tour của test khác, theo {@code position}. */
   private List<String> idsByPosition() {
     return jdbc.sql("SELECT id::text FROM app.tours ORDER BY position").query(String.class).list();
+  }
+
+  /** {@code position} của mọi tour, theo id. */
+  private List<Integer> positions() {
+    return jdbc.sql("SELECT position FROM app.tours ORDER BY id").query(Integer.class).list();
+  }
+
+  private String updatedBy(UUID tour) {
+    return jdbc.sql("SELECT updated_by FROM app.tours WHERE id = :id")
+        .param("id", tour)
+        .query(String.class)
+        .single();
+  }
+
+  private long version(UUID tour) {
+    return jdbc.sql("SELECT version FROM app.tours WHERE id = :id")
+        .param("id", tour)
+        .query(Long.class)
+        .single();
   }
 
   private int position(UUID tour) {

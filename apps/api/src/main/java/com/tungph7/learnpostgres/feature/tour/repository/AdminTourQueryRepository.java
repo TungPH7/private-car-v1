@@ -17,8 +17,8 @@ import com.tungph7.learnpostgres.feature.route.dto.PublicRouteListResponse.Route
 import com.tungph7.learnpostgres.feature.tour.dto.AdminTourListResponse.AdminTourListItem;
 
 /**
- * Danh sách tour cho admin (V23), bằng SQL, không nạp entity (API Contract "Tour của admin" của
- * plan PCAR-104), theo mẫu {@code AdminRouteQueryRepository}. Khác {@link
+ * Danh sách và thứ tự tour cho admin (V23), bằng SQL, không nạp entity (API Contract "Tour của
+ * admin" của plan PCAR-104), theo mẫu {@code AdminRouteQueryRepository}. Khác {@link
  * PublicTourQueryRepository}: gồm tour Ẩn, tour chưa có giá và bản Nháp, vì admin cần thấy mọi
  * tour.
  */
@@ -68,6 +68,40 @@ public class AdminTourQueryRepository {
                   row.coverImage());
             })
         .toList();
+  }
+
+  /**
+   * Khóa mọi tour tới hết transaction, rồi đọc id của chúng theo {@code position}: hai lần đổi thứ
+   * tự cùng lúc chạy lần lượt, và lần sau so với thứ tự mà lần trước đã lưu.
+   *
+   * <p>Hai câu lệnh: {@code ORDER BY position FOR UPDATE} xếp dòng trước khi chờ khóa, nên sau khi
+   * chờ nó trả thứ tự cũ. Câu đọc riêng thấy dữ liệu đã commit (READ COMMITTED).
+   */
+  public List<UUID> lockTourIds() {
+    jdbc.sql("SELECT id FROM app.tours ORDER BY id FOR UPDATE").query(UUID.class).list();
+    return jdbc.sql("SELECT id FROM app.tours ORDER BY position").query(UUID.class).list();
+  }
+
+  /**
+   * Đặt {@code position} của mỗi tour theo chỗ của nó trong {@code tourIds}, từ 1, trong một câu
+   * lệnh: UNIQUE {@code DEFERRABLE INITIALLY DEFERRED} của {@code position} chỉ được kiểm lúc
+   * commit, nên hai tour đổi chỗ cho nhau không vướng nhau giữa chừng. Chỉ ghi tour đổi chỗ; {@code
+   * version} giữ nguyên, nên form sửa tour đang mở vẫn lưu được.
+   *
+   * @param tourIds mọi tour của {@link #lockTourIds()}, mỗi tour một lần, ít nhất một
+   * @param updatedBy tài khoản đổi thứ tự, cho cột {@code updated_by}
+   */
+  public void reorder(List<UUID> tourIds, String updatedBy) {
+    jdbc.sql(
+            """
+            UPDATE app.tours r
+            SET position = o.ord, updated_by = :updatedBy
+            FROM unnest(ARRAY[:ids]::uuid[]) WITH ORDINALITY AS o(id, ord)
+            WHERE r.id = o.id AND r.position <> o.ord
+            """)
+        .param("ids", tourIds)
+        .param("updatedBy", updatedBy)
+        .update();
   }
 
   /**
