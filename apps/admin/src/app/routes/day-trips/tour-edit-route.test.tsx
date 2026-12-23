@@ -450,6 +450,26 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
     );
   });
 
+  it('NFR9 names the bound of each text that is too long', async () => {
+    const bodies = captureCreate();
+    const result = await renderNew();
+    await fillGeneral(result);
+    await addLine(result);
+    await result.user.click(screen.getByRole('button', { name: 'Free text' }));
+    fill(FIELD.name, 'n'.repeat(121), panel());
+    fill(FIELD.included, Array.from({ length: 31 }, () => 'Fuel').join('\n'), panel());
+    fill('Line 1', 'l'.repeat(121), panel());
+
+    await save(result);
+
+    expect(await summaryLines()).toEqual([
+      'English, Day trip name (the H1 of the page): At most 120 characters.',
+      'English, Included in the price: At most 30 lines.',
+      'English, Line 1: At most 120 characters.',
+    ]);
+    expect(bodies).toHaveLength(0);
+  });
+
   it('asks to choose the cover again when the api no longer has it (400 on coverImageId)', async () => {
     answerCreate(() => validationFailed({ coverImageId: UPLOADED_IMAGE.id }));
     const result = await renderNew();
