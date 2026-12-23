@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/routes';
 import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
 import {
+  CITY_TOUR_ID,
   DA_NANG_AIRPORT_ID,
   EXCHANGE_RATE_ADMIN_PROFILE,
   PLACE_ADMIN_PROFILE,
@@ -12,7 +13,7 @@ import {
   TOUR_ADMIN_PROFILE,
 } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
-import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
+import { act, renderWithRouter, screen, waitFor, within } from '@/testing/render';
 import { testI18n } from '@/testing/test-i18n';
 
 // The route table of the admin: `/` opens the Holiday theme page (ADM-SET01), the sign-in page stands alone
@@ -313,6 +314,29 @@ describe('routes of the admin', () => {
         'aria-current',
         'page',
       );
+    });
+
+    it('AC15 opens the form of a new tour from "Add day trip", and that of a saved tour at its own URL', async () => {
+      signedIn();
+      managesTours();
+
+      const { router } = renderAt('/day-trips');
+      expect(await screen.findByRole('link', { name: 'Add day trip' })).toHaveAttribute(
+        'href',
+        '/day-trips/new',
+      );
+      await act(() => router.navigate('/day-trips/new'));
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Add day trip' }),
+      ).toBeInTheDocument();
+      await act(() => router.navigate(`/day-trips/${CITY_TOUR_ID}`));
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Edit day trip: Hue City Tour – 3 Sites',
+        }),
+      ).toBeInTheDocument();
     });
 
     it('AC18 sends an account that does not manage the tours to the No access page', async () => {

@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Icon } from '@/components/icon/icon';
 import { CONTENT_LOCALE_NAMES } from '@/config/content-locales';
+import { paths } from '@/config/paths';
 import { VEHICLE_TYPES } from '@/features/routes/api/routes';
 import { type AdminTourListItem } from '@/features/tours/api/tours';
 import { tourNameOf } from '@/features/tours/model/tour-name';
@@ -24,8 +26,7 @@ interface TourRowProps {
 }
 
 // ADM-TRIP01.6–.11: Up and Down, the cover, the name with the departure city and the duration under it, the price of
-// each car, Visible or Hidden, and the published languages. The name becomes the link to the form of the tour once that
-// form exists (ADM-TRIP02, PCAR-124); until then it is text, not a link to a page that is not there.
+// each car, Visible or Hidden, and the published languages. Only the name is a link, to the form of the tour (ADM-TRIP02).
 export function TourRow({ tour, isFirst, isLast, onMove }: TourRowProps) {
   const { t } = useTranslation(NS);
   const { locale } = useLocale();
@@ -67,12 +68,13 @@ export function TourRow({ tour, isFirst, isLast, onMove }: TourRowProps) {
           </span>
         )}
         <span className={styles['names']}>
-          <span
+          <Link
             className="rows__title"
+            to={paths.dayTrip.getHref(tour.id)}
             lang={name && name.language !== locale ? name.language : undefined}
           >
             {label}
-          </span>
+          </Link>
           <span className="rows__meta">
             {t('tour.summary', {
               place: tour.startPlace[locale],

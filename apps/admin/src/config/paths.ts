@@ -41,6 +41,12 @@ export const paths = {
     path: '/day-trips',
     getHref: () => '/day-trips',
   },
+  /** The form of one tour (ADM-TRIP02); `new` as the id is the empty form of a new tour. */
+  dayTrip: {
+    path: '/day-trips/:tourId',
+    newId: 'new',
+    getHref: (tourId: string) => `/day-trips/${encodeURIComponent(tourId)}`,
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',

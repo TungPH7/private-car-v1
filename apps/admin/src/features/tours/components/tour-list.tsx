@@ -19,7 +19,7 @@ const SKELETON_ROWS = [1, 2, 3] as const;
 // The tour list of the Day trips page (ADM-TRIP01.5–.13): a card with one row per tour, hidden ones included, in the
 // order of the web; Up and Down on each row, and "Save order" once the order differs from the saved one. Below 761px
 // the save status line (ADM-TRIP01.2) shows under the list; from 761px it is in the top bar. use-tour-list.ts holds
-// the logic. "Thêm tour" of .13 comes with the form it opens (ADM-TRIP02, PCAR-124).
+// the logic.
 export function TourList() {
   const { t } = useTranslation(NS);
   const { locale } = useLocale();
@@ -41,6 +41,10 @@ export function TourList() {
               {t('empty.title')}
             </h2>
             <p className="card__desc">{t('empty.description')}</p>
+            <Link className="btn btn--primary" to={paths.dayTrip.getHref(paths.dayTrip.newId)}>
+              <Icon name="plus" className="btn__icon" />
+              {t('add')}
+            </Link>
             <Link to={paths.places.getHref()}>{t('empty.addPlace')}</Link>
           </div>
         ) : (

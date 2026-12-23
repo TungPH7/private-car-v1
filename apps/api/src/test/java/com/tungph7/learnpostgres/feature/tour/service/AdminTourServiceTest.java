@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import com.tungph7.learnpostgres.common.error.BadRequestException;
 import com.tungph7.learnpostgres.common.error.BusinessException;
@@ -94,6 +96,41 @@ class AdminTourServiceTest {
             });
     verify(repository, never()).lockTourIds();
     expectNothingSaved();
+  }
+
+  // ============================================================
+  // create, update: lần lưu đua nhau bị UNIQUE (locale, slug) chặn
+  // ============================================================
+
+  @Test
+  void takenSlug_readsTheLanguageAndTheSlugFromTheDetailOfPostgres() {
+    var taken =
+        AdminTourService.takenSlug(
+            violation(
+                "ERROR: duplicate key value violates unique constraint"
+                    + " \"tour_translations_locale_slug_unique\"\n"
+                    + "  Detail: Key (locale, slug)=(vi, tham-quan-hue) already exists."));
+
+    assertThat(taken).isPresent();
+    assertThat(taken.get().getCode()).isEqualTo(ErrorCode.TOUR_SLUG_TAKEN);
+    assertThat(taken.get().getProperties())
+        .containsEntry("locale", "vi")
+        .containsEntry("slug", "tham-quan-hue");
+  }
+
+  @Test
+  void takenSlug_ofAnotherConstraint_orWithoutAMessage_isEmpty() {
+    var otherConstraint =
+        violation(
+            "ERROR: duplicate key value violates unique constraint \"tours_position_unique\"");
+
+    assertThat(AdminTourService.takenSlug(otherConstraint)).isEmpty();
+    assertThat(AdminTourService.takenSlug(new DataIntegrityViolationException(null))).isEmpty();
+  }
+
+  private static DataIntegrityViolationException violation(String postgresMessage) {
+    return new DataIntegrityViolationException(
+        "could not execute statement", new SQLException(postgresMessage, "23505"));
   }
 
   private void expectTourOrderStale(List<UUID> tourIds) {

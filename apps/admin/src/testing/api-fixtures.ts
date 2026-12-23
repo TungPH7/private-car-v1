@@ -376,7 +376,7 @@ export const AIRPORT_ROUTE = {
 };
 
 /**
- * The AdminRoute the api answers a POST or PUT with: the body it was sent, saved as `id`, with the cover of its
+ * The AdminRoute, or the AdminTour, the api answers a POST or PUT with: the body it was sent, saved as `id`, with the cover of its
  * `coverImageId` as the key of UPLOADED_IMAGE and each translation published when it is Published.
  */
 export function savedRoute<
@@ -473,4 +473,54 @@ export const ADMIN_TOURS = {
       coverImage: null,
     },
   ],
+};
+
+export const CITY_TOUR_ID = '01970000-0000-7000-8000-000000000501';
+
+/**
+ * `GET /api/v1/admin/tours/{tourId}` (API Contract "Tour của admin") of the Hue city tour: visible, 8 hours, both
+ * prices, no cover; a free text line at 08:00, Hai Van Pass at 08:30, then a free text line with no time; Published in
+ * English, a Vietnamese Draft with a name and the text of the first line only, the other languages empty. It starts from
+ * Hoi An, a place of ADMIN_PLACES, as Hue is not there.
+ */
+export const CITY_TOUR = {
+  id: CITY_TOUR_ID,
+  position: 1,
+  startPlaceId: HOI_AN_ID,
+  durationMinutes: 480,
+  prices: [
+    { vehicleType: 'seat-4', vnd: 700000 },
+    { vehicleType: 'seat-7', vnd: 800000 },
+  ],
+  isVisible: true,
+  coverImage: null,
+  itinerary: [
+    {
+      kind: 'TEXT',
+      time: '08:00',
+      texts: { en: 'Pick-up at your hotel', vi: 'Đón tại khách sạn' },
+    },
+    { kind: 'PLACE', time: '08:30', placeId: HAI_VAN_ID },
+    { kind: 'TEXT', time: null, texts: { en: 'Lunch' } },
+  ],
+  translations: {
+    en: {
+      status: 'PUBLISHED',
+      slug: 'hue-city-tour-3-sites',
+      name: 'Hue City Tour – 3 Sites',
+      seoTitle: 'Hue City Tour by Private Car',
+      seoDescription: 'Hue City Tour by private car: three sites in one day.',
+      intro: 'Three sites in one day.',
+      included: ['Private car and driver', 'Fuel and tolls'],
+      excluded: ['Entrance tickets'],
+      publishedAt: '2026-12-10T03:00:00Z',
+    },
+    vi: { ...EMPTY_ROUTE_TRANSLATION, name: 'Huế City Tour – 3 Điểm' },
+    ko: EMPTY_ROUTE_TRANSLATION,
+    zh: EMPTY_ROUTE_TRANSLATION,
+    ja: EMPTY_ROUTE_TRANSLATION,
+    fr: EMPTY_ROUTE_TRANSLATION,
+  },
+  version: 7,
+  updatedAt: '2026-12-16T03:42:00Z',
 };

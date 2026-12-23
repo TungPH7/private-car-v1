@@ -196,6 +196,9 @@ public enum ErrorCode {
   // PUT /api/v1/admin/tour-order: tập tour của body khác tập trong DB, như khi một tour vừa được
   // thêm ở tab khác. Không gì đổi; admin tải lại danh sách rồi đổi thứ tự lại.
   TOUR_ORDER_STALE(HttpStatus.CONFLICT, "Tour order is stale"),
+  // POST, PUT /api/v1/admin/tours: như ROUTE_SLUG_TAKEN, với tour. Body có locale và slug. Không gì
+  // được lưu.
+  TOUR_SLUG_TAKEN(HttpStatus.CONFLICT, "Tour slug already in use"),
 
   // ==== PCAR-52 Địa điểm của admin ==================================
   // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
