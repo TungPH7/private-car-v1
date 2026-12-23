@@ -23,7 +23,10 @@ export const API_ENDPOINTS = {
   adminRoutes: '/v1/admin/routes',
   /** PUT: the order of every route on the web → 204; needs route:manage. */
   routeOrder: '/v1/admin/route-order',
-  /** GET: every tour, hidden ones included, by position; needs tour:manage (API Contract "Tour của admin"). */
+  /**
+   * GET: every tour, hidden ones included, by position; POST: adds a tour → 201. Needs tour:manage (API Contract
+   * "Tour của admin").
+   */
   adminTours: '/v1/admin/tours',
   /** PUT: the order of every tour on the web → 204; needs tour:manage. */
   tourOrder: '/v1/admin/tour-order',
@@ -38,6 +41,11 @@ export const API_ENDPOINTS = {
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */
 export function adminRoutePath(routeId: string): string {
   return `${API_ENDPOINTS.adminRoutes}/${encodeURIComponent(routeId)}`;
+}
+
+/** GET: one tour of the admin, its itinerary and its 6 translations included; PUT: saves it, with the version the form read. Needs tour:manage. */
+export function adminTourPath(tourId: string): string {
+  return `${API_ENDPOINTS.adminTours}/${encodeURIComponent(tourId)}`;
 }
 
 /** GET: one place of the admin; PUT: saves it, with the version the form read; DELETE: deletes it. Needs place:manage. */

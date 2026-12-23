@@ -92,12 +92,14 @@ function localized<T extends z.ZodType>(schema: T) {
   return z.object({ en: schema, vi: schema, ko: schema, zh: schema, ja: schema, fr: schema });
 }
 
-const routePriceSchema = z.object({
+/** A price as the api sends it; a tour has the same (PCAR-104). */
+export const routePriceSchema = z.object({
   vehicleType: z.enum(VEHICLE_TYPES),
   vnd: z.number().int(),
 });
 
-const adminRouteTranslationSchema = z.object({
+/** A translation as the form reads it; a tour has the same (PCAR-104). */
+export const adminRouteTranslationSchema = z.object({
   status: z.enum([TRANSLATION_STATUS.draft, TRANSLATION_STATUS.published]),
   slug: z.string().nullable(),
   name: z.string().nullable(),

@@ -5,19 +5,27 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ADMIN_TOURS } from '@/testing/api-fixtures';
+import { ADMIN_TOURS, CITY_TOUR, CITY_TOUR_ID, HAI_VAN_ID } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { createTestQueryClient } from '@/testing/render';
 
 import {
   adminToursKeys,
+  createTour,
+  getAdminTour,
   getAdminTours,
+  isTourConflict,
   isTourOrderStale,
   saveTourOrder,
+  type TourInput,
+  tourSlugTakenOf,
+  updateTour,
+  useSaveTour,
   useSaveTourOrder,
 } from './tours';
 
-// The tours of the admin (API Contract "Tour của admin" of docs/specs/PCAR-104/plan.md): the list and its order.
+// The tours of the admin (API Contract "Tour của admin" of docs/specs/PCAR-104/plan.md): the list and its order, and one
+// tour as its form reads and saves it.
 
 const [HUE_CITY, BA_NA_HILLS, DRAFT] = ADMIN_TOURS.tours.map((tour) => tour.id) as [
   string,
@@ -144,5 +152,151 @@ describe('useSaveTourOrder', () => {
       status: 403,
     });
     expect(queryClient.getQueryData(adminToursKeys.all)).toEqual(tours);
+  });
+});
+
+/** The body of POST and PUT for CITY_TOUR, as the form sends it: publishedAt is of the api only. */
+function cityTourInput(): TourInput {
+  const { startPlaceId, durationMinutes, prices, isVisible, itinerary } = CITY_TOUR;
+  const translations = Object.fromEntries(
+    Object.entries(CITY_TOUR.translations).map(([locale, translation]) => [
+      locale,
+      Object.fromEntries(Object.entries(translation).filter(([name]) => name !== 'publishedAt')),
+    ]),
+  );
+  return {
+    startPlaceId,
+    durationMinutes,
+    prices,
+    isVisible,
+    coverImageId: null,
+    itinerary,
+    translations,
+  } as unknown as TourInput;
+}
+
+describe('getAdminTour', () => {
+  it('reads one tour of GET /api/v1/admin/tours/{tourId}, its itinerary, its 6 translations and its version', async () => {
+    const tour = await getAdminTour(CITY_TOUR_ID);
+
+    expect(tour).toMatchObject({
+      id: CITY_TOUR_ID,
+      durationMinutes: 480,
+      isVisible: true,
+      version: 7,
+    });
+    expect(tour.itinerary).toEqual([
+      {
+        kind: 'TEXT',
+        time: '08:00',
+        texts: { en: 'Pick-up at your hotel', vi: 'Đón tại khách sạn' },
+      },
+      { kind: 'PLACE', time: '08:30', placeId: HAI_VAN_ID },
+      { kind: 'TEXT', time: null, texts: { en: 'Lunch' } },
+    ]);
+    expect(Object.keys(tour.translations)).toEqual(['en', 'vi', 'ko', 'zh', 'ja', 'fr']);
+  });
+
+  it('rejects an answer that is not a tour', async () => {
+    server.use(
+      http.get(`*/v1/admin/tours/${CITY_TOUR_ID}`, () =>
+        HttpResponse.json({ ...CITY_TOUR, itinerary: [{ kind: 'PLACE', time: null }] }),
+      ),
+    );
+
+    await expect(getAdminTour(CITY_TOUR_ID)).rejects.toMatchObject({ kind: 'validation' });
+  });
+});
+
+describe('createTour and updateTour', () => {
+  it('AC15 sends the tour and its 6 translations to POST /api/v1/admin/tours', async () => {
+    const sent = vi.fn<(body: unknown) => void>();
+    server.use(
+      http.post('*/v1/admin/tours', async ({ request }) => {
+        sent(await request.json());
+        return HttpResponse.json({ ...CITY_TOUR, version: 0 }, { status: 201 });
+      }),
+    );
+
+    const tour = await createTour(cityTourInput());
+
+    expect(sent).toHaveBeenCalledWith(cityTourInput());
+    expect(tour.version).toBe(0);
+  });
+
+  it('sends the version the form read to PUT /api/v1/admin/tours/{tourId}', async () => {
+    const sent = vi.fn<(body: unknown) => void>();
+    server.use(
+      http.put('*/v1/admin/tours/:tourId', async ({ request, params }) => {
+        sent({ id: params['tourId'], body: await request.json() });
+        // A save may raise the version by more than 1.
+        return HttpResponse.json({ ...CITY_TOUR, version: 9 });
+      }),
+    );
+
+    const tour = await updateTour(CITY_TOUR_ID, { ...cityTourInput(), version: 7 });
+
+    expect(sent).toHaveBeenCalledWith({
+      id: CITY_TOUR_ID,
+      body: { ...cityTourInput(), version: 7 },
+    });
+    expect(tour.version).toBe(9);
+  });
+
+  it('tells a tour saved elsewhere, 409 OPTIMISTIC_LOCK_CONFLICT, from a slug taken, 409 TOUR_SLUG_TAKEN', async () => {
+    server.use(
+      http.put('*/v1/admin/tours/:tourId', () =>
+        HttpResponse.json({ status: 409, code: 'OPTIMISTIC_LOCK_CONFLICT' }, { status: 409 }),
+      ),
+      http.post('*/v1/admin/tours', () =>
+        HttpResponse.json(
+          { status: 409, code: 'TOUR_SLUG_TAKEN', locale: 'vi', slug: 'hue-city-tour-3-diem' },
+          { status: 409 },
+        ),
+      ),
+    );
+
+    const conflict: unknown = await updateTour(CITY_TOUR_ID, {
+      ...cityTourInput(),
+      version: 6,
+    }).catch((caught: unknown) => caught);
+    const taken: unknown = await createTour(cityTourInput()).catch((caught: unknown) => caught);
+
+    expect(isTourConflict(conflict)).toBe(true);
+    expect(tourSlugTakenOf(conflict)).toBeNull();
+    expect(isTourConflict(taken)).toBe(false);
+    expect(tourSlugTakenOf(taken)).toEqual({ locale: 'vi', slug: 'hue-city-tour-3-diem' });
+    expect(tourSlugTakenOf(new Error('offline'))).toBeNull();
+  });
+});
+
+describe('useSaveTour', () => {
+  it('adds a new tour, caches it as the api returned it, and reloads the list', async () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(adminToursKeys.all, await getAdminTours());
+    const { result } = renderHook(() => useSaveTour(), { wrapper: wrapperWith(queryClient) });
+
+    const saved = await result.current.mutateAsync({
+      tourId: null,
+      input: cityTourInput(),
+      version: 0,
+    });
+
+    expect(queryClient.getQueryData(adminToursKeys.detail(saved.id))).toEqual(saved);
+    expect(queryClient.getQueryState(adminToursKeys.all)?.isInvalidated).toBe(true);
+  });
+
+  it('saves a tour with the version the form read', async () => {
+    const queryClient = createTestQueryClient();
+    const { result } = renderHook(() => useSaveTour(), { wrapper: wrapperWith(queryClient) });
+
+    const saved = await result.current.mutateAsync({
+      tourId: CITY_TOUR_ID,
+      input: cityTourInput(),
+      version: 7,
+    });
+
+    expect(saved).toMatchObject({ id: CITY_TOUR_ID, version: 8 });
+    expect(queryClient.getQueryData(adminToursKeys.detail(CITY_TOUR_ID))).toEqual(saved);
   });
 });
