@@ -109,6 +109,17 @@ export const routes: RouteObject[] = [
                           return { Component: TourListRoute };
                         },
                       },
+                      {
+                        // One route for /day-trips/new and /day-trips/:tourId, so the page stays mounted when a new
+                        // tour, once saved, moves to its own URL.
+                        path: paths.dayTrip.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { TourEditRoute } =
+                            await import('@/app/routes/day-trips/tour-edit-route');
+                          return { Component: TourEditRoute };
+                        },
+                      },
                     ],
                   },
                   {

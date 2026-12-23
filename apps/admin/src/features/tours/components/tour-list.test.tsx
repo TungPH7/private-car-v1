@@ -64,6 +64,15 @@ describe('TourList', () => {
     expect(tourNames()).toEqual([HUE_CITY, BA_NA_HILLS, DRAFT]);
   });
 
+  it('AC15 opens the form of a tour from its name', async () => {
+    await renderList();
+
+    expect(within(row(HUE_CITY)).getByRole('link', { name: HUE_CITY })).toHaveAttribute(
+      'href',
+      '/day-trips/01970000-0000-7000-8000-000000000501',
+    );
+  });
+
   it('AC14 writes the departure city, then the duration, under the name of each tour', async () => {
     await renderList();
 
@@ -203,7 +212,7 @@ describe('TourList', () => {
     expect(await screen.findByText('No access page')).toBeInTheDocument();
   });
 
-  it('shows "No day trips yet" in place of the list when there is no tour, with a way to the places', async () => {
+  it('shows "No day trips yet" in place of the list when there is no tour, with a way to add one and to the places', async () => {
     answerTours(() => HttpResponse.json({ tours: [] }));
 
     renderWithProviders(<TourList />);
@@ -212,6 +221,10 @@ describe('TourList', () => {
       await screen.findByRole('heading', { level: 2, name: 'No day trips yet' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Each day trip needs a departure city/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add day trip' })).toHaveAttribute(
+      'href',
+      '/day-trips/new',
+    );
     expect(screen.getByRole('link', { name: 'Add place' })).toHaveAttribute('href', '/places');
     expect(screen.queryByRole('list', { name: 'Day trip list' })).not.toBeInTheDocument();
   });
