@@ -77,16 +77,22 @@ import tools.jackson.databind.ObjectMapper;
  * {@code place:manage} của SecurityConfig, token thật, hình JSON của hợp đồng, và ảnh tải lên
  * S3Mock rồi gắn vào địa điểm. Webhook của web là mock: test kiểm api nhờ web làm mới tag {@code
  * routes} đúng lúc. Bảng ảnh là spy, để giả một lỗi giữa chừng của lần lưu; phần đọc địa điểm là
- * spy, để giả một tuyến được lưu giữa lúc kiểm và lúc xóa.
+ * spy, để giả một tuyến hay một tour được lưu giữa lúc kiểm và lúc xóa.
+ *
+ * <p>Phần tour dùng địa điểm theo API Contract "Địa điểm của admin, phần thêm" của
+ * docs/specs/PCAR-104/plan.md (AC17).
  *
  * <p>Mỗi test có cùng bộ dữ liệu thử, tạo trước test và xóa sau test:
  *
  * <ul>
  *   <li>{@code AIRPORT}: sân bay, ảnh {@code AIRPORT_IMAGE}, đoạn "Đón sân bay" ở en và vi;
  *   <li>{@code HOI_AN}, {@code HUE}: thành phố; {@code HAI_VAN}: điểm dừng; {@code UNUSED}: chưa
- *       tuyến nào dùng;
+ *       tuyến hay tour nào dùng; {@code DA_NANG}, {@code BA_NA}: chỉ tour dùng;
  *   <li>{@code AIRPORT_TO_HOI_AN}, rồi {@code HUE_TO_HOI_AN} qua {@code HAI_VAN}, có ảnh bìa {@code
  *       COVER};
+ *   <li>{@code BA_NA_TOUR}, tour Ẩn chưa có tên, từ {@code DA_NANG} qua {@code BA_NA} rồi về {@code
+ *       DA_NANG}; rồi {@code HUE_TOUR} từ {@code HUE} qua {@code HAI_VAN}, một dòng chữ và {@code
+ *       BA_NA}, có tên ở en và vi;
  *   <li>{@code UNATTACHED}: ảnh chưa gắn; {@code RETIRED}: ảnh đã thôi dùng.
  * </ul>
  */
@@ -112,11 +118,19 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   private static final UUID HUE = id("e103");
   private static final UUID HAI_VAN = id("e104");
   private static final UUID UNUSED = id("e105");
-  private static final List<UUID> PLACES = List.of(AIRPORT, HOI_AN, HUE, HAI_VAN, UNUSED);
+  private static final UUID DA_NANG = id("e106");
+  private static final UUID BA_NA = id("e107");
+  private static final List<UUID> PLACES =
+      List.of(AIRPORT, HOI_AN, HUE, HAI_VAN, UNUSED, DA_NANG, BA_NA);
 
   private static final UUID AIRPORT_TO_HOI_AN = id("e201");
   private static final UUID HUE_TO_HOI_AN = id("e202");
   private static final List<UUID> ROUTES = List.of(AIRPORT_TO_HOI_AN, HUE_TO_HOI_AN);
+
+  // Id của tour đi sau đứng trước, nên thứ tự trên web khác thứ tự của id.
+  private static final UUID HUE_TOUR = id("e301");
+  private static final UUID BA_NA_TOUR = id("e302");
+  private static final List<UUID> TOURS = List.of(HUE_TOUR, BA_NA_TOUR);
 
   private static final Map<String, Object> PICKUP =
       pickup("Arrivals exit, with a sign.", "Up to 60 minutes.", "We follow your flight.");
@@ -178,6 +192,8 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
           place(HUE, false, null, "Hue", "Huế");
           place(HAI_VAN, false, null, "Hai Van Pass", "Đèo Hải Vân");
           place(UNUSED, false, null, "Marble Mountains", "Ngũ Hành Sơn");
+          place(DA_NANG, false, null, "Da Nang", "Đà Nẵng");
+          place(BA_NA, false, null, "Ba Na Hills", "Bà Nà Hills");
 
           route(AIRPORT_TO_HOI_AN, AIRPORT, HOI_AN, 1, null);
           route(HUE_TO_HOI_AN, HUE, HOI_AN, 2, COVER);
@@ -185,6 +201,17 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
               .param("r", HUE_TO_HOI_AN)
               .param("p", HAI_VAN)
               .update();
+
+          tour(BA_NA_TOUR, DA_NANG, 1, false);
+          itineraryPlace(BA_NA_TOUR, 1, DA_NANG);
+          itineraryPlace(BA_NA_TOUR, 2, BA_NA);
+          itineraryPlace(BA_NA_TOUR, 3, DA_NANG);
+          tour(HUE_TOUR, HUE, 2, true);
+          tourName(HUE_TOUR, "en", "Hue City Tour");
+          tourName(HUE_TOUR, "vi", "Tham quan Huế");
+          itineraryPlace(HUE_TOUR, 1, HAI_VAN);
+          itineraryText(HUE_TOUR, 2);
+          itineraryPlace(HUE_TOUR, 3, BA_NA);
         });
   }
 
@@ -195,6 +222,7 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
     inTransaction(
         () -> {
           jdbc.sql("DELETE FROM app.routes WHERE id IN (:ids)").param("ids", ROUTES).update();
+          jdbc.sql("DELETE FROM app.tours WHERE id IN (:ids)").param("ids", TOURS).update();
           jdbc.sql("DELETE FROM app.places WHERE id IN (:ids) OR created_by = :admin")
               .param("ids", PLACES)
               .param("admin", admin.getId().toString())
@@ -223,7 +251,7 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
     assertThat(body.propertyNames()).containsExactly("places");
     assertThat(ids(body.get("places"))).containsAll(PLACES.stream().map(UUID::toString).toList());
     assertThat(placeOf(body, AIRPORT).propertyNames())
-        .containsExactlyInAnyOrder("id", "names", "isAirport", "routeCount");
+        .containsExactlyInAnyOrder("id", "names", "isAirport", "routeCount", "tourCount");
   }
 
   @Test
@@ -257,6 +285,20 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
+  @DisplayName("AC17 list counts each tour that uses a place once, as start or in the itinerary")
+  void list_countsTheToursThatUseAPlace_asStartPlaceOrItineraryItem() throws Exception {
+    JsonNode body = read(list(adminBearer));
+
+    assertThat(placeOf(body, DA_NANG).get("tourCount").asInt()).isEqualTo(1);
+    assertThat(placeOf(body, BA_NA).get("tourCount").asInt()).isEqualTo(2);
+    assertThat(placeOf(body, HUE).get("tourCount").asInt()).isEqualTo(1);
+    assertThat(placeOf(body, HAI_VAN).get("tourCount").asInt()).isEqualTo(1);
+    assertThat(placeOf(body, HOI_AN).get("tourCount").asInt()).isZero();
+    assertThat(placeOf(body, UNUSED).get("tourCount").asInt()).isZero();
+    assertThat(placeOf(body, BA_NA).get("routeCount").asInt()).isZero();
+  }
+
+  @Test
   void list_answersAsJsonThatNoCacheKeeps() throws Exception {
     mockMvc
         .perform(list(adminBearer))
@@ -277,7 +319,14 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
 
     assertThat(place.propertyNames())
         .containsExactlyInAnyOrder(
-            "id", "isAirport", "image", "translations", "usedByRoutes", "version", "updatedAt");
+            "id",
+            "isAirport",
+            "image",
+            "translations",
+            "usedByRoutes",
+            "usedByTours",
+            "version",
+            "updatedAt");
     assertThat(place.get("id").asString()).isEqualTo(AIRPORT.toString());
     assertThat(place.get("isAirport").asBoolean()).isTrue();
   }
@@ -343,6 +392,38 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
+  @DisplayName("AC17 get gives the tours that use the place, in the order of the web")
+  void get_givesTheToursThatUseThePlace_inTheOrderOfTheWeb() throws Exception {
+    JsonNode tours = read(getOne(BA_NA, adminBearer)).get("usedByTours");
+
+    assertThat(ids(tours)).containsExactly(BA_NA_TOUR.toString(), HUE_TOUR.toString());
+  }
+
+  @Test
+  void get_givesATourOnce_whenItStartsAtThePlaceAndPassesItAgain() throws Exception {
+    assertThat(ids(read(getOne(DA_NANG, adminBearer)).get("usedByTours")))
+        .containsExactly(BA_NA_TOUR.toString());
+    assertThat(ids(read(getOne(HUE, adminBearer)).get("usedByTours")))
+        .containsExactly(HUE_TOUR.toString());
+    assertThat(read(getOne(UNUSED, adminBearer)).get("usedByTours").isEmpty()).isTrue();
+  }
+
+  @Test
+  void get_namesEachTourInTheSixLanguages_nullWhereItHasNoName() throws Exception {
+    JsonNode tours = read(getOne(BA_NA, adminBearer)).get("usedByTours");
+
+    JsonNode hue = tours.get(1);
+    assertThat(hue.propertyNames()).containsExactlyInAnyOrder("id", "names");
+    assertThat(hue.get("names").propertyNames()).containsExactlyElementsOf(LOCALES);
+    assertThat(hue.get("names").get("en").asString()).isEqualTo("Hue City Tour");
+    assertThat(hue.get("names").get("vi").asString()).isEqualTo("Tham quan Huế");
+    assertThat(hue.get("names").get("ko").isNull()).isTrue();
+    JsonNode unnamed = tours.get(0).get("names");
+    assertThat(unnamed.propertyNames()).containsExactlyElementsOf(LOCALES);
+    assertThat(unnamed.get("en").isNull()).isTrue();
+  }
+
+  @Test
   void get_givesTheVersionAndTheTimeOfTheLastSave() throws Exception {
     JsonNode place = read(getOne(AIRPORT, adminBearer));
 
@@ -386,7 +467,14 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
     result.andExpect(header().string("Location", PLACES_PATH + "/" + id));
     assertThat(place.propertyNames())
         .containsExactlyInAnyOrder(
-            "id", "isAirport", "image", "translations", "usedByRoutes", "version", "updatedAt");
+            "id",
+            "isAirport",
+            "image",
+            "translations",
+            "usedByRoutes",
+            "usedByTours",
+            "version",
+            "updatedAt");
     assertThat(place.get("version").asLong()).isZero();
     assertThat(place.get("usedByRoutes").isEmpty()).isTrue();
     assertThat(place.get("translations").get("fr").get("name").asString())
@@ -735,7 +823,7 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   @MethodSource("placesInUse")
   void delete_aPlaceARouteUses_givesPlaceInUseWithTheRoutesAndChangesNothing(
       String use, UUID place, List<UUID> routes) throws Exception {
-    JsonNode refs = expectPlaceInUseAndNothingChanged(place);
+    JsonNode refs = expectPlaceInUseAndNothingChanged(place).get("routes");
 
     assertThat(ids(refs)).containsExactlyElementsOf(routes.stream().map(UUID::toString).toList());
   }
@@ -743,7 +831,7 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   @Test
   void delete_aPlaceInUse_namesEachRouteByItsOriginAndDestinationInTheSixLanguages()
       throws Exception {
-    JsonNode first = expectPlaceInUseAndNothingChanged(AIRPORT).get(0);
+    JsonNode first = expectPlaceInUseAndNothingChanged(AIRPORT).get("routes").get(0);
 
     assertThat(first.propertyNames()).containsExactlyInAnyOrder("id", "origin", "destination");
     assertThat(first.get("origin").propertyNames()).containsExactlyElementsOf(LOCALES);
@@ -766,9 +854,83 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
     // chặn lệnh xóa, và api đọc lại các tuyến cho câu trả lời.
     doReturn(List.of()).doCallRealMethod().when(queries).usedByRoutes(HOI_AN);
 
-    JsonNode refs = expectPlaceInUseAndNothingChanged(HOI_AN);
+    JsonNode refs = expectPlaceInUseAndNothingChanged(HOI_AN).get("routes");
 
     assertThat(ids(refs)).containsExactly(AIRPORT_TO_HOI_AN.toString(), HUE_TO_HOI_AN.toString());
+  }
+
+  static Stream<Arguments> placesInUseByTours() {
+    return Stream.of(
+        Arguments.of("only the start place", DA_NANG, List.of(), List.of(BA_NA_TOUR)),
+        Arguments.of("only in the itinerary", BA_NA, List.of(), List.of(BA_NA_TOUR, HUE_TOUR)),
+        Arguments.of(
+            "the start place, and the origin of a route",
+            HUE,
+            List.of(HUE_TO_HOI_AN),
+            List.of(HUE_TOUR)),
+        Arguments.of(
+            "in the itinerary, and a stop of a route",
+            HAI_VAN,
+            List.of(HUE_TO_HOI_AN),
+            List.of(HUE_TOUR)),
+        Arguments.of(
+            "of no tour, but of routes",
+            HOI_AN,
+            List.of(AIRPORT_TO_HOI_AN, HUE_TO_HOI_AN),
+            List.of()));
+  }
+
+  @ParameterizedTest(name = "AC17 delete of a place that is {0} gives PLACE_IN_USE with its uses")
+  @MethodSource("placesInUseByTours")
+  void delete_aPlaceATourUses_givesPlaceInUseWithTheToursAndRoutesAndChangesNothing(
+      String use, UUID place, List<UUID> routes, List<UUID> tours) throws Exception {
+    JsonNode problem = expectPlaceInUseAndNothingChanged(place);
+
+    assertThat(ids(problem.get("routes")))
+        .containsExactlyElementsOf(routes.stream().map(UUID::toString).toList());
+    assertThat(ids(problem.get("tours")))
+        .containsExactlyElementsOf(tours.stream().map(UUID::toString).toList());
+  }
+
+  @Test
+  void delete_aPlaceATourUses_namesEachTourInTheSixLanguages() throws Exception {
+    JsonNode hue = expectPlaceInUseAndNothingChanged(HUE).get("tours").get(0);
+
+    assertThat(hue.propertyNames()).containsExactlyInAnyOrder("id", "names");
+    assertThat(hue.get("names").propertyNames()).containsExactlyElementsOf(LOCALES);
+    assertThat(hue.get("names").get("vi").asString()).isEqualTo("Tham quan Huế");
+    assertThat(hue.get("names").get("fr").isNull()).isTrue();
+  }
+
+  static Stream<Arguments> placesOnlyToursUse() {
+    return Stream.of(
+        Arguments.of("fk_tours_start_place", "start place", DA_NANG, List.of(BA_NA_TOUR)),
+        Arguments.of(
+            "fk_tour_itinerary_items_place", "itinerary", BA_NA, List.of(BA_NA_TOUR, HUE_TOUR)));
+  }
+
+  @ParameterizedTest(
+      name = "AC17 a tour that takes the place as {1} between the check and the delete gives 409")
+  @MethodSource("placesOnlyToursUse")
+  void delete_whenATourTakesThePlaceAfterTheCheck_givesPlaceInUseWithTheTours(
+      String foreignKey, String use, UUID place, List<UUID> tours) throws Exception {
+    // DA_NANG cũng nằm trong lịch trình của tour: bỏ các dòng đó để chỉ một khóa ngoại chặn.
+    if (foreignKey.equals("fk_tours_start_place")) {
+      inTransaction(
+          () ->
+              jdbc.sql("DELETE FROM app.tour_itinerary_items WHERE place_id = :place")
+                  .param("place", place)
+                  .update());
+    }
+    // Lần kiểm không thấy tour nào, như khi một tour được lưu ngay sau đó: khóa ngoại của tour chặn
+    // lệnh xóa, và api đọc lại các tuyến và tour cho câu trả lời.
+    doReturn(List.of()).doCallRealMethod().when(queries).usedByTours(place);
+
+    JsonNode problem = expectPlaceInUseAndNothingChanged(place);
+
+    assertThat(problem.get("routes").isEmpty()).isTrue();
+    assertThat(ids(problem.get("tours")))
+        .containsExactlyElementsOf(tours.stream().map(UUID::toString).toList());
   }
 
   @Test
@@ -990,13 +1152,15 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
   }
 
   /**
-   * 409 {@code PLACE_IN_USE}, và không gì đổi: địa điểm, bản dịch, ảnh, tuyến và điểm dừng.
+   * 409 {@code PLACE_IN_USE}, và không gì đổi: địa điểm, bản dịch, ảnh, tuyến, điểm dừng, tour và
+   * lịch trình.
    *
-   * @return {@code routes} của response
+   * @return body của response, với {@code routes} và {@code tours}
    */
   private JsonNode expectPlaceInUseAndNothingChanged(UUID place) throws Exception {
     List<Object> before = snapshot();
     List<String> routesBefore = routeStates();
+    List<String> toursBefore = tourStates();
 
     String body =
         mockMvc
@@ -1011,8 +1175,9 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
 
     assertThat(snapshot()).isEqualTo(before);
     assertThat(routeStates()).isEqualTo(routesBefore);
+    assertThat(tourStates()).isEqualTo(toursBefore);
     verify(webRevalidation, never()).revalidate(any(RevalidationTag[].class));
-    return json.readTree(body).get("routes");
+    return json.readTree(body);
   }
 
   // ============================================================
@@ -1158,6 +1323,54 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
         .update();
   }
 
+  private void tour(UUID id, UUID startPlace, int order, boolean visible) {
+    jdbc.sql(
+            """
+            INSERT INTO app.tours (id, start_place_id, duration_minutes, is_visible, position)
+            VALUES (:id, :start, 480, :visible, :position)
+            """)
+        .param("id", id)
+        .param("start", startPlace)
+        .param("visible", visible)
+        // Xa các position mà test khác có thể dùng.
+        .param("position", 90_000 + order)
+        .update();
+  }
+
+  /** Bản Nháp chỉ có tên: tên của bản Nháp cũng nêu tour trong admin. */
+  private void tourName(UUID tour, String locale, String name) {
+    jdbc.sql(
+            "INSERT INTO app.tour_translations (tour_id, locale, name) VALUES (:tour, :locale,"
+                + " :name)")
+        .param("tour", tour)
+        .param("locale", locale)
+        .param("name", name)
+        .update();
+  }
+
+  private void itineraryPlace(UUID tour, int position, UUID place) {
+    jdbc.sql(
+            """
+            INSERT INTO app.tour_itinerary_items (tour_id, position, kind, place_id)
+            VALUES (:tour, :position, 'PLACE', :place)
+            """)
+        .param("tour", tour)
+        .param("position", position)
+        .param("place", place)
+        .update();
+  }
+
+  private void itineraryText(UUID tour, int position) {
+    jdbc.sql(
+            """
+            INSERT INTO app.tour_itinerary_items (tour_id, position, kind)
+            VALUES (:tour, :position, 'TEXT')
+            """)
+        .param("tour", tour)
+        .param("position", position)
+        .update();
+  }
+
   /**
    * Mọi thứ một lần lưu có thể đổi: địa điểm, bản dịch và ảnh, mỗi thứ một dòng chữ, theo thứ tự cố
    * định.
@@ -1203,6 +1416,29 @@ class AdminPlaceIntegrationTest extends AbstractContainerBaseTest {
                 FROM app.route_stops WHERE route_id IN (:ids) ORDER BY route_id, position
                 """)
             .param("ids", ROUTES)
+            .query(String.class)
+            .list());
+    return rows;
+  }
+
+  private List<String> tourStates() {
+    List<String> rows = new ArrayList<>();
+    rows.addAll(
+        jdbc.sql(
+                """
+                SELECT concat_ws('|', id, start_place_id, position, version)
+                FROM app.tours WHERE id IN (:ids) ORDER BY id
+                """)
+            .param("ids", TOURS)
+            .query(String.class)
+            .list());
+    rows.addAll(
+        jdbc.sql(
+                """
+                SELECT concat_ws('|', tour_id, position, kind, place_id)
+                FROM app.tour_itinerary_items WHERE tour_id IN (:ids) ORDER BY tour_id, position
+                """)
+            .param("ids", TOURS)
             .query(String.class)
             .list());
     return rows;

@@ -25,6 +25,7 @@ import com.tungph7.learnpostgres.feature.place.dto.AdminPlace;
 import com.tungph7.learnpostgres.feature.place.dto.AdminPlaceListResponse;
 import com.tungph7.learnpostgres.feature.place.dto.PlaceInput;
 import com.tungph7.learnpostgres.feature.place.dto.RouteRef;
+import com.tungph7.learnpostgres.feature.place.dto.TourRef;
 import com.tungph7.learnpostgres.feature.place.dto.UpdatePlaceInput;
 import com.tungph7.learnpostgres.feature.place.repository.PlaceQueryRepository;
 import com.tungph7.learnpostgres.feature.place.repository.PlaceRepository;
@@ -32,8 +33,8 @@ import com.tungph7.learnpostgres.feature.route.service.RoutesChanged;
 
 /**
  * Địa điểm của admin (API Contract "Địa điểm của admin" của plan PCAR-52; AC35, AC36, AC37, NFR10,
- * NFR17): danh sách, một địa điểm, thêm, sửa và xóa. {@code SecurityConfig} đòi quyền {@code
- * place:manage}.
+ * NFR17), với phần tour dùng địa điểm của plan PCAR-104 (AC17): danh sách, một địa điểm, thêm, sửa
+ * và xóa. {@code SecurityConfig} đòi quyền {@code place:manage}.
  *
  * <p>Một lần lưu là một transaction (NFR17): địa điểm, 6 bản dịch, gắn ảnh mới và cho ảnh cũ thôi
  * dùng. Lỗi ở bất kỳ bước nào thì không gì đổi. Lưu xong, sửa một địa điểm báo {@link
@@ -50,9 +51,17 @@ public class PlaceService {
   /** Tên của ô ảnh trong request, {@code field} của lỗi khi ảnh không gắn được. */
   static final String IMAGE_ID_FIELD = "imageId";
 
-  /** Khóa ngoại {@code ON DELETE RESTRICT} của tuyến và điểm dừng tới {@code app.places} (V22). */
-  private static final List<String> ROUTE_FOREIGN_KEYS =
-      List.of("fk_routes_origin_place", "fk_routes_destination_place", "fk_route_stops_place");
+  /**
+   * Khóa ngoại {@code ON DELETE RESTRICT} tới {@code app.places}: của tuyến và điểm dừng (V22), của
+   * tour và dòng lịch trình (V23).
+   */
+  private static final List<String> PLACE_USE_FOREIGN_KEYS =
+      List.of(
+          "fk_routes_origin_place",
+          "fk_routes_destination_place",
+          "fk_route_stops_place",
+          "fk_tours_start_place",
+          "fk_tour_itinerary_items_place");
 
   private final PlaceRepository places;
   private final PlaceQueryRepository queries;
@@ -74,8 +83,8 @@ public class PlaceService {
   }
 
   /**
-   * Mọi địa điểm. REPEATABLE READ: hai truy vấn thấy cùng một bản dữ liệu, nên tên và số tuyến khớp
-   * với địa điểm dù admin khác vừa lưu giữa chúng.
+   * Mọi địa điểm. REPEATABLE READ: hai truy vấn thấy cùng một bản dữ liệu, nên tên, số tuyến và số
+   * tour khớp với địa điểm dù admin khác vừa lưu giữa chúng.
    */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public AdminPlaceListResponse list() {
@@ -139,39 +148,50 @@ public class PlaceService {
   }
 
   /**
-   * Xóa địa điểm {@code id} khi không tuyến nào dùng nó (AC37), trong một transaction (NFR17): ảnh
-   * của nó thôi dùng, nên việc dọn xóa ảnh sau 30 ngày; bản dịch đi theo ({@code ON DELETE
-   * CASCADE}). Xóa xong, web được nhờ làm mới tag {@code routes} sau khi commit.
+   * Xóa địa điểm {@code id} khi không tuyến hay tour nào dùng nó (AC37 của PCAR-52, AC17 của
+   * PCAR-104), trong một transaction (NFR17): ảnh của nó thôi dùng, nên việc dọn xóa ảnh sau 30
+   * ngày; bản dịch đi theo ({@code ON DELETE CASCADE}). Xóa xong, web được nhờ làm mới tag {@code
+   * routes} sau khi commit.
    *
-   * <p>Dòng của địa điểm bị khóa trước khi kiểm, nên một tuyến không thể bắt đầu dùng nó giữa lúc
-   * kiểm và lúc xóa: khóa ngoại của tuyến chờ khóa đó. Khóa ngoại của tuyến vẫn là lớp chặn cuối:
-   * nó làm lệnh xóa lỗi thì transaction đã hỏng, nên các tuyến được đọc lại trong một transaction
-   * mới, và câu trả lời vẫn là 409 {@code PLACE_IN_USE}. Vì vậy method này tự mở transaction.
+   * <p>Dòng của địa điểm bị khóa trước khi kiểm, nên một tuyến hay tour không thể bắt đầu dùng nó
+   * giữa lúc kiểm và lúc xóa: khóa ngoại của chúng chờ khóa đó. Các khóa ngoại đó vẫn là lớp chặn
+   * cuối: chúng làm lệnh xóa lỗi thì transaction đã hỏng, nên các tuyến và tour được đọc lại trong
+   * một transaction mới, và câu trả lời vẫn là 409 {@code PLACE_IN_USE}. Vì vậy method này tự mở
+   * transaction.
    *
    * @param deletedBy tài khoản của access token
    * @throws NotFoundException {@code RESOURCE_NOT_FOUND} khi không có địa điểm {@code id}
-   * @throws ConflictException {@code PLACE_IN_USE}, với {@code routes} là các tuyến dùng nó, khi nó
-   *     là điểm đi, điểm đến hay điểm dừng của một tuyến; không gì đổi
+   * @throws ConflictException {@code PLACE_IN_USE}, với {@code routes} và {@code tours} là các
+   *     tuyến và tour dùng nó, khi nó là điểm đi, điểm đến hay điểm dừng của một tuyến, thành phố
+   *     xuất phát hay một dòng lịch trình của một tour; không gì đổi
    */
   public void delete(UUID deletedBy, UUID id) {
     try {
       transactions.executeWithoutResult(status -> deleteUnused(deletedBy, id));
     } catch (DataIntegrityViolationException e) {
-      if (!isRouteForeignKey(e)) {
+      if (!isPlaceUseForeignKey(e)) {
         throw e;
       }
       List<RouteRef> routes = transactions.execute(status -> queries.usedByRoutes(id));
-      log.info("Place {} not deleted by {}: a route took it during the delete", id, deletedBy);
-      throw inUse(routes, e);
+      List<TourRef> tours = transactions.execute(status -> queries.usedByTours(id));
+      log.info(
+          "Place {} not deleted by {}: a route or a tour took it during the delete", id, deletedBy);
+      throw inUse(routes, tours, e);
     }
   }
 
   private void deleteUnused(UUID deletedBy, UUID id) {
     Place place = places.findForUpdate(id).orElseThrow(PlaceService::notFound);
     List<RouteRef> routes = queries.usedByRoutes(id);
-    if (!routes.isEmpty()) {
-      log.info("Place {} not deleted by {}: {} routes use it", id, deletedBy, routes.size());
-      throw inUse(routes, null);
+    List<TourRef> tours = queries.usedByTours(id);
+    if (!routes.isEmpty() || !tours.isEmpty()) {
+      log.info(
+          "Place {} not deleted by {}: {} routes and {} tours use it",
+          id,
+          deletedBy,
+          routes.size(),
+          tours.size());
+      throw inUse(routes, tours, null);
     }
     images.replace(place.getImageId(), null, IMAGE_ID_FIELD, deletedBy);
     places.delete(place);
@@ -181,20 +201,22 @@ public class PlaceService {
   }
 
   /** Chỉ nhìn dòng đầu của thông điệp của Postgres, nơi có tên khóa ngoại. */
-  private static boolean isRouteForeignKey(DataIntegrityViolationException e) {
+  private static boolean isPlaceUseForeignKey(DataIntegrityViolationException e) {
     String message = String.valueOf(e.getMostSpecificCause().getMessage());
     String primaryLine = message.lines().findFirst().orElse("").toLowerCase(Locale.ROOT);
-    return ROUTE_FOREIGN_KEYS.stream().anyMatch(primaryLine::contains);
+    return PLACE_USE_FOREIGN_KEYS.stream().anyMatch(primaryLine::contains);
   }
 
-  private static ConflictException inUse(List<RouteRef> routes, Throwable cause) {
+  private static ConflictException inUse(
+      List<RouteRef> routes, List<TourRef> tours, Throwable cause) {
     var exception =
         new ConflictException(
             ErrorCode.PLACE_IN_USE,
-            "This place is the origin, the destination or a stop of a route: change those routes"
-                + " first.",
+            "Routes or tours use this place, as their origin, destination, stop, start place or"
+                + " itinerary item: change them first.",
             cause);
     exception.putProperty("routes", Objects.requireNonNullElse(routes, List.of()));
+    exception.putProperty("tours", Objects.requireNonNullElse(tours, List.of()));
     return exception;
   }
 
