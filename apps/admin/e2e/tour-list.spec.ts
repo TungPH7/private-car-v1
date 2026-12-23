@@ -4,7 +4,7 @@ import { scanWcag } from './support/axe';
 import { signIn } from './support/sign-in';
 
 // The Day trips page of the admin (Story PCAR-121, ADM-TRIP01 of docs/specs/PCAR-104/design.md; AC14): the item "Tour
-// trong ngày" that ends the Content group of the sidebar, and the list of every tour with its departure city, its
+// trong ngày" of the Content group of the sidebar, and the list of every tour with its departure city, its
 // prices, Visible or Hidden and its published languages, on a desktop and on a phone, in the light and the dark mode.
 // These tests only read: the order is saved by the test through the admin and the web, e2e/tour-order.spec.ts. The admin
 // speaks Vietnamese here, as its owner does.
@@ -41,7 +41,7 @@ async function expectTourList(page: Page): Promise<void> {
   await expect(tourRows(page).first()).toBeVisible();
 }
 
-test('AC14 opens the Day trips page from "Tour trong ngày", last in the Content group of the sidebar, at 1440 px', async ({
+test('AC14 opens the Day trips page from "Tour trong ngày", after Places in the Content group of the sidebar, at 1440 px', async ({
   page,
   baseURL,
 }) => {
@@ -55,6 +55,7 @@ test('AC14 opens the Day trips page from "Tour trong ngày", last in the Content
     'Tuyến xe',
     'Địa điểm',
     'Tour trong ngày',
+    'Thuê theo giờ',
   ]);
   await navigation.getByRole('link', { name: 'Tour trong ngày' }).click();
 

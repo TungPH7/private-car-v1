@@ -24,7 +24,9 @@ const SKELETON_BLOCKS = [1, 2] as const;
 // The packages of the Hourly car hire page (ADM-TRIP03.4–.15): the card while they load or when they do not, then the
 // form of all of them. use-package-load.ts and use-package-form.ts hold the logic.
 export function PackageTable() {
-  const { t } = useTranslation(NS);
+  // The error summary speaks from the routes namespace. Loaded with the page: were it loaded by the first save that
+  // fails its checks, the page would suspend there, and the summary would lose the focus.
+  const { t } = useTranslation([NS, 'routes']);
   const load = usePackageLoad();
   const titleId = useId();
 

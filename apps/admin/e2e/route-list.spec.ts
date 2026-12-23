@@ -53,6 +53,7 @@ test('AC38 leads the Content group of the sidebar with "Tuyến xe", above the S
     'Tuyến xe',
     'Địa điểm',
     'Tour trong ngày',
+    'Thuê theo giờ',
   ]);
 
   await navigation.getByRole('link', { name: 'Tuyến xe' }).click();
