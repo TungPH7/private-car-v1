@@ -21,7 +21,9 @@
     "emptyTitle": "暂无一日游",
     "emptyText": "一日游即将上线。请给我们留言，告诉我们您想去哪里。",
     "ctaTitle": "没有找到您要的一日游？",
-    "ctaText": "给我们留言，告诉我们您想去哪里。"
+    "ctaText": "给我们留言，告诉我们您想去哪里。",
+    "hourlyHireLabel": "按小时包车",
+    "hourlyHireText": "包一辆含司机的车，想去哪里由您决定"
   },
   "Home": {
     "metaTitle": "越南中部包车，专职司机",
@@ -29,6 +31,39 @@
     "chip": "岘港 · 会安 · 顺化",
     "title": "<accent>越南中部</accent>包车，<wbr></wbr>专职司机<wbr></wbr>全程接送",
     "lead": "机场接送、翻越海云岭和一日游，乘坐4座或7座车，按车固定价格，想停哪里就停哪里。"
+  },
+  "HourlyHire": {
+    "metaTitle": "岘港 会安 顺化 按小时包车",
+    "metaDescription": "在岘港、会安和顺化按小时包车，含司机。选择小时数和公里数套餐，4座或7座车，想去哪里由您决定。给我们发消息即可预订。",
+    "eyebrow": "按小时包车",
+    "title": "按小时包车，<wbr></wbr><accent>含司机</accent>",
+    "lead": "在岘港、会安或顺化选择一个小时数和公里数套餐，然后在该地区内想去哪里就去哪里。按车固定价格，4座或7座车，由当地司机驾驶。",
+    "areaTitle": "服务区域",
+    "area": {
+      "hue": "顺化",
+      "daNang": "岘港",
+      "hoiAn": "会安"
+    },
+    "packagesTitle": "套餐与价格",
+    "extraHour": "每超1小时",
+    "extraKm": "每超1公里",
+    "bookingTitle": "预订套餐",
+    "included": {
+      "carAndDriver": "专用车和司机",
+      "fuel": "燃油费",
+      "tollsAndParking": "过路费和停车费"
+    },
+    "excluded": {
+      "tickets": "景点门票",
+      "meals": "餐饮",
+      "guide": "导游",
+      "extras": "超出的小时数或公里数"
+    },
+    "emptyTitle": "暂无套餐",
+    "emptyText": "按小时包车套餐即将上线。请给我们留言，告诉我们您的计划。",
+    "ctaTitle": "准备好预订了吗？给我们发消息。",
+    "ctaText": "告诉我们出发日期和乘客人数。",
+    "offerName": "{hours}小时，最多{km, number}公里，{car}"
   },
   "MessageBar": {
     "formLabel": "通过 WhatsApp 预订包车",
@@ -118,7 +153,7 @@
   },
   "TripBooking": {
     "package": "套餐",
-    "packageName": "{hours}小时 · 最多{km}公里",
+    "packageName": "{hours}小时 · 最多{km, number}公里",
     "carOptionsUpdated": "车型选项已更新",
     "date": "日期（可选）",
     "datePast": "该日期已过。请选择今天或更晚的日期（越南时间）。",

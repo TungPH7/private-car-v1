@@ -1,0 +1,48 @@
+/* The packages of the hourly car hire (USR-TRIP03.6–.12 of docs/specs/PCAR-104/design.md): the H2 in the h2-sm style;
+   the cards in one column 16px apart, two even columns 24px apart from 900px, each as tall as its own content; the note
+   12px under them. The card is ld-package of trips.css. */
+.title {
+  margin: 0 0 var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  text-wrap: balance;
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+@media (min-width: 900px) {
+  .packages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+/* Two columns of cards with two cars each are at their narrowest here: a price of seven digits, such as 1.300.000 ₫ in
+   26px, needs 8px less between the cars and 4px less inside each. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .cars {
+    gap: var(--space-2);
+  }
+
+  .cars > div {
+    padding: var(--space-3);
+  }
+}

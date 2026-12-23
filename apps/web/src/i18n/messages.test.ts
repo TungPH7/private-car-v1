@@ -35,8 +35,15 @@ function leaves(tree: MessageTree, prefix = ''): [string, string][] {
  */
 const ENGLISH_ONLY_PREFIXES = ['MessageBar.summary.', 'TripBooking.summary.'];
 
-/** The strings the SPEC writes the same in two languages, word for word, as `locale:key`. */
-const SAME_AS_ENGLISH = new Set(['vi:TripBooking.message.tour']);
+/**
+ * The strings the SPEC writes the same in two languages, word for word, as `locale:key`, and the proper names French
+ * writes as English does.
+ */
+const SAME_AS_ENGLISH = new Set([
+  'vi:TripBooking.message.tour',
+  'fr:HourlyHire.area.daNang',
+  'fr:HourlyHire.area.hoiAn',
+]);
 
 const allEnglish = leaves(readMessages(defaultLocale));
 const english = new Map(allEnglish);

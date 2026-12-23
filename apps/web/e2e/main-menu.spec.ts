@@ -13,7 +13,7 @@ import { expectHeaderInsideGlass } from './support/header-fit';
 // Epic PCAR-104 (Story PCAR-116) adds, in the same way, "Day trips" right after "Routes", linked to /{locale}/day-trips
 // and current on the list of day trips and on the page of each tour, and the column "Popular day trips" (USR-HOME01.31):
 // the first five visible tours of the language, by name (AC3 of PCAR-104). The hourly car hire, where "Day trips" is
-// current too, is checked by the Story of that page. The footer with no visible tour in the language (AC2 of PCAR-104)
+// current too, is checked by hourly-car-hire.spec.ts. The footer with no visible tour in the language (AC2 of PCAR-104)
 // is in day-trips-seo.spec.ts.
 //
 // The tests are tagged @local: they need an api with the data of the dev profile (PCAR-61), which the apps this machine

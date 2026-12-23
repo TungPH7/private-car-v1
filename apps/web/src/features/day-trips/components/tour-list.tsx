@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { RouteIcon } from '~/components/icon';
+import { HourlyHireLink } from '~/features/day-trips/components/hourly-hire-link';
 import { TourCard } from '~/features/day-trips/components/tour-card';
 import { CtaBand } from '~/features/routes/components/cta-band';
 import { imageLoadingAt, ROUTE_CARD_SIZES } from '~/features/routes/components/route-list';
@@ -24,17 +25,20 @@ export interface TourListProps {
   readonly vndPerUsd: number | null;
   /** The channels with a well-formed value, in the order of the design (AC31 of PCAR-8). */
   readonly contactLinks: readonly ContactLinkModel[];
+  /** Whether the admin has an hourly package, so that the page links to the hourly car hire. */
+  readonly hasHourlyPackages: boolean;
 }
 
 /**
- * The list of day trips (USR-TRIP01.2–.5, .12, .13 of docs/specs/PCAR-104/design.md), in the words of the SEO section of
+ * The list of day trips (USR-TRIP01.2–.5, .11–.13 of docs/specs/PCAR-104/design.md), in the words of the SEO section of
  * the SPEC: the label, the one H1 with its highlighted words, and the description; then a `ul` named by the H1 with one
  * card per tour in the order of the admin, its name an H2, three columns from 900px, two from 600px, one below (AC1);
  * and the call to action, whose chat buttons send generate_lead with `day_trips_cta`. With no visible tour in the
  * language, the state that says so instead (AC2): a heading, a line of text and the chat buttons of the configuration,
- * which send `day_trips_empty`, and no call to action, as the state has the buttons already. A server component.
+ * which send `day_trips_empty`, and no call to action, as the state has the buttons already. Under either, the link to
+ * the hourly car hire while the admin has a package. A server component.
  */
-export function TourList({ tours, vndPerUsd, contactLinks }: TourListProps) {
+export function TourList({ tours, vndPerUsd, contactLinks, hasHourlyPackages }: TourListProps) {
   const t = useTranslations('DayTrips');
   const titleId = useId();
 
@@ -87,6 +91,9 @@ export function TourList({ tours, vndPerUsd, contactLinks }: TourListProps) {
           </ul>
         )}
       </div>
+
+      {/* USR-TRIP01.11: with no package, no link and no space for it. */}
+      {hasHourlyPackages ? <HourlyHireLink className={styles.hourlyHire} /> : null}
 
       {/* USR-TRIP01.13: under the cards only; the state with no tour has its own chat buttons. */}
       {tours.length > 0 ? (

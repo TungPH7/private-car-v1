@@ -11,12 +11,13 @@ import {
   type VersionsByLocale,
 } from '~/lib/seo/alternates';
 import { absoluteUrl } from '~/lib/seo/site-url';
+import { getHourlyPackages } from '~/lib/tours/get-hourly-packages';
 import { getTourList } from '~/lib/tours/get-tour-list';
-import { DAY_TRIPS_HREF } from '~/lib/tours/tour-href';
+import { DAY_TRIPS_HREF, HOURLY_CAR_HIRE_HREF } from '~/lib/tours/tour-href';
 import { type TourListResponse } from '~/lib/tours/tour-schema';
 
-/** The logical hrefs of the pages that answer 200 and are indexed in every language: the home page. */
-const INDEXED_HREFS = ['/'];
+/** The logical href of the home page. */
+const HOME_HREF = '/';
 
 /** The logical href of the route list (USR-ROUT01). */
 const ROUTES_HREF = '/routes';
@@ -31,6 +32,12 @@ function absoluteLanguageAlternates(href: string): Record<string, string> {
       absoluteUrl(path),
     ]),
   );
+}
+
+/** One `<url>` for each of the six versions of a page that answers 200 and is indexed in every language. */
+function everyLanguageEntriesOf(href: string): SitemapEntry[] {
+  const languages = absoluteLanguageAlternates(href);
+  return locales.map((locale) => ({ url: localizedUrl(locale, href), alternates: { languages } }));
 }
 
 /** One `<url>` for each version of a page, each with the `xhtml:link` of every version, itself included. */
@@ -70,6 +77,16 @@ async function tourListsOf(): Promise<Record<Locale, TourListResponse>> {
       return [locale, list];
     }),
   ) as Record<Locale, TourListResponse>;
+}
+
+/**
+ * Whether the admin has an hourly package, so that the hourly car hire is indexed (AC11 of Epic PCAR-104), or an error
+ * while the web has never read the packages (NFR3), as for the routes.
+ */
+async function hasHourlyPackages(): Promise<boolean> {
+  const response = await getHourlyPackages();
+  if (!response) throw new Error('Sitemap: the web has never read the hourly packages');
+  return response.packages.length > 0;
 }
 
 /** What the sitemap reads of a route or of a day trip in one language: its id, and its current slug there. */
@@ -123,6 +140,7 @@ function listAndPageEntriesOf(
  *    sitemap only, and `x-default` to its `/en` version when it has one.
  *  - The list of day trips in each language with a visible tour, and the page of each tour in each language with a
  *    published translation, in the same way (AC2, AC9 of Epic PCAR-104).
+ *  - The hourly car hire in each of the six languages, like the home page, while the admin has a package (AC9, AC11).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -132,17 +150,15 @@ function listAndPageEntriesOf(
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const homeEntries = INDEXED_HREFS.flatMap((href) => {
-    const languages = absoluteLanguageAlternates(href);
-    return locales.map((locale) => ({
-      url: localizedUrl(locale, href),
-      alternates: { languages },
-    }));
-  });
-  const [routeLists, tourLists] = await Promise.all([routeListsOf(), tourListsOf()]);
+  const [routeLists, tourLists, hourlyCarHire] = await Promise.all([
+    routeListsOf(),
+    tourListsOf(),
+    hasHourlyPackages(),
+  ]);
   return [
-    ...homeEntries,
+    ...everyLanguageEntriesOf(HOME_HREF),
     ...listAndPageEntriesOf(ROUTES_HREF, (locale) => routeLists[locale].routes),
     ...listAndPageEntriesOf(DAY_TRIPS_HREF, (locale) => tourLists[locale].tours),
+    ...(hourlyCarHire ? everyLanguageEntriesOf(HOURLY_CAR_HIRE_HREF) : []),
   ];
 }

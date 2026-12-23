@@ -21,6 +21,11 @@ export const APPROX_DURATION_PREFIX = '≈ ';
 
 const MINUTES_PER_HOUR = 60;
 
+const CENTS_PER_USD = 100;
+
+/** Under 10 dollars, the price of an extra kilometre shows its cents. */
+const WHOLE_USD_FROM_CENTS = 10 * CENTS_PER_USD;
+
 /** A price in VND, and in USD when there is an exchange rate and the dollar amount is not 0. */
 export interface FormattedPrice {
   readonly vnd: string;
@@ -36,6 +41,27 @@ export function usdFromVnd(vnd: number, vndPerUsd: number | null): number | null
   if (vndPerUsd === null || vndPerUsd <= 0) return null;
   const usd = Math.floor((2 * vnd + vndPerUsd) / (2 * vndPerUsd));
   return usd > 0 ? usd : null;
+}
+
+/**
+ * The dollar amount of the price of an extra kilometre of the hourly car hire, in the digits of the language and with no
+ * `~$` (NFR18 of the SPEC of Epic PCAR-104): the cents are `floor((200 × vnd + rate) / (2 × rate))`, rounded half up in
+ * integers. Under 10 dollars it has two decimals, as `0.31` in English and `0,31` in Vietnamese, since a whole dollar
+ * would make it 0; from 10 dollars it is the whole dollar of `usdFromVnd`, as every other price. `null` when there is no
+ * rate, or when the result is 0 cents.
+ */
+export function formatUsdPerKm(
+  format: RouteFormatter,
+  vnd: number,
+  vndPerUsd: number | null,
+): string | null {
+  if (vndPerUsd === null || vndPerUsd <= 0) return null;
+  const cents = Math.floor((200 * vnd + vndPerUsd) / (2 * vndPerUsd));
+  const [usd, decimals] =
+    cents < WHOLE_USD_FROM_CENTS ? [cents / CENTS_PER_USD, 2] : [usdFromVnd(vnd, vndPerUsd), 0];
+  return usd
+    ? format.number(usd, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    : null;
 }
 
 /** A VND price in the currency format of the language, as `₫1,200,000` in English and `1.200.000 ₫` in Vietnamese. */

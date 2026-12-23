@@ -21,7 +21,9 @@
     "emptyTitle": "Chưa có tour nào",
     "emptyText": "Các tour sẽ sớm có. Hãy nhắn cho chúng tôi nơi bạn muốn đi.",
     "ctaTitle": "Chưa thấy tour bạn cần?",
-    "ctaText": "Nhắn cho chúng tôi nơi bạn muốn đến."
+    "ctaText": "Nhắn cho chúng tôi nơi bạn muốn đến.",
+    "hourlyHireLabel": "Thuê xe theo giờ",
+    "hourlyHireText": "Thuê xe có tài xế và tự chọn nơi muốn đi"
   },
   "Home": {
     "metaTitle": "Thuê xe riêng có tài xế ở miền Trung",
@@ -29,6 +31,39 @@
     "chip": "Đà Nẵng · Hội An · Huế",
     "title": "Thuê xe riêng có tài xế khắp <accent>miền Trung</accent>",
     "lead": "Đón tiễn sân bay, qua đèo Hải Vân và tour trong ngày bằng xe 4 hoặc 7 chỗ, giá cố định theo xe và dừng ở bất cứ đâu bạn muốn."
+  },
+  "HourlyHire": {
+    "metaTitle": "Thuê xe theo giờ: Đà Nẵng, Hội An, Huế",
+    "metaDescription": "Thuê xe có tài xế theo giờ ở Đà Nẵng, Hội An và Huế. Chọn gói giờ và km, xe 4 chỗ hoặc 7 chỗ, rồi tự chọn nơi muốn đi. Nhắn tin cho chúng tôi để đặt xe.",
+    "eyebrow": "Thuê xe theo giờ",
+    "title": "Thuê xe theo giờ <accent>có tài xế</accent>",
+    "lead": "Chọn một gói giờ và km ở Đà Nẵng, Hội An hay Huế, rồi tự chọn nơi muốn đi trong khu vực. Giá cố định theo xe, xe 4 chỗ hoặc 7 chỗ, có tài xế địa phương.",
+    "areaTitle": "Khu vực phục vụ",
+    "area": {
+      "hue": "Huế",
+      "daNang": "Đà Nẵng",
+      "hoiAn": "Hội An"
+    },
+    "packagesTitle": "Gói và giá",
+    "extraHour": "Mỗi giờ vượt",
+    "extraKm": "Mỗi km vượt",
+    "bookingTitle": "Đặt một gói",
+    "included": {
+      "carAndDriver": "Xe riêng và tài xế",
+      "fuel": "Xăng",
+      "tollsAndParking": "Phí cầu đường và bến bãi"
+    },
+    "excluded": {
+      "tickets": "Vé tham quan",
+      "meals": "Ăn uống",
+      "guide": "Hướng dẫn viên",
+      "extras": "Phần vượt giờ hoặc vượt km"
+    },
+    "emptyTitle": "Chưa có gói nào",
+    "emptyText": "Các gói thuê theo giờ sẽ sớm có. Hãy nhắn cho chúng tôi kế hoạch của bạn.",
+    "ctaTitle": "Sẵn sàng đặt xe? Nhắn cho chúng tôi.",
+    "ctaText": "Cho chúng tôi biết ngày đi và số khách.",
+    "offerName": "{hours} giờ, tối đa {km, number} km, {car}"
   },
   "MessageBar": {
     "formLabel": "Đặt xe riêng qua WhatsApp",
@@ -118,7 +153,7 @@
   },
   "TripBooking": {
     "package": "Gói",
-    "packageName": "{hours} giờ · tối đa {km} km",
+    "packageName": "{hours} giờ · tối đa {km, number} km",
     "carOptionsUpdated": "Đã cập nhật các loại xe",
     "date": "Ngày (không bắt buộc)",
     "datePast": "Ngày này đã qua. Hãy chọn hôm nay hoặc ngày muộn hơn (giờ Việt Nam).",

@@ -9,6 +9,7 @@ import {
   formatDuration,
   formatHoursAndMinutes,
   formatPrice,
+  formatUsdPerKm,
   formatVnd,
   usdFromVnd,
 } from '~/lib/routes/money';
@@ -170,6 +171,53 @@ describe('formatHoursAndMinutes, a duration of the language with no prefix', () 
     expect(formatDuration(formatterOf('fr'), 150)).toBe(
       `≈ ${formatHoursAndMinutes(formatterOf('fr'), 150)}`,
     );
+  });
+});
+
+// The price of an extra kilometre of the hourly car hire (Epic PCAR-104, NFR18, USR-TRIP03.11): to the cent under 10
+// dollars, as a whole dollar would make 8,000 VND "~$0". The same example set as the SPEC.
+describe('formatUsdPerKm, the example set of NFR18', () => {
+  test.each([
+    [8_000, '0.31'],
+    [10_000, '0.38'],
+    [259_000, '9.96'],
+    [260_000, '10'],
+  ])('AC11 writes %i VND at 26,000 VND per dollar as %s on /en', (vnd, expected) => {
+    expect(formatUsdPerKm(formatterOf('en'), vnd, 26_000)).toBe(expected);
+  });
+
+  test.each([
+    ['en', '0.31'],
+    ['vi', '0,31'],
+    ['ko', '0.31'],
+    ['zh', '0.31'],
+    ['ja', '0.31'],
+    ['fr', '0,31'],
+  ] as const)('AC11 writes the decimals of /%s', (locale, expected) => {
+    expect(formatUsdPerKm(formatterOf(locale), 8_000, 26_000)).toBe(expected);
+  });
+
+  test('always has two decimals under 10 dollars', () => {
+    expect(formatUsdPerKm(formatterOf('en'), 13_000, 26_000)).toBe('0.50');
+  });
+
+  test('rounds half a cent up', () => {
+    // 1.25 cents, then 1.5 cents.
+    expect(formatUsdPerKm(formatterOf('en'), 1_250, 100_000)).toBe('0.01');
+    expect(formatUsdPerKm(formatterOf('en'), 1_500, 100_000)).toBe('0.02');
+  });
+
+  test('is exact for the highest price of the api, past 32 bits', () => {
+    expect(formatUsdPerKm(formatterOf('en'), 100_000_000, 26_000)).toBe('3,846');
+  });
+
+  test('gives nothing when it rounds to 0 cents', () => {
+    expect(formatUsdPerKm(formatterOf('en'), 1_000, 1_000_000)).toBeNull();
+  });
+
+  test('gives nothing with no exchange rate, or one that is not above 0', () => {
+    expect(formatUsdPerKm(formatterOf('en'), 8_000, null)).toBeNull();
+    expect(formatUsdPerKm(formatterOf('en'), 8_000, 0)).toBeNull();
   });
 });
 

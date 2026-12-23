@@ -1,0 +1,47 @@
+/* The page of the hourly car hire (USR-TRIP03 of docs/specs/PCAR-104/design.md), as the list of day trips: the 1200px
+   column; the label 32px under the bar below 900px and 48px from 900px. */
+.page {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-12);
+}
+
+/* USR-TRIP03.14: the form 24px under the note of the packages, one column of fields below 900px. */
+.form {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-20);
+  }
+
+  /* From 900px, across the column: the title; the package and the date; then the passengers, the car and the button at
+     the end of the row. Six columns, so that both rows divide evenly. The error of the date is under it, so the first row
+     lines up at the top; the second at the bottom, where its controls are. */
+  .form {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-6);
+    align-items: end;
+  }
+
+  .form > * {
+    grid-column: span 2;
+  }
+
+  .form > h3 {
+    grid-column: 1 / -1;
+  }
+
+  .form > h3 + *,
+  .form > h3 + * + * {
+    grid-column: span 3;
+    align-self: start;
+  }
+
+  .form > :last-child {
+    margin-top: 0;
+  }
+}

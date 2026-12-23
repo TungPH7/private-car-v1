@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  hourlyPackagesResponseSchema,
   isTourSlug,
   tourDetailResponseSchema,
   tourListResponseSchema,
@@ -154,6 +155,40 @@ describe('tourDetailResponseSchema', () => {
     const changed = { ...detailResponse, tour: { ...detailResponse.tour, ...change } };
 
     expect(tourDetailResponseSchema.safeParse(changed).success).toBe(false);
+  });
+});
+
+// API Contract "Gói thuê theo giờ công khai" (Story PCAR-118): GET /api/v1/hourly-packages.
+describe('hourlyPackagesResponseSchema', () => {
+  const four = { vehicleType: 'seat-4', vnd: 800_000, extraHourVnd: 150_000, extraKmVnd: 8_000 };
+  const fourHours = { id: 'package-4-hours', hours: 4, kmLimit: 50, prices: [four] };
+  const response = { vndPerUsd: 26_000, packages: [fourHours] };
+
+  test('reads the packages of the API Contract as they are', () => {
+    expect(hourlyPackagesResponseSchema.parse(response)).toEqual(response);
+  });
+
+  test('reads a package with no extra prices, no exchange rate, and no package', () => {
+    const noExtras = {
+      vndPerUsd: null,
+      packages: [{ ...fourHours, prices: [{ ...four, extraHourVnd: null, extraKmVnd: null }] }],
+    };
+    const none = { vndPerUsd: 26_000, packages: [] };
+
+    expect(hourlyPackagesResponseSchema.parse(noExtras)).toEqual(noExtras);
+    expect(hourlyPackagesResponseSchema.parse(none)).toEqual(none);
+  });
+
+  test.each([
+    ['no price', { ...fourHours, prices: [] }],
+    ['no hour', { ...fourHours, hours: 0 }],
+    ['a part of a kilometre', { ...fourHours, kmLimit: 50.5 }],
+    ['an unknown car', { ...fourHours, prices: [{ ...four, vehicleType: 'seat-16' }] }],
+    ['an extra price left out', { ...fourHours, prices: [{ vehicleType: 'seat-4', vnd: 1_000 }] }],
+  ])('rejects a package with %s', (_case, hourlyPackage) => {
+    expect(
+      hourlyPackagesResponseSchema.safeParse({ ...response, packages: [hourlyPackage] }).success,
+    ).toBe(false);
   });
 });
 

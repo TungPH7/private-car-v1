@@ -8,7 +8,11 @@ import {
   type RouteListResponse,
   type RouteSummary,
 } from '~/lib/routes/route-schema';
-import { type TourListResponse, type TourSummary } from '~/lib/tours/tour-schema';
+import {
+  type HourlyPackagesResponse,
+  type TourListResponse,
+  type TourSummary,
+} from '~/lib/tours/tour-schema';
 
 // next-intl's createNavigation imports next/navigation, which Vitest cannot resolve: a faithful stub of getPathname, as
 // in alternates.test.ts (localePrefix 'always').
@@ -30,6 +34,24 @@ vi.mock('~/lib/routes/get-route-list', () => ({ getRouteList }));
 // web"). Every test of the routes runs with no tour, so the sitemap has no list of day trips there.
 const getTourList = vi.hoisted(() => vi.fn<(locale: Locale) => Promise<TourListResponse | null>>());
 vi.mock('~/lib/tours/get-tour-list', () => ({ getTourList }));
+
+// The hourly packages, the same in every language. Every other test runs with none, so with no page of the hourly car
+// hire in the sitemap.
+const getHourlyPackages = vi.hoisted(() => vi.fn<() => Promise<HourlyPackagesResponse | null>>());
+vi.mock('~/lib/tours/get-hourly-packages', () => ({ getHourlyPackages }));
+
+const NO_PACKAGES: HourlyPackagesResponse = { vndPerUsd: 26_000, packages: [] };
+const ONE_PACKAGE: HourlyPackagesResponse = {
+  vndPerUsd: 26_000,
+  packages: [
+    {
+      id: 'package-8-hours',
+      hours: 8,
+      kmLimit: 100,
+      prices: [{ vehicleType: 'seat-4', vnd: 1_300_000, extraHourVnd: null, extraKmVnd: null }],
+    },
+  ],
+};
 
 /** A visible day trip in one language, by its current slug there. */
 function tour(id: string, slug: string, alternates: LocalizedSlug[]): TourSummary {
@@ -120,6 +142,8 @@ beforeEach(() => {
   getRouteList.mockImplementation(listOf(ROUTES_BY_LOCALE));
   getTourList.mockReset();
   getTourList.mockImplementation(tourListOf(NO_TOURS));
+  getHourlyPackages.mockReset();
+  getHourlyPackages.mockResolvedValue(NO_PACKAGES);
 });
 
 const ORIGIN = 'https://site.example.test';
@@ -365,6 +389,38 @@ describe('sitemap', () => {
     );
 
     await expect(sitemap()).rejects.toThrow(/day trips of ko/);
+  });
+
+  test('AC9 with a package, lists the hourly car hire in the six languages, each with the six versions and x-default', async () => {
+    getHourlyPackages.mockResolvedValue(ONE_PACKAGE);
+    const versions = {
+      en: `${ORIGIN}/en/hourly-car-hire`,
+      vi: `${ORIGIN}/vi/hourly-car-hire`,
+      ko: `${ORIGIN}/ko/hourly-car-hire`,
+      'zh-Hans': `${ORIGIN}/zh/hourly-car-hire`,
+      ja: `${ORIGIN}/ja/hourly-car-hire`,
+      fr: `${ORIGIN}/fr/hourly-car-hire`,
+      'x-default': `${ORIGIN}/en/hourly-car-hire`,
+    };
+
+    const pages = (await sitemap()).filter((entry) => entry.url.endsWith('/hourly-car-hire'));
+
+    expect(pages.map((entry) => entry.url)).toEqual(
+      ['en', 'vi', 'ko', 'zh', 'ja', 'fr'].map((locale) => `${ORIGIN}/${locale}/hourly-car-hire`),
+    );
+    for (const page of pages) expect(page.alternates?.languages).toEqual(versions);
+  });
+
+  test('AC11 with no package, has no page of the hourly car hire', async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls.filter((url) => url.includes('hourly-car-hire'))).toEqual([]);
+  });
+
+  test('NFR3 fails, so that the sitemap answers 500, while the web has never read the hourly packages', async () => {
+    getHourlyPackages.mockResolvedValue(null);
+
+    await expect(sitemap()).rejects.toThrow(/hourly packages/);
   });
 
   test('writes no lastmod, changefreq or priority', async () => {

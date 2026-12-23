@@ -26,7 +26,9 @@ export type LeadSource = ContactChannel | 'wechat';
  * call to action under the cards (`day_trips_cta`, USR-TRIP01.13); on the page of a tour, the button "Message on
  * WhatsApp" of its form (`day_trip_form`, USR-TRIP02.20), and the chat buttons of the call to action at its end
  * (`day_trip_cta`, USR-TRIP02.23) and of the contact bar fixed at the bottom of the screen (`day_trip_contact_bar`,
- * USR-TRIP02.25), as the plan of Epic PCAR-104 names them.
+ * USR-TRIP02.25); on the page of the hourly car hire, the button "Message on WhatsApp" of its form (`hourly_hire_form`,
+ * USR-TRIP03.20), and the chat buttons of the state with no package (`hourly_hire_empty`, USR-TRIP03.13) and of the call
+ * to action at its end (`hourly_hire_cta`, USR-TRIP03.22), as the plan of Epic PCAR-104 names them.
  */
 export type LeadLocation =
   | 'header'
@@ -42,7 +44,10 @@ export type LeadLocation =
   | 'day_trips_cta'
   | 'day_trip_form'
   | 'day_trip_cta'
-  | 'day_trip_contact_bar';
+  | 'day_trip_contact_bar'
+  | 'hourly_hire_form'
+  | 'hourly_hire_empty'
+  | 'hourly_hire_cta';
 
 /** Sends the `generate_lead` of a click on a contact channel; nothing when the page has no GA4 or Google Ads ID (AC37). */
 export function trackLead(
