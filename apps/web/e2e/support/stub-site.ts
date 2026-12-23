@@ -43,6 +43,7 @@ export const STUB_SITE_PORTS = {
   dayTripPage: portsFrom(3076),
   dayTripPageSeo: portsFrom(3078),
   dayTripBooking: portsFrom(3080),
+  hourlyCarHire: portsFrom(3082),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -94,6 +95,12 @@ export function noTours(locale: string) {
   return { locale, vndPerUsd: null, localesWithTours: [], tours: [] };
 }
 
+/**
+ * The answer of `GET /api/v1/hourly-packages` with no package (Epic PCAR-104): what the stub api answers until a test
+ * sets the mode of the packages, for the sitemap, as `noTours`. With an upstream api, the packages of its seed instead.
+ */
+export const NO_HOURLY_PACKAGES = { vndPerUsd: null, packages: [] };
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -105,6 +112,8 @@ export interface StubApi {
   setTourListMode(mode: StubTourListMode): void;
   /** The mode of `GET /api/v1/tours/{slug}?locale=` (Epic PCAR-104: the page of a tour). */
   setTourMode(mode: StubTourMode): void;
+  /** The mode of `GET /api/v1/hourly-packages` (Epic PCAR-104: the hourly car hire). */
+  setHourlyPackagesMode(mode: StubApiMode): void;
   close(): Promise<void>;
 }
 
@@ -113,6 +122,7 @@ const ROUTE_LIST_PATH = '/api/v1/routes';
 const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
 const TOUR_LIST_PATH = '/api/v1/tours';
 const TOUR_PATH_PREFIX = `${TOUR_LIST_PATH}/`;
+const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -131,8 +141,8 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
- * answer, answers 404 for the route list until a test sets its mode, and no tour until a test sets the mode of the
- * tours.
+ * answer, answers 404 for the route list until a test sets its mode, and no tour and no hourly package until a test
+ * sets their modes.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -146,6 +156,7 @@ export async function startStubApi(
   let routeMode: StubRouteMode | undefined;
   let tourListMode: StubTourListMode | undefined;
   let tourMode: StubTourMode | undefined;
+  let hourlyPackagesMode: StubApiMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -200,6 +211,18 @@ export async function startStubApi(
       else answer(response, tours.bodyOf(url.searchParams.get('locale') ?? ''));
       return;
     }
+    if (
+      url.pathname === HOURLY_PACKAGES_PATH &&
+      (hourlyPackagesMode !== undefined || upstream === undefined)
+    ) {
+      const packages: StubApiMode = hourlyPackagesMode ?? {
+        kind: 'answer',
+        body: NO_HOURLY_PACKAGES,
+      };
+      if (packages.kind === 'hang') hold(response);
+      else answer(response, packages.body);
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -223,6 +246,9 @@ export async function startStubApi(
     },
     setTourMode(next) {
       tourMode = next;
+    },
+    setHourlyPackagesMode(next) {
+      hourlyPackagesMode = next;
     },
     close() {
       for (const response of held) response.destroy();
