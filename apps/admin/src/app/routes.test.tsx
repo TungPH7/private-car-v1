@@ -10,6 +10,7 @@ import {
   EXCHANGE_RATE_ADMIN_PROFILE,
   PLACE_ADMIN_PROFILE,
   ROUTE_ADMIN_PROFILE,
+  HOURLY_HIRE_ADMIN_PROFILE,
   TOUR_ADMIN_PROFILE,
 } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
@@ -343,6 +344,37 @@ describe('routes of the admin', () => {
       signedIn();
 
       const { router } = renderAt('/day-trips');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the Hourly car hire page (ADM-TRIP03)', () => {
+    it('AC19 opens at /hourly-car-hire for an account that manages the packages, marked in the Content group', async () => {
+      signedIn();
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(HOURLY_HIRE_ADMIN_PROFILE)));
+
+      renderAt('/hourly-car-hire');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Hourly car hire' }),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('list', { name: 'Packages' })).toBeInTheDocument();
+      const content = within(sidebar()).getByRole('group', { name: 'Content' });
+      expect(within(content).getByRole('link', { name: 'Hourly car hire' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(within(screen.getByRole('banner')).getByText('Hourly car hire')).toBeInTheDocument();
+    });
+
+    it('AC18 sends an account that does not manage the packages to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/hourly-car-hire');
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'No access' }),

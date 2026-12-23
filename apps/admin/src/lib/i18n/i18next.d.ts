@@ -2,6 +2,7 @@ import 'i18next';
 
 import type common from './locales/en/common.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
+import type hourlyPackages from './locales/en/hourly-packages.json';
 import type places from './locales/en/places.json';
 import type routes from './locales/en/routes.json';
 import type tours from './locales/en/tours.json';
@@ -16,6 +17,7 @@ declare module 'i18next' {
     resources: {
       common: typeof common;
       'exchange-rate': typeof exchangeRate;
+      'hourly-packages': typeof hourlyPackages;
       places: typeof places;
       routes: typeof routes;
       tours: typeof tours;
