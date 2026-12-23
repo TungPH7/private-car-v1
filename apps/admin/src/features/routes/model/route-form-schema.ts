@@ -87,6 +87,18 @@ export const ROUTE_ERROR = {
 
 export type RouteErrorCode = (typeof ROUTE_ERROR)[keyof typeof ROUTE_ERROR];
 
+/** The errors a tour has too (features/tours/model/tour-form-schema.ts): all but those of the ends and the stops. */
+export type SharedErrorCode = Exclude<
+  RouteErrorCode,
+  | 'originRequired'
+  | 'destinationRequired'
+  | 'sameAsOrigin'
+  | 'distanceRequired'
+  | 'distanceOutOfRange'
+  | 'stopRequired'
+  | 'tooManyStops'
+>;
+
 /** The text fields of one language, in the order of the form (ADM-ROUT02.18–.24). */
 export const TRANSLATION_PARTS = [
   'slug',
@@ -133,13 +145,13 @@ export interface RouteFieldError {
 export interface PriceFieldError {
   field: PriceField;
   locale: null;
-  error: RouteErrorCode;
+  error: SharedErrorCode;
 }
 
 export interface TranslationFieldError {
   field: TranslationField;
   locale: ContentLocale;
-  error: RouteErrorCode;
+  error: SharedErrorCode;
 }
 
 /** The error of the cover in the summary of the form; the field itself says why. */
@@ -395,7 +407,7 @@ export function translationErrors(
   values: RouteTranslationValues,
 ): TranslationFieldError[] {
   const errors: TranslationFieldError[] = [];
-  const add = (part: TranslationPart, error: RouteErrorCode) =>
+  const add = (part: TranslationPart, error: SharedErrorCode) =>
     errors.push({ field: `translations.${locale}.${part}`, locale, error });
   const published = values.status === TRANSLATION_STATUS.published;
 
@@ -500,7 +512,11 @@ export function slugChanged(saved: AdminRouteTranslation | undefined, slug: stri
   return slug.trim() !== saved.slug;
 }
 
-const INVALID: RouteFieldError = { field: null, locale: null, error: ROUTE_ERROR.invalid };
+const INVALID = {
+  field: null,
+  locale: null,
+  error: ROUTE_ERROR.invalid,
+} as const satisfies RouteFieldError;
 const PRICE_FIELD = /^prices\[(\d+)\]\.vnd$/;
 const STOP_FIELD = /^stopPlaceIds\[(\d+)\]$/;
 const TRANSLATION_FIELD =
@@ -540,7 +556,7 @@ export function translationErrorOf({
   )
     return null;
   const isLine = translation?.[3] !== undefined;
-  const at = (error: RouteErrorCode): TranslationFieldError => ({
+  const at = (error: SharedErrorCode): TranslationFieldError => ({
     field: `translations.${locale}.${part}`,
     locale,
     error,
@@ -633,8 +649,11 @@ export function routeFieldErrorsOf(
   return onePerField(errors.map((error) => fieldErrorOf(error, sent)));
 }
 
-/** The error of a 409 ROUTE_SLUG_TAKEN: the slug of `locale` is that of another route (AC41). */
-export function slugTakenError(locale: string): RouteFieldError {
+/**
+ * The error of a 409 ROUTE_SLUG_TAKEN or TOUR_SLUG_TAKEN: the slug of `locale` is that of another route (AC41), or of
+ * another tour (AC16 of PCAR-104).
+ */
+export function slugTakenError(locale: string): TranslationFieldError | typeof INVALID {
   if (!isContentLocale(locale)) return INVALID;
   return { field: `translations.${locale}.slug`, locale, error: ROUTE_ERROR.slugTaken };
 }
