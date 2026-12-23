@@ -530,3 +530,61 @@ export const CITY_TOUR = {
   version: 7,
   updatedAt: '2026-12-16T03:42:00Z',
 };
+
+/** `GET /v1/users/me` of an ADMIN who manages the hourly packages: hourly-hire:manage, as the api grants it. */
+export const HOURLY_HIRE_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'hourly-hire:manage',
+        module: 'hourly-hire',
+        method: 'PUT',
+        path: '/api/v1/admin/hourly-packages',
+      },
+    ],
+  },
+};
+
+/**
+ * `GET /api/v1/admin/hourly-packages` (API Contract "Gói thuê theo giờ của admin" of the plan of PCAR-104), as the seed
+ * of Development: 4 hours and 50 km with every price, then 8 hours and 100 km with a 4-seat price only.
+ */
+export const HOURLY_PACKAGES = {
+  packages: [
+    {
+      id: '01970000-0000-7000-8000-000000000801',
+      hours: 4,
+      kmLimit: 50,
+      prices: [
+        { vehicleType: 'seat-4', vnd: 800000, extraHourVnd: 150000, extraKmVnd: 8000 },
+        { vehicleType: 'seat-7', vnd: 1000000, extraHourVnd: 200000, extraKmVnd: 10000 },
+      ],
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000802',
+      hours: 8,
+      kmLimit: 100,
+      prices: [{ vehicleType: 'seat-4', vnd: 1300000, extraHourVnd: null, extraKmVnd: null }],
+    },
+  ],
+  version: 3,
+  updatedAt: '2026-12-20T03:42:00Z',
+};
+
+/** `PUT /api/v1/admin/hourly-packages` on success: the packages sent, each with a new id, and the next version. */
+export function savedHourlyPackages(
+  { packages, version }: { packages: readonly object[]; version: number },
+  updatedAt = '2026-12-24T03:42:00Z',
+) {
+  return {
+    packages: packages.map((one, index) => ({
+      ...one,
+      id: `01970000-0000-7000-8000-0000000009${String(index).padStart(2, '0')}`,
+    })),
+    version: version + 1,
+    updatedAt,
+  };
+}
