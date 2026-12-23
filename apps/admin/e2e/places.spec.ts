@@ -78,6 +78,7 @@ test('AC38 lists "Địa điểm" right under "Tuyến xe" in the Content group,
   await expect(navigation.getByRole('group', { name: 'Nội dung' }).getByRole('link')).toHaveText([
     'Tuyến xe',
     'Địa điểm',
+    'Tour trong ngày',
   ]);
 
   await navigation.getByRole('link', { name: 'Địa điểm' }).click();
@@ -102,6 +103,7 @@ test('AC38 opens the Places page from "Địa điểm" in the drawer on a phone 
   await expect(drawer.getByRole('group', { name: 'Nội dung' }).getByRole('link')).toHaveText([
     'Tuyến xe',
     'Địa điểm',
+    'Tour trong ngày',
   ]);
   await drawer.getByRole('link', { name: 'Địa điểm' }).click();
 
