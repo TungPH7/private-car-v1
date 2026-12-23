@@ -50,7 +50,6 @@ function writePreset(preset, { runs, failed = [] }) {
   writeJson(join(presetDir, 'manifest.json'), manifest);
   writeJson(join(presetDir, 'assertion-results.json'), [
     { passed: true, level: 'error', url: 'http://127.0.0.1:3070/en', auditId: 'speed-index' },
-    { passed: false, level: 'warn', url: 'http://127.0.0.1:3070/en', auditId: 'unused-javascript' },
     ...failed,
   ]);
 }
@@ -114,6 +113,68 @@ describe('lighthouseReport', () => {
     ]);
     expect(lines).toContain('### Below the thresholds of AC39');
     expect(lines).toContain(`- ${text}`);
+  });
+
+  it('AC39 names a figure between its warning and its blocking threshold as a warning, not as a threshold that fell', () => {
+    writePreset('mobile', {
+      runs: [{ score: 0.88 }],
+      failed: [
+        {
+          passed: false,
+          level: 'warn',
+          url: 'http://127.0.0.1:3070/en',
+          auditId: 'categories',
+          auditProperty: 'performance',
+          name: 'minScore',
+          operator: '>=',
+          expected: 0.9,
+          actual: 0.88,
+        },
+      ],
+    });
+
+    const { lines, annotations } = lighthouseReport(dir);
+    const text = 'mobile /en: categories.performance minScore expected >=0.9, found 0.88';
+
+    expect(annotations).toEqual([
+      { level: 'warning', title: 'perf:lighthouse mobile', message: text },
+    ]);
+    expect(lines).toContain('### Warnings, which block no merge');
+    expect(lines).toContain(`- ${text}`);
+    expect(lines).not.toContain('### Below the thresholds of AC39');
+  });
+
+  it('AC39 names a figure past both thresholds once, as an error', () => {
+    const fcp = {
+      passed: false,
+      url: 'http://127.0.0.1:3070/en',
+      auditId: 'first-contentful-paint',
+      name: 'maxNumericValue',
+      operator: '<=',
+      actual: 1150,
+    };
+    writePreset('mobile', {
+      runs: [{ fcp: 1150 }],
+      failed: [
+        { ...fcp, level: 'warn', expected: 900 },
+        { ...fcp, level: 'error', expected: 1100 },
+        // The same metric on another page is judged on its own.
+        { ...fcp, url: 'http://127.0.0.1:3070/ja', level: 'warn', expected: 900, actual: 971 },
+      ],
+    });
+
+    expect(lighthouseReport(dir).annotations).toEqual([
+      {
+        level: 'error',
+        title: 'perf:lighthouse mobile',
+        message: 'mobile /en: first-contentful-paint maxNumericValue expected <=1100, found 1150',
+      },
+      {
+        level: 'warning',
+        title: 'perf:lighthouse mobile',
+        message: 'mobile /ja: first-contentful-paint maxNumericValue expected <=900, found 971',
+      },
+    ]);
   });
 
   it('says the script stopped before it measured when no report is left', () => {

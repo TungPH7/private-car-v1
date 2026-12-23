@@ -4,13 +4,15 @@
 //   node .ai-orchestrator/scripts/run.mjs web perf:lighthouse
 // Both presets always run, so one run names every score, metric and audit that fell. Each keeps its reports, the HTML
 // and JSON of every run and its assertion results, in .lighthouseci/<preset>/, even when it fails, for the artifact of
-// CI (AC41). The script fails when a threshold of either preset is not met.
+// CI (AC41). The script fails when a threshold that blocks a merge is not met in either preset. A figure that is only past
+// the stricter threshold of a warning is printed as a warning annotation, and fails nothing (PCAR-136).
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { annotation, lighthouseReport } from './ci-report.mjs';
 import lighthouseConfig from './lighthouse-config.cjs';
 import { startMeasureServer } from './serve.mjs';
 
@@ -57,6 +59,11 @@ try {
   await server.stop();
 }
 
+for (const item of lighthouseReport(REPORT_DIR).annotations) {
+  // ci-report.mjs prints the errors, in the step after this one.
+  if (item.level === 'warning') console.log(annotation(item));
+}
+
 if (failed.length > 0) {
   console.error(
     `\nperf:lighthouse: ${failed.join(' and ')} below the thresholds of AC39; the lines above name each one. ` +
@@ -65,6 +72,6 @@ if (failed.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `\nperf:lighthouse: mobile and desktop meet every threshold of AC39. Reports: ${REPORT_DIR}`,
+    `\nperf:lighthouse: mobile and desktop meet every threshold of AC39 that blocks a merge. Reports: ${REPORT_DIR}`,
   );
 }
