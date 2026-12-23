@@ -5,7 +5,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ADMIN_TOURS, CITY_TOUR, CITY_TOUR_ID, HAI_VAN_ID } from '@/testing/api-fixtures';
+import { adminPlacesKeys, getAdminPlace, getAdminPlaces } from '@/features/places/api/places';
+import {
+  ADMIN_TOURS,
+  CITY_TOUR,
+  CITY_TOUR_ID,
+  DA_NANG_AIRPORT_ID,
+  HAI_VAN_ID,
+} from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { createTestQueryClient } from '@/testing/render';
 
@@ -298,5 +305,22 @@ describe('useSaveTour', () => {
 
     expect(saved).toMatchObject({ id: CITY_TOUR_ID, version: 8 });
     expect(queryClient.getQueryData(adminToursKeys.detail(CITY_TOUR_ID))).toEqual(saved);
+  });
+
+  // A place names the tours using it, each a link to its form (ADM-ROUT04.18): back from there, the page of the place
+  // must not name a tour that no longer uses it.
+  it('forgets what uses each place, which a saved tour may change', async () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(adminPlacesKeys.list(), await getAdminPlaces());
+    queryClient.setQueryData(
+      adminPlacesKeys.detail(DA_NANG_AIRPORT_ID),
+      await getAdminPlace(DA_NANG_AIRPORT_ID),
+    );
+    const { result } = renderHook(() => useSaveTour(), { wrapper: wrapperWith(queryClient) });
+
+    await result.current.mutateAsync({ tourId: CITY_TOUR_ID, input: cityTourInput(), version: 7 });
+
+    expect(queryClient.getQueryState(adminPlacesKeys.list())?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryData(adminPlacesKeys.detail(DA_NANG_AIRPORT_ID))).toBeUndefined();
   });
 });

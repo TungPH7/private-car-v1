@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { type ContentLocale, isContentLocale } from '@/config/content-locales';
 import { env } from '@/config/env';
-import { OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
+import { forgetPlaceUses, OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
 import { api } from '@/lib/api/api';
 import { isApiError } from '@/lib/api/api-error';
 import { adminRoutePath, API_ENDPOINTS, mediaPath } from '@/lib/api/endpoints';
@@ -311,6 +311,7 @@ export function useSaveRoute() {
     onSuccess: (route) => {
       queryClient.setQueryData(adminRoutesKeys.detail(route.id), route);
       void queryClient.invalidateQueries({ queryKey: adminRoutesKeys.all, exact: true });
+      forgetPlaceUses(queryClient);
     },
   });
 }

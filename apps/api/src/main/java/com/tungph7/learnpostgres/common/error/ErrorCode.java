@@ -202,8 +202,9 @@ public enum ErrorCode {
 
   // ==== PCAR-52 Địa điểm của admin ==================================
   // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
-  // tuyến (AC37). Body có routes: RouteRef[] để admin nêu tên các tuyến đó. Không gì đổi.
-  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is used by routes");
+  // tuyến (AC37), hay là thành phố xuất phát hay một dòng lịch trình của một tour (AC17 của
+  // PCAR-104). Body có routes: RouteRef[] và tours: TourRef[] để admin nêu tên chúng. Không gì đổi.
+  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is in use");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

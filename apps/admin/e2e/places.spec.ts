@@ -57,6 +57,9 @@ async function openTab(page: Page, language: string) {
 }
 
 /** Fills the name of each language of the form with `prefix` and the language, except those in `skip`. */
+/** What ADM-ROUT03.8 says: the routes, the tours, both or nothing (AC17 of PCAR-104). */
+const USAGE = /^(Dùng ở (\d+ tuyến|\d+ tour|\d+ tuyến, \d+ tour)|Chưa dùng)$/;
+
 async function nameEveryLanguage(page: Page, prefix: string, skip: readonly string[] = []) {
   for (const language of TABS) {
     if (skip.includes(language)) continue;
@@ -126,7 +129,7 @@ test('AC35 lists the places A to Z with their airport badge and the routes using
   expect(names).toEqual([...names].sort((first, second) => collator.compare(first, second)));
   await expect(placeRow(page, SEED_AIRPORT).getByText('Sân bay', { exact: true })).toBeVisible();
   await expect(placeRow(page, SEED_CITY).getByText('Sân bay', { exact: true })).toHaveCount(0);
-  await expect(placeRow(page, SEED_CITY).getByText(/^(Dùng ở \d+ tuyến|Chưa dùng)$/)).toBeVisible();
+  await expect(placeRow(page, SEED_CITY).getByText(USAGE)).toBeVisible();
   // ADM-ROUT03.6: the name in English under the Vietnamese one.
   await expect(placeRow(page, SEED_AIRPORT).getByText('Da Nang Airport')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Thêm địa điểm' })).toBeVisible();
@@ -145,7 +148,7 @@ test('AC35 stacks each place as a block on a phone of 390 px, with nothing wider
   const row = placeRow(page, SEED_AIRPORT);
   const name = await row.getByRole('link', { name: SEED_AIRPORT }).boundingBox();
   const badge = await row.getByText('Sân bay', { exact: true }).boundingBox();
-  const usage = await row.getByText(/^(Dùng ở \d+ tuyến|Chưa dùng)$/).boundingBox();
+  const usage = await row.getByText(USAGE).boundingBox();
   expect(name && badge && badge.y >= name.y + name.height).toBe(true);
   expect(badge && usage && usage.y >= badge.y + badge.height).toBe(true);
   // ADM-ROUT03.4 as ADM-ROUT01.4: under the description, as wide as the list.

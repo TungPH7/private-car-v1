@@ -9,8 +9,11 @@
   "airport": "Airport",
   "usage": {
     "none": "Not used",
-    "count_one": "Used by {{count}} route",
-    "count_other": "Used by {{count}} routes"
+    "used": "Used by {{uses}}",
+    "routes_one": "{{count}} route",
+    "routes_other": "{{count}} routes",
+    "tours_one": "{{count}} day trip",
+    "tours_other": "{{count}} day trips"
   },
   "empty": {
     "title": "No places yet",
@@ -93,12 +96,16 @@
   },
   "delete": {
     "title": "Delete place",
-    "description": "Only a place no route uses can be deleted.",
+    "description": "Only a place no route or day trip uses can be deleted.",
     "button": "Delete place",
     "confirmTitle": "Delete \"{{name}}\"?",
     "confirmDescription": "This cannot be undone.",
     "confirm": "Delete",
-    "inUse": "\"{{name}}\" was not deleted: it is used on {{routes}}.",
+    "inUse": "\"{{name}}\" was not deleted: it is used by <uses/>.",
+    "byRoute": "route <use/>",
+    "byTour": "day trip <use/>",
+    "separator": "; ",
+    "unnamedTour": "(No name yet)",
     "route": "{{origin}} → {{destination}}",
     "errors": {
       "failed": "The place was not deleted. Check the network, then try again.",

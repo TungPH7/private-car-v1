@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { CONTENT_LOCALES, type ContentLocale, isContentLocale } from '@/config/content-locales';
 import { env } from '@/config/env';
-import { OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
+import { forgetPlaceUses, OPTIMISTIC_LOCK_CONFLICT } from '@/features/places/api/places';
 import {
   adminRouteTranslationSchema,
   type RoutePrice,
@@ -271,6 +271,7 @@ export function useSaveTour() {
     onSuccess: (tour) => {
       queryClient.setQueryData(adminToursKeys.detail(tour.id), tour);
       void queryClient.invalidateQueries({ queryKey: adminToursKeys.all, exact: true });
+      forgetPlaceUses(queryClient);
     },
   });
 }

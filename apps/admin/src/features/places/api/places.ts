@@ -12,17 +12,23 @@ import { api } from '@/lib/api/api';
 import { isApiError } from '@/lib/api/api-error';
 import { adminPlacePath, API_ENDPOINTS } from '@/lib/api/endpoints';
 
-// The places of the admin (API Contract "Địa điểm của admin" of docs/specs/PCAR-52/plan.md), with place:manage:
-// - GET /api/v1/admin/places: every place, unpaged, with its names in the 6 languages and the number of routes using it;
+// The places of the admin (API Contract "Địa điểm của admin" of docs/specs/PCAR-52/plan.md, and its part of
+// docs/specs/PCAR-104/plan.md for the tours), with place:manage:
+// - GET /api/v1/admin/places: every place, unpaged, with its names in the 6 languages and the number of routes and of
+//   tours using it;
 // - GET /api/v1/admin/places/{placeId}: one place, 404 RESOURCE_NOT_FOUND;
 // - POST /api/v1/admin/places: adds a place → 201 AdminPlace; 400 VALIDATION_FAILED;
 // - PUT /api/v1/admin/places/{placeId}: saves it with the version the form read → 200 AdminPlace; 400; 404;
-//   409 OPTIMISTIC_LOCK_CONFLICT when it was saved elsewhere since.
-// zod checks every response at the boundary. DELETE is the Story "Xóa địa điểm".
+//   409 OPTIMISTIC_LOCK_CONFLICT when it was saved elsewhere since;
+// - DELETE /api/v1/admin/places/{placeId}: deletes it → 204; 404; 409 PLACE_IN_USE naming the routes and the tours using it.
+// zod checks every response at the boundary.
 
 /** The code of a 409 of PUT: the place was saved somewhere else since the form read it. */
 export const OPTIMISTIC_LOCK_CONFLICT = 'OPTIMISTIC_LOCK_CONFLICT';
-/** The code of a 409 of DELETE: routes use the place, as their origin, destination or stop (AC37). */
+/**
+ * The code of a 409 of DELETE: routes use the place, as their origin, destination or stop (AC37 of PCAR-52), or tours,
+ * as their departure city or in their itinerary (AC17 of PCAR-104).
+ */
 export const PLACE_IN_USE = 'PLACE_IN_USE';
 /** The code of a 400 whose `errors` name each wrong field. */
 export const VALIDATION_FAILED = 'VALIDATION_FAILED';
@@ -79,6 +85,20 @@ const routeRefSchema = z.object({
 /** A route that uses a place, named by its origin and destination in the 6 languages. */
 export type RouteRef = z.infer<typeof routeRefSchema>;
 
+const tourRefSchema = z.object({
+  id: z.string(),
+  names: localized(z.string().nullable()),
+});
+
+/** A tour that uses a place, with its name in each language that has one. */
+export type TourRef = z.infer<typeof tourRefSchema>;
+
+/** What uses a place, and so keeps it from being deleted. */
+export interface PlaceUses {
+  routes: readonly RouteRef[];
+  tours: readonly TourRef[];
+}
+
 const adminPlaceSchema = z.object({
   id: z.string(),
   isAirport: z.boolean(),
@@ -88,6 +108,8 @@ const adminPlaceSchema = z.object({
   translations: localized(placeTranslationSchema),
   // The routes with the place as their origin, destination or stop (ADM-ROUT04.18).
   usedByRoutes: z.array(routeRefSchema),
+  // The tours with the place as their departure city or in their itinerary, in the order of the web.
+  usedByTours: z.array(tourRefSchema),
   version: z.number().int(),
   updatedAt: z.string(),
 });
@@ -99,6 +121,7 @@ const adminPlaceListItemSchema = z.object({
   names: localized(z.string()),
   isAirport: z.boolean(),
   routeCount: z.number().int().nonnegative(),
+  tourCount: z.number().int().nonnegative(),
 });
 
 export type AdminPlaceListItem = z.infer<typeof adminPlaceListItemSchema>;
@@ -121,12 +144,14 @@ const validationBodySchema = z.object({
 const placeInUseBodySchema = z.object({
   code: z.literal(PLACE_IN_USE),
   routes: z.array(routeRefSchema),
+  tours: z.array(tourRefSchema),
 });
 
 export const adminPlacesKeys = {
   all: ['admin-places'] as const,
   list: () => [...adminPlacesKeys.all, 'list'] as const,
-  detail: (placeId: string) => [...adminPlacesKeys.all, 'detail', placeId] as const,
+  details: () => [...adminPlacesKeys.all, 'detail'] as const,
+  detail: (placeId: string) => [...adminPlacesKeys.details(), placeId] as const,
 };
 
 export function getAdminPlaces(): Promise<AdminPlaceListItem[]> {
@@ -163,11 +188,11 @@ export function validationErrorsOf(error: unknown): ApiFieldError[] | null {
   return body.success ? body.data.errors : null;
 }
 
-/** The routes that kept a place from being deleted, from a 409 PLACE_IN_USE, or null for any other failure. */
-export function routesUsingPlaceOf(error: unknown): RouteRef[] | null {
+/** What kept a place from being deleted, from a 409 PLACE_IN_USE, or null for any other failure. */
+export function placeUsesOf(error: unknown): PlaceUses | null {
   if (!isApiError(error) || error.status !== HTTP_CONFLICT) return null;
   const body = placeInUseBodySchema.safeParse(error.details);
-  return body.success ? body.data.routes : null;
+  return body.success ? { routes: body.data.routes, tours: body.data.tours } : null;
 }
 
 export function adminPlacesQueryOptions() {
@@ -230,6 +255,16 @@ export function useSavePlace() {
 /** Drops a deleted place from the cache, so a way back to its URL loads it and finds it gone. */
 export function forgetAdminPlace(queryClient: QueryClient, placeId: string): void {
   queryClient.removeQueries({ queryKey: adminPlacesKeys.detail(placeId) });
+}
+
+/**
+ * Drops what the cache knows of the uses of the places, once a route or a tour is saved: it may use other places now. The
+ * places load again the next time they show, so a place freed from the form of a tour can be deleted at once.
+ */
+export function forgetPlaceUses(queryClient: QueryClient): void {
+  queryClient.removeQueries({ queryKey: adminPlacesKeys.details() });
+  // Only marked: the form just saved still shows the list, in its choice of a place, and does not need it again.
+  void queryClient.invalidateQueries({ queryKey: adminPlacesKeys.list(), refetchType: 'none' });
 }
 
 /**
