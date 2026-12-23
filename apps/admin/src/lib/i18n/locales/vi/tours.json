@@ -1,0 +1,49 @@
+{
+  "title": "Tour trong ngày",
+  "description": "Quản lý tour, giá và thứ tự hiện trên web. Tour Ẩn không có trên web ở mọi ngôn ngữ.",
+  "list": {
+    "title": "Danh sách tour",
+    "hint": "Thứ tự ở đây là thứ tự trên web và ở cột Popular day trips của footer.",
+    "loading": "Đang tải danh sách tour"
+  },
+  "tour": {
+    "unnamed": "(Chưa có tên)",
+    "summary": "Xuất phát: {{place}} · {{duration}}"
+  },
+  "prices": {
+    "label": "Giá theo xe",
+    "seat-4": "4 chỗ",
+    "seat-7": "7 chỗ",
+    "none": "Chưa có"
+  },
+  "visibility": {
+    "visible": "Hiện",
+    "hidden": "Ẩn"
+  },
+  "published": {
+    "label": "Đã đăng ở {{languages}}",
+    "none": "Chưa đăng"
+  },
+  "move": {
+    "up": "Chuyển tour {{name}} lên",
+    "down": "Chuyển tour {{name}} xuống",
+    "position": "{{name}}: vị trí {{position}} trên {{count}}"
+  },
+  "save": {
+    "submit": "Lưu thứ tự",
+    "saving": "Đang lưu…"
+  },
+  "empty": {
+    "title": "Chưa có tour nào",
+    "description": "Thêm tour đầu tiên để khách thấy giá trên web. Mỗi tour cần một thành phố xuất phát, nên thêm địa điểm trước nếu chưa có.",
+    "addPlace": "Thêm địa điểm"
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được danh sách tour. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "saveFailed": "Chưa lưu được thứ tự. Kiểm tra mạng rồi bấm Lưu thứ tự lần nữa.",
+    "forbidden": "Tài khoản này không có quyền đổi thứ tự tour.",
+    "stale": "Danh sách tour vừa đổi ở nơi khác, nên thứ tự chưa được lưu. Tải lại danh sách rồi xếp lại.",
+    "reload": "Tải lại danh sách"
+  }
+}
