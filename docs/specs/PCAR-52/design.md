@@ -88,6 +88,20 @@ USR-HOME01 · Trang chủ · desktop 1440 px
 ```
 
 ```text
+USR-HOME01 · Trang chủ · thanh nhắn tin 540 px (420 đến 599 px)
++--------------------------------------------------------------+
+| [22] Thanh nhắn tin, kính lỏng, lưới 2 × 2, không icon tròn  |
+| [23] Từ                    [24] [25] Đến                     |
+| [Da Nang Airport__________](<->)[Hoi An____________________] |
+| [26] Thời gian đón (giờ VN)               [28] Số khách      |
+| [dd/mm/yyyy --:-- (lịch)_______________]  (-) 2 (+)          |
+| [27] Lỗi giờ đón (dưới ô Thời gian đón, khi có lỗi)          |
+| (                    [29] Nhắn WhatsApp                    ) |
+| Từ 600 đến 899 px: như hình, có icon tròn ở đầu mỗi ô        |
++--------------------------------------------------------------+
+```
+
+```text
 USR-HOME01 · Trang chủ · mobile 390 px
 +----------------------------------+
 | Header (USR-HOME01.1 đến .7)     |
@@ -168,8 +182,14 @@ blocks:
       (grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto), để [26] hiện đủ ngày, tháng, năm và
       giờ:phút ở mọi trình duyệt và ngôn ngữ (AC12); nằm trong dải ảnh ở đáy hero, cách mép dưới hero
       space-10, hai mép theo cột 1200px. 420px đến 899px: lưới 2 × 2 (Từ và Đến, rồi Thời gian đón và Số khách), nút
-      rộng hết khung ở hàng 3, radius-xl, padding space-2. Dưới 420px: một cột, xếp [23], [25], [26], [28], rồi nút.
-      Trên điện thoại thanh nằm trong luồng, ngay dưới đoạn mô tả, cách space-6, nên hero cao hơn một màn hình khi màn
+      rộng hết khung ở hàng 3, radius-xl, padding space-2. Hàng 1 chia đều cho [23] và [25]; hàng 2 không chia đều:
+      cột của [28] rộng theo nội dung của nó, [26] lấy phần còn lại của hàng, để [26] hiện đủ ngày, tháng, năm và
+      giờ:phút ở mọi trình duyệt và ngôn ngữ (AC12). Ở 420px hàng 2 chỉ có 368px, mà ngày giờ cần 225px ở Firefox, nên
+      chia đôi không đủ chỗ; giữ cả icon thì hai ô của hàng 2 cần 501px (đo ở PCAR-135). Vì vậy từ 420px đến 599px bỏ
+      icon tròn của cả bốn ô, như ở 900px đến 1199px, và ở 420px đến 479px đệm ngang của [26] và [28] hẹp hơn đệm
+      chuẩn của ô: bậc nhỏ nhất của thang space mà [26] vẫn hiện đủ ở sáu ngôn ngữ trên Firefox; fe-dev chọn bậc và ghi
+      vào web.md. Từ 600px đến 899px ô giữ icon tròn. Thanh không cao thêm so với lưới 2 × 2 trước đây (218px ở 420px
+      đến 599px), nên hero không cao thêm. Dưới 420px: một cột, xếp [23], [25], [26], [28], rồi nút. Trên điện thoại thanh nằm trong luồng, ngay dưới đoạn mô tả, cách space-6, nên hero cao hơn một màn hình khi màn
       hình thấp, như PCAR-8.
     behavior: >-
       Là một form. Enter trong ô Thời gian đón hay Số khách gửi form như bấm [29]. Enter trong ô Từ hay Đến chọn gợi ý
@@ -190,12 +210,13 @@ blocks:
     type: input
     content: >-
       ld-search__field: một label bao icon ghim tròn 40px (nền liquid-sheen; ẩn ở 900px đến 1199px, như prototype
-      PCAR-8), nhãn "From" 13px/18px màu ink, rồi input type="text" 15px/20px 600 màu ink, không viền, nền trong
+      PCAR-8, và ở 420px đến 599px, PCAR-135), nhãn "From" 13px/18px màu ink, rồi input type="text" 15px/20px 600 màu ink, không viền, nền trong
       suốt. Placeholder "City, airport or hotel" (vi "Thành phố, sân bay hoặc khách sạn") cũng màu ink, đậm 400: màu
       nhạt hơn không đủ 4.5:1 trên kính. Ô cao tối thiểu 56px, nên vùng bấm trên điện thoại hơn 44px. Từ 900px chữ
       của ô là phần còn lại của hàng sau [26], [28] và [29], hẹp hơn lưới đều: khoảng 97 đến 160px ở 1440px và 67 đến
       122px ở 900px, tùy ngôn ngữ (đo ở PCAR-99). Placeholder hay giá trị dài hơn kết thúc bằng dấu ba chấm; tên đầy
-      đủ có trong gợi ý của datalist.
+      đủ có trong gợi ý của datalist. Từ 420px đến 899px [23] và [25] chia đều hàng 1; từ 420px đến 599px, không có icon,
+      chữ của ô dài hơn trước và quy tắc dấu ba chấm giữ nguyên (PCAR-135).
     behavior: >-
       Gõ tự do. Gợi ý bằng datalist gốc, nằm trong HTML của server: tên các địa điểm là điểm đi hay điểm đến của các
       tuyến hiện ở ngôn ngữ trang, viết ở ngôn ngữ đó (AC4). Khách vẫn gõ được nơi không có trong gợi ý, và tin dùng
@@ -215,8 +236,8 @@ blocks:
     content: >-
       Nút tròn 32px nền liquid-sheen, viền rim-low, icon hai mũi tên ngược chiều 16px. Từ 900px nằm đè lên vạch ngăn
       giữa [23] và [25], căn giữa theo chiều dọc. Ở lưới 2 × 2 nằm chỗ giáp hai cột của hàng 1. Dưới 420px nằm sát
-      mép phải, giữa [23] và [25]. Vùng bấm nới ra 44px mà không đổi cỡ nhìn thấy. Từ 900px hai cột của [23] và [25]
-      bằng nhau, nên nút vẫn nằm đúng vạch giữa hai ô.
+      mép phải, giữa [23] và [25]. Vùng bấm nới ra 44px mà không đổi cỡ nhìn thấy. Từ 420px hai cột của [23] và [25]
+      bằng nhau, kể cả khi hàng 2 chia khác (PCAR-135), nên nút vẫn nằm đúng vạch giữa hai ô.
     behavior: Đổi chữ giữa [23] và [25] (AC9). Focus ở lại nút; không gì khác đổi.
     a11y: button type="button"; aria-label "Swap From and To" viết theo ngôn ngữ trang.
     ac: [AC9, AC12]
@@ -240,7 +261,12 @@ blocks:
       năm và giờ:phút hiện đủ, không bị cắt, ở cả khuôn trống lẫn giá trị khách chọn, trên Chromium, Firefox và WebKit,
       ở cả sáu ngôn ngữ (AC12). Bề rộng cột do một mình ô [26] quyết: [27] xuống dòng trong bề rộng đó và không làm cột
       rộng thêm. Ở Firefox cột rộng thêm chừng 16px khi khách chọn giá trị (đo: 210px khi trống, 223 đến 226px khi có
-      giá trị), [23] và [25] hẹp lại theo; việc này xảy ra sau thao tác của khách nên không tính vào CLS.
+      giá trị), [23] và [25] hẹp lại theo; việc này xảy ra sau thao tác của khách nên không tính vào CLS. Từ 420px đến
+      899px cột của ô này không rộng theo nội dung: nó lấy phần còn lại của hàng 2 sau cột của [28], và ngày, tháng,
+      năm và giờ:phút vẫn hiện đủ, ở cả khuôn trống lẫn giá trị khách chọn, trên Chromium, Firefox và WebKit, ở cả sáu
+      ngôn ngữ (AC12). Ngày giờ đã chọn cần 194px ở Chromium và 225px ở Firefox (đo ở PCAR-135). Từ 420px đến 599px ô
+      không có icon lịch tròn, và ở 420px đến 479px đệm ngang hẹp hơn, như [22]; từ 600px ô giữ icon. [27] xuống dòng
+      trong bề rộng của ô, như từ 900px.
     behavior: >-
       Mở bộ chọn ngày giờ gốc. Lúc hydrate, client đặt min bằng bây giờ theo giờ Việt Nam (Asia/Ho_Chi_Minh), không theo
       giờ của máy khách (AC7). Để trống được (AC6). Giờ khách nhập vào tin theo quy ước ngày giờ của ngôn ngữ trang,
@@ -264,8 +290,9 @@ blocks:
     type: stepper
     content: >-
       Nhãn "Passengers", rồi nhóm: nút "−" tròn 32px, số 15px/20px 600 (input type="number", min 1, max 20, bỏ mũi tên
-      gốc, rộng vừa hai chữ số), nút "+" tròn 32px; icon người tròn 40px ở bên trái (ẩn ở 900px đến 1199px). Mặc định 2.
-      Từ 900px cột rộng theo nội dung của nhãn và nhóm tăng giảm.
+      gốc, rộng vừa hai chữ số), nút "+" tròn 32px; icon người tròn 40px ở bên trái (ẩn ở 420px đến 599px và ở 900px
+      đến 1199px). Mặc định 2. Từ 420px cột rộng theo nội dung của nhãn và nhóm tăng giảm, và [26] lấy phần còn lại
+      của hàng 2; ở 420px đến 479px đệm ngang của ô hẹp hơn đệm chuẩn, như [26] (PCAR-135).
     behavior: >-
       Bấm "−" hay "+" đổi 1 trong khoảng 1 đến 20; sửa tay được, giá trị ngoài khoảng về 1 hay 20 khi rời ô (AC8).
       "−" tắt ở 1 và "+" tắt ở 20: aria-disabled="true", mờ 45%, bấm không làm gì, và focus không mất (không dùng
@@ -1819,10 +1846,10 @@ Giá trị kính lỏng ở bản sáng lấy từ prototype của thanh tìm ch
 | Bóng | shadow-sm, shadow-lg, shadow-blue, focus-ring | Như web.md. Thẻ nổi của trang tuyến và thanh liên hệ cố định dùng shadow-lg | có |
 | Kích thước | control-sm, control-md, control-lg, tap-min, chip-h | Như web.md. Nút nhắn tin control-lg (56) | có |
 | Kích thước | stepper-btn, contactbar-h | 32px: nút tròn của ô Số khách và nút đổi chiều (vùng bấm nới ra tap-min); 64px cộng safe-area: thanh liên hệ cố định | mới |
-| Điểm ngắt | 420, 600, 900, 1200 px | Như web.md. Thanh nhắn tin đổi bố cục ở 420 và 900; trang tuyến ở 600 và 900 | có |
+| Điểm ngắt | 420, 600, 900, 1200 px | Như web.md. Thanh nhắn tin đổi bố cục ở 420, 600 và 900; trang tuyến ở 600 và 900 | có |
 | Chuyển động | dur-base, dur-slow, ease-out | Như web.md. Rê chuột thẻ tuyến phóng 1.03 trong dur-base; xe chạy dọc nét đứt bằng CSS thuần, chỉ transform; giảm chuyển động thì tắt | có |
 | Component | Kính lỏng ld-glass-liquid | Nền glass-liquid trên liquid-sheen, blur-liquid, viền sáng 1.5px ở ::before, nền surface đặc khi ld-solid hay giảm độ trong suốt; chỉ chữ ink trên nó | mới |
-| Component | Thanh nhắn tin ld-search, ô ld-search__field, bộ tăng giảm ld-stepper, nút đổi chiều | Bốn ô và nút; từ 900px một hàng, Thời gian đón và Số khách rộng theo nội dung, Từ và Đến chia phần còn lại, 420 đến 899px lưới 2 × 2, dưới 420px một cột. Ô có rê chuột liquid-sheen, focus-ring | mới |
+| Component | Thanh nhắn tin ld-search, ô ld-search__field, bộ tăng giảm ld-stepper, nút đổi chiều | Bốn ô và nút; từ 900px một hàng, Thời gian đón và Số khách rộng theo nội dung, Từ và Đến chia phần còn lại; 420 đến 899px lưới 2 × 2, Từ và Đến chia đều ở hàng 1, ở hàng 2 Số khách rộng theo nội dung và Thời gian đón lấy phần còn lại, icon tròn của ô ẩn ở 420 đến 599px, đệm ngang của Thời gian đón và Số khách hẹp hơn ở 420 đến 479px; dưới 420px một cột. Ô có rê chuột liquid-sheen, focus-ring | mới |
 | Component | Thẻ tuyến ld-route-card | Ảnh 4:5 radius-xl, photo-shade, nhãn kính trên trái, tên, thời gian, hai cột giá; cả thẻ là một link phủ | mới |
 | Component | Thẻ giá ld-price-card, chip giá | Thẻ surface viền line radius-lg; chip blue-tint cao 34px | mới |
 | Component | Danh sách gồm và không gồm ld-checklist | Hai cột trong một thẻ, icon ✓ và ✗ SVG nội tuyến | mới |
@@ -1878,4 +1905,5 @@ Ghi chú về các quyết định của ux (không phải câu hỏi):
 - Thanh nhắn tin nằm trong dải ảnh ở đáy hero, không tràn xuống footer: dưới hero chưa có section nào (Epic 12), nên nửa tràn sẽ nằm trên nền phẳng và mất tác dụng của kính. Epic 12 có thể đẩy nó tràn xuống khi có section dưới hero.
 - Khi chưa có tuyến hiện ở ngôn ngữ trang mà đã có số WhatsApp hợp lệ, thanh nhắn tin vẫn hiện với danh sách gợi ý trống: ô Từ và Đến vẫn gõ tự do (AC4, AC6).
 - Giá thử và ảnh thử của Development (AC46) là dải màu và chữ "Ảnh thử": chữ trắng của thẻ tuyến trên `photo-shade` vẫn đọc được trên chúng.
+- Thanh nhắn tin ở 420px đến 899px (PCAR-135, bạn chọn ngày 2026-12-23 trong ba cách fe-dev đã đo): giữ lưới 2 × 2 mà bạn xác nhận ngày 2026-12-22; hàng 2 cho Số khách rộng theo nội dung và Thời gian đón lấy phần còn lại, để ngày giờ đã chọn hiện đủ ở mọi trình duyệt và ngôn ngữ (AC12); bỏ icon tròn của cả bốn ô ở 420px đến 599px; đệm ngang của Thời gian đón và Số khách hẹp hơn ở 420px đến 479px (USR-HOME01.22, .23, .24, .26, .28). Đổi lại: mất icon ở 420px đến 599px, và ô Thời gian đón sát nút "−" của ô Số khách hơn. Hai cách không chọn đều bỏ lưới 2 × 2 và làm thanh cao thêm: Từ và Đến một hàng, mỗi ô còn lại một hàng (278px); một cột như dưới 420px (338px). Safari thật trên iPhone chưa kiểm, vì WebKit của Playwright trên Windows không có ô datetime-local: xem ô Thời gian đón ở 420px đến 479px khi có máy.
 - Thanh liên hệ cố định và thanh trên không dùng kính cố định hay dính khi cuộn, để kính không phải blur lại ở mỗi khung hình (AC40 của PCAR-8).

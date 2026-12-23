@@ -842,6 +842,8 @@ const BROWSER_LOCALES = {
   fr: 'fr-FR',
 } as const;
 const ONE_ROW_WIDTHS = [900, 1440] as const;
+/** The grid of 2 × 2, from its first width to its last, with the widths where Bug PCAR-135 was measured. */
+const TWO_BY_TWO_WIDTHS = [420, 430, 480, 540, 599, 600, 899] as const;
 
 /**
  * A pickup time whose text takes a fraction of a pixel in Firefox: 225.3px. The digits of a date change the width of its
@@ -917,9 +919,57 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
   });
 }
 
+// Bug PCAR-135: the same in the grid of 2 × 2, from 420px. The page opens once in each language and the window then takes
+// each width, since only the layout changes between them.
+for (const engine of Object.keys(ENGINES) as Engine[]) {
+  test.describe(`AC12 ${engine} pickup time in the grid of 2 × 2 @local`, () => {
+    test.describe.configure({ timeout: 240_000 });
+
+    test(`AC12 ${engine} shows the whole pickup date and time from 420px to 899px, empty and filled, in every language`, async ({}, testInfo) => {
+      const browser = await ENGINES[engine].launch();
+      try {
+        const { baseURL, httpCredentials } = testInfo.project.use;
+        const cut: string[] = [];
+        for (const [language, locale] of Object.entries(BROWSER_LOCALES)) {
+          const context = await newEngineContext(browser, {
+            viewport: { width: TWO_BY_TWO_WIDTHS[0], height: DESKTOP.height },
+            locale,
+            ...(baseURL ? { baseURL } : {}),
+            ...(httpCredentials ? { httpCredentials } : {}),
+          });
+          try {
+            const page = await context.newPage();
+            await openHome(page, `/${language}`, 90_000);
+            const pickup = anyBar(page).locator('input[type="datetime-local"]');
+
+            for (const value of ['', FRACTIONAL_WIDTH_PICKUP]) {
+              await pickup.fill(value);
+              for (const width of TWO_BY_TWO_WIDTHS) {
+                await page.setViewportSize({ width, height: DESKTOP.height });
+                const fit = await pickupFit(pickup);
+                if (fit.width < fit.needed - FIT_TOLERANCE_PX) {
+                  cut.push(
+                    `/${language} (${locale}) at ${width}px "${fit.value}": ${fit.width}px of ${fit.needed}px`,
+                  );
+                }
+              }
+            }
+          } finally {
+            await context.close();
+          }
+        }
+        expect(cut).toEqual([]);
+      } finally {
+        await browser.close();
+      }
+    });
+  });
+}
+
 // From 900px the column of the pickup time is as wide as its field, and its error sits under the field in that column:
-// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26).
-for (const width of ONE_ROW_WIDTHS) {
+// the long text of the error wraps there, and neither widens the column nor narrows From and To (USR-HOME01.26). In the
+// grid of 2 × 2 the error keeps the split of the row too.
+for (const width of [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS]) {
   test.describe(`AC12 at ${width}px`, () => {
     test.use({ viewport: { width, height: DESKTOP.height } });
 
@@ -947,7 +997,7 @@ for (const width of ONE_ROW_WIDTHS) {
 // Bug PCAR-103: a long text of From ran under the swap button, and in Firefox it was cut with no ellipsis.
 const LONG_PLACE = 'Da Nang International Airport, international arrivals hall, door number 3';
 /** The swap button lies between From and To, side by side: in the 2 × 2 grid from 420px, in the one row from 900px. */
-const SIDE_BY_SIDE_WIDTHS = [420, 600, ...ONE_ROW_WIDTHS] as const;
+const SIDE_BY_SIDE_WIDTHS = [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS] as const;
 /**
  * Firefox 151 and 152 draw no ellipsis in an input at all: a bug of the browser, fixed in 153 for a placeholder and in
  * 154 and ESR 153 for a value (bugzilla.mozilla.org, 2045660 and 2047669). No CSS of the page brings it back there.
@@ -1001,6 +1051,23 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
 
           expect(from.x + from.width, `From at ${width}px`).toBeLessThanOrEqual(swap.x);
           expect(to.x, `To at ${width}px`).toBeGreaterThanOrEqual(swap.x + swap.width);
+
+          // From and To are as wide as each other, and the button sits on the line between them (USR-HOME01.24).
+          const [fromField, toField] = await bar.locator('.ld-search__field').evaluateAll((all) =>
+            all.slice(0, 2).map((field) => {
+              const { left, right, width: fieldWidth } = field.getBoundingClientRect();
+              return { left, right, width: fieldWidth };
+            }),
+          );
+          if (!fromField || !toField) throw new Error(`From or To is not drawn at ${width}px`);
+          expect(
+            Math.abs(fromField.width - toField.width),
+            `From and To at ${width}px`,
+          ).toBeLessThanOrEqual(1);
+          expect(
+            Math.abs(swap.x + swap.width / 2 - (fromField.right + toField.left) / 2),
+            `the swap at ${width}px`,
+          ).toBeLessThanOrEqual(1);
         }
       } finally {
         await browser.close();
