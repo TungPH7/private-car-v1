@@ -9,6 +9,7 @@ import {
   EXCHANGE_RATE_ADMIN_PROFILE,
   PLACE_ADMIN_PROFILE,
   ROUTE_ADMIN_PROFILE,
+  TOUR_ADMIN_PROFILE,
 } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import { renderWithRouter, screen, waitFor, within } from '@/testing/render';
@@ -266,6 +267,58 @@ describe('routes of the admin', () => {
       signedIn();
 
       const { router } = renderAt('/routes');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the Day trips page (ADM-TRIP01)', () => {
+    function managesTours() {
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(TOUR_ADMIN_PROFILE)));
+    }
+
+    it('AC14 opens at /day-trips for an account that manages the tours, with its title and its list', async () => {
+      signedIn();
+      managesTours();
+
+      renderAt('/day-trips');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Day trips' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Manage the day trips, their prices and their order on the web. A hidden day trip is not on the web in any language.',
+        ),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('list', { name: 'Day trip list' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('Day trips')).toBeInTheDocument();
+    });
+
+    it('AC14 lists Day trips in the Content group, marked as the page in view', async () => {
+      signedIn();
+      managesTours();
+
+      renderAt('/day-trips');
+
+      await screen.findByRole('heading', { level: 1, name: 'Day trips' });
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(within(navigation).getByRole('group', { name: 'Content' })).toHaveTextContent(
+        'Day trips',
+      );
+      expect(within(navigation).getByRole('link', { name: 'Day trips' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('AC18 sends an account that does not manage the tours to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/day-trips');
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'No access' }),

@@ -48,10 +48,11 @@ test('AC38 leads the Content group of the sidebar with "Tuyến xe", above the S
     .getByRole('complementary', { name: 'Điều hướng quản trị' })
     .getByRole('navigation');
   await expect(navigation.getByRole('group')).toHaveText([/^Nội dung/, /^Cài đặt/]);
-  // Places (PCAR-81) right under Routes.
+  // Places (PCAR-81) right under Routes, then Day trips (PCAR-121).
   await expect(navigation.getByRole('group', { name: 'Nội dung' }).getByRole('link')).toHaveText([
     'Tuyến xe',
     'Địa điểm',
+    'Tour trong ngày',
   ]);
 
   await navigation.getByRole('link', { name: 'Tuyến xe' }).click();

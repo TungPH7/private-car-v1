@@ -5,12 +5,12 @@ import { Icon } from '@/components/icon/icon';
 import { CONTENT_LOCALE_NAMES } from '@/config/content-locales';
 import { paths } from '@/config/paths';
 import { type AdminRouteListItem, VEHICLE_TYPE } from '@/features/routes/api/routes';
+import { MOVE, type Move } from '@/hooks/use-ordered-list';
 import { formatVnd } from '@/lib/i18n/format-money';
 import { formatDistance, formatDuration } from '@/lib/i18n/format-route-length';
 import { useLocale } from '@/lib/i18n/use-locale';
 
 import styles from './route-list.module.css';
-import { MOVE, type Move } from './use-route-list';
 
 const NS = 'routes';
 const VEHICLE_TYPES = [VEHICLE_TYPE.seat4, VEHICLE_TYPE.seat7] as const;

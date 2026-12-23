@@ -5,10 +5,12 @@ import enCommon from '@/lib/i18n/locales/en/common.json';
 import enExchangeRate from '@/lib/i18n/locales/en/exchange-rate.json';
 import enPlaces from '@/lib/i18n/locales/en/places.json';
 import enRoutes from '@/lib/i18n/locales/en/routes.json';
+import enTours from '@/lib/i18n/locales/en/tours.json';
 import viCommon from '@/lib/i18n/locales/vi/common.json';
 import viExchangeRate from '@/lib/i18n/locales/vi/exchange-rate.json';
 import viPlaces from '@/lib/i18n/locales/vi/places.json';
 import viRoutes from '@/lib/i18n/locales/vi/routes.json';
+import viTours from '@/lib/i18n/locales/vi/tours.json';
 
 // A synchronous test i18n instance: real resources inline (no lazy backend, no
 // language detector), Suspense OFF so components render without an async gate.
@@ -17,12 +19,24 @@ export const testI18n: i18n = i18next.createInstance();
 
 void testI18n.use(initReactI18next).init({
   resources: {
-    en: { common: enCommon, 'exchange-rate': enExchangeRate, places: enPlaces, routes: enRoutes },
-    vi: { common: viCommon, 'exchange-rate': viExchangeRate, places: viPlaces, routes: viRoutes },
+    en: {
+      common: enCommon,
+      'exchange-rate': enExchangeRate,
+      places: enPlaces,
+      routes: enRoutes,
+      tours: enTours,
+    },
+    vi: {
+      common: viCommon,
+      'exchange-rate': viExchangeRate,
+      places: viPlaces,
+      routes: viRoutes,
+      tours: viTours,
+    },
   },
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'exchange-rate', 'places', 'routes'],
+  ns: ['common', 'exchange-rate', 'places', 'routes', 'tours'],
   defaultNS: 'common',
   interpolation: { escapeValue: false },
   react: { useSuspense: false },
