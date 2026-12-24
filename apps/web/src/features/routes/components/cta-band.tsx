@@ -16,6 +16,11 @@ export interface CtaBandProps {
   readonly contactLinks: readonly ContactLinkModel[];
   /** The lead_location of the generate_lead its buttons send: `routes_cta` on the route list. */
   readonly location: LeadLocation;
+  /**
+   * The look of a route page (USR-ROUT02.19 of PCAR-140): from 900px, the chat buttons in a group of 420px at most, on
+   * the right; and the H2 on balanced lines. Without it, the band of the other pages, as it was.
+   */
+  readonly narrowActions?: boolean;
 }
 
 /**
@@ -45,7 +50,13 @@ function CtaDecoration() {
  * does, with no message written in advance, and send generate_lead with the location of the band. The car stands still:
  * the design makes its motion optional. With no channel there is nothing to do, so there is no band.
  */
-export function CtaBand({ title, text, contactLinks, location }: CtaBandProps) {
+export function CtaBand({
+  title,
+  text,
+  contactLinks,
+  location,
+  narrowActions = false,
+}: CtaBandProps) {
   const titleId = useId();
 
   if (contactLinks.length === 0) return null;
@@ -54,12 +65,15 @@ export function CtaBand({ title, text, contactLinks, location }: CtaBandProps) {
     <section className="ld-cta" aria-labelledby={titleId}>
       <CtaDecoration />
       <div>
-        <h2 id={titleId} className="ld-cta__title">
+        <h2
+          id={titleId}
+          className={narrowActions ? `ld-cta__title ${styles.balancedTitle}` : 'ld-cta__title'}
+        >
           {title}
         </h2>
         <p className="ld-cta__text">{text}</p>
       </div>
-      <ul className="ld-chat">
+      <ul className={narrowActions ? `ld-chat ${styles.narrowActions}` : 'ld-chat'}>
         {contactLinks.map((link) => (
           <li key={link.channel}>
             <ContactLink link={link} location={location} />
