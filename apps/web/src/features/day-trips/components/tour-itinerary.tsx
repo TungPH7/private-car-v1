@@ -3,10 +3,12 @@ import { useId } from 'react';
 import { CarIcon } from '~/components/icon';
 import { MediaImage } from '~/components/media-image';
 import { useTourItinerary } from '~/features/day-trips/components/use-tour-itinerary';
-import { STOP_PHOTO_SIZES } from '~/features/routes/components/route-stops';
-// The stops of a route page with rows of their own (USR-TRIP02.9: "như USR-ROUT02.16"): the same H2 and line.
-import styles from '~/features/routes/components/route-stops.module.css';
 import { type ItineraryItem } from '~/lib/tours/tour-schema';
+
+import styles from './tour-itinerary.module.css';
+
+/** The photo of a place is a square of 96px from 600px and 72px below (`--stop-photo`, `--stop-photo-sm`). */
+const STOP_PHOTO_SIZES = '(min-width: 600px) 96px, 72px';
 
 export interface TourItineraryProps {
   /** The rows of the itinerary, in the order of the admin. */
@@ -64,8 +66,8 @@ function TextRow({ row }: { readonly row: Extract<ItineraryItem, { kind: 'TEXT' 
  * no mark of a start or an end of its own: the pickup and the return are rows of free text. The photo of a place has an
  * empty alt, as the name stands beside it.
  *
- * The car is the decoration of the stops of a route page: pure CSS drives it down the line as the list scrolls, where
- * the browser can and the device allows motion. Nothing at all for a tour with no row. A server component.
+ * The car is decoration: pure CSS drives it down the line as the list scrolls, where the browser can and the device
+ * allows motion. Nothing at all for a tour with no row. A server component.
  */
 export function TourItinerary({ itinerary, className }: TourItineraryProps) {
   const titleId = useId();

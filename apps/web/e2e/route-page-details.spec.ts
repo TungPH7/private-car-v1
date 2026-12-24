@@ -6,8 +6,8 @@ import { test } from './support/fixtures';
 
 // Epic PCAR-52 (Story PCAR-70). The middle of a route page /{locale}/routes/{slug} (USR-ROUT02.13–.16): what the price
 // includes and does not, a ✓ or a ✗ before each line, in the order of the admin, and no column for an empty list
-// (AC18); the stops along the way, in the order of the admin, each with its small photo or the ld-photo placeholder,
-// its name and its short text, or its name only (AC19); the airport pickup in three steps when the route starts at an
+// (AC18); the stops along the way, in the order of the admin, each with its photo or the ld-photo placeholder, its number,
+// its name and its short text, or its number and its name only (AC19, as Epic PCAR-140 redrew it); the airport pickup in three steps when the route starts at an
 // airport with its pickup text (AC23); all of it in the HTML of the server, read with no JS (AC31). The car of the
 // stops drives by CSS only, and stays still when the device reduces motion (NFR6, NFR23).
 //
@@ -34,6 +34,11 @@ const PICKUP = [
 /** The section of the page named by a heading of the second level. */
 function section(page: Page, name: string): Locator {
   return page.getByRole('region', { name, exact: true });
+}
+
+/** The car on the rail of the stops, the box that moves. */
+function carOf(page: Page): Locator {
+  return section(page, 'Stops along the way').locator('[data-icon="car"]').locator('..');
 }
 
 /** The lines of the list right under a heading of the third level, each with the name of its mark. */
@@ -92,8 +97,8 @@ test.describe('the middle of a route page on the seed @local', () => {
     const block = section(page, 'Stops along the way');
     const marks = block.locator('ol > li');
     await expect(marks).toHaveCount(5);
-    await expect(marks.first()).toHaveText('Hue');
-    await expect(marks.last()).toHaveText('Hoi An');
+    await expect(marks.first()).toHaveText('Hue Start');
+    await expect(marks.last()).toHaveText('Hoi An Arrive');
     await expect(block.getByRole('heading', { level: 3 })).toHaveText([
       'Lang Co',
       'Hai Van Pass',
@@ -101,7 +106,7 @@ test.describe('the middle of a route page on the seed @local', () => {
     ]);
   });
 
-  test('AC19 each stop has its photo and its short text; the Marble Mountains, with neither, the placeholder and the name only', async ({
+  test('AC19 each stop has its photo and its short text; the Marble Mountains, with neither, the placeholder, the number and the name only', async ({
     page,
   }) => {
     const errors = collectErrors(page);
@@ -109,8 +114,8 @@ test.describe('the middle of a route page on the seed @local', () => {
 
     const block = section(page, 'Stops along the way');
     const [langCo, haiVan, marble] = [1, 2, 3].map((index) => block.locator('ol > li').nth(index));
-    await expect(langCo!).toHaveText(`Lang Co${LANG_CO_TEXT}`);
-    await expect(haiVan!).toHaveText(`Hai Van Pass${HAI_VAN_TEXT}`);
+    await expect(langCo!).toHaveText(`Stop 1 of 3Lang Co${LANG_CO_TEXT}`);
+    await expect(haiVan!).toHaveText(`Stop 2 of 3Hai Van Pass${HAI_VAN_TEXT}`);
     for (const stop of [langCo!, haiVan!]) {
       const photo = stop.locator('img');
       await photo.scrollIntoViewIfNeeded();
@@ -120,10 +125,10 @@ test.describe('the middle of a route page on the seed @local', () => {
         .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
         .toBe(true);
     }
-    await expect(marble!).toHaveText('Marble Mountains');
+    await expect(marble!).toHaveText('Stop 3 of 3Marble Mountains');
     await expect(marble!.locator('img')).toHaveCount(0);
-    const placeholder = marble!.locator('.ld-timeline__photo');
-    await expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    const placeholder = marble!.locator('[aria-hidden="true"]');
+    await expect(placeholder).toHaveCount(1);
     expect(
       await placeholder.evaluate((element) => getComputedStyle(element).backgroundImage),
     ).toContain('gradient');
@@ -188,18 +193,16 @@ test.describe('the middle of a route page on the seed @local', () => {
     }
   });
 
-  test('NFR6 NFR23 the car of the stops drives with the scroll by transform only', async ({
-    page,
-  }) => {
+  // How far the car and the photos move is in route-journey.spec.ts, on the production build.
+  test('NFR6 NFR23 the car of the stops drives with the scroll', async ({ page }) => {
     await page.goto('/en/routes/hue-to-hoi-an');
 
-    const car = section(page, 'Stops along the way').locator('.ld-timeline__car');
+    const car = carOf(page);
     await expect(car).toHaveAttribute('aria-hidden', 'true');
-    const style = await car.evaluate((element) => {
-      const computed = getComputedStyle(element);
-      return { name: computed.animationName, timeline: computed.animationTimeline };
-    });
-    expect(style).toEqual({ name: 'ld-timeline-drive', timeline: 'view()' });
+    const animations = await car.evaluate((element) =>
+      element.getAnimations().map(({ timeline }) => timeline?.constructor.name),
+    );
+    expect(animations).toEqual(['ViewTimeline']);
   });
 
   test('NFR6 NFR23 on a device that reduces motion, the car of the stops stays still at the start', async ({
@@ -208,8 +211,7 @@ test.describe('the middle of a route page on the seed @local', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/en/routes/hue-to-hoi-an');
 
-    const car = section(page, 'Stops along the way').locator('.ld-timeline__car');
-    const style = await car.evaluate((element) => {
+    const style = await carOf(page).evaluate((element) => {
       const computed = getComputedStyle(element);
       return { name: computed.animationName, transform: computed.transform };
     });

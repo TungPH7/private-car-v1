@@ -680,13 +680,12 @@
     }
   }
 
-  /* ---------- Stops along the way (USR-ROUT02.16) ----------
-     An ol along a dashed line on the left (dash 2, gap 8, 2px of blue-text). The start and the end are names with a
-     ring (--end); each stop has a dot of blue, a square photo, its name and its text. A car sits at the start: where the
-     browser has scroll-driven animations and the device allows motion, it drives down the line as the list scrolls
-     through the screen, by transform only. Markup:
+  /* ---------- Timeline: the itinerary of a tour page (USR-TRIP02.9 of PCAR-104) ----------
+     An ol along a dashed line on the left (dash 2, gap 8, 2px of blue-text). Each place has a dot of blue, a square
+     photo, its name and its text; the rows with a time are in trips.css. A car sits at the start: where the browser has
+     scroll-driven animations and the device allows motion, it drives down the line as the list scrolls through the
+     screen, by transform only. The stops of a route page are a journey of their own (route-journey.module.css). Markup:
        <ol class="ld-timeline">
-         <li class="ld-timeline__item ld-timeline__item--end"> <p class="ld-timeline__place">
          <li class="ld-timeline__item"> <img class="ld-timeline__photo" alt=""> <div> h3.ld-timeline__name,
            p.ld-timeline__text
        <span class="ld-timeline__car" aria-hidden="true"><svg> (last child of the ol's wrapper or of the ol) */
@@ -738,19 +737,6 @@
   /* Through :where(), so that a row of trips.css, whose first line is its time, still places its own dot. */
   .ld-timeline__item:where(:lang(ko), :lang(ja), :lang(zh))::before {
     top: calc((var(--text-body) * var(--leading-body) - var(--timeline-dot)) / 2);
-  }
-
-  .ld-timeline__item--end::before {
-    border: 2px solid var(--blue-text);
-    background: var(--bg);
-  }
-
-  .ld-timeline__place {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-body);
   }
 
   .ld-timeline__photo {

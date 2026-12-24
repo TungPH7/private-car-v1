@@ -1,4 +1,4 @@
-/* The stops of a route page (USR-ROUT02.16 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm style over the
+/* The itinerary of a tour page (USR-TRIP02.9 of docs/specs/PCAR-104/design.md): the H2 in the h2-sm style over the
    ld-timeline list of routes.css; the box of the list holds the car, which spans its height. */
 .title {
   margin: 0 0 var(--space-6);
@@ -14,7 +14,7 @@
   position: relative;
 }
 
-/* The name and the text of a stop take the room the photo leaves, and wrap within it. */
+/* The name and the text of a place take the room the photo leaves, and wrap within it. */
 .stop {
   flex: 1;
   min-width: 0;

@@ -98,7 +98,11 @@
       "howLongWeWait": "대기 시간",
       "ifFlightIsLate": "항공편이 지연되면"
     },
-    "stopsTitle": "가는 길의 정차 지점"
+    "stopsTitle": "가는 길의 정차 지점",
+    "stopsLead": "{from}에서 {to}까지, 지나가는 순서대로입니다.",
+    "stopsStart": "출발",
+    "stopsArrive": "도착",
+    "stopNumber": "정차 지점 {n}/{total}"
   },
   "RouteEnd": {
     "returnTrip": "돌아오는 노선",

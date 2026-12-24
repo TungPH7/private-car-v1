@@ -98,7 +98,11 @@
       "howLongWeWait": "待ち時間",
       "ifFlightIsLate": "フライトが遅れた場合"
     },
-    "stopsTitle": "途中の立ち寄り先"
+    "stopsTitle": "途中の立ち寄り先",
+    "stopsLead": "{from}から{to}まで、通過する順にご案内します。",
+    "stopsStart": "出発",
+    "stopsArrive": "到着",
+    "stopNumber": "立ち寄り先 {n}/{total}"
   },
   "RouteEnd": {
     "returnTrip": "帰りのルート",
