@@ -4,9 +4,9 @@ import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
 import { type RouteSummary } from '~/lib/routes/route-schema';
 import { renderWithProviders, screen } from '~/testing/render';
 
-// Epic PCAR-52. The link to the way back at the end of a route page (USR-ROUT02.17; AC20): a card with the eyebrow
-// "Return trip" and the name of that route, its H1, as the text of the link (SEO section of the SPEC, USR-ROUT02,
-// "Internal links"), to its page by the slug of the language; nothing when the way back does not show in the language.
+// The link to the way back at the end of a route page (USR-ROUT02.17; AC20 of Epic PCAR-52, AC19 of Epic PCAR-140): a
+// card that is one link, with the eyebrow "Return trip" and the name of that route, its H1 (SEO sections of both SPECs,
+// USR-ROUT02, "Internal links"), to its page by the slug of the language; nothing when the way back does not show there.
 
 /** Hội An → Đà Nẵng of the dev seed, in Vietnamese. */
 const HOI_AN_TO_DA_NANG: RouteSummary = {
@@ -23,21 +23,23 @@ const HOI_AN_TO_DA_NANG: RouteSummary = {
 };
 
 describe('<ReturnTripLink />', () => {
-  it('AC20 links to the page of the way back by its slug, with the name of that route as the text of the link', () => {
+  it('is one link to the page of the way back by its slug, whose text has the name of that route', () => {
     renderWithProviders(<ReturnTripLink route={HOI_AN_TO_DA_NANG} />, { locale: 'vi' });
 
-    expect(screen.getByRole('link', { name: 'Xe riêng Hội An đi Đà Nẵng' })).toHaveAttribute(
-      'href',
-      '/vi/routes/hoi-an-di-da-nang',
-    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(
+      screen.getByRole('link', { name: 'Chiều ngược lại Xe riêng Hội An đi Đà Nẵng' }),
+    ).toHaveAttribute('href', '/vi/routes/hoi-an-di-da-nang');
   });
 
-  it('says it is the return trip, in the language of the page, before the link', () => {
-    const { container } = renderWithProviders(<ReturnTripLink route={HOI_AN_TO_DA_NANG} />, {
-      locale: 'vi',
-    });
+  it('is the whole card: the eyebrow, the name and the arrow are in the link', () => {
+    const { container } = renderWithProviders(<ReturnTripLink route={HOI_AN_TO_DA_NANG} />);
 
-    expect(container).toHaveTextContent(/^Chiều ngược lạiXe riêng Hội An đi Đà Nẵng$/);
+    const link = screen.getByRole('link');
+    expect(container.firstElementChild).toBe(link);
+    expect(link).toContainElement(screen.getByText('Return trip'));
+    expect(link).toContainElement(screen.getByText('Xe riêng Hội An đi Đà Nẵng'));
+    expect(link.querySelector('svg')).not.toBeNull();
   });
 
   it('is no heading: the end of the page has its H2 for the routes from the same origin only', () => {
@@ -52,7 +54,7 @@ describe('<ReturnTripLink />', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('AC20 is not there when the way back does not show in the language of the page', () => {
+  it('is not there when the way back does not show in the language of the page', () => {
     const { container } = renderWithProviders(<ReturnTripLink route={null} />);
 
     expect(container).toBeEmptyDOMElement();
