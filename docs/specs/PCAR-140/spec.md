@@ -86,7 +86,7 @@ Quyết định:
 - **Lý do:** font Zalando Sans không có ký hiệu ₫, nên Design System ghi "VND".
 - **Cách ghi:** số theo quy ước của ngôn ngữ trang, một khoảng trắng không ngắt (U+00A0), rồi "VND". Thứ tự này như nhau ở 6 ngôn ngữ.
 - **USD** giữ cách ghi hiện nay, `~$50` ở mọi ngôn ngữ. Cách làm tròn theo AC24 của PCAR-52, và giá mỗi km vượt theo AC11 của PCAR-104.
-- **Thẻ hẹp** (Q3): "VND" xuống dòng riêng, cỡ nhỏ, như thẻ trong bản vẽ, ở thẻ của danh sách tuyến, thẻ của danh sách tour, khối "More day trips" của trang tour, và giá trọn gói của trang thuê theo giờ. Giá mỗi giờ vượt và mỗi km vượt vẫn ở một dòng. Đây là thay đổi giao diện duy nhất ở các trang này; ux ghi cỡ chữ trong `design.md` và kiểm lại ở 900 px với giá thật.
+- **Thẻ hẹp** (Q3): "VND" xuống dòng riêng, cỡ nhỏ, như thẻ trong bản vẽ, ở thẻ của danh sách tuyến, thẻ của danh sách tour, khối "More day trips" của trang tour, và giá trọn gói của trang thuê theo giờ. Giá mỗi giờ vượt và mỗi km vượt vẫn ở một dòng khi vừa cột. Khi cả giá không vừa cột, như giá 7 chữ số ở 900 px, chỉ phần "(~$…)" xuống dòng; số và "VND" luôn đi cùng nhau. Các chỗ xuống dòng này là thay đổi giao diện duy nhất ở các trang đó; ux ghi cỡ chữ trong `design.md` và kiểm lại ở 900 px với giá thật.
 - **Vì sao phải xuống dòng:** "VND" dài hơn "₫", nên giá không còn vừa một dòng ở các thẻ đó. Theo ước tính từ số đo của font dự phòng, giá 7 chữ số cỡ 26 px cần khoảng 187 px, mà cột giá của thẻ gói thuê theo giờ chỉ rộng 152 px khi màn hình rộng 900 px. Ở thẻ tuyến, giá cỡ 16 px cần khoảng 115 px, mà cột rộng 107 px ở cùng cỡ màn hình.
 
 Tiêu chí:
@@ -303,7 +303,7 @@ test('AC10 lists only the sections the route has', async ({ page }) => {
   - khi hiệu ứng xung đột với tốc độ, tốc độ thắng;
   - chuỗi mới có ở đủ 6 ngôn ngữ.
 - **Ask first:**
-  - lệch khỏi bản vẽ ở chỗ SPEC này không nêu;
+  - lệch khỏi bản vẽ ở chỗ cả SPEC này và `design.md` đều không nêu;
   - đổi ngưỡng Lighthouse hay độ mượt;
   - thêm thư viện, hay thêm JS phía khách;
   - sửa dữ liệu thử của Development.
@@ -318,7 +318,10 @@ test('AC10 lists only the sections the route has', async ({ page }) => {
 
 - **Cổng ①:** bạn duyệt `spec.md`, có mục của sa và seo, cùng `design.md`.
 - Mọi Story và Task con Done theo DoD; E2E của AC1–AC25 pass, và E2E của PCAR-52 và PCAR-104 vẫn pass.
-- **Giống bản vẽ:** QA chụp trang tuyến trên Development ở 1440 px và 390 px, đặt cạnh ảnh artboard trong `design.md`. Chỉ được khác ở dữ liệu, header, footer, kênh liên hệ, và các chỗ SPEC này ghi khác bản vẽ.
+- **Giống bản vẽ:** QA chụp trang tuyến trên Development ở 1440 px và 390 px, rồi so với bản vẽ:
+  - 2000 px đầu: đặt cạnh ảnh artboard trong `design.md`. Các ảnh đó chỉ có phần này, và không xuất thêm ảnh;
+  - phần dưới của bản chính: so với `docs/specs/PCAR-140/design/USR-ROUT02.html`, mở ở 1440 px và 390 px;
+  - chỉ được khác ở dữ liệu, header, footer, kênh liên hệ, và các chỗ SPEC này hay `design.md` ghi khác bản vẽ. Các chỗ `design.md` ghi thêm là: giá ở thẻ xe cỡ 26/32 dưới 900 px; nền dải kêu gọi giữ `--blue` đặc thay cho dải màu; tên dài xuống dòng trong dải cung đường; chip được xuống dòng.
 - Trang tuyến được xem ở cả 6 ngôn ngữ, ở theme sáng và tối.
 - Bản dịch của các chuỗi mới đã được duyệt trước khi merge PR của trang tuyến.
 - Check Lighthouse và check độ mượt xanh.
