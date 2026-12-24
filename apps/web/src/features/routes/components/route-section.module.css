@@ -1,8 +1,9 @@
 /* The frame of a section of a route page with an H2 (USR-ROUT02.9, .13, .15, .16, .18 of docs/specs/PCAR-140/design.md),
    48px under the block above it, 80px from 900px. The space is the padding of the section, not a margin, so a link to
    its id leaves room above the H2. No 100vw, which counts the scrollbar, and no overflow, as a scroll box around the
-   stops would freeze their car. */
+   stops would freeze their car. flow-root keeps the margins of the content in the section. */
 .section {
+  display: flow-root;
   padding-top: var(--space-12);
 }
 
