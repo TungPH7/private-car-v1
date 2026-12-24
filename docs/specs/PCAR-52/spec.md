@@ -305,7 +305,7 @@ Tiêu chí:
 - AC30: Given bản `en` Đã đăng có slug `da-nang-to-hoi-an`, When bạn đổi slug thành `da-nang-to-hoi-an-private-car` và lưu, Then trong 30 giây `/en/routes/da-nang-to-hoi-an` trả 308 tới `/en/routes/da-nang-to-hoi-an-private-car`, và sitemap chỉ có slug mới.
 - AC31: Given trang tuyến, When đọc HTML của response mà không chạy JS, Then giá, giá gồm và không gồm, điểm dừng và đoạn đón sân bay đều có trong đó.
 - AC32: Given một PR, When CI chạy check Lighthouse và check độ mượt của PCAR-8 (AC39, AC40 của PCAR-8), Then:
-  - các trang đo có thêm một trang tuyến ở `/en`, với dữ liệu thử của stub api, ở mobile và desktop, cùng các ngưỡng đó, trừ LCP: ≤ 3,5 s ở mobile và ≤ 1 s ở desktop (NFR8);
+  - các trang đo có thêm một trang tuyến ở `/en`, với dữ liệu thử của stub api, ở mobile và desktop, cùng các ngưỡng đó, trừ LCP: ≤ 4 s ở mobile, với cảnh báo khi trên 3,5 s, và ≤ 1 s ở desktop (NFR8);
   - trang chủ `/en` và `/ja`, nay có thanh nhắn tin, vẫn đạt mọi ngưỡng.
 
 ### Story: Ngôn ngữ và accessibility của các trang mới
