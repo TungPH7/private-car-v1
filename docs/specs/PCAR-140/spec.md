@@ -52,8 +52,11 @@ Tài liệu của Epic:
   - H1 là tên tuyến bạn nhập ở admin, như "Da Nang Airport to Hoi An private transfer", không phải "Hue Airport → Hoi An" (mục SEO của PCAR-52);
   - tên ở thẻ chiều ngược lại là tên của tuyến đó, như "Hoi An to Hue private car";
   - thời gian viết như code hiện nay, "≈ 2 hours 30 minutes", không phải "≈ 2 h 30 min";
+  - thẻ "More routes" có thêm dòng USD mà bản vẽ thiếu (story Cuối trang tuyến);
   - header, footer và danh sách kênh liên hệ là của cấu hình thật;
   - nhãn trên ảnh, như "Ảnh bìa: cung đường ven biển", là ghi chú của bản vẽ, không hiện trên web.
+- **Bản canvas đã duyệt** (Q1) là version `1798113950-b363` trong design inbox. Nó giống từng byte bản `1798113557-908c` mà Epic ghi: sha256 của cả 12 file nguồn trùng nhau, chỉ khác số version. ux dựng `design.md` từ bản này.
+- **Theme tối và theme Giáng sinh** (Q7) không có bản vẽ riêng: mọi màu là token nên tự theo theme. Cặp màu nào test tương phản hay axe báo không đạt (AC23) thì đổi sang token khác của Design System.
 - **Khối không có dữ liệu thì ẩn hẳn,** không để lại khoảng trống, và không có dòng nào trong mục lục.
 - **Mọi khối có trong HTML của server.** Không thêm JS phía khách: dải cung đường, mục lục và chuyển động chỉ là HTML và CSS.
 - **Component dùng chung:** trang tuyến có biến thể riêng, và giao diện mặc định giữ nguyên. Các component này, ngoài trang tour, còn có ở danh sách tuyến, danh sách tour và trang thuê xe theo giờ.
@@ -63,7 +66,7 @@ Tài liệu của Epic:
 
 ### Chỗ thay SPEC cũ
 
-Khi SPEC này khác SPEC cũ, SPEC này thắng:
+Khi SPEC này khác SPEC cũ, SPEC này thắng. Plan có một Task tài liệu sửa các ví dụ "₫" của web trong SPEC và `design.md` của PCAR-52 và PCAR-104, như PCAR-139 đã làm; ví dụ của admin giữ "₫" (Q4). PR tài liệu của Epic này không sửa được các file đó, vì nó chỉ được chứa file của PCAR-140 và ADR.
 
 | Chỗ cũ | Trước | Từ Epic này |
 |---|---|---|
@@ -83,11 +86,12 @@ Quyết định:
 - **Lý do:** font Zalando Sans không có ký hiệu ₫, nên Design System ghi "VND".
 - **Cách ghi:** số theo quy ước của ngôn ngữ trang, một khoảng trắng không ngắt (U+00A0), rồi "VND". Thứ tự này như nhau ở 6 ngôn ngữ.
 - **USD** giữ cách ghi hiện nay, `~$50` ở mọi ngôn ngữ. Cách làm tròn theo AC24 của PCAR-52, và giá mỗi km vượt theo AC11 của PCAR-104.
-- **Chỗ hẹp:** "VND" dài hơn "₫", nên giá không còn vừa một dòng ở vài thẻ. Theo ước tính từ số đo của font dự phòng, giá 7 chữ số cỡ 26 px cần khoảng 187 px, mà cột giá của thẻ gói thuê theo giờ chỉ rộng 152 px khi màn hình rộng 900 px. Ở thẻ tuyến, giá cỡ 16 px cần khoảng 115 px, mà cột rộng 107 px ở cùng cỡ màn hình. Cách xử lý là câu Q3.
+- **Thẻ hẹp** (Q3): "VND" xuống dòng riêng, cỡ nhỏ, như thẻ trong bản vẽ, ở thẻ của danh sách tuyến, thẻ của danh sách tour, khối "More day trips" của trang tour, và giá trọn gói của trang thuê theo giờ. Giá mỗi giờ vượt và mỗi km vượt vẫn ở một dòng. Đây là thay đổi giao diện duy nhất ở các trang này; ux ghi cỡ chữ trong `design.md` và kiểm lại ở 900 px với giá thật.
+- **Vì sao phải xuống dòng:** "VND" dài hơn "₫", nên giá không còn vừa một dòng ở các thẻ đó. Theo ước tính từ số đo của font dự phòng, giá 7 chữ số cỡ 26 px cần khoảng 187 px, mà cột giá của thẻ gói thuê theo giờ chỉ rộng 152 px khi màn hình rộng 900 px. Ở thẻ tuyến, giá cỡ 16 px cần khoảng 115 px, mà cột rộng 107 px ở cùng cỡ màn hình.
 
 Tiêu chí:
 
-- AC1: Given tỷ giá 26.000 và một giá 1.300.000, When xem giá đó ở danh sách tuyến, trang tuyến, danh sách tour, trang tour và trang thuê xe theo giờ, Then giá viết như bảng dưới, với khoảng trắng không ngắt trước "VND", và chữ của các trang này không còn ký hiệu "₫" nào:
+- AC1: Given tỷ giá 26.000 và một giá 1.300.000, When xem giá đó ở danh sách tuyến, trang tuyến, danh sách tour, trang tour và trang thuê xe theo giờ, Then giá viết như bảng dưới, với khoảng trắng không ngắt trước "VND", trừ các thẻ đặt "VND" ở dòng riêng; và chữ của các trang này không còn ký hiệu "₫" nào:
 
 | Ngôn ngữ | VND | USD |
 |---|---|---|
@@ -101,7 +105,7 @@ Tiêu chí:
   - `/en`, tour Huế City Tour 3 điểm: `Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700,000 VND (~$27) per car, in a 4- or 7-seat car.`.
 
   Given chưa có tỷ giá, Then câu chỉ có giá VND, như `from 1,200,000 VND per car`.
-- AC3: Given giá 7 chữ số và giá 8 chữ số, như 1.300.000 và 12.500.000, When xem 5 trang của AC1 ở màn hình rộng 390, 600, 900, 1024 và 1440 px, Then không giá nào bị cắt, tràn khỏi thẻ hay đè lên cột bên cạnh, và trang không cuộn ngang. Số không bao giờ bị ngắt giữa chừng; "VND" chỉ xuống dòng ở các thẻ mà `design.md` ghi như vậy.
+- AC3: Given giá 7 chữ số và giá 8 chữ số, như 1.300.000 và 12.500.000, When xem 5 trang của AC1 ở màn hình rộng 390, 600, 900, 1024 và 1440 px, Then không giá nào bị cắt, tràn khỏi thẻ hay đè lên cột bên cạnh, và trang không cuộn ngang. Số không bao giờ bị ngắt giữa chừng; "VND" chỉ ở dòng riêng tại bốn chỗ của quyết định "Thẻ hẹp" và thẻ "More routes" của trang tuyến (AC20).
 - AC4: Given giá đã đổi cách ghi trên web, When xem admin, Then admin vẫn ghi "₫" như trước. When đọc JSON-LD của trang tuyến, trang tour và trang thuê theo giờ, Then `price` vẫn là số trơn và `priceCurrency` vẫn là `VND`.
 
 ### Story: Đầu trang tuyến
@@ -185,10 +189,14 @@ Tiêu chí:
 
 Là khách đã đọc hết trang, tôi muốn thấy chiều ngược lại, tuyến khác và cách nhắn tin, để đi tiếp mà không phải quay về danh sách. Khối: USR-ROUT02.17 đến .21.
 
+Quyết định:
+
+- **Thẻ "More routes"** (Q2) trên trang tuyến theo bản vẽ: thẻ trắng, ảnh ở trên, chữ ở dưới. Thẻ có thêm USD dưới "VND", vì AC24 của PCAR-52 đòi USD ở thẻ tuyến. Thẻ không có nhãn "Airport pickup", vì mọi thẻ ở đây cùng một điểm đi. Danh sách tuyến giữ thẻ đang có, chữ trắng trên ảnh.
+
 Tiêu chí:
 
 - AC19: Given tuyến chiều ngược lại hiện ở ngôn ngữ trang, When xem, Then có một thẻ với "Return trip", tên của tuyến đó và mũi tên. Bấm chỗ nào trên thẻ cũng mở trang tuyến đó, và thẻ chỉ có một điểm dừng khi bấm Tab. Rê chuột thì viền đổi màu; focus thì có vòng focus. Given không có tuyến chiều ngược lại, Then không có thẻ.
-- AC20: Given có tuyến khác cùng điểm đi, When xem, Then có tối đa 3 thẻ: lưới 3 cột từ 900 px; dưới 900 px là một hàng vuốt ngang, mỗi thẻ rộng 78% khung và dừng đúng mép. Mỗi thẻ có ảnh, tên là H3, thời gian, quãng đường, giá của từng loại xe có giá với "VND" ở dòng riêng cỡ nhỏ, và USD (câu Q2). Given không có tuyến nào khác, Then không có khối này.
+- AC20: Given có tuyến khác cùng điểm đi, When xem, Then có tối đa 3 thẻ: lưới 3 cột từ 900 px; dưới 900 px là một hàng vuốt ngang, mỗi thẻ rộng 78% khung và dừng đúng mép. Mỗi thẻ là thẻ trắng có ảnh ở trên, rồi tên là H3, thời gian, quãng đường, và giá của từng loại xe có giá: số tiền, "VND" ở dòng riêng cỡ nhỏ, rồi USD như "~$50". Thẻ không có nhãn "Airport pickup". Given chưa có tỷ giá, Then thẻ không có dòng USD. Given không có tuyến nào khác, Then không có khối này.
 - AC21: Given trang tuyến, When cuộn tới cuối, Then dải kêu gọi có các nút liên hệ đã có, gói trong tối đa 420 px và căn phải từ 900 px. Ở 390 px, thanh liên hệ cố định không che dòng cuối của footer. When bấm một nút liên hệ, Then kênh mở ngay và web gửi `generate_lead` với các `lead_location` đang có.
 
 ### Story: Ngôn ngữ, accessibility và các trang dùng chung
@@ -197,9 +205,11 @@ Là khách, tôi muốn đọc trang mới bằng ngôn ngữ của tôi và b�
 
 Quyết định:
 
-- **Chuỗi đã chốt của PCAR-52 giữ nguyên,** trừ các chuỗi tiếng Pháp ở câu Q5.
-- **Chuỗi mới** ở bảng dưới. Bản en theo Epic, bản fr theo artboard tiếng Pháp. Bản vi, ja, ko, zh là bản nháp của ba (câu Q6).
-- **Tiếng Pháp:** chuỗi hiện trên trang tuyến có khoảng trắng hẹp không ngắt (U+202F) trước "?" và ":". Hiện `fr.json` dùng khoảng trắng thường ở hầu hết các chỗ này. Chuỗi của trang khác không sửa ở Epic này.
+- **Chuỗi đã chốt của PCAR-52 giữ nguyên,** trừ các chuỗi tiếng Pháp ở bảng thứ hai dưới đây.
+- **Chuỗi mới** ở bảng dưới. Bản en theo Epic, bản fr theo artboard tiếng Pháp. Bản vi, ja, ko, zh là bản nháp của ba.
+- **Duyệt bản dịch** (Q6): người dịch duyệt các chuỗi mới trước khi merge PR của trang tuyến; không có người dịch thì bạn duyệt. Cần xem kỹ nhất là "per car" ở ja, ko và zh, vì nó đứng sau giá.
+- **Tên địa điểm trong câu tiếng Pháp** (Q5): web chỉ có tên địa điểm, nên chuỗi ghép "de {from}" ra "de Aéroport de Da Nang", sai ngữ pháp. Các chuỗi đó viết lại để tên đứng riêng, thay cho chữ "de l’aéroport de Hué" của artboard. seo xác nhận chúng ở mục SEO, vì trong đó có H2 và câu tóm tắt.
+- **Dấu câu tiếng Pháp:** chuỗi hiện trên trang tuyến có khoảng trắng hẹp không ngắt (U+202F) trước "?" và ":". Hiện `fr.json` dùng khoảng trắng thường ở hầu hết các chỗ này. Chuỗi của trang khác không sửa ở Epic này.
 
 | Chuỗi | en | vi | fr | ja | ko | zh |
 |---|---|---|---|---|---|---|
@@ -210,19 +220,29 @@ Quyết định:
 | Mục lục: đón sân bay | Airport pickup | Đón sân bay | Accueil à l’aéroport | 空港お出迎え | 공항 픽업 | 机场接机 |
 | Mục lục: điểm dừng | Stops along the way | Điểm dừng dọc đường | Arrêts en chemin | 途中の立ち寄り先 | 가는 길의 정차 지점 | 沿途停靠点 |
 | Mục lục: tuyến khác | More routes | Các tuyến khác | Autres trajets | その他のルート | 다른 노선 | 更多路线 |
-| Câu dẫn điểm dừng | In the order you pass them, from {from} to {to}. | Theo thứ tự xe đi qua, từ {from} đến {to}. | Câu Q5 | {from}から{to}まで、通過する順にご案内します。 | {from}에서 {to}까지, 지나가는 순서대로입니다. | 从{from}到{to}，按途经顺序排列。 |
+| Câu dẫn điểm dừng | In the order you pass them, from {from} to {to}. | Theo thứ tự xe đi qua, từ {from} đến {to}. | Dans l’ordre où vous les passez ({from} – {to}). | {from}から{to}まで、通過する順にご案内します。 | {from}에서 {to}까지, 지나가는 순서대로입니다. | 从{from}到{to}，按途经顺序排列。 |
 | Hàng đầu | Start | Điểm đi | Départ | 出発 | 출발 | 出发 |
 | Hàng cuối | Arrive | Điểm đến | Arrivée | 到着 | 도착 | 到达 |
 | Nhãn điểm dừng | Stop {n} of {total} | Điểm dừng {n}/{total} | Arrêt {n} sur {total} | 立ち寄り先 {n}/{total} | 정차 지점 {n}/{total} | 第{n}站，共{total}站 |
 
+Chuỗi tiếng Pháp viết lại:
+
+| Chuỗi | Trước | Từ Epic này |
+|---|---|---|
+| H2 giá | Prix : de {from} à {to} | Prix : {from} – {to} |
+| Câu tóm tắt, phần đầu; phần sau giữ nguyên | Voiture privée de {from} à {to} : {duration}, {distance} km. | Voiture privée, trajet {from} – {to} : {duration}, {distance} km. |
+| Alt ảnh bìa | Trajet en voiture privée de {from} à {to} | Trajet en voiture privée {from} – {to} |
+| H2 tuyến khác | Autres trajets depuis {from} | Autres trajets, départ {from} |
+| Chip đón sân bay, dùng chung với nhãn ở danh sách tuyến | Accueil aéroport | Accueil à l’aéroport |
+
 Tiêu chí:
 
-- AC22: Given trang tuyến ở cả 6 ngôn ngữ, When render, Then các chuỗi mới đúng như bảng trên, không chuỗi nào hiện thành tên khóa hay bằng tiếng Anh thay cho ngôn ngữ trang, trừ tên riêng. Ở 390 px, không ngôn ngữ nào làm trang cuộn ngang.
+- AC22: Given trang tuyến ở cả 6 ngôn ngữ, When render, Then các chuỗi đúng như hai bảng trên, không chuỗi nào hiện thành tên khóa hay bằng tiếng Anh thay cho ngôn ngữ trang, trừ tên riêng. Ở 390 px, không ngôn ngữ nào làm trang cuộn ngang. Given tuyến đi từ sân bay Đà Nẵng tới Hội An, When mở ở `/fr`, Then H2 giá là "Prix : Aéroport de Da Nang – Hoi An", và không chuỗi giao diện nào có "de Aéroport".
 - AC23: Given trang tuyến đủ dữ liệu và trang tuyến ít dữ liệu, ở 4 tổ hợp Mặc định sáng, Mặc định tối, Giáng sinh sáng, Giáng sinh tối, When chạy axe, Then không có lỗi nào, và:
   - trang có một H1, và không nhảy cấp tiêu đề;
   - mọi cặp màu chữ và nền mới có trong test tương phản của design system, và đạt WCAG AA;
   - mọi link và nút dùng được bằng bàn phím, có vòng focus thấy rõ, và vùng chạm ít nhất 44 px ở 390 px.
-- AC24: Given danh sách tuyến, danh sách tour, trang tour và trang thuê xe theo giờ, When so với trước Epic này ở 390 px và 1440 px, Then chỉ chỗ ghi giá khác đi. Bố cục, khối, chuyển động và chuỗi khác giữ nguyên.
+- AC24: Given danh sách tuyến, danh sách tour, trang tour và trang thuê xe theo giờ, When so với trước Epic này ở 390 px và 1440 px, Then chỉ chỗ ghi giá khác đi, kể cả "VND" ở dòng riêng tại các thẻ hẹp, và nhãn "Accueil à l’aéroport" ở danh sách tuyến tiếng Pháp. Bố cục, khối, chuyển động và chuỗi khác giữ nguyên.
 - AC25: Given một PR, When CI chạy check Lighthouse và check độ mượt, Then trang tuyến đo được đạt các ngưỡng hiện tại của nó: LCP ≤ 4 s ở mobile và ≤ 1 s ở desktop, và các ngưỡng khác như AC32 của PCAR-52. CLS của trang vẫn đạt ngưỡng khi ảnh bìa cao hơn.
 
 ## Tech Stack
@@ -288,7 +308,7 @@ test('AC10 lists only the sections the route has', async ({ page }) => {
   - thêm thư viện, hay thêm JS phía khách;
   - sửa dữ liệu thử của Development.
 - **Never:**
-  - đổi giao diện mặc định của component dùng chung;
+  - đổi giao diện mặc định của component dùng chung, trừ chỗ ghi giá;
   - đặt màu hay cỡ ngoài token của Design System;
   - đặt chữ lên ảnh bìa;
   - đổi URL, title, meta description hay JSON-LD của trang tuyến;
@@ -300,23 +320,18 @@ test('AC10 lists only the sections the route has', async ({ page }) => {
 - Mọi Story và Task con Done theo DoD; E2E của AC1–AC25 pass, và E2E của PCAR-52 và PCAR-104 vẫn pass.
 - **Giống bản vẽ:** QA chụp trang tuyến trên Development ở 1440 px và 390 px, đặt cạnh ảnh artboard trong `design.md`. Chỉ được khác ở dữ liệu, header, footer, kênh liên hệ, và các chỗ SPEC này ghi khác bản vẽ.
 - Trang tuyến được xem ở cả 6 ngôn ngữ, ở theme sáng và tối.
+- Bản dịch của các chuỗi mới đã được duyệt trước khi merge PR của trang tuyến.
 - Check Lighthouse và check độ mượt xanh.
 - Không còn "₫" ở trang nào của web.
 
 ## Open Questions
 
-Q1–Q3 là các chỗ ba thấy bản vẽ, Epic và code khác nhau. Q4–Q7 là các Open Points của Epic.
+Không còn câu hỏi mở. Ngày 2026-12-24 bạn đồng ý mọi đề xuất của Q1–Q7. Các quyết định nằm ở:
 
-- Q1: Bản canvas nào là bản bạn đã duyệt? Epic ghi version `1798113557-908c` (18:59 ngày 24/12). Design inbox, nơi ux lấy ảnh, có version `1798113950-b363` (19:05), mới hơn cả bàn giao FE (19:02). ba không mở được canvas nên không biết bản sau đổi gì. Đề xuất: dùng bản trong design inbox, sau khi bạn xác nhận nó đúng là bản bạn đã duyệt.
-- Q2: Thẻ "More routes" trên trang tuyến theo bản vẽ hay theo code? Bản vẽ dùng thẻ trắng, ảnh ở trên và chữ ở dưới, không có USD. Code dùng chung thẻ với danh sách tuyến: chữ trắng trên ảnh, có USD và nhãn "Airport pickup". Khác biệt này không có trong năm chỗ Epic ghi đã duyệt, và AC24 của PCAR-52 đòi có USD. Đề xuất: trang tuyến theo thẻ của bản vẽ, thêm dòng USD dưới "VND", và bỏ nhãn "Airport pickup" vì mọi thẻ ở đây cùng một điểm đi. Danh sách tuyến giữ thẻ cũ.
-- Q3: Ở các thẻ hẹp của trang khác, cho "VND" xuống dòng riêng cỡ nhỏ có được không? Đó là thẻ của danh sách tuyến, danh sách tour, khối "More day trips" và gói thuê theo giờ; nếu giữ một dòng, giá 7 chữ số tràn cột ở màn hình khoảng 900 px. Đề xuất: có, như thẻ trong bản vẽ. Đây là thay đổi giao diện duy nhất ở các trang này, và ux ghi cỡ chữ trong `design.md`.
-- Q4: Sửa các ví dụ "₫" trong SPEC và `design.md` của PCAR-52 và PCAR-104 bằng cách nào? PR tài liệu của Epic này chỉ được chứa file của PCAR-140 và ADR. Đề xuất: từ bây giờ mục "Chỗ thay SPEC cũ" thắng, và plan có một Task tài liệu sửa ví dụ của web trong các file cũ, như PCAR-139 đã làm. Ví dụ của admin giữ "₫".
-- Q5: Chuỗi tiếng Pháp ghép "de {from}" ra "de Aéroport de Da Nang", sai ngữ pháp; bản vẽ ghi "de l’aéroport de Hué", nhưng web chỉ có tên địa điểm nên không tự thêm mạo từ được. Đề xuất: viết lại để tên đứng riêng, và seo xác nhận vì đây là H2 và câu tóm tắt:
-  - H2 giá: `Prix : {from} – {to}`;
-  - câu tóm tắt: `Voiture privée, trajet {from} – {to} : {duration}, {distance} km. …`, phần sau giữ nguyên;
-  - alt ảnh bìa: `Trajet en voiture privée {from} – {to}`;
-  - câu dẫn điểm dừng: `Dans l’ordre où vous les passez ({from} – {to}).`;
-  - H2 tuyến khác: `Autres trajets, départ {from}`;
-  - chip và mục lục cùng ghi `Accueil à l’aéroport`; chip hiện ghi "Accueil aéroport". Danh sách tuyến dùng chung chuỗi này nên cũng đổi theo: một ngoại lệ của AC24.
-- Q6: Ai duyệt bản dịch của các chuỗi mới? Đề xuất: bản nháp ở bảng của story cuối, bạn hay người dịch duyệt trước khi merge PR của trang tuyến. Cần xem kỹ nhất là "per car" ở ja, ko và zh, vì nó đứng sau giá.
-- Q7: Có vẽ riêng theme tối và theme Giáng sinh không? Đề xuất: không. Mọi màu là token nên tự theo theme; test tương phản và axe báo cặp nào không đạt (AC23), và cặp đó sửa bằng token khác của Design System.
+- Câu Q1 (bản canvas đã duyệt) và câu Q7 (theme tối và Giáng sinh): mục Quyết định chung.
+- Câu Q2 (thẻ "More routes"): story Cuối trang tuyến, và AC20.
+- Câu Q3 ("VND" ở thẻ hẹp): story Giá ghi bằng "VND", AC1, AC3 và AC24.
+- Câu Q4 (ví dụ "₫" trong SPEC cũ): mục "Chỗ thay SPEC cũ". sa thêm Task tài liệu vào plan.
+- Câu Q5 (chuỗi tiếng Pháp) và câu Q6 (duyệt bản dịch): story Ngôn ngữ, accessibility và các trang dùng chung, AC22 và AC24.
+
+Các AC trên đổi chữ, giữ số. Không AC nào được thêm hay bỏ.
