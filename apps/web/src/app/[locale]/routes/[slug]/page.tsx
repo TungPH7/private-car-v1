@@ -106,6 +106,9 @@ export async function generateMetadata(
  * the other routes come from the list of the same language, in the order of the admin: with no list yet, the page
  * still answers, with neither.
  *
+ * No column holds every block (section "Khung trang" of docs/specs/PCAR-140/plan.md): each block has its own column of
+ * 1200px, its margin and the space above it, so a block may lie on a band from edge to edge.
+ *
  * The route comes from the cache of the web, or from the last good page of that language and slug when the api fails
  * (AC22). A slug the api does not know, a hidden route or a language with no published translation is `not-found`: the
  * 404 page of Lantern Drivers, USR-ERR01, with a 404 status and noindex (AC27), and an old slug answers 308 to the
@@ -141,6 +144,7 @@ export default async function RoutePage({
   // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
   const contactLinks = buildContactLinks(settings.contactChannels);
   const otherRoutes = list?.routes ?? [];
+  const returnTrip = findReturnTrip(otherRoutes, route);
 
   return (
     <>
@@ -162,68 +166,72 @@ export default async function RoutePage({
         })}
       />
       {/* The cover lies behind the glass header, as the photo of the hero of the home page does (USR-ROUT02.1). */}
-      <main>
+      <main className={styles.main}>
         {/* USR-ROUT02.2–.7 */}
         <RouteHero route={route} vndPerUsd={vndPerUsd} />
-        <div className={styles.content}>
-          {/* USR-ROUT02.8 */}
+        {/* USR-ROUT02.8 */}
+        <div className={styles.summary}>
           <RouteSummary route={route} vndPerUsd={vndPerUsd} />
-          {/* USR-ROUT02.9–.12 */}
-          <div className={styles.prices}>
-            <PriceCards
-              title={tPage('pricesTitle', {
-                from: route.origin.name,
-                to: route.destination.name,
-              })}
-              note={tPage('priceNote')}
-              prices={route.prices}
+        </div>
+        {/* USR-ROUT02.9–.12 */}
+        <div className={styles.block}>
+          <PriceCards
+            title={tPage('pricesTitle', {
+              from: route.origin.name,
+              to: route.destination.name,
+            })}
+            note={tPage('priceNote')}
+            prices={route.prices}
+            vndPerUsd={vndPerUsd}
+            contactLinks={contactLinks}
+          />
+        </div>
+        {/* USR-ROUT02.13, .14 */}
+        <Checklist className={styles.block} included={route.included} excluded={route.excluded} />
+        {/* USR-ROUT02.15 */}
+        <AirportPickup
+          className={styles.block}
+          origin={route.origin}
+          pickup={route.airportPickup}
+        />
+        {/* USR-ROUT02.16 */}
+        <RouteStops
+          className={styles.block}
+          origin={route.origin}
+          destination={route.destination}
+          stops={route.stops}
+        />
+        {/* USR-ROUT02.17 */}
+        {returnTrip === null ? null : (
+          <div className={styles.block}>
+            <ReturnTripLink route={returnTrip} />
+          </div>
+        )}
+        {/* USR-ROUT02.18 */}
+        <MoreRoutes
+          className={styles.block}
+          title={t('moreRoutesTitle', { from: route.origin.name })}
+          items={findMoreRoutes(otherRoutes, route)}
+          renderCard={(other) => (
+            <RouteCard
+              route={other}
               vndPerUsd={vndPerUsd}
+              headingLevel={3}
+              sizes={MORE_ROUTES_CARD_SIZES}
+            />
+          )}
+        />
+        {/* USR-ROUT02.19: with no channel, no band and no space for it. */}
+        {contactLinks.length > 0 ? (
+          <div className={styles.cta}>
+            <CtaBand
+              title={t('ctaTitle')}
+              text={t('ctaText')}
               contactLinks={contactLinks}
+              location="route_cta"
             />
           </div>
-          {/* USR-ROUT02.13, .14 */}
-          <Checklist className={styles.block} included={route.included} excluded={route.excluded} />
-          {/* USR-ROUT02.15 */}
-          <AirportPickup
-            className={styles.block}
-            origin={route.origin}
-            pickup={route.airportPickup}
-          />
-          {/* USR-ROUT02.16 */}
-          <RouteStops
-            className={styles.block}
-            origin={route.origin}
-            destination={route.destination}
-            stops={route.stops}
-          />
-          {/* USR-ROUT02.17 */}
-          <ReturnTripLink className={styles.block} route={findReturnTrip(otherRoutes, route)} />
-          {/* USR-ROUT02.18 */}
-          <MoreRoutes
-            className={styles.block}
-            title={t('moreRoutesTitle', { from: route.origin.name })}
-            items={findMoreRoutes(otherRoutes, route)}
-            renderCard={(other) => (
-              <RouteCard
-                route={other}
-                vndPerUsd={vndPerUsd}
-                headingLevel={3}
-                sizes={MORE_ROUTES_CARD_SIZES}
-              />
-            )}
-          />
-          {/* USR-ROUT02.19: with no channel, no band and no space for it. */}
-          {contactLinks.length > 0 ? (
-            <div className={styles.cta}>
-              <CtaBand
-                title={t('ctaTitle')}
-                text={t('ctaText')}
-                contactLinks={contactLinks}
-                location="route_cta"
-              />
-            </div>
-          ) : null}
-        </div>
+        ) : null}
       </main>
       {/* USR-ROUT02.21: below 900px, after the main content, as a landmark of its own. */}
       <ContactBar contactLinks={contactLinks} location="route_contact_bar" />

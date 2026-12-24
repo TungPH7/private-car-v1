@@ -167,6 +167,8 @@ describe('tokens.css', () => {
         ['--blue-strong', '--blue-tint'],
         ['--accent-text', '--accent-tint'],
         ['--accent-text', '--surface'],
+        // "Stop 1 of 3" on the band of the stops (USR-ROUT02.16 of PCAR-140)
+        ['--accent-text', '--bg-alt'],
       ];
       // blue-bright is only for text of 24px and more, which WCAG counts as large text.
       const largeText: [string, string][] = [['--blue-bright', '--bg']];
@@ -623,6 +625,137 @@ describe('routes.css (PCAR-52)', () => {
         block.path.at(-1) === '.ld-route-card:hover .ld-route-card__media',
     );
     expect(reduced?.declarations.get('transform')).toBe('none');
+  });
+});
+
+// Epic PCAR-140 (PCAR-141): the tokens of the redrawn route page (USR-ROUT02), from the Design System section of
+// docs/specs/PCAR-140/design.md.
+describe('tokens of the redrawn route page (PCAR-140)', () => {
+  it.each<[string, string, string]>([
+    ['--sky', '#00a0f0', '#38bdf8'],
+    ['--text-h3', '1.375rem', '1.375rem'],
+    ['--leading-h3', '1.75rem', '1.75rem'],
+    ['--tracking-h3', '-0.015em', '-0.015em'],
+    ['--text-price', '1.0625rem', '1.0625rem'],
+    ['--leading-price', '1.375rem', '1.375rem'],
+    ['--step-num', '3rem', '3rem'],
+    ['--journey-car', '1.875rem', '1.875rem'],
+    ['--journey-end', '0.875rem', '0.875rem'],
+  ])(
+    'declares %s: %s in light mode, %s in dark mode, the same in both holiday themes',
+    (name, light, dark) => {
+      for (const holiday of ['default', 'christmas'] as const) {
+        expect(tokensOf('light', holiday).get(name)).toBe(light);
+        expect(tokensOf('dark', holiday).get(name)).toBe(dark);
+      }
+    },
+  );
+
+  it('gives an h3 no negative letter spacing and taller lines in Korean, Japanese and Chinese, as every heading', () => {
+    const languages = parseCssBlocks(baseCss).find((block) =>
+      block.declarations.has('--tracking-h2-sm'),
+    );
+
+    expect(languages?.path.at(-1)).toBe(':where(:lang(ko), :lang(ja), :lang(zh))');
+    expect(languages?.declarations.get('--tracking-h3')).toBe('0');
+    expect(languages?.declarations.get('--leading-h3')).toBe('1.55');
+  });
+});
+
+// Epic PCAR-140 (PCAR-141): the shared classes of the redrawn route page, from the items "mới" of the Design System
+// section of docs/specs/PCAR-140/design.md. No page draws them yet: each Story of the Epic brings its block to them.
+describe('routes.css (PCAR-140)', () => {
+  const routeBlocks = parseCssBlocks(routesCss);
+  const declarationsOf = (selector: string, ...media: string[]) =>
+    routeBlocks.find(
+      (candidate) =>
+        candidate.path.join(' | ') === ['@layer components', ...media, selector].join(' | '),
+    )?.declarations;
+
+  const DESKTOP = '@media (min-width: 900px)';
+  const MOTION = '@media (prefers-reduced-motion: no-preference)';
+  const LINE = '.ld-step:not(:last-child)::before';
+
+  // NFR9 and "Một cách ghi giá" of the plan: with display: block, Chromium and WebKit copy the price as two lines.
+  it('puts "VND" on a line of its own with a line feed before it, not with display: block', () => {
+    const lineFeed = declarationsOf('.ld-vnd__unit::before');
+
+    expect(lineFeed?.get('content')).toBe("'\\A'");
+    expect(lineFeed?.get('white-space')).toBe('pre');
+    expect(declarationsOf('.ld-vnd__unit')?.has('display') ?? false).toBe(false);
+  });
+
+  it('never breaks the number of a price', () => {
+    expect(declarationsOf('.ld-vnd__amount')?.get('white-space')).toBe('nowrap');
+  });
+
+  it('writes the number in the price style and "VND" in 13/18 600', () => {
+    const amount = declarationsOf('.ld-vnd__amount');
+    const price = declarationsOf('.ld-vnd');
+
+    expect(amount?.get('font-size')).toBe('var(--text-price)');
+    expect(amount?.get('font-weight')).toBe('var(--weight-extrabold)');
+    expect(amount?.get('line-height')).toBe('var(--leading-price)');
+    expect(price?.get('font-size')).toBe('var(--text-caption)');
+    expect(price?.get('font-weight')).toBe('var(--weight-semibold)');
+    expect(price?.get('line-height')).toBe('var(--leading-caption)');
+  });
+
+  // USR-ROUT02.18: on a white card the number is blue-text and "VND" ink-faint; elsewhere both take the colour of the
+  // card, on-blue on a photo.
+  it('colours a price only on a white card', () => {
+    expect(declarationsOf('.ld-vnd')?.has('color')).toBe(false);
+    expect(declarationsOf('.ld-vnd__amount')?.has('color')).toBe(false);
+    expect(declarationsOf('.ld-fare .ld-vnd')?.get('color')).toBe('var(--ink-faint)');
+    expect(declarationsOf('.ld-fare .ld-vnd__amount')?.get('color')).toBe('var(--blue-text)');
+  });
+
+  // USR-ROUT02.15
+  it('draws the number of a step in a circle of --step-num, on-blue on blue', () => {
+    const number = declarationsOf('.ld-step__num');
+
+    expect(number?.get('width')).toBe('var(--step-num)');
+    expect(number?.get('height')).toBe('var(--step-num)');
+    expect(number?.get('background')).toBe('var(--blue)');
+    expect(number?.get('color')).toBe('var(--on-blue)');
+  });
+
+  it('joins the steps with a dashed line of --sky, down when stacked and across from 900px', () => {
+    expect(declarationsOf(LINE)?.get('border-left')).toBe('2px dashed var(--sky)');
+    expect(declarationsOf(LINE, DESKTOP)?.get('border-top')).toBe('2px dashed var(--sky)');
+    expect(declarationsOf(LINE, DESKTOP)?.get('border-left')).toBe('0');
+  });
+
+  it('spaces the new steps 32px apart and leaves the gap of the old steps as it is', () => {
+    expect(declarationsOf('.ld-steps')?.get('gap')).toBe('var(--space-6)');
+    expect(declarationsOf('.ld-steps:has(> .ld-step)')?.get('gap')).toBe('var(--space-8)');
+  });
+
+  // USR-ROUT02.18
+  it('lifts ld-card by 3px with a larger shadow on hover, only when the device allows motion', () => {
+    const hover = declarationsOf('.ld-card:hover', MOTION);
+
+    expect(hover?.get('transform')).toBe('translateY(-3px)');
+    expect(hover?.get('box-shadow')).toBe('var(--shadow-lg)');
+    expect(declarationsOf('.ld-card:hover')).toBeUndefined();
+  });
+
+  it('draws the focus ring of the link of ld-card around the card, which the link covers', () => {
+    expect(declarationsOf('.ld-card:has(.ld-card__link:focus-visible)')?.get('box-shadow')).toBe(
+      'var(--focus-ring)',
+    );
+    expect(declarationsOf('.ld-card__link::after')?.get('position')).toBe('absolute');
+    expect(declarationsOf('.ld-card__link::after')?.get('inset')).toBe('0');
+  });
+
+  it('gives the photo of ld-card a box of 16:10, the placeholder too', () => {
+    expect(declarationsOf('.ld-card__media')?.get('aspect-ratio')).toBe('16 / 10');
+  });
+
+  it('lays the fares of ld-card in two even columns, so a single one stays on the left', () => {
+    expect(declarationsOf('.ld-fares')?.get('grid-template-columns')).toBe(
+      'repeat(2, minmax(0, 1fr))',
+    );
   });
 });
 

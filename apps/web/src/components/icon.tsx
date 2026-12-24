@@ -1,9 +1,9 @@
 import { type SVGProps } from 'react';
 
 // The icons of Epic PCAR-52 (Design System section of docs/specs/PCAR-52/design.md): the message bar of the home page
-// (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02). Outline icons on a 24 grid, stroked
-// with currentColor and hidden from assistive technology, as every icon of the design system; the ld-* class around
-// them sets their size. Each icon is its own export, so a client component bundles only the icons it draws.
+// (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02); one person comes from Epic PCAR-140.
+// Outline icons on a 24 grid, stroked with currentColor and hidden from assistive technology, as every icon of the
+// design system; the ld-* class around them sets their size. Each icon is its own export, so a client component bundles only the icons it draws.
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -54,6 +54,16 @@ export function UsersIcon(props: IconProps) {
     <svg {...STROKE} data-icon="users" {...props}>
       <circle cx="9" cy="8.5" r="3.3" />
       <path d="M3.5 19.5c.7-3.3 2.9-5 5.5-5s4.8 1.7 5.5 5M15.8 5.6a3.1 3.1 0 0 1 0 5.8M17.6 14.8c1.6.6 2.6 2.1 2.9 4.7" />
+    </svg>
+  );
+}
+
+/** One person: the seats of a price card and "Fits up to …" on the route page (USR-ROUT02.10, .11 of PCAR-140). */
+export function UserIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="user" {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
     </svg>
   );
 }
@@ -215,6 +225,7 @@ export const ICONS = {
   alert: AlertIcon,
   pin: PinIcon,
   chat: ChatIcon,
+  user: UserIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
