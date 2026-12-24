@@ -220,7 +220,7 @@ Tiêu chí:
   - quãng đường và thời gian;
   - giá "từ", là giá thấp nhất trong các loại xe có giá, kèm USD (story Giá bằng VND và USD).
 
-  Trang cũng có câu tóm tắt web tự dựng (quyết định "Câu tóm tắt"), trong HTML của server, ngay dưới phần tên tuyến và trước đoạn giới thiệu; câu này không bắt buộc nằm trong màn hình đầu. Ví dụ ở `/en`, với tuyến Huế → Hội An (tên tiếng Anh Hue và Hoi An), ≈ 3 giờ, 120 km, giá 4 chỗ 1.200.000 ₫, giá 7 chỗ 1.500.000 ₫ và tỷ giá 26.000, câu là `Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car.`. Given đoạn giới thiệu trống, Then câu vẫn có, và khối giới thiệu chỉ có câu này. Given tuyến chỉ có giá 4 chỗ, Then câu kết thúc bằng `in a 4-seat car.`.
+  Trang cũng có câu tóm tắt web tự dựng (quyết định "Câu tóm tắt"), trong HTML của server, ngay dưới phần tên tuyến và trước đoạn giới thiệu; câu này không bắt buộc nằm trong màn hình đầu. Ví dụ ở `/en`, với tuyến Huế → Hội An (tên tiếng Anh Hue và Hoi An), ≈ 3 giờ, 120 km, giá 4 chỗ 1.200.000 VND, giá 7 chỗ 1.500.000 VND và tỷ giá 26.000, câu là `Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4- or 7-seat car.`. Given đoạn giới thiệu trống, Then câu vẫn có, và khối giới thiệu chỉ có câu này. Given tuyến chỉ có giá 4 chỗ, Then câu kết thúc bằng `in a 4-seat car.`.
 - AC17: Given cùng trang, When xem khối giá, Then có một thẻ cho mỗi loại xe có giá. Mỗi thẻ có:
   - tên loại xe (4 chỗ, 7 chỗ);
   - giá VND và giá USD;
@@ -260,16 +260,16 @@ Quyết định:
 - **Giá USD:**
   - bằng giá VND chia cho tỷ giá, làm tròn tới đô la; nửa đô la làm tròn lên;
   - viết sau giá VND, có dấu `~` phía trước để ghi là giá khoảng.
-- Số và tiền viết theo quy ước của ngôn ngữ trang, như `1.200.000 ₫` ở `/vi` và `₫1,200,000` ở `/en`.
+- Số và tiền viết theo quy ước của ngôn ngữ trang, như `1.200.000 VND` ở `/vi` và `1,200,000 VND` ở `/en`.
 
 Tiêu chí:
 
-- AC24: Given tỷ giá 26.000 ₫ cho 1 USD, When xem giá 1.200.000 ₫ ở thẻ tuyến hay ở trang tuyến, Then:
+- AC24: Given tỷ giá 26.000 ₫ cho 1 USD, When xem giá 1.200.000 VND ở thẻ tuyến hay ở trang tuyến, Then:
   - giá VND viết theo quy ước của ngôn ngữ trang;
   - giá USD là khoảng 46 đô la, có dấu `~` và ký hiệu `$`;
-  - giá 1.313.000 ₫ cho khoảng 51 đô la (50,5 làm tròn lên).
+  - giá 1.313.000 VND cho khoảng 51 đô la (50,5 làm tròn lên).
 
-  Given tuyến không có giá của một loại xe, Then loại đó không hiện ở thẻ, ở khối giá hay ở giá "từ": không có dòng trống, "0 ₫" hay "Liên hệ".
+  Given tuyến không có giá của một loại xe, Then loại đó không hiện ở thẻ, ở khối giá hay ở giá "từ": không có dòng trống, "0 VND" hay "Liên hệ".
 - AC25: Given chưa có tỷ giá trong admin, When xem giá, Then chỉ có giá VND, không có giá USD nào.
 
 ### Story: Trang tuyến trên Google
@@ -647,7 +647,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Ảnh thử tự tạo, mỗi ảnh ≤ 50 KB; không dùng ảnh có bản quyền. Giá thử là số tròn.
   - Byte của ảnh thử nằm trong resource của seed ở api. Khi một ảnh thử chưa có ở nơi lưu, là bucket của Development hay thư mục ở máy, api đưa nó lên với key cố định, nên chạy lại không tạo bản trùng. Việc này chỉ chạy khi có seed của Development: Staging và Production không có ảnh thử.
 - NFR22. **Tiền, giờ và cách khớp tên.**
-  - **USD:** làm tròn nửa lên của VND chia tỷ giá, tính bằng số nguyên: `floor((2 × vnd + tỷ giá) / (2 × tỷ giá))`. Với tỷ giá 26.000: 1.200.000 ₫ cho 46, và 1.313.000 ₫ cho 51 (AC24). Web và ô xem trước của admin (ADM-SET02.6) dùng cùng công thức và cùng bộ ví dụ trong test. Kết quả là 0, khi giá rất nhỏ so với tỷ giá, thì web không hiện USD cho giá đó.
+  - **USD:** làm tròn nửa lên của VND chia tỷ giá, tính bằng số nguyên: `floor((2 × vnd + tỷ giá) / (2 × tỷ giá))`. Với tỷ giá 26.000: 1.200.000 VND cho 46, và 1.313.000 VND cho 51 (AC24). Web và ô xem trước của admin (ADM-SET02.6) dùng cùng công thức và cùng bộ ví dụ trong test. Kết quả là 0, khi giá rất nhỏ so với tỷ giá, thì web không hiện USD cho giá đó.
   - **Giờ đón** là giờ treo tường ở Việt Nam (AC7). Giá trị của ô `datetime-local` vào tin đúng như khách chọn, không đổi theo múi giờ của máy khách. "Đã qua" so giá trị đó, hiểu theo UTC+7, với lúc này; Việt Nam không có giờ mùa hè. Test chạy với máy ở múi giờ khác, như `Asia/Seoul` và `Europe/Paris` (`timezoneId` của Playwright).
   - **Khớp sân bay** (AC5): chuẩn hóa NFC; bỏ khoảng trắng đầu và cuối, gộp khoảng trắng giữa, kể cả khoảng trắng toàn khổ U+3000; chữ thường; bỏ dấu (NFD rồi bỏ dấu kết hợp), và đổi `đ`, `Đ` thành `d`, vì `đ` không tách ra dấu trong Unicode.
 
@@ -724,7 +724,7 @@ test('AC2 opens WhatsApp with the Vietnamese message and its English summary', a
 - **Unit test**, viết theo TDD cho mỗi Story:
   - hàm dựng tin nhắn: mỗi ngôn ngữ, Từ là sân bay, ô trống, 1 khách, tên tiếng Anh ở dòng tóm tắt;
   - hàm khớp sân bay;
-  - đổi VND sang USD và làm tròn: 1.200.000 ₫ thành 46, 1.313.000 ₫ thành 51, với tỷ giá 26.000;
+  - đổi VND sang USD và làm tròn: 1.200.000 VND thành 46, 1.313.000 VND thành 51, với tỷ giá 26.000;
   - cách viết giá và thời gian theo ngôn ngữ.
 - **Integration test của api,** với Postgres:
   - thêm, sửa, ẩn tuyến và địa điểm;
@@ -949,7 +949,7 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tuy�
 
 - Chữ "airport" trong H2 đón sân bay lấy từ tên địa điểm (như "Sân bay Đà Nẵng", "Da Nang Airport"), nên H2 đọc "Pickup at Da Nang Airport".
 - **Cấp tiêu đề:** một H1 (tên tuyến). H2: giá, giá gồm, đón sân bay, điểm dừng, tuyến khác, dải kêu gọi. H3: loại xe ở khối giá không cần (là thẻ); "Included" và "Not included"; ba bước đón sân bay; mỗi điểm dừng; và tên mỗi thẻ ở "More routes from {from}", vì thẻ ở đó nằm dưới H2, khác danh sách tuyến nơi tên thẻ là H2. Thẻ tuyến cần nhận cấp tiêu đề qua tham số.
-- **Câu trả lời đầu trang:** `{duration}` và `{price}` viết theo cùng bộ định dạng của USR-ROUT02.5 và .6 (`≈ 3 giờ`, `1.200.000 ₫ (~$46)`), và `{price}` là giá thấp nhất, như giá "từ". Với chỉ một loại xe có giá, `{vehicles}` là `four` hay `seven`. Câu này luôn có, kể cả khi đoạn giới thiệu trống (bạn đồng ý ngày 2026-12-12): web tự dựng nó từ dữ liệu của tuyến, ở HTML của server. Nó mang tên tuyến và thông tin một công cụ trả lời bằng AI có thể trích nguyên câu. Vì vậy khối USR-ROUT02.8 luôn hiện; đoạn giới thiệu trống thì khối chỉ có câu này.
+- **Câu trả lời đầu trang:** `{duration}` và `{price}` viết theo cùng bộ định dạng của USR-ROUT02.5 và .6 (`≈ 3 giờ`, `1.200.000 VND (~$46)`), và `{price}` là giá thấp nhất, như giá "từ". Với chỉ một loại xe có giá, `{vehicles}` là `four` hay `seven`. Câu này luôn có, kể cả khi đoạn giới thiệu trống (bạn đồng ý ngày 2026-12-12): web tự dựng nó từ dữ liệu của tuyến, ở HTML của server. Nó mang tên tuyến và thông tin một công cụ trả lời bằng AI có thể trích nguyên câu. Vì vậy khối USR-ROUT02.8 luôn hiện; đoạn giới thiệu trống thì khối chỉ có câu này.
 
 **Công thức cho chữ bạn nhập** (cho từng ngôn ngữ; web thêm ` · <thương hiệu>` vào title, nên đừng gõ thương hiệu):
 

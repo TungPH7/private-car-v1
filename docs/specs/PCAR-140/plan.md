@@ -37,7 +37,7 @@ Class cũ không còn trang nào dùng thì gỡ trong chính item thay nó (NFR
 
 ### Khung trang
 
-Hôm nay một cột 1200 px bọc mọi khối sau ảnh bìa, nên dải nền của khối điểm dừng không tràn hết màn hình được. Task 1 bỏ cột chung đó: mỗi khối tự có cột 1200 px, lề và khoảng cách phía trên.
+Hôm nay một cột 1200 px bọc mọi khối sau ảnh bìa, nên dải nền của khối điểm dừng không tràn hết màn hình được. Task 1 bỏ cột chung đó: mỗi khối tự có cột 1200 px, lề và khoảng cách phía trên. Cột 1200 px là max-width đã gồm lề: từ 900 px lề là 32 px mỗi bên, nên nội dung rộng tối đa 1136 px.
 
 - Khoảng cách giữa các khối: 48 px, và 80 px từ 900 px. Khối không có thì không để lại khoảng trống.
 - Lề 16 px dưới 900 px: đặt lại `--gutter` trên `<main>` của trang tuyến. Header, footer và các trang khác giữ `--gutter` của `tokens.css`.
@@ -181,7 +181,7 @@ Ba item build cùng lúc, ba lane fe-dev: chúng không sửa chung file nào.
   - AC15–AC18; USR-ROUT02.16; NFR3, NFR5, NFR10.
     - `src/features/routes/components/route-journey.tsx` và `use-route-journey.ts`: thay `route-stops.tsx` và `use-route-stops.ts`;
     - `src/features/day-trips/components/tour-itinerary.tsx`: CSS module và `STOP_PHOTO_SIZES` của chính nó, giao diện giữ nguyên.
-  - Ảnh điểm dừng: `sizes` theo bề rộng thật, là `(min-width: 1264px) 544px, (min-width: 900px) calc(50vw - 88px), calc(100vw - 76px)`.
+  - Ảnh điểm dừng: `sizes` theo bề rộng thật, là `(min-width: 1200px) 512px, (min-width: 900px) calc(50vw - 88px), calc(100vw - 76px)`.
   - Gỡ `ld-timeline__item--end` và `ld-timeline__place`. Sửa test AC19, NFR6 và NFR23 của PCAR-52 ở `route-page-details.spec.ts`. Tên vùng "Stops along the way" giữ nguyên, vì `e2e/place-name.spec.ts` đọc nó.
   - Câu dẫn bản tiếng Pháp theo mục "Chuỗi giao diện".
 

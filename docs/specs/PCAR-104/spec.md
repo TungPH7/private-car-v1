@@ -53,8 +53,8 @@ Ngày 2026-12-19 bạn đồng ý mọi đề xuất của Q1–Q6 của SPEC, c
   - làm mới web trong 30 giây sau mỗi lần lưu;
   - mẫu danh sách và form của admin Tuyến xe;
   - các khối của trang tuyến (thẻ giá, giá gồm và không gồm, điểm dừng, nút liên hệ), và hàm dựng tin của thanh nhắn tin.
-- **Giá:** như tuyến, mỗi tour hay mỗi gói có tối đa hai giá, mỗi giá để trống được; loại xe nào không có giá thì web không hiện, không có "0 ₫" hay "Liên hệ". "Hợp cho tối đa 3 khách" với xe 4 chỗ và "6 khách" với xe 7 chỗ, như trang tuyến.
-  - **USD của giá mỗi km vượt** (Q4 của `design.md`; bạn đồng ý ngày 2026-12-19): dưới 10 đô thì có hai chữ số thập phân, làm tròn nửa lên, số viết theo quy ước của ngôn ngữ trang. Với tỷ giá 26.000 ₫ cho 1 USD, 8.000 ₫ mỗi km là `~$0.31` ở `/en` và `~$0,31` ở `/vi`, vì tròn tới đô thì thành 0 đô. Mọi giá khác, kể cả giá mỗi giờ vượt, tròn tới đô như AC24 của PCAR-52.
+- **Giá:** như tuyến, mỗi tour hay mỗi gói có tối đa hai giá, mỗi giá để trống được; loại xe nào không có giá thì web không hiện, không có "0 VND" hay "Liên hệ". "Hợp cho tối đa 3 khách" với xe 4 chỗ và "6 khách" với xe 7 chỗ, như trang tuyến.
+  - **USD của giá mỗi km vượt** (Q4 của `design.md`; bạn đồng ý ngày 2026-12-19): dưới 10 đô thì có hai chữ số thập phân, làm tròn nửa lên, số viết theo quy ước của ngôn ngữ trang. Với tỷ giá 26.000 ₫ cho 1 USD, 8.000 VND mỗi km là `~$0.31` ở `/en` và `~$0,31` ở `/vi`, vì tròn tới đô thì thành 0 đô. Mọi giá khác, kể cả giá mỗi giờ vượt, tròn tới đô như AC24 của PCAR-52.
 - **Đường dẫn** (Q3; bạn đồng ý ngày 2026-12-19):
   - `/{locale}/day-trips` cho danh sách, `/{locale}/day-trips/{slug}` cho trang tour, và `/{locale}/hourly-car-hire` cho trang thuê theo giờ; segment giữ nguyên ở 6 ngôn ngữ;
   - slug của tour theo quy tắc slug của tuyến (ADR-0005), duy nhất trong các tour cùng ngôn ngữ; đổi slug của một bản Đã đăng thì URL cũ chuyển 308 tới URL mới, như tuyến (ADR-0004);
@@ -211,7 +211,7 @@ Tiêu chí:
 - AC11: Given có gói 4 giờ, 50 km, với giá 4 chỗ, giá 7 chỗ, giá vượt giờ và giá vượt km, và gói 8 giờ, 100 km, chỉ có giá 4 chỗ, When mở `/{locale}/hourly-car-hire` ở điện thoại 390 px, Then:
   - các gói hiện theo thứ tự của admin; mỗi gói có số giờ, giới hạn km, và với mỗi loại xe có giá: giá VND và USD, cùng giá mỗi giờ vượt và mỗi km vượt khi có;
   - gói 8 giờ không có ô hay dòng trống nào của xe 7 chỗ;
-  - với tỷ giá 26.000 ₫ cho 1 USD, giá vượt km 8.000 ₫ hiện `~$0.31` ở `/en` và `~$0,31` ở `/vi`, còn giá vượt giờ 150.000 ₫ hiện `~$6`, tròn tới đô (quyết định Giá);
+  - với tỷ giá 26.000 ₫ cho 1 USD, giá vượt km 8.000 VND hiện `~$0.31` ở `/en` và `~$0,31` ở `/vi`, còn giá vượt giờ 150.000 VND hiện `~$6`, tròn tới đô (quyết định Giá);
   - trang có khu vực phục vụ, câu "khách tự chọn đi đâu trong khu vực", giá gồm và giá không gồm;
   - tất cả có trong HTML của response mà không chạy JS;
   - HTML có `<html lang>`, title, meta description, canonical, và hreflang tới 6 ngôn ngữ cùng `x-default`, theo mục SEO.
@@ -468,7 +468,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - **USD tròn tới đô** theo công thức của NFR22 của PCAR-52, cho mọi giá trừ giá mỗi km vượt.
   - **USD của giá mỗi km vượt** (quyết định Giá). Số cent tính bằng số nguyên, làm tròn nửa lên: `floor((200 × vnd + tỷ giá) / (2 × tỷ giá))`.
     - Dưới 1.000 cent, tức dưới 10 đô: hiện với đúng hai chữ số thập phân. Từ 1.000 cent: tròn tới đô theo công thức của NFR22 của PCAR-52. Kết quả 0 cent thì web không hiện USD cho giá đó.
-    - Với tỷ giá 26.000: 8.000 ₫ cho `~$0.31`, 10.000 ₫ cho `~$0.38`, 259.000 ₫ cho `~$9.96`, và 260.000 ₫ cho `~$10`. Web và test dùng cùng bộ ví dụ. Số viết theo quy ước của ngôn ngữ trang, như `~$0,31` ở `/vi`.
+    - Với tỷ giá 26.000: 8.000 VND cho `~$0.31`, 10.000 VND cho `~$0.38`, 259.000 VND cho `~$9.96`, và 260.000 VND cho `~$10`. Web và test dùng cùng bộ ví dụ. Số viết theo quy ước của ngôn ngữ trang, như `~$0,31` ở `/vi`.
     - 200 × 100.000.000 vượt giới hạn của số nguyên 32 bit, nên phép tính dùng `number` của JS, chính xác tới 2^53, hay số nguyên 64 bit; không dùng số thực hay số nguyên 32 bit.
   - **Ngày của form** là ngày lịch ở Việt Nam (AC7).
     - Giá trị `YYYY-MM-DD` của ô Ngày vào tin đúng như khách chọn. Web viết ngày đó mà không đổi qua múi giờ của máy khách, nên ngày không lệch một ngày ở máy có múi giờ khác.
@@ -747,9 +747,9 @@ Phần lớn chữ của trang là chữ bạn nhập ở admin cho từng tour:
 | Alt ảnh Địa điểm của dòng lịch trình [10] | Rỗng (tên địa điểm đứng ngay cạnh) | Rỗng |
 
 - **Câu tóm tắt đầu trang** (USR-TRIP02.8): web tự dựng, ở HTML của server, luôn có, kể cả khi đoạn giới thiệu trống (như câu tóm tắt của trang tuyến, PCAR-52): khối [8] luôn hiện, và đoạn giới thiệu của bạn nối sau câu này. Cách điền:
-  - `{duration}` và `{price}` viết theo bộ định dạng của [6] và [5] (`≈ 8 giờ`, `700.000 ₫ (~$27)`); `{price}` là giá thấp nhất; chỉ một loại xe có giá thì `{vehicles}` là `four` hay `seven`;
+  - `{duration}` và `{price}` viết theo bộ định dạng của [6] và [5] (`≈ 8 giờ`, `700.000 VND (~$27)`); `{price}` là giá thấp nhất; chỉ một loại xe có giá thì `{vehicles}` là `four` hay `seven`;
   - `{sites}` là tên của tối đa 4 dòng Địa điểm đầu của lịch trình, theo thứ tự của lịch trình, nối bằng `Intl.ListFormat` của ngôn ngữ trang ("A, B and C"); tour không có dòng Địa điểm nào thì bỏ cụm ", including {sites}" (vi ", gồm {sites}");
-  - ví dụ en: "Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700.000 ₫ (~$27) per car, in a 4- or 7-seat car."; ví dụ vi: "Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
+  - ví dụ en: "Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700,000 VND (~$27) per car, in a 4- or 7-seat car."; ví dụ vi: "Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 VND (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
   - Câu này mang thành phố, "private day trip" (hay "tour riêng trong ngày") và tên các điểm, trong 100 chữ đầu.
 - **Cấp tiêu đề:** một H1 (tên tour). H2: lịch trình, giá theo xe, giá gồm, dải kêu gọi. H3: "Book this day trip" (form), tên mỗi dòng Địa điểm của lịch trình, "Included" và "Not included". Không trang nào nhảy từ H1 sang H3.
 

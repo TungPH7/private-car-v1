@@ -270,7 +270,7 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Giữ `sizes` hiện có: 80vw từ 900 px, 100vw dưới đó. Chiều cao mới không đổi cỡ ảnh mà trình duyệt chọn.
   - Ở 390 px, ảnh 3:2 cao 340 px được vẽ rộng 510 px rồi cắt hai bên, nên ảnh bị phóng tới 1,3 lần. Chấp nhận: `sizes` lớn hơn làm điện thoại nét (DPR 3) tải bản 1.920 px nặng 215 KB, thay cho bản 1.200 px nặng 101 KB.
 - NFR3. **Ảnh điểm dừng và ảnh "More routes"** (AC15, AC20).
-  - Ảnh điểm dừng lớn lên nhiều, từ 72 và 96 px tới khoảng 314 px ở 390 px và 544 px ở 1440 px, nên `sizes` của nó phải đổi theo. Không đổi thì ảnh mờ.
+  - Ảnh điểm dừng lớn lên nhiều, từ 72 và 96 px tới khoảng 314 px ở 390 px và 512 px ở 1440 px, nên `sizes` của nó phải đổi theo. Không đổi thì ảnh mờ.
   - Mọi ảnh này lazy, không có `fetchpriority`, kể cả ở tuyến 20 điểm dừng. Bản mà trình duyệt chọn ≤ 120 KB: hai ảnh điểm dừng thử của stub nặng 30–35 KB ở bản 640 px, và 85–98 KB ở bản 1.200 px.
   - Mỗi ô ảnh có tỷ lệ cố định trước khi ảnh tải, kể cả ô `ld-photo`, nên CLS 0.
 - NFR4. **CSS, HTML và JS.** CSS nằm trong HTML của từng trang (ADR-0007), nên mỗi KB CSS mới cộng vào mọi lần tải trang.

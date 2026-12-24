@@ -384,7 +384,8 @@ USR-ROUT01 · Danh sách tuyến · thẻ tuyến
 | | [9] Huế -> Hội An                    |  Tên tuyến: H2 ở đây, H3 ở USR-ROUT02.18        |
 | | [10] ≈ 3 giờ · 120 km                |                                                 |
 | | [11] 4 chỗ         7 chỗ             |                                                 |
-| |      1.200.000 ₫   1.500.000 ₫       |                                                 |
+| |      1.200.000     1.500.000         |                                                 |
+| |      VND           VND               |                                                 |
 | |      (~$46)        (~$58)            |                                                 |
 | +--------------------------------------+                                                 |
 +------------------------------------------------------------------------------------------+
@@ -538,10 +539,10 @@ blocks:
     content: >-
       Hai cột đều nhau cách space-4, trên một vạch mảnh màu on-blue 30% cách [10] space-3. Mỗi cột: nhãn loại xe "4
       seats" 13px/18px 600, giá VND 16px/22px 700, giá USD "~$46" 13px/18px 400, cả ba màu on-blue. Số và tiền viết
-      theo quy ước của ngôn ngữ trang (`1.200.000 ₫` ở vi, `₫1,200,000` ở en). Chỉ có cột của loại xe có giá; chỉ một
+      theo quy ước của ngôn ngữ trang (`1.200.000 VND` ở vi, `1,200,000 VND` ở en). Chỉ có cột của loại xe có giá; chỉ một
       loại thì cột đó nằm bên trái.
     states:
-      loại xe không có giá: Không có cột đó, không có dòng trống, "0 ₫" hay "Liên hệ" (AC24).
+      loại xe không có giá: Không có cột đó, không có dòng trống, "0 VND" hay "Liên hệ" (AC24).
       chưa có tỷ giá: Không có dòng USD (AC25).
     a11y: >-
       Danh sách mô tả dl: loại xe là dt, giá là dd. Dấu "~" của giá USD đọc là "about": giá USD có aria-label
@@ -607,12 +608,12 @@ USR-ROUT02 · Trang tuyến · desktop 1440 px, đầu trang
 | +----------------------------------------------------------------------------------+         |
 | | [3] < All routes                                                                 |         |
 | | [4] Huế -> Hội An                                   [5] từ                       |         |
-| | [6] ≈ 3 giờ · 120 km                                    1.200.000 ₫ (~$46)       |         |
+| | [6] ≈ 3 giờ · 120 km                                    1.200.000 VND (~$46)     |         |
 | | [7] (4 chỗ) (7 chỗ) (Đón sân bay)                                                |         |
 | +----------------------------------------------------------------------------------+         |
 |                                                                                              |
 | [8] Câu tóm tắt, web tự dựng (kiểu lead):                                                    |
-|     "Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000          |
+|     "Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND       |
 |     (~$46) per car, in a 4- or 7-seat car."                                                  |
 |     Đoạn giới thiệu bạn soạn ở admin (trống thì khối chỉ còn câu trên)                       |
 +----------------------------------------------------------------------------------------------+
@@ -624,7 +625,7 @@ USR-ROUT02 · Trang tuyến · desktop 1440 px, nội dung
 | [9] PRICES                                                                                   |
 | +--------------------------------------+    +--------------------------------------+         |
 | | [10] 4 chỗ                           |    | [11] 7 chỗ                           |         |
-| | 1.200.000 ₫                          |    | 1.500.000 ₫                          |         |
+| | 1.200.000 VND                        |    | 1.500.000 VND                        |         |
 | | (~$46)                               |    | (~$58)                               |         |
 | | Hợp cho tối đa 3 khách               |    | Hợp cho tối đa 6 khách               |         |
 | +--------------------------------------+    +--------------------------------------+         |
@@ -671,7 +672,7 @@ USR-ROUT02 · Trang tuyến · mobile 390 px, màn hình đầu
 | +----------------------------------+ |
 | | [3] < All routes                 | |
 | | [4] Huế -> Hội An   [5] từ       | |
-| |                     1.200.000 ₫  | |
+| |                    1.200.000 VND | |
 | |                     (~$46)       | |
 | | [6] ≈ 3 giờ · 120 km             | |
 | | [7] (4 chỗ)(7 chỗ)(Đón sân bay)  | |
@@ -686,13 +687,13 @@ USR-ROUT02 · Trang tuyến · mobile 390 px, nội dung
 | [8] Câu tóm tắt (web tự dựng):       |
 |     "Private car from Hue to Hoi An: |
 |     ≈ 3 hours, 120 km. Fixed price   |
-|     from ₫1,200,000 (~$46) per car,  |
-|     in a 4- or 7-seat car."          |
+|     from 1,200,000 VND (~$46) per    |
+|     car, in a 4- or 7-seat car."     |
 |     Đoạn giới thiệu (nếu có)         |
 | [9] PRICES                           |
-| [10] 4 chỗ  1.200.000 ₫ (~$46)       |
+| [10] 4 chỗ  1.200.000 VND (~$46)     |
 |      Hợp cho tối đa 3 khách          |
-| [11] 7 chỗ  1.500.000 ₫ (~$58)       |
+| [11] 7 chỗ  1.500.000 VND (~$58)     |
 |      Hợp cho tối đa 6 khách          |
 | [13] Giá đã gồm                      |
 |      v Xăng, tài xế                  |
@@ -792,7 +793,7 @@ blocks:
       Khối đầu tiên dưới phần tên tuyến ([3] đến [7]), cách [7] space-6, rộng tối đa 68ch, luôn hiện. Đứng đầu là câu tóm
       tắt web tự dựng: một thẻ p kiểu lead (18px/29px) màu ink. Chữ của câu là dòng "Câu trả lời đầu trang" ở bảng chuỗi
       cố định USR-ROUT02 trong mục SEO của SPEC; admin không có ô nhập cho câu này. Ví dụ ở en: "Private car from Hue to
-      Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car." Sau câu, cách space-4,
+      Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4- or 7-seat car." Sau câu, cách space-4,
       là đoạn giới thiệu bạn soạn ở admin: body 16px/26px màu ink, nhiều đoạn thì mỗi đoạn một thẻ p cách space-4. Khối
       không bắt buộc nằm trong màn hình đầu trên điện thoại: màn hình đầu dành cho ảnh bìa, tên tuyến và giá (bạn chọn).
     behavior: >-
