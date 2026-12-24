@@ -42,6 +42,32 @@ function fromPrice(page: Page): Locator {
   return page.locator('.ld-price-chip');
 }
 
+/** Where the content of a block of the page starts and ends, without the padding of the block. */
+type Content = { top: number; bottom: number; left: number; right: number };
+
+/** The content of each block of the main content of the page, from the summary under the top of the page to the end. */
+async function blocksOf(page: Page): Promise<Content[]> {
+  return page.getByRole('main').evaluate((main) =>
+    Array.from(main.children)
+      .slice(1)
+      .map((block) => {
+        const box = block.getBoundingClientRect();
+        const style = getComputedStyle(block);
+        return {
+          top: box.top + Number.parseFloat(style.paddingTop),
+          bottom: box.bottom - Number.parseFloat(style.paddingBottom),
+          left: box.left + Number.parseFloat(style.paddingLeft),
+          right: box.right - Number.parseFloat(style.paddingRight),
+        };
+      }),
+  );
+}
+
+/** The space between each block and the next one, in whole pixels. */
+function gapsOf(blocks: readonly Content[]): number[] {
+  return blocks.slice(1).map((block, index) => Math.round(block.top - blocks[index]!.bottom));
+}
+
 /** The price cards of the page: each part of each card, one line per part. */
 async function priceCards(page: Page): Promise<string[][]> {
   return page
@@ -176,6 +202,61 @@ test.describe('the route page on the seed @local', () => {
       ['Xe 4 chỗ', '1.200.000 ₫', '~$46', 'Hợp cho tối đa 3 khách'],
       ['Xe 7 chỗ', '1.500.000 ₫', '~$58', 'Hợp cho tối đa 6 khách'],
     ]);
+  });
+
+  // PCAR-141: the frame of the page (section "Khung trang" of docs/specs/PCAR-140/plan.md). Each block has its own
+  // column of 1200 px, the margin of the page inside it, and the space above it.
+  const EVERY_BLOCK = '/en/routes/da-nang-to-hoi-an';
+
+  test('PCAR-141 the blocks stand 48 px apart on a phone, and 80 px on a desktop, 64 px above the call to action', async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(EVERY_BLOCK);
+    const onPhone = gapsOf(await blocksOf(page));
+    expect(onPhone.length).toBeGreaterThanOrEqual(4);
+    expect(onPhone).toEqual(onPhone.map(() => 48));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const onDesktop = gapsOf(await blocksOf(page));
+    expect(onDesktop).toEqual([...onDesktop.slice(1).map(() => 80), 64]);
+  });
+
+  test('PCAR-141 the margin of the content is 16 px at 390 and 700 px, and the content is 1136 px wide from 1200 px', async ({
+    page,
+  }) => {
+    for (const [width, margin] of [
+      [390, 16],
+      [700, 16],
+      [900, 32],
+      [1200, 32],
+      [1440, 152],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(EVERY_BLOCK);
+      const { clientWidth } = await page.evaluate(() => ({
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      for (const block of await blocksOf(page)) {
+        expect([Math.round(block.left), Math.round(clientWidth - block.right)]).toEqual([
+          margin,
+          margin,
+        ]);
+      }
+    }
+  });
+
+  test('PCAR-141 the page never scrolls sideways, from 320 to 1440 px', async ({ page }) => {
+    for (const path of [EVERY_BLOCK, '/en/routes/hue-to-hoi-an']) {
+      await page.goto(path);
+      for (const width of [320, 390, 600, 900, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} at ${width} px`).toBe(0);
+      }
+    }
   });
 
   test('AC27 a route with no published Vietnamese translation answers the 404 page, with 404 and noindex', async ({

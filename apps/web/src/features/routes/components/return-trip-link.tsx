@@ -9,8 +9,6 @@ import styles from './return-trip-link.module.css';
 export interface ReturnTripLinkProps {
   /** The route of the way back, visible in the language of the page, or `null` when it does not show there (AC20). */
   readonly route: RouteSummary | null;
-  /** The space above the card, which the page sets, so that a link that is not there leaves none. */
-  readonly className?: string | undefined;
 }
 
 /**
@@ -19,13 +17,13 @@ export interface ReturnTripLinkProps {
  * of the SPEC of PCAR-52, USR-ROUT02, "Internal links"); the link covers the card, so the card is one tab stop. Nothing
  * when the way back does not show in the language of the page. A server component.
  */
-export function ReturnTripLink({ route, className }: ReturnTripLinkProps) {
+export function ReturnTripLink({ route }: ReturnTripLinkProps) {
   const t = useTranslations('RouteEnd');
 
   if (route === null) return null;
 
   return (
-    <div className={className === undefined ? styles.card : `${styles.card} ${className}`}>
+    <div className={styles.card}>
       <div className={styles.text}>
         <p className={styles.eyebrow}>{t('returnTrip')}</p>
         <Link className={styles.link} href={`/routes/${route.slug}`}>

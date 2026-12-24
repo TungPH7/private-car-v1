@@ -595,6 +595,15 @@ Tấm nội dung đè lên mép dưới ảnh bìa trang tuyến: dưới 900px 
 
 Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space-8` từ 600px); từ 900px chữ bên trái, nút bên phải. `ld-cta__title` (H2, kiểu h2-sm), `ld-cta__text` (body), rồi `ld-chat`. `ld-cta__deco` là SVG `aria-hidden` ở nửa phải, sau chữ: `ld-cta__path` là nét đứt cong (2px, 6 cách 8, `--on-blue` 35%), `ld-cta__car` là xe màu `--on-blue`.
 
+### Frame of the route page: `RouteSection`
+
+Khung của trang tuyến (PCAR-141, mục "Khung trang" của [plan.md PCAR-140](../specs/PCAR-140/plan.md)). Không có cột nào bọc mọi khối: mỗi khối dưới tấm tiêu đề tự có cột `--content-max`, lề `--gutter` nằm trong cột (nội dung rộng tối đa 1136px), và khoảng cách phía trên 48px, 80px từ 900px. Khối không có thì không để lại khoảng trống.
+
+- `<main>` của trang tuyến đặt `--gutter` 16px ở mọi bề ngang dưới 900px (`page.module.css`). Header, footer và trang khác giữ `--gutter` của `tokens.css`, 24px từ 600px.
+- `RouteSection` (`apps/web/src/features/routes/components/route-section.tsx`) là khung của năm khối có H2: `id` (`RouteSectionId`: `prices`, `included`, `airport`, `stops`, `more`; không đổi tên sau khi lên Production), `title` là H2 kiểu h2 (h2-sm dưới 900px) đặt tên cho `section`, `lead` là chip hay câu dẫn cách H2 12px, `band` là dải nền `--bg-alt` tràn ngang cho khối điểm dừng. Khoảng cách phía trên là đệm của `section`, nên link tới `id` còn chỗ trên H2.
+- Khối nào của trang chưa vẽ lại thì dùng class `block` của `page.module.css`, cùng cột và khoảng cách, và giữ H2 cũ.
+- Không dùng `100vw` cho dải tràn ngang: nó tính cả thanh cuộn. Không đặt `overflow` ở phần tử nào bao khối điểm dừng: xe chạy theo `view()`, sẽ đứng yên trong khung cuộn mới.
+
 ### Hàng thẻ cuối trang: `MoreRoutes`
 
 H2 kiểu h2-sm rồi tối đa 3 thẻ `ld-route-card` có tên là H3: khối "More routes from {from}" của trang tuyến và "More day trips from {city}" của trang tour. Từ 900px lưới 3 cột cách `--space-6`; dưới 900px một hàng vuốt ngang bằng CSS thuần (`scroll-snap-type: x mandatory`), mỗi thẻ rộng 78% khung, cách `--space-3`. H2 (`title`), danh sách (`items`) và thẻ (`renderCard`) là tham số; danh sách trống thì không có section. Thẻ dùng `sizes` là `MORE_ROUTES_CARD_SIZES`, ảnh lazy. Component `apps/web/src/features/routes/components/more-routes.tsx`, style trong CSS module cùng tên (PCAR-71, PCAR-115).
