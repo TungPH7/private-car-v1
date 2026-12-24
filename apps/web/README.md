@@ -51,7 +51,7 @@ repo nằm ở kiến trúc bên dưới.
 | i18n                      | **next-intl 4** (`/en`, `/vi`) — key type-safe                                                                        |
 | Theme                     | **next-themes** + design tokens CSS variables (light/dark/system)                                                     |
 | Quan sát                  | logger (**pino** ở server) · monitoring seam · analytics seam · `instrumentation.ts`                                  |
-| Test                      | **Vitest 4** + RTL (unit/integration) · **Playwright 1.61** + axe (E2E) · **MSW**                                     |
+| Test                      | **Vitest 4** + RTL (unit/integration) · **Playwright 1.65** + axe (E2E) · **MSW**                                     |
 | Chất lượng                | ESLint 9 (flat, type-aware) · Prettier · Husky + lint-staged + commitlint · GitHub Actions                            |
 
 **Luồng dữ liệu (BFF)** — trình duyệt không bao giờ gọi thẳng backend:
