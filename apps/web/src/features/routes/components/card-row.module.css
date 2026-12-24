@@ -23,6 +23,12 @@
   scroll-snap-align: start;
 }
 
+/* A card that takes the focus from the keyboard comes into the frame. The browser leaves the row where it is while a
+   part of the link of the card shows, so that card becomes the one place the row stops at, and the row snaps to it. */
+.cards:has(:focus-visible) .card:not(:focus-within) {
+  scroll-snap-align: none;
+}
+
 @media (hover: none) {
   .cards {
     scrollbar-width: none;
