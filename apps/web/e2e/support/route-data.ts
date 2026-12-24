@@ -24,12 +24,18 @@ export const ROUTE_SLUGS = {
   full: 'da-nang-airport-to-hoi-an',
   /** The same blocks, but the pickup and the stops, with the prices of eight digits: 12,500,000 and 13,500,000 VND. */
   eightDigits: 'da-nang-airport-to-hue',
+  /** The way back, to the airport: the prices only. */
+  toAirport: 'hoi-an-to-da-nang-airport',
   /** The example of AC2: 3 hours, 120 km, 1,200,000 and 1,500,000 VND. */
   hueToHoiAn: 'hue-to-hoi-an',
   /** The same route on a page with no exchange rate; the list does not have it. */
   noRate: 'hue-to-hoi-an-with-no-rate',
   /** One car, no exchange rate, and no intro, list, stop, pickup or way back; the list does not have it. */
   sparse: 'da-nang-to-lang-co',
+  /** A list of what the price includes, and none of what it does not; the list of routes does not have it. */
+  includedOnly: 'hue-to-lang-co',
+  /** The other way round. */
+  excludedOnly: 'lang-co-to-hue',
 } as const;
 
 export type StubPrices = readonly {
@@ -95,6 +101,13 @@ const EIGHT_DIGITS: StubRoute = {
   prices: bothCars(12_500_000, 13_500_000),
 };
 
+const TO_AIRPORT: StubRoute = {
+  ...FULL,
+  slug: ROUTE_SLUGS.toAirport,
+  from: HOI_AN,
+  to: AIRPORT,
+};
+
 /** The visible routes, in the order of the admin. */
 const LISTED: readonly StubRoute[] = [
   FULL,
@@ -115,7 +128,7 @@ const LISTED: readonly StubRoute[] = [
     minutes: 60,
     prices: bothCars(1_300_000, 12_500_000),
   },
-  { ...FULL, slug: 'hoi-an-to-da-nang-airport', from: HOI_AN, to: AIRPORT },
+  TO_AIRPORT,
   HUE_TO_HOI_AN,
 ];
 
@@ -127,6 +140,21 @@ const SPARSE: StubRoute = {
   km: 40,
   minutes: 60,
   prices: [{ vehicleType: 'seat-4', vnd: 1_100_000 }],
+};
+
+const INCLUDED_ONLY: StubRoute = {
+  slug: ROUTE_SLUGS.includedOnly,
+  from: HUE,
+  to: LANG_CO,
+  km: 65,
+  minutes: 90,
+  prices: bothCars(900_000, 1_100_000),
+};
+const EXCLUDED_ONLY: StubRoute = {
+  ...INCLUDED_ONLY,
+  slug: ROUTE_SLUGS.excludedOnly,
+  from: LANG_CO,
+  to: HUE,
 };
 
 function placeRef(locale: string, place: StubPlace) {
@@ -213,9 +241,20 @@ const PAGES: readonly {
 }[] = [
   { route: FULL, blocks: EVERY_BLOCK, vndPerUsd: VND_PER_USD },
   { route: EIGHT_DIGITS, blocks: { ...NO_BLOCKS, ...LISTS }, vndPerUsd: VND_PER_USD },
+  { route: TO_AIRPORT, blocks: NO_BLOCKS, vndPerUsd: VND_PER_USD },
   { route: HUE_TO_HOI_AN, blocks: NO_BLOCKS, vndPerUsd: VND_PER_USD },
   { route: NO_RATE, blocks: NO_BLOCKS, vndPerUsd: null },
   { route: SPARSE, blocks: NO_BLOCKS, vndPerUsd: null },
+  {
+    route: INCLUDED_ONLY,
+    blocks: { ...NO_BLOCKS, included: LISTS.included },
+    vndPerUsd: VND_PER_USD,
+  },
+  {
+    route: EXCLUDED_ONLY,
+    blocks: { ...NO_BLOCKS, excluded: LISTS.excluded },
+    vndPerUsd: VND_PER_USD,
+  },
 ];
 
 /** The answer of `GET /api/v1/routes?locale=`. */
