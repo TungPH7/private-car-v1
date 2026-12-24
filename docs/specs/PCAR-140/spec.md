@@ -245,9 +245,85 @@ Tiêu chí:
 - AC24: Given danh sách tuyến, danh sách tour, trang tour và trang thuê xe theo giờ, When so với trước Epic này ở 390 px và 1440 px, Then chỉ chỗ ghi giá khác đi, kể cả "VND" ở dòng riêng tại các thẻ hẹp, và nhãn "Accueil à l’aéroport" ở danh sách tuyến tiếng Pháp. Bố cục, khối, chuyển động và chuỗi khác giữ nguyên.
 - AC25: Given một PR, When CI chạy check Lighthouse và check độ mượt, Then trang tuyến đo được đạt các ngưỡng hiện tại của nó: LCP ≤ 4 s ở mobile và ≤ 1 s ở desktop, và các ngưỡng khác như AC32 của PCAR-52. CLS của trang vẫn đạt ngưỡng khi ảnh bìa cao hơn.
 
+### Non-functional requirements
+
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này. Mục này chỉ ghi điều khác hay điều thêm; NFR của PCAR-8, PCAR-52 và PCAR-104 vẫn áp cho mọi item, và ghi rõ "của PCAR-8"… khi được nhắc. Epic chỉ đổi giao diện của web, nên các mục về api, admin, ảnh tải lên và lược đồ của các Epic đó không đổi gì. Plan nói cách làm ở cổng ②.
+
+#### Performance
+
+- NFR1. **Ngưỡng của trang tuyến** (AC25). Giữ mọi ngưỡng đang có trong `lighthouserc.cjs`, `lighthouserc.desktop.cjs` và `PAGE_THRESHOLDS`.
+  - Mốc để so, đo ngày 2026-12-24 ở máy của sa, không phải trên CI: bản build của nhánh này với stub api, trung vị 3 lần đo của trang tuyến. Cột "Ảnh cao" là cùng bản đó, chỉ đổi chiều cao ảnh bìa thành 340 và 560 px.
+
+    | Chỉ số | Mobile hôm nay | Mobile, ảnh cao | Ngưỡng mobile | Desktop hôm nay | Desktop, ảnh cao | Ngưỡng desktop |
+    |---|---|---|---|---|---|---|
+    | Performance | 0,90 | 0,90 | ≥ 0,85 (cảnh báo dưới 0,90) | 1 | 1 | 1 |
+    | LCP | 3.532 ms | 3.502 ms | ≤ 4.000 ms (cảnh báo trên 3.500) | 746 ms | 745 ms | ≤ 1.000 ms |
+    | FCP | 895 ms | 845 ms | ≤ 1.100 ms (cảnh báo trên 900) | 241 ms | 248 ms | ≤ 350 ms (cảnh báo trên 300) |
+    | Speed Index | 1.037 ms | 924 ms | ≤ 1.100 ms | 310 ms | 320 ms | ≤ 400 ms |
+    | TBT | 110 ms | 111 ms | ≤ 300 ms | 0 ms | 0 ms | ≤ 10 ms |
+    | CLS | 0 | 0 | 0 | 0 | 0 | ≤ 0,001 |
+
+  - Ảnh bìa cao hơn không làm trang chậm đi: chênh lệch nằm trong dao động giữa các lần đo. Các khối khác của bản vẽ chưa có trong phép đo này.
+  - LCP mobile đã sát mức cảnh báo từ trước Epic này, nên phần dư là nhỏ. Mỗi item đổi trang tuyến chạy `perf:lighthouse` trước khi mở PR và so với bảng trên. Trang chậm đi thì sửa trang, không đổi ngưỡng.
+- NFR2. **Ảnh bìa** (AC5, AC6; NFR5 của PCAR-52).
+  - Là ảnh duy nhất của trang có `fetchpriority="high"`. Ảnh LCP ≤ 120 KB: hôm nay là 49 KB ở Lighthouse mobile và 85 KB ở desktop.
+  - Giữ `sizes` hiện có: 80vw từ 900 px, 100vw dưới đó. Chiều cao mới không đổi cỡ ảnh mà trình duyệt chọn.
+  - Ở 390 px, ảnh 3:2 cao 340 px được vẽ rộng 510 px rồi cắt hai bên, nên ảnh bị phóng tới 1,3 lần. Chấp nhận: `sizes` lớn hơn làm điện thoại nét (DPR 3) tải bản 1.920 px nặng 215 KB, thay cho bản 1.200 px nặng 101 KB.
+- NFR3. **Ảnh điểm dừng và ảnh "More routes"** (AC15, AC20).
+  - Ảnh điểm dừng lớn lên nhiều, từ 72 và 96 px tới khoảng 314 px ở 390 px và 544 px ở 1440 px, nên `sizes` của nó phải đổi theo. Không đổi thì ảnh mờ.
+  - Mọi ảnh này lazy, không có `fetchpriority`, kể cả ở tuyến 20 điểm dừng. Bản mà trình duyệt chọn ≤ 120 KB: hai ảnh điểm dừng thử của stub nặng 30–35 KB ở bản 640 px, và 85–98 KB ở bản 1.200 px.
+  - Mỗi ô ảnh có tỷ lệ cố định trước khi ảnh tải, kể cả ô `ld-photo`, nên CLS 0.
+- NFR4. **CSS, HTML và JS.** CSS nằm trong HTML của từng trang (ADR-0007), nên mỗi KB CSS mới cộng vào mọi lần tải trang.
+  - Hôm nay CSS nén của trang tuyến là 9,8 KB, của các trang tour và thuê theo giờ là 10,5 KB, của trang chủ là 7,4 KB. Khối CSS của bản vẽ là 2,9 KB nén.
+  - Các trang tuyến, tour và thuê theo giờ: CSS ≤ 14 KB nén. Next gộp CSS của các trang này, nên CSS mới của trang tuyến có thể đi theo cả các trang kia; ngân sách tính sẵn điều đó. Gỡ CSS cũ mà không trang nào còn dùng.
+  - Trang chủ chỉ nhận thêm token, không nhận class mới nào.
+  - Trang tuyến không có client component nào mới, và JS của nó không tăng so với hôm nay (214 KB nén, gần hết là của Next và React). Không trang nào tải thêm file font.
+- NFR5. **Chuyển động** (AC17, AC18; NFR7 của PCAR-8).
+  - Chuyển động theo cuộn chỉ đổi `transform` và `opacity`, để trình duyệt chạy nó ngoài luồng chính. Đổi màu viền và bóng chỉ có khi rê chuột.
+  - Kiểu mặc định là trạng thái cuối: ảnh rõ, xe đứng yên ở điểm đi. Chỉ CSS trong khối `@supports` và `prefers-reduced-motion: no-preference` mới làm mờ ảnh. Nhờ vậy không trình duyệt nào để lại một ảnh mờ.
+- NFR6. **Đo trong CI** (AC25; NFR8 của PCAR-52). Tuyến được đo của stub api hiện có 2 điểm dừng, 2 tuyến khác, và không có chiều ngược lại.
+  - Epic này thêm vào stub cho đủ các khối mới: 3 điểm dừng có ảnh, 3 thẻ "More routes", và thẻ chiều ngược lại. Nhờ vậy check Lighthouse và check độ mượt đo trang có đủ mọi khối.
+  - Các mục thêm dùng lại ảnh thử đã có, không thêm file ảnh. `/en`, `/ja` và trang tour được đo cùng stub này, và vẫn đạt mọi ngưỡng của chúng.
+
+#### Security
+
+- NFR7. **Không mở đường vào mới.**
+  - Không thêm API, biến môi trường, cookie, host nào trong CSP, hay thư viện. `pnpm audit --audit-level high` không báo gì.
+  - Tên tuyến, tên địa điểm, mô tả điểm dừng và mọi chữ khác nhập ở admin hiện qua React như chữ thuần, không `dangerouslySetInnerHTML` (NFR11 của PCAR-52), kể cả tên hai đầu trong dải cung đường.
+  - Năm id của mục lục (`prices`, `included`, `airport`, `stops`, `more`) là chữ cố định, giống nhau ở 6 ngôn ngữ, không dựng từ dữ liệu của admin. Khách có thể lưu hay gửi link có phần `#`, nên sau khi lên Production, các id này không đổi tên.
+
+#### Data and retention
+
+- NFR8. **Không đổi dữ liệu.**
+  - Không có migration, không đổi API, seed hay tag làm mới. Giá trong DB và API vẫn là số nguyên đồng; "VND" chỉ thêm vào lúc web render.
+  - Cache của web giữ số của api, không giữ chữ đã định dạng. Vì vậy cách ghi giá đổi ngay khi bản web mới chạy, và trở lại như cũ ngay sau một lần rollback, không phải làm mới gì. Chỉ image của web đổi: bản web cũ và mới đều chạy với api đang có.
+  - Web không sửa chữ bạn nhập ở admin. Nếu một đoạn giới thiệu, một dòng gồm hay không gồm, hay một meta description có sẵn ký hiệu "₫" do bạn gõ, thì nó vẫn còn trên trang, và bạn sửa ở admin. Seed của Development không có chữ nào như vậy.
+  - Không có dữ liệu cá nhân nào của khách, và không có sự kiện đo nào mới: bấm mục lục không gửi `generate_lead`. Thời hạn lưu giữ của các Epic trước không đổi.
+- NFR9. **Một cách ghi giá** (AC1, AC3).
+  - Mọi giá của web đi qua một hàm định dạng ở `lib/routes`. Hàm trả được cả chuỗi liền lẫn số và đơn vị tách nhau, để không nơi nào tự ghép "VND" hay tự cắt chuỗi.
+  - Số theo formatter của next-intl ở ngôn ngữ trang, không có phần thập phân. "VND" là hằng số, không phải chuỗi dịch.
+  - HTML luôn có số, khoảng trắng U+00A0 rồi "VND" trong cùng một phần tử (`dd`, `p`…), kể cả ở thẻ đặt "VND" ở dòng riêng: xuống dòng là việc của CSS. Nhờ vậy trình đọc màn hình, chữ được chép và Google đều nhận "1,300,000 VND".
+
+#### Compatibility and accessibility
+
+- NFR10. **Trình duyệt** (NFR24 của PCAR-8, NFR23 của PCAR-52). Xe chạy và ảnh rõ dần chỉ có ở trình duyệt hỗ trợ `animation-timeline: view()`; nơi khác theo AC18. Trình duyệt chưa có `text-wrap: balance` thì tiêu đề xuống dòng bình thường. Tắt JS thì trang vẫn đọc được đủ, và mục lục vẫn dùng được.
+- NFR11. **Accessibility:** trang tuyến đạt WCAG 2.2 mức AA như NFR25 của PCAR-8 (AC23). Thêm hai điều mà axe không kiểm được:
+  - **Phóng to:** ở bề ngang 320 px, bằng màn hình 1280 px phóng to 400%, trang tuyến không cuộn ngang; chỉ hàng "More routes" cuộn trong khung của nó.
+  - **Chữ lớn:** không ô nào có chữ có chiều cao cố định. Chip, thẻ và dòng mục lục dùng chiều cao tối thiểu, nên chữ phóng to 200% không bị cắt.
+
 ## Tech Stack
 
-Không thêm thư viện, không đổi api hay lược đồ. Bốn điều sa cần biết khi viết plan:
+Không thêm thư viện, dịch vụ hay hạ tầng; không đổi api, admin hay lược đồ. Code của Epic chỉ nằm ở `apps/web` và ở E2E của `e2e/`, với bản đang có của mỗi phần:
+
+| Phần | Dùng | Phiên bản |
+|---|---|---|
+| Trang và component | Next.js, React, server component | 16.4.6; 19.2.7 |
+| Số trong giá | Formatter của next-intl, dữ liệu ngôn ngữ của Node | 4.13.0; Node 24 (image `node:24-bookworm-slim`, máy của sa 24.17.0) |
+| Ảnh | `next/image` với ảnh trên host của web, WebP | Có sẵn trong Next |
+| Chuyển động | CSS scroll-driven animations: `view-timeline`, `animation-timeline: view()` | Có sẵn trong trình duyệt |
+| Kiểm | Vitest; Playwright với `@axe-core/playwright`; Lighthouse CI | 4.1.12; 1.65.0 với 4.12.1; 0.16.1 |
+
+Bốn điều của code hiện có mà plan phải tính tới:
 
 - **Hàm định dạng tiền:** web có một hàm, `formatVnd` ở `apps/web/src/lib/routes/money.ts`. Các thẻ đặt "VND" ở dòng riêng cần số và đơn vị tách nhau.
 - **Component của bản vẽ chưa có trong code:** `ld-step` (vòng số), `ld-card` và `ld-fare` (thẻ tuyến khác) có trong Design System nhưng chưa có trong `apps/web/src/styles/`. Code hiện có `ld-steps` với vòng icon, và `ld-route-card`.
