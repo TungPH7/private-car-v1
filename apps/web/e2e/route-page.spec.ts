@@ -138,7 +138,7 @@ test.describe('the route page on the seed @local', () => {
     const html = await response.text();
 
     const h1At = html.indexOf('Hue to Hoi An private car</h1>');
-    const sentenceAt = html.indexOf(HUE_TO_HOI_AN_SENTENCE);
+    const sentenceAt = html.indexOf(HUE_TO_HOI_AN_SENTENCE.replace(' VND', '\u00a0VND'));
     const introAt = html.indexOf('The road leaves Hue for the coast');
     expect(h1At).toBeGreaterThan(-1);
     expect(sentenceAt).toBeGreaterThan(h1At);
