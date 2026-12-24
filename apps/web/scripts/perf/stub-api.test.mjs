@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
+import { findMoreRoutes, findReturnTrip } from '../../src/lib/routes/route-links';
 import {
   routeDetailResponseSchema,
   routeListResponseSchema,
@@ -66,8 +67,8 @@ describe('handleStubRequest', () => {
   });
 });
 
-describe('the routes of the stub api (AC32, NFR8)', () => {
-  it('lists the measured route and two more routes from the same origin in English', () => {
+describe('the routes of the stub api (AC32, NFR8 of PCAR-52; NFR6 of PCAR-140)', () => {
+  it('lists the measured route first, and each route once, in English', () => {
     const answer = call('GET', '/api/v1/routes?locale=en');
 
     expect(answer.status).toBe(200);
@@ -75,10 +76,26 @@ describe('the routes of the stub api (AC32, NFR8)', () => {
     const list = routeListResponseSchema.parse(json(answer));
     expect(list.locale).toBe('en');
     expect(list.localesWithRoutes).toEqual(['en']);
-    expect(list.routes).toHaveLength(3);
+    expect(list.routes).toHaveLength(5);
     expect(list.routes[0]?.slug).toBe(MEASURED_ROUTE_SLUG);
-    expect(new Set(list.routes.map((route) => route.origin.id)).size).toBe(1);
-    expect(new Set(list.routes.map((route) => route.slug)).size).toBe(3);
+    expect(new Set(list.routes.map((route) => route.id)).size).toBe(5);
+    expect(new Set(list.routes.map((route) => route.slug)).size).toBe(5);
+  });
+
+  it('gives the page of the measured route three other routes from its origin, each with a cover', () => {
+    const { routes } = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=en')));
+    const moreRoutes = findMoreRoutes(routes, routes[0]);
+
+    expect(moreRoutes).toHaveLength(3);
+    expect(moreRoutes.every((route) => route.coverImage !== null)).toBe(true);
+  });
+
+  it('gives the page of the measured route the way back, Hoi An to Da Nang Airport', () => {
+    const { routes } = routeListResponseSchema.parse(json(call('GET', '/api/v1/routes?locale=en')));
+    const returnTrip = findReturnTrip(routes, routes[0]);
+
+    expect(returnTrip?.origin.name).toBe('Hoi An');
+    expect(returnTrip?.destination.name).toBe('Da Nang Airport');
   });
 
   it('lists no route in a language with no published route, as the api does', () => {
@@ -100,7 +117,7 @@ describe('the routes of the stub api (AC32, NFR8)', () => {
     },
   );
 
-  it('gives the measured route with every block of NFR8', () => {
+  it('gives the measured route with every block, and three stops with an image and a description', () => {
     const answer = call('GET', `/api/v1/routes/${MEASURED_ROUTE_SLUG}?locale=en`);
 
     expect(answer.status).toBe(200);
@@ -113,7 +130,8 @@ describe('the routes of the stub api (AC32, NFR8)', () => {
     expect(route.airportPickup).not.toBeNull();
     expect(route.intro).not.toBeNull();
     expect(route.coverImage).not.toBeNull();
-    expect(route.stops).toHaveLength(2);
+    expect(route.stops).toHaveLength(3);
+    expect(new Set(route.stops.map((stop) => stop.id)).size).toBe(3);
     expect(route.stops.every((stop) => stop.image !== null && stop.description !== null)).toBe(
       true,
     );
@@ -273,9 +291,9 @@ describe('the images of the stub api (NFR8)', () => {
     expect([...answer.body.subarray(0, 2)]).toEqual(JPEG_START);
   });
 
-  it('gives the cover of the measured route and the images of its two stops, three images in all', () => {
-    expect(imageKeysOf([detail.route])).toHaveLength(3);
-    expect(new Set(imageKeysOf([detail.route])).size).toBe(3);
+  it('gives the cover of the measured route and the images of its three stops, four images in all', () => {
+    expect(imageKeysOf([detail.route])).toHaveLength(4);
+    expect(new Set(imageKeysOf([detail.route])).size).toBe(4);
   });
 
   it('answers 404 to a key it does not have', () => {
