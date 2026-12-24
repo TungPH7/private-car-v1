@@ -98,7 +98,11 @@
       "howLongWeWait": "Combien de temps nous attendons",
       "ifFlightIsLate": "Si votre vol est en retard"
     },
-    "stopsTitle": "Arrêts en chemin"
+    "stopsTitle": "Arrêts en chemin",
+    "stopsLead": "Dans l’ordre de votre passage ({from} – {to}).",
+    "stopsStart": "Départ",
+    "stopsArrive": "Arrivée",
+    "stopNumber": "Arrêt {n} sur {total}"
   },
   "RouteEnd": {
     "returnTrip": "Trajet retour",

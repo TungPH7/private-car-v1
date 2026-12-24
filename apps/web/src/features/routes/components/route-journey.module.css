@@ -1,0 +1,233 @@
+/* The stops of a route page as a journey (USR-ROUT02.16 of docs/specs/PCAR-140/design.md), in the band of RouteSection:
+   a dashed rail on the left, a ring at the start and at the end, a dot per stop and a round car, all on one axis, and
+   the text indented beside it. A stop has its photo above its text; from 900px the text on the left and the photo on the
+   right, in two even columns.
+   The styles outside @supports are the final state, a clear photo and a car at the start (NFR5), so no browser is left
+   with a pale photo. No overflow on the journey or around it: the car follows the scroll of the page (view()). */
+.journey {
+  --indent: 2.75rem;
+  --axis: 0.875rem;
+
+  position: relative;
+  padding-left: var(--indent);
+}
+
+/* Between the middle of the first line of the start and that of the last line of the end */
+.journey::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--leading-card-title) / 2);
+  bottom: calc(var(--leading-card-title) / 2);
+  left: calc(var(--axis) - 1px);
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--blue-text) 0 5px, transparent 5px 10px);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start,
+.end {
+  position: relative;
+}
+
+/* The ring sits on the first line of the start, and on the last line of the end, where the rail and the car stop, when a
+   long name wraps. */
+.start::before,
+.end::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--axis) - var(--indent) - var(--journey-end) / 2);
+  width: var(--journey-end);
+  height: var(--journey-end);
+  border: 2px solid var(--blue-text);
+  border-radius: var(--radius-full);
+  background: var(--bg-alt);
+}
+
+.start::before {
+  top: calc((var(--leading-card-title) - var(--journey-end)) / 2);
+}
+
+.end::before {
+  bottom: calc((var(--leading-card-title) - var(--journey-end)) / 2);
+}
+
+.place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-card-title);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  color: var(--ink-muted);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body-sm);
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.stop::before {
+  content: '';
+  position: absolute;
+  top: var(--space-3);
+  left: calc(var(--axis) - var(--indent) - var(--timeline-dot) / 2);
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border-radius: var(--radius-full);
+  background: var(--blue);
+  box-shadow: 0 0 0 var(--space-1) var(--bg-alt);
+}
+
+.number,
+.name,
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  color: var(--accent-text);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-caption);
+}
+
+.name {
+  margin-top: var(--space-2);
+  color: var(--ink);
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-card-title);
+}
+
+.text {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+}
+
+/* The box of the photo and of its placeholder, at its size before the photo loads (NFR3) */
+.photo {
+  order: -1;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-lg);
+  background: var(--photo-sea);
+  object-fit: cover;
+}
+
+/* As tall as the journey, with the round car at its top: a translate of its own height less the car takes the car from
+   the start to the end. */
+.car {
+  position: absolute;
+  top: 0;
+  left: calc(var(--axis) - var(--journey-car) / 2);
+  width: var(--journey-car);
+  height: 100%;
+  pointer-events: none;
+}
+
+.car svg {
+  display: block;
+  width: var(--journey-car);
+  height: var(--journey-car);
+  padding: calc((var(--journey-car) - var(--icon-md)) / 2);
+  border-radius: var(--radius-full);
+  background: var(--blue);
+  box-shadow: var(--shadow-blue);
+  color: var(--on-blue);
+}
+
+@media (min-width: 900px) {
+  .journey {
+    --indent: var(--space-16);
+    --axis: var(--space-5);
+  }
+
+  .list {
+    gap: var(--space-10);
+  }
+
+  .stop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .stop::before {
+    top: calc(50% - var(--timeline-dot) / 2);
+  }
+
+  .name {
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+
+  .photo {
+    order: 0;
+  }
+}
+
+/* AC17, AC18: the car drives with the scroll of the whole journey, and each photo rises as it enters the screen, by
+   transform and opacity only, so the browser runs both off the main thread (NFR5). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .journey {
+      view-timeline: --route-journey block;
+    }
+
+    .car {
+      animation: drive linear both;
+      animation-timeline: --route-journey;
+      animation-range: cover 25% cover 75%;
+    }
+
+    .photo {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes drive {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(100% - var(--journey-car)));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.35;
+    transform: translateY(var(--space-6));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

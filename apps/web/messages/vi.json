@@ -98,7 +98,11 @@
       "howLongWeWait": "Chờ bao lâu",
       "ifFlightIsLate": "Nếu chuyến bay trễ"
     },
-    "stopsTitle": "Điểm dừng dọc đường"
+    "stopsTitle": "Điểm dừng dọc đường",
+    "stopsLead": "Theo thứ tự xe đi qua, từ {from} đến {to}.",
+    "stopsStart": "Điểm đi",
+    "stopsArrive": "Điểm đến",
+    "stopNumber": "Điểm dừng {n}/{total}"
   },
   "RouteEnd": {
     "returnTrip": "Chiều ngược lại",
