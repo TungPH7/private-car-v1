@@ -162,21 +162,34 @@ describe('<RouteCard />', () => {
     );
 
     expect(priceColumns(container)).toEqual([
-      ['4 seats', '₫1,200,000', '~$46'],
-      ['7 seats', '₫1,313,000', '~$51'],
+      ['4 seats', '1,200,000 VND', '~$46'],
+      ['7 seats', '1,313,000 VND', '~$51'],
     ]);
   });
 
-  it('AC24 writes the VND price as Vietnamese does, "1.200.000 ₫"', () => {
+  it('AC24 writes the VND price as Vietnamese does, "1.200.000 VND"', () => {
     const { container } = renderWithProviders(
       <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
       { locale: 'vi' },
     );
 
     expect(priceColumns(container)).toEqual([
-      ['Xe 4 chỗ', '1.200.000 ₫', '~$46'],
-      ['Xe 7 chỗ', '1.313.000 ₫', '~$51'],
+      ['Xe 4 chỗ', '1.200.000 VND', '~$46'],
+      ['Xe 7 chỗ', '1.313.000 VND', '~$51'],
     ]);
+  });
+
+  // Epic PCAR-140 (PCAR-144), AC1 and NFR9: the CSS of ld-vnd breaks the line, the text is one price.
+  it('puts "VND" on a line of its own, in one element with the number and a no-break space', () => {
+    const { container } = renderWithProviders(
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+    );
+
+    const price = container.querySelector('dd.ld-vnd');
+
+    expect(price?.textContent).toBe('1,200,000\u00a0VND');
+    expect(price?.querySelector('.ld-vnd__amount')).toHaveTextContent('1,200,000');
+    expect(price?.querySelector('.ld-vnd__unit')).toHaveTextContent('VND');
   });
 
   it('AC24 reads the USD price as "about 46 US dollars"', () => {
@@ -198,13 +211,13 @@ describe('<RouteCard />', () => {
     expect(list?.querySelectorAll('dd')).toHaveLength(4);
   });
 
-  it('AC24 leaves out a car with no price: no empty column, "0 ₫" or "Contact"', () => {
+  it('AC24 leaves out a car with no price: no empty column, "0 VND" or "Contact"', () => {
     const { container } = renderWithProviders(
       <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
     );
 
-    expect(priceColumns(container)).toEqual([['4 seats', '₫1,200,000', '~$46']]);
-    expect(container.textContent).not.toMatch(/7 seats|₫0|Contact/);
+    expect(priceColumns(container)).toEqual([['4 seats', '1,200,000 VND', '~$46']]);
+    expect(container.textContent).not.toMatch(/7 seats|(?<![\d.,])0\sVND|Contact/);
   });
 
   it('AC25 shows the VND prices only when the admin has set no exchange rate', () => {
@@ -213,8 +226,8 @@ describe('<RouteCard />', () => {
     );
 
     expect(priceColumns(container)).toEqual([
-      ['4 seats', '₫1,200,000'],
-      ['7 seats', '₫1,313,000'],
+      ['4 seats', '1,200,000 VND'],
+      ['7 seats', '1,313,000 VND'],
     ]);
     expect(container.textContent).not.toContain('$');
   });

@@ -12,17 +12,21 @@ import {
   formatUsdPerKm,
   formatVnd,
   usdFromVnd,
+  vndParts,
 } from '~/lib/routes/money';
 
 // Prices and durations of the routes (NFR22 of the SPEC of PCAR-52, AC24, AC25): USD is VND divided by the exchange
 // rate, rounded half up in integers, and shows as `~$` and a whole number in the digit groups of the language; VND
-// shows in the currency format of the language; a duration shows in hours and minutes of the language. The formatter
-// is the one of next-intl, as the pages get it from `getFormatter()`.
+// shows as the number of the language and "VND" (Epic PCAR-140); a duration shows in hours and minutes of the
+// language. The formatter is the one of next-intl, as the pages get it from `getFormatter()`.
 
 const formatterOf = (locale: Locale) => createFormatter({ locale });
 
 // Narrow no-break space, the digit group separator of French in CLDR.
-const NNBSP = ' ';
+const NNBSP = '\u202f';
+
+// No-break space, between the number and "VND".
+const NBSP = '\u00a0';
 
 describe('usdFromVnd, the example set of NFR22', () => {
   test('AC24 gives 46 dollars for 1,200,000 VND at 26,000 VND per dollar', () => {
@@ -54,24 +58,39 @@ describe('usdFromVnd, the example set of NFR22', () => {
   });
 });
 
-describe('formatVnd, the currency format of the language', () => {
-  test('AC24 writes ₫1,200,000 on /en', () => {
-    expect(formatVnd(formatterOf('en'), 1_200_000)).toBe('₫1,200,000');
+// Epic PCAR-140 (PCAR-144), AC1 and NFR9: the number as each language writes it, a no-break space, then "VND".
+const AMOUNTS = [
+  ['en', '1,300,000', '12,500,000'],
+  ['vi', '1.300.000', '12.500.000'],
+  ['ko', '1,300,000', '12,500,000'],
+  ['zh', '1,300,000', '12,500,000'],
+  ['ja', '1,300,000', '12,500,000'],
+  ['fr', `1${NNBSP}300${NNBSP}000`, `12${NNBSP}500${NNBSP}000`],
+] as const satisfies readonly (readonly [Locale, string, string])[];
+
+describe('vndParts, the number of the language and the unit apart', () => {
+  test.each(AMOUNTS)('AC1 gives the number of /%s and "VND"', (locale, seven, eight) => {
+    const format = formatterOf(locale);
+
+    expect(vndParts(format, 1_300_000)).toEqual({ amount: seven, unit: 'VND' });
+    expect(vndParts(format, 12_500_000)).toEqual({ amount: eight, unit: 'VND' });
   });
 
-  test('AC24 writes 1.200.000 ₫ on /vi', () => {
-    expect(formatVnd(formatterOf('vi'), 1_200_000)).toBe('1.200.000 ₫');
+  test('covers every language of the web', () => {
+    expect(new Set(AMOUNTS.map(([locale]) => locale))).toEqual(new Set(locales));
   });
+});
 
-  test('writes the digit groups of French', () => {
-    expect(formatVnd(formatterOf('fr'), 1_200_000)).toBe(`1${NNBSP}200${NNBSP}000 ₫`);
-  });
+describe('formatVnd, a price on one line', () => {
+  test.each(AMOUNTS)(
+    'AC1 writes the number of /%s, a no-break space and "VND"',
+    (locale, seven, eight) => {
+      const format = formatterOf(locale);
 
-  test.each(locales)('writes no decimals on /%s', (locale) => {
-    expect(formatVnd(formatterOf(locale), 1_200_000)).toMatch(
-      /^[^.,]*1[^0-9]?200[^0-9]?000[^0-9]*$/,
-    );
-  });
+      expect(formatVnd(format, 1_300_000)).toBe(`${seven}${NBSP}VND`);
+      expect(formatVnd(format, 12_500_000)).toBe(`${eight}${NBSP}VND`);
+    },
+  );
 });
 
 describe('formatApproxUsd, ~$ and a whole number', () => {
@@ -92,29 +111,43 @@ describe('formatApproxUsd, ~$ and a whole number', () => {
 });
 
 describe('formatPrice', () => {
+  test.each(AMOUNTS)(
+    'AC1 on /%s gives the VND price, and the USD price only with an exchange rate',
+    (locale, amount) => {
+      const format = formatterOf(locale);
+      const vnd = `${amount}${NBSP}VND`;
+
+      expect(formatPrice(format, 1_300_000, 26_000)).toEqual({ vnd, usd: '~$50' });
+      expect(formatPrice(format, 1_300_000, null)).toEqual({ vnd, usd: null });
+    },
+  );
+
   test('AC24 gives the VND price and ~$46 at 26,000 VND per dollar on /en', () => {
     expect(formatPrice(formatterOf('en'), 1_200_000, 26_000)).toEqual({
-      vnd: '₫1,200,000',
+      vnd: `1,200,000${NBSP}VND`,
       usd: '~$46',
     });
   });
 
   test('AC24 gives ~$51 for 1,313,000 VND on /vi', () => {
     expect(formatPrice(formatterOf('vi'), 1_313_000, 26_000)).toEqual({
-      vnd: '1.313.000 ₫',
+      vnd: `1.313.000${NBSP}VND`,
       usd: '~$51',
     });
   });
 
   test('AC25 gives only the VND price when there is no exchange rate', () => {
     expect(formatPrice(formatterOf('en'), 1_200_000, null)).toEqual({
-      vnd: '₫1,200,000',
+      vnd: `1,200,000${NBSP}VND`,
       usd: null,
     });
   });
 
   test('gives only the VND price when the dollar price rounds to 0', () => {
-    expect(formatPrice(formatterOf('en'), 1_000, 100_000)).toEqual({ vnd: '₫1,000', usd: null });
+    expect(formatPrice(formatterOf('en'), 1_000, 100_000)).toEqual({
+      vnd: `1,000${NBSP}VND`,
+      usd: null,
+    });
   });
 });
 

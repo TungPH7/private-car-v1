@@ -89,7 +89,7 @@ describe('<RouteHero />', () => {
   it('AC16 AC24 shows "from" the lowest price, with about how much in USD', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />);
 
-    expect(plain(fromPrice().textContent)).toBe('from ₫1,200,000 (~$46)');
+    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND (~$46)');
     expect(within(fromPrice()).getByText('(~$46)')).toHaveAttribute(
       'aria-label',
       'about 46 US dollars',
@@ -99,7 +99,7 @@ describe('<RouteHero />', () => {
   it('AC24 writes the "from" price of /vi as Vietnamese writes it', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />, { locale: 'vi' });
 
-    expect(plain(fromPrice().textContent)).toBe('từ 1.200.000 ₫ (~$46)');
+    expect(plain(fromPrice().textContent)).toBe('từ 1.200.000 VND (~$46)');
   });
 
   it('AC16 with one price, still shows "from" with that price', () => {
@@ -110,13 +110,13 @@ describe('<RouteHero />', () => {
       />,
     );
 
-    expect(plain(fromPrice().textContent)).toBe('from ₫1,313,000 (~$51)');
+    expect(plain(fromPrice().textContent)).toBe('from 1,313,000 VND (~$51)');
   });
 
   it('AC25 with no exchange rate, the "from" price is in VND only', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={null} />);
 
-    expect(plain(fromPrice().textContent)).toBe('from ₫1,200,000');
+    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND');
   });
 
   it('AC16 shows the time and the distance', () => {

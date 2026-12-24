@@ -37,7 +37,7 @@ const HUE_CITY_TOUR: TourDetail = {
 };
 
 const SENTENCE_EN =
-  'Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from ₫700,000 (~$27) per car, in a 4- or 7-seat car.';
+  'Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700,000 VND (~$27) per car, in a 4- or 7-seat car.';
 
 /** The text of each paragraph of the block, in order, with the spaces of Intl as plain spaces. */
 function paragraphs(container: HTMLElement): string[] {
@@ -74,7 +74,7 @@ describe('<TourSummary />', () => {
     );
 
     expect(paragraphs(container)).toEqual([
-      'Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ.',
+      'Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 VND (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ.',
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('<TourSummary />', () => {
     );
 
     expect(paragraphs(container)).toEqual([
-      'Private day trip from Hue: ≈ 8 hours. Fixed price from ₫700,000 per car, in a 4- or 7-seat car.',
+      'Private day trip from Hue: ≈ 8 hours. Fixed price from 700,000 VND per car, in a 4- or 7-seat car.',
     ]);
   });
 

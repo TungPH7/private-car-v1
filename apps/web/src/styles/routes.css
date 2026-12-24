@@ -40,7 +40,7 @@
            <h2 class="ld-route-card__title"><a class="ld-route-card__link">   (h3 under "More routes from …")
            <p class="ld-route-card__meta">
            <dl class="ld-route-card__prices"> <div class="ld-route-card__price"> dt.ld-route-card__seats,
-             dd.ld-route-card__vnd, dd.ld-route-card__usd */
+             dd.ld-vnd, dd.ld-route-card__usd */
   .ld-route-card {
     position: relative;
     display: flex;
@@ -181,8 +181,7 @@
     line-height: var(--leading-caption);
   }
 
-  .ld-route-card__vnd {
-    margin: 0;
+  .ld-route-card .ld-vnd__amount {
     font-size: var(--text-body);
     font-weight: var(--weight-bold);
     line-height: var(--leading-body-sm);

@@ -35,7 +35,7 @@ export function introParagraphs(intro: string | null): IntroParagraph[] {
 /**
  * The summary of a route page (USR-ROUT02.8, AC16): the sentence with the origin and the destination in the language of
  * the page, the time and the distance, the "from" price and the cars with a price, written as the "from" price and the
- * time of the top of the page write them (USR-ROUT02.5, .6): `≈ 3 hours`, `₫1,200,000 (~$46)`, or the VND price alone
+ * time of the top of the page write them (USR-ROUT02.5, .6): `≈ 3 hours`, `1,200,000 VND (~$46)`, or the VND price alone
  * with no exchange rate (AC25). Then the intro of the admin, as paragraphs of plain text.
  */
 export function useRouteSummary(route: RouteDetail, vndPerUsd: number | null): RouteSummaryText {

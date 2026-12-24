@@ -269,7 +269,7 @@
 
   /* ---------- Package card of the hourly car hire (USR-TRIP03.8–.11) ----------
        <article class="ld-package"> h3.ld-package__title (svg clock, name)
-         <dl class="ld-package__cars"> <div class="ld-package__car"> dt.ld-price-card__head, dd.ld-price-card__vnd,
+         <dl class="ld-package__cars"> <div class="ld-package__car"> dt.ld-price-card__head, dd.ld-vnd,
            dd.ld-price-card__usd, dd.ld-price-card__fits, dd.ld-package__extras > p.ld-package__extra
              (span, span.ld-package__extra-value)
      The price of each car reuses the parts of ld-price-card of routes.css, which the same layouts import. One column of
@@ -316,6 +316,19 @@
   .ld-package__car + .ld-package__car {
     padding-top: var(--space-4);
     border-top: 1px solid var(--line);
+  }
+
+  /* USR-TRIP03.10 of PCAR-140: the number as in ld-price-card__vnd, "VND" under it. */
+  .ld-package .ld-vnd {
+    margin: var(--space-3) 0 0;
+    color: var(--ink-faint);
+  }
+
+  .ld-package .ld-vnd__amount {
+    color: var(--ink);
+    font-size: var(--text-h2-sm);
+    line-height: var(--leading-h2-sm);
+    letter-spacing: var(--tracking-h2-sm);
   }
 
   .ld-package__extras {

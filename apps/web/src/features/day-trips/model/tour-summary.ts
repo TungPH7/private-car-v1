@@ -23,7 +23,7 @@ export type TourSummaryValues = {
   readonly sites: string;
   /** How many places `sites` names: with 0, the sentence leaves out ", including …". */
   readonly siteCount: number;
-  /** The lowest price of the cars with a price, as `₫700,000 (~$27)`, or in VND only with no exchange rate. */
+  /** The lowest price of the cars with a price, as `700,000 VND (~$27)`, or in VND only with no exchange rate. */
   readonly price: string;
   readonly vehicles: VehicleChoice;
 };

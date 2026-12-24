@@ -16,6 +16,12 @@ export type RouteFormatter = Pick<ReturnType<typeof createFormatter>, 'number' |
  */
 export const APPROX_USD_PREFIX = '~$';
 
+/** The currency of every price as the web writes it (AC1 of the SPEC of PCAR-140): a constant, never translated. */
+const VND_UNIT = 'VND';
+
+/** Keeps the number and "VND" together, wherever the line breaks. */
+const NO_BREAK_SPACE = '\u00a0';
+
 /** What goes before a duration in every language: the time of a route is approximate. */
 export const APPROX_DURATION_PREFIX = '≈ ';
 
@@ -25,6 +31,13 @@ const CENTS_PER_USD = 100;
 
 /** Under 10 dollars, the price of an extra kilometre shows its cents. */
 const WHOLE_USD_FROM_CENTS = 10 * CENTS_PER_USD;
+
+/** A VND price in two parts, for a card that puts "VND" on a line of its own. */
+export interface VndParts {
+  /** The number in the digit groups of the language, such as `1,300,000`. */
+  readonly amount: string;
+  readonly unit: typeof VND_UNIT;
+}
 
 /** A price in VND, and in USD when there is an exchange rate and the dollar amount is not 0. */
 export interface FormattedPrice {
@@ -64,9 +77,21 @@ export function formatUsdPerKm(
     : null;
 }
 
-/** A VND price in the currency format of the language, as `₫1,200,000` in English and `1.200.000 ₫` in Vietnamese. */
+/**
+ * A VND price as its number, in the digits of the language, and its unit. With `formatVnd`, the only place that puts
+ * "VND" to a number (NFR9 of the SPEC of PCAR-140): the font of the web has no ₫ sign.
+ */
+export function vndParts(format: RouteFormatter, vnd: number): VndParts {
+  return { amount: format.number(vnd, { maximumFractionDigits: 0 }), unit: VND_UNIT };
+}
+
+/**
+ * A VND price on one line: the number, a no-break space and "VND", in this order in every language, as `1,200,000 VND`
+ * in English and `1.200.000 VND` in Vietnamese.
+ */
 export function formatVnd(format: RouteFormatter, vnd: number): string {
-  return format.number(vnd, { style: 'currency', currency: 'VND' });
+  const { amount, unit } = vndParts(format, vnd);
+  return `${amount}${NO_BREAK_SPACE}${unit}`;
 }
 
 /** A whole dollar amount as `~$` and the number in the digit groups of the language, as `~$46` or `~$1,234`. */

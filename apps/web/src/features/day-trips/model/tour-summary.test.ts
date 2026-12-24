@@ -63,7 +63,7 @@ describe('tourSummaryValues', () => {
       duration: '≈ 8 hours',
       sites: 'Imperial City, Thien Mu Pagoda and Khai Dinh Tomb',
       siteCount: 3,
-      price: '₫700,000 (~$27)',
+      price: '700,000 VND (~$27)',
       vehicles: 'both',
     });
   });
@@ -96,7 +96,7 @@ describe('tourSummaryValues', () => {
       { vehicleType: 'seat-7' as const, vnd: 850_000 },
     ];
 
-    expect(valuesOf({ prices }).price).toBe('₫850,000 (~$33)');
+    expect(valuesOf({ prices }).price).toBe('850,000 VND (~$33)');
   });
 
   test('names the one car with a price', () => {
@@ -105,13 +105,13 @@ describe('tourSummaryValues', () => {
   });
 
   test('writes the price in VND only with no exchange rate', () => {
-    expect(valuesOf({}, { vndPerUsd: null }).price).toBe('₫700,000');
+    expect(valuesOf({}, { vndPerUsd: null }).price).toBe('700,000 VND');
   });
 
   test('writes the duration and the price as Vietnamese does', () => {
     expect(valuesOf({ durationMinutes: 270 }, { locale: 'vi' })).toMatchObject({
       duration: '≈ 4 giờ 30 phút',
-      price: '700.000 ₫ (~$27)',
+      price: '700.000 VND (~$27)',
     });
   });
 });

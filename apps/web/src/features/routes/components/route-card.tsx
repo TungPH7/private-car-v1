@@ -1,6 +1,7 @@
 import { PlaneIcon } from '~/components/icon';
 import { MediaImage } from '~/components/media-image';
 import { useRouteCard } from '~/features/routes/components/use-route-card';
+import { VndLines } from '~/features/routes/components/vnd-lines';
 import { Link } from '~/i18n/navigation';
 import { type RouteSummary } from '~/lib/routes/route-schema';
 
@@ -61,12 +62,12 @@ export function RouteCard({
         </Heading>
         {/* USR-ROUT01.10 */}
         <p className="ld-route-card__meta">{text.meta}</p>
-        {/* USR-ROUT01.11: one column per car with a price (AC24). */}
+        {/* USR-ROUT01.11: one column per car with a price (AC24), "VND" under its number. */}
         <dl className="ld-route-card__prices">
           {text.prices.map((price) => (
             <div key={price.vehicleType} className="ld-route-card__price">
               <dt className="ld-route-card__seats">{price.label}</dt>
-              <dd className="ld-route-card__vnd">{price.vnd}</dd>
+              <VndLines {...price.vndParts} />
               {price.usd === null ? null : (
                 <dd className="ld-route-card__usd" aria-label={price.usd.label}>
                   {price.usd.text}

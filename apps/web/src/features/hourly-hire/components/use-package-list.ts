@@ -53,7 +53,7 @@ export interface PackageListText {
  * The text of the packages (USR-TRIP03.6–.12; AC11): the name of each package from its hours and its limit of
  * kilometres, then each car that has a price, its VND price, about how much in USD, how many passengers it fits, and
  * the price of an extra hour and of an extra kilometre that the admin has set. Every dollar amount is whole, but that of
- * an extra kilometre, which shows its cents under 10 dollars (NFR18): ₫8,000 is about ~$0.31, not ~$0.
+ * an extra kilometre, which shows its cents under 10 dollars (NFR18): 8,000 VND is about ~$0.31, not ~$0.
  */
 export function usePackageList(
   packages: readonly HourlyPackage[],

@@ -66,7 +66,7 @@ const SAMPLE_VALUES = {
   to: 'Destination',
   duration: '≈ 3 hours',
   distance: '120',
-  price: '₫1,200,000 (~$46)',
+  price: '1,200,000 VND (~$46)',
   vehicles: 'both',
   // The airport pickup of a route page (Story PCAR-70): the name of the airport, and the number of a step.
   airport: 'Airport name',

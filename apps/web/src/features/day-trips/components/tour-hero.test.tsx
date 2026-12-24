@@ -85,7 +85,7 @@ describe('<TourHero />', () => {
   it('AC4 shows the lowest price with USD, the duration and the hotel pickup in the start city', () => {
     renderWithProviders(<TourHero tour={HUE_CITY_TOUR} vndPerUsd={26_000} />);
 
-    expect(fromPrice()).toBe('from ₫700,000 (~$27)');
+    expect(fromPrice()).toBe('from 700,000 VND (~$27)');
     expect(plain(screen.getByText(/8 hours/).textContent)).toBe('≈ 8 hours');
     expect(screen.getByText('Hotel pickup in Hue')).toBeInTheDocument();
   });
@@ -99,7 +99,7 @@ describe('<TourHero />', () => {
       { locale: 'vi' },
     );
 
-    expect(fromPrice()).toBe('từ 700.000 ₫ (~$27)');
+    expect(fromPrice()).toBe('từ 700.000 VND (~$27)');
     expect(plain(screen.getByText(/8 giờ/).textContent)).toBe('≈ 8 giờ');
     expect(screen.getByText('Đón tại khách sạn ở Huế')).toBeInTheDocument();
     expect(chips()).toEqual(['Xe 4 chỗ', 'Xe 7 chỗ']);
@@ -108,7 +108,7 @@ describe('<TourHero />', () => {
   it('writes the price in VND only with no exchange rate', () => {
     renderWithProviders(<TourHero tour={HUE_CITY_TOUR} vndPerUsd={null} />);
 
-    expect(fromPrice()).toBe('from ₫700,000');
+    expect(fromPrice()).toBe('from 700,000 VND');
   });
 
   it('AC4 has a chip only for a car with a price', () => {

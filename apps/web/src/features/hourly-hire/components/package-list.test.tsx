@@ -59,12 +59,26 @@ describe('<PackageList />', () => {
     const card = cardOf('4 hours · up to 50 km');
 
     expect(textsOf(card, 'dt')).toEqual(['4 seats', '7 seats']);
-    expect(textsOf(card, '.ld-price-card__vnd')).toEqual(['₫800,000', '₫1,000,000']);
+    expect(textsOf(card, 'dd.ld-vnd')).toEqual(['800,000 VND', '1,000,000 VND']);
     expect(textsOf(card, '.ld-price-card__usd')).toEqual(['~$31', '~$38']);
     expect(textsOf(card, '.ld-price-card__fits')).toEqual([
       'Fits up to 3 passengers',
       'Fits up to 6 passengers',
     ]);
+  });
+
+  // Epic PCAR-140 (PCAR-144), AC1 and NFR9: only the price of the package has "VND" on a line of its own.
+  it('keeps "VND" with the number by a no-break space, and on the same line in an extra price', () => {
+    renderWithProviders(<PackageList packages={[FOUR_HOURS]} vndPerUsd={RATE} />);
+
+    const card = cardOf('4 hours · up to 50 km');
+    const extras = card.querySelector('.ld-package__extras');
+
+    expect(card.querySelector('.ld-vnd')?.textContent).toBe('800,000\u00a0VND');
+    expect(extras?.querySelector('.ld-vnd')).toBeNull();
+    expect(extras?.querySelector('.ld-package__extra-value')?.textContent).toBe(
+      '150,000\u00a0VND (~$6)',
+    );
   });
 
   it('AC11 shows the price of an extra hour to the dollar and of an extra kilometre to the cent', () => {
@@ -73,10 +87,10 @@ describe('<PackageList />', () => {
     const card = cardOf('4 hours · up to 50 km');
 
     expect(textsOf(card, '.ld-package__extra')).toEqual([
-      'Extra hour ₫150,000 (~$6)',
-      'Extra km ₫8,000 (~$0.31)',
-      'Extra hour ₫200,000 (~$8)',
-      'Extra km ₫10,000 (~$0.38)',
+      'Extra hour 150,000 VND (~$6)',
+      'Extra km 8,000 VND (~$0.31)',
+      'Extra hour 200,000 VND (~$8)',
+      'Extra km 10,000 VND (~$0.38)',
     ]);
     expect(within(card).getByLabelText('about 0.31 US dollars')).toHaveTextContent('(~$0.31)');
   });
@@ -88,8 +102,8 @@ describe('<PackageList />', () => {
 
     expect(textsOf(card, 'dt')).toEqual(['Xe 4 chỗ', 'Xe 7 chỗ']);
     expect(textsOf(card, '.ld-package__extra').slice(0, 2)).toEqual([
-      'Mỗi giờ vượt 150.000 ₫ (~$6)',
-      'Mỗi km vượt 8.000 ₫ (~$0,31)',
+      'Mỗi giờ vượt 150.000 VND (~$6)',
+      'Mỗi km vượt 8.000 VND (~$0,31)',
     ]);
     expect(within(card).getByLabelText('khoảng 0,31 đô la Mỹ')).toBeInTheDocument();
   });
@@ -100,7 +114,7 @@ describe('<PackageList />', () => {
     const card = cardOf('8 hours · up to 100 km');
 
     expect(card.querySelectorAll('.ld-package__car')).toHaveLength(1);
-    expect(card).not.toHaveTextContent(/7 seats|₫0|Contact/);
+    expect(card).not.toHaveTextContent(/7 seats|(?<![\d.,])0\sVND|Contact/);
   });
 
   it('AC11 has no line for an extra price left empty, and no rule for it when both are', () => {
@@ -115,7 +129,7 @@ describe('<PackageList />', () => {
 
     expect(cardOf('8 hours · up to 100 km').querySelector('.ld-package__extras')).toBeNull();
     expect(textsOf(cardOf('4 hours · up to 50 km'), '.ld-package__extra')).toEqual([
-      'Extra km ₫8,000 (~$0.31)',
+      'Extra km 8,000 VND (~$0.31)',
     ]);
   });
 
