@@ -403,7 +403,7 @@ Kiểm sau lần deploy đầu có Task 7: tải một ảnh lên qua admin, hay
 ### Measuring speed and smoothness
 
 - **Task 13 thêm trang tuyến `/en/routes/da-nang-airport-to-hoi-an` vào các trang đo** của `perf:lighthouse` và `perf:smoothness`, ở mobile và desktop, với ngưỡng của AC39, AC40 của PCAR-8 (AC32), trừ LCP của trang tuyến.
-- **Ngưỡng LCP riêng của trang tuyến** (NFR8 của SPEC): ≤ 3,5 s ở mobile và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, thay cho 2 s và 0,5 s. `/en`, `/ja` và mọi URL khác giữ ngưỡng của AC39.
+- **Ngưỡng LCP riêng của trang tuyến** (NFR8 của SPEC): ≤ 4 s ở mobile (cảnh báo khi trên 3,5 s; bạn quyết ngày 2026-12-23, PCAR-136) và ≤ 1 s ở desktop, trên trung vị của 3 lần đo, thay cho 2 s và 0,5 s. `/en`, `/ja` và mọi URL khác giữ ngưỡng của AC39.
   - Ngưỡng và lý do nằm trong `PAGE_THRESHOLDS` của `scripts/perf/lighthouse-config.cjs` (PR #73). Các ngưỡng khác của trang tuyến vẫn là của AC39, kể cả điểm Performance 1 ở desktop.
   - Lý do: ảnh bìa là LCP. Throttling mô phỏng của Lighthouse (Lantern) tính khoảng 240 KB JS của Next và React trước một LCP là ảnh; trong trace quan sát được, ảnh bìa vẽ ở khoảng 125 ms. Trên CI, 3 lần đo cho 2,71–3,22 s ở mobile và 0,77–0,90 s ở desktop.
   - Bạn quyết ngày 2026-12-17, trên PCAR-69 (comment 11092). Điểm Performance 1 ở desktop bạn giữ cùng ngày, trên PR #80 của PCAR-73, thay cho 0,97 của comment 11107 trên PCAR-73 (dòng rủi ro về ảnh bìa).

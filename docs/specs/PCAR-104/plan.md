@@ -606,7 +606,7 @@ Không có.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Ảnh bìa là LCP của trang tour, với ngưỡng của trang tuyến (≤ 3,5 s mobile, ≤ 1 s desktop) và Performance 1 ở desktop | High | `sizes` như ảnh bìa trang tuyến sau PR #80; Story 5 đưa trang tour vào trang đo ngay sau Story 4, trước form; trung vị của 3 lần chạy. Vẫn đỏ thì item đó thu nhỏ `sizes`; nới ngưỡng là việc bạn quyết |
+| Ảnh bìa là LCP của trang tour, với ngưỡng của trang tuyến (≤ 4 s mobile, cảnh báo khi trên 3,5 s; ≤ 1 s desktop) và Performance 1 ở desktop | High | `sizes` như ảnh bìa trang tuyến sau PR #80; Story 5 đưa trang tour vào trang đo ngay sau Story 4, trước form; trung vị của 3 lần chạy. Vẫn đỏ thì item đó thu nhỏ `sizes`; nới ngưỡng là việc bạn quyết |
 | Cột "Popular day trips" và mục menu thêm HTML vào mọi trang, kể cả `/en` và `/ja` mà CI đo | Medium | HTML và CSS của server, không thêm JS (NFR1); Story 6 chạy `perf:lighthouse` trước khi mở PR |
 | Form thêm JS vào trang tour | Medium | Một client component, không thư viện, ≤ 10 KB sau nén; Story 7 đo bằng `analyze:output` và `perf:lighthouse` |
 | Ngày của form lệch một ngày ở máy có múi giờ khác Việt Nam | Medium | Ngày tách thành số, không qua `Date` của máy; "đã qua" tính theo giờ Việt Nam lúc bấm; E2E với `timezoneId` `America/Los_Angeles` và `Asia/Seoul`, đồng hồ cố định gần nửa đêm |
