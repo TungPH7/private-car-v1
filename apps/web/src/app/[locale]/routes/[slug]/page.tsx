@@ -11,10 +11,9 @@ import { AirportPickup } from '~/features/routes/components/airport-pickup';
 import { Checklist } from '~/features/routes/components/checklist';
 import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
-import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
+import { MoreRoutes } from '~/features/routes/components/more-routes';
 import { PriceCards } from '~/features/routes/components/price-cards';
 import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
-import { RouteCard } from '~/features/routes/components/route-card';
 import { RouteHero } from '~/features/routes/components/route-hero';
 import { RouteJourney } from '~/features/routes/components/route-journey';
 import { RouteSummary } from '~/features/routes/components/route-summary';
@@ -204,17 +203,9 @@ export default async function RoutePage({
         )}
         {/* USR-ROUT02.18 */}
         <MoreRoutes
-          className={styles.block}
-          title={t('moreRoutesTitle', { from: route.origin.name })}
-          items={findMoreRoutes(otherRoutes, route)}
-          renderCard={(other) => (
-            <RouteCard
-              route={other}
-              vndPerUsd={vndPerUsd}
-              headingLevel={3}
-              sizes={MORE_ROUTES_CARD_SIZES}
-            />
-          )}
+          origin={route.origin}
+          routes={findMoreRoutes(otherRoutes, route)}
+          vndPerUsd={vndPerUsd}
         />
         {/* USR-ROUT02.19: with no channel, no band and no space for it. */}
         {contactLinks.length > 0 ? (
@@ -224,6 +215,7 @@ export default async function RoutePage({
               text={t('ctaText')}
               contactLinks={contactLinks}
               location="route_cta"
+              narrowActions
             />
           </div>
         ) : null}

@@ -30,14 +30,14 @@
     border-top: 2px solid var(--accent);
   }
 
-  /* ---------- Route card (USR-ROUT01.6–.11, and USR-ROUT02.18) ----------
+  /* ---------- Route card (USR-ROUT01.6–.11, USR-TRIP01.6–.10, USR-TRIP02.26) ----------
      A photo of 4:5 with the text from the bottom up, white on photo-shade. The whole card is one link: the link is on
      the name, and its ::after covers the card, so the card has one tab stop named by the route. Markup:
        <article class="ld-route-card">
          <img class="ld-route-card__media" alt="">            (none: the card shows the placeholder gradient)
          <span class="ld-route-card__badge ld-glass-thick">   (airport pickup only)
          <div class="ld-route-card__body">
-           <h2 class="ld-route-card__title"><a class="ld-route-card__link">   (h3 under "More routes from …")
+           <h2 class="ld-route-card__title"><a class="ld-route-card__link">   (h3 under "More day trips from …")
            <p class="ld-route-card__meta">
            <dl class="ld-route-card__prices"> <div class="ld-route-card__price"> dt.ld-route-card__seats,
              dd.ld-vnd, dd.ld-route-card__usd */

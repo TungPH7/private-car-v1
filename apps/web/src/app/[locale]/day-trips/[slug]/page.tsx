@@ -7,7 +7,7 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { isLocale, type Locale } from '~/config/i18n';
-import { TourCard } from '~/features/day-trips/components/tour-card';
+import { MoreDayTrips } from '~/features/day-trips/components/more-day-trips';
 import { TourHero } from '~/features/day-trips/components/tour-hero';
 import { TourItinerary } from '~/features/day-trips/components/tour-itinerary';
 import { TourSummary } from '~/features/day-trips/components/tour-summary';
@@ -15,7 +15,6 @@ import { findMoreDayTrips } from '~/features/day-trips/model/more-day-trips';
 import { Checklist } from '~/features/routes/components/checklist';
 import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
-import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
 import { PriceCards } from '~/features/routes/components/price-cards';
 import { TripBooking } from '~/features/trip-booking/components/trip-booking';
 import { tourOption } from '~/features/trip-booking/model/trip-options';
@@ -189,18 +188,11 @@ export default async function DayTripPage({
           {/* USR-TRIP02.21, .22 */}
           <Checklist className={styles.block} included={tour.included} excluded={tour.excluded} />
           {/* USR-TRIP02.26 */}
-          <MoreRoutes
+          <MoreDayTrips
             className={styles.block}
             title={t('moreDayTripsTitle', { city: tour.startPlace.name })}
-            items={findMoreDayTrips(list?.tours ?? [], tour)}
-            renderCard={(other) => (
-              <TourCard
-                tour={other}
-                vndPerUsd={vndPerUsd}
-                headingLevel={3}
-                sizes={MORE_ROUTES_CARD_SIZES}
-              />
-            )}
+            tours={findMoreDayTrips(list?.tours ?? [], tour)}
+            vndPerUsd={vndPerUsd}
           />
           {/* USR-TRIP02.23: with no channel, no band and no space for it. */}
           {contactLinks.length > 0 ? (

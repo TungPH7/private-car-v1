@@ -62,10 +62,9 @@ function priceColumns(card: HTMLElement): string[][] {
 
 describe('<RouteCard />', () => {
   it('AC13 names the card "origin → destination" in the language of the page, an H2 linking to the route page by its slug', () => {
-    renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-      { locale: 'vi' },
-    );
+    renderWithProviders(<RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />, {
+      locale: 'vi',
+    });
 
     const heading = screen.getByRole('heading', { level: 2, name: 'Huế → Hội An' });
 
@@ -75,60 +74,43 @@ describe('<RouteCard />', () => {
     );
   });
 
-  it('takes the level of its heading, an H3 under "More routes from …" (USR-ROUT02.18)', () => {
-    renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={3} sizes={SIZES} />,
-    );
-
-    expect(screen.getByRole('heading', { level: 3, name: 'Huế → Hội An' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-  });
-
   it('is one link, the name of the route: the card has a single tab stop', () => {
-    renderWithProviders(
-      <RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-    );
+    renderWithProviders(<RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />);
 
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
   it('AC13 shows the time and the distance, "≈ 3 hours · 120 km"', () => {
-    renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-    );
+    renderWithProviders(<RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />);
 
     expect(screen.getByText('≈ 3 hours · 120 km')).toBeInTheDocument();
   });
 
   it('AC13 writes the time in hours and minutes of the language of the page, "≈ 2 giờ 30 phút · 100 km"', () => {
-    renderWithProviders(
-      <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-      { locale: 'vi' },
-    );
+    renderWithProviders(<RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} sizes={SIZES} />, {
+      locale: 'vi',
+    });
 
     expect(screen.getByText('≈ 2 giờ 30 phút · 100 km')).toBeInTheDocument();
   });
 
   it('AC13 has the "Airport pickup" badge when the origin is an airport', () => {
-    renderWithProviders(
-      <RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-    );
+    renderWithProviders(<RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />);
 
     expect(screen.getByText('Airport pickup')).toHaveClass('ld-route-card__badge');
   });
 
   it('AC13 has the badge in the language of the page, "Đón sân bay"', () => {
-    renderWithProviders(
-      <RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-      { locale: 'vi' },
-    );
+    renderWithProviders(<RouteCard route={AIRPORT_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />, {
+      locale: 'vi',
+    });
 
     expect(screen.getByText('Đón sân bay')).toBeInTheDocument();
   });
 
   it('AC13 has no badge when the origin is not an airport', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     expect(container.querySelector('.ld-route-card__badge')).toBeNull();
@@ -137,7 +119,7 @@ describe('<RouteCard />', () => {
 
   it('AC13 shows the cover of the route, with an empty alt as the link names the card', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     const image = container.querySelector('img');
@@ -149,7 +131,7 @@ describe('<RouteCard />', () => {
 
   it('AC13 shows the ld-photo placeholder, and no image, for a route with no cover', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     expect(container.querySelector('img')).toBeNull();
@@ -158,7 +140,7 @@ describe('<RouteCard />', () => {
 
   it('AC24 shows each car with its price in VND as English writes it, and about how much in USD', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     expect(priceColumns(container)).toEqual([
@@ -169,7 +151,7 @@ describe('<RouteCard />', () => {
 
   it('AC24 writes the VND price as Vietnamese does, "1.200.000 VND"', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
       { locale: 'vi' },
     );
 
@@ -182,7 +164,7 @@ describe('<RouteCard />', () => {
   // Epic PCAR-140 (PCAR-144), AC1 and NFR9: the CSS of ld-vnd breaks the line, the text is one price.
   it('puts "VND" on a line of its own, in one element with the number and a no-break space', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     const price = container.querySelector('dd.ld-vnd');
@@ -193,16 +175,14 @@ describe('<RouteCard />', () => {
   });
 
   it('AC24 reads the USD price as "about 46 US dollars"', () => {
-    renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
-    );
+    renderWithProviders(<RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />);
 
     expect(screen.getByText('~$46')).toHaveAttribute('aria-label', 'about 46 US dollars');
   });
 
   it('lists the prices as a description list, each car a term and its prices the definitions', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     const list = container.querySelector('dl.ld-route-card__prices');
@@ -213,7 +193,7 @@ describe('<RouteCard />', () => {
 
   it('AC24 leaves out a car with no price: no empty column, "0 VND" or "Contact"', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={DA_NANG_TO_HUE} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     expect(priceColumns(container)).toEqual([['4 seats', '1,200,000 VND', '~$46']]);
@@ -222,7 +202,7 @@ describe('<RouteCard />', () => {
 
   it('AC25 shows the VND prices only when the admin has set no exchange rate', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={null} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={null} sizes={SIZES} />,
     );
 
     expect(priceColumns(container)).toEqual([
@@ -234,7 +214,7 @@ describe('<RouteCard />', () => {
 
   it('NFR5 loads its image lazily by default', () => {
     const { container } = renderWithProviders(
-      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} />,
     );
 
     expect(container.querySelector('img')).toHaveAttribute('loading', 'lazy');
@@ -242,13 +222,7 @@ describe('<RouteCard />', () => {
 
   it('NFR5 loads the image of the first card first, with fetchpriority="high"', () => {
     const { container } = renderWithProviders(
-      <RouteCard
-        route={HUE_TO_HOI_AN}
-        vndPerUsd={26_000}
-        headingLevel={2}
-        sizes={SIZES}
-        imageLoading="priority"
-      />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} imageLoading="priority" />,
     );
 
     expect(container.querySelector('img')).toHaveAttribute('fetchpriority', 'high');
@@ -256,13 +230,7 @@ describe('<RouteCard />', () => {
 
   it('NFR5 loads the image of the second card at once, with no fetch priority', () => {
     const { container } = renderWithProviders(
-      <RouteCard
-        route={HUE_TO_HOI_AN}
-        vndPerUsd={26_000}
-        headingLevel={2}
-        sizes={SIZES}
-        imageLoading="eager"
-      />,
+      <RouteCard route={HUE_TO_HOI_AN} vndPerUsd={26_000} sizes={SIZES} imageLoading="eager" />,
     );
 
     const image = container.querySelector('img');

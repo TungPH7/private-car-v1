@@ -72,7 +72,6 @@ export function RouteList({ routes, vndPerUsd, contactLinks, labelledBy }: Route
           <RouteCard
             route={route}
             vndPerUsd={vndPerUsd}
-            headingLevel={2}
             sizes={ROUTE_CARD_SIZES}
             imageLoading={imageLoadingAt(index)}
           />

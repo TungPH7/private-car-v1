@@ -27,7 +27,11 @@ export interface RouteCardPrice {
 export interface RouteCardText {
   /** "origin → destination", with the names of the places in the language of the page. */
   readonly title: string;
-  /** The time and the distance, as "≈ 3 hours · 120 km". */
+  /** The time, as "≈ 3 hours". */
+  readonly duration: string;
+  /** The distance, as "120 km". */
+  readonly distance: string;
+  /** The time and the distance on one line, as "≈ 3 hours · 120 km". */
   readonly meta: string;
   /** The "Airport pickup" badge, or `null` when the origin is not an airport. */
   readonly badge: string | null;
@@ -36,18 +40,22 @@ export interface RouteCardText {
 }
 
 /**
- * The text of the card of a route (USR-ROUT01.8–.11): its name, time and distance, badge and prices, from the route and
- * the exchange rate of the api, in the numbers and words of the language of the page. The USD price is there only when
- * the admin has set a rate (AC25), as `~$46`, read as "about 46 US dollars" (AC24).
+ * The text of the card of a route (USR-ROUT01.8–.11, and USR-ROUT02.18 of PCAR-140): its name, time and distance, badge
+ * and prices, from the route and the exchange rate of the api, in the numbers and words of the language of the page.
+ * The USD price is there only when the admin has set a rate (AC25), as `~$46`, read as "about 46 US dollars" (AC24).
  */
 export function useRouteCard(route: RouteSummary, vndPerUsd: number | null): RouteCardText {
   const t = useTranslations('Routes');
   const format = useFormatter();
   const priceOf = useRoutePrice(vndPerUsd);
+  const duration = formatDuration(format, route.durationMinutes);
+  const distance = formatDistance(format, route.distanceKm);
 
   return {
     title: `${route.origin.name}${ROUTE_ARROW}${route.destination.name}`,
-    meta: `${formatDuration(format, route.durationMinutes)}${META_SEPARATOR}${formatDistance(format, route.distanceKm)}`,
+    duration,
+    distance,
+    meta: `${duration}${META_SEPARATOR}${distance}`,
     badge: route.origin.isAirport ? t('airportPickup') : null,
     prices: route.prices.map(({ vehicleType, vnd }) => ({
       vehicleType,
