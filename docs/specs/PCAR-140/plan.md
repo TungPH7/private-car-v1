@@ -100,7 +100,8 @@ Lý do: sa đã đo hai cách trong Chromium, Firefox và WebKit, với font Zal
 
 - Mỗi item thêm chuỗi mới của khối nó làm, ở cả 6 ngôn ngữ, đúng chữ của bảng trong SPEC: `RouteDetails` (Story 5), `RoutePage` (Story 6), namespace mới `RouteContents` (Story 9).
 - Các chuỗi tiếng Pháp viết lại đổi cùng lúc ở Story 10, để kiểm một lần trên cả trang.
-- Duyệt bản dịch (Q6 của SPEC): bảng chuỗi mới có đủ trong SPEC, nên duyệt một lần là đủ cho mọi PR. Xem câu Q1.
+- **Duyệt bản dịch** (Q6 của SPEC): bạn duyệt plan này ở cổng ② là duyệt luôn hai bảng chuỗi ở story "Ngôn ngữ, accessibility và các trang dùng chung" của SPEC, nên không PR nào chờ duyệt bản dịch. Cần xem kỹ nhất là "per car" ở ja, ko và zh, như SPEC ghi. PR đổi một chuỗi khác với bảng thì phải hỏi lại bạn.
+- **Câu dẫn điểm dừng bản tiếng Pháp** là "Dans l’ordre de votre passage ({from} – {to}).", thay "Dans l’ordre où vous les passez ({from} – {to})." trong bảng của SPEC: cùng nghĩa, tự nhiên hơn. ba sửa SPEC trước khi Story 5 bắt đầu; nếu hai tài liệu còn khác nhau thì theo câu ở đây.
 
 ## Database Changes
 
@@ -182,6 +183,7 @@ Ba item build cùng lúc, ba lane fe-dev: chúng không sửa chung file nào.
     - `src/features/day-trips/components/tour-itinerary.tsx`: CSS module và `STOP_PHOTO_SIZES` của chính nó, giao diện giữ nguyên.
   - Ảnh điểm dừng: `sizes` theo bề rộng thật, là `(min-width: 1264px) 544px, (min-width: 900px) calc(50vw - 88px), calc(100vw - 76px)`.
   - Gỡ `ld-timeline__item--end` và `ld-timeline__place`. Sửa test AC19, NFR6 và NFR23 của PCAR-52 ở `route-page-details.spec.ts`. Tên vùng "Stops along the way" giữ nguyên, vì `e2e/place-name.spec.ts` đọc nó.
+  - Câu dẫn bản tiếng Pháp theo mục "Chuỗi giao diện".
 
 Story 4 và Story 5 chờ Task 1, rồi build cùng lúc, hai lane fe-dev: Story 5 không có giá.
 
@@ -263,10 +265,8 @@ Không có.
 | Giá 8 chữ số ở thẻ gói thuê theo giờ chỉ còn dư khoảng 2 px ở màn hình 900 px | Medium | Dùng đúng markup của mục "Một cách ghi giá", đã đo ở ba trình duyệt; AC3 kiểm ở 5 bề ngang |
 | Ảnh điểm dừng bị kẹt ở trạng thái mờ | Medium | Kiểu mặc định là trạng thái cuối (NFR5); AC18 chạy thêm với máy giảm chuyển động, trên bản build production |
 | Mục lục trỏ tới khối không có trên trang | Low | Story 9 làm sau các khối; E2E so link với id ở trang đủ và trang ít dữ liệu |
-| Bản dịch vi, ja, ko, zh, fr sai nghĩa | Medium | Duyệt bảng chuỗi trước khi merge PR đầu có chuỗi mới (câu Q1) |
+| Bản dịch vi, ja, ko, zh, fr sai nghĩa | Medium | Bạn duyệt hai bảng chuỗi cùng plan ở cổng ②, trước mọi PR; Story 10 xem lại cả trang ở 6 ngôn ngữ |
 
 ## Open Questions
 
-Q1. Khi nào duyệt bản dịch? SPEC đòi duyệt chuỗi mới trước khi merge PR của trang tuyến, mà PR đầu có chuỗi mới là Story 5 hay Story 6. Đề xuất: duyệt plan này ở cổng ② là duyệt luôn hai bảng chuỗi ở story "Ngôn ngữ, accessibility và các trang dùng chung" của SPEC, nên không PR nào phải chờ. Nếu bạn muốn người dịch xem trước, Story 5 và Story 6 vẫn build, nhưng PR của chúng chờ người dịch trả lời.
-
-Q2. Câu dẫn điểm dừng bản tiếng Pháp dùng câu nào? SPEC ghi "Dans l’ordre où vous les passez ({from} – {to}).", và seo ghi là câu này nghe hơi lạ. Đề xuất: đổi sang câu của seo, "Dans l’ordre de votre passage ({from} – {to}).", tự nhiên hơn và cùng nghĩa. Nếu bạn đồng ý, ba sửa bảng chuỗi của SPEC trước khi Story 5 bắt đầu.
+Không còn câu hỏi mở. Ngày 2026-12-25 bạn đồng ý đề xuất của câu Q1 (duyệt bản dịch) và câu Q2 (câu dẫn điểm dừng bản tiếng Pháp). Cả hai quyết định nằm ở mục "Chuỗi giao diện".
