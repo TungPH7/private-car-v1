@@ -121,6 +121,7 @@
   "RoutePage": {
     "allRoutes": "All routes",
     "from": "from",
+    "perCar": "per car",
     "summary": "Private car from {from} to {to}: {duration}, {distance} km. Fixed price from {price} per car, in {vehicles, select, both {a 4- or 7-seat car} four {a 4-seat car} other {a 7-seat car}}.",
     "coverAlt": "Private car route from {from} to {to}",
     "pricesTitle": "Prices: {from} to {to}",

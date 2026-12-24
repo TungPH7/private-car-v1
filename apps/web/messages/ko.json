@@ -114,6 +114,7 @@
   "RoutePage": {
     "allRoutes": "전체 노선",
     "from": "최저가",
+    "perCar": "차량당",
     "summary": "{from}에서 {to}까지 단독 차량: {duration}, {distance}km. 차량당 고정 요금 {price}부터, {vehicles, select, both {4인승 또는 7인승 차량} four {4인승 차량} other {7인승 차량}}.",
     "coverAlt": "{from}에서 {to}까지 단독 차량 노선",
     "pricesTitle": "{from}에서 {to}까지 요금",
