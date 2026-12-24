@@ -105,8 +105,9 @@ export function TripBookingForm({
             value={form.optionIndex}
             onChange={form.onOptionChange}
           >
+            {/* The key is the place in the list, as the value is: two packages may have the same hours and km. */}
             {packages.map(({ hours, km }, index) => (
-              <option key={`${hours}-${km}`} value={index}>
+              <option key={index} value={index}>
                 {t('packageName', { hours, km })}
               </option>
             ))}
