@@ -44,7 +44,9 @@ export const STUB_SITE_PORTS = {
   dayTripPageSeo: portsFrom(3078),
   dayTripBooking: portsFrom(3080),
   hourlyCarHire: portsFrom(3082),
+  // Epic PCAR-140: the pairs of its plan, section Testing.
   vndPrices: portsFrom(3084),
+  routeJourney: portsFrom(3086),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;

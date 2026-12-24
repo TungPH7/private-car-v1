@@ -243,8 +243,8 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--contactbar-h` | 64px | `ld-contactbar`, cộng `env(safe-area-inset-bottom)` |
 | `--badge-h` | 28px | Nhãn "Airport pickup" của thẻ tuyến |
 | `--step-icon` | 44px | Vòng icon của `ld-steps` |
-| `--timeline-dot` | 12px | Chấm và vòng của `ld-timeline` |
-| `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của điểm dừng |
+| `--timeline-dot` | 12px | Chấm của `ld-timeline` và của hành trình điểm dừng |
+| `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của địa điểm trong `ld-timeline` |
 | `--eyebrow-dash` | 20px | Gạch accent trước `ld-eyebrow` |
 | `--step-num` | 48px | Vòng số của `ld-step` (PCAR-140) |
 | `--journey-car` | 30px | Vòng xe trên hành trình điểm dừng của trang tuyến (PCAR-140) |
@@ -469,7 +469,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `arrow-right` | `ArrowRightIcon` | Tuyến chiều ngược lại, link của menu mobile |
 | `swap` | `SwapIcon` | `ld-search__swap` |
 | `minus` / `plus` | `MinusIcon` / `PlusIcon` | `ld-stepper__btn` |
-| `car` | `CarIcon` | Thẻ giá, xe của `ld-timeline` và `ld-cta` |
+| `car` | `CarIcon` | Thẻ giá, xe của `ld-timeline`, của hành trình điểm dừng và của `ld-cta` |
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
@@ -585,7 +585,17 @@ Bước đón sân bay của bản vẽ lại (USR-ROUT02.15 của PCAR-140), l�
 
 ### Timeline: `ld-timeline`
 
-`ol` điểm dừng dọc theo nét đứt bên trái (`::before`, 2px, nét 2 cách 8, `--blue-text`). `ld-timeline__item` có chấm `--timeline-dot` màu `--blue`; `ld-timeline__item--end` (điểm đi, điểm đến) có vòng 2px `--blue-text` và `ld-timeline__place` (16/26 600). Điểm dừng có `ld-timeline__photo` (vuông `--stop-photo`, `--stop-photo-sm` dưới 600px, bo `--radius-md`, nền `--photo-sea` khi chưa có ảnh), `ld-timeline__name` (H3, 18/29 700) và `ld-timeline__text` (body `--ink-muted`). `ld-timeline__car` (`aria-hidden`) cao bằng cả danh sách, icon `car` `--icon-xl` ở đỉnh: ở trình duyệt có `animation-timeline: view()` và máy không giảm chuyển động, animation `ld-timeline-drive` dịch nó bằng `transform` từ mốc đầu tới mốc cuối theo cuộn; nơi khác xe đứng yên ở mốc đầu.
+Lịch trình của trang tour (USR-TRIP02.9): `ol` địa điểm dọc theo nét đứt bên trái (`::before`, 2px, nét 2 cách 8, `--blue-text`). Trang tuyến có hành trình riêng (mục dưới) từ PCAR-145. `ld-timeline__item` có chấm `--timeline-dot` màu `--blue`. Địa điểm có `ld-timeline__photo` (vuông `--stop-photo`, `--stop-photo-sm` dưới 600px, bo `--radius-md`, nền `--photo-sea` khi chưa có ảnh), `ld-timeline__name` (H3, 18/29 700) và `ld-timeline__text` (body `--ink-muted`). `ld-timeline__car` (`aria-hidden`) cao bằng cả danh sách, icon `car` `--icon-xl` ở đỉnh: ở trình duyệt có `animation-timeline: view()` và máy không giảm chuyển động, animation `ld-timeline-drive` dịch nó bằng `transform` từ mốc đầu tới mốc cuối theo cuộn; nơi khác xe đứng yên ở mốc đầu.
+
+### Hành trình điểm dừng: `RouteJourney`
+
+Khối "Stops along the way" của trang tuyến (USR-ROUT02.16 của PCAR-140): `apps/web/src/features/routes/components/route-journey.tsx`, style trong CSS module cùng tên (PCAR-145). Đặt trong `RouteSection` với `band` và câu dẫn; tuyến không có điểm dừng thì không có gì.
+
+- `ol` gồm điểm đi ("Start"), các điểm dừng ("Stop 1 of 3", tên H3, mô tả, ảnh) và điểm đến ("Arrive"), thụt 64px (44px dưới 900px) bên một ray đứng 2px `--blue-text`, nét 5 cách 5. Trên ray: vòng `--journey-end` ở hai đầu, chấm `--timeline-dot` có quầng `--bg-alt` ở mỗi điểm dừng.
+- Từ 900px chữ bên trái và ảnh bên phải, hai cột bằng nhau cách `--space-12`; dưới 900px ảnh trên chữ. Ảnh 3:2 bo `--radius-lg`, lazy; chưa có ảnh thì dải `--photo-sea` cùng khung.
+- Xe: icon `car` trong vòng `--journey-car` màu `--blue`, `aria-hidden`.
+- Chuyển động chỉ bằng CSS, chỉ `transform` và `opacity`, trong `@supports (animation-timeline: view())` và `prefers-reduced-motion: no-preference`: xe chạy theo cuộn của cả hành trình, từ `cover 25%` tới `cover 75%`; mỗi ảnh rõ dần từ 0,35 và nâng lên 24px, từ `entry 0%` tới `entry 70%`. Dưới 900px, `scroll-padding-bottom` của thanh liên hệ không tính vào khung nhìn, nên ảnh bắt đầu rõ khi ló ra khỏi thanh. Kiểu mặc định là trạng thái cuối: ảnh rõ, xe đứng yên ở điểm đi.
+- Chụp cả trang thì bật giảm chuyển động, nếu không ảnh ngoài màn hình ra mờ.
 
 ### Sheet: `ld-sheet`
 
@@ -622,7 +632,7 @@ Các class của trang tour (USR-TRIP02) và trang thuê xe theo giờ (USR-TRIP
 
 - `ld-timeline__time`: giờ ở đầu dòng, 15/20 700 `--blue-text`, số cùng độ rộng (`tabular-nums`), không xuống dòng. Giờ đứng trước tên trong DOM, nên trình đọc màn hình đọc "08:30" trước.
 - `ld-timeline__item--place` (dòng Địa điểm): chấm đặc `--blue` của `ld-timeline__item`; lưới hai cột, giờ (nếu có) trải hết hàng đầu, rồi `ld-timeline__photo` và khối chữ (`ld-timeline__name` H3, `ld-timeline__text`), cách `--space-2` theo dọc và `--space-4` theo ngang. Khi dòng có giờ, chấm nằm giữa dòng giờ.
-- `ld-timeline__item--note` (dòng chữ tự do): chấm rỗng, viền 2px `--blue-text` trên `--bg`, như mốc đầu của trang tuyến; một `ld-timeline__note` (`p`, 16/26 600 `--ink`, xuống dòng được) chứa giờ, dấu "·" rồi chữ.
+- `ld-timeline__item--note` (dòng chữ tự do): chấm rỗng, viền 2px `--blue-text` trên `--bg`, như vòng điểm đi của trang tuyến; một `ld-timeline__note` (`p`, 16/26 600 `--ink`, xuống dòng được) chứa giờ, dấu "·" rồi chữ.
 
 ```html
 <ol class="ld-timeline">

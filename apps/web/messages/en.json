@@ -105,7 +105,11 @@
       "howLongWeWait": "How long we wait",
       "ifFlightIsLate": "If your flight is late"
     },
-    "stopsTitle": "Stops along the way"
+    "stopsTitle": "Stops along the way",
+    "stopsLead": "In the order you pass them, from {from} to {to}.",
+    "stopsStart": "Start",
+    "stopsArrive": "Arrive",
+    "stopNumber": "Stop {n} of {total}"
   },
   "RouteEnd": {
     "returnTrip": "Return trip",

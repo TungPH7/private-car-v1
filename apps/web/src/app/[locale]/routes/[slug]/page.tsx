@@ -16,7 +16,7 @@ import { PriceCards } from '~/features/routes/components/price-cards';
 import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
 import { RouteCard } from '~/features/routes/components/route-card';
 import { RouteHero } from '~/features/routes/components/route-hero';
-import { RouteStops } from '~/features/routes/components/route-stops';
+import { RouteJourney } from '~/features/routes/components/route-journey';
 import { RouteSummary } from '~/features/routes/components/route-summary';
 import { getRoute, type RouteLookup } from '~/lib/routes/get-route';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -99,12 +99,12 @@ export async function generateMetadata(
  * the page, with the name of the route as the one H1, the "from" price, the time and the distance (AC16); the summary
  * sentence the web builds and the intro of the admin (AC16); and the price of each car with a price, in VND and about
  * how much in USD (AC17, AC24, AC25), with the chat buttons beside them; what the price includes and does not (AC18),
- * the airport pickup when the route starts at an airport (AC23), and the stops along the way (AC19). Each of these
- * three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31). At its end (AC20),
- * the link to the way back when it shows in the language, at most 3 other routes from the same origin, and the call to
- * action with the chat buttons; below 900px, the contact bar fixed at the bottom of the screen (AC21). The way back and
- * the other routes come from the list of the same language, in the order of the admin: with no list yet, the page
- * still answers, with neither.
+ * the airport pickup when the route starts at an airport (AC23), and the stops along the way (AC15 of PCAR-140).
+ * Each of these three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31). At
+ * its end (AC20), the link to the way back when it shows in the language, at most 3 other routes from the same origin,
+ * and the call to action with the chat buttons; below 900px, the contact bar fixed at the bottom of the screen (AC21).
+ * The way back and the other routes come from the list of the same language, in the order of the admin: with no list
+ * yet, the page still answers, with neither.
  *
  * No column holds every block (section "Khung trang" of docs/specs/PCAR-140/plan.md): each block has its own column of
  * 1200px, its margin and the space above it, so a block may lie on a band from edge to edge.
@@ -195,12 +195,7 @@ export default async function RoutePage({
           pickup={route.airportPickup}
         />
         {/* USR-ROUT02.16 */}
-        <RouteStops
-          className={styles.block}
-          origin={route.origin}
-          destination={route.destination}
-          stops={route.stops}
-        />
+        <RouteJourney origin={route.origin} destination={route.destination} stops={route.stops} />
         {/* USR-ROUT02.17 */}
         {returnTrip === null ? null : (
           <div className={styles.block}>

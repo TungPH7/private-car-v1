@@ -98,7 +98,11 @@
       "howLongWeWait": "等候多久",
       "ifFlightIsLate": "如果航班延误"
     },
-    "stopsTitle": "沿途停靠点"
+    "stopsTitle": "沿途停靠点",
+    "stopsLead": "从{from}到{to}，按途经顺序排列。",
+    "stopsStart": "出发",
+    "stopsArrive": "到达",
+    "stopNumber": "第{n}站，共{total}站"
   },
   "RouteEnd": {
     "returnTrip": "返程",

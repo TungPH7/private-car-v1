@@ -71,6 +71,9 @@ const SAMPLE_VALUES = {
   // The airport pickup of a route page (Story PCAR-70): the name of the airport, and the number of a step.
   airport: 'Airport name',
   step: 1,
+  // The stops of a route page (Story PCAR-145): the number of a stop, and how many there are.
+  n: 1,
+  total: 3,
   // The WhatsApp message of the message bar (Story PCAR-77): the time, the passengers, and the parts of the summary.
   pickup: '15/12/2026 08:00',
   passengers: '2',
