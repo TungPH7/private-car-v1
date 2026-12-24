@@ -363,6 +363,10 @@ test.describe('the end of a route page on a stub api @local', () => {
       expect((await leftOf(1)) - (first.x + first.width)).toBeCloseTo(12, 0);
       expect((await boxOf(cards[1]!)).y).toBeCloseTo(first.y, 0);
 
+      // The scroll box leaves the 16px the shadow of a card reaches under it.
+      const box = await boxOf(row);
+      expect(box.y + box.height - (first.y + first.height)).toBeGreaterThanOrEqual(16);
+
       // Left a little before the second card, the row stops with that card at the margin.
       await row.evaluate((element, left) => element.scrollTo({ left }), first.width - 20);
       await expect.poll(() => leftOf(1)).toBeCloseTo(16, 0);

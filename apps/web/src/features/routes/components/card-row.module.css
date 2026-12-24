@@ -18,6 +18,13 @@
   scroll-padding-inline: var(--gutter);
 }
 
+/* The white cards of a route page have a shadow, which reaches 16px under them: as much room, so the scroll box does not
+   cut it. The margin takes it back, so nothing under the row moves. */
+.cards:has(:global(.ld-card)) {
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-bottom: var(--space-4);
+}
+
 .card {
   min-width: 0;
   scroll-snap-align: start;
@@ -40,7 +47,8 @@
 }
 
 @media (min-width: 900px) {
-  .cards {
+  .cards,
+  .cards:has(:global(.ld-card)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
