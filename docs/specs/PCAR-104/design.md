@@ -213,7 +213,8 @@ USR-TRIP01 · Danh sách tour · thẻ tour
 | | [8] Huế City Tour - 3 Điểm           |  Tên tour: H2 ở đây                             |
 | | [9] Từ Huế · ≈ 8 giờ                 |                                                 |
 | | [10] 4 chỗ         7 chỗ             |                                                 |
-| |      700.000 ₫     800.000 ₫         |                                                 |
+| |      700.000       800.000           |                                                 |
+| |      VND           VND               |                                                 |
 | |      (~$27)        (~$31)            |                                                 |
 | +--------------------------------------+                                                 |
 +------------------------------------------------------------------------------------------+
@@ -352,7 +353,7 @@ blocks:
       Như USR-ROUT01.11: hai cột đều nhau trên một vạch mảnh on-blue 30%; mỗi cột có nhãn loại xe "4 seats", giá VND 16px/22px
       700 và giá USD "~$27" 13px/18px, cả ba màu on-blue; số và tiền viết theo quy ước của ngôn ngữ trang.
     states:
-      loại xe không có giá: Không có cột đó, không có dòng trống, "0 ₫" hay "Liên hệ"; chỉ một loại thì cột đó nằm bên trái.
+      loại xe không có giá: Không có cột đó, không có dòng trống, "0 VND" hay "Liên hệ"; chỉ một loại thì cột đó nằm bên trái.
       chưa có tỷ giá: Không có dòng USD.
     a11y: Danh sách mô tả dl như USR-ROUT01.11; giá USD có aria-label "about 27 US dollars".
     ac: [AC1]
@@ -425,12 +426,12 @@ USR-TRIP02 · Trang tour · desktop 1440 px, đầu trang
 | +----------------------------------------------------------------------------------+         |
 | | [3] < All day trips                                                              |         |
 | | [4] Huế City Tour - 3 Điểm                              [5] từ                   |         |
-| | [6] ≈ 8 giờ · Đón tại khách sạn ở Huế                       700.000 ₫ (~$27)     |         |
+| | [6] ≈ 8 giờ · Đón tại khách sạn ở Huế                       700.000 VND (~$27)   |         |
 | | [7] (4 chỗ) (7 chỗ)                                                              |         |
 | +----------------------------------------------------------------------------------+         |
 |                                                                                              |
 | [8] Câu tóm tắt web tự dựng, luôn có: "Tour riêng trong ngày từ Huế: ≈ 8 giờ, gồm Đại Nội,   |
-|     chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4    |
+|     chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 VND (~$27) cho cả xe, chọn xe 4  |
 |     chỗ hoặc 7 chỗ." Rồi đến đoạn giới thiệu bạn soạn ở admin, khi có                        |
 +----------------------------------------------------------------------------------------------+
 ```
@@ -451,12 +452,12 @@ USR-TRIP02 · Trang tour · desktop 1440 px, nội dung
 | [12] PRICES                                                                                  |
 | +----------------------------------+    +----------------------------------------------+     |
 | | [13] 4 chỗ                       |    | [15] Book this day trip                      |     |
-| | 700.000 ₫                        |    | [16] Ngày (không bắt buộc)  [dd/mm/yyyy]     |     |
+| | 700.000 VND                      |    | [16] Ngày (không bắt buộc)  [dd/mm/yyyy]     |     |
 | | (~$27)                           |    | [17] Lỗi: ngày đã qua                        |     |
 | | Hợp cho tối đa 3 khách           |    | [18] Số khách                    (-) 2 (+)   |     |
 | +----------------------------------+    | [19] Loại xe          (o 4 chỗ)  ( ) 7 chỗ   |     |
 | | [14] 7 chỗ                       |    |                                              |     |
-| | 800.000 ₫ (~$31)                 |    | [20] (     Message on WhatsApp     )         |     |
+| | 800.000 VND (~$31)               |    | [20] (     Message on WhatsApp     )         |     |
 | | Hợp cho tối đa 6 khách           |    +----------------------------------------------+     |
 | +----------------------------------+                                                         |
 | Price per car, not per person.                                                               |
@@ -475,7 +476,8 @@ USR-TRIP02 · Trang tour · desktop 1440 px, nội dung
 | | Huế City Tour - 4 Điểm   |    | Huế City Tour - 5 Điểm   |    | Tour DMZ từ Huế          | |
 | | Từ Huế · ≈ 8 giờ         |    | Từ Huế · ≈ 8 giờ         |    | Từ Huế · ≈ 10 giờ        | |
 | | 4 chỗ        7 chỗ       |    | 4 chỗ        7 chỗ       |    | 4 chỗ        7 chỗ       | |
-| | 850.000 ₫    950.000 ₫   |    | 1.000.000 ₫  1.100.000 ₫ |    | 1.750.000 ₫  1.950.000 ₫ | |
+| | 850.000      950.000     |    | 1.000.000    1.100.000   |    | 1.750.000    1.950.000   | |
+| | VND          VND         |    | VND          VND         |    | VND          VND         | |
 | +--------------------------+    +--------------------------+    +--------------------------+ |
 |                                                                                              |
 | +------------------------------------------------------------------------------------------+ |
@@ -495,7 +497,7 @@ USR-TRIP02 · Trang tour · mobile 390 px, màn hình đầu
 | +----------------------------------+ |
 | | [3] < All day trips              | |
 | | [4] Huế City Tour   [5] từ       | |
-| |     - 3 Điểm        700.000 ₫    | |
+| |     - 3 Điểm        700.000 VND  | |
 | |                     (~$27)       | |
 | | [6] ≈ 8 giờ                      | |
 | |     Đón tại khách sạn ở Huế      | |
@@ -520,9 +522,9 @@ USR-TRIP02 · Trang tour · mobile 390 px, nội dung
 | : [img] Lăng Tự Đức                  |
 | o 16:00 · Về khách sạn               |
 | [12] PRICES                          |
-| [13] 4 chỗ  700.000 ₫ (~$27)         |
+| [13] 4 chỗ  700.000 VND (~$27)       |
 |      Hợp cho tối đa 3 khách          |
-| [14] 7 chỗ  800.000 ₫ (~$31)         |
+| [14] 7 chỗ  800.000 VND (~$31)       |
 |      Hợp cho tối đa 6 khách          |
 |      Price per car, not per person.  |
 |      The price covers the car and    |
@@ -622,7 +624,7 @@ blocks:
       Khối đầu tiên dưới phần tên tour, cách [7] space-6, rộng tối đa 68ch, luôn hiện. Đứng đầu là câu tóm tắt web tự dựng: một
       thẻ p kiểu lead (18px/29px) màu ink, như USR-ROUT02.8. Chữ của câu là dòng "Câu tóm tắt đầu trang" ở bảng chuỗi cố định
       USR-TRIP02 trong mục SEO của SPEC; admin không có ô nhập cho câu này. Ví dụ ở vi: "Tour riêng trong ngày từ Huế: ≈ 8
-      giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 ₫ (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
+      giờ, gồm Đại Nội, chùa Thiên Mụ và lăng Khải Định. Giá cố định từ 700.000 VND (~$27) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ."
       Sau câu, cách space-4, là đoạn giới thiệu bạn soạn ở admin: body 16px/26px màu ink, nhiều đoạn thì mỗi đoạn một thẻ p
       cách space-4. Khối không nằm trong màn hình đầu trên điện thoại.
     behavior: >-
@@ -892,13 +894,15 @@ USR-TRIP03 · Thuê xe theo giờ · desktop 1440 px
 | | [8] Thẻ gói                          |    | 8 giờ · tối đa 100 km                |         |
 | | [9] 4 giờ · tối đa 50 km             |    | +----------------+                   |         |
 | | +----------------+ +---------------+ |    | | 4 chỗ          |                   |         |
-| | | [10] 4 chỗ     | | 7 chỗ         | |    | | 1.300.000 ₫    |                   |         |
-| | | 800.000 ₫      | | 1.000.000 ₫   | |    | | (~$50)         |                   |         |
+| | | [10] 4 chỗ     | | 7 chỗ         | |    | | 1.300.000      |                   |         |
+| | | 800.000        | | 1.000.000     | |    | | VND            |                   |         |
+| | | VND            | | VND           | |    | | (~$50)         |                   |         |
 | | | (~$31)         | | (~$38)        | |    | | Tối đa 3 khách |                   |         |
 | | | Tối đa 3 khách | | Tối đa 6 khách| |    | +----------------+                   |         |
 | | | [11] Vượt giờ  | | Vượt giờ      | |    +--------------------------------------+         |
-| | | 150.000 ₫      | | 200.000 ₫     | |                                                   |
-| | | Vượt km 8.000 ₫| | Vượt km 10.000| |                                                   |
+| | | 150.000 VND    | | 200.000 VND   | |                                                   |
+| | | Vượt km        | | Vượt km       | |                                                   |
+| | | 8.000 VND      | | 10.000 VND    | |                                                   |
 | | +----------------+ +---------------+ |                                                   |
 | +--------------------------------------+                                                   |
 | [12] Price per car, not per person.                                                          |
@@ -932,16 +936,22 @@ USR-TRIP03 · Thuê xe theo giờ · mobile 390 px
 | +----------------------------------+ |
 | | [8] Thẻ gói                      | |
 | | [9] 4 giờ · tối đa 50 km         | |
-| | [10] 4 chỗ   800.000 ₫ (~$31)    | |
+| | [10] 4 chỗ   800.000             | |
+| |              VND                 | |
+| |              (~$31)              | |
 | |      Tối đa 3 khách              | |
-| |      [11] Vượt giờ 150.000 ₫     | |
-| |      Vượt km 8.000 ₫             | |
+| |      [11] Vượt giờ 150.000 VND   | |
+| |      Vượt km 8.000 VND           | |
 | | ---------------------------------| |
-| |      7 chỗ   1.000.000 ₫ (~$38)  | |
+| |      7 chỗ   1.000.000           | |
+| |              VND                 | |
+| |              (~$38)              | |
 | |      Tối đa 6 khách              | |
 | +----------------------------------+ |
 | | 8 giờ · tối đa 100 km            | |
-| |      4 chỗ   1.300.000 ₫ (~$50)  | |
+| |      4 chỗ   1.300.000           | |
+| |              VND                 | |
+| |              (~$50)              | |
 | +----------------------------------+ |
 | [12] Price per car, not per person.  |
 | [14] Book a package                  |
@@ -1070,7 +1080,7 @@ blocks:
       có vạch. Giá vượt chỉ có khi loại xe có giá trọn gói (AC19).
     states:
       giá vượt km nhỏ: >-
-        USD của giá vượt km hiện hai chữ số thập phân khi dưới 10 đô, như "~$0.31", vì 8.000 ₫ một km chỉ khoảng 0,31 đô và làm tròn tới đô thành "~$0"; mọi giá khác như USR-ROUT01.11, tròn tới đô (Q4; bạn đồng ý ngày 2026-12-19). ba ghi quy tắc này vào spec.md (comment "Cần ba:" trên Epic); sa dựng nó trong plan, với cùng bộ ví dụ trong test.
+        USD của giá vượt km hiện hai chữ số thập phân khi dưới 10 đô, như "~$0.31", vì 8.000 VND một km chỉ khoảng 0,31 đô và làm tròn tới đô thành "~$0"; mọi giá khác như USR-ROUT01.11, tròn tới đô (Q4; bạn đồng ý ngày 2026-12-19). ba ghi quy tắc này vào spec.md (comment "Cần ba:" trên Epic); sa dựng nó trong plan, với cùng bộ ví dụ trong test.
     ac: [AC11]
   12:
     name: Ghi chú giá tính theo xe
