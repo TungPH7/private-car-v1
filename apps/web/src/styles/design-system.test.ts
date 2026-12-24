@@ -717,6 +717,8 @@ describe('routes.css (PCAR-140)', () => {
     expect(amount?.get('font-size')).toBe('var(--text-body)');
     expect(amount?.get('font-weight')).toBe('var(--weight-bold)');
     expect(amount?.get('line-height')).toBe('var(--leading-body-sm)');
+    // The digits of the font as before: its tabular ones have a slashed zero (AC24).
+    expect(amount?.get('font-variant-numeric')).toBe('normal');
     expect(declarationsOf('.ld-route-card__vnd')).toBeUndefined();
   });
 
@@ -799,6 +801,7 @@ describe('trips.css (PCAR-104)', () => {
     expect(amount?.get('font-size')).toBe('var(--text-h2-sm)');
     expect(amount?.get('line-height')).toBe('var(--leading-h2-sm)');
     expect(amount?.get('letter-spacing')).toBe('var(--tracking-h2-sm)');
+    expect(amount?.get('font-variant-numeric')).toBe('normal');
   });
 
   const CHOICE = '.ld-choice__option';

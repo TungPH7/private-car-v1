@@ -327,6 +327,7 @@
   .ld-package .ld-vnd__amount {
     color: var(--ink);
     font-size: var(--text-h2-sm);
+    font-variant-numeric: normal;
     line-height: var(--leading-h2-sm);
     letter-spacing: var(--tracking-h2-sm);
   }

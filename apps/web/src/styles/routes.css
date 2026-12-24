@@ -184,6 +184,7 @@
   .ld-route-card .ld-vnd__amount {
     font-size: var(--text-body);
     font-weight: var(--weight-bold);
+    font-variant-numeric: normal;
     line-height: var(--leading-body-sm);
   }
 

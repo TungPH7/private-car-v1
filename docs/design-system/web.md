@@ -528,7 +528,7 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Không nơi nào khác ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card` và `ld-package`.
 
 - `ld-vnd` mang cỡ của đơn vị, 13/18 600, và không đặt màu: chữ theo màu của thẻ, như `--on-blue` trên thẻ ảnh.
-- `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này: `.ld-route-card .ld-vnd__amount` 16/22 700, `.ld-package .ld-vnd__amount` kiểu h2-sm.
+- `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này: `.ld-route-card .ld-vnd__amount` 16/22 700, `.ld-package .ld-vnd__amount` kiểu h2-sm; cả hai giữ chữ số thường của font (`font-variant-numeric: normal`), như giá của hai thẻ này trước PCAR-140.
 - `ld-vnd__unit`: xuống dòng bằng `::before { content: '\A'; white-space: pre; }`. Không dùng `display: block`: Chromium và WebKit sẽ chép ra hai dòng.
 
 ```html
