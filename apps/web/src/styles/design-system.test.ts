@@ -639,6 +639,7 @@ describe('tokens of the redrawn route page (PCAR-140)', () => {
     ['--text-price', '1.0625rem', '1.0625rem'],
     ['--leading-price', '1.375rem', '1.375rem'],
     ['--step-num', '3rem', '3rem'],
+    ['--person-icon', '0.875rem', '0.875rem'],
     ['--journey-car', '1.875rem', '1.875rem'],
     ['--journey-end', '0.875rem', '0.875rem'],
   ])(

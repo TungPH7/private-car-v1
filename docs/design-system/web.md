@@ -247,6 +247,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của địa điểm trong `ld-timeline` |
 | `--eyebrow-dash` | 20px | Gạch accent trước `ld-eyebrow` |
 | `--step-num` | 48px | Vòng số của `ld-step` (PCAR-140) |
+| `--person-icon` | 14px | Mỗi người ở góc thẻ giá của trang tuyến (PCAR-140) |
 | `--journey-car` | 30px | Vòng xe trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--journey-end` | 14px | Vòng điểm đi và điểm đến trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--press-scale` | 0.97 | Nút co lại khi nhấn |
@@ -558,7 +559,8 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140): `--surface` vi
 
 ### Price card: `ld-price-card`, `ld-price-chip`
 
-- `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`).
+- `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`). Trang tour dùng thẻ này qua `PriceCards` (`apps/web/src/features/routes/components/price-cards.tsx`): từ 900px các thẻ xếp dọc trong cột 380px, form WhatsApp bên cạnh.
+- Trang tuyến dùng biến thể của thẻ (USR-ROUT02.10, .11 của PCAR-140), ở `RoutePrices` (`route-prices.tsx`, style trong CSS module cùng tên, PCAR-147): đệm `--space-6`, `--shadow-sm`; góc trên phải có một icon `user` cỡ `--person-icon` màu `--blue-text` cho mỗi khách, 3 hay 6, `aria-hidden`; giá kiểu h2-sm, kiểu h2 từ 900px; `ld-price-card__fits` dùng icon `user`. Mỗi thẻ rộng tối đa 380px, cách nhau `--space-6`: một cột dưới 600px, cạnh nhau từ 600px. Trên các thẻ, dưới H2, là chip "Price per car, not per person." (`ld-chip` với icon `car`, được xuống dòng); dưới các thẻ, chỉ từ 900px, là "Book by chat" và các nút `ld-chat`.
 - `ld-price-chip`: giá "từ" dưới tên tuyến, dưới 900px: viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
 
 ### Included and not included: `ld-checklist`

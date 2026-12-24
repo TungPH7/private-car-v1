@@ -12,11 +12,11 @@ import { Checklist } from '~/features/routes/components/checklist';
 import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
 import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
-import { PriceCards } from '~/features/routes/components/price-cards';
 import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
 import { RouteCard } from '~/features/routes/components/route-card';
 import { RouteHero } from '~/features/routes/components/route-hero';
 import { RouteJourney } from '~/features/routes/components/route-journey';
+import { RoutePrices } from '~/features/routes/components/route-prices';
 import { RouteSummary } from '~/features/routes/components/route-summary';
 import { getRoute, type RouteLookup } from '~/lib/routes/get-route';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -174,18 +174,13 @@ export default async function RoutePage({
           <RouteSummary route={route} vndPerUsd={vndPerUsd} />
         </div>
         {/* USR-ROUT02.9–.12 */}
-        <div className={styles.block}>
-          <PriceCards
-            title={tPage('pricesTitle', {
-              from: route.origin.name,
-              to: route.destination.name,
-            })}
-            note={tPage('priceNote')}
-            prices={route.prices}
-            vndPerUsd={vndPerUsd}
-            contactLinks={contactLinks}
-          />
-        </div>
+        <RoutePrices
+          origin={route.origin}
+          destination={route.destination}
+          prices={route.prices}
+          vndPerUsd={vndPerUsd}
+          contactLinks={contactLinks}
+        />
         {/* USR-ROUT02.13, .14 */}
         <Checklist className={styles.block} included={route.included} excluded={route.excluded} />
         {/* USR-ROUT02.15 */}

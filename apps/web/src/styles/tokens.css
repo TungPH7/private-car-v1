@@ -233,9 +233,10 @@
     --stop-photo: 6rem;
     --stop-photo-sm: 4.5rem;
     --eyebrow-dash: 1.25rem;
-    /* Sizes of Epic PCAR-140: the number circle of a step of the airport pickup; on the journey of the stops, the round
-       car and the ring of its start and its end. */
+    /* Sizes of Epic PCAR-140: the number circle of a step of the airport pickup; a passenger in the corner of a price
+       card; on the journey of the stops, the round car and the ring of its start and its end. */
     --step-num: 3rem;
+    --person-icon: 0.875rem;
     --journey-car: 1.875rem;
     --journey-end: 0.875rem;
     --press-scale: 0.97;
