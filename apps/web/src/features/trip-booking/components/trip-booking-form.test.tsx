@@ -401,6 +401,31 @@ describe('<TripBookingForm /> of the hourly packages', () => {
     expect(screen.getByRole('radio', { name: '7 seats' })).toBeChecked();
   });
 
+  it('AC12 keeps two packages of the same hours and km apart, with no duplicate key for React', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { user } = renderWithProviders(
+      formOf('en', 'Book a package', [
+        { subject: { kind: 'package', hours: 4, km: 50 }, vehicleTypes: ['seat-4', 'seat-7'] },
+        { subject: { kind: 'package', hours: 4, km: 50 }, vehicleTypes: ['seat-7'] },
+      ]),
+    );
+    const select = screen.getByRole('combobox', { name: 'Package' });
+    expect(
+      within(select)
+        .getAllByRole<HTMLOptionElement>('option')
+        .map(({ value, text }) => [value, text]),
+    ).toEqual([
+      ['0', '4 hours · up to 50 km'],
+      ['1', '4 hours · up to 50 km'],
+    ]);
+
+    await user.selectOptions(select, '1');
+
+    expect(select).toHaveValue('1');
+    expect(cars()).toEqual(['7 seats']);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
   it('AC12 writes the package chosen in the message', async () => {
     const { user } = renderPackages();
     await user.selectOptions(screen.getByRole('combobox'), '8 hours · up to 100 km');
