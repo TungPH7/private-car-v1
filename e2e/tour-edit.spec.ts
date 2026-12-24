@@ -60,9 +60,7 @@ async function openAdmin(browser: Browser): Promise<Page> {
     baseURL: adminUrl,
     viewport: { width: 1440, height: 900 },
   });
-  await context.addInitScript(
-    `localStorage.setItem('${LANGUAGE_KEY}', 'en');`,
-  );
+  await context.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'en');`);
   const page = await context.newPage();
   // The sign-in of the E2E of the admin, as the admin of where it runs. A dynamic import: apps/admin is an ES module
   // package and this folder is not, so a static import would be a require() of ESM.
@@ -260,9 +258,9 @@ test.describe("a tour added and edited in the admin, on the web @local", () => {
   test("AC15 a new 7-seat price shows on the card, in the price block and as the from price within 30 seconds", async ({
     page,
   }) => {
-    // Given the tour shows ₫900,000 on the web.
+    // Given the tour shows 900,000 VND on the web.
     await page.goto(TOUR_PAGE);
-    await expect(page.locator(".ld-price-chip")).toContainText("₫900,000");
+    await expect(page.locator(".ld-price-chip")).toContainText("900,000 VND");
     await openTour(admin, tourId);
 
     await admin
@@ -272,14 +270,19 @@ test.describe("a tour added and edited in the admin, on the web @local", () => {
 
     await expect(async () => {
       await page.goto(TOUR_PAGE);
-      await expect(page.locator(".ld-price-chip")).toContainText("₫950,000", {
-        timeout: 1000,
-      });
+      await expect(page.locator(".ld-price-chip")).toContainText(
+        "950,000 VND",
+        {
+          timeout: 1000,
+        },
+      );
       await expect(
         page.getByRole("region", { name: "Prices by car" }),
-      ).toContainText("₫950,000", { timeout: 1000 });
+      ).toContainText("950,000 VND", { timeout: 1000 });
       await page.goto(WEB_LIST);
-      await expect(tourCard(page)).toContainText("₫950,000", { timeout: 1000 });
+      await expect(tourCard(page)).toContainText("950,000 VND", {
+        timeout: 1000,
+      });
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
   });
 

@@ -28,9 +28,9 @@ import {
 /** A phone of 390 px, as in AC16. */
 const PHONE = { width: 390, height: 844 };
 
-/** The sentence of the example of AC16: Huế → Hội An of the seed, at the rate of 26,000 ₫. */
+/** The sentence of the example of AC16: Huế → Hội An of the seed, at the rate of 26,000 VND. */
 const HUE_TO_HOI_AN_SENTENCE =
-  'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car.';
+  'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4- or 7-seat car.';
 
 /** Text with the spaces of Intl as plain spaces. */
 function plain(text: string): string {
@@ -105,7 +105,7 @@ test.describe('the route page on the seed @local', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Hue to Hoi An private car');
-    expect(plain(await fromPrice(page).innerText())).toBe('from ₫1,200,000 (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND (~$46)');
     const duration = page.getByText('≈ 3 hours', { exact: true });
     const distance = page.getByText(/^120\skm$/);
     for (const part of [cover, h1, fromPrice(page), duration, distance]) {
@@ -152,7 +152,7 @@ test.describe('the route page on the seed @local', () => {
 
     const summary = page.getByRole('main').getByText(/^Private car from Da Nang to Hue:/);
     await expect(summary).toHaveText(
-      'Private car from Da Nang to Hue: ≈ 2 hours 30 minutes, 100 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4-seat car.',
+      'Private car from Da Nang to Hue: ≈ 2 hours 30 minutes, 100 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4-seat car.',
     );
     await expect(summary.locator('xpath=following-sibling::p')).toHaveCount(0);
   });
@@ -168,8 +168,8 @@ test.describe('the route page on the seed @local', () => {
         .getByRole('heading', { level: 2 }),
     ).toBeVisible();
     expect(await priceCards(page)).toEqual([
-      ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,500,000', '~$58', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
+      ['7 seats', '1,500,000 VND', '~$58', 'Fits up to 6 passengers'],
     ]);
     await expect(page.locator('.ld-price-card').getByText('~$46')).toHaveAttribute(
       'aria-label',
@@ -177,30 +177,30 @@ test.describe('the route page on the seed @local', () => {
     );
   });
 
-  test('AC17 AC24 a route with no 7-seat price has one card, and no 7-seat chip, "0 ₫" or "Contact"', async ({
+  test('AC17 AC24 a route with no 7-seat price has one card, and no 7-seat chip, "0 VND" or "Contact"', async ({
     page,
   }) => {
     await page.goto('/en/routes/da-nang-to-hue');
 
     expect(await priceCards(page)).toEqual([
-      ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
+      ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
     ]);
     // The top of the page and the prices; the cards of the other routes from Da Nang, at the end, have prices of their own.
     for (const part of [
       page.locator('.ld-sheet'),
       page.getByRole('region', { name: 'Prices: Da Nang to Hue', exact: true }),
     ]) {
-      await expect(part).not.toContainText(/7 seats|₫0|Contact/);
+      await expect(part).not.toContainText(/7 seats|(?<![\d.,])0\sVND|Contact/);
     }
   });
 
   test('AC24 the Vietnamese page writes its prices as Vietnamese does', async ({ page }) => {
     await page.goto('/vi/routes/hue-di-hoi-an');
 
-    expect(plain(await fromPrice(page).innerText())).toBe('từ 1.200.000 ₫ (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('từ 1.200.000 VND (~$46)');
     expect(await priceCards(page)).toEqual([
-      ['Xe 4 chỗ', '1.200.000 ₫', '~$46', 'Hợp cho tối đa 3 khách'],
-      ['Xe 7 chỗ', '1.500.000 ₫', '~$58', 'Hợp cho tối đa 6 khách'],
+      ['Xe 4 chỗ', '1.200.000 VND', '~$46', 'Hợp cho tối đa 3 khách'],
+      ['Xe 7 chỗ', '1.500.000 VND', '~$58', 'Hợp cho tối đa 6 khách'],
     ]);
   });
 
@@ -393,24 +393,24 @@ test.describe('AC22, AC24 and AC25 on a stub api @local', () => {
     await revalidateRoutes(page);
 
     await expectCards(page, `/en/routes/${SLUG}`, [
-      ['4 seats', '₫1,200,000', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,313,000', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', 'Fits up to 3 passengers'],
+      ['7 seats', '1,313,000 VND', 'Fits up to 6 passengers'],
     ]);
-    expect(plain(await fromPrice(page).innerText())).toBe('from ₫1,200,000');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND');
     await expect(page.getByRole('main')).not.toContainText('$');
   });
 
-  test('AC24 with the rate of 26,000 ₫, 1,200,000 ₫ is about $46 and 1,313,000 ₫ about $51', async ({
+  test('AC24 with the rate of 26,000 VND, 1,200,000 VND is about $46 and 1,313,000 VND about $51', async ({
     page,
   }) => {
     api?.setRouteMode({ kind: 'answer', bodyOf: routeDetail(26_000) });
     await revalidateRoutes(page);
 
     await expectCards(page, `/en/routes/${SLUG}`, [
-      ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,313,000', '~$51', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
+      ['7 seats', '1,313,000 VND', '~$51', 'Fits up to 6 passengers'],
     ]);
-    expect(plain(await fromPrice(page).innerText())).toBe('from ₫1,200,000 (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND (~$46)');
   });
 
   test('AC22 when the api stops answering, the route page answers 200 with the last page the web read', async ({
@@ -419,8 +419,8 @@ test.describe('AC22, AC24 and AC25 on a stub api @local', () => {
     api?.setRouteMode({ kind: 'answer', bodyOf: routeDetail(26_000) });
     await revalidateRoutes(page);
     await expectCards(page, `/en/routes/${SLUG}`, [
-      ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,313,000', '~$51', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
+      ['7 seats', '1,313,000 VND', '~$51', 'Fits up to 6 passengers'],
     ]);
 
     api?.setRouteMode({ kind: 'hang' });
@@ -431,8 +431,8 @@ test.describe('AC22, AC24 and AC25 on a stub api @local', () => {
       expect(response?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hue to Hoi An private car');
       expect(await priceCards(page)).toEqual([
-        ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
-        ['7 seats', '₫1,313,000', '~$51', 'Fits up to 6 passengers'],
+        ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
+        ['7 seats', '1,313,000 VND', '~$51', 'Fits up to 6 passengers'],
       ]);
     }
   });

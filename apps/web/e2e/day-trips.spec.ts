@@ -144,15 +144,15 @@ test.describe('the list of day trips on the seed @local', () => {
     await expect(cardList(page).getByText('Airport pickup')).toHaveCount(0);
   });
 
-  test('AC1 with the rate of 26,000 ₫, a card shows the price of each car in VND and about how much in USD', async ({
+  test('AC1 with the rate of 26,000 VND, a card shows the price of each car in VND and about how much in USD', async ({
     page,
   }) => {
     await page.goto('/en/day-trips');
 
     const hueCityTour = card(page, 'Hue City Tour – 3 Sites');
     expect(await priceColumns(hueCityTour)).toEqual([
-      ['4 seats', '₫700,000', '~$27'],
-      ['7 seats', '₫800,000', '~$31'],
+      ['4 seats', '700,000 VND', '~$27'],
+      ['7 seats', '800,000 VND', '~$31'],
     ]);
     await expect(hueCityTour.getByText('~$27')).toHaveAttribute(
       'aria-label',
@@ -161,19 +161,19 @@ test.describe('the list of day trips on the seed @local', () => {
 
     await page.goto('/vi/day-trips');
     expect(await priceColumns(card(page, 'Huế City Tour – 3 Điểm'))).toEqual([
-      ['Xe 4 chỗ', '700.000 ₫', '~$27'],
-      ['Xe 7 chỗ', '800.000 ₫', '~$31'],
+      ['Xe 4 chỗ', '700.000 VND', '~$27'],
+      ['Xe 7 chỗ', '800.000 VND', '~$31'],
     ]);
   });
 
-  test('AC1 a car with no price is not on the card: no empty column, "0 ₫" or "Contact"', async ({
+  test('AC1 a car with no price is not on the card: no empty column, "0 VND" or "Contact"', async ({
     page,
   }) => {
     await page.goto('/en/day-trips');
 
     const marbleMountains = card(page, 'Marble Mountains Tour from Da Nang');
-    expect(await priceColumns(marbleMountains)).toEqual([['4 seats', '₫600,000', '~$23']]);
-    await expect(marbleMountains).not.toContainText(/7 seats|₫0|Contact/);
+    expect(await priceColumns(marbleMountains)).toEqual([['4 seats', '600,000 VND', '~$23']]);
+    await expect(marbleMountains).not.toContainText(/7 seats|(?<![\d.,])0\sVND|Contact/);
   });
 
   test('AC1 a click anywhere on a card opens the page of its tour, by the slug of the language', async ({

@@ -147,36 +147,36 @@ test.describe('the route list on the seed @local', () => {
     ).toHaveAttribute('href', '/vi/routes/hue-di-hoi-an');
   });
 
-  test('AC24 with the rate of 26,000 ₫, a card shows ₫1,200,000 as English writes it, and ~$46', async ({
+  test('AC24 with the rate of 26,000 VND, a card shows 1,200,000 VND as English writes it, and ~$46', async ({
     page,
   }) => {
     await page.goto('/en/routes');
 
     const hueToHoiAn = card(page, 'Hue → Hoi An');
     expect(await priceColumns(hueToHoiAn)).toEqual([
-      ['4 seats', '₫1,200,000', '~$46'],
-      ['7 seats', '₫1,500,000', '~$58'],
+      ['4 seats', '1,200,000 VND', '~$46'],
+      ['7 seats', '1,500,000 VND', '~$58'],
     ]);
     await expect(hueToHoiAn.getByText('~$46')).toHaveAttribute('aria-label', 'about 46 US dollars');
   });
 
-  test('AC24 a card shows 1.200.000 ₫ as Vietnamese writes it', async ({ page }) => {
+  test('AC24 a card shows 1.200.000 VND as Vietnamese writes it', async ({ page }) => {
     await page.goto('/vi/routes');
 
     expect(await priceColumns(card(page, 'Huế → Hội An'))).toEqual([
-      ['Xe 4 chỗ', '1.200.000 ₫', '~$46'],
-      ['Xe 7 chỗ', '1.500.000 ₫', '~$58'],
+      ['Xe 4 chỗ', '1.200.000 VND', '~$46'],
+      ['Xe 7 chỗ', '1.500.000 VND', '~$58'],
     ]);
   });
 
-  test('AC24 a car with no price is not on the card: no empty column, "0 ₫" or "Contact"', async ({
+  test('AC24 a car with no price is not on the card: no empty column, "0 VND" or "Contact"', async ({
     page,
   }) => {
     await page.goto('/en/routes');
 
     const daNangToHue = card(page, 'Da Nang → Hue');
-    expect(await priceColumns(daNangToHue)).toEqual([['4 seats', '₫1,200,000', '~$46']]);
-    await expect(daNangToHue).not.toContainText(/7 seats|₫0|Contact/);
+    expect(await priceColumns(daNangToHue)).toEqual([['4 seats', '1,200,000 VND', '~$46']]);
+    await expect(daNangToHue).not.toContainText(/7 seats|(?<![\d.,])0\sVND|Contact/);
   });
 });
 
@@ -214,7 +214,7 @@ function stubRoute(
   };
 }
 
-/** The prices of AC24: 1,200,000 ₫ and 1,313,000 ₫, about 46 and 51 dollars at 26,000 ₫ (50.5 rounds up). */
+/** The prices of AC24: 1,200,000 VND and 1,313,000 VND, about 46 and 51 dollars at 26,000 VND (50.5 rounds up). */
 const AC24_PRICES = [
   { vehicleType: 'seat-4' as const, vnd: 1_200_000 },
   { vehicleType: 'seat-7' as const, vnd: 1_313_000 },
@@ -299,13 +299,13 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
     await expectCards(page, '/en/routes', ['Hue → Hoi An', 'Hoi An → Hue']);
 
     expect(await priceColumns(card(page, 'Hue → Hoi An'))).toEqual([
-      ['4 seats', '₫1,200,000'],
-      ['7 seats', '₫1,313,000'],
+      ['4 seats', '1,200,000 VND'],
+      ['7 seats', '1,313,000 VND'],
     ]);
     await expect(cardList(page)).not.toContainText('$');
   });
 
-  test('AC24 with the rate of 26,000 ₫, 1,200,000 ₫ is about $46 and 1,313,000 ₫ about $51', async ({
+  test('AC24 with the rate of 26,000 VND, 1,200,000 VND is about $46 and 1,313,000 VND about $51', async ({
     page,
   }) => {
     api?.setRouteListMode({ kind: 'answer', bodyOf: twoRoutes(26_000) });
@@ -320,13 +320,13 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
         { timeout: 30_000, intervals: [1_000] },
       )
       .toEqual([
-        ['4 seats', '₫1,200,000', '~$46'],
-        ['7 seats', '₫1,313,000', '~$51'],
+        ['4 seats', '1,200,000 VND', '~$46'],
+        ['7 seats', '1,313,000 VND', '~$51'],
       ]);
     await page.goto(`${WEB_URL}/vi/routes`);
     expect(await priceColumns(card(page, 'Hue → Hoi An'))).toEqual([
-      ['Xe 4 chỗ', '1.200.000 ₫', '~$46'],
-      ['Xe 7 chỗ', '1.313.000 ₫', '~$51'],
+      ['Xe 4 chỗ', '1.200.000 VND', '~$46'],
+      ['Xe 7 chỗ', '1.313.000 VND', '~$51'],
     ]);
   });
 

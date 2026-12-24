@@ -27,7 +27,7 @@ const SAVED_AT = /^Đã lưu lúc \d{2}:\d{2} · web cập nhật sau vài giây
 const INVALID = "Nhập một số nguyên từ 10.000 đến 100.000.";
 /** The rate of the seed of Development (R__seed_dev_routes.sql of the api), which the E2E of the web price at. */
 const SEED_RATE = "26.000";
-/** The route of the examples of AC24: 1,200,000 ₫ for 4 seats and 1,500,000 ₫ for 7 seats. */
+/** The route of the examples of AC24: 1,200,000 VND for 4 seats and 1,500,000 VND for 7 seats. */
 const ROUTE_NAME = "Hue → Hoi An";
 const ROUTE_PATH = "/en/routes/hue-to-hoi-an";
 
@@ -48,9 +48,7 @@ async function openExchangeRate(browser: Browser): Promise<Page> {
     baseURL: adminUrl,
     viewport: { width: 1440, height: 900 },
   });
-  await context.addInitScript(
-    `localStorage.setItem('${LANGUAGE_KEY}', 'vi');`,
-  );
+  await context.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'vi');`);
   const page = await context.newPage();
   // The sign-in of the E2E of the admin, as the admin of where it runs. A dynamic import: apps/admin is an ES module
   // package and this folder is not, so a static import would be a require() of ESM.
@@ -125,12 +123,12 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
   test("AC45 saving 25.000 shows the time of the save, and every USD price of the web follows it within 30 seconds", async ({
     page,
   }) => {
-    // Given the rate of the seed, as on the web: 1,200,000 ₫ is about 46 dollars.
+    // Given the rate of the seed, as on the web: 1,200,000 VND is about 46 dollars.
     await expect(rateField(admin)).toHaveValue(SEED_RATE);
     await page.goto("/en/routes");
     expect(await cardPrices(page)).toEqual([
-      ["4 seats", "₫1,200,000", "~$46"],
-      ["7 seats", "₫1,500,000", "~$58"],
+      ["4 seats", "1,200,000 VND", "~$46"],
+      ["7 seats", "1,500,000 VND", "~$58"],
     ]);
 
     await rateField(admin).fill("25000");
@@ -144,12 +142,12 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
     await expect(async () => {
       await page.goto("/en/routes");
       expect(await cardPrices(page)).toEqual([
-        ["4 seats", "₫1,200,000", "~$48"],
-        ["7 seats", "₫1,500,000", "~$60"],
+        ["4 seats", "1,200,000 VND", "~$48"],
+        ["7 seats", "1,500,000 VND", "~$60"],
       ]);
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await page.goto(ROUTE_PATH);
-    expect(await fromPrice(page)).toBe("from ₫1,200,000 (~$48)");
+    expect(await fromPrice(page)).toBe("from 1,200,000 VND (~$48)");
   });
 
   test("AC45 saving an empty field leaves only VND prices on the web within 30 seconds", async ({
@@ -167,12 +165,12 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
     await expect(async () => {
       await page.goto("/en/routes");
       expect(await cardPrices(page)).toEqual([
-        ["4 seats", "₫1,200,000"],
-        ["7 seats", "₫1,500,000"],
+        ["4 seats", "1,200,000 VND"],
+        ["7 seats", "1,500,000 VND"],
       ]);
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await page.goto(ROUTE_PATH);
-    expect(await fromPrice(page)).toBe("from ₫1,200,000");
+    expect(await fromPrice(page)).toBe("from 1,200,000 VND");
     await expect(page.getByText(/~\$/)).toHaveCount(0);
   });
 
@@ -197,8 +195,8 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
       await expect(rateField(admin)).toHaveValue(SEED_RATE);
       await page.goto("/en/routes");
       expect(await cardPrices(page)).toEqual([
-        ["4 seats", "₫1,200,000", "~$46"],
-        ["7 seats", "₫1,500,000", "~$58"],
+        ["4 seats", "1,200,000 VND", "~$46"],
+        ["7 seats", "1,500,000 VND", "~$58"],
       ]);
     });
   }

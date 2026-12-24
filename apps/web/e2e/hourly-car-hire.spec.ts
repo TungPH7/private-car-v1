@@ -14,7 +14,7 @@ import { isGoogle } from './support/google';
 // device is the same form in day-trip-booking.spec.ts.
 //
 // The tests are tagged @local: they need an api with the data of the dev profile (PCAR-110), with WhatsApp 15555550100:
-// 4 hours and 50 km with every price, then 8 hours and 100 km with a 4-seat price only, at 26,000 ₫ for 1 USD.
+// 4 hours and 50 km with every price, then 8 hours and 100 km with a 4-seat price only, at 26,000 VND for 1 USD.
 
 const PATH = '/hourly-car-hire';
 const WHATSAPP_URL = 'https://wa.me/15555550100';
@@ -63,25 +63,25 @@ const SEED_EN = [
     cars: [
       [
         '4 seats',
-        '₫800,000',
+        '800,000 VND',
         '~$31',
         'Fits up to 3 passengers',
-        'Extra hour ₫150,000 (~$6)',
-        'Extra km ₫8,000 (~$0.31)',
+        'Extra hour 150,000 VND (~$6)',
+        'Extra km 8,000 VND (~$0.31)',
       ],
       [
         '7 seats',
-        '₫1,000,000',
+        '1,000,000 VND',
         '~$38',
         'Fits up to 6 passengers',
-        'Extra hour ₫200,000 (~$8)',
-        'Extra km ₫10,000 (~$0.38)',
+        'Extra hour 200,000 VND (~$8)',
+        'Extra km 10,000 VND (~$0.38)',
       ],
     ],
   },
   {
     name: '8 hours · up to 100 km',
-    cars: [['4 seats', '₫1,300,000', '~$50', 'Fits up to 3 passengers']],
+    cars: [['4 seats', '1,300,000 VND', '~$50', 'Fits up to 3 passengers']],
   },
 ];
 
@@ -91,25 +91,25 @@ const SEED_VI = [
     cars: [
       [
         'Xe 4 chỗ',
-        '800.000 ₫',
+        '800.000 VND',
         '~$31',
         'Hợp cho tối đa 3 khách',
-        'Mỗi giờ vượt 150.000 ₫ (~$6)',
-        'Mỗi km vượt 8.000 ₫ (~$0,31)',
+        'Mỗi giờ vượt 150.000 VND (~$6)',
+        'Mỗi km vượt 8.000 VND (~$0,31)',
       ],
       [
         'Xe 7 chỗ',
-        '1.000.000 ₫',
+        '1.000.000 VND',
         '~$38',
         'Hợp cho tối đa 6 khách',
-        'Mỗi giờ vượt 200.000 ₫ (~$8)',
-        'Mỗi km vượt 10.000 ₫ (~$0,38)',
+        'Mỗi giờ vượt 200.000 VND (~$8)',
+        'Mỗi km vượt 10.000 VND (~$0,38)',
       ],
     ],
   },
   {
     name: '8 giờ · tối đa 100 km',
-    cars: [['Xe 4 chỗ', '1.300.000 ₫', '~$50', 'Hợp cho tối đa 3 khách']],
+    cars: [['Xe 4 chỗ', '1.300.000 VND', '~$50', 'Hợp cho tối đa 3 khách']],
   },
 ];
 

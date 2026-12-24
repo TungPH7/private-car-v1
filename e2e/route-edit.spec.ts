@@ -73,9 +73,7 @@ async function openAdmin(browser: Browser): Promise<Page> {
     baseURL: adminUrl,
     viewport: { width: 1440, height: 900 },
   });
-  await context.addInitScript(
-    `localStorage.setItem('${LANGUAGE_KEY}', 'en');`,
-  );
+  await context.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'en');`);
   const page = await context.newPage();
   // The sign-in of the E2E of the admin, as the admin of where it runs. A dynamic import: apps/admin is an ES module
   // package and this folder is not, so a static import would be a require() of ESM.
@@ -99,9 +97,7 @@ async function saveForm(admin: Page): Promise<void> {
 async function addDestination(admin: Page): Promise<void> {
   await admin.goto("/places/new");
   for (const language of LANGUAGE_TABS) {
-    await admin
-      .getByRole("tab", { name: new RegExp(`^${language}`) })
-      .click();
+    await admin.getByRole("tab", { name: new RegExp(`^${language}`) }).click();
     await panel(admin)
       .getByRole("textbox", { name: "Place name" })
       .fill(DESTINATION);
@@ -124,7 +120,9 @@ async function publish(
   translation: { slug: string; name: string },
 ): Promise<void> {
   await panel(admin).getByRole("button", { name: "Published" }).click();
-  await panel(admin).getByRole("textbox", { name: "Slug" }).fill(translation.slug);
+  await panel(admin)
+    .getByRole("textbox", { name: "Slug" })
+    .fill(translation.slug);
   await panel(admin)
     .getByRole("textbox", { name: "Route name (the H1 of the page)" })
     .fill(translation.name);
@@ -278,9 +276,9 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await page.goto("/en/routes");
     await expect(routeCard(page)).toHaveCount(1);
-    await expect(
-      routeCard(page).getByRole("heading", { level: 2 }),
-    ).toHaveText(`${ORIGIN} → ${DESTINATION}`);
+    await expect(routeCard(page).getByRole("heading", { level: 2 })).toHaveText(
+      `${ORIGIN} → ${DESTINATION}`,
+    );
     await page.goto("/en");
     await expect(
       popularRoutes(page).getByRole("link", {
@@ -293,9 +291,9 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
   test("AC42 a new 7-seat price shows on the card, in the price block and as the from price within 30 seconds", async ({
     page,
   }) => {
-    // Given the route shows ₫400,000 on the web.
+    // Given the route shows 400,000 VND on the web.
     await page.goto(ROUTE_PAGE);
-    await expect(page.locator(".ld-price-chip")).toContainText("₫400,000");
+    await expect(page.locator(".ld-price-chip")).toContainText("400,000 VND");
     await openRoute(admin, routeId);
 
     await admin
@@ -305,17 +303,20 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
 
     await expect(async () => {
       await page.goto(ROUTE_PAGE);
-      await expect(page.locator(".ld-price-chip")).toContainText("₫450,000", {
-        timeout: 1000,
-      });
+      await expect(page.locator(".ld-price-chip")).toContainText(
+        "450,000 VND",
+        {
+          timeout: 1000,
+        },
+      );
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await expect(
       page.getByRole("region", {
         name: `Prices: ${ORIGIN} to ${DESTINATION}`,
       }),
-    ).toContainText("₫450,000");
+    ).toContainText("450,000 VND");
     await page.goto("/en/routes");
-    await expect(routeCard(page)).toContainText("₫450,000");
+    await expect(routeCard(page)).toContainText("450,000 VND");
   });
 
   test("AC43 hiding the route takes it off the web within 30 seconds, and showing it again brings it back at the same URL", async ({

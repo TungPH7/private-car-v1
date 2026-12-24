@@ -12,7 +12,7 @@ import { test } from './support/fixtures';
 //
 // Tagged @local: they need an api with the data of the dev profile (PCAR-61), which the apps this machine starts have.
 // In the seed, Hội An → Huế is published in en, ko and fr only (a draft in zh, none in vi or ja), with a cover and the
-// prices 1,300,000 ₫ and 1,600,000 ₫; Đà Nẵng → Huế has no cover and only the price of a 4-seat car; Đà Nẵng → Hội An is
+// prices 1,300,000 VND and 1,600,000 VND; Đà Nẵng → Huế has no cover and only the price of a 4-seat car; Đà Nẵng → Hội An is
 // published in the six languages, and its old en slug danang-to-hoi-an leads to it.
 
 type Attributes = Record<string, string>;
@@ -393,7 +393,7 @@ test.describe('the SEO of a route page on the seed @local', () => {
     expect(nodeOf(graphOf(html), 'Product')?.offers).toEqual([
       expect.objectContaining({ name: '4-seat car', price: '1200000', priceCurrency: 'VND' }),
     ]);
-    expect(html).toContain('₫1,200,000');
+    expect(html).toContain('1,200,000\u00a0VND');
   });
 
   test('AC26 the cover has the alt of the SEO section, every image has a width and a height, and only the cover has fetchpriority high', async ({

@@ -25,9 +25,9 @@ import {
 /** A phone of 390 px, as in AC4. */
 const PHONE = { width: 390, height: 844 };
 
-/** The sentence of the SEO section of the SPEC for Hue City Tour – 3 Sites, at the rate of 26,000 ₫ of the seed. */
+/** The sentence of the SEO section of the SPEC for Hue City Tour – 3 Sites, at the rate of 26,000 VND of the seed. */
 const HUE_CITY_TOUR_SENTENCE =
-  'Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from ₫700,000 (~$27) per car, in a 4- or 7-seat car.';
+  'Private day trip from Hue: ≈ 8 hours, including Imperial City, Thien Mu Pagoda and Khai Dinh Tomb. Fixed price from 700,000 VND (~$27) per car, in a 4- or 7-seat car.';
 
 const PRICE_NOTE =
   'Price per car, not per person. The price covers the car and driver; entrance tickets and a tour guide are not included.';
@@ -91,7 +91,7 @@ test.describe('the page of a tour on the seed @local', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Hue City Tour – 3 Sites');
-    expect(plain(await fromPrice(page).innerText())).toBe('from ₫700,000 (~$27)');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 700,000 VND (~$27)');
     const duration = page.getByText('≈ 8 hours', { exact: true });
     const pickup = page.getByText('Hotel pickup in Hue', { exact: true });
     for (const part of [cover, h1, fromPrice(page), duration, pickup]) {
@@ -106,10 +106,10 @@ test.describe('the page of a tour on the seed @local', () => {
     await page.goto('/vi/day-trips/hue-city-tour-3-diem');
 
     await expect(page.getByText('Đón tại khách sạn ở Huế', { exact: true })).toBeVisible();
-    expect(plain(await fromPrice(page).innerText())).toBe('từ 700.000 ₫ (~$27)');
+    expect(plain(await fromPrice(page).innerText())).toBe('từ 700.000 VND (~$27)');
     expect(await priceCards(page)).toEqual([
-      ['Xe 4 chỗ', '700.000 ₫', '~$27', 'Hợp cho tối đa 3 khách'],
-      ['Xe 7 chỗ', '800.000 ₫', '~$31', 'Hợp cho tối đa 6 khách'],
+      ['Xe 4 chỗ', '700.000 VND', '~$27', 'Hợp cho tối đa 3 khách'],
+      ['Xe 7 chỗ', '800.000 VND', '~$31', 'Hợp cho tối đa 6 khách'],
     ]);
   });
 
@@ -134,8 +134,8 @@ test.describe('the page of a tour on the seed @local', () => {
     await page.goto('/en/day-trips/hue-city-tour-3-sites');
 
     expect(await priceCards(page)).toEqual([
-      ['4 seats', '₫700,000', '~$27', 'Fits up to 3 passengers'],
-      ['7 seats', '₫800,000', '~$31', 'Fits up to 6 passengers'],
+      ['4 seats', '700,000 VND', '~$27', 'Fits up to 3 passengers'],
+      ['7 seats', '800,000 VND', '~$31', 'Fits up to 6 passengers'],
     ]);
     await expect(section(page, 'Prices by car').getByText(PRICE_NOTE)).toBeVisible();
   });
@@ -149,7 +149,7 @@ test.describe('the page of a tour on the seed @local', () => {
     expect(cards).toHaveLength(1);
     expect(cards[0]?.[0]).toBe('4 seats');
     await expect(page.getByRole('main').getByText(/in a 4-seat car\.$/)).toBeVisible();
-    await expect(page.getByRole('main')).not.toContainText(/7 seats|7-seat|₫0/);
+    await expect(page.getByRole('main')).not.toContainText(/7 seats|7-seat|(?<![\d.,])0\sVND/);
   });
 
   test('AC4 what the price includes and does not are two lists, in the order of the admin, each line with its mark', async ({
@@ -183,7 +183,7 @@ test.describe('the page of a tour on the seed @local', () => {
       'Itinerary</h2>',
       'Thien Mu Pagoda</h3>',
       'Prices by car</h2>',
-      '₫800,000',
+      '800,000 VND',
       PRICE_NOTE,
       'ld-checklist__list--excluded',
     ].map((text) => html.indexOf(text));
@@ -437,7 +437,7 @@ test.describe('AC5 and NFR3 on a stub api @local', () => {
     await page.goto(URL_OF_TOUR);
 
     await expect(page.getByRole('main').getByText(/^Tour riêng trong ngày/)).toHaveText(
-      'Tour riêng trong ngày từ Huế: ≈ 4 giờ 30 phút, gồm Đại Nội và Lăng Tự Đức. Giá cố định từ 800.000 ₫ cho cả xe, chọn xe 7 chỗ.',
+      'Tour riêng trong ngày từ Huế: ≈ 4 giờ 30 phút, gồm Đại Nội và Lăng Tự Đức. Giá cố định từ 800.000 VND cho cả xe, chọn xe 7 chỗ.',
     );
     await expect(page.getByRole('main')).not.toContainText('$');
   });
