@@ -167,6 +167,8 @@ describe('tokens.css', () => {
         ['--blue-strong', '--blue-tint'],
         ['--accent-text', '--accent-tint'],
         ['--accent-text', '--surface'],
+        // "Stop 1 of 3" on the band of the stops (USR-ROUT02.16 of PCAR-140)
+        ['--accent-text', '--bg-alt'],
       ];
       // blue-bright is only for text of 24px and more, which WCAG counts as large text.
       const largeText: [string, string][] = [['--blue-bright', '--bg']];
@@ -623,6 +625,40 @@ describe('routes.css (PCAR-52)', () => {
         block.path.at(-1) === '.ld-route-card:hover .ld-route-card__media',
     );
     expect(reduced?.declarations.get('transform')).toBe('none');
+  });
+});
+
+// Epic PCAR-140 (PCAR-141): the tokens of the redrawn route page (USR-ROUT02), from the Design System section of
+// docs/specs/PCAR-140/design.md.
+describe('tokens of the redrawn route page (PCAR-140)', () => {
+  it.each<[string, string, string]>([
+    ['--sky', '#00a0f0', '#38bdf8'],
+    ['--text-h3', '1.375rem', '1.375rem'],
+    ['--leading-h3', '1.75rem', '1.75rem'],
+    ['--tracking-h3', '-0.015em', '-0.015em'],
+    ['--text-price', '1.0625rem', '1.0625rem'],
+    ['--leading-price', '1.375rem', '1.375rem'],
+    ['--step-num', '3rem', '3rem'],
+    ['--journey-car', '1.875rem', '1.875rem'],
+    ['--journey-end', '0.875rem', '0.875rem'],
+  ])(
+    'declares %s: %s in light mode, %s in dark mode, the same in both holiday themes',
+    (name, light, dark) => {
+      for (const holiday of ['default', 'christmas'] as const) {
+        expect(tokensOf('light', holiday).get(name)).toBe(light);
+        expect(tokensOf('dark', holiday).get(name)).toBe(dark);
+      }
+    },
+  );
+
+  it('gives an h3 no negative letter spacing and taller lines in Korean, Japanese and Chinese, as every heading', () => {
+    const languages = parseCssBlocks(baseCss).find((block) =>
+      block.declarations.has('--tracking-h2-sm'),
+    );
+
+    expect(languages?.path.at(-1)).toBe(':where(:lang(ko), :lang(ja), :lang(zh))');
+    expect(languages?.declarations.get('--tracking-h3')).toBe('0');
+    expect(languages?.declarations.get('--leading-h3')).toBe('1.55');
   });
 });
 

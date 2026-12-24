@@ -1,6 +1,6 @@
 # Design system của web: Lantern Drivers Web
 
-Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107), và của [docs/specs/PCAR-140/design.md](../specs/PCAR-140/design.md) cho trang tuyến vẽ lại và giá "VND" (PCAR-141); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
 
 ## Files
 
@@ -11,7 +11,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
-| `apps/web/src/components/icon.tsx` | 16 icon của Epic tuyến và giá (mục Icons). |
+| `apps/web/src/components/icon.tsx` | Icon dùng chung (mục Icons). |
 | `apps/web/src/components/media-image.tsx` | Ảnh của api qua `next/image`, và ảnh giữ chỗ `ld-photo` khi chưa có ảnh (mục Image of the api, PCAR-62). |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
@@ -97,6 +97,7 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 | `--blue-strong` | #0055c4 | #8cc0ff | Chữ của chip |
 | `--blue-tint` | #e6f0ff | #15294a | Nền chip, ghost khi rê chuột |
 | `--blue-bright` | #0070f8 | #4d9cff | Chỉ cho chữ từ 24px, như "Central Vietnam" |
+| `--sky` | #00a0f0 | #38bdf8 | Nét đứt giữa các bước của `ld-step` (PCAR-140); chỉ trang trí, không cho chữ |
 | `--accent` | #ff7a1a | #ff8a3d | Gạch chân chữ nhấn, ngôi sao; không đặt chữ lên accent |
 | `--accent-text` | #c2410c | #ffa766 | Chữ màu accent |
 | `--accent-tint` | #fff3e8 | #3a2416 | Nền nhạt màu accent |
@@ -135,7 +136,7 @@ Chấm màu của app chat, giống nhau ở sáng và tối; logo chính thức
 
 Kính lỏng ở chế độ sáng lấy đúng prototype thanh tìm chuyến của PCAR-8. Ở chế độ tối, ux đề xuất và bạn đồng ý ngày 2026-12-12 (Q6 của design.md PCAR-52), trừ `--glass-liquid`: đề xuất là #121c2e99 (60%), nhưng ở đó chữ `--ink` của ô đang rê chuột chỉ còn 4.0:1 trên các mốc sáng của ảnh hero (#b5e0ff, #e6d5b0), dưới 4.5:1 của NFR24. Nên kính tối đục bằng `--glass` tối (#121c2eb8, 72%): ô thường ≥ 7.1:1, ô đang rê chuột ≥ 5.4:1 trên ảnh hero, và ≥ 4.7:1 kể cả trên nền trắng của một ảnh thật sau này. Bạn vẫn nhìn thanh ở chế độ tối trên Development trước khi lên Production.
 
-Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint` và `--surface`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn. Thêm hai nhóm của PCAR-52: `--ink` trên `--glass-liquid`, lúc thường và lúc rê chuột (`--liquid-sheen` phủ thêm), phủ trên từng mốc màu của `--photo-sea`, trên `--bg` (chỗ ảnh mờ hết) và trên nền trắng, ≥ 4.5:1; `--on-blue` trên các mốc 0% và 40% của `--photo-shade` phủ ảnh trắng ≥ 4.5:1 (11.1:1 và 7.0:1).
+Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint`, `--surface` và, từ PCAR-140, `--bg-alt`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn. Thêm hai nhóm của PCAR-52: `--ink` trên `--glass-liquid`, lúc thường và lúc rê chuột (`--liquid-sheen` phủ thêm), phủ trên từng mốc màu của `--photo-sea`, trên `--bg` (chỗ ảnh mờ hết) và trên nền trắng, ≥ 4.5:1; `--on-blue` trên các mốc 0% và 40% của `--photo-shade` phủ ảnh trắng ≥ 4.5:1 (11.1:1 và 7.0:1).
 
 ### Type
 
@@ -153,6 +154,7 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | display-sm | `--text-display-sm` 36px | `--leading-display-sm` 40px | `--tracking-display-sm` -0.02em | 800 | H1 của hero dưới 900px |
 | h2 | `--text-h2` 32px | `--leading-h2` 38px | `--tracking-h2` -0.02em | 800 | H1 của USR-ERR01 |
 | h2-sm | `--text-h2-sm` 26px | `--leading-h2-sm` 32px | `--tracking-h2-sm` -0.015em | 800 | Như h2, dưới 600px |
+| h3 | `--text-h3` 22px | `--leading-h3` 28px | `--tracking-h3` -0.015em | 700 | Tên điểm dừng ở trang tuyến từ 900px, dưới đó là card-title (PCAR-140) |
 | lead | `--text-lead` 18px | `--leading-lead` 29px | | 400 | Đoạn mô tả của hero |
 | body | `--text-body` 16px | `--leading-body` 26px | | 400 | Nội dung, mặc định của `body` |
 | body-sm | `--text-body-sm` 14px | `--leading-body-sm` 22px | | 400 | Chữ nhỏ, nút sm, chip |
@@ -160,11 +162,12 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | eyebrow | `--text-eyebrow` 13px | `--leading-eyebrow` 18px | `--tracking-eyebrow` .08em | 700 | Nhãn viết hoa như "Error 404" |
 | caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
 | card-title | `--text-card-title` 18px | `--leading-card-title` 24px | | 800 | Tên tuyến trên thẻ tuyến; 700 cho các tiêu đề H3 của trang tuyến (PCAR-52) |
+| price | `--text-price` 17px | `--leading-price` 22px | | 800 | Số của giá ở `ld-vnd`, số thứ tự của `ld-step` (PCAR-140) |
 | menu-link | `--text-menu-link` 17px | `--leading-label` 20px | | 600 | Dòng của menu chính trong menu mobile, USR-HOME01.30 (PCAR-52) |
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
 | wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 
-Ở tiếng Hàn, Nhật, Trung (`base.css`), dòng của display, display-sm, h2 và h2-sm là 1.55 lần cỡ chữ, của lead, body và body-sm là 1.75. Chữ của các ngôn ngữ này chiếm trọn chiều cao của em, nên với dòng 60px cho chữ 56px thì gạch chân của cụm nhấn chạm đỉnh chữ dòng dưới (QA của PCAR-23).
+Ở tiếng Hàn, Nhật, Trung (`base.css`), dòng của display, display-sm, h2, h2-sm và h3 là 1.55 lần cỡ chữ, của lead, body và body-sm là 1.75. Chữ của các ngôn ngữ này chiếm trọn chiều cao của em, nên với dòng 60px cho chữ 56px thì gạch chân của cụm nhấn chạm đỉnh chữ dòng dưới (QA của PCAR-23).
 
 ### Spacing and layout
 
@@ -243,6 +246,9 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--timeline-dot` | 12px | Chấm và vòng của `ld-timeline` |
 | `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của điểm dừng |
 | `--eyebrow-dash` | 20px | Gạch accent trước `ld-eyebrow` |
+| `--step-num` | 48px | Vòng số của `ld-step` (PCAR-140) |
+| `--journey-car` | 30px | Vòng xe trên hành trình điểm dừng của trang tuyến (PCAR-140) |
+| `--journey-end` | 14px | Vòng điểm đi và điểm đến trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--press-scale` | 0.97 | Nút co lại khi nhấn |
 | `--disabled-opacity` | 0.45 | Nút bị khóa |
 
@@ -448,7 +454,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm icon ghim (PCAR-70) và bong bóng chat (PCAR-76), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76) và một người (PCAR-141), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -469,6 +475,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `alert` | `AlertIcon` | `ld-search__error` |
 | `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
 | `chat` | `ChatIcon` | "Chat with us" (USR-HOME01.6), nút chat của footer, nút "Message on WhatsApp" (USR-HOME01.29); logo chính thức của app chat ở Epic 8 thay nó ở chỗ này |
+| `user` | `UserIcon` | Một người: số chỗ ở góc thẻ giá và "Fits up to …" của trang tuyến (USR-ROUT02.10, .11 của PCAR-140) |
 
 Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh nhắn tin (USR-HOME01.22–.29) dùng icon này. Bong bóng chat ở `icon.tsx` từ PCAR-76, vì nút của thanh nhắn tin dùng chung với nút "Chat with us".
 
