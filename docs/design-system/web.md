@@ -507,7 +507,7 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 - `ld-route-card__body`: khối chữ, đệm `--space-4`. `::before` của nó là lớp `--photo-shade`, từ đáy thẻ, cao 250% khối chữ: đỉnh chữ luôn ở mốc 40% của lớp hay thấp hơn, nơi chữ trắng ≥ 7:1 kể cả trên ảnh trắng (NFR24 của PCAR-52), dù thẻ to nhỏ hay tên dài.
 - `ld-route-card__title` (`--text-card-title`, 800, tối đa hai dòng rồi "…") chứa `ld-route-card__link`; `::after` của link phủ cả thẻ, nên cả thẻ là một link, một tab stop, và `--focus-ring` vẽ quanh thẻ.
 - `ld-route-card__meta`: thời gian và quãng đường, caption.
-- `ld-route-card__prices`: `dl` hai cột cách `--space-4`, trên vạch `--on-blue` 30% (`color-mix`). Mỗi `ld-route-card__price` có `ld-route-card__seats` (dt, 13/18 600), `ld-route-card__vnd` (dd, 16/22 700) và `ld-route-card__usd` (dd, 13/18).
+- `ld-route-card__prices`: `dl` hai cột cách `--space-4`, trên vạch `--on-blue` 30% (`color-mix`). Mỗi `ld-route-card__price` có `ld-route-card__seats` (dt, 13/18 600), `ld-vnd` (dd, mục Price with "VND" under it; số đặt lại 16/22 700, mọi chữ `--on-blue`) và `ld-route-card__usd` (dd, 13/18).
 
 ```html
 <article class="ld-route-card">
@@ -517,7 +517,7 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
     <h2 class="ld-route-card__title"><a class="ld-route-card__link" href="/en/routes/hue-to-hoi-an">Hue → Hoi An</a></h2>
     <p class="ld-route-card__meta">≈ 3 hours · 120 km</p>
     <dl class="ld-route-card__prices">
-      <div class="ld-route-card__price"><dt class="ld-route-card__seats">4 seats</dt><dd class="ld-route-card__vnd">₫1,200,000</dd><dd class="ld-route-card__usd" aria-label="about 46 US dollars">~$46</dd></div>
+      <div class="ld-route-card__price"><dt class="ld-route-card__seats">4 seats</dt><dd class="ld-vnd"><span class="ld-vnd__amount">1,200,000</span>&nbsp;<span class="ld-vnd__unit">VND</span></dd><dd class="ld-route-card__usd" aria-label="about 46 US dollars">~$46</dd></div>
     </dl>
   </div>
 </article>
@@ -525,10 +525,10 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 
 ### Price with "VND" under it: `ld-vnd`
 
-Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`.
+Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Không nơi nào khác ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card` và `ld-package`.
 
 - `ld-vnd` mang cỡ của đơn vị, 13/18 600, và không đặt màu: chữ theo màu của thẻ, như `--on-blue` trên thẻ ảnh.
-- `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này, như `.ld-package .ld-vnd__amount`.
+- `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này: `.ld-route-card .ld-vnd__amount` 16/22 700, `.ld-package .ld-vnd__amount` kiểu h2-sm; cả hai giữ chữ số thường của font (`font-variant-numeric: normal`), như giá của hai thẻ này trước PCAR-140.
 - `ld-vnd__unit`: xuống dòng bằng `::before { content: '\A'; white-space: pre; }`. Không dùng `display: block`: Chromium và WebKit sẽ chép ra hai dòng.
 
 ```html
@@ -697,7 +697,7 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
 
 - `ld-package__title`: H3 18/24 700 `--ink`, icon `clock` `--icon-sm` ở đầu.
 - `ld-package__cars`: `dl`, mỗi loại xe có giá một `ld-package__car` (`div`). Dưới 600px một cột, các xe ngăn bằng vạch `--line`; từ 600px hai cột đều nhau, mỗi xe trong một ô viền `--line` bo `--radius-md` đệm `--space-4`, nên gói chỉ có xe 4 chỗ giữ cỡ một cột bên trái.
-- Giá của mỗi xe dùng lại các phần của `ld-price-card` (mục Price card): `ld-price-card__head` (`dt`), `ld-price-card__vnd`, `ld-price-card__usd`, `ld-price-card__fits` (`dd`).
+- Giá của mỗi xe dùng lại các phần của `ld-price-card` (mục Price card): `ld-price-card__head` (`dt`), `ld-price-card__usd`, `ld-price-card__fits` (`dd`). Giá VND là `ld-vnd` (mục Price with "VND" under it): số giữ kiểu h2-sm `--ink`, "VND" ở dòng riêng `--ink-faint`.
 - `ld-package__extras` (`dd`): giá vượt giờ và vượt km, trên vạch `--line`; mỗi `ld-package__extra` một dòng body-sm, nhãn `--ink-muted` và `ld-package__extra-value` `--ink` 600. Không có giá vượt nào thì không render nó.
 
 ```html
@@ -706,11 +706,11 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
   <dl class="ld-package__cars">
     <div class="ld-package__car">
       <dt class="ld-price-card__head"><svg aria-hidden="true">…</svg>4 seats</dt>
-      <dd class="ld-price-card__vnd">₫800,000</dd>
+      <dd class="ld-vnd"><span class="ld-vnd__amount">800,000</span>&nbsp;<span class="ld-vnd__unit">VND</span></dd>
       <dd class="ld-price-card__usd" aria-label="about 31 US dollars">~$31</dd>
       <dd class="ld-price-card__fits"><svg aria-hidden="true">…</svg>Fits up to 3 passengers</dd>
       <dd class="ld-package__extras">
-        <p class="ld-package__extra"><span>Extra hour</span><span class="ld-package__extra-value">₫150,000 (~$6)</span></p>
+        <p class="ld-package__extra"><span>Extra hour</span><span class="ld-package__extra-value">150,000&nbsp;VND (~$6)</span></p>
       </dd>
     </div>
   </dl>

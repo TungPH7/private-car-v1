@@ -130,10 +130,23 @@ describe('<TourCard />', () => {
     );
 
     expect(priceColumns(container)).toEqual([
-      ['Xe 4 chỗ', '700.000 ₫', '~$27'],
-      ['Xe 7 chỗ', '800.000 ₫', '~$31'],
+      ['Xe 4 chỗ', '700.000 VND', '~$27'],
+      ['Xe 7 chỗ', '800.000 VND', '~$31'],
     ]);
     expect(screen.getByText('~$27')).toHaveAttribute('aria-label', 'khoảng 27 đô la Mỹ');
+  });
+
+  // Epic PCAR-140 (PCAR-144), AC1 and NFR9: the CSS of ld-vnd breaks the line, the text is one price.
+  it('puts "VND" on a line of its own, in one element with the number and a no-break space', () => {
+    const { container } = renderWithProviders(
+      <TourCard tour={HUE_CITY_TOUR} vndPerUsd={26_000} headingLevel={2} sizes={SIZES} />,
+    );
+
+    const price = container.querySelector('dd.ld-vnd');
+
+    expect(price?.textContent).toBe('700,000\u00a0VND');
+    expect(price?.querySelector('.ld-vnd__amount')).toHaveTextContent('700,000');
+    expect(price?.querySelector('.ld-vnd__unit')).toHaveTextContent('VND');
   });
 
   it('AC1 has no column for a car with no price, and no USD price with no exchange rate', () => {
@@ -141,6 +154,6 @@ describe('<TourCard />', () => {
       <TourCard tour={MARBLE_MOUNTAINS} vndPerUsd={null} headingLevel={2} sizes={SIZES} />,
     );
 
-    expect(priceColumns(container)).toEqual([['4 seats', '₫600,000']]);
+    expect(priceColumns(container)).toEqual([['4 seats', '600,000 VND']]);
   });
 });

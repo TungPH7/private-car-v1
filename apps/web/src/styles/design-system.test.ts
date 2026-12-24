@@ -710,6 +710,18 @@ describe('routes.css (PCAR-140)', () => {
     expect(declarationsOf('.ld-fare .ld-vnd__amount')?.get('color')).toBe('var(--blue-text)');
   });
 
+  // USR-ROUT01.11, USR-TRIP01.10 (PCAR-144): the card of a route and of a day trip keeps its number of 16/22 700.
+  it('keeps the size of the number on a photo card', () => {
+    const amount = declarationsOf('.ld-route-card .ld-vnd__amount');
+
+    expect(amount?.get('font-size')).toBe('var(--text-body)');
+    expect(amount?.get('font-weight')).toBe('var(--weight-bold)');
+    expect(amount?.get('line-height')).toBe('var(--leading-body-sm)');
+    // The digits of the font as before: its tabular ones have a slashed zero (AC24).
+    expect(amount?.get('font-variant-numeric')).toBe('normal');
+    expect(declarationsOf('.ld-route-card__vnd')).toBeUndefined();
+  });
+
   // USR-ROUT02.15
   it('draws the number of a step in a circle of --step-num, on-blue on blue', () => {
     const number = declarationsOf('.ld-step__num');
@@ -777,6 +789,20 @@ describe('trips.css (PCAR-104)', () => {
     if (!token) throw new Error(`trips.css draws no colour token in ${selector} { ${property} }`);
     return token;
   }
+
+  // USR-TRIP03.10 of PCAR-140 (PCAR-144): the number keeps the h2-sm style of a price card, "VND" is ink-faint.
+  it('writes the price of a package in the h2-sm style, with "VND" in ink-faint', () => {
+    const price = declarationsOf('.ld-package .ld-vnd');
+    const amount = declarationsOf('.ld-package .ld-vnd__amount');
+
+    expect(price?.get('margin')).toBe('var(--space-3) 0 0');
+    expect(price?.get('color')).toBe('var(--ink-faint)');
+    expect(amount?.get('color')).toBe('var(--ink)');
+    expect(amount?.get('font-size')).toBe('var(--text-h2-sm)');
+    expect(amount?.get('line-height')).toBe('var(--leading-h2-sm)');
+    expect(amount?.get('letter-spacing')).toBe('var(--tracking-h2-sm)');
+    expect(amount?.get('font-variant-numeric')).toBe('normal');
+  });
 
   const CHOICE = '.ld-choice__option';
   const CHOSEN = '.ld-choice__option:has(.ld-choice__input:checked)';

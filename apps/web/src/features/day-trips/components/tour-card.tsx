@@ -1,6 +1,7 @@
 import { MediaImage } from '~/components/media-image';
 import { useTourCard } from '~/features/day-trips/components/use-tour-card';
 import { type RouteCardImageLoading } from '~/features/routes/components/route-card';
+import { VndLines } from '~/features/routes/components/vnd-lines';
 import { Link } from '~/i18n/navigation';
 import { tourHref } from '~/lib/tours/tour-href';
 import { type TourSummary } from '~/lib/tours/tour-schema';
@@ -54,12 +55,12 @@ export function TourCard({
         </Heading>
         {/* USR-TRIP01.9 */}
         <p className="ld-route-card__meta">{text.meta}</p>
-        {/* USR-TRIP01.10: one column per car with a price. */}
+        {/* USR-TRIP01.10: one column per car with a price, "VND" under its number. */}
         <dl className="ld-route-card__prices">
           {text.prices.map((price) => (
             <div key={price.vehicleType} className="ld-route-card__price">
               <dt className="ld-route-card__seats">{price.label}</dt>
-              <dd className="ld-route-card__vnd">{price.vnd}</dd>
+              <VndLines {...price.vndParts} />
               {price.usd === null ? null : (
                 <dd className="ld-route-card__usd" aria-label={price.usd.label}>
                   {price.usd.text}

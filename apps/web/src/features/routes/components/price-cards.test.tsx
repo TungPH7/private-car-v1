@@ -16,7 +16,7 @@ vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 
 const CHANNELS = buildContactLinks({ whatsapp: '15555550100', phone: '15555550102' });
 
-/** The prices of AC24: 1,200,000 ₫ and 1,313,000 ₫. */
+/** The prices of AC24: 1,200,000 VND and 1,313,000 VND. */
 const PRICES: readonly RoutePrice[] = [
   { vehicleType: 'seat-4', vnd: 1_200_000 },
   { vehicleType: 'seat-7', vnd: 1_313_000 },
@@ -56,8 +56,8 @@ describe('<PriceCards />', () => {
     );
 
     expect(cards()).toEqual([
-      ['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,313,000', '~$51', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
+      ['7 seats', '1,313,000 VND', '~$51', 'Fits up to 6 passengers'],
     ]);
     expect(screen.getByText('~$51')).toHaveAttribute('aria-label', 'about 51 US dollars');
   });
@@ -69,12 +69,12 @@ describe('<PriceCards />', () => {
     );
 
     expect(cards()).toEqual([
-      ['Xe 4 chỗ', '1.200.000 ₫', '~$46', 'Hợp cho tối đa 3 khách'],
-      ['Xe 7 chỗ', '1.313.000 ₫', '~$51', 'Hợp cho tối đa 6 khách'],
+      ['Xe 4 chỗ', '1.200.000 VND', '~$46', 'Hợp cho tối đa 3 khách'],
+      ['Xe 7 chỗ', '1.313.000 VND', '~$51', 'Hợp cho tối đa 6 khách'],
     ]);
   });
 
-  it('AC24 a car with no price has no card: no empty card, "0 ₫" or "Contact"', () => {
+  it('AC24 a car with no price has no card: no empty card, "0 VND" or "Contact"', () => {
     renderWithProviders(
       <PriceCards
         {...HUE_TO_HOI_AN}
@@ -84,15 +84,15 @@ describe('<PriceCards />', () => {
       />,
     );
 
-    expect(cards()).toEqual([['4 seats', '₫1,200,000', '~$46', 'Fits up to 3 passengers']]);
+    expect(cards()).toEqual([['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers']]);
   });
 
   it('AC25 with no exchange rate, the cards have no USD price', () => {
     renderWithProviders(<PriceCards {...HUE_TO_HOI_AN} vndPerUsd={null} contactLinks={CHANNELS} />);
 
     expect(cards()).toEqual([
-      ['4 seats', '₫1,200,000', 'Fits up to 3 passengers'],
-      ['7 seats', '₫1,313,000', 'Fits up to 6 passengers'],
+      ['4 seats', '1,200,000 VND', 'Fits up to 3 passengers'],
+      ['7 seats', '1,313,000 VND', 'Fits up to 6 passengers'],
     ]);
     expect(screen.getByRole('region', { name: 'Prices: Hue to Hoi An' })).not.toHaveTextContent(
       '$',

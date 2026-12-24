@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { useRoutePrice } from '~/features/routes/components/use-route-price';
-import { formatDistance, formatDuration } from '~/lib/routes/money';
+import { formatDistance, formatDuration, type VndParts } from '~/lib/routes/money';
 import { type RouteSummary, type VehicleType } from '~/lib/routes/route-schema';
 
 /**
@@ -18,6 +18,8 @@ export interface RouteCardPrice {
   readonly vehicleType: VehicleType;
   readonly label: string;
   readonly vnd: string;
+  /** The number and "VND" apart: a card has "VND" on a line of its own. */
+  readonly vndParts: VndParts;
   readonly usd: { readonly text: string; readonly label: string } | null;
 }
 

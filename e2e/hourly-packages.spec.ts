@@ -47,9 +47,7 @@ async function openPackages(browser: Browser): Promise<Page> {
     baseURL: adminUrl,
     viewport: DESKTOP,
   });
-  await context.addInitScript(
-    `localStorage.setItem('${LANGUAGE_KEY}', 'vi');`,
-  );
+  await context.addInitScript(`localStorage.setItem('${LANGUAGE_KEY}', 'vi');`);
   const page = await context.newPage();
   // The sign-in of the E2E of the admin, as the admin of where it runs. A dynamic import: apps/admin is an ES module
   // package and this folder is not, so a static import would be a require() of ESM.
@@ -127,9 +125,8 @@ async function webPackages(
   return web.locator(".ld-package").evaluateAll((cards) =>
     cards.map((card) => ({
       name: card.querySelector("h3")?.textContent ?? "",
-      prices: Array.from(
-        card.querySelectorAll(".ld-price-card__vnd"),
-        (price) => (price.textContent ?? "").replace(/\D/g, ""),
+      prices: Array.from(card.querySelectorAll(".ld-vnd"), (price) =>
+        (price.textContent ?? "").replace(/\D/g, ""),
       ),
     })),
   );

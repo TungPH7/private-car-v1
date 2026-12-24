@@ -206,7 +206,7 @@ test.describe('the SEO of the page of a tour on the seed @local', () => {
     const offers = nodeOf(graphOf(html), 'Product')?.offers as { name: string; price: string }[];
 
     expect(offers.map((offer) => offer.name)).toEqual(['4-seat car']);
-    expect(html).toContain(`₫${Number(offers[0]?.price).toLocaleString('en-US')}`);
+    expect(html).toContain(`${Number(offers[0]?.price).toLocaleString('en-US')}\u00a0VND`);
   });
 
   test('AC8 og:image is the cover of the tour with its name as the alt, and answers 200 with a JPEG', async ({

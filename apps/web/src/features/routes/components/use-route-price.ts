@@ -1,18 +1,26 @@
 import { useFormatter, useTranslations } from 'next-intl';
 
-import { formatApproxUsd, formatVnd, usdFromVnd } from '~/lib/routes/money';
+import {
+  formatApproxUsd,
+  formatVnd,
+  usdFromVnd,
+  type VndParts,
+  vndParts,
+} from '~/lib/routes/money';
 
 /** A price as the web shows it: VND, and about how much in USD with what a screen reader says for it. */
 export interface RoutePriceText {
-  /** As the language writes it, such as `₫1,200,000` in English and `1.200.000 ₫` in Vietnamese. */
+  /** On one line, such as `1,200,000 VND` in English and `1.200.000 VND` in Vietnamese. */
   readonly vnd: string;
+  /** The number and "VND" apart, for a card with "VND" on a line of its own (`VndLines`). */
+  readonly vndParts: VndParts;
   /** `~$46`, read as "about 46 US dollars"; `null` with no exchange rate, or a dollar amount of 0 (AC25). */
   readonly usd: { readonly text: string; readonly label: string } | null;
 }
 
 /**
  * A price on one line, as the "from" price and the summary sentence of a route page write it (USR-ROUT02.5, .8): the VND
- * price, then the USD price in brackets, such as `₫1,200,000 (~$46)`; the VND price alone with no USD price (AC25). The
+ * price, then the USD price in brackets, such as `1,200,000 VND (~$46)`; the VND price alone with no USD price (AC25). The
  * brackets are the same in every language, as `~$` is (AC24).
  */
 export function priceWithUsd(price: RoutePriceText): string {
@@ -37,6 +45,7 @@ export function useRoutePrice(vndPerUsd: number | null): (vnd: number) => RouteP
     const usd = usdFromVnd(vnd, vndPerUsd);
     return {
       vnd: formatVnd(format, vnd),
+      vndParts: vndParts(format, vnd),
       usd:
         usd === null ? null : { text: formatApproxUsd(format, usd), label: t('usdLabel', { usd }) },
     };

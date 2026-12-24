@@ -2,6 +2,7 @@ import { type ReactNode, useId } from 'react';
 
 import { CarIcon, ClockIcon, UsersIcon } from '~/components/icon';
 import { usePackageList } from '~/features/hourly-hire/components/use-package-list';
+import { VndLines } from '~/features/routes/components/vnd-lines';
 import { type HourlyPackage } from '~/lib/tours/tour-schema';
 
 import styles from './package-list.module.css';
@@ -21,7 +22,7 @@ export interface PackageListProps {
  * The packages of the hourly car hire (USR-TRIP03.6–.12 of docs/specs/PCAR-104/design.md; AC11): a section named by its
  * H2, a `ul` named by it too with a card per package (`ld-package` of trips.css), its name an H3, then a `dl` with the
  * car as the term and its prices as the descriptions. Only the cars with a price and the extra prices the admin has set:
- * no empty cell, "₫0" or "Contact us". Then the note that the price is per car, and the form of the page. A server
+ * no empty cell, "0 VND" or "Contact us". Then the note that the price is per car, and the form of the page. A server
  * component: all of it is in the HTML of the server.
  */
 export function PackageList({ packages, vndPerUsd, className, children }: PackageListProps) {
@@ -53,7 +54,7 @@ export function PackageList({ packages, vndPerUsd, className, children }: Packag
                       <CarIcon />
                       {car.label}
                     </dt>
-                    <dd className="ld-price-card__vnd">{car.price.vnd}</dd>
+                    <VndLines {...car.price.vndParts} />
                     {car.price.usd === null ? null : (
                       <dd className="ld-price-card__usd" aria-label={car.price.usd.label}>
                         {car.price.usd.text}

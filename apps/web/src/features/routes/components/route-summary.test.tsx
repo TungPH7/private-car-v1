@@ -8,7 +8,7 @@ import { renderWithProviders, screen } from '~/testing/render';
 // route, "Câu trả lời đầu trang" of the SEO section of the SPEC, then the intro of the admin, plain text, one paragraph
 // per block between blank lines (AC16, NFR11).
 
-/** Huế → Hội An in English, as in the example of AC16: about 3 hours, 120 km, 1,200,000 ₫ and 1,500,000 ₫. */
+/** Huế → Hội An in English, as in the example of AC16: about 3 hours, 120 km, 1,200,000 VND and 1,500,000 VND. */
 const HUE_TO_HOI_AN: RouteDetail = {
   id: '01970000-0000-7000-8000-000000000203',
   slug: 'hue-to-hoi-an',
@@ -33,7 +33,7 @@ const HUE_TO_HOI_AN: RouteDetail = {
 };
 
 const AC16_SENTENCE =
-  'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 (~$46) per car, in a 4- or 7-seat car.';
+  'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4- or 7-seat car.';
 
 /** The text of each paragraph of the block, in order, with the spaces of Intl as plain spaces. */
 function paragraphs(container: HTMLElement): string[] {
@@ -99,7 +99,7 @@ describe('<RouteSummary />', () => {
     );
 
     expect(paragraphs(container)[0]).toMatch(
-      /from ₫1,500,000 \(~\$58\) per car, in a 7-seat car\.$/,
+      /from 1,500,000 VND \(~\$58\) per car, in a 7-seat car\.$/,
     );
   });
 
@@ -109,7 +109,7 @@ describe('<RouteSummary />', () => {
     );
 
     expect(paragraphs(container)[0]).toBe(
-      'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from ₫1,200,000 per car, in a 4- or 7-seat car.',
+      'Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND per car, in a 4- or 7-seat car.',
     );
   });
 
@@ -129,7 +129,7 @@ describe('<RouteSummary />', () => {
     );
 
     expect(paragraphs(container)[0]).toBe(
-      'Xe riêng từ Huế đến Hội An: ≈ 2 giờ 30 phút, 1.250 km. Giá cố định từ 1.200.000 ₫ (~$46) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ.',
+      'Xe riêng từ Huế đến Hội An: ≈ 2 giờ 30 phút, 1.250 km. Giá cố định từ 1.200.000 VND (~$46) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ.',
     );
   });
 
