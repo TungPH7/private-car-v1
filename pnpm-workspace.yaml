@@ -5,7 +5,7 @@ packages:
 # One Playwright for the repo, the version of @playwright/test in package.json: a package such as @axe-core/playwright
 # would pull a newer playwright-core, and the types of the tests break. ao-kit add keeps the two the same.
 overrides:
-  playwright-core: 1.61.1
+  playwright-core: 1.65.0
 # pnpm settings (pnpm 10+ đọc cấu hình ở pnpm-workspace.yaml, KHÔNG ở package.json).
 #
 # pnpm CHẶN MẶC ĐỊNH mọi build script của dependency (chống supply-chain: một

@@ -31,7 +31,7 @@
 | Auth (JWE/JWT)        | `jose`                                    | `6.2.3`            |
 | Logging               | `pino`                                    | `10.3.1`           |
 
-Tooling chính (devDependency): `eslint 9.39.4` + `eslint-config-next 16.2.9` + `typescript-eslint 8.62.0` · `prettier 3.8.4` · `vitest 4.1.9` + `@testing-library/react 16.3.2` + `msw 2.14.6` · `@playwright/test 1.61.1` + `@axe-core/playwright 4.12.1` · `husky 9.1.7` + `lint-staged 17.0.8` + `@commitlint/cli 21.1.0`.
+Tooling chính (devDependency): `eslint 9.39.4` + `eslint-config-next 16.2.9` + `typescript-eslint 8.62.0` · `prettier 3.8.4` · `vitest 4.1.9` + `@testing-library/react 16.3.2` + `msw 2.14.6` · `@playwright/test 1.65.0` + `@axe-core/playwright 4.12.1` · `husky 9.1.7` + `lint-staged 17.0.8` + `@commitlint/cli 21.1.0`.
 
 > ⚠️ **ESLint giữ ở 9.x**, không nâng 10 — `eslint-config-next@16` chưa tương thích ESLint 10.
 

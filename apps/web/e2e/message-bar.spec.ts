@@ -998,11 +998,6 @@ for (const width of [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS]) {
 const LONG_PLACE = 'Da Nang International Airport, international arrivals hall, door number 3';
 /** The swap button lies between From and To, side by side: in the 2 × 2 grid from 420px, in the one row from 900px. */
 const SIDE_BY_SIDE_WIDTHS = [...TWO_BY_TWO_WIDTHS, ...ONE_ROW_WIDTHS] as const;
-/**
- * Firefox 151 and 152 draw no ellipsis in an input at all: a bug of the browser, fixed in 153 for a placeholder and in
- * 154 and ESR 153 for a value (bugzilla.mozilla.org, 2045660 and 2047669). No CSS of the page brings it back there.
- */
-const FIREFOX_WITHOUT_ELLIPSIS = [151, 152];
 
 /**
  * Whether the browser draws an ellipsis in a field: its picture then differs from the one with the text just clipped.
@@ -1110,10 +1105,6 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
     test(`AC12 ${engine} ends a placeholder or a value wider than From and To in an ellipsis`, async ({}, testInfo) => {
       const browser = await ENGINES[engine].launch();
       try {
-        const noEllipsis =
-          engine === 'firefox' &&
-          FIREFOX_WITHOUT_ELLIPSIS.includes(Number.parseInt(browser.version(), 10));
-        test.skip(noEllipsis, 'reason: Mozilla bugs 2045660 and 2047669, in Firefox 151 and 152');
         const { baseURL, httpCredentials } = testInfo.project.use;
         const context = await newEngineContext(browser, {
           viewport: { width: 900, height: DESKTOP.height },

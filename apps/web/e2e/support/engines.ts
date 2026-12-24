@@ -21,7 +21,8 @@ export type Engine = keyof typeof ENGINES;
 export interface EngineContextOptions {
   viewport: ViewportSize;
   baseURL?: string;
-  httpCredentials?: HTTPCredentials;
+  /** The basic auth of the project: Playwright takes a list here too, and playwright.config.ts gives one at most. */
+  httpCredentials?: HTTPCredentials | HTTPCredentials[];
   /** The language of the browser, such as ko-KR: the date and time fields draw their values in it. */
   locale?: string;
 }
@@ -40,16 +41,19 @@ export async function newEngineContext(
   browser: Browser,
   { viewport, baseURL, httpCredentials, locale }: EngineContextOptions,
 ): Promise<BrowserContext> {
-  const origin = httpCredentials?.origin;
+  const [credentials, ...others] = [httpCredentials ?? []].flat();
+  if (others.length > 0)
+    throw new Error('newEngineContext takes one basic auth, not a list of them');
+  const origin = credentials?.origin;
   const context = await browser.newContext({
     viewport,
     ...(baseURL ? { baseURL } : {}),
     ...(locale ? { locale } : {}),
-    ...(httpCredentials && !origin ? { httpCredentials } : {}),
+    ...(credentials && !origin ? { httpCredentials: credentials } : {}),
   });
   await stubGoogle(context);
-  if (httpCredentials && origin) {
-    const { username, password } = httpCredentials;
+  if (credentials && origin) {
+    const { username, password } = credentials;
     const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
     await context.route(
       (url) => url.origin === new URL(origin).origin,
