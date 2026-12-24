@@ -403,6 +403,135 @@ test('AC10 lists only the sections the route has', async ({ page }) => {
 - Check Lighthouse và check độ mượt xanh.
 - Không còn "₫" ở trang nào của web.
 
+## SEO
+
+Phần của seo, cho 5 màn hình của web (app duy nhất có `seo: true`): USR-ROUT02 được vẽ lại, còn USR-ROUT01, USR-TRIP01, USR-TRIP02 và USR-TRIP03 chỉ đổi chỗ ghi giá.
+
+### Chung
+
+- **Không đổi:** title, meta description, H1, URL, slug, từ khóa chính, canonical, hreflang, `x-default`, `lang`, sitemap, robots, JSON-LD, trang 404 và chuyển hướng 308. Mục SEO của PCAR-52 và PCAR-104 (và quy ước chung của PCAR-8) vẫn áp; mục này chỉ ghi điều Epic này đụng tới.
+- **Đổi trên trang:** cách ghi giá, chuỗi mới của trang tuyến, vài chuỗi tiếng Pháp, thứ tự khối ở đầu trang, mục lục và ảnh điểm dừng lớn. Epic không thêm trang, và không trang nào nhận từ khóa mới.
+- **Giá "VND":** số và "VND" là chữ thật trong một phần tử, như NFR9, kể cả khi CSS đặt "VND" ở dòng riêng. Nhờ vậy người, Google và công cụ trả lời bằng AI đọc được "1,300,000 VND" kèm đơn vị. JSON-LD giữ `price` là số trơn và `priceCurrency` là `VND` (AC4), khớp chữ hiện trên trang.
+- **Không tranh từ khóa:** giữ nguyên bảng của PCAR-52 và PCAR-104. Chữ mới (mục lục, "per car", "Start", "Arrive", "Stop n of N") là nhãn giao diện, không mang từ khóa nào.
+- **Số lượt tìm kiếm:** chưa có số liệu cho mọi từ khóa.
+- **Core Web Vitals:** yêu cầu của mọi trang dưới đây là LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1, đo ở người dùng thật (mức 75%) trên Production. Số của Lighthouse trong NFR1 là số giả lập trong CI, không cùng phép đo: ngưỡng của PR vẫn theo NFR1 và AC25, và Epic này không làm LCP xấu đi. Sau khi lên Production, xem báo cáo Core Web Vitals của Search Console khi đã có đủ lượt xem.
+
+### USR-ROUT02 · Trang tuyến (`/{locale}/routes/{slug}`)
+
+- **Intent:** đặt xe cho một tuyến cụ thể (mua); dạng trang đứng đầu là trang sản phẩm của một tuyến.
+- **Cluster:** vệ tinh của USR-ROUT01 (link "All routes") và của trang chủ; link ngang tới chiều ngược lại và tối đa 3 tuyến cùng điểm đi.
+- **Keywords:** mỗi tuyến một primary riêng, như PCAR-52; tất cả chưa có số liệu.
+
+  | Tuyến thử trên Development | Primary en | Primary vi |
+  |---|---|---|
+  | Huế → Hội An | `Hue to Hoi An private car` | `xe riêng Huế đi Hội An` |
+  | Sân bay Đà Nẵng → Hội An | `Da Nang airport to Hoi An transfer` | `xe đưa đón sân bay Đà Nẵng đi Hội An` |
+  | Đà Nẵng → Huế | `Da Nang to Hue private car` | `xe riêng Đà Nẵng đi Huế` |
+
+  Secondary của mọi tuyến: `{From} to {To} car with driver`, `{From} to {To} private car price` (en); `xe {Từ} đi {Đến} có tài xế`, `giá xe {Từ} đi {Đến}` (vi). Các cụm này đã có ý trong title, câu tóm tắt và H2 giá; không chèn thêm vào chữ giao diện.
+- **Ranking pages** (tìm ngày 2026-12-24, "Hue to Hoi An private car" và "transfert privé Da Nang Hoi An"; chỉ xem danh sách và bản tóm tắt kết quả, không đọc từng trang): trang sản phẩm của sàn bán lại (Daytrip, Trip.com, KKday, Expedia, Headout, Lokalee), trang của nhà xe nhỏ, và trang so sánh giá. Giá theo người và giá theo xe lẫn nhau. Chữ "per car" cạnh giá "from" của bản vẽ trả lời đúng chỗ đó.
+- **Slug:** không đổi.
+
+**Chữ của trang** (chữ giao diện đặt nguyên văn trong `messages/vi.json` và `en.json`; chuỗi mới theo bảng của story Ngôn ngữ):
+
+| Text | vi | en |
+|---|---|---|
+| Title, meta description, H1 [4] | Chữ bạn nhập ở admin, không đổi | Chữ bạn nhập ở admin, không đổi |
+| Câu mở đầu [8], ví dụ Huế → Hội An | Xe riêng từ Huế đến Hội An: ≈ 3 giờ, 120 km. Giá cố định từ 1.200.000 VND (~$46) cho cả xe, chọn xe 4 chỗ hoặc 7 chỗ. | Private car from Hue to Hoi An: ≈ 3 hours, 120 km. Fixed price from 1,200,000 VND (~$46) per car, in a 4- or 7-seat car. |
+| H2 [9] | Giá xe {from} đi {to} | Prices: {from} to {to} |
+| H2 [13], [14] | Giá đã gồm gì | What's included |
+| H3 [13], [14] | Đã gồm · Chưa gồm | Included · Not included |
+| H2 [15] | Đón tại {airport} | Pickup at {airport} |
+| H3 [15] | Tài xế đợi ở đâu · Chờ bao lâu · Nếu chuyến bay trễ | Where your driver waits · How long we wait · If your flight is late |
+| H2 [16] | Điểm dừng dọc đường | Stops along the way |
+| Câu dẫn [16] | Theo thứ tự xe đi qua, từ {from} đến {to}. | In the order you pass them, from {from} to {to}. |
+| H3 [16] | {tên điểm dừng} | {stop name} |
+| H2 [18] | Các tuyến khác từ {from} | More routes from {from} |
+| H3 [18] | {from} → {to} | {from} → {to} |
+| H2 [19] | Sẵn sàng đặt xe? Nhắn cho chúng tôi. | Ready to book? Message us. |
+| Chữ dẫn các nút [12] | Đặt xe qua chat | Book by chat |
+| Alt ảnh bìa [2] | Tuyến xe riêng từ {from} đến {to} | Private car route from {from} to {to} |
+| Alt ảnh điểm dừng [16], ảnh thẻ [18] | Rỗng | Rỗng |
+
+- **Outline:** một H1, rồi các H2 và H3 như bảng trên, theo thứ tự đó. Không phải heading: "On this page" [22], "Start" và "Arrive" cùng tên hai đầu [16], thẻ chiều ngược lại [17], nhãn loại xe của thẻ giá. H2 giá là H2 duy nhất mang cả tên tuyến. Câu mở đầu đứng ngay sau tấm tiêu đề, trước mục lục trong HTML.
+- **Chuỗi tiếng Pháp viết lại** (xác nhận câu Q5): năm chuỗi của bảng "Chuỗi tiếng Pháp viết lại" và câu dẫn điểm dừng đạt về SEO. Tên địa điểm đứng nguyên, H2 giá và câu mở đầu vẫn có đủ hai nơi, và câu mở đầu vẫn có "Voiture privée". Không đổi chữ nào.
+  - Trên trang tuyến, bốn chuỗi có dấu cần khoảng trắng U+202F: câu tóm tắt, H2 giá, "Prise en charge : {airport}" và "Prêt à réserver ? Écrivez-nous.".
+  - Ghi cho người duyệt bản dịch: "où vous les passez" nghe hơi lạ; "Dans l’ordre de votre passage ({from} – {to})." tự nhiên hơn. SPEC giữ chuỗi hiện có tới khi người duyệt đổi.
+- **Information gain:** như PCAR-52: giá cả xe của hai loại xe, VND kèm USD, điều gồm và không gồm của từng tuyến, giờ chờ ở sân bay của chính bạn. Epic này làm rõ thêm các điểm dừng theo thứ tự đi qua, kèm ảnh và mô tả của bạn.
+- **E-E-A-T:** ảnh điểm dừng và ảnh bìa là ảnh thật của đúng nơi đó. Không nhãn ghi chú của bản vẽ, không điểm đánh giá, số chuyến hay "tốt nhất".
+- **Internal links:**
+  - "All routes" → `/{locale}/routes`;
+  - thẻ chiều ngược lại: chữ link có tên tuyến chiều ngược lại;
+  - thẻ "More routes": link đặt ở tên H3 và phủ cả thẻ, như thẻ tuyến hiện nay, nên chữ link là "{from} → {to}", không phải cả chữ và giá của thẻ;
+  - footer "Popular routes" không đổi.
+- **Mục lục** [22]: link thường tới `#prices`, `#included`, `#airport`, `#stops`, `#more`, có trong HTML của server, id giống nhau ở 6 ngôn ngữ (NFR7). Phần `#` không vào canonical, hreflang hay sitemap. Ẩn dưới 900 px không mất nội dung nào: mọi khối vẫn nằm trên trang.
+- **Ảnh:** ảnh bìa và ảnh điểm dừng là phần tử `img`, không phải ảnh nền CSS, để Google Images thấy. Alt của ảnh điểm dừng giữ rỗng vì tên H3 đứng ngay cạnh. Chỉ ảnh bìa có `fetchpriority="high"`; ảnh khác lazy (NFR2, NFR3).
+- **Technical:** JSON-LD (`@graph` của PCAR-52), canonical, hreflang, `lang`, sitemap, robots và Open Graph không đổi. Riêng `og:image:alt` của `/fr` đổi theo chuỗi alt ảnh bìa mới, vì dùng chung một chuỗi.
+- **Core Web Vitals:** theo mục Chung. LCP vẫn là ảnh bìa (H1 khi tuyến chưa có ảnh); ô ảnh có chiều cao hay tỷ lệ cố định trước khi ảnh tải (NFR3).
+
+**Hướng dẫn nhập cho hướng dẫn dùng** (thêm vào hướng dẫn của PCAR-52):
+
+- **Ảnh địa điểm** nay hiện lớn ở điểm dừng: chọn ảnh ngang, rộng ít nhất 1200 px, chủ thể ở giữa, vì web cắt theo tỷ lệ 3:2.
+- **Ảnh bìa:** giữ chủ thể ở giữa, vì điện thoại cắt hai bên và desktop cắt trên dưới.
+- **Mô tả điểm dừng:** một câu, 15 đến 30 chữ, nói khách thấy gì ở đó.
+- **Không gõ "₫"** trong đoạn giới thiệu, dòng gồm và không gồm, title hay meta description; web không sửa chữ bạn gõ (NFR8). Title và meta vẫn không ghi giá.
+
+**Kiểm** (đọc HTML của response):
+
+1. Title, meta description, canonical, hreflang và JSON-LD của trang tuyến không đổi; một H1.
+2. Câu mở đầu đúng mẫu của AC2; chữ hiện trên trang không còn "₫", trừ chữ bạn tự gõ ở admin (NFR8); `price` trong JSON-LD bằng giá VND hiện trên trang.
+3. Cấp và thứ tự heading như Outline.
+4. Mỗi link của mục lục trỏ tới một id có trên trang; sitemap và canonical không có `#`.
+5. Mục lục, mọi điểm dừng và thẻ cuối trang có trong HTML; một ảnh `fetchpriority="high"`; ảnh điểm dừng có `alt=""` và lazy.
+6. Chữ link của thẻ "More routes" là tên tuyến.
+7. `/fr`: chuỗi viết lại đúng nguyên văn, không chuỗi giao diện nào có "de Aéroport", `og:image:alt` theo alt mới.
+
+### USR-ROUT01 · Danh sách tuyến (`/{locale}/routes`)
+
+- **Intent:** mua hay so sánh. **Cluster:** pillar của các trang tuyến.
+- **Keywords:** primary `private car routes Da Nang Hoi An Hue`, `tuyến xe riêng Đà Nẵng Hội An Huế` (chưa có số liệu); secondary giữ như PCAR-52.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Tuyến xe riêng: Đà Nẵng, Hội An, Huế | Private car routes: Da Nang, Hoi An, Hue |
+| H1 | Tuyến xe riêng khắp miền Trung Việt Nam | Private car routes across Central Vietnam |
+
+- **Đổi:** giá trên thẻ ghi "VND", và nhãn đón sân bay của `/fr` là "Accueil à l’aéroport". Meta description đã ghi "VND" và USD nên không sửa.
+- **Technical, Core Web Vitals:** không đổi; theo mục Chung.
+
+### USR-TRIP01 · Danh sách tour (`/{locale}/day-trips`)
+
+- **Intent:** mua hay so sánh. **Cluster:** pillar của các trang tour.
+- **Keywords:** primary `private day trips Hue Da Nang Hoi An`, `tour trong ngày Huế Đà Nẵng Hội An` (chưa có số liệu); secondary giữ như PCAR-104.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Tour trong ngày: Huế, Đà Nẵng, Hội An | Private day trips: Hue, Da Nang, Hoi An |
+| H1 | Tour riêng trong ngày ở miền Trung Việt Nam | Private day trips in Central Vietnam |
+
+- **Đổi:** chỉ cách ghi giá trên thẻ.
+- **Technical, Core Web Vitals:** không đổi; theo mục Chung.
+
+### USR-TRIP02 · Trang tour (`/{locale}/day-trips/{slug}`)
+
+- **Intent:** mua. **Cluster:** vệ tinh của USR-TRIP01.
+- **Keywords:** mỗi tour một primary riêng theo bảng "Không tranh từ khóa" của PCAR-104 (chưa có số liệu).
+- **Chữ:** title, meta description và H1 là chữ bạn nhập, không đổi. Câu mở đầu và giá ghi "VND" như AC2; chữ của mẫu câu không đổi.
+- **Technical, Core Web Vitals:** không đổi; theo mục Chung.
+
+### USR-TRIP03 · Thuê xe theo giờ (`/{locale}/hourly-car-hire`)
+
+- **Intent:** mua. **Cluster:** vệ tinh của trang chủ và của USR-TRIP01.
+- **Keywords:** primary `hourly car hire Da Nang Hoi An Hue`, `thuê xe theo giờ Đà Nẵng Hội An Huế` (chưa có số liệu); secondary giữ như PCAR-104.
+
+| Text | vi | en |
+|---|---|---|
+| Title (phần `%s`) | Thuê xe theo giờ: Đà Nẵng, Hội An, Huế | Hourly car hire: Da Nang, Hoi An, Hue |
+| H1 | Thuê xe theo giờ có tài xế | Hourly car hire with a driver |
+
+- **Đổi:** chỉ cách ghi giá của gói, giá vượt giờ và vượt km.
+- **Technical, Core Web Vitals:** không đổi; theo mục Chung.
+
 ## Open Questions
 
 Không còn câu hỏi mở. Ngày 2026-12-24 bạn đồng ý mọi đề xuất của Q1–Q7. Các quyết định nằm ở:
