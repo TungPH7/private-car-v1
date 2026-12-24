@@ -10,7 +10,7 @@ Cách đọc:
 
 - **USR-ROUT02** dựng theo 5 artboard của canvas đã duyệt. Trang [design/USR-ROUT02.html](design/USR-ROUT02.html) là bản render không script của artboard chính: mở ở 1440 px và 390 px để xem cả trang; màu, cỡ và khoảng cách chính xác nằm trong khối CSS "USR-ROUT02 · Route page (this design)" của trang đó.
 - **Bản vẽ là chuẩn về bố cục, SPEC là chuẩn về nội dung.** Chữ trong ảnh và trong trang render là dữ liệu mẫu. H1, tên ở thẻ chiều ngược lại, cách viết thời gian, header, footer và kênh liên hệ theo mục "Quyết định chung" của SPEC. Nhãn "Ảnh bìa: …", "Ảnh Lang Co", "Ảnh tuyến" là ghi chú của bản vẽ, không hiện trên web.
-- **Chỗ file này khác bản vẽ**, vì bản vẽ không có dữ liệu dài hay giá 8 chữ số: dải cung đường khi dài (.6), giá ở thẻ xe dưới 900 px (.10), chip được xuống dòng (.5, .9), thẻ "More routes" có thêm dòng USD (.18). Nền dải kêu gọi (.19) giữ như web hiện nay (Q3).
+- **Chỗ file này khác bản vẽ:** dải cung đường khi dài (.6), chip được xuống dòng (.5, .9), giá ở thẻ xe dưới 900 px cỡ 26/32 (.10), thẻ "More routes" có thêm dòng USD (.18), và nền dải kêu gọi giữ --blue đặc thay cho dải màu (.19).
 - **Bốn màn hình còn lại** (USR-ROUT01, USR-TRIP01, USR-TRIP02, USR-TRIP03) chỉ đổi chỗ ghi giá (AC24): khung chữ chỉ vẽ các khối đó, giữ số khối của design.md PCAR-52 và PCAR-104. Mọi khối khác giữ như cũ.
 - **Cách ghi giá** ở mọi màn hình: theo bảng của AC1, với khoảng trắng không ngắt giữa số và "VND". Số không bao giờ bị ngắt giữa chừng.
 
@@ -93,7 +93,7 @@ blocks:
 ![USR-ROUT02 · Trang tuyến · tiếng Pháp, mobile 390 px](design/USR-ROUT02-mobile-fr.png)
 ![USR-ROUT02 · Trang tuyến · tuyến ít dữ liệu, mobile 390 px](design/USR-ROUT02-mobile-sparse.png)
 
-Mỗi ảnh chỉ có **2000 px trên cùng** của artboard (Q1). Phần dưới xem ở [design/USR-ROUT02.html](design/USR-ROUT02.html), và theo các khối dưới đây.
+Mỗi ảnh chỉ có **2000 px trên cùng** của artboard, và không xuất thêm ảnh. Phần dưới của bản chính là [design/USR-ROUT02.html](design/USR-ROUT02.html) mở ở 1440 px và 390 px, cùng các khối dưới đây; QA so ảnh chụp Development với trang này. Phần dưới của bản tiếng Pháp và bản ít dữ liệu xem trên canvas đã duyệt.
 
 - **Màn hình đầu (AC5, artboard USR-ROUT02-mobile-first, 390 × 844):** là 844 px trên cùng của ảnh mobile, cộng thanh liên hệ cố định ở đáy màn hình (trong ảnh cao 2000 px, thanh này nằm ở đáy ảnh). Artboard này dùng cùng một trang với bản mobile, nên không có ảnh riêng. Đã đo: với tên hai đầu dài nhất thử (dải cao 80 px), đáy của dải cung đường, thời gian và quãng đường ở 580 px, còn trên thanh liên hệ (bắt đầu ở 780 px).
 - **Tiếng Pháp:** bố cục như tiếng Anh; H2 giá xuống 2 dòng ở 390 px. Chữ của artboard "de l’aéroport de Hué" thay bằng chuỗi viết lại của SPEC ("Prix : {from} – {to}"…).
@@ -143,7 +143,8 @@ blocks:
     content: >-
       H1 duy nhất, tên tuyến của admin. Từ 900px kiểu display (56/60 800, -0.025em); dưới 900px 26/32 800, -0.015em. Màu
       ink, text-wrap balance, không cắt. Tên dài như "Da Nang Airport to Hoi An private transfer" chiếm 2 dòng ở 390 và
-      1440px, 3 dòng ở 900 đến 1024px (Q5). ko, ja, zh theo quy tắc :lang sẵn có (700, không cách chữ).
+      1440px, 3 dòng ở 900 đến 1024px: giữ cỡ của bản vẽ và chấp nhận 3 dòng. ko, ja, zh theo quy tắc :lang sẵn có (700,
+      không cách chữ).
     ac: [AC5, AC6]
   5:
     name: Giá "from"
@@ -211,9 +212,9 @@ blocks:
     type: card
     content: >-
       Nền surface, viền line, bo radius-lg, shadow-sm, đệm 24px, các phần cách 16px. Hàng đầu: icon car 20px blue-text và
-      "4 seats" 15/20 600 bên trái; 3 icon một người 14px blue-text bên phải. Giá 32/38 800 ink từ 900px, 26/32 800 dưới
-      900px (Q2). USD "~$50" dòng dưới, 16/26 600 ink-muted. Đường kẻ line, rồi icon một người 16px và "Fits up to 3
-      passengers" 14/22 ink-muted.
+      "4 seats" 15/20 600 bên trái; 3 icon một người 14px blue-text bên phải. Giá 32/38 800 ink từ 900px, 26/32 800 ở mọi bề
+      ngang dưới 900px (bản vẽ dùng 32px từ 600px, ở đó giá 7 chữ số không vừa thẻ). USD "~$50" dòng dưới, 16/26 600
+      ink-muted. Đường kẻ line, rồi icon một người 16px và "Fits up to 3 passengers" 14/22 ink-muted.
     states:
       tuyến không có giá loại này: Không có thẻ; thẻ còn lại đứng bên trái, giữ cỡ của một cột.
       chưa có tỷ giá: Không có dòng USD.
@@ -321,8 +322,9 @@ blocks:
     name: Dải kêu gọi
     type: banner
     content: >-
-      ld-cta hiện có (nền --blue, chữ on-blue, ld-cta__deco), cách khối trên 64px (48px dưới 900px). Tiêu đề text-wrap
-      balance. Nhóm nút rộng tối đa 420px, căn phải từ 900px; dưới 900px rộng theo dải, căn trái.
+      ld-cta hiện có (nền --blue đặc, chữ on-blue, ld-cta__deco), cách khối trên 64px (48px dưới 900px). Không dùng dải màu
+      gradient-start đến gradient-end của bản vẽ: chữ trắng trên gradient-end chỉ đạt 2.9:1. Tiêu đề text-wrap balance.
+      Nhóm nút rộng tối đa 420px, căn phải từ 900px; dưới 900px rộng theo dải, căn trái.
     behavior: Như PCAR-52, mở kênh và gửi generate_lead.
     states:
       không có kênh liên hệ nào: Không hiện dải.
@@ -451,7 +453,7 @@ blocks:
 
 Giá trọn gói: số giữ cỡ 26/32 800, "VND" xuống dòng riêng 13/18 600 ink-faint, rồi USD như cũ. Ở 900 px cột giá rộng 152 px và số 8 chữ số rộng 148 px: vừa, còn dư 4 px, nên không đổi cỡ số hay đệm của thẻ.
 
-Giá vượt giờ và vượt km vẫn ghi số, "VND" và USD liền một dòng. Đã đo ở 900 px: tới `500,000 VND (~$19)` rộng 141 px, vừa 152 px; giá 7 chữ số `1,500,000 VND (~$58)` rộng 154 px, không vừa, nên chỉ phần "(~$58)" xuống dòng (Q4).
+Giá vượt giờ và vượt km ghi số, "VND" và USD liền một dòng khi vừa cột. Đã đo ở 900 px: tới `500,000 VND (~$19)` rộng 141 px, vừa 152 px; giá 7 chữ số `1,500,000 VND (~$58)` rộng 154 px, không vừa, nên chỉ phần "(~$58)" xuống dòng. Số và "VND" luôn đi cùng nhau.
 
 ```text
 USR-TRIP03 · Thuê xe theo giờ · thẻ gói, desktop 900 px
@@ -486,7 +488,9 @@ blocks:
     type: list
     content: >-
       Như PCAR-104: nhãn rồi giá, "VND" không xuống dòng riêng và không tách khỏi số; hàng được xuống dòng như cũ khi nhãn
-      và giá không vừa một dòng. Giá mỗi km dưới 10 đô giữ hai chữ số thập phân.
+      và giá không vừa một dòng. Khi cả giá không vừa cột (giá 7 chữ số ở 900px), chỉ phần "(~$…)" xuống dòng: khoảng trắng
+      trước ngoặc là khoảng trắng thường như code hiện nay, khoảng trắng trước "VND" không ngắt. Giá mỗi km dưới 10 đô giữ
+      hai chữ số thập phân.
     ac: [AC1, AC3, AC24]
 ```
 
@@ -521,7 +525,7 @@ Giá trị lấy từ khối CSS của artboard và token của Design System "L
 | Component | Thẻ giá của trang tuyến | Biến thể của ld-price-card: đệm 24px, shadow-sm, icon người theo sức chứa, giá h2 từ 900px | mới |
 | Component | Thẻ chiều ngược lại | Eyebrow ink-faint không viết hoa (hiện blue-text viết hoa), đệm 20px 24px (hiện 16px 20px) | mới |
 | Component | ld-checklist | Như web.md: một khung, hai cột, đệm 24px, icon 18px; H3 18/24 (web.md ghi 18/29) | có |
-| Component | ld-cta, ld-cta__deco | Giữ nền --blue (bản vẽ: dải gradient-start đến gradient-end, Q3); thêm giới hạn 420px cho nhóm nút | có |
+| Component | ld-cta, ld-cta__deco | Giữ nền --blue đặc (không dùng dải gradient-start đến gradient-end của bản vẽ); thêm giới hạn 420px cho nhóm nút | có |
 | Component | ld-chip | Như web.md; hai chỗ của trang tuyến được xuống dòng (.5, .9) | có |
 | Component | ld-header, ld-footer, ld-contactbar, ld-chat, ld-btn, ld-link, ld-photo (--photo-sea) | Không đổi | có |
 | Component | "VND" ở dòng riêng trên ld-route-card và ld-package | USR-ROUT01.11, USR-TRIP01.10, USR-TRIP02.26, USR-TRIP03.10 | mới |
@@ -532,12 +536,10 @@ Tương phản đã tính từ token cho các cặp mới, ở cả 4 theme, đ�
 
 ## Open Questions
 
-Q1. Ảnh trong design inbox chỉ chụp 2000 px đầu của mỗi artboard (artboard cao 3105 đến 6070 px), nên ảnh ở trên không có: nửa dưới của trang ở cả desktop và mobile. SPEC nói QA đặt ảnh chụp Development "cạnh ảnh artboard trong design.md". Đề xuất: không xuất thêm ảnh; phần dưới bạn xem trên canvas khi duyệt, QA so với design/USR-ROUT02.html mở ở 1440 và 390 px; ba sửa câu đó ở mục Success Criteria.
+Không còn câu hỏi mở. Ngày 2026-12-24 bạn đồng ý mọi đề xuất; mỗi quyết định nằm ở:
 
-Q2. Bản vẽ để giá ở thẻ xe cỡ 32 px từ 600 px. Đã đo ở 600 px: "1,300,000 VND" cần 237 px mà thẻ chỉ có 222 px, nên giá bị ngắt hay tràn (trái AC3). Đề xuất: cỡ 26/32 cho mọi bề ngang dưới 900 px, 32/38 từ 900 px.
-
-Q3. Bản vẽ vẽ dải kêu gọi bằng dải màu gradient-start đến gradient-end; web hiện dùng nền --blue đặc với ld-cta__deco. Đề xuất: giữ nền --blue như hiện nay. Bàn giao chỉ nói giữ ld-cta__deco, SPEC chỉ thêm token --sky và h3, và chữ trắng trên gradient-end không đạt 4.5:1.
-
-Q4. SPEC viết giá vượt giờ và vượt km "vẫn ở một dòng". Với giá 7 chữ số, ở 900 px chúng cần 154 px mà cột chỉ có 152 px. Giá thử hiện nay (150.000, 8.000) vừa. Đề xuất: cho riêng phần "(~$58)" xuống dòng khi không vừa; số và "VND" luôn đi cùng nhau.
-
-Q5. H1 là tên tuyến bạn nhập, dài hơn chữ của bản vẽ: ở 900 đến 1024 px cỡ display (56 px) làm tên chiếm 3 dòng. Đề xuất: giữ cỡ của bản vẽ và chấp nhận 3 dòng.
+- ảnh artboard chỉ có 2000 px đầu: USR-ROUT02, đoạn dưới các ảnh;
+- cỡ giá ở thẻ xe dưới 900 px: USR-ROUT02.10;
+- nền dải kêu gọi: USR-ROUT02.19;
+- giá vượt giờ và vượt km không vừa một dòng: USR-TRIP03.11;
+- tên tuyến chiếm 3 dòng ở 900 đến 1024 px: USR-ROUT02.4.
