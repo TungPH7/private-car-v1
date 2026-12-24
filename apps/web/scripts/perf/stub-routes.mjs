@@ -1,11 +1,14 @@
-// The routes and images of the stub api of the measurement server (AC32, NFR8 of PCAR-52; plan, "Measuring speed and
-// smoothness"), in the shapes of the API Contract "Tuyến công khai" and "Ảnh":
+// The routes and images of the stub api of the measurement server (AC32, NFR8 of PCAR-52; NFR6 of PCAR-140; plan of
+// PCAR-52, "Measuring speed and smoothness"), in the shapes of the API Contract "Tuyến công khai" and "Ảnh":
 // - the measured route, Da Nang Airport → Hoi An, with every block of NFR8: two prices, what the price includes and
-//   excludes, the airport pickup, an intro, a cover and two stops with an image and a description;
-// - two more routes from the same airport, for the list of routes and the suggestions of the message bar.
+//   excludes, the airport pickup, an intro, a cover and three stops with an image and a description;
+// - three more routes from the same airport, for the list of routes, the suggestions of the message bar and the block
+//   "More routes" of the measured page;
+// - the way back, Hoi An → Da Nang Airport, for the card "Return trip" of the measured page.
 // The text is in English, the one language the stub has the routes in, as the Development seed words it (PCAR-61); the
 // prices are round numbers, not real ones. The images are the fixtures of make-fixture-images.mjs, under keys of 32
-// lowercase hex digits that belong to no real image.
+// lowercase hex digits that belong to no real image. The third stop shows the cover of the measured tour, so the
+// measured page loads a different image for its cover and for each stop.
 import { readFileSync } from 'node:fs';
 
 import { fixturePath, FIXTURE_HEIGHT, FIXTURE_WIDTH } from './make-fixture-images.mjs';
@@ -41,6 +44,8 @@ const DA_NANG_AIRPORT = {
 
 const place = (id, name) => ({ id, name, nameEn: name, isAirport: false });
 
+const HOI_AN = place('01970000-0000-7000-8000-000000000102', 'Hoi An');
+
 /** The prices of both cars. */
 export const prices = (seat4, seat7) => [
   { vehicleType: 'seat-4', vnd: seat4 },
@@ -56,7 +61,7 @@ const MEASURED_ROUTE_SUMMARY = {
   slug: measuredPages.MEASURED_ROUTE_SLUG,
   name: 'Da Nang Airport to Hoi An private transfer',
   origin: DA_NANG_AIRPORT,
-  destination: place('01970000-0000-7000-8000-000000000102', 'Hoi An'),
+  destination: HOI_AN,
   distanceKm: 35,
   durationMinutes: 50,
   prices: prices(500_000, 600_000),
@@ -94,6 +99,13 @@ export const STUB_ROUTE_DETAIL = Object.freeze({
           'A long sandy beach on the way into the city, a good place to stretch your legs.',
         image: imageRef('stop-my-khe-beach'),
       },
+      {
+        id: '01970000-0000-7000-8000-000000000109',
+        name: 'Tra Que Village',
+        description:
+          'A village of herb gardens by the river just outside Hoi An, quiet enough for a short walk.',
+        image: imageRef('tour-cover'),
+      },
     ],
     airportPickup: {
       whereDriverWaits:
@@ -105,7 +117,10 @@ export const STUB_ROUTE_DETAIL = Object.freeze({
   },
 });
 
-/** The response of `GET /api/v1/routes?locale=en`: the measured route, then two more from the same airport. */
+/**
+ * The response of `GET /api/v1/routes?locale=en`: the measured route, three more from the same airport, then the way
+ * back of the measured route.
+ */
 export const STUB_ROUTE_LIST = Object.freeze({
   locale: STUB_ROUTE_LOCALE,
   vndPerUsd: VND_PER_USD,
@@ -135,6 +150,30 @@ export const STUB_ROUTE_LIST = Object.freeze({
       prices: prices(1_200_000, 1_500_000),
       coverImage: imageRef('stop-marble-mountains'),
       alternates: englishOnly('da-nang-airport-to-hue'),
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000210',
+      slug: 'da-nang-airport-to-lang-co',
+      name: 'Da Nang Airport to Lang Co private car',
+      origin: DA_NANG_AIRPORT,
+      destination: place('01970000-0000-7000-8000-000000000105', 'Lang Co'),
+      distanceKm: 40,
+      durationMinutes: 60,
+      prices: prices(600_000, 700_000),
+      coverImage: imageRef('route-cover'),
+      alternates: englishOnly('da-nang-airport-to-lang-co'),
+    },
+    {
+      id: '01970000-0000-7000-8000-000000000211',
+      slug: 'hoi-an-to-da-nang-airport',
+      name: 'Hoi An to Da Nang Airport private transfer',
+      origin: HOI_AN,
+      destination: DA_NANG_AIRPORT,
+      distanceKm: 35,
+      durationMinutes: 50,
+      prices: prices(500_000, 600_000),
+      coverImage: imageRef('route-cover'),
+      alternates: englishOnly('hoi-an-to-da-nang-airport'),
     },
   ],
 });
