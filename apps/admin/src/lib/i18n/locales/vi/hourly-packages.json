@@ -1,0 +1,71 @@
+{
+  "title": "Thuê theo giờ",
+  "description": "Gói và giá thuê xe theo giờ, chung cho Huế, Đà Nẵng và Hội An. Trang này không có bản dịch: tên gói ghép từ số giờ và km. Gói đã xóa và đã lưu không còn trên web.",
+  "list": {
+    "title": "Các gói",
+    "hint": "Thứ tự ở đây là thứ tự trên web. Bấm Lưu để web đổi theo.",
+    "loading": "Đang tải các gói",
+    "add": "Thêm gói",
+    "full": "Đã đủ {{max}} gói"
+  },
+  "empty": {
+    "title": "Chưa có gói nào",
+    "description": "Thêm gói đầu tiên để trang thuê theo giờ có bảng giá trên web. Khi chưa có gói, web báo chưa có gói và không cho khách tìm trang này trên Google."
+  },
+  "package": {
+    "title": "Gói {{number}}",
+    "name_one": "{{count}} giờ, {{km, number}} km",
+    "name_other": "{{count}} giờ, {{km, number}} km",
+    "onWeb_one": "Web hiện: {{count}} giờ · tối đa {{km, number}} km",
+    "onWeb_other": "Web hiện: {{count}} giờ · tối đa {{km, number}} km",
+    "up": "Chuyển gói {{name}} lên",
+    "down": "Chuyển gói {{name}} xuống",
+    "remove": "Bỏ gói {{name}}",
+    "position": "Gói {{name}}: vị trí {{position}} trên {{count}}"
+  },
+  "fields": {
+    "hours": "Số giờ",
+    "kmLimit": "Giới hạn km",
+    "vnd": "Giá trọn gói",
+    "extraHourVnd": "Giá mỗi giờ vượt",
+    "extraKmVnd": "Giá mỗi km vượt",
+    "ofPackage": "{{field}}, gói {{number}}",
+    "ofCar": "{{field}}, {{car}}, gói {{number}}"
+  },
+  "cars": {
+    "seat-4": "Xe 4 chỗ",
+    "seat-7": "Xe 7 chỗ"
+  },
+  "units": {
+    "hours": "giờ",
+    "kmLimit": "km",
+    "vnd": "₫",
+    "extraHourVnd": "₫/giờ",
+    "extraKmVnd": "₫/km"
+  },
+  "summary": {
+    "package": "Gói {{number}}, {{field}}: {{message}}",
+    "price": "Gói {{number}}, {{car}}, {{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "hours": "Nhập số giờ từ {{min, number}} đến {{max, number}}.",
+    "kmLimit": "Nhập giới hạn km từ {{min, number}} đến {{max, number}}.",
+    "priceNotNumber": "Giá phải là một số.",
+    "priceOutOfRange": "Nhập giá từ {{min, number}} đến {{max, number}} ₫.",
+    "priceRequired": "Nhập ít nhất một giá trọn gói.",
+    "extraNeedsPrice": "Nhập giá trọn gói trước, hay xóa giá vượt.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "save": {
+    "submit": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được các gói. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "saveFailed": "Chưa lưu được các gói. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa gói thuê theo giờ.",
+    "conflict": "Các gói đã được sửa ở nơi khác. Tải lại trang rồi sửa lại.",
+    "reload": "Tải lại các gói"
+  }
+}

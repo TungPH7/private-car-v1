@@ -1,0 +1,169 @@
+/* The packages of the Hourly car hire page (ADM-TRIP03.5–.15). The card, the fields, the alerts, the buttons and the
+   skeleton are those of components.css, and the form around them is laid out as that of a route, by
+   features/routes/components/route-form.module.css; this module lays a package out. Colours and sizes come from
+   tokens.css. */
+
+.packages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ADM-TRIP03.6: a block per package, set apart by a line. */
+.package {
+  display: grid;
+  gap: 12px;
+  padding: 18px 0;
+}
+
+.package:first-child {
+  padding-top: 0;
+}
+
+.package + .package {
+  border-top: 1px solid var(--line);
+}
+
+/* From 761px: the number, the hours, the km, then Up, Down and Remove at the end. The columns of the two fields are wider
+   than the fields, for their errors. */
+.head {
+  display: grid;
+  grid-template-columns: 24px minmax(96px, 184px) minmax(120px, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+}
+
+/* As tall as an input, and beside it: 1lh is the line of the label above the field, 6px the gap of .field. */
+.number,
+.actions {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin-top: calc(1lh + 6px);
+  font-size: var(--fs-sm);
+}
+
+.number {
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  gap: 6px;
+}
+
+/* ADM-TRIP03.7, .8 */
+.hours {
+  width: 96px;
+}
+
+.kmLimit {
+  width: 120px;
+}
+
+/* Under the head, in line with its fields: the number and its gap to the left. */
+.body {
+  display: grid;
+  gap: 14px;
+  padding-left: 36px;
+}
+
+/* ADM-TRIP03.13: it keeps its line while the package has no name yet, so the prices do not jump as it is typed. */
+.onWeb {
+  min-height: 1lh;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* ADM-TRIP03.9, .10 */
+.car {
+  margin-bottom: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.price {
+  min-width: 0;
+}
+
+/* A block of the skeleton, about as tall as a package. */
+.skeleton {
+  height: 180px;
+  margin: 12px 0;
+}
+
+/* ADM-TRIP03.15 */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.emptyIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+}
+
+@media (min-width: 761px) {
+  /* The number alone shows; "Gói 1" is for screen readers. */
+  .numberFull {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Below 761px every field is in one column, under the number and the buttons of its package. */
+@media (max-width: 760px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 12px;
+  }
+
+  .number,
+  .actions {
+    margin-top: 0;
+  }
+
+  .number {
+    justify-content: start;
+    color: var(--ink);
+    font-size: var(--fs-base);
+    font-variant-numeric: normal;
+  }
+
+  .numberShort {
+    display: none;
+  }
+
+  .actions {
+    order: 1;
+  }
+
+  .head > :global(.field) {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+
+  .body {
+    padding-left: 0;
+  }
+
+  .prices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

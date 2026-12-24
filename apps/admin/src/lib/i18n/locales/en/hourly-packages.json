@@ -1,0 +1,71 @@
+{
+  "title": "Hourly car hire",
+  "description": "The packages and prices of the hourly car hire, the same for Hue, Da Nang and Hoi An. This page has no translations: the name of a package comes from its hours and its km. A package removed and saved is no longer on the web.",
+  "list": {
+    "title": "Packages",
+    "hint": "The order here is the order on the web. Press Save for the web to follow.",
+    "loading": "Loading the packages",
+    "add": "Add package",
+    "full": "{{max}} packages is the most"
+  },
+  "empty": {
+    "title": "No packages yet",
+    "description": "Add the first package for the hourly car hire page to have prices on the web. With no package, the web says there is none yet and keeps the page out of Google."
+  },
+  "package": {
+    "title": "Package {{number}}",
+    "name_one": "{{count}} hour, {{km, number}} km",
+    "name_other": "{{count}} hours, {{km, number}} km",
+    "onWeb_one": "On the web: {{count}} hour · up to {{km, number}} km",
+    "onWeb_other": "On the web: {{count}} hours · up to {{km, number}} km",
+    "up": "Move package {{name}} up",
+    "down": "Move package {{name}} down",
+    "remove": "Remove package {{name}}",
+    "position": "Package {{name}}: position {{position}} of {{count}}"
+  },
+  "fields": {
+    "hours": "Hours",
+    "kmLimit": "Km limit",
+    "vnd": "Package price",
+    "extraHourVnd": "Price per extra hour",
+    "extraKmVnd": "Price per extra km",
+    "ofPackage": "{{field}}, package {{number}}",
+    "ofCar": "{{field}}, {{car}}, package {{number}}"
+  },
+  "cars": {
+    "seat-4": "4-seat car",
+    "seat-7": "7-seat car"
+  },
+  "units": {
+    "hours": "hours",
+    "kmLimit": "km",
+    "vnd": "₫",
+    "extraHourVnd": "₫/hour",
+    "extraKmVnd": "₫/km"
+  },
+  "summary": {
+    "package": "Package {{number}}, {{field}}: {{message}}",
+    "price": "Package {{number}}, {{car}}, {{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "hours": "Enter the hours, from {{min, number}} to {{max, number}}.",
+    "kmLimit": "Enter the km limit, from {{min, number}} to {{max, number}}.",
+    "priceNotNumber": "The price must be a number.",
+    "priceOutOfRange": "Enter a price from {{min, number}} to {{max, number}} ₫.",
+    "priceRequired": "Enter at least one package price.",
+    "extraNeedsPrice": "Enter the package price first, or clear the extra price.",
+    "invalid": "Some data is not valid. Reload the page, then try again."
+  },
+  "save": {
+    "submit": "Save",
+    "saving": "Saving…"
+  },
+  "errors": {
+    "loadFailed": "The packages did not load. Check the network, then try again.",
+    "retry": "Try again",
+    "saveFailed": "The packages were not saved. Check the network, then press Save again.",
+    "forbidden": "This account may not change the hourly packages.",
+    "conflict": "The packages were changed somewhere else. Reload the page, then make your changes again.",
+    "reload": "Reload the packages"
+  }
+}

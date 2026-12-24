@@ -36,6 +36,21 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items[2]).toMatchObject({ labelKey: 'nav.dayTrips', icon: 'compass' });
   });
 
+  it('AC19 ends the Content group with Hourly car hire, right after Day trips, for an account that manages both', () => {
+    const groups = visibleNavGroups((module) => module === 'tour' || module === 'hourly-hire');
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/day-trips', 'nav.dayTrips', 'compass'],
+      ['/hourly-car-hire', 'nav.hourlyCarHire', 'clock'],
+    ]);
+  });
+
+  it('shows Hourly car hire only to an account with a permission of the hourly-hire module', () => {
+    const groups = visibleNavGroups((module) => module === 'hourly-hire');
+
+    expect(groups[0]?.items.map((item) => item.to)).toEqual(['/hourly-car-hire']);
+  });
+
   it('shows Day trips only to an account with a permission of the tour module', () => {
     const groups = visibleNavGroups((module) => module === 'tour');
 

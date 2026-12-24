@@ -17,7 +17,9 @@ import {
   EXCHANGE_RATE,
   HOLIDAY_THEMES,
   holidayThemeSelection,
+  HOURLY_PACKAGES,
   savedExchangeRate,
+  savedHourlyPackages,
   savedPlace,
   savedRoute,
   SITE_SETTINGS,
@@ -76,6 +78,11 @@ export const handlers = [
       version: number;
     };
     return HttpResponse.json(savedExchangeRate(vndPerUsd, version));
+  }),
+  http.get('*/v1/admin/hourly-packages', () => HttpResponse.json(HOURLY_PACKAGES)),
+  http.put('*/v1/admin/hourly-packages', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedHourlyPackages>[0];
+    return HttpResponse.json(savedHourlyPackages(body));
   }),
   http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
   http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),

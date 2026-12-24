@@ -82,6 +82,7 @@ test('AC38 lists "Địa điểm" right under "Tuyến xe" in the Content group,
     'Tuyến xe',
     'Địa điểm',
     'Tour trong ngày',
+    'Thuê theo giờ',
   ]);
 
   await navigation.getByRole('link', { name: 'Địa điểm' }).click();
@@ -107,6 +108,7 @@ test('AC38 opens the Places page from "Địa điểm" in the drawer on a phone 
     'Tuyến xe',
     'Địa điểm',
     'Tour trong ngày',
+    'Thuê theo giờ',
   ]);
   await drawer.getByRole('link', { name: 'Địa điểm' }).click();
 

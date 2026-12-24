@@ -47,6 +47,11 @@ export const paths = {
     newId: 'new',
     getHref: (tourId: string) => `/day-trips/${encodeURIComponent(tourId)}`,
   },
+  /** The Hourly car hire page (ADM-TRIP03): every package of the hourly car hire, saved together. */
+  hourlyCarHire: {
+    path: '/hourly-car-hire',
+    getHref: () => '/hourly-car-hire',
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',

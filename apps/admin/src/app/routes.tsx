@@ -123,6 +123,20 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="hourly-hire" />,
+                    children: [
+                      {
+                        path: paths.hourlyCarHire.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { HourlyPackagesRoute } =
+                            await import('@/app/routes/hourly-car-hire/hourly-packages-route');
+                          return { Component: HourlyPackagesRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,
                     lazy: async () => {

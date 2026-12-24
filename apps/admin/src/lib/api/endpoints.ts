@@ -30,6 +30,11 @@ export const API_ENDPOINTS = {
   adminTours: '/v1/admin/tours',
   /** PUT: the order of every tour on the web → 204; needs tour:manage. */
   tourOrder: '/v1/admin/tour-order',
+  /**
+   * GET: every hourly package in the order of the web, with the version of the list; PUT: saves the whole list. Needs
+   * hourly-hire:manage (API Contract "Gói thuê theo giờ của admin").
+   */
+  adminHourlyPackages: '/v1/admin/hourly-packages',
   /** GET: every place, unpaged; POST: adds a place → 201. Needs place:manage (API Contract "Địa điểm của admin"). */
   adminPlaces: '/v1/admin/places',
   /** POST: uploads an image as multipart/form-data → 201; needs image:upload (API Contract "Ảnh"). */
