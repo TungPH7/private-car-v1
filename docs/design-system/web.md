@@ -9,7 +9,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. |
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
-| `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
+| `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52, PCAR-140). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
 | `apps/web/src/components/icon.tsx` | Icon dùng chung (mục Icons). |
 | `apps/web/src/components/media-image.tsx` | Ảnh của api qua `next/image`, và ảnh giữ chỗ `ld-photo` khi chưa có ảnh (mục Image of the api, PCAR-62). |
@@ -523,6 +523,39 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 </article>
 ```
 
+### Price with "VND" under it: `ld-vnd`
+
+Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`.
+
+- `ld-vnd` mang cỡ của đơn vị, 13/18 600, và không đặt màu: chữ theo màu của thẻ, như `--on-blue` trên thẻ ảnh.
+- `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này, như `.ld-package .ld-vnd__amount`.
+- `ld-vnd__unit`: xuống dòng bằng `::before { content: '\A'; white-space: pre; }`. Không dùng `display: block`: Chromium và WebKit sẽ chép ra hai dòng.
+
+```html
+<dd class="ld-vnd"><span class="ld-vnd__amount">1,300,000</span>&nbsp;<span class="ld-vnd__unit">VND</span></dd>
+```
+
+### White route card: `ld-card`, `ld-fare`
+
+Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140): `--surface` viền `--line` bo `--radius-lg`, `--shadow-sm`, cao bằng ô của nó. Cả thẻ là một link, một tab stop, như `ld-route-card`. Rê chuột: nhấc 3px và `--shadow-lg` trong `--dur-base`; giảm chuyển động thì không đổi gì. Focus: `--focus-ring` quanh thẻ.
+
+- `ld-card__media`: ảnh 16:10 `object-fit: cover`; là class của `MediaImage`, nên dải màu khi chưa có ảnh cùng cỡ.
+- `ld-card__body`: đệm 16px 20px 20px, các phần cách `--space-2`. `ld-card__title` (H3, 18/24 700) chứa `ld-card__link`, `::after` của link phủ thẻ. `ld-card__meta`: các `span` có icon `--icon-sm` `--blue-text` và chữ body-sm `--ink-muted`.
+- `ld-fares`: `dl` hai cột cách `--space-2`, trên vạch `--line`, nằm ở đáy thẻ. Mỗi `ld-fare` có `ld-fare__label` (dt, caption `--ink-faint`), `ld-vnd` (số `--blue-text`, "VND" `--ink-faint`) và `ld-fare__usd` (dd, caption `--ink-muted`).
+
+```html
+<article class="ld-card">
+  <img class="ld-card__media" src="…" alt="" width="800" height="500" />
+  <div class="ld-card__body">
+    <h3 class="ld-card__title"><a class="ld-card__link" href="/en/routes/hue-to-da-nang">Hue to Da Nang private car</a></h3>
+    <p class="ld-card__meta"><span><svg aria-hidden="true">…</svg>≈ 2 hours 30 minutes</span> <span><svg aria-hidden="true">…</svg>100 km</span></p>
+    <dl class="ld-fares">
+      <div class="ld-fare"><dt class="ld-fare__label">4 seats</dt><dd class="ld-vnd">…</dd><dd class="ld-fare__usd" aria-label="about 42 US dollars">~$42</dd></div>
+    </dl>
+  </div>
+</article>
+```
+
 ### Price card: `ld-price-card`, `ld-price-chip`
 
 - `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`).
@@ -535,6 +568,20 @@ Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, ha
 ### Steps: `ld-steps`
 
 `ol` ba bước đón sân bay, ba cột từ 900px, xếp dọc dưới đó. Mỗi `ld-steps__item`: `ld-steps__icon` (vòng `--step-icon` nền `--blue-tint`, icon `--icon-lg` `--blue-strong`, `aria-hidden`), `ld-steps__label` ("Step 1", eyebrow `--blue-text`), `ld-steps__title` (18/24 700) và `ld-steps__text` (body `--ink-muted`).
+
+### Step with its number: `ld-step`
+
+Bước đón sân bay của bản vẽ lại (USR-ROUT02.15 của PCAR-140), là `li` trong `ol` `ld-steps`, thay `ld-steps__item`. Trang tuyến còn dùng `ld-steps__item` tới Story "Giá, gồm và không gồm, đón sân bay". Các bước cách nhau `--space-8`: từ 900px ba cột, dưới đó xếp dọc với vòng số bên trái chữ.
+
+- `ld-step__num` (`aria-hidden`, vì `ol` đã nói thứ tự): vòng `--step-num` nền `--blue`, số `--on-blue` 17px 800, quầng 6px màu `--bg`.
+- Nét đứt 2px `--sky` nối vòng này tới vòng sau, cách mỗi vòng `--space-3`: `::before` của `ld-step`, trừ bước cuối.
+- `ld-step__title` (H3, 18/24 700) và `ld-step__text` (body `--ink-muted`).
+
+```html
+<ol class="ld-steps">
+  <li class="ld-step"><span class="ld-step__num" aria-hidden="true">1</span><h3 class="ld-step__title">Where your driver waits</h3><p class="ld-step__text">…</p></li>
+</ol>
+```
 
 ### Timeline: `ld-timeline`
 

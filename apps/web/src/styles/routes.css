@@ -1,5 +1,6 @@
 /* The ld-* classes of the route list (USR-ROUT01) and the route pages (USR-ROUT02) of Epic PCAR-52, from the Design
-   System section of docs/specs/PCAR-52/design.md. Only src/app/[locale]/routes/layout.tsx imports this file: with
+   System section of docs/specs/PCAR-52/design.md; ld-vnd, ld-step, ld-card and ld-fare are of Epic PCAR-140, from the
+   same section of docs/specs/PCAR-140/design.md. Only src/app/[locale]/routes/layout.tsx imports this file: with
    inline CSS (ADR-0007) the home page, a page CI measures, does not carry it (NFR4 of PCAR-8). Colours, sizes, radii,
    shadows and timing come from tokens.css only; the catalogue and the markup each class expects is
    docs/design-system/web.md. */
@@ -189,6 +190,172 @@
 
   .ld-route-card__usd {
     margin: 0;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  /* ---------- Price with "VND" on a line of its own (PCAR-140) ----------
+     The number, then "VND" under it, in one element, so it reads and copies as "1,300,000 VND" (NFR9). A line feed
+     before the unit breaks the line: with display: block, Chromium and WebKit copy two lines. The unit is 13/18 600, in
+     the colour of the card around it; a card with another size of number sets it on ld-vnd__amount. Markup, drawn by
+     features/routes/components/vnd-lines.tsx:
+       <dd class="ld-vnd"><span class="ld-vnd__amount">1,300,000</span>&nbsp;<span class="ld-vnd__unit">VND</span></dd> */
+  .ld-vnd {
+    margin: 0;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-vnd__amount {
+    font-size: var(--text-price);
+    font-weight: var(--weight-extrabold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-price);
+    white-space: nowrap;
+  }
+
+  .ld-vnd__unit::before {
+    content: '\A';
+    white-space: pre;
+  }
+
+  /* ---------- White card of a route, with its fares (USR-ROUT02.18 of PCAR-140) ----------
+     A photo of 16:10 over the name, the time and the distance, and the price of each car with one. The whole card is one
+     link, as ld-route-card: the link is on the name, and its ::after covers the card. On hover the card rises by 3px
+     with a larger shadow, unless the device asks for less motion. Markup:
+       <article class="ld-card">
+         <img class="ld-card__media" alt="">            (none: a span with the placeholder gradient)
+         <div class="ld-card__body">
+           <h3 class="ld-card__title"><a class="ld-card__link">
+           <p class="ld-card__meta"> <span><svg>≈ 3 hours</span> <span><svg>120 km</span>
+           <dl class="ld-fares"> <div class="ld-fare"> dt.ld-fare__label, dd.ld-vnd, dd.ld-fare__usd */
+  .ld-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ld-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-3px);
+    }
+  }
+
+  /* The focus ring goes round the card, with its corners */
+  .ld-card:has(.ld-card__link:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-card__media {
+    display: block;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--photo-sea);
+    object-fit: cover;
+  }
+
+  .ld-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+
+  .ld-card__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ld-card__link:focus-visible {
+    outline: 2px solid transparent;
+  }
+
+  .ld-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .ld-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-card__meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  .ld-card__meta svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--blue-text);
+  }
+
+  /* One column per car with a price, two at most, level at the bottom of the cards of a row. */
+  .ld-fares {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: auto 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .ld-fare {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ld-fare__label {
+    color: var(--ink-faint);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-fare .ld-vnd {
+    color: var(--ink-faint);
+  }
+
+  .ld-fare .ld-vnd__amount {
+    color: var(--blue-text);
+  }
+
+  .ld-fare__usd {
+    margin: 0;
+    color: var(--ink-muted);
     font-size: var(--text-caption);
     line-height: var(--leading-caption);
   }
@@ -428,6 +595,88 @@
   @media (min-width: 900px) {
     .ld-steps {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Step with its number (USR-ROUT02.15 of PCAR-140) ----------
+     An item of the ol ld-steps, in place of ld-steps__item: its number in a circle of blue (aria-hidden, as the ol tells
+     the order), a title and the text. A dashed line of sky joins each circle to the next, 12px off both: down on the
+     left when stacked, across from 900px. Markup:
+       <ol class="ld-steps">
+         <li class="ld-step"> <span class="ld-step__num" aria-hidden="true">1</span> h3.ld-step__title, p.ld-step__text */
+  .ld-steps:has(> .ld-step) {
+    gap: var(--space-8);
+  }
+
+  .ld-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--step-num) minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2) var(--space-4);
+    min-width: 0;
+  }
+
+  .ld-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--step-num) + var(--space-3));
+    bottom: calc(var(--space-3) - var(--space-8));
+    left: calc(var(--step-num) / 2 - 1px);
+    border-left: 2px dashed var(--sky);
+  }
+
+  .ld-step__num {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: var(--step-num);
+    height: var(--step-num);
+    border-radius: var(--radius-full);
+    background: var(--blue);
+    box-shadow: 0 0 0 var(--space-1-5) var(--bg);
+    color: var(--on-blue);
+    font-size: var(--text-price);
+    font-weight: var(--weight-extrabold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .ld-step__title {
+    margin: var(--space-1) 0 0;
+    color: var(--ink);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-step__text {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  @media (min-width: 900px) {
+    .ld-step {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ld-step:not(:last-child)::before {
+      top: calc(var(--step-num) / 2 - 1px);
+      right: calc(var(--space-3) - var(--space-8));
+      bottom: auto;
+      left: calc(var(--step-num) + var(--space-3));
+      border-top: 2px dashed var(--sky);
+      border-left: 0;
+    }
+
+    .ld-step__num {
+      grid-row: auto;
+    }
+
+    .ld-step__title {
+      margin-top: var(--space-2);
     }
   }
 
