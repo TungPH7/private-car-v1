@@ -97,13 +97,30 @@ function panel() {
   return screen.getByRole('tabpanel');
 }
 
-function field(name: string, scope: HTMLElement = document.body) {
+function general() {
+  return screen.getByRole('region', { name: 'General' });
+}
+
+/**
+ * A text field of the card or the panel it is in. A query of the whole page also works out the names of the fields of
+ * the five hidden languages, which takes jsdom about half a second each time (PCAR-138).
+ */
+function field(name: string, scope: HTMLElement) {
   return within(scope).getByRole('textbox', { name });
 }
 
 /** Sets a text field at once: typing every character of a form this long takes seconds. */
-function fill(name: string, text: string, scope?: HTMLElement) {
+function fill(name: string, text: string, scope: HTMLElement) {
   fireEvent.change(field(name, scope), { target: { value: text } });
+}
+
+/**
+ * Sets several text fields of one card or panel. It finds them all before it changes the first: each change makes jsdom
+ * work out the labels of the page again for the next query by name (PCAR-138).
+ */
+function fillAll(scope: HTMLElement, texts: readonly (readonly [name: string, text: string])[]) {
+  const found = texts.map(([name, text]) => ({ element: field(name, scope), text }));
+  found.forEach(({ element, text }) => fireEvent.change(element, { target: { value: text } }));
 }
 
 function visibleSwitch() {
@@ -143,23 +160,28 @@ function lines(): string[] {
 }
 
 function addLine({ user }: RenderResultWithStore) {
-  return user.click(screen.getByRole('button', { name: 'Add line' }));
+  const card = screen.getByRole('region', { name: 'Itinerary' });
+  return user.click(within(card).getByRole('button', { name: 'Add line' }));
 }
 
 /** From Hoi An, 8 hours, 700,000 dong for 4 seats. */
 async function fillGeneral({ user }: RenderResultWithStore) {
   await user.selectOptions(screen.getByRole('combobox', { name: 'Departure city' }), HOI_AN_ID);
-  fill(FIELD.duration, '480');
-  fill(FIELD.seat4, '700000');
+  fillAll(general(), [
+    [FIELD.duration, '480'],
+    [FIELD.seat4, '700000'],
+  ]);
 }
 
 /** Publishes the language of the tab in view with every field its SEO needs. */
 async function publish({ user }: RenderResultWithStore, slug: string) {
   await user.click(within(panel()).getByRole('button', { name: 'Published' }));
-  fill(FIELD.slug, slug, panel());
-  fill(FIELD.name, 'Marble Mountains Half Day', panel());
-  fill(FIELD.seoTitle, 'Marble Mountains Half Day Tour', panel());
-  fill(FIELD.seoDescription, 'Marble Mountains by private car in half a day.', panel());
+  fillAll(panel(), [
+    [FIELD.slug, slug],
+    [FIELD.name, 'Marble Mountains Half Day'],
+    [FIELD.seoTitle, 'Marble Mountains Half Day Tour'],
+    [FIELD.seoDescription, 'Marble Mountains by private car in half a day.'],
+  ]);
 }
 
 /** Answers POST with the tour it was sent, saved as NEW_ID, and GET of NEW_ID with the last tour saved. */
@@ -264,21 +286,10 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
     ).toBeInTheDocument();
   });
 
-  it('AC15 saves a new hidden tour with a place line and a free text line, then opens its own page', async () => {
+  it('AC15 saves a new hidden tour, Published in English, then opens its own page', async () => {
     const bodies = captureCreate();
     const result = await renderNew();
-    const { user } = result;
     await fillGeneral(result);
-    await addLine(result);
-    fill('Time, line 1', '08:30');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Place, line 1' }), HAI_VAN_ID);
-    await addLine(result);
-    await user.click(
-      within(screen.getByRole('group', { name: 'Kind of line, line 2' })).getByRole('button', {
-        name: 'Free text',
-      }),
-    );
-    fill('Line 2', '  Lunch ', panel());
     await publish(result, 'marble-mountains-half-day');
 
     await save(result);
@@ -300,10 +311,6 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
       isVisible: false,
       coverImageId: null,
     });
-    expect(bodies[0]?.itinerary).toEqual([
-      { kind: 'PLACE', time: '08:30', placeId: HAI_VAN_ID },
-      { kind: 'TEXT', time: null, texts: { en: 'Lunch' } },
-    ]);
     expect(Object.keys(bodies[0]?.translations ?? {})).toEqual([...CONTENT_LOCALES]);
     expect(bodies[0]?.translations.en).toMatchObject({
       status: 'PUBLISHED',
@@ -311,6 +318,33 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
     });
     expect(visibleSwitch()).toHaveAttribute('aria-checked', 'false');
     expect(tab('en')).toHaveAccessibleName('English, Published');
+  });
+
+  it('AC15 saves a new hidden tour with a place line and a free text line, in their order', async () => {
+    const bodies = captureCreate();
+    const result = await renderNew();
+    const { user } = result;
+    await fillGeneral(result);
+    await addLine(result);
+    fill('Time, line 1', '08:30', itinerary());
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Place, line 1' }), HAI_VAN_ID);
+    await addLine(result);
+    await user.click(
+      within(screen.getByRole('group', { name: 'Kind of line, line 2' })).getByRole('button', {
+        name: 'Free text',
+      }),
+    );
+    fill('Line 2', '  Lunch ', panel());
+
+    await save(result);
+
+    await screen.findByText(SAVED_AT, {}, AFTER_SAVE_WAIT);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.isVisible).toBe(false);
+    expect(bodies[0]?.itinerary).toEqual([
+      { kind: 'PLACE', time: '08:30', placeId: HAI_VAN_ID },
+      { kind: 'TEXT', time: null, texts: { en: 'Lunch' } },
+    ]);
   });
 
   it('AC16 saves nothing without the departure city and the duration, and focuses the summary', async () => {
@@ -333,9 +367,9 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
   it('AC16 refuses a duration and prices out of their bounds, each under its own field', async () => {
     const result = await renderNew();
     await fillGeneral(result);
-    fill(FIELD.duration, '1441');
-    fill(FIELD.seat4, 'a lot');
-    fill(FIELD.seat7, '999');
+    fill(FIELD.duration, '1441', general());
+    fill(FIELD.seat4, 'a lot', general());
+    fill(FIELD.seat7, '999', general());
 
     await save(result);
 
@@ -344,13 +378,13 @@ describe('the form of a new tour', { timeout: FORM_TIMEOUT_MS }, () => {
       'Price of the 4-seat car: The price must be a number.',
       'Price of the 7-seat car: Enter a price from 1,000 to 100,000,000 ₫.',
     ]);
-    expect(field(FIELD.seat7)).toHaveAttribute('aria-invalid', 'true');
+    expect(field(FIELD.seat7, general())).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('AC16 asks a visible tour for at least one price, under the switch', async () => {
     const result = await renderNew();
     await fillGeneral(result);
-    fill(FIELD.seat4, '');
+    fill(FIELD.seat4, '', general());
     await result.user.click(visibleSwitch());
 
     await save(result);
@@ -509,8 +543,8 @@ describe('the itinerary of a tour', { timeout: FORM_TIMEOUT_MS }, () => {
 
     await addLine(result);
 
-    expect(field('Time, line 1')).toHaveFocus();
-    expect(field('Time, line 1')).toHaveAttribute('inputmode', 'numeric');
+    expect(field('Time, line 1', itinerary())).toHaveFocus();
+    expect(field('Time, line 1', itinerary())).toHaveAttribute('inputmode', 'numeric');
     expect(screen.getByRole('combobox', { name: 'Place, line 1' })).toHaveValue('');
     expect(
       within(screen.getByRole('group', { name: 'Kind of line, line 1' })).getByRole('button', {
@@ -523,26 +557,26 @@ describe('the itinerary of a tour', { timeout: FORM_TIMEOUT_MS }, () => {
     const result = await renderNew();
     await addLine(result);
 
-    await result.user.type(field('Time, line 1'), '830');
+    await result.user.type(field('Time, line 1', itinerary()), '830');
     await result.user.tab();
 
-    expect(field('Time, line 1')).toHaveValue('08:30');
+    expect(field('Time, line 1', itinerary())).toHaveValue('08:30');
   });
 
   it('AC16 refuses a time that is not HH:MM, under the time of its line', async () => {
     const result = await renderCityTour();
-    fill('Time, line 2', '25:00');
+    fill('Time, line 2', '25:00', itinerary());
 
     await save(result);
 
     expect(await summaryLines()).toEqual([
       'Itinerary, line 2: Enter a time as HH:MM, such as 08:30.',
     ]);
-    expect(field('Time, line 2')).toHaveAccessibleDescription(
+    expect(field('Time, line 2', itinerary())).toHaveAccessibleDescription(
       'Enter a time as HH:MM, such as 08:30.',
     );
     await result.user.click(within(summary()).getByRole('link'));
-    expect(field('Time, line 2')).toHaveFocus();
+    expect(field('Time, line 2', itinerary())).toHaveFocus();
   });
 
   it('AC16 asks a place line for its place', async () => {
@@ -663,7 +697,7 @@ describe('the itinerary of a tour', { timeout: FORM_TIMEOUT_MS }, () => {
     const result = await renderCityTour();
 
     await result.user.click(screen.getByRole('button', { name: 'Remove line 3, Lunch' }));
-    expect(field('Time, line 2')).toHaveFocus();
+    expect(field('Time, line 2', itinerary())).toHaveFocus();
     await result.user.click(screen.getByRole('button', { name: 'Remove line 2, Hai Van Pass' }));
     await result.user.click(
       screen.getByRole('button', { name: 'Remove line 1, Pick-up at your hotel' }),
@@ -707,9 +741,9 @@ describe('the form of a saved tour', { timeout: FORM_TIMEOUT_MS }, () => {
     await renderCityTour();
 
     expect(screen.getByRole('combobox', { name: 'Departure city' })).toHaveValue(HOI_AN_ID);
-    expect(field(FIELD.duration)).toHaveValue('480');
-    expect(field(FIELD.duration)).toHaveAccessibleDescription('The web shows ≈ 8 hours');
-    expect(field(FIELD.seat4)).toHaveValue('700,000');
+    expect(field(FIELD.duration, general())).toHaveValue('480');
+    expect(field(FIELD.duration, general())).toHaveAccessibleDescription('The web shows ≈ 8 hours');
+    expect(field(FIELD.seat4, general())).toHaveValue('700,000');
     expect(visibleSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(lines()).toEqual(['08:00 “Pick-up at your hotel”', '08:30 Hai Van Pass', '“Lunch”']);
     expect(tab('en')).toHaveAccessibleName('English, Published');
@@ -722,10 +756,10 @@ describe('the form of a saved tour', { timeout: FORM_TIMEOUT_MS }, () => {
     const bodies = captureUpdate(3);
     const result = await renderCityTour();
 
-    await result.user.clear(field(FIELD.seat7));
-    await result.user.type(field(FIELD.seat7), '900000');
+    await result.user.clear(field(FIELD.seat7, general()));
+    await result.user.type(field(FIELD.seat7, general()), '900000');
     await result.user.tab();
-    expect(field(FIELD.seat7)).toHaveValue('900,000');
+    expect(field(FIELD.seat7, general())).toHaveValue('900,000');
     await save(result);
 
     await screen.findByText(SAVED_AT);
@@ -772,7 +806,7 @@ describe('the form of a saved tour', { timeout: FORM_TIMEOUT_MS }, () => {
 
     await result.user.click(screen.getByRole('button', { name: 'Reload the day trip' }));
 
-    await waitFor(() => expect(field(FIELD.seat4)).toHaveValue('750,000'));
+    await waitFor(() => expect(field(FIELD.seat4, general())).toHaveValue('750,000'));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await save(result);
     await waitFor(() => expect(bodies).toHaveLength(1));
@@ -805,14 +839,14 @@ describe('the form of a saved tour', { timeout: FORM_TIMEOUT_MS }, () => {
   it('asks to press Save again when the save fails for another reason, the text kept', async () => {
     answerUpdate(() => HttpResponse.error());
     const result = await renderCityTour();
-    fill(FIELD.seat7, '900000');
+    fill(FIELD.seat7, '900000', general());
 
     await save(result);
 
     expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
       'The day trip was not saved. Check the network, then press Save again.',
     );
-    expect(field(FIELD.seat7)).toHaveValue('900000');
+    expect(field(FIELD.seat7, general())).toHaveValue('900000');
   });
 
   it('holds Save while it saves, and says so', async () => {
