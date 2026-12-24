@@ -810,8 +810,9 @@
   }
 
   /* ---------- Sheet: the content over the bottom of the cover photo of a tour page (USR-TRIP02.2–.7) ----------
-     A route page has a plate of its own (route-hero.module.css). Below 900px the page itself, its two top corners round, over the photo by 24px; from 900px a floating card of
-     surface on the 1200px column, over the photo by 64px. */
+     Below 900px the page itself, its two top corners round, over the photo by 24px; from 900px a floating card of
+     surface on the 1200px column, over the photo by 64px. A route page has a plate of its own, in
+     route-hero.module.css. */
   .ld-sheet {
     position: relative;
     z-index: 1;
