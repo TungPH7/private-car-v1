@@ -24,6 +24,8 @@ export const ROUTE_SLUGS = {
   full: 'da-nang-airport-to-hoi-an',
   /** The same blocks, but the pickup and the stops, with the prices of eight digits: 12,500,000 and 13,500,000 VND. */
   eightDigits: 'da-nang-airport-to-hue',
+  /** The way back of the full route, with no other route from its origin. */
+  wayBack: 'hoi-an-to-da-nang-airport',
   /** The example of AC2: 3 hours, 120 km, 1,200,000 and 1,500,000 VND. */
   hueToHoiAn: 'hue-to-hoi-an',
   /** The same route on a page with no exchange rate; the list does not have it. */
@@ -94,6 +96,7 @@ const EIGHT_DIGITS: StubRoute = {
   minutes: 150,
   prices: bothCars(12_500_000, 13_500_000),
 };
+const WAY_BACK: StubRoute = { ...FULL, slug: ROUTE_SLUGS.wayBack, from: HOI_AN, to: AIRPORT };
 
 /** The visible routes, in the order of the admin. */
 const LISTED: readonly StubRoute[] = [
@@ -115,7 +118,7 @@ const LISTED: readonly StubRoute[] = [
     minutes: 60,
     prices: bothCars(1_300_000, 12_500_000),
   },
-  { ...FULL, slug: 'hoi-an-to-da-nang-airport', from: HOI_AN, to: AIRPORT },
+  WAY_BACK,
   HUE_TO_HOI_AN,
 ];
 
@@ -213,6 +216,7 @@ const PAGES: readonly {
 }[] = [
   { route: FULL, blocks: EVERY_BLOCK, vndPerUsd: VND_PER_USD },
   { route: EIGHT_DIGITS, blocks: { ...NO_BLOCKS, ...LISTS }, vndPerUsd: VND_PER_USD },
+  { route: WAY_BACK, blocks: NO_BLOCKS, vndPerUsd: VND_PER_USD },
   { route: HUE_TO_HOI_AN, blocks: NO_BLOCKS, vndPerUsd: VND_PER_USD },
   { route: NO_RATE, blocks: NO_BLOCKS, vndPerUsd: null },
   { route: SPARSE, blocks: NO_BLOCKS, vndPerUsd: null },

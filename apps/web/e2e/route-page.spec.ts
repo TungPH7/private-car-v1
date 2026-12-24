@@ -45,7 +45,10 @@ function fromPrice(page: Page): Locator {
 /** Where the content of a block of the page starts and ends, without the padding of the block. */
 type Content = { top: number; bottom: number; left: number; right: number };
 
-/** The content of each block of the main content of the page, from the summary under the top of the page to the end. */
+/**
+ * The content of each block of the main content of the page, from the summary under the top of the page to the end. A
+ * section with an id is as wide as the screen, and its content is in its column.
+ */
 async function blocksOf(page: Page): Promise<Content[]> {
   return page.getByRole('main').evaluate((main) =>
     Array.from(main.children)
@@ -53,11 +56,14 @@ async function blocksOf(page: Page): Promise<Content[]> {
       .map((block) => {
         const box = block.getBoundingClientRect();
         const style = getComputedStyle(block);
+        const column = block.id === '' ? block : block.firstElementChild!;
+        const sides = column.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(column);
         return {
           top: box.top + Number.parseFloat(style.paddingTop),
           bottom: box.bottom - Number.parseFloat(style.paddingBottom),
-          left: box.left + Number.parseFloat(style.paddingLeft),
-          right: box.right - Number.parseFloat(style.paddingRight),
+          left: sides.left + Number.parseFloat(paddingLeft),
+          right: sides.right - Number.parseFloat(paddingRight),
         };
       }),
   );
@@ -124,7 +130,7 @@ test.describe('the route page on the seed @local', () => {
 
     expect(response?.status()).toBe(200);
     // No image but the photos of the cards of the other routes from Da Nang, at the end of the page (USR-ROUT02.18).
-    await expect(page.getByRole('main').locator('img:not(.ld-route-card__media)')).toHaveCount(0);
+    await expect(page.getByRole('main').locator('img:not(.ld-card__media)')).toHaveCount(0);
     const placeholder = page.getByRole('main').locator('[aria-hidden="true"]').first();
     expect(await inFirstScreen(placeholder, PHONE.height)).toBe(true);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Da Nang to Hue private car');
