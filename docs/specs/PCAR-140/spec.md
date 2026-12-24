@@ -207,7 +207,7 @@ Quyết định:
 
 - **Chuỗi đã chốt của PCAR-52 giữ nguyên,** trừ các chuỗi tiếng Pháp ở bảng thứ hai dưới đây.
 - **Chuỗi mới** ở bảng dưới. Bản en theo Epic, bản fr theo artboard tiếng Pháp. Bản vi, ja, ko, zh là bản nháp của ba.
-- **Duyệt bản dịch** (Q6): người dịch duyệt các chuỗi mới trước khi merge PR của trang tuyến; không có người dịch thì bạn duyệt. Cần xem kỹ nhất là "per car" ở ja, ko và zh, vì nó đứng sau giá.
+- **Duyệt bản dịch** (Q6; bạn quyết cách duyệt ngày 2026-12-25): bạn duyệt hai bảng chuỗi dưới đây cùng plan ở cổng ②, nên không PR nào chờ duyệt bản dịch. Cần xem kỹ nhất là "per car" ở ja, ko và zh, vì nó đứng sau giá. PR đổi một chuỗi khác với bảng thì hỏi lại bạn.
 - **Tên địa điểm trong câu tiếng Pháp** (Q5): web chỉ có tên địa điểm, nên chuỗi ghép "de {from}" ra "de Aéroport de Da Nang", sai ngữ pháp. Các chuỗi đó viết lại để tên đứng riêng, thay cho chữ "de l’aéroport de Hué" của artboard. seo xác nhận chúng ở mục SEO, vì trong đó có H2 và câu tóm tắt.
 - **Dấu câu tiếng Pháp:** chuỗi hiện trên trang tuyến có khoảng trắng hẹp không ngắt (U+202F) trước "?" và ":". Hiện `fr.json` dùng khoảng trắng thường ở hầu hết các chỗ này. Chuỗi của trang khác không sửa ở Epic này.
 
@@ -220,7 +220,7 @@ Quyết định:
 | Mục lục: đón sân bay | Airport pickup | Đón sân bay | Accueil à l’aéroport | 空港お出迎え | 공항 픽업 | 机场接机 |
 | Mục lục: điểm dừng | Stops along the way | Điểm dừng dọc đường | Arrêts en chemin | 途中の立ち寄り先 | 가는 길의 정차 지점 | 沿途停靠点 |
 | Mục lục: tuyến khác | More routes | Các tuyến khác | Autres trajets | その他のルート | 다른 노선 | 更多路线 |
-| Câu dẫn điểm dừng | In the order you pass them, from {from} to {to}. | Theo thứ tự xe đi qua, từ {from} đến {to}. | Dans l’ordre où vous les passez ({from} – {to}). | {from}から{to}まで、通過する順にご案内します。 | {from}에서 {to}까지, 지나가는 순서대로입니다. | 从{from}到{to}，按途经顺序排列。 |
+| Câu dẫn điểm dừng | In the order you pass them, from {from} to {to}. | Theo thứ tự xe đi qua, từ {from} đến {to}. | Dans l’ordre de votre passage ({from} – {to}). | {from}から{to}まで、通過する順にご案内します。 | {from}에서 {to}까지, 지나가는 순서대로입니다. | 从{from}到{to}，按途经顺序排列。 |
 | Hàng đầu | Start | Điểm đi | Départ | 出発 | 출발 | 出发 |
 | Hàng cuối | Arrive | Điểm đến | Arrivée | 到着 | 도착 | 到达 |
 | Nhãn điểm dừng | Stop {n} of {total} | Điểm dừng {n}/{total} | Arrêt {n} sur {total} | 立ち寄り先 {n}/{total} | 정차 지점 {n}/{total} | 第{n}站，共{total}站 |
@@ -456,7 +456,7 @@ Phần của seo, cho 5 màn hình của web (app duy nhất có `seo: true`): U
 - **Outline:** một H1, rồi các H2 và H3 như bảng trên, theo thứ tự đó. Không phải heading: "On this page" [22], "Start" và "Arrive" cùng tên hai đầu [16], thẻ chiều ngược lại [17], nhãn loại xe của thẻ giá. H2 giá là H2 duy nhất mang cả tên tuyến. Câu mở đầu đứng ngay sau tấm tiêu đề, trước mục lục trong HTML.
 - **Chuỗi tiếng Pháp viết lại** (xác nhận câu Q5): năm chuỗi của bảng "Chuỗi tiếng Pháp viết lại" và câu dẫn điểm dừng đạt về SEO. Tên địa điểm đứng nguyên, H2 giá và câu mở đầu vẫn có đủ hai nơi, và câu mở đầu vẫn có "Voiture privée". Không đổi chữ nào.
   - Trên trang tuyến, bốn chuỗi có dấu cần khoảng trắng U+202F: câu tóm tắt, H2 giá, "Prise en charge : {airport}" và "Prêt à réserver ? Écrivez-nous.".
-  - Ghi cho người duyệt bản dịch: "où vous les passez" nghe hơi lạ; "Dans l’ordre de votre passage ({from} – {to})." tự nhiên hơn. SPEC giữ chuỗi hiện có tới khi người duyệt đổi.
+  - Câu dẫn điểm dừng đã đổi theo đề xuất của seo (bạn đồng ý ngày 2026-12-25): "Dans l’ordre de votre passage ({from} – {to}).", thay "Dans l’ordre où vous les passez ({from} – {to})." nghe hơi lạ.
 - **Information gain:** như PCAR-52: giá cả xe của hai loại xe, VND kèm USD, điều gồm và không gồm của từng tuyến, giờ chờ ở sân bay của chính bạn. Epic này làm rõ thêm các điểm dừng theo thứ tự đi qua, kèm ảnh và mô tả của bạn.
 - **E-E-A-T:** ảnh điểm dừng và ảnh bìa là ảnh thật của đúng nơi đó. Không nhãn ghi chú của bản vẽ, không điểm đánh giá, số chuyến hay "tốt nhất".
 - **Internal links:**
