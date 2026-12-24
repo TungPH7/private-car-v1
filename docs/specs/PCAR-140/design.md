@@ -1,6 +1,6 @@
 # Design: Vẽ lại trang tuyến USR-ROUT02 theo bản vẽ Claude Design đã duyệt
 
-> **Epic:** PCAR-140 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-140 · **Spec:** docs/specs/PCAR-140/spec.md · **Status:** Draft
+> **Epic:** PCAR-140 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-140 · **Spec:** docs/specs/PCAR-140/spec.md · **Status:** Approved 2026-12-24
 >
 > **Figma version:** none
 >
