@@ -68,9 +68,8 @@ const SAMPLE_VALUES = {
   distance: '120',
   price: '1,200,000 VND (~$46)',
   vehicles: 'both',
-  // The airport pickup of a route page (Story PCAR-70): the name of the airport, and the number of a step.
+  // The airport pickup of a route page (Story PCAR-70): the name of the airport.
   airport: 'Airport name',
-  step: 1,
   // The stops of a route page (Story PCAR-145): the number of a stop, and how many there are.
   n: 1,
   total: 3,

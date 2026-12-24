@@ -45,7 +45,10 @@ function fromPrice(page: Page): Locator {
 /** Where the content of a block of the page starts and ends, without the padding of the block. */
 type Content = { top: number; bottom: number; left: number; right: number };
 
-/** The content of each block of the main content of the page, from the summary under the top of the page to the end. */
+/**
+ * The content of each block of the main content of the page, from the summary under the top of the page to the end. The
+ * margin of the page is in the column of a RouteSection, which has an id, and in the padding of any other block.
+ */
 async function blocksOf(page: Page): Promise<Content[]> {
   return page.getByRole('main').evaluate((main) =>
     Array.from(main.children)
@@ -53,11 +56,14 @@ async function blocksOf(page: Page): Promise<Content[]> {
       .map((block) => {
         const box = block.getBoundingClientRect();
         const style = getComputedStyle(block);
+        const side = block.matches('section[id]') ? block.firstElementChild! : block;
+        const column = side.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(side);
         return {
           top: box.top + Number.parseFloat(style.paddingTop),
           bottom: box.bottom - Number.parseFloat(style.paddingBottom),
-          left: box.left + Number.parseFloat(style.paddingLeft),
-          right: box.right - Number.parseFloat(style.paddingRight),
+          left: column.left + Number.parseFloat(paddingLeft),
+          right: column.right - Number.parseFloat(paddingRight),
         };
       }),
   );

@@ -9,8 +9,6 @@ export type PickupStep = (typeof PICKUP_STEPS)[number];
 /** One step of the airport pickup. */
 export interface AirportPickupStepText {
   readonly key: PickupStep;
-  /** "Step 1" to "Step 3". */
-  readonly label: string;
   /** The H3, a string of the interface: "Where your driver waits", "How long we wait", "If your flight is late". */
   readonly title: string;
   /** The text of the admin for this step, in the language of the page. */
@@ -39,9 +37,8 @@ export function useAirportPickup(
 
   return {
     title: t('pickupTitle', { airport: origin.name }),
-    steps: PICKUP_STEPS.map((key, index) => ({
+    steps: PICKUP_STEPS.map((key) => ({
       key,
-      label: t('pickupStep', { step: index + 1 }),
       title: t(`pickup.${key}`),
       text: pickup[key],
     })),

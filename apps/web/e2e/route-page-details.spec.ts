@@ -8,7 +8,7 @@ import { test } from './support/fixtures';
 // includes and does not, a ✓ or a ✗ before each line, in the order of the admin, and no column for an empty list
 // (AC18); the stops along the way, in the order of the admin, each with its photo or the ld-photo placeholder, its number,
 // its name and its short text, or its number and its name only (AC19, as Epic PCAR-140 redrew it); the airport pickup in three steps when the route starts at an
-// airport with its pickup text (AC23); all of it in the HTML of the server, read with no JS (AC31). The car of the
+// airport with its pickup text (AC23, as Epic PCAR-140 redrew it); all of it in the HTML of the server, read with no JS (AC31). The car of the
 // stops drives by CSS only, and stays still when the device reduces motion (NFR6, NFR23).
 //
 // The tests run on the seed of the dev profile (PCAR-61), so they are tagged @local: an api with that data runs only on
@@ -157,9 +157,9 @@ test.describe('the middle of a route page on the seed @local', () => {
       'If your flight is late',
     ]);
     await expect(steps).toHaveText([
-      `Step 1Where your driver waits${PICKUP[0]}`,
-      `Step 2How long we wait${PICKUP[1]}`,
-      `Step 3If your flight is late${PICKUP[2]}`,
+      `1Where your driver waits${PICKUP[0]}`,
+      `2How long we wait${PICKUP[1]}`,
+      `3If your flight is late${PICKUP[2]}`,
     ]);
     expect(errors).toEqual([]);
   });

@@ -92,7 +92,6 @@
     "included": "Inclus",
     "excluded": "Non inclus",
     "pickupTitle": "Prise en charge : {airport}",
-    "pickupStep": "Étape {step}",
     "pickup": {
       "whereDriverWaits": "Où votre chauffeur vous attend",
       "howLongWeWait": "Combien de temps nous attendons",

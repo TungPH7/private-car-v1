@@ -223,12 +223,11 @@
     --icon-lg: 1.25rem;
     --icon-xl: 1.5rem;
     /* Sizes of Epic PCAR-52: the round buttons of the passengers and the swap of the message bar, the contact bar at the
-       bottom of a route page (plus the safe area), the airport badge of a route card, the icon circle of a step, the
-       dot of a stop and the photo of a stop (72px under 600px), the dash before an eyebrow. */
+       bottom of a route page (plus the safe area), the airport badge of a route card, the dot of a stop and the
+       photo of a stop (72px under 600px), the dash before an eyebrow. */
     --stepper-btn: 2rem;
     --contactbar-h: 4rem;
     --badge-h: 1.75rem;
-    --step-icon: 2.75rem;
     --timeline-dot: 0.75rem;
     --stop-photo: 6rem;
     --stop-photo-sm: 4.5rem;

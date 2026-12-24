@@ -4,10 +4,10 @@ import { AirportPickup } from '~/features/routes/components/airport-pickup';
 import { type AirportPickup as AirportPickupModel, type PlaceRef } from '~/lib/routes/route-schema';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
-// Epic PCAR-52, Story PCAR-70. The airport pickup of a route page (USR-ROUT02.15; AC23, AC31): when the origin is an
-// airport with its "Đón sân bay" text in the language of the page, a section named "Pickup at {airport}" with three
-// steps in order, where the driver waits, how long we wait and what happens when the flight is late, each with the text
-// of the admin. Any other route has no such section.
+// The airport pickup of a route page (USR-ROUT02.15; AC23 and AC31 of PCAR-52, AC14 of PCAR-140): when the origin is an
+// airport with its "Đón sân bay" text in the language of the page, the section `airport`, named "Pickup at {airport}",
+// with three steps in order, where the driver waits, how long we wait and what happens when the flight is late, each
+// with its number, its title and the text of the admin. Any other route has no such section.
 
 const DA_NANG_AIRPORT: PlaceRef = {
   id: 'p-dad',
@@ -24,45 +24,43 @@ const PICKUP: AirportPickupModel = {
     'We follow your flight number, so if your flight is late we wait for it at no extra cost.',
 };
 
-/** Each step as its parts: the label, the title and the text. */
+/** Each step as its parts: the number, the title and the text. */
 function steps(): string[][] {
   return within(screen.getByRole('list'))
     .getAllByRole('listitem')
-    .map((step) =>
-      Array.from(step.querySelectorAll('p, h3')).map((part) => part.textContent ?? ''),
-    );
+    .map((step) => Array.from(step.children).map((part) => part.textContent ?? ''));
 }
 
 describe('<AirportPickup />', () => {
-  it('AC23 is a section named by its H2, "Pickup at" and the name of the airport', () => {
+  it('AC14 AC23 is the section "airport", named by its H2, "Pickup at" and the name of the airport', () => {
     renderWithProviders(<AirportPickup origin={DA_NANG_AIRPORT} pickup={PICKUP} />);
 
-    expect(screen.getByRole('region', { name: 'Pickup at Da Nang Airport' })).toContainElement(
+    const section = screen.getByRole('region', { name: 'Pickup at Da Nang Airport' });
+    expect(section).toHaveAttribute('id', 'airport');
+    expect(section).toContainElement(
       screen.getByRole('heading', { level: 2, name: 'Pickup at Da Nang Airport' }),
     );
   });
 
-  it('AC23 has the three steps in order, each with its label, its title and the text of the admin', () => {
+  it('AC14 AC23 has the three steps in order, each with its number, its title and the text of the admin', () => {
     renderWithProviders(<AirportPickup origin={DA_NANG_AIRPORT} pickup={PICKUP} />);
 
     expect(screen.getByRole('list').tagName).toBe('OL');
     expect(steps()).toEqual([
-      ['Step 1', 'Where your driver waits', PICKUP.whereDriverWaits],
-      ['Step 2', 'How long we wait', PICKUP.howLongWeWait],
-      ['Step 3', 'If your flight is late', PICKUP.ifFlightIsLate],
+      ['1', 'Where your driver waits', PICKUP.whereDriverWaits],
+      ['2', 'How long we wait', PICKUP.howLongWeWait],
+      ['3', 'If your flight is late', PICKUP.ifFlightIsLate],
     ]);
   });
 
-  it('AC23 draws a pin, a clock and a plane in the circles of the steps, hidden from screen readers', () => {
+  it('AC14 hides the number of each step from screen readers, as the list tells the order, and has no "Step n"', () => {
     renderWithProviders(<AirportPickup origin={DA_NANG_AIRPORT} pickup={PICKUP} />);
 
-    const icons = within(screen.getByRole('list'))
-      .getAllByRole('listitem')
-      .map((step) => step.querySelector('svg'));
-    expect(icons.map((svg) => svg?.getAttribute('data-icon'))).toEqual(['pin', 'clock', 'plane']);
-    for (const svg of icons) {
-      expect(svg?.closest('[aria-hidden="true"]')).not.toBeNull();
+    for (const number of ['1', '2', '3']) {
+      expect(screen.getByText(number)).toHaveAttribute('aria-hidden', 'true');
     }
+    expect(screen.getByRole('list')).not.toHaveTextContent(/step/i);
+    expect(screen.getByRole('list').querySelector('svg')).toBeNull();
   });
 
   it('AC23 an origin that is not an airport has no section', () => {
@@ -88,10 +86,10 @@ describe('<AirportPickup />', () => {
     );
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Đón tại Sân bay Đà Nẵng');
-    expect(steps().map(([label, title]) => `${label} ${title}`)).toEqual([
-      'Bước 1 Tài xế đợi ở đâu',
-      'Bước 2 Chờ bao lâu',
-      'Bước 3 Nếu chuyến bay trễ',
+    expect(steps().map(([number, title]) => `${number} ${title}`)).toEqual([
+      '1 Tài xế đợi ở đâu',
+      '2 Chờ bao lâu',
+      '3 Nếu chuyến bay trễ',
     ]);
   });
 

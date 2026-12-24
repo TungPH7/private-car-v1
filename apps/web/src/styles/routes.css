@@ -532,80 +532,39 @@
     }
   }
 
-  /* ---------- Steps of the airport pickup (USR-ROUT02.15) ----------
-     An ol of three steps: a circle of blue-tint with its icon (aria-hidden), "Step n", a title and the text. Three
-     columns from 900px, stacked below. */
-  .ld-steps {
-    display: grid;
-    gap: var(--space-6);
-    margin: 0;
+  /* The frame of a route page (USR-ROUT02.13, .14 of PCAR-140): the padding is that of each column, so the line between
+     them runs from edge to edge, and a single column takes the whole frame. A tour page and the hourly car hire keep the
+     frame above. */
+  .ld-checklist--ruled {
     padding: 0;
-    list-style: none;
   }
 
-  .ld-steps__item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .ld-steps__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--step-icon);
-    height: var(--step-icon);
-    margin-bottom: var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--blue-tint);
-    color: var(--blue-strong);
-  }
-
-  .ld-steps__icon svg {
-    width: var(--icon-lg);
-    height: var(--icon-lg);
-  }
-
-  .ld-steps__label {
+  .ld-checklist--ruled .ld-checklist__col {
     margin: 0;
-    color: var(--blue-text);
-    font-size: var(--text-eyebrow);
-    font-weight: var(--weight-bold);
-    line-height: var(--leading-eyebrow);
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
+    padding: var(--space-6);
   }
 
-  .ld-steps__title {
-    margin: 0;
-    color: var(--ink);
+  .ld-checklist--ruled .ld-checklist__col:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .ld-checklist--ruled .ld-checklist__title {
     font-size: var(--text-card-title);
-    font-weight: var(--weight-bold);
     line-height: var(--leading-card-title);
   }
 
-  .ld-steps__text {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-  }
-
-  @media (min-width: 900px) {
-    .ld-steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* ---------- Step with its number (USR-ROUT02.15 of PCAR-140) ----------
-     An item of the ol ld-steps, in place of ld-steps__item: its number in a circle of blue (aria-hidden, as the ol tells
-     the order), a title and the text. A dashed line of sky joins each circle to the next, 12px off both: down on the
-     left when stacked, across from 900px. Markup:
+  /* ---------- Steps of the airport pickup (USR-ROUT02.15 of PCAR-140) ----------
+     An ol of three steps, in three columns from 900px, stacked below: its number in a circle of blue (aria-hidden, as the
+     ol tells the order), a title and the text. A dashed line of sky joins each circle to the next, 12px off both: down
+     on the left when stacked, across from 900px. Markup:
        <ol class="ld-steps">
          <li class="ld-step"> <span class="ld-step__num" aria-hidden="true">1</span> h3.ld-step__title, p.ld-step__text */
-  .ld-steps:has(> .ld-step) {
+  .ld-steps {
+    display: grid;
     gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ld-step {
@@ -658,6 +617,10 @@
   }
 
   @media (min-width: 900px) {
+    .ld-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .ld-step {
       grid-template-columns: minmax(0, 1fr);
     }

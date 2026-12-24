@@ -739,9 +739,27 @@ describe('routes.css (PCAR-140)', () => {
     expect(declarationsOf(LINE, DESKTOP)?.get('border-left')).toBe('0');
   });
 
-  it('spaces the new steps 32px apart and leaves the gap of the old steps as it is', () => {
-    expect(declarationsOf('.ld-steps')?.get('gap')).toBe('var(--space-6)');
-    expect(declarationsOf('.ld-steps:has(> .ld-step)')?.get('gap')).toBe('var(--space-8)');
+  it('spaces the steps 32px apart, and has nothing left of the steps with an icon', () => {
+    expect(declarationsOf('.ld-steps')?.get('gap')).toBe('var(--space-8)');
+    expect(routesCss).not.toContain('ld-steps__');
+    expect(tokensOf('light', 'default').has('--step-icon')).toBe(false);
+  });
+
+  // USR-ROUT02.13, .14 (PCAR-147): the frame of the route page. The tour page and the hourly car hire keep theirs (AC24).
+  it('rules the columns of ld-checklist--ruled from edge to edge, and gives a single one the whole frame', () => {
+    const CHECKLIST_600 = '@media (min-width: 600px)';
+
+    expect(declarationsOf('.ld-checklist--ruled')?.get('padding')).toBe('0');
+    expect(declarationsOf('.ld-checklist--ruled .ld-checklist__col')?.get('padding')).toBe(
+      'var(--space-6)',
+    );
+    expect(
+      declarationsOf('.ld-checklist--ruled .ld-checklist__col:only-child')?.get('grid-column'),
+    ).toBe('1 / -1');
+    expect(declarationsOf('.ld-checklist')?.get('padding')).toBe('var(--space-6)');
+    expect(declarationsOf('.ld-checklist', CHECKLIST_600)?.get('grid-template-columns')).toBe(
+      'repeat(2, minmax(0, 1fr))',
+    );
   });
 
   // USR-ROUT02.18
