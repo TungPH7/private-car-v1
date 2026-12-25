@@ -541,7 +541,7 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140), component `Rou
 
 - `ld-card__media`: ảnh 16:10 `object-fit: cover`; là class của `MediaImage`, nên dải màu khi chưa có ảnh cùng cỡ.
 - `ld-card__body`: đệm 16px 20px 20px, các phần cách `--space-2`. `ld-card__title` (H3, 18/24 700) chứa `ld-card__link`, `::after` của link phủ thẻ. `ld-card__meta`: các `span` có icon `--icon-sm` `--blue-text` và chữ body-sm `--ink-muted`.
-- `ld-fares`: `dl` hai cột cách `--space-2`, trên vạch `--line`, nằm ở đáy thẻ. Mỗi `ld-fare` có `ld-fare__label` (dt, caption `--ink-faint`), `ld-vnd` (số `--blue-text`, "VND" `--ink-faint`) và `ld-fare__usd` (dd, caption `--ink-muted`).
+- `ld-fares`: `dl` hai cột cách `--space-2`, trên vạch `--line`, nằm ở đáy thẻ. Mỗi `ld-fare` có `ld-fare__label` (dt, caption `--ink-faint`), `ld-vnd` (số `--blue-text`, "VND" `--ink-faint`) và `ld-fare__usd` (dd, caption `--ink-muted`). Khi khách phóng chữ (NFR11 của PCAR-140), hai cột không còn vừa thì cột sau xuống dòng dưới; số không ngắt và cao tối đa 17% bề ngang của `ld-fares`, nên một giá tám chữ số không lòi khỏi thẻ.
 
 ```html
 <article class="ld-card">
@@ -559,7 +559,7 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140), component `Rou
 ### Price card: `ld-price-card`, `ld-price-chip`
 
 - `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`). Trang tour dùng thẻ này qua `PriceCards` (`apps/web/src/features/routes/components/price-cards.tsx`): từ 900px các thẻ xếp dọc trong cột 380px, form WhatsApp bên cạnh.
-- Trang tuyến dùng biến thể của thẻ (USR-ROUT02.10, .11 của PCAR-140), ở `RoutePrices` (`route-prices.tsx`, style trong CSS module cùng tên, PCAR-147): đệm `--space-6`, `--shadow-sm`; góc trên phải có một icon `user` cỡ `--person-icon` màu `--blue-text` cho mỗi khách, 3 hay 6, `aria-hidden`; giá kiểu h2-sm, kiểu h2 từ 900px; `ld-price-card__fits` dùng icon `user`. Mỗi thẻ rộng tối đa 380px, cách nhau `--space-6`: một cột dưới 600px, cạnh nhau từ 600px. Trên các thẻ, dưới H2, là chip "Price per car, not per person." (`ld-chip` với icon `car`, được xuống dòng); dưới các thẻ, chỉ từ 900px, là "Book by chat" và các nút `ld-chat`.
+- Trang tuyến dùng biến thể của thẻ (USR-ROUT02.10, .11 của PCAR-140), ở `RoutePrices` (`route-prices.tsx`, style trong CSS module cùng tên, PCAR-147): đệm `--space-6`, `--shadow-sm`; góc trên phải có một icon `user` cỡ `--person-icon` màu `--blue-text` cho mỗi khách, 3 hay 6, `aria-hidden`; giá kiểu h2-sm, kiểu h2 từ 900px; `ld-price-card__fits` dùng icon `user`. Mỗi thẻ rộng tối đa 380px, cách nhau `--space-6`: một cột dưới 600px, cạnh nhau từ 600px. Trên các thẻ, dưới H2, là chip "Price per car, not per person." (`ld-chip` với icon `car`, được xuống dòng); dưới các thẻ, chỉ từ 900px, là "Book by chat" và các nút `ld-chat`. "VND" cùng dòng với số; khi khách phóng chữ (NFR11, PCAR-150), "VND" và các icon `user` được xuống dòng, và số cao tối đa 17% bề ngang của thẻ.
 - `ld-price-chip`: giá "từ" dưới tên tour, dưới 900px (trang tuyến có chip riêng từ PCAR-146, mục Đầu trang tuyến): viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
 
 ### Included and not included: `ld-checklist`
