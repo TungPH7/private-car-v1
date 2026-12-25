@@ -500,6 +500,9 @@
     gap: var(--space-3);
     font-size: var(--text-body);
     line-height: var(--leading-body);
+    /* A word wider than the column breaks, and only then: the text of the admin, enlarged by the reader (NFR11 of
+       PCAR-140). The same for ld-step__text below. */
+    overflow-wrap: anywhere;
   }
 
   .ld-checklist__item svg {
@@ -620,6 +623,7 @@
     color: var(--ink-muted);
     font-size: var(--text-body);
     line-height: var(--leading-body);
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 900px) {

@@ -753,6 +753,14 @@ describe('routes.css (PCAR-140)', () => {
     expect(tokensOf('light', 'default').has('--step-icon')).toBe(false);
   });
 
+  // NFR11 of PCAR-140: the French "supplémentaires" is wider than a phone once the reader enlarges the text (PCAR-150).
+  it.each(['.ld-step__text', '.ld-checklist__item'])(
+    'AC23 breaks a word of the admin that is wider than the column of %s',
+    (selector) => {
+      expect(declarationsOf(selector)?.get('overflow-wrap')).toBe('anywhere');
+    },
+  );
+
   // USR-ROUT02.13, .14 (PCAR-147): the frame of the route page. The tour page and the hourly car hire keep theirs (AC24).
   it('rules the columns of ld-checklist--ruled from edge to edge, and gives a single one the whole frame', () => {
     const CHECKLIST_600 = '@media (min-width: 600px)';

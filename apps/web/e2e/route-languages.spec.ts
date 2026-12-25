@@ -20,7 +20,13 @@ import {
   textsOf,
 } from './support/page-checks';
 import { pricesOf, sidewaysScroll } from './support/price-layout';
-import { ROUTE_SLUGS, routeDetailOf, routeListOf, STUB_SETTINGS } from './support/route-data';
+import {
+  ADMIN_TEXTS,
+  ROUTE_SLUGS,
+  routeDetailOf,
+  routeListOf,
+  STUB_SETTINGS,
+} from './support/route-data';
 import {
   buildWeb,
   startStubApi,
@@ -163,14 +169,20 @@ const TOUR_PATH = '/en/day-trips/hue-dmz-tour';
 
 const photo = (digit: string) => ({ key: digit.repeat(32), width: 1200, height: 800 });
 
-/** The route with every block has a cover and a photo of its first stop here; the other routes have none. */
+/**
+ * The route with every block has a cover, a photo of its first stop, and the text of the admin in the language of the page
+ * here; the other routes have none of them.
+ */
 function detailOf(locale: string, slug: string) {
   const page = routeDetailOf(locale, slug);
   if (page === null || slug !== ROUTE_SLUGS.full) return page;
   const stops = page.route.stops.map((stop, index) =>
     index === 0 ? { ...stop, image: photo('5') } : stop,
   );
-  return { ...page, route: { ...page.route, coverImage: photo('4'), stops } };
+  return {
+    ...page,
+    route: { ...page.route, ...ADMIN_TEXTS[locale], coverImage: photo('4'), stops },
+  };
 }
 
 /** The site settings of the stub api: the chat channels, and the holiday theme. */
@@ -274,7 +286,7 @@ test.describe('the whole route page @local', () => {
           texts.filter((text) => /[{}]/.test(text)),
           slug,
         ).toEqual([]);
-        // The text of the admin is English in every language of the stub, as in "Entrance tickets".
+        // The text of the stops is English in every language of the stub, as in "Marble Mountains".
         const ofAdmin = JSON.stringify(detailOf(locale, slug));
         expect(
           texts.filter((text) => englishOnly.has(text) && !ofAdmin.includes(`"${text}"`)),
