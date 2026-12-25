@@ -32,9 +32,9 @@ export interface RouteHeroText {
 }
 
 /**
- * The text of the top of a route page (USR-ROUT02.2–.7; AC16, AC24, AC25 of PCAR-52, AC5 and AC8 of PCAR-140): the alt of the cover with the names of the
- * places, the "from" price, the time and the distance as the cards of the route list write them, and the chips. A car
- * with no price has no chip and is not in the "from" price (AC24).
+ * The text of the top of a route page (USR-ROUT02.2–.7; AC16, AC24, AC25 of PCAR-52, AC5 and AC8 of PCAR-140): the alt
+ * of the cover with the names of the places, the "from" price, the time and the distance as the cards of the route list
+ * write them, and the chips. A car with no price has no chip and is not in the "from" price (AC24).
  */
 export function useRouteHero(route: RouteDetail, vndPerUsd: number | null): RouteHeroText {
   const t = useTranslations('RoutePage');

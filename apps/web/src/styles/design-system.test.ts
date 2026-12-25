@@ -664,7 +664,7 @@ describe('tokens of the redrawn route page (PCAR-140)', () => {
 });
 
 // Epic PCAR-140 (PCAR-141): the shared classes of the redrawn route page, from the items "mới" of the Design System
-// section of docs/specs/PCAR-140/design.md. No page draws them yet: each Story of the Epic brings its block to them.
+// section of docs/specs/PCAR-140/design.md.
 describe('routes.css (PCAR-140)', () => {
   const routeBlocks = parseCssBlocks(routesCss);
   const declarationsOf = (selector: string, ...media: string[]) =>
