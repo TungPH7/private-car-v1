@@ -5,8 +5,8 @@
 //   api.setRouteListMode({ kind: 'answer', bodyOf: routeListOf });
 //   api.setRouteMode({ kind: 'answer', bodyOf: routeDetailOf });
 //
-// The names of the places are those of the language on /vi and English elsewhere; the slugs are the same in every
-// language, but those of `longNames`, in all six. No route has an image, as the stub api serves none.
+// The names of the places are those of the language of the page, as the admin gives them; the slugs, and the text of the
+// admin, are the same in every language. No route has an image, as the stub api serves none.
 
 /** The rate of the examples of the SPEC: 1,300,000 VND is about 50 dollars. */
 export const VND_PER_USD = 26_000;
@@ -67,11 +67,32 @@ const AIRPORT: StubPlace = {
   vi: 'Sân bay Đà Nẵng',
   en: 'Da Nang Airport',
   isAirport: true,
+  names: { fr: 'Aéroport de Da Nang', ja: 'ダナン空港', ko: '다낭 공항', zh: '岘港机场' },
 };
-const DA_NANG: StubPlace = { id: 'place-da-nang', vi: 'Đà Nẵng', en: 'Da Nang' };
-const HUE: StubPlace = { id: 'place-hue', vi: 'Huế', en: 'Hue' };
-const HOI_AN: StubPlace = { id: 'place-hoi-an', vi: 'Hội An', en: 'Hoi An' };
-const LANG_CO: StubPlace = { id: 'place-lang-co', vi: 'Lăng Cô', en: 'Lang Co' };
+const DA_NANG: StubPlace = {
+  id: 'place-da-nang',
+  vi: 'Đà Nẵng',
+  en: 'Da Nang',
+  names: { ja: 'ダナン', ko: '다낭', zh: '岘港' },
+};
+const HUE: StubPlace = {
+  id: 'place-hue',
+  vi: 'Huế',
+  en: 'Hue',
+  names: { fr: 'Hué', ja: 'フエ', ko: '후에', zh: '顺化' },
+};
+const HOI_AN: StubPlace = {
+  id: 'place-hoi-an',
+  vi: 'Hội An',
+  en: 'Hoi An',
+  names: { ja: 'ホイアン', ko: '호이안', zh: '会安' },
+};
+const LANG_CO: StubPlace = {
+  id: 'place-lang-co',
+  vi: 'Lăng Cô',
+  en: 'Lang Co',
+  names: { ja: 'ランコー', ko: '랑꼬', zh: '陵姑' },
+};
 const LONG_AIRPORT: StubPlace = {
   id: 'place-dad-long',
   vi: 'Sân bay quốc tế Đà Nẵng',

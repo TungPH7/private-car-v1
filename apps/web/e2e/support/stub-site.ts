@@ -51,6 +51,7 @@ export const STUB_SITE_PORTS = {
   routePrices: portsFrom(3090),
   routeEnd: portsFrom(3092),
   routeContents: portsFrom(3094),
+  routeLanguages: portsFrom(3096),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
