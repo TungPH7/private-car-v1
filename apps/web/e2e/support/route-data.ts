@@ -6,7 +6,7 @@
 //   api.setRouteMode({ kind: 'answer', bodyOf: routeDetailOf });
 //
 // The names of the places are those of the language on /vi and English elsewhere; the slugs are the same in every
-// language. No route has an image, as the stub api serves none.
+// language, but those of `longNames`, in all six. No route has an image, as the stub api serves none.
 
 /** The rate of the examples of the SPEC: 1,300,000 VND is about 50 dollars. */
 export const VND_PER_USD = 26_000;
@@ -30,6 +30,8 @@ export const ROUTE_SLUGS = {
   noRate: 'hue-to-hoi-an-with-no-rate',
   /** One car, no exchange rate, and no intro, list, stop, pickup or way back; the list does not have it. */
   sparse: 'da-nang-to-lang-co',
+  /** The widest top of a page: two long names, 20 stops, the most the admin takes, and 12,500,000 VND; not in the list. */
+  longNames: 'da-nang-international-airport-to-phong-nha',
 } as const;
 
 export type StubPrices = readonly {
@@ -48,6 +50,8 @@ interface StubPlace {
   readonly vi: string;
   readonly en: string;
   readonly isAirport?: boolean;
+  /** The names in the languages that have one of their own, over `vi` and `en`. */
+  readonly names?: Readonly<Record<string, string>>;
 }
 
 const AIRPORT: StubPlace = {
@@ -60,6 +64,29 @@ const DA_NANG: StubPlace = { id: 'place-da-nang', vi: 'Đà Nẵng', en: 'Da Nan
 const HUE: StubPlace = { id: 'place-hue', vi: 'Huế', en: 'Hue' };
 const HOI_AN: StubPlace = { id: 'place-hoi-an', vi: 'Hội An', en: 'Hoi An' };
 const LANG_CO: StubPlace = { id: 'place-lang-co', vi: 'Lăng Cô', en: 'Lang Co' };
+const LONG_AIRPORT: StubPlace = {
+  id: 'place-dad-long',
+  vi: 'Sân bay quốc tế Đà Nẵng',
+  en: 'Da Nang International Airport',
+  isAirport: true,
+  names: {
+    fr: 'Aéroport international de Da Nang',
+    ja: 'ダナン国際空港',
+    ko: '다낭 국제공항',
+    zh: '岘港国际机场',
+  },
+};
+const LONG_PARK: StubPlace = {
+  id: 'place-phong-nha',
+  vi: 'Vườn quốc gia Phong Nha - Kẻ Bàng',
+  en: 'Phong Nha-Ke Bang National Park',
+  names: {
+    fr: 'Parc national de Phong Nha-Ke Bang',
+    ja: 'フォンニャ＝ケバン国立公園',
+    ko: '퐁냐께방 국립공원',
+    zh: '风牙己榜国家公园',
+  },
+};
 
 interface StubRoute {
   readonly slug: string;
@@ -128,11 +155,19 @@ const SPARSE: StubRoute = {
   minutes: 60,
   prices: [{ vehicleType: 'seat-4', vnd: 1_100_000 }],
 };
+const LONG_NAMES: StubRoute = {
+  slug: ROUTE_SLUGS.longNames,
+  from: LONG_AIRPORT,
+  to: LONG_PARK,
+  km: 310,
+  minutes: 390,
+  prices: bothCars(12_500_000, 13_500_000),
+};
 
 function placeRef(locale: string, place: StubPlace) {
   return {
     id: place.id,
-    name: locale === 'vi' ? place.vi : place.en,
+    name: place.names?.[locale] ?? (locale === 'vi' ? place.vi : place.en),
     nameEn: place.en,
     isAirport: place.isAirport ?? false,
   };
@@ -204,6 +239,13 @@ const EVERY_BLOCK: StubBlocks = {
     ifFlightIsLate: 'We follow your flight number, so we wait at no extra cost.',
   },
 };
+/** Twenty stops, the most the admin takes. */
+const TWENTY_STOPS: StubBlocks['stops'] = Array.from({ length: 20 }, (_, index) => ({
+  id: `stop-${index + 1}`,
+  name: `Viewpoint ${index + 1}`,
+  description: null,
+  image: null,
+}));
 
 /** The pages of the routes: the blocks of each and its exchange rate. */
 const PAGES: readonly {
@@ -216,6 +258,11 @@ const PAGES: readonly {
   { route: HUE_TO_HOI_AN, blocks: NO_BLOCKS, vndPerUsd: VND_PER_USD },
   { route: NO_RATE, blocks: NO_BLOCKS, vndPerUsd: null },
   { route: SPARSE, blocks: NO_BLOCKS, vndPerUsd: null },
+  {
+    route: LONG_NAMES,
+    blocks: { ...NO_BLOCKS, stops: TWENTY_STOPS },
+    vndPerUsd: VND_PER_USD,
+  },
 ];
 
 /** The answer of `GET /api/v1/routes?locale=`. */

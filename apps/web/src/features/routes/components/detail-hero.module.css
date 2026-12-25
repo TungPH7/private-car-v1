@@ -1,5 +1,5 @@
-/* The top of a route page (USR-ROUT02.2–.7 of docs/specs/PCAR-52/design.md) and of a tour page (USR-TRIP02.2–.7 of
-   docs/specs/PCAR-104/design.md, the same block with other text). The cover spans the screen and slides
+/* The top of a tour page (USR-TRIP02.2–.7 of docs/specs/PCAR-104/design.md, after USR-ROUT02.2–.7 of
+   docs/specs/PCAR-52/design.md; a route page has its own, route-hero.module.css). The cover spans the screen and slides
    under the glass header of the layout, as the hero of the home page does: it starts at the top of the page, the bar
    above it being its top offset and the height of the header (site-header.module.css). The sheet (ld-sheet of
    routes.css) lies over its bottom edge. */
@@ -11,7 +11,7 @@
   margin-top: calc(-1 * var(--bar-height));
 }
 
-/* USR-ROUT02.2: a fixed height, so the page does not shift (CLS 0); the ld-photo placeholder takes the same box. */
+/* USR-TRIP02.2: a fixed height, so the page does not shift (CLS 0); the ld-photo placeholder takes the same box. */
 .cover {
   display: block;
   width: 100%;
@@ -19,7 +19,7 @@
   object-fit: cover;
 }
 
-/* USR-ROUT02.3: the link back to the list, 44px tall to tap. */
+/* USR-TRIP02.3: the link back to the list, 44px tall to tap. */
 .back {
   display: inline-flex;
   align-items: center;
@@ -42,7 +42,7 @@
   height: var(--icon-sm);
 }
 
-/* USR-ROUT02.4 and .5 below 900px: the price chip beside the name when there is room, under it when not. */
+/* USR-TRIP02.4 and .5 below 900px: the price chip beside the name when there is room, under it when not. */
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -50,7 +50,7 @@
   gap: var(--space-2) var(--space-3);
 }
 
-/* USR-ROUT02.4: the one H1, in the h2-sm style under 600px and the h2 style from 600px. Korean, Japanese and Chinese
+/* USR-TRIP02.4: the one H1, in the h2-sm style under 600px and the h2 style from 600px. Korean, Japanese and Chinese
    take a tracking of 0 and a weight of 700 from the tokens (base.css). */
 .title {
   margin: 0;
@@ -67,7 +67,7 @@
   overflow-wrap: anywhere;
 }
 
-/* USR-ROUT02.5: the chip of ld-price-chip below 900px, its USD price in 13px. */
+/* USR-TRIP02.5: the chip of ld-price-chip below 900px, its USD price in 13px. */
 .from {
   margin: 0;
 }
@@ -76,7 +76,7 @@
   font-size: var(--text-caption);
 }
 
-/* USR-ROUT02.6: the time and the distance, each with its icon, 16px apart, 8px under the name. */
+/* USR-TRIP02.6: the time and the distance, each with its icon, 16px apart, 8px under the name. */
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -100,7 +100,7 @@
   height: var(--icon-sm);
 }
 
-/* USR-ROUT02.7: the chips, 8px apart, 12px under the time and the distance. */
+/* USR-TRIP02.7: the chips, 8px apart, 12px under the time and the distance. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -166,7 +166,7 @@
     align-self: start;
   }
 
-  /* USR-ROUT02.5 from 900px: no chip, a block of text aligned right: "from" 13px in ink-muted, the VND price in the h2
+  /* USR-TRIP02.5 from 900px: no chip, a block of text aligned right: "from" 13px in ink-muted, the VND price in the h2
      style, the USD price 16px in ink-muted. */
   .from {
     grid-area: from;

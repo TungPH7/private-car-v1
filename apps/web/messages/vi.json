@@ -114,6 +114,7 @@
   "RoutePage": {
     "allRoutes": "Tất cả tuyến",
     "from": "từ",
+    "perCar": "mỗi xe",
     "summary": "Xe riêng từ {from} đến {to}: {duration}, {distance} km. Giá cố định từ {price} cho cả xe, chọn xe {vehicles, select, both {4 chỗ hoặc 7 chỗ} four {4 chỗ} other {7 chỗ}}.",
     "coverAlt": "Tuyến xe riêng từ {from} đến {to}",
     "pricesTitle": "Giá xe {from} đi {to}",
