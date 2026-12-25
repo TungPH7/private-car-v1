@@ -18,6 +18,7 @@
 /* The band of a route page (USR-ROUT02.19 of docs/specs/PCAR-140/design.md): from 900px its chat buttons wrap in a group
    of 420px at most, against the right edge; below, they take the width of the band, from the left. */
 .balancedTitle {
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 

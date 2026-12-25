@@ -36,7 +36,10 @@ function PriceCard({ card }: { readonly card: RoutePriceCardText }) {
           ))}
         </span>
       </div>
-      <p className={`ld-price-card__vnd ${styles.vnd}`}>{card.price.vnd}</p>
+      <p className={`ld-price-card__vnd ${styles.vnd}`}>
+        {`${card.price.vndParts.amount}\u00a0`}
+        <span className={styles.unit}>{card.price.vndParts.unit}</span>
+      </p>
       {card.price.usd === null ? null : (
         <p className="ld-price-card__usd" aria-label={card.price.usd.label}>
           {card.price.usd.text}

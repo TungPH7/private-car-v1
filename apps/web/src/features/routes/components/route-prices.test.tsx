@@ -81,6 +81,16 @@ describe('<RoutePrices />', () => {
     expect(cards().map((card) => people(card.lastElementChild).length)).toEqual([1, 1]);
   });
 
+  it('AC23 has "VND" in a box of its own, which goes under an enlarged number that fills the card', () => {
+    renderWithProviders(<RoutePrices {...HUE_TO_HOI_AN} />);
+
+    const units = screen.getAllByText('VND');
+    expect(units.map((unit) => unit.parentElement?.textContent)).toEqual([
+      '1,300,000\u00a0VND',
+      '1,600,000\u00a0VND',
+    ]);
+  });
+
   it('AC12 with one price, has one card and nothing in place of the other', () => {
     renderWithProviders(<RoutePrices {...HUE_TO_HOI_AN} prices={[SEVEN_SEATS]} />);
 

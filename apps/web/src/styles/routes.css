@@ -322,10 +322,12 @@
     color: var(--blue-text);
   }
 
-  /* One column per car with a price, two at most, level at the bottom of the cards of a row. */
+  /* One column per car with a price, two at most, level at the bottom of the cards of a row. An amount wider than its
+     half, eight digits on a screen of 320px or a text the reader enlarged, puts the second car under the first. */
   .ld-fares {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin: auto 0 0;
     padding-top: var(--space-3);
@@ -334,9 +336,9 @@
 
   .ld-fare {
     display: grid;
+    flex: 1 1 calc(50% - var(--space-1));
     align-content: start;
     gap: 2px;
-    min-width: 0;
   }
 
   .ld-fare__label {
@@ -349,8 +351,11 @@
     color: var(--ink-faint);
   }
 
+  /* A number never breaks. At 17% of its frame, one of eight digits still fits it, however large the text of the reader;
+     at the text size of the browser, the price style is smaller than that on every screen. */
   .ld-fare .ld-vnd__amount {
     color: var(--blue-text);
+    font-size: min(var(--text-price), 17cqi);
   }
 
   .ld-fare__usd {

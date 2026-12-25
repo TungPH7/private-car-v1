@@ -238,3 +238,99 @@ export async function fontFilesBesidesZalando(
     others: fontFiles.filter((file) => !zalandoFiles.includes(file)),
   };
 }
+
+/** A text of the page, and what cuts it, what it spills out of, or the text it lies over. */
+export interface CutText {
+  readonly text: string;
+  readonly by: string;
+}
+
+/**
+ * Every text of `<main>` that does not read whole (NFR11 of PCAR-140). It reaches past the edge of a box that hides what
+ * overflows, past a box with a border or a background, as the text of a box of a fixed height does, or past the edge of
+ * the screen; or it lies over another text. In a row that scrolls sideways, a text counts inside its card only.
+ */
+export function cutTexts(page: Page): Promise<CutText[]> {
+  return page.evaluate(() => {
+    const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+    const main = document.querySelector('main');
+    if (!main) throw new Error('the page has no <main>');
+
+    const texts: { text: string; rects: DOMRect[]; by: string }[] = [];
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim();
+      const holder = node.parentElement;
+      if (!text || !holder?.checkVisibility({ visibilityProperty: true })) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lineHeight = parseFloat(getComputedStyle(holder).lineHeight) || Infinity;
+      // The box of a line of text is as tall as the font, which may be taller than its line; and 1px for the rounding.
+      const rects = [...range.getClientRects()]
+        .filter((rect) => rect.width > 2)
+        .map((rect) => {
+          const over = Math.max(0, (rect.height - lineHeight) / 2) + 1;
+          return new DOMRect(rect.x + 1, rect.y + over, rect.width - 2, rect.height - 2 * over);
+        });
+      if (rects.length === 0) continue;
+      const left = Math.min(...rects.map((rect) => rect.left));
+      const right = Math.max(...rects.map((rect) => rect.right));
+      const top = Math.min(...rects.map((rect) => rect.top));
+      const bottom = Math.max(...rects.map((rect) => rect.bottom));
+
+      let by = '';
+      let scrolls = false;
+      for (let box: Element | null = holder; box && box !== main; box = box.parentElement) {
+        const style = getComputedStyle(box);
+        if (style.display === 'inline' || style.display === 'contents') continue;
+        if (['auto', 'scroll'].includes(style.overflowX) && box.scrollWidth > box.clientWidth) {
+          scrolls = true;
+          break;
+        }
+        const shows =
+          style.overflow !== 'visible' ||
+          style.backgroundColor !== TRANSPARENT ||
+          parseFloat(style.borderTopWidth) > 0;
+        const edge = box.getBoundingClientRect();
+        if (
+          shows &&
+          (left < edge.left || right > edge.right || top < edge.top || bottom > edge.bottom)
+        ) {
+          by = `${box.tagName.toLowerCase()}.${box.className}`;
+          break;
+        }
+      }
+      const screen = document.documentElement.clientWidth;
+      if (by === '' && !scrolls && (left < 0 || right > screen)) by = 'the screen';
+      texts.push({ text: text.slice(0, 60), rects, by });
+    }
+
+    return texts.flatMap(({ text, rects, by }, index) => {
+      const under = texts.find(
+        (other, at) =>
+          at !== index &&
+          rects.some((a) =>
+            other.rects.some(
+              (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+            ),
+          ),
+      );
+      const cut = by || (under ? `the text "${under.text}"` : '');
+      return cut === '' ? [] : [{ text, by: cut }];
+    });
+  });
+}
+
+/** The boxes of `<main>` that scroll sideways, by the id of their section, or their own class outside a section. */
+export function sidewaysScrollers(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('main *')]
+      .filter(
+        (element) =>
+          element.checkVisibility() &&
+          element.scrollWidth > element.clientWidth + 1 &&
+          ['auto', 'scroll'].includes(getComputedStyle(element).overflowX),
+      )
+      .map((element) => element.closest('section[id]')?.id ?? element.className),
+  );
+}

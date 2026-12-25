@@ -53,8 +53,9 @@
   box-shadow: 0 0 0 3px var(--surface);
 }
 
+/* In px, not rem: twenty dots that grew with the text of the reader would leave no room for the names. */
 .dense .stop {
-  width: var(--space-1);
-  height: var(--space-1);
+  width: 4px;
+  height: 4px;
   box-shadow: none;
 }
