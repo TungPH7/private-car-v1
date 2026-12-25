@@ -46,8 +46,8 @@ function fromPrice(page: Page): Locator {
 type Content = { top: number; bottom: number; left: number; right: number };
 
 /**
- * The content of each block of the main content of the page, from the summary under the top of the page to the end. A
- * section with an id is as wide as the screen, and its content is in its column.
+ * The content of each block of the main content of the page, from the summary under the top of the page to the end. The
+ * margin of the page is in the column of a RouteSection, which has an id, and in the padding of any other block.
  */
 async function blocksOf(page: Page): Promise<Content[]> {
   return page.getByRole('main').evaluate((main) =>
@@ -56,14 +56,14 @@ async function blocksOf(page: Page): Promise<Content[]> {
       .map((block) => {
         const box = block.getBoundingClientRect();
         const style = getComputedStyle(block);
-        const column = block.id === '' ? block : block.firstElementChild!;
-        const sides = column.getBoundingClientRect();
-        const { paddingLeft, paddingRight } = getComputedStyle(column);
+        const side = block.matches('section[id]') ? block.firstElementChild! : block;
+        const column = side.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(side);
         return {
           top: box.top + Number.parseFloat(style.paddingTop),
           bottom: box.bottom - Number.parseFloat(style.paddingBottom),
-          left: sides.left + Number.parseFloat(paddingLeft),
-          right: sides.right - Number.parseFloat(paddingRight),
+          left: column.left + Number.parseFloat(paddingLeft),
+          right: column.right - Number.parseFloat(paddingRight),
         };
       }),
   );

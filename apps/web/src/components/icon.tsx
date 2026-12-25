@@ -31,7 +31,7 @@ export function RouteIcon(props: IconProps) {
   );
 }
 
-/** The time of a route (USR-ROUT02.6, .18), and how long the driver waits (USR-ROUT02.15). */
+/** The time of a route (USR-ROUT02.6, .18). */
 export function ClockIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="clock" {...props}>
@@ -71,7 +71,7 @@ export function UserIcon(props: IconProps) {
   );
 }
 
-/** Airport pickup: the badge of a route card (USR-ROUT01.8) and the steps of the route page (USR-ROUT02.15). */
+/** Airport pickup: the badge of a route card (USR-ROUT01.8) and the chip of the route page (USR-ROUT02.7). */
 export function PlaneIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="plane" {...props}>
@@ -183,9 +183,8 @@ export function AlertIcon(props: IconProps) {
 }
 
 /**
- * A place: the chip of the hero of the home page (USR-HOME01.9), the field From of the message bar (USR-HOME01.23), and
- * the first step of the airport pickup of a route page, where the driver waits (USR-ROUT02.15). Out of the 16 icons of
- * the design, which names it as the pin of the chip of the hero.
+ * A place: the chip of the hero of the home page (USR-HOME01.9), and the field From of the message bar
+ * (USR-HOME01.23). Out of the 16 icons of the design, which names it as the pin of the chip of the hero.
  */
 export function PinIcon(props: IconProps) {
   return (
