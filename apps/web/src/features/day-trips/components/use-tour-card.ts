@@ -29,10 +29,9 @@ export function useTourCard(tour: TourSummary, vndPerUsd: number | null): TourCa
       city: tour.startPlace.name,
       duration: formatHoursAndMinutes(format, tour.durationMinutes),
     }),
-    prices: tour.prices.map(({ vehicleType, vnd }) => ({
-      vehicleType,
-      label: tRoutes(`vehicle.${vehicleType}`),
-      ...priceOf(vnd),
-    })),
+    prices: tour.prices.map(({ vehicleType, vnd }) => {
+      const { vndParts, usd } = priceOf(vnd);
+      return { vehicleType, label: tRoutes(`vehicle.${vehicleType}`), vndParts, usd };
+    }),
   };
 }

@@ -17,7 +17,6 @@ export const META_SEPARATOR = ' · ';
 export interface RouteCardPrice {
   readonly vehicleType: VehicleType;
   readonly label: string;
-  readonly vnd: string;
   /** The number and "VND" apart: a card has "VND" on a line of its own. */
   readonly vndParts: VndParts;
   readonly usd: { readonly text: string; readonly label: string } | null;
@@ -57,10 +56,9 @@ export function useRouteCard(route: RouteSummary, vndPerUsd: number | null): Rou
     distance,
     meta: `${duration}${META_SEPARATOR}${distance}`,
     badge: route.origin.isAirport ? t('airportPickup') : null,
-    prices: route.prices.map(({ vehicleType, vnd }) => ({
-      vehicleType,
-      label: t(`vehicle.${vehicleType}`),
-      ...priceOf(vnd),
-    })),
+    prices: route.prices.map(({ vehicleType, vnd }) => {
+      const { vndParts, usd } = priceOf(vnd);
+      return { vehicleType, label: t(`vehicle.${vehicleType}`), vndParts, usd };
+    }),
   };
 }
