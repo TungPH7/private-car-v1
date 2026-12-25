@@ -92,7 +92,6 @@
     "included": "含まれるもの",
     "excluded": "含まれないもの",
     "pickupTitle": "{airport}でのお出迎え",
-    "pickupStep": "ステップ{step}",
     "pickup": {
       "whereDriverWaits": "ドライバーの待機場所",
       "howLongWeWait": "待ち時間",

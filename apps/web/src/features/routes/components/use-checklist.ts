@@ -9,7 +9,7 @@ export interface ChecklistColumn {
   readonly lines: readonly string[];
 }
 
-/** The text of what the price of a route includes, in the language of the page. */
+/** The text of what a price includes, in the language of the page. */
 export interface ChecklistText {
   /** The H2, "What's included". */
   readonly title: string;
@@ -18,7 +18,7 @@ export interface ChecklistText {
 }
 
 /**
- * The text of what the price of a route page includes (USR-ROUT02.13, .14; AC18): the H2, and a column for each list of
+ * The text of what the price of a route page, a tour page or the hourly car hire includes (USR-ROUT02.13, .14; AC18): the H2, and a column for each list of
  * the admin that has a line, "Included" first, then "Not included". An empty list has no column (AC18).
  */
 export function useChecklist(

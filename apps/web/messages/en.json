@@ -99,7 +99,6 @@
     "included": "Included",
     "excluded": "Not included",
     "pickupTitle": "Pickup at {airport}",
-    "pickupStep": "Step {step}",
     "pickup": {
       "whereDriverWaits": "Where your driver waits",
       "howLongWeWait": "How long we wait",

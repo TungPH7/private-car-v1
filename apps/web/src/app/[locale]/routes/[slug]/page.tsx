@@ -8,15 +8,15 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { isLocale, type Locale } from '~/config/i18n';
 import { AirportPickup } from '~/features/routes/components/airport-pickup';
-import { Checklist } from '~/features/routes/components/checklist';
 import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
 import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
-import { PriceCards } from '~/features/routes/components/price-cards';
 import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
 import { RouteCard } from '~/features/routes/components/route-card';
 import { RouteHero } from '~/features/routes/components/route-hero';
+import { RouteIncluded } from '~/features/routes/components/route-included';
 import { RouteJourney } from '~/features/routes/components/route-journey';
+import { RoutePrices } from '~/features/routes/components/route-prices';
 import { RouteSummary } from '~/features/routes/components/route-summary';
 import { getRoute, type RouteLookup } from '~/lib/routes/get-route';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -97,10 +97,11 @@ export async function generateMetadata(
 /**
  * The page of a route `/{locale}/routes/{slug}` (USR-ROUT02 of docs/specs/PCAR-52/design.md): the cover and the top of
  * the page, with the name of the route as the one H1, the "from" price, the time and the distance (AC16); the summary
- * sentence the web builds and the intro of the admin (AC16); and the price of each car with a price, in VND and about
- * how much in USD (AC17, AC24, AC25), with the chat buttons beside them; what the price includes and does not (AC18),
- * the airport pickup when the route starts at an airport (AC23), and the stops along the way (AC15 of PCAR-140).
- * Each of these three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31). At
+ * sentence the web builds and the intro of the admin (AC16); the price of each car with a price, in VND and about how
+ * much in USD, with the chat buttons under them from 900px (AC12 of PCAR-140); what the price includes and does not
+ * (AC13 of PCAR-140), the airport pickup when the route starts at an airport (AC14 of PCAR-140), and the stops along the
+ * way (AC15 of PCAR-140).
+ * Each of the last three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31). At
  * its end (AC20), the link to the way back when it shows in the language, at most 3 other routes from the same origin,
  * and the call to action with the chat buttons; below 900px, the contact bar fixed at the bottom of the screen (AC21).
  * The way back and the other routes come from the list of the same language, in the order of the admin: with no list
@@ -174,26 +175,17 @@ export default async function RoutePage({
           <RouteSummary route={route} vndPerUsd={vndPerUsd} />
         </div>
         {/* USR-ROUT02.9–.12 */}
-        <div className={styles.block}>
-          <PriceCards
-            title={tPage('pricesTitle', {
-              from: route.origin.name,
-              to: route.destination.name,
-            })}
-            note={tPage('priceNote')}
-            prices={route.prices}
-            vndPerUsd={vndPerUsd}
-            contactLinks={contactLinks}
-          />
-        </div>
-        {/* USR-ROUT02.13, .14 */}
-        <Checklist className={styles.block} included={route.included} excluded={route.excluded} />
-        {/* USR-ROUT02.15 */}
-        <AirportPickup
-          className={styles.block}
+        <RoutePrices
           origin={route.origin}
-          pickup={route.airportPickup}
+          destination={route.destination}
+          prices={route.prices}
+          vndPerUsd={vndPerUsd}
+          contactLinks={contactLinks}
         />
+        {/* USR-ROUT02.13, .14 */}
+        <RouteIncluded included={route.included} excluded={route.excluded} />
+        {/* USR-ROUT02.15 */}
+        <AirportPickup origin={route.origin} pickup={route.airportPickup} />
         {/* USR-ROUT02.16 */}
         <RouteJourney origin={route.origin} destination={route.destination} stops={route.stops} />
         {/* USR-ROUT02.17 */}

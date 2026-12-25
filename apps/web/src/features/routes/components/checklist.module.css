@@ -1,5 +1,5 @@
-/* What the price of a route page includes (USR-ROUT02.13, .14 of docs/specs/PCAR-52/design.md): the H2 in the h2-sm
-   style over the ld-checklist card of routes.css. */
+/* What the price of a tour page and of the hourly car hire includes (USR-TRIP02.21, USR-TRIP03.21 of
+   docs/specs/PCAR-104/design.md): the H2 in the h2-sm style over the ld-checklist card of routes.css. */
 .title {
   margin: 0 0 var(--space-6);
   color: var(--ink);

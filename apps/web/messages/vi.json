@@ -92,7 +92,6 @@
     "included": "Đã gồm",
     "excluded": "Chưa gồm",
     "pickupTitle": "Đón tại {airport}",
-    "pickupStep": "Bước {step}",
     "pickup": {
       "whereDriverWaits": "Tài xế đợi ở đâu",
       "howLongWeWait": "Chờ bao lâu",

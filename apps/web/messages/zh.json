@@ -92,7 +92,6 @@
     "included": "已包含",
     "excluded": "不包含",
     "pickupTitle": "{airport}接机",
-    "pickupStep": "第{step}步",
     "pickup": {
       "whereDriverWaits": "司机在哪里等候",
       "howLongWeWait": "等候多久",

@@ -1,0 +1,86 @@
+/* The prices of a route page (USR-ROUT02.9–.12 of docs/specs/PCAR-140/design.md): the cards of ld-price-card of
+   routes.css with more room, a shadow and a person per passenger, each at most 380px wide, one under the other below
+   600px and side by side from 600px; a single one stays on the left at that size. */
+
+/* A chip that may take two lines: the Japanese one is wider than a phone of 360px. */
+.note {
+  height: auto;
+  min-height: var(--chip-h);
+  padding-block: var(--space-1-5);
+  line-height: var(--leading-body-sm);
+  white-space: normal;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 23.75rem);
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.people {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  color: var(--blue-text);
+}
+
+.people svg {
+  width: var(--person-icon);
+  height: var(--person-icon);
+}
+
+/* The h2-sm style of ld-price-card below 900px, as a price of seven digits at 32px does not fit the cards of a screen of
+   600px; the h2 style from 900px. */
+.vnd {
+  margin-top: var(--space-4);
+}
+
+/* The contact bar holds the chat buttons below 900px. */
+.chat {
+  display: none;
+}
+
+.chatLabel {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body-sm);
+}
+
+@media (min-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 23.75rem));
+  }
+}
+
+@media (min-width: 900px) {
+  .vnd {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .chat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-6);
+  }
+}

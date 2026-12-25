@@ -175,7 +175,6 @@ export default async function DayTripPage({
               note={t('priceNote')}
               prices={tour.prices}
               vndPerUsd={vndPerUsd}
-              stacked
             >
               {/* USR-TRIP02.15–.20: with no WhatsApp number, nothing and no space for it. */}
               <TripBooking

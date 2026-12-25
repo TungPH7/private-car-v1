@@ -92,7 +92,6 @@
     "included": "포함",
     "excluded": "불포함",
     "pickupTitle": "{airport} 픽업",
-    "pickupStep": "{step}단계",
     "pickup": {
       "whereDriverWaits": "기사가 기다리는 곳",
       "howLongWeWait": "대기 시간",

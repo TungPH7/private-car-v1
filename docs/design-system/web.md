@@ -237,16 +237,16 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--icon-xs` | 13px | Icon trong chấm app chat |
 | `--icon-sm` | 16px | Icon của chip, quả địa cầu |
 | `--icon-md` | 18px | Icon của nút, dấu tick của menu, icon của `ld-seg` |
-| `--icon-lg` | 20px | Icon của `ld-iconbtn`, icon xe của thẻ giá, icon của `ld-steps` |
+| `--icon-lg` | 20px | Icon của `ld-iconbtn`, icon xe của thẻ giá |
 | `--icon-xl` | 24px | Xe của `ld-timeline`, icon của trạng thái chưa có tuyến |
 | `--stepper-btn` | 32px | Nút tròn − và + của `ld-stepper`, nút đổi chiều `ld-search__swap`; vùng bấm nới ra `--tap-min` |
 | `--contactbar-h` | 64px | `ld-contactbar`, cộng `env(safe-area-inset-bottom)` |
 | `--badge-h` | 28px | Nhãn "Airport pickup" của thẻ tuyến |
-| `--step-icon` | 44px | Vòng icon của `ld-steps` |
 | `--timeline-dot` | 12px | Chấm của `ld-timeline` và của hành trình điểm dừng |
 | `--stop-photo` / `--stop-photo-sm` | 96px / 72px (dưới 600px) | Ảnh vuông của địa điểm trong `ld-timeline` |
 | `--eyebrow-dash` | 20px | Gạch accent trước `ld-eyebrow` |
 | `--step-num` | 48px | Vòng số của `ld-step` (PCAR-140) |
+| `--person-icon` | 14px | Mỗi người ở góc thẻ giá của trang tuyến (PCAR-140) |
 | `--journey-car` | 30px | Vòng xe trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--journey-end` | 14px | Vòng điểm đi và điểm đến trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--press-scale` | 0.97 | Nút co lại khi nhấn |
@@ -459,10 +459,10 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | Tên | Export | Dùng ở |
 |---|---|---|
 | `route` | `RouteIcon` | Quãng đường của trang tuyến (USR-ROUT02.6, từ PCAR-146), trạng thái chưa có tuyến (USR-ROUT01.12) |
-| `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6), bước "chờ bao lâu" |
+| `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6) |
 | `ruler` | `RulerIcon` | Chưa nơi nào dùng: trang tuyến ghi quãng đường bằng `route` từ PCAR-146 |
-| `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá |
-| `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup", bước chuyến bay trễ |
+| `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá trang tour và thẻ gói thuê theo giờ |
+| `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup" |
 | `check` | `CheckIcon` | Giá đã gồm (`ld-checklist`) |
 | `x` | `XIcon` | Giá chưa gồm (`ld-checklist__list--excluded`) |
 | `arrow-left` | `ArrowLeftIcon` | "All routes" (USR-ROUT02.3) |
@@ -473,7 +473,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
-| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23), bước "tài xế đợi ở đâu" của đón sân bay (USR-ROUT02.15) |
+| `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23) |
 | `chat` | `ChatIcon` | "Chat with us" (USR-HOME01.6), nút chat của footer, nút "Message on WhatsApp" (USR-HOME01.29); logo chính thức của app chat ở Epic 8 thay nó ở chỗ này |
 | `user` | `UserIcon` | Một người: số chỗ ở góc thẻ giá và "Fits up to …" của trang tuyến (USR-ROUT02.10, .11 của PCAR-140) |
 
@@ -558,20 +558,19 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140): `--surface` vi
 
 ### Price card: `ld-price-card`, `ld-price-chip`
 
-- `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`).
+- `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`). Trang tour dùng thẻ này qua `PriceCards` (`apps/web/src/features/routes/components/price-cards.tsx`): từ 900px các thẻ xếp dọc trong cột 380px, form WhatsApp bên cạnh.
+- Trang tuyến dùng biến thể của thẻ (USR-ROUT02.10, .11 của PCAR-140), ở `RoutePrices` (`route-prices.tsx`, style trong CSS module cùng tên, PCAR-147): đệm `--space-6`, `--shadow-sm`; góc trên phải có một icon `user` cỡ `--person-icon` màu `--blue-text` cho mỗi khách, 3 hay 6, `aria-hidden`; giá kiểu h2-sm, kiểu h2 từ 900px; `ld-price-card__fits` dùng icon `user`. Mỗi thẻ rộng tối đa 380px, cách nhau `--space-6`: một cột dưới 600px, cạnh nhau từ 600px. Trên các thẻ, dưới H2, là chip "Price per car, not per person." (`ld-chip` với icon `car`, được xuống dòng); dưới các thẻ, chỉ từ 900px, là "Book by chat" và các nút `ld-chat`.
 - `ld-price-chip`: giá "từ" dưới tên tour, dưới 900px (trang tuyến có chip riêng từ PCAR-146, mục Đầu trang tuyến): viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
 
 ### Included and not included: `ld-checklist`
 
-Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, hai `ld-checklist__col`: từ 600px hai cột ngăn bằng vạch dọc `--line`, dưới 600px xếp dọc ngăn bằng vạch ngang; một cột thì nằm bên trái. Mỗi cột có `ld-checklist__title` (H3, 18/29 700) và `ld-checklist__list` (ul) các `ld-checklist__item`: icon `--icon-md` rồi chữ body. Dấu ✓ (`check`) màu `--blue-text`; danh sách có `ld-checklist__list--excluded` thì dấu ✗ (`x`) màu `--ink-muted`.
+Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, hai `ld-checklist__col`: từ 600px hai cột ngăn bằng vạch dọc `--line`, dưới 600px xếp dọc ngăn bằng vạch ngang; một cột thì nằm bên trái. Mỗi cột có `ld-checklist__title` (H3, 18/29 700) và `ld-checklist__list` (ul) các `ld-checklist__item`: icon `--icon-md` rồi chữ body. Dấu ✓ (`check`) màu `--blue-text`; danh sách có `ld-checklist__list--excluded` thì dấu ✗ (`x`) màu `--ink-muted`. Component `ChecklistFrame` (`apps/web/src/features/routes/components/checklist-frame.tsx`), trong `Checklist` có H2 kiểu h2-sm ở trang tour và trang thuê theo giờ.
 
-### Steps: `ld-steps`
+`ld-checklist--ruled` là khung của trang tuyến (USR-ROUT02.13, .14 của PCAR-140; `RouteIncluded` ở `route-included.tsx`, PCAR-147): đệm `--space-6` nằm ở từng cột, nên vạch ngăn chạy hết khung; tiêu đề 18/24 700; một cột thì rộng hết khung.
 
-`ol` ba bước đón sân bay, ba cột từ 900px, xếp dọc dưới đó. Mỗi `ld-steps__item`: `ld-steps__icon` (vòng `--step-icon` nền `--blue-tint`, icon `--icon-lg` `--blue-strong`, `aria-hidden`), `ld-steps__label` ("Step 1", eyebrow `--blue-text`), `ld-steps__title` (18/24 700) và `ld-steps__text` (body `--ink-muted`).
+### Steps of the airport pickup: `ld-steps`, `ld-step`
 
-### Step with its number: `ld-step`
-
-Bước đón sân bay của bản vẽ lại (USR-ROUT02.15 của PCAR-140), là `li` trong `ol` `ld-steps`, thay `ld-steps__item`. Trang tuyến còn dùng `ld-steps__item` tới Story "Giá, gồm và không gồm, đón sân bay". Các bước cách nhau `--space-8`: từ 900px ba cột, dưới đó xếp dọc với vòng số bên trái chữ.
+`ol` ba bước đón sân bay của trang tuyến (USR-ROUT02.15 của PCAR-140; `AirportPickup`, PCAR-147), mỗi bước là một `li` `ld-step`. Các bước cách nhau `--space-8`: từ 900px ba cột, dưới đó xếp dọc với vòng số bên trái chữ.
 
 - `ld-step__num` (`aria-hidden`, vì `ol` đã nói thứ tự): vòng `--step-num` nền `--blue`, số `--on-blue` 17px 800, quầng 6px màu `--bg`.
 - Nét đứt 2px `--sky` nối vòng này tới vòng sau, cách mỗi vòng `--space-3`: `::before` của `ld-step`, trừ bước cuối.
