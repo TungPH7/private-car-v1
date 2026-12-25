@@ -3,7 +3,8 @@ import { type SVGProps } from 'react';
 // The icons of Epic PCAR-52 (Design System section of docs/specs/PCAR-52/design.md): the message bar of the home page
 // (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02); one person comes from Epic PCAR-140.
 // Outline icons on a 24 grid, stroked with currentColor and hidden from assistive technology, as every icon of the
-// design system; the ld-* class around them sets their size. Each icon is its own export, so a client component bundles only the icons it draws.
+// design system; the ld-* class around them sets their size. Each icon is its own export, so a client component bundles
+// only the icons it draws.
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -18,8 +19,8 @@ const STROKE = {
 } as const;
 
 /**
- * A route between two places: the empty state of the route list (USR-ROUT01.12), and the distance on the card of another
- * route (USR-ROUT02.18 of PCAR-140).
+ * A route between two places: the empty state of the route list (USR-ROUT01.12), and the distance of a route at the top
+ * of its page and on the card of another route (USR-ROUT02.6, .18 of PCAR-140).
  */
 export function RouteIcon(props: IconProps) {
   return (
@@ -37,16 +38,6 @@ export function ClockIcon(props: IconProps) {
     <svg {...STROKE} data-icon="clock" {...props}>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M12 7.5V12l3 2" />
-    </svg>
-  );
-}
-
-/** The distance of a route (USR-ROUT02.6). */
-export function RulerIcon(props: IconProps) {
-  return (
-    <svg {...STROKE} data-icon="ruler" {...props}>
-      <path d="m3.5 16.5 13-13 4 4-13 13z" />
-      <path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.5l2 2" />
     </svg>
   );
 }
@@ -211,7 +202,6 @@ export function ChatIcon(props: IconProps) {
 export const ICONS = {
   route: RouteIcon,
   clock: ClockIcon,
-  ruler: RulerIcon,
   users: UsersIcon,
   plane: PlaneIcon,
   check: CheckIcon,

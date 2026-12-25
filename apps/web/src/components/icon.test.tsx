@@ -3,17 +3,17 @@ import { describe, expect, it } from 'vitest';
 
 import { ICON_NAMES, ICONS } from './icon';
 
-// The icons of Epic PCAR-52 (PCAR-53): the 16 icons of the Design System section of docs/specs/PCAR-52/design.md, for
-// the message bar of the home page (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02);
-// the pin of the chip of the hero, shared by the first step of the airport pickup (PCAR-70) and the field From of the
-// message bar; the chat bubble of "Chat with us", which the button of the message bar shares (PCAR-76); and one person,
-// for the seats of a car on the route page (PCAR-141).
+// The icons of Epic PCAR-52 (PCAR-53): 15 of the 16 icons of the Design System section of docs/specs/PCAR-52/design.md,
+// for the message bar of the home page (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02);
+// the ruler is gone, as the route page writes the distance with the route icon (PCAR-151). Then the pin of the chip of
+// the hero, shared by the first step of the airport pickup (PCAR-70) and the field From of the message bar; the chat
+// bubble of "Chat with us", which the button of the message bar shares (PCAR-76); and one person, for the seats of a car
+// on the route page (PCAR-141).
 describe('icon.tsx', () => {
-  it('has the 16 icons of the design, the pin, the chat bubble and one person, by name', () => {
+  it('has the 15 icons of the design in use, the pin, the chat bubble and one person, by name', () => {
     expect(ICON_NAMES).toEqual([
       'route',
       'clock',
-      'ruler',
       'users',
       'plane',
       'check',
