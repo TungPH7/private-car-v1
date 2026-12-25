@@ -113,6 +113,7 @@
   "RoutePage": {
     "allRoutes": "全部路线",
     "from": "起价",
+    "perCar": "每车",
     "summary": "{from}到{to}包车：{duration}，{distance}公里。每车固定价格{price}起，可选{vehicles, select, both {4座或7座车} four {4座车} other {7座车}}。",
     "coverAlt": "{from}到{to}包车路线",
     "pricesTitle": "价格：{from}到{to}",

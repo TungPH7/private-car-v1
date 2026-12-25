@@ -360,9 +360,10 @@
     line-height: var(--leading-caption);
   }
 
-  /* ---------- Price card and price chip (USR-ROUT02.5, .10, .11) ----------
+  /* ---------- Price card and price chip (USR-ROUT02.10, .11, USR-TRIP02.5) ----------
      A card per car with a price: the car and its seats, the price in VND, about how much in USD, and how many
-     passengers it fits. The chip is the "from" price under the name of the route below 900px. */
+     passengers it fits. The chip is the "from" price under the name of a tour below 900px; a route
+     page has its own (route-hero.module.css). */
   .ld-price-card {
     display: flex;
     flex-direction: column;
@@ -771,9 +772,10 @@
     }
   }
 
-  /* ---------- Sheet: the content over the bottom of the cover photo of a route page (USR-ROUT02.2–.7) ----------
+  /* ---------- Sheet: the content over the bottom of the cover photo of a tour page (USR-TRIP02.2–.7) ----------
      Below 900px the page itself, its two top corners round, over the photo by 24px; from 900px a floating card of
-     surface on the 1200px column, over the photo by 64px. */
+     surface on the 1200px column, over the photo by 64px. A route page has a plate of its own, in
+     route-hero.module.css. */
   .ld-sheet {
     position: relative;
     z-index: 1;

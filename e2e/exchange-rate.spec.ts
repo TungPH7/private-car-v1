@@ -95,11 +95,12 @@ async function cardPrices(web: Page): Promise<string[][]> {
     );
 }
 
-/** The "from" price at the top of the route page. */
+/** The "from" price at the top of the route page: the line right after the name of the route. */
 async function fromPrice(web: Page): Promise<string> {
-  return (await web.locator(".ld-price-chip").innerText())
-    .replace(/\s+/g, " ")
-    .trim();
+  const price = web
+    .getByRole("heading", { level: 1 })
+    .locator("xpath=following-sibling::p[1]");
+  return (await price.innerText()).replace(/\s+/g, " ").trim();
 }
 
 test.describe.configure({ mode: "serial" });
@@ -147,7 +148,7 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
       ]);
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await page.goto(ROUTE_PATH);
-    expect(await fromPrice(page)).toBe("from 1,200,000 VND (~$48)");
+    expect(await fromPrice(page)).toBe("from 1,200,000 VND ~$48 per car");
   });
 
   test("AC45 saving an empty field leaves only VND prices on the web within 30 seconds", async ({
@@ -170,7 +171,7 @@ test.describe("the USD exchange rate through the admin and the web @local", () =
       ]);
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await page.goto(ROUTE_PATH);
-    expect(await fromPrice(page)).toBe("from 1,200,000 VND");
+    expect(await fromPrice(page)).toBe("from 1,200,000 VND per car");
     await expect(page.getByText(/~\$/)).toHaveCount(0);
   });
 

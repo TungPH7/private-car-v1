@@ -6,7 +6,9 @@ import { renderWithProviders, screen, within } from '~/testing/render';
 
 // Epic PCAR-52, Story PCAR-66. The top of a route page (USR-ROUT02.2–.7): the cover, or the ld-photo placeholder; the
 // link back to the list; the name of the route, the one H1; the "from" price, the lowest of the cars with a price, with
-// USD; the time and the distance; the chips of the cars and of the airport pickup (AC16, AC24, AC25).
+// USD; the time and the distance; the chips of the cars and of the airport pickup (AC16, AC24, AC25). Story PCAR-146 of
+// Epic PCAR-140 redraws it: "per car" after the price, and the line from the origin to the destination (AC5 to AC8, the
+// numbers of that Epic).
 
 /** Huế → Hội An in English, as in the example of AC16. */
 const HUE_TO_HOI_AN: RouteDetail = {
@@ -37,11 +39,25 @@ function plain(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/** The "from" price of the top of the page, the price chip of the design system. */
+/** The "from" price of the top of the page: the line right after the name of the route. */
 function fromPrice(): HTMLElement {
-  const chip = document.querySelector<HTMLElement>('.ld-price-chip');
-  if (chip === null) throw new Error('no "from" price');
-  return chip;
+  const price = screen.getByRole('heading', { level: 1 }).nextElementSibling;
+  if (!(price instanceof HTMLElement)) throw new Error('no "from" price');
+  return price;
+}
+
+/** The line from the origin to the destination: the names, and how many dots are between them. */
+function routeLine(container: HTMLElement): { names: (string | null)[]; dots: number } {
+  const [from, track, to] = container.querySelector('div[aria-hidden="true"]')?.children ?? [];
+  return {
+    names: [from?.textContent ?? null, to?.textContent ?? null],
+    dots: track?.childElementCount ?? -1,
+  };
+}
+
+/** Whether `later` comes after `earlier` in the HTML. */
+function follows(later: Element, earlier: Element): boolean {
+  return Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
 }
 
 describe('<RouteHero />', () => {
@@ -86,11 +102,46 @@ describe('<RouteHero />', () => {
     );
   });
 
-  it('AC16 AC24 shows "from" the lowest price, with about how much in USD', () => {
+  it('AC5 goes from the cover and the link back to the name, the "from" price, the line, the facts and the chips', () => {
+    const { container } = renderWithProviders(
+      <RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />,
+    );
+
+    const parts = [
+      screen.getByRole('img'),
+      screen.getByRole('link', { name: 'All routes' }),
+      screen.getByRole('heading', { level: 1 }),
+      fromPrice(),
+      container.querySelector('div[aria-hidden="true"]')!,
+      screen.getByText('≈ 3 hours'),
+      screen.getByText(/^120\skm$/),
+      screen.getByRole('list'),
+    ];
+    for (const [index, part] of parts.slice(1).entries()) {
+      expect(follows(part, parts[index]!), `part ${index + 1}`).toBe(true);
+    }
+  });
+
+  it('AC7 has a line from the origin to the destination, with a dot per stop', () => {
+    const stop = { id: 'p-1', name: 'Lang Co', description: null, image: null };
+    const { container } = renderWithProviders(
+      <RouteHero
+        route={{
+          ...HUE_TO_HOI_AN,
+          stops: [stop, { ...stop, id: 'p-2' }, { ...stop, id: 'p-3' }],
+        }}
+        vndPerUsd={26_000}
+      />,
+    );
+
+    expect(routeLine(container)).toEqual({ names: ['Hue', 'Hoi An'], dots: 3 });
+  });
+
+  it('AC16 AC24 shows "from" the lowest price, with about how much in USD, and "per car"', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />);
 
-    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND (~$46)');
-    expect(within(fromPrice()).getByText('(~$46)')).toHaveAttribute(
+    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND ~$46 per car');
+    expect(within(fromPrice()).getByText('~$46')).toHaveAttribute(
       'aria-label',
       'about 46 US dollars',
     );
@@ -99,7 +150,7 @@ describe('<RouteHero />', () => {
   it('AC24 writes the "from" price of /vi as Vietnamese writes it', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />, { locale: 'vi' });
 
-    expect(plain(fromPrice().textContent)).toBe('từ 1.200.000 VND (~$46)');
+    expect(plain(fromPrice().textContent)).toBe('từ 1.200.000 VND ~$46 mỗi xe');
   });
 
   it('AC16 with one price, still shows "from" with that price', () => {
@@ -110,13 +161,26 @@ describe('<RouteHero />', () => {
       />,
     );
 
-    expect(plain(fromPrice().textContent)).toBe('from 1,313,000 VND (~$51)');
+    expect(plain(fromPrice().textContent)).toBe('from 1,313,000 VND ~$51 per car');
   });
 
-  it('AC25 with no exchange rate, the "from" price is in VND only', () => {
+  it('AC8 AC25 with no exchange rate, the "from" price is in VND only, still "per car"', () => {
     renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={null} />);
 
-    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND');
+    expect(plain(fromPrice().textContent)).toBe('from 1,200,000 VND per car');
+  });
+
+  it.each([
+    ['en', 'per car'],
+    ['vi', 'mỗi xe'],
+    ['fr', 'par voiture'],
+    ['ja', '1台あたり'],
+    ['ko', '차량당'],
+    ['zh', '每车'],
+  ] as const)('AC5 /%s ends the "from" price with "%s"', (locale, perCar) => {
+    renderWithProviders(<RouteHero route={HUE_TO_HOI_AN} vndPerUsd={26_000} />, { locale });
+
+    expect(plain(fromPrice().textContent).endsWith(`VND ~$46 ${perCar}`)).toBe(true);
   });
 
   it('AC16 shows the time and the distance', () => {
@@ -153,10 +217,12 @@ describe('<RouteHero />', () => {
       />,
     );
 
-    expect(screen.getAllByRole('listitem').map((chip) => chip.textContent)).toEqual([
-      '4 seats',
-      '7 seats',
-      'Airport pickup',
+    const chips = screen.getAllByRole('listitem');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['4 seats', '7 seats', 'Airport pickup']);
+    expect(chips.map((chip) => chip.querySelector('svg')?.getAttribute('data-icon'))).toEqual([
+      'car',
+      'car',
+      'plane',
     ]);
   });
 });

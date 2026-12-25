@@ -19,9 +19,9 @@ export interface RoutePriceText {
 }
 
 /**
- * A price on one line, as the "from" price and the summary sentence of a route page write it (USR-ROUT02.5, .8): the VND
- * price, then the USD price in brackets, such as `1,200,000 VND (~$46)`; the VND price alone with no USD price (AC25). The
- * brackets are the same in every language, as `~$` is (AC24).
+ * A price on one line, as the summary sentence of a route page writes it (USR-ROUT02.8): the VND price, then the USD
+ * price in brackets, such as `1,200,000 VND (~$46)`; the VND price alone with no USD price (AC25). The brackets are the
+ * same in every language, as `~$` is (AC24).
  */
 export function priceWithUsd(price: RoutePriceText): string {
   return price.usd === null ? price.vnd : `${price.vnd} ${usdInBrackets(price.usd.text)}`;

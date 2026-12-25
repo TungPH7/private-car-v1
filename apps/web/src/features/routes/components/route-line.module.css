@@ -1,0 +1,60 @@
+/* The line of a route (USR-ROUT02.6 of docs/specs/PCAR-140/design.md): one row of three parts, 12px apart and level with
+   each other. A name is as wide as its text, 40% of the row at most; the dashed line takes what is left, and is never
+   narrower than its dots. When the names have less room than that, the two share it evenly, so a long one takes several
+   lines before a short one does, and a word breaks only when the whole of it does not fit. */
+.line {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(min-content, 1fr) fit-content(40%);
+  align-items: center;
+  column-gap: var(--space-3);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-label);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.end::before {
+  content: '';
+  flex: none;
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border: 2px solid var(--blue-text);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+/* Dashes of 5px, 5px apart; the dots share the width evenly, at least 2px apart. */
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2px;
+  min-width: var(--space-12);
+  height: var(--timeline-dot);
+  background: linear-gradient(to right, var(--blue-text) 50%, transparent 0) 0 50% / 10px 2px
+    repeat-x;
+}
+
+/* A dot stands clear of the dashes by a ring of surface. */
+.stop {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+.dense .stop {
+  width: var(--space-1);
+  height: var(--space-1);
+  box-shadow: none;
+}

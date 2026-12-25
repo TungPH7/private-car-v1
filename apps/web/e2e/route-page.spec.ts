@@ -37,9 +37,9 @@ function plain(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-/** The "from" price of the top of the page. */
+/** The "from" price of the top of the page: the line right after the name of the route. */
 function fromPrice(page: Page): Locator {
-  return page.locator('.ld-price-chip');
+  return page.getByRole('heading', { level: 1 }).locator('xpath=following-sibling::p[1]');
 }
 
 /** Where the content of a block of the page starts and ends, without the padding of the block. */
@@ -111,7 +111,7 @@ test.describe('the route page on the seed @local', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Hue to Hoi An private car');
-    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND ~$46 per car');
     const duration = page.getByText('≈ 3 hours', { exact: true });
     const distance = page.getByText(/^120\skm$/);
     for (const part of [cover, h1, fromPrice(page), duration, distance]) {
@@ -193,7 +193,7 @@ test.describe('the route page on the seed @local', () => {
     ]);
     // The top of the page and the prices; the cards of the other routes from Da Nang, at the end, have prices of their own.
     for (const part of [
-      page.locator('.ld-sheet'),
+      page.getByRole('heading', { level: 1 }).locator('..'),
       page.getByRole('region', { name: 'Prices: Da Nang to Hue', exact: true }),
     ]) {
       await expect(part).not.toContainText(/7 seats|(?<![\d.,])0\sVND|Contact/);
@@ -203,7 +203,7 @@ test.describe('the route page on the seed @local', () => {
   test('AC24 the Vietnamese page writes its prices as Vietnamese does', async ({ page }) => {
     await page.goto('/vi/routes/hue-di-hoi-an');
 
-    expect(plain(await fromPrice(page).innerText())).toBe('từ 1.200.000 VND (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('từ 1.200.000 VND ~$46 mỗi xe');
     expect(await priceCards(page)).toEqual([
       ['Xe 4 chỗ', '1.200.000 VND', '~$46', 'Hợp cho tối đa 3 khách'],
       ['Xe 7 chỗ', '1.500.000 VND', '~$58', 'Hợp cho tối đa 6 khách'],
@@ -402,7 +402,7 @@ test.describe('AC22, AC24 and AC25 on a stub api @local', () => {
       ['4 seats', '1,200,000 VND', 'Fits up to 3 passengers'],
       ['7 seats', '1,313,000 VND', 'Fits up to 6 passengers'],
     ]);
-    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND per car');
     await expect(page.getByRole('main')).not.toContainText('$');
   });
 
@@ -416,7 +416,7 @@ test.describe('AC22, AC24 and AC25 on a stub api @local', () => {
       ['4 seats', '1,200,000 VND', '~$46', 'Fits up to 3 passengers'],
       ['7 seats', '1,313,000 VND', '~$51', 'Fits up to 6 passengers'],
     ]);
-    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND (~$46)');
+    expect(plain(await fromPrice(page).innerText())).toBe('from 1,200,000 VND ~$46 per car');
   });
 
   test('AC22 when the api stops answering, the route page answers 200 with the last page the web read', async ({
