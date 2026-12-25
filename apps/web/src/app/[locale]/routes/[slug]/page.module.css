@@ -1,10 +1,11 @@
 /* The frame of the page of a route (USR-ROUT02 of docs/specs/PCAR-140/design.md). No column holds every block: each one
    under the top of the page has its own, 1200px with the margin of the page inside, and the space above it, so a block
    may lie on a band from edge to edge, and one that is not there leaves no space. The summary stands 24px under the
-   chips, 32px from 900px; each block after it 48px under the block above it, 80px from 900px; the call to action 48px
-   under it, 64px from 900px; the footer as far from the end of the page as the blocks from each other. No overflow on
-   any of them: a scroll box around the stops would freeze their car. flow-root keeps the margins of the content in its
-   block, such as the negative one of a row of cards, so the space between two blocks is the one set here. */
+   plate of the name, 64px from 900px; each block after it 48px under the block above it, 80px from 900px; the call to
+   action 48px under it, 64px from 900px; the footer as far from the end of the page as the blocks from each other. No
+   overflow on any of them: a scroll box around the stops would freeze their car. flow-root keeps the margins of the
+   content in its block, such as the negative one of a row of cards, so the space between two blocks is the one set
+   here. */
 .main {
   padding-bottom: var(--space-12);
 }
@@ -35,8 +36,12 @@
     padding-bottom: var(--space-20);
   }
 
+  /* USR-ROUT02.8, .22: the summary and the intro, then the list of sections, 260px wide, on their right. */
   .summary {
-    padding-top: var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16.25rem;
+    gap: var(--space-16);
+    padding-top: var(--space-16);
   }
 
   .block {

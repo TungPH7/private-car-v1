@@ -87,6 +87,14 @@
       "passengers": "• Số khách: {passengers}"
     }
   },
+  "RouteContents": {
+    "title": "Trong trang này",
+    "prices": "Giá xe",
+    "included": "Giá đã gồm gì",
+    "airport": "Đón sân bay",
+    "stops": "Điểm dừng dọc đường",
+    "more": "Các tuyến khác"
+  },
   "RouteDetails": {
     "includedTitle": "Giá đã gồm gì",
     "included": "Đã gồm",

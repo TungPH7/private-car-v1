@@ -625,6 +625,14 @@ Khung của trang tuyến (PCAR-141, mục "Khung trang" của [plan.md PCAR-140
 - Khối nào của trang chưa vẽ lại thì dùng class `block` của `page.module.css`, cùng cột và khoảng cách, và giữ H2 cũ.
 - Không dùng `100vw` cho dải tràn ngang: nó tính cả thanh cuộn. Không đặt `overflow` ở phần tử nào bao khối điểm dừng: xe chạy theo `view()`, sẽ đứng yên trong khung cuộn mới.
 
+### Phần giới thiệu và mục lục: `RouteSummary`, `RouteContents`
+
+Câu tóm tắt, đoạn giới thiệu và mục lục "On this page" của trang tuyến (USR-ROUT02.8, .22 của PCAR-140; PCAR-149). Lưới hai cột nằm ở class `summary` của `page.module.css`: cách tấm tiêu đề `--space-6`, `--space-16` từ 900px; từ 900px cột chữ và cột mục lục 260px, cách nhau `--space-16`.
+
+- `RouteSummary` (`apps/web/src/features/routes/components/route-summary.tsx`): câu tóm tắt kiểu lead, rồi các đoạn giới thiệu kiểu body cách nhau `--space-4`; rộng tối đa 68ch.
+- `RouteContents` (cùng thư mục, style trong CSS module cùng tên) là `nav` có `aria-label`, đứng sau phần giới thiệu trong HTML, chỉ từ 900px (dưới đó `display: none`), không dính khi cuộn: vạch trái 2px `--line`, đệm trái `--space-6`; tên 13/18 700 `--ink-faint`, không phải heading; mỗi dòng 15/22 600 `--ink-muted`, cao tối thiểu 32px. Rê chuột: `--blue-text`; focus: `--focus-ring` bo `--radius-xs`.
+- Các dòng do hàm `routeContents()` trả (`apps/web/src/features/routes/model/route-contents.ts`), theo đúng điều kiện mà mỗi khối dùng để ẩn. Đổi điều kiện ẩn của một khối thì đổi cả ở đây; `e2e/route-contents.spec.ts` so các dòng với các khối có trên trang. Link là `<a href="#prices">` thường, không qua `Link` của next-intl, nên không thêm JS và dùng được khi tắt JS.
+
 ### Hàng thẻ cuối trang: `CardRow`
 
 Hàng tối đa 3 thẻ ở cuối trang tuyến và trang tour: `apps/web/src/features/routes/components/card-row.tsx`, style trong CSS module cùng tên (tách khỏi `MoreRoutes` ở PCAR-148). Từ 900px lưới 3 cột cách `--space-6`; dưới 900px một hàng vuốt ngang bằng CSS thuần (`scroll-snap-type: x mandatory`), mỗi thẻ rộng 78% khung, cách `--space-3`, dừng ở lề của trang. `label` là tên của nhóm (chữ của H2 phía trên), `items` là danh sách, `renderCard` dựng thẻ. Thẻ dùng `sizes` là `CARD_ROW_SIZES`, ảnh lazy. Hai khối dùng nó, khối nào không có thẻ thì không có section:

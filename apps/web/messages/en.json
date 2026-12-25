@@ -94,6 +94,14 @@
       "passengers": "{count, plural, one {# passenger} other {# passengers}}"
     }
   },
+  "RouteContents": {
+    "title": "On this page",
+    "prices": "Prices",
+    "included": "What's included",
+    "airport": "Airport pickup",
+    "stops": "Stops along the way",
+    "more": "More routes"
+  },
   "RouteDetails": {
     "includedTitle": "What's included",
     "included": "Included",

@@ -1,0 +1,51 @@
+/* The list of sections beside the introduction of a route page (USR-ROUT02.22 of docs/specs/PCAR-140/design.md), from
+   900px only: a rule of 2px on its left, "On this page" 13/18 700 in ink-faint, then a row of at least 32px per section,
+   15/22 600 in ink-muted. It does not stick. */
+.contents {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .contents {
+    display: block;
+    align-self: start;
+    padding: var(--space-1) 0 var(--space-1) var(--space-6);
+    border-left: 2px solid var(--line);
+  }
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-faint);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-caption);
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-8);
+  border-radius: var(--radius-xs);
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body-sm);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--blue-text);
+}
+
+.link:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}

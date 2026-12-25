@@ -12,11 +12,13 @@ import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
 import { MoreRoutes } from '~/features/routes/components/more-routes';
 import { ReturnTripLink } from '~/features/routes/components/return-trip-link';
+import { RouteContents } from '~/features/routes/components/route-contents';
 import { RouteHero } from '~/features/routes/components/route-hero';
 import { RouteIncluded } from '~/features/routes/components/route-included';
 import { RouteJourney } from '~/features/routes/components/route-journey';
 import { RoutePrices } from '~/features/routes/components/route-prices';
 import { RouteSummary } from '~/features/routes/components/route-summary';
+import { routeContents } from '~/features/routes/model/route-contents';
 import { getRoute, type RouteLookup } from '~/lib/routes/get-route';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import { findMoreRoutes, findReturnTrip } from '~/lib/routes/route-links';
@@ -96,10 +98,10 @@ export async function generateMetadata(
 /**
  * The page of a route `/{locale}/routes/{slug}` (USR-ROUT02 of docs/specs/PCAR-52/design.md): the cover and the top of
  * the page, with the name of the route as the one H1, the "from" price, the time and the distance (AC16); the summary
- * sentence the web builds and the intro of the admin (AC16); the price of each car with a price, in VND and about how
- * much in USD, with the chat buttons under them from 900px (AC12 of PCAR-140); what the price includes and does not
- * (AC13 of PCAR-140), the airport pickup when the route starts at an airport (AC14 of PCAR-140), and the stops along the
- * way (AC15 of PCAR-140).
+ * sentence the web builds and the intro of the admin (AC16), with the list of the sections of the page on their right
+ * from 900px (AC9, AC10 of PCAR-140); the price of each car with a price, in VND and about how much in USD, with the chat
+ * buttons under them from 900px (AC12 of PCAR-140); what the price includes and does not (AC13 of PCAR-140), the airport
+ * pickup when the route starts at an airport (AC14 of PCAR-140), and the stops along the way (AC15 of PCAR-140).
  * Each of the last three is in the HTML of the server, and gone, with no empty space, when its data is empty (AC31). At
  * its end (AC20), the link to the way back when it shows in the language, at most 3 other routes from the same origin,
  * and the call to action with the chat buttons; below 900px, the contact bar fixed at the bottom of the screen (AC21).
@@ -145,6 +147,7 @@ export default async function RoutePage({
   const contactLinks = buildContactLinks(settings.contactChannels);
   const otherRoutes = list?.routes ?? [];
   const returnTrip = findReturnTrip(otherRoutes, route);
+  const moreRoutes = findMoreRoutes(otherRoutes, route);
 
   return (
     <>
@@ -169,9 +172,10 @@ export default async function RoutePage({
       <main className={styles.main}>
         {/* USR-ROUT02.2–.7 */}
         <RouteHero route={route} vndPerUsd={vndPerUsd} />
-        {/* USR-ROUT02.8 */}
+        {/* USR-ROUT02.8, then .22 */}
         <div className={styles.summary}>
           <RouteSummary route={route} vndPerUsd={vndPerUsd} />
+          <RouteContents sections={routeContents(route, moreRoutes)} />
         </div>
         {/* USR-ROUT02.9–.12 */}
         <RoutePrices
@@ -194,11 +198,7 @@ export default async function RoutePage({
           </div>
         )}
         {/* USR-ROUT02.18 */}
-        <MoreRoutes
-          origin={route.origin}
-          routes={findMoreRoutes(otherRoutes, route)}
-          vndPerUsd={vndPerUsd}
-        />
+        <MoreRoutes origin={route.origin} routes={moreRoutes} vndPerUsd={vndPerUsd} />
         {/* USR-ROUT02.19: with no channel, no band and no space for it. */}
         {contactLinks.length > 0 ? (
           <div className={styles.cta}>

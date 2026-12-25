@@ -87,6 +87,14 @@
       "passengers": "• 人数：{passengers}"
     }
   },
+  "RouteContents": {
+    "title": "このページの内容",
+    "prices": "料金",
+    "included": "料金に含まれるもの",
+    "airport": "空港お出迎え",
+    "stops": "途中の立ち寄り先",
+    "more": "その他のルート"
+  },
   "RouteDetails": {
     "includedTitle": "料金に含まれるもの",
     "included": "含まれるもの",
