@@ -139,6 +139,16 @@
   list-style: none;
 }
 
+/* A chip that may take two lines, as the note of the prices: the French airport pickup is wider than a phone once the
+   reader enlarges the text (NFR11). */
+.chips > li {
+  height: auto;
+  min-height: var(--chip-h);
+  padding-block: var(--space-1-5);
+  line-height: var(--leading-body-sm);
+  white-space: normal;
+}
+
 /* From 900px: the cover is 560px tall, the bar 16px from the top. The plate is a floating card over the cover by 120px,
    level with the content of the blocks below: the 1200px column less the margin of the page on both sides, so 1136px at
    most. The "from" price stands on its right, at the bottom. */

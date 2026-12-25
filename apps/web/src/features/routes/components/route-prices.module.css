@@ -21,15 +21,17 @@
 }
 
 .card {
+  container-type: inline-size;
   padding: var(--space-6);
   box-shadow: var(--shadow-sm);
 }
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
 }
 
 .people {
@@ -45,9 +47,17 @@
 }
 
 /* The h2-sm style of ld-price-card below 900px, as a price of seven digits at 32px does not fit the cards of a screen of
-   600px; the h2 style from 900px. */
+   600px; the h2 style from 900px. A number never breaks: at 17% of its card, one of eight digits still fits it, however
+   large the text of the reader, and at the text size of the browser both styles are smaller than that (NFR11). */
 .vnd {
+  font-size: min(var(--text-h2-sm), 17cqi);
   margin-top: var(--space-4);
+}
+
+/* On the line of the number. As a box of its own it may go under it, in spite of the no-break space between them, and
+   does so only for a reader who enlarged the text, when the two are wider than the card (NFR11). */
+.unit {
+  display: inline-block;
 }
 
 /* The contact bar holds the chat buttons below 900px. */
@@ -71,7 +81,7 @@
 
 @media (min-width: 900px) {
   .vnd {
-    font-size: var(--text-h2);
+    font-size: min(var(--text-h2), 17cqi);
     line-height: var(--leading-h2);
     letter-spacing: var(--tracking-h2);
   }

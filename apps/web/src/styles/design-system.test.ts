@@ -711,6 +711,14 @@ describe('routes.css (PCAR-140)', () => {
     expect(declarationsOf('.ld-fare .ld-vnd__amount')?.get('color')).toBe('var(--blue-text)');
   });
 
+  // NFR11: a number never breaks, so eight digits at 200% would be wider than the card of a phone.
+  it('keeps the number of an enlarged text within the frame of a white card', () => {
+    expect(declarationsOf('.ld-fares')?.get('container-type')).toBe('inline-size');
+    expect(declarationsOf('.ld-fare .ld-vnd__amount')?.get('font-size')).toBe(
+      'min(var(--text-price), 17cqi)',
+    );
+  });
+
   // USR-ROUT01.11, USR-TRIP01.10 (PCAR-144): the card of a route and of a day trip keeps its number of 16/22 700.
   it('keeps the size of the number on a photo card', () => {
     const amount = declarationsOf('.ld-route-card .ld-vnd__amount');
@@ -783,10 +791,12 @@ describe('routes.css (PCAR-140)', () => {
     expect(declarationsOf('.ld-card__media')?.get('aspect-ratio')).toBe('16 / 10');
   });
 
-  it('lays the fares of ld-card in two even columns, so a single one stays on the left', () => {
-    expect(declarationsOf('.ld-fares')?.get('grid-template-columns')).toBe(
-      'repeat(2, minmax(0, 1fr))',
-    );
+  it('lays the fares of ld-card in two even columns, one under the other when an amount is wider than its half', () => {
+    expect(declarationsOf('.ld-fares')?.get('display')).toBe('flex');
+    expect(declarationsOf('.ld-fares')?.get('flex-wrap')).toBe('wrap');
+    expect(declarationsOf('.ld-fare')?.get('flex')).toBe('1 1 calc(50% - var(--space-1))');
+    // No min-width: 0, as the width of its amount is what sends a fare to the next line.
+    expect(declarationsOf('.ld-fare')?.has('min-width')).toBe(false);
   });
 });
 

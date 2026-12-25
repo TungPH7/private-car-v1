@@ -48,6 +48,7 @@
   line-height: var(--leading-eyebrow);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 /* Links of 15px in ink-muted, ink on hover, --space-2 apart. */
