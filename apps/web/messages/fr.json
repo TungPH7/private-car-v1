@@ -87,6 +87,14 @@
       "passengers": "• Passagers : {passengers}"
     }
   },
+  "RouteContents": {
+    "title": "Sur cette page",
+    "prices": "Tarifs",
+    "included": "Ce qui est inclus",
+    "airport": "Accueil à l’aéroport",
+    "stops": "Arrêts en chemin",
+    "more": "Autres trajets"
+  },
   "RouteDetails": {
     "includedTitle": "Ce qui est inclus",
     "included": "Inclus",

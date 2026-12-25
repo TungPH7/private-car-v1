@@ -87,6 +87,14 @@
       "passengers": "• 인원: {passengers}"
     }
   },
+  "RouteContents": {
+    "title": "이 페이지의 내용",
+    "prices": "요금",
+    "included": "요금 포함 사항",
+    "airport": "공항 픽업",
+    "stops": "가는 길의 정차 지점",
+    "more": "다른 노선"
+  },
   "RouteDetails": {
     "includedTitle": "요금 포함 사항",
     "included": "포함",

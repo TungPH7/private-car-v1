@@ -87,6 +87,14 @@
       "passengers": "• 乘客人数：{passengers}"
     }
   },
+  "RouteContents": {
+    "title": "本页内容",
+    "prices": "价格",
+    "included": "价格包含什么",
+    "airport": "机场接机",
+    "stops": "沿途停靠点",
+    "more": "更多路线"
+  },
   "RouteDetails": {
     "includedTitle": "价格包含什么",
     "included": "已包含",
