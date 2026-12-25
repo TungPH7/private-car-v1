@@ -4,6 +4,7 @@ import {
   type RoutePriceCardText,
   useRoutePrices,
 } from '~/features/routes/components/use-route-prices';
+import { VndText } from '~/features/routes/components/vnd-text';
 import { ContactLink } from '~/features/site/components/contact-link';
 import { type PlaceRef, type RoutePrice } from '~/lib/routes/route-schema';
 import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
@@ -37,8 +38,7 @@ function PriceCard({ card }: { readonly card: RoutePriceCardText }) {
         </span>
       </div>
       <p className={`ld-price-card__vnd ${styles.vnd}`}>
-        {`${card.price.vndParts.amount}\u00a0`}
-        <span className={styles.unit}>{card.price.vndParts.unit}</span>
+        <VndText {...card.price.vndParts} unitClassName={styles.unit} />
       </p>
       {card.price.usd === null ? null : (
         <p className="ld-price-card__usd" aria-label={card.price.usd.label}>
