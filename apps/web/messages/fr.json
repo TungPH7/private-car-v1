@@ -99,7 +99,7 @@
     "includedTitle": "Ce qui est inclus",
     "included": "Inclus",
     "excluded": "Non inclus",
-    "pickupTitle": "Prise en charge : {airport}",
+    "pickupTitle": "Prise en charge : {airport}",
     "pickup": {
       "whereDriverWaits": "Où votre chauffeur vous attend",
       "howLongWeWait": "Combien de temps nous attendons",
@@ -113,8 +113,8 @@
   },
   "RouteEnd": {
     "returnTrip": "Trajet retour",
-    "moreRoutesTitle": "Autres trajets depuis {from}",
-    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
+    "moreRoutesTitle": "Autres trajets, départ {from}",
+    "ctaTitle": "Prêt à réserver ? Écrivez-nous.",
     "ctaText": "Indiquez-nous la date et le nombre de passagers.",
     "contactBar": "Nous contacter"
   },
@@ -122,9 +122,9 @@
     "allRoutes": "Tous les trajets",
     "from": "à partir de",
     "perCar": "par voiture",
-    "summary": "Voiture privée de {from} à {to} : {duration}, {distance} km. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
-    "coverAlt": "Trajet en voiture privée de {from} à {to}",
-    "pricesTitle": "Prix : de {from} à {to}",
+    "summary": "Voiture privée, trajet {from} – {to} : {duration}, {distance} km. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
+    "coverAlt": "Trajet en voiture privée {from} – {to}",
+    "pricesTitle": "Prix : {from} – {to}",
     "priceNote": "Prix par voiture, pas par personne.",
     "fits": {
       "seat-4": "Jusqu’à 3 passagers",
@@ -148,7 +148,7 @@
     "eyebrow": "Trajets",
     "title": "Trajets en voiture privée dans tout le <accent>centre du Vietnam</accent>",
     "lead": "Prix fixes par voiture pour vos trajets privés autour de Da Nang, Hoi An et Hué, en voiture 4 ou 7 places. Choisissez un trajet pour voir ce que le prix comprend.",
-    "airportPickup": "Accueil aéroport",
+    "airportPickup": "Accueil à l’aéroport",
     "vehicle": {
       "seat-4": "4 places",
       "seat-7": "7 places"

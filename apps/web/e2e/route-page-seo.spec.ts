@@ -66,7 +66,7 @@ const HOI_AN_TO_HUE = [
     title: 'Transfert privé de Hoi An à Hué',
     description:
       'De Hoi An à Hué en voiture privée par le col de Hai Van : environ 3 heures, 125 km. Prix fixe par voiture, 4 ou 7 places. Écrivez-nous pour réserver.',
-    coverAlt: 'Trajet en voiture privée de Hoi An à Hué',
+    coverAlt: 'Trajet en voiture privée Hoi An – Hué',
     home: 'Accueil',
     routes: 'Trajets',
     offers: [
