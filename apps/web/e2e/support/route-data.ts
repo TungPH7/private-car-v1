@@ -290,10 +290,15 @@ type AdminText = Pick<StubBlocks, 'intro' | 'included' | 'excluded' | 'airportPi
 
 /**
  * The text of the full route in each language, for a test that reads the page in all of them: a word of French may be
- * wider than its column once the reader enlarges the text (NFR11). The text of the pickup is that of the seed of the api.
+ * wider than its column once the reader enlarges the text, and so is the email address of the English introduction
+ * (NFR11). The text of the pickup is that of the seed of the api.
  */
 export const ADMIN_TEXTS: Readonly<Record<string, AdminText>> = {
-  en: { ...LISTS, airportPickup: EVERY_BLOCK.airportPickup },
+  en: {
+    ...LISTS,
+    intro: `${LISTS.intro}\n\nMore stops? Write to reservations@lanterndrivers.example.`,
+    airportPickup: EVERY_BLOCK.airportPickup,
+  },
   vi: {
     intro: 'Tài xế đi đường ven biển về phía nam, đưa bạn thẳng tới khách sạn ở Hội An.',
     included: ['Xăng và tài xế', 'Phí cầu đường và đỗ xe', 'Nước uống đóng chai'],

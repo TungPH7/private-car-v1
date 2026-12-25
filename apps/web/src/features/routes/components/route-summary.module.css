@@ -1,7 +1,9 @@
 /* The summary block of a route page (USR-ROUT02.8 of docs/specs/PCAR-52/design.md): at most 68ch wide; the sentence of
-   the web in the style of a lead, then the intro of the admin in body text, 16px between paragraphs. */
+   the web in the style of a lead, then the intro of the admin in body text, 16px between paragraphs. A word wider than
+   the column breaks, and only then, such as an email address of the admin that the reader enlarged (NFR11 of PCAR-140). */
 .summary {
   max-width: 68ch;
+  overflow-wrap: break-word;
 }
 
 .sentence {
@@ -9,7 +11,6 @@
   color: var(--ink);
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
-  overflow-wrap: break-word;
 }
 
 .paragraph {
