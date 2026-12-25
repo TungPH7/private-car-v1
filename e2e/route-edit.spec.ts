@@ -86,6 +86,13 @@ function panel(admin: Page) {
   return admin.getByRole("tabpanel");
 }
 
+/** The "from" price at the top of the route page: the line right after the name of the route. */
+function fromPrice(web: Page) {
+  return web
+    .getByRole("heading", { level: 1 })
+    .locator("xpath=following-sibling::p[1]");
+}
+
 async function saveForm(admin: Page): Promise<void> {
   await admin.getByRole("button", { name: "Save" }).click();
   await expect(admin.getByRole("banner").getByRole("status")).toHaveText(
@@ -293,7 +300,7 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
   }) => {
     // Given the route shows 400,000 VND on the web.
     await page.goto(ROUTE_PAGE);
-    await expect(page.locator(".ld-price-chip")).toContainText("400,000 VND");
+    await expect(fromPrice(page)).toContainText("400,000 VND");
     await openRoute(admin, routeId);
 
     await admin
@@ -303,12 +310,9 @@ test.describe("a route added and edited in the admin, on the web @local", () => 
 
     await expect(async () => {
       await page.goto(ROUTE_PAGE);
-      await expect(page.locator(".ld-price-chip")).toContainText(
-        "450,000 VND",
-        {
-          timeout: 1000,
-        },
-      );
+      await expect(fromPrice(page)).toContainText("450,000 VND", {
+        timeout: 1000,
+      });
     }).toPass({ timeout: WEB_DEADLINE_MS, intervals: [1000] });
     await expect(
       page.getByRole("region", {

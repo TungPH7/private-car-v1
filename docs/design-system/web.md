@@ -458,9 +458,9 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 | Tên | Export | Dùng ở |
 |---|---|---|
-| `route` | `RouteIcon` | Trạng thái chưa có tuyến (USR-ROUT01.12), quãng đường ở thẻ `ld-card` (USR-ROUT02.18) |
+| `route` | `RouteIcon` | Quãng đường của trang tuyến (USR-ROUT02.6, từ PCAR-146) và ở thẻ `ld-card` (USR-ROUT02.18), trạng thái chưa có tuyến (USR-ROUT01.12) |
 | `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6, .18), bước "chờ bao lâu" |
-| `ruler` | `RulerIcon` | Quãng đường (USR-ROUT02.6) |
+| `ruler` | `RulerIcon` | Chưa nơi nào dùng: trang tuyến ghi quãng đường bằng `route` từ PCAR-146 |
 | `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá |
 | `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup", bước chuyến bay trễ |
 | `check` | `CheckIcon` | Giá đã gồm (`ld-checklist`) |
@@ -469,7 +469,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `arrow-right` | `ArrowRightIcon` | Tuyến chiều ngược lại, link của menu mobile |
 | `swap` | `SwapIcon` | `ld-search__swap` |
 | `minus` / `plus` | `MinusIcon` / `PlusIcon` | `ld-stepper__btn` |
-| `car` | `CarIcon` | Thẻ giá, xe của `ld-timeline`, của hành trình điểm dừng và của `ld-cta` |
+| `car` | `CarIcon` | Chip loại xe của trang tuyến (USR-ROUT02.7), thẻ giá, xe của `ld-timeline`, của hành trình điểm dừng và của `ld-cta` |
 | `calendar` | `CalendarIcon` | Ô Thời gian đón |
 | `flag` | `FlagIcon` | Ô Đến |
 | `alert` | `AlertIcon` | `ld-search__error` |
@@ -559,7 +559,7 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140), component `Rou
 ### Price card: `ld-price-card`, `ld-price-chip`
 
 - `ld-price-card`: thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-5`. `ld-price-card__head` (icon `car` `--icon-lg` `--blue-text`, chữ 15/20 600), `ld-price-card__vnd` (kiểu h2-sm), `ld-price-card__usd` (16/26 600 `--ink-muted`), `ld-price-card__fits` (vạch `--line`, icon `users` `--icon-sm`, body-sm `--ink-muted`).
-- `ld-price-chip`: giá "từ" dưới tên tuyến, dưới 900px: viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
+- `ld-price-chip`: giá "từ" dưới tên tour, dưới 900px (trang tuyến có chip riêng từ PCAR-146, mục Đầu trang tuyến): viên thuốc cao `--chip-h`, đệm 0 `--space-3`, nền `--blue-tint`, chữ `--blue-strong`: `ld-price-chip__label` 13px 600, `ld-price-chip__vnd` 15px 700, USD 13px.
 
 ### Included and not included: `ld-checklist`
 
@@ -597,9 +597,19 @@ Khối "Stops along the way" của trang tuyến (USR-ROUT02.16 của PCAR-140):
 - Chuyển động chỉ bằng CSS, chỉ `transform` và `opacity`, trong `@supports (animation-timeline: view())` và `prefers-reduced-motion: no-preference`: xe chạy theo cuộn của cả hành trình, từ `cover 25%` tới `cover 75%`; mỗi ảnh rõ dần từ 0,35 và nâng lên 24px, từ `entry 0%` tới `entry 70%`. Dưới 900px, `scroll-padding-bottom` của thanh liên hệ không tính vào khung nhìn, nên ảnh bắt đầu rõ khi ló ra khỏi thanh. Kiểu mặc định là trạng thái cuối: ảnh rõ, xe đứng yên ở điểm đi.
 - Chụp cả trang thì bật giảm chuyển động, nếu không ảnh ngoài màn hình ra mờ.
 
+### Đầu trang tuyến: `RouteHero`, `RouteLine`
+
+Ảnh bìa và tấm tiêu đề của trang tuyến (USR-ROUT02.2–.7 của PCAR-140): `apps/web/src/features/routes/components/route-hero.tsx` và `route-line.tsx`, style trong CSS module cùng tên (PCAR-146).
+
+- Ảnh bìa tràn ngang, cao cố định 340px, 560px từ 900px, `object-fit: cover`; chưa có ảnh thì dải `--photo-sea` cùng khung. Là ảnh duy nhất của trang có `fetchpriority="high"`; `sizes` 80vw từ 900px, 100vw dưới đó.
+- Dưới 900px tấm tiêu đề có nền `--bg`, bo `--radius-xl` hai góc trên, đè ảnh `--space-6`, một cột theo thứ tự HTML: link "All routes", H1 (h2-sm), giá "from", dải cung đường với thời gian và quãng đường, các `ld-chip` có icon.
+- Từ 900px là thẻ nổi `--surface` bo `--radius-xl`, `--shadow-lg`, đè ảnh 120px, thẳng hai mép với các khối bên dưới: cột `--content-max` trừ `--gutter` mỗi bên, nên rộng tối đa 1136px. H1 kiểu display; giá "from" sang cột phải, ở đáy, bằng vùng của CSS grid.
+- Giá "from": dưới 900px là chip `--blue-tint` cao tối thiểu `--chip-h`, xuống dòng được; từ 900px là ba dòng căn phải. "per car" (`RoutePage.perCar`) luôn đứng cuối, sau USD không ngoặc, kể cả khi chưa có tỷ giá.
+- `RouteLine` nhận `from`, `to`, `stopCount`: một hàng gồm điểm đi, nét đứt `--blue-text` có một chấm `--blue` cho mỗi điểm dừng, điểm đến; cả dải `aria-hidden`. Tên rộng tối đa 40% dải và xuống dòng, không bị cắt. Tới 8 điểm dừng: chấm 10px, quầng 3px `--surface`; từ 9 điểm dừng: chấm 4px, không quầng. Các chấm cách nhau ít nhất 2px.
+
 ### Sheet: `ld-sheet`
 
-Tấm nội dung đè lên mép dưới ảnh bìa trang tuyến: dưới 900px nền `--bg`, bo `--radius-xl` hai góc trên, đè ảnh `--space-6`, đệm theo `--gutter`; từ 900px thẻ nổi `--surface` rộng theo cột `--content-max`, bo `--radius-xl`, `--shadow-lg`, đè ảnh `--space-16`, đệm `--space-8`.
+Tấm nội dung đè lên mép dưới ảnh bìa trang tour, component `DetailHero` (trang tuyến có tấm riêng từ PCAR-146, mục Đầu trang tuyến): dưới 900px nền `--bg`, bo `--radius-xl` hai góc trên, đè ảnh `--space-6`, đệm theo `--gutter`; từ 900px thẻ nổi `--surface` rộng theo cột `--content-max`, bo `--radius-xl`, `--shadow-lg`, đè ảnh `--space-16`, đệm `--space-8`.
 
 ### Call to action: `ld-cta`
 

@@ -114,6 +114,7 @@
   "RoutePage": {
     "allRoutes": "Tous les trajets",
     "from": "à partir de",
+    "perCar": "par voiture",
     "summary": "Voiture privée de {from} à {to} : {duration}, {distance} km. Prix fixe à partir de {price} par voiture, en {vehicles, select, both {voiture de 4 ou 7 places} four {voiture de 4 places} other {voiture de 7 places}}.",
     "coverAlt": "Trajet en voiture privée de {from} à {to}",
     "pricesTitle": "Prix : de {from} à {to}",

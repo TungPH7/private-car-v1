@@ -114,6 +114,7 @@
   "RoutePage": {
     "allRoutes": "すべてのルート",
     "from": "最安",
+    "perCar": "1台あたり",
     "summary": "{from}から{to}までの専用車：{duration}、{distance}km。1台あたりの定額料金は{price}から、{vehicles, select, both {4人乗りまたは7人乗りの車} four {4人乗りの車} other {7人乗りの車}}をご利用いただけます。",
     "coverAlt": "{from}から{to}までの専用車ルート",
     "pricesTitle": "料金：{from}から{to}",
