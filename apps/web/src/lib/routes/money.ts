@@ -20,7 +20,7 @@ export const APPROX_USD_PREFIX = '~$';
 const VND_UNIT = 'VND';
 
 /** Keeps the number and "VND" together, wherever the line breaks. */
-const NO_BREAK_SPACE = '\u00a0';
+export const NO_BREAK_SPACE = '\u00a0';
 
 /** What goes before a duration in every language: the time of a route is approximate. */
 export const APPROX_DURATION_PREFIX = '≈ ';
@@ -32,7 +32,7 @@ const CENTS_PER_USD = 100;
 /** Under 10 dollars, the price of an extra kilometre shows its cents. */
 const WHOLE_USD_FROM_CENTS = 10 * CENTS_PER_USD;
 
-/** A VND price in two parts, for a card that puts "VND" on a line of its own. */
+/** A VND price in two parts, for a card that gives "VND" a style of its own (`VndText`). */
 export interface VndParts {
   /** The number in the digit groups of the language, such as `1,300,000`. */
   readonly amount: string;
@@ -78,8 +78,8 @@ export function formatUsdPerKm(
 }
 
 /**
- * A VND price as its number, in the digits of the language, and its unit. With `formatVnd`, the only place that puts
- * "VND" to a number (NFR9 of the SPEC of PCAR-140): the font of the web has no ₫ sign.
+ * A VND price as its number, in the digits of the language, and its unit. Only `formatVnd` and the component `VndText`
+ * join them (NFR9 of the SPEC of PCAR-140). The unit is "VND", as the font of the web has no ₫ sign.
  */
 export function vndParts(format: RouteFormatter, vnd: number): VndParts {
   return { amount: format.number(vnd, { maximumFractionDigits: 0 }), unit: VND_UNIT };

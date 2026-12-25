@@ -454,13 +454,12 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 16 icon của design.md PCAR-52, thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76) và một người (PCAR-141), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 15 trong 16 icon của design.md PCAR-52 (`ruler` đã bỏ ở PCAR-151: trang tuyến ghi quãng đường bằng `route`), thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76) và một người (PCAR-141), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
 | `route` | `RouteIcon` | Quãng đường của trang tuyến (USR-ROUT02.6, từ PCAR-146) và ở thẻ `ld-card` (USR-ROUT02.18), trạng thái chưa có tuyến (USR-ROUT01.12) |
 | `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6, .18) |
-| `ruler` | `RulerIcon` | Chưa nơi nào dùng: trang tuyến ghi quãng đường bằng `route` từ PCAR-146 |
 | `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá trang tour và thẻ gói thuê theo giờ |
 | `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup" |
 | `check` | `CheckIcon` | Giá đã gồm (`ld-checklist`) |
@@ -525,7 +524,7 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 
 ### Price with "VND" under it: `ld-vnd`
 
-Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Không nơi nào khác ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card`, `ld-card` và `ld-package`.
+Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Component `VndText` (`vnd-text.tsx` cùng thư mục, PCAR-151) ghép hai phần đó khi mỗi phần có style riêng: `VndLines` và thẻ giá của `RoutePrices` dùng nó. Ngoài `formatVnd()` và `VndText`, không nơi nào ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card`, `ld-card` và `ld-package`.
 
 - `ld-vnd` mang cỡ của đơn vị, 13/18 600, và không đặt màu: chữ theo màu của thẻ, như `--on-blue` trên thẻ ảnh.
 - `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này: `.ld-route-card .ld-vnd__amount` 16/22 700, `.ld-package .ld-vnd__amount` kiểu h2-sm; cả hai giữ chữ số thường của font (`font-variant-numeric: normal`), như giá của hai thẻ này trước PCAR-140.
@@ -622,14 +621,14 @@ Khung của trang tuyến (PCAR-141, mục "Khung trang" của [plan.md PCAR-140
 
 - `<main>` của trang tuyến đặt `--gutter` 16px ở mọi bề ngang dưới 900px (`page.module.css`). Header, footer và trang khác giữ `--gutter` của `tokens.css`, 24px từ 600px.
 - `RouteSection` (`apps/web/src/features/routes/components/route-section.tsx`) là khung của năm khối có H2: `id` (`RouteSectionId`: `prices`, `included`, `airport`, `stops`, `more`; không đổi tên sau khi lên Production), `title` là H2 kiểu h2 (h2-sm dưới 900px) đặt tên cho `section`, `lead` là chip hay câu dẫn cách H2 12px, `band` là dải nền `--bg-alt` tràn ngang cho khối điểm dừng. Khoảng cách phía trên là đệm của `section`, nên link tới `id` còn chỗ trên H2.
-- Khối nào của trang chưa vẽ lại thì dùng class `block` của `page.module.css`, cùng cột và khoảng cách, và giữ H2 cũ.
+- Khối không có H2 thì không dùng `RouteSection`: thẻ chiều ngược lại (`ReturnTripLink`) nằm trong class `block` của `page.module.css`, cùng cột và khoảng cách.
 - Không dùng `100vw` cho dải tràn ngang: nó tính cả thanh cuộn. Không đặt `overflow` ở phần tử nào bao khối điểm dừng: xe chạy theo `view()`, sẽ đứng yên trong khung cuộn mới.
 
 ### Phần giới thiệu và mục lục: `RouteSummary`, `RouteContents`
 
 Câu tóm tắt, đoạn giới thiệu và mục lục "On this page" của trang tuyến (USR-ROUT02.8, .22 của PCAR-140; PCAR-149). Lưới hai cột nằm ở class `summary` của `page.module.css`: cách tấm tiêu đề `--space-6`, `--space-16` từ 900px; từ 900px cột chữ và cột mục lục 260px, cách nhau `--space-16`.
 
-- `RouteSummary` (`apps/web/src/features/routes/components/route-summary.tsx`): câu tóm tắt kiểu lead, rồi các đoạn giới thiệu kiểu body cách nhau `--space-4`; rộng tối đa 68ch.
+- `RouteSummary` (`apps/web/src/features/routes/components/route-summary.tsx`): câu tóm tắt kiểu lead, rồi các đoạn giới thiệu kiểu body cách nhau `--space-4`; rộng tối đa 68ch; từ dài hơn cột thì ngắt (NFR11 của PCAR-140).
 - `RouteContents` (cùng thư mục, style trong CSS module cùng tên) là `nav` có `aria-label`, đứng sau phần giới thiệu trong HTML, chỉ từ 900px (dưới đó `display: none`), không dính khi cuộn: vạch trái 2px `--line`, đệm trái `--space-6`; tên 13/18 700 `--ink-faint`, không phải heading; mỗi dòng 15/22 600 `--ink-muted`, cao tối thiểu 32px. Rê chuột: `--blue-text`; focus: `--focus-ring` bo `--radius-xs`.
 - Các dòng do hàm `routeContents()` trả (`apps/web/src/features/routes/model/route-contents.ts`), theo đúng điều kiện mà mỗi khối dùng để ẩn. Đổi điều kiện ẩn của một khối thì đổi cả ở đây; `e2e/route-contents.spec.ts` so các dòng với các khối có trên trang. Link là `<a href="#prices">` thường, không qua `Link` của next-intl, nên không thêm JS và dùng được khi tắt JS.
 

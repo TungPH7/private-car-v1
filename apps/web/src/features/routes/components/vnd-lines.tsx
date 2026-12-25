@@ -1,3 +1,5 @@
+import { VndText } from '~/features/routes/components/vnd-text';
+
 export interface VndLinesProps {
   /** The number, as the language of the page writes it, such as "1,300,000". */
   readonly amount: string;
@@ -13,9 +15,12 @@ export interface VndLinesProps {
 export function VndLines({ amount, unit }: VndLinesProps) {
   return (
     <dd className="ld-vnd">
-      <span className="ld-vnd__amount">{amount}</span>
-      {'\u00a0'}
-      <span className="ld-vnd__unit">{unit}</span>
+      <VndText
+        amount={amount}
+        unit={unit}
+        amountClassName="ld-vnd__amount"
+        unitClassName="ld-vnd__unit"
+      />
     </dd>
   );
 }
