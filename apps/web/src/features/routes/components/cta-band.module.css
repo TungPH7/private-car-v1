@@ -14,3 +14,16 @@
   width: var(--icon-xl);
   height: var(--icon-xl);
 }
+
+/* The band of a route page (USR-ROUT02.19 of docs/specs/PCAR-140/design.md): from 900px its chat buttons wrap in a group
+   of 420px at most, against the right edge; below, they take the width of the band, from the left. */
+.balancedTitle {
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .narrowActions {
+    justify-content: flex-end;
+    max-width: 26.25rem;
+  }
+}

@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 
 import { ArrowRightIcon } from '~/components/icon';
-// The same card across the column as the way back of a route (USR-TRIP01.11 of design.md: "như USR-ROUT02.17").
-import styles from '~/features/routes/components/return-trip-link.module.css';
 import { Link } from '~/i18n/navigation';
 import { HOURLY_CAR_HIRE_HREF } from '~/lib/tours/tour-href';
+
+import styles from './hourly-hire-link.module.css';
 
 export interface HourlyHireLinkProps {
   /** The class of the card, from the page, which sets the space above it. */

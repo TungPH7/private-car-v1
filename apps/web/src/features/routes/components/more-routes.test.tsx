@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { TourCard } from '~/features/day-trips/components/tour-card';
-import { MORE_ROUTES_CARD_SIZES, MoreRoutes } from '~/features/routes/components/more-routes';
-import { RouteCard } from '~/features/routes/components/route-card';
+import { CARD_ROW_SIZES } from '~/features/routes/components/card-row';
+import { MoreRoutes } from '~/features/routes/components/more-routes';
 import { type PlaceRef, type RouteSummary } from '~/lib/routes/route-schema';
-import { type TourSummary } from '~/lib/tours/tour-schema';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
-// The other pages from the same place at the end of a route page (USR-ROUT02.18; AC20 of Epic PCAR-52) and of the page
-// of a tour (USR-TRIP02.26; AC21 of Epic PCAR-104): a section named by its H2, the title it is given, and the cards of
-// its items in the order they come, each named by an H3, as they sit under that H2 (SEO sections of both SPECs); a row
-// that scrolls sideways on a phone, a group named by the title. Nothing with no item.
+// The other routes from the same origin at the end of a route page (USR-ROUT02.18; AC20 of Epic PCAR-52, AC20 of Epic
+// PCAR-140): the section `more`, named by its H2, "More routes from {from}", and the white card of each route in the
+// order they come, in a row that scrolls sideways on a phone. Nothing with no other route.
 
 const AIRPORT: PlaceRef = {
   id: 'p-dad',
@@ -20,8 +17,6 @@ const AIRPORT: PlaceRef = {
 };
 const DA_NANG: PlaceRef = { id: 'p-dn', name: 'Đà Nẵng', nameEn: 'Da Nang', isAirport: false };
 const HUE: PlaceRef = { id: 'p-hue', name: 'Huế', nameEn: 'Hue', isAirport: false };
-
-const COVER = { key: '5eed0000000000000000000000000005', width: 1280, height: 854 };
 
 /** A visible route from Da Nang Airport, in Vietnamese. */
 function fromAirport(slug: string, destination: PlaceRef): RouteSummary {
@@ -33,122 +28,56 @@ function fromAirport(slug: string, destination: PlaceRef): RouteSummary {
     destination,
     distanceKm: 5,
     durationMinutes: 20,
-    prices: [
-      { vehicleType: 'seat-4', vnd: 250_000 },
-      { vehicleType: 'seat-7', vnd: 350_000 },
-    ],
-    coverImage: COVER,
+    prices: [{ vehicleType: 'seat-4', vnd: 1_300_000 }],
+    coverImage: { key: '5eed0000000000000000000000000005', width: 1280, height: 854 },
     alternates: [{ locale: 'vi', slug }],
   };
 }
 
 const TO_DA_NANG = fromAirport('san-bay-da-nang-di-da-nang', DA_NANG);
 const TO_HUE = fromAirport('san-bay-da-nang-di-hue', HUE);
+const TITLE = 'Các tuyến khác từ Sân bay Đà Nẵng';
 
-/** A visible tour from Huế, in Vietnamese. */
-const FOUR_SITES: TourSummary = {
-  id: 't-4',
-  slug: 'hue-city-tour-4-diem',
-  name: 'Huế City Tour – 4 Điểm',
-  startPlace: { id: 'p-hue', name: 'Huế' },
-  durationMinutes: 540,
-  prices: [{ vehicleType: 'seat-4', vnd: 800_000 }],
-  coverImage: COVER,
-  alternates: [{ locale: 'vi', slug: 'hue-city-tour-4-diem' }],
-};
-
-const ROUTES_TITLE = 'Các tuyến khác từ Sân bay Đà Nẵng';
-const TOURS_TITLE = 'Các tour khác từ Huế';
-
-function renderRoutes(routes: readonly RouteSummary[]) {
+function renderRoutes(routes: readonly RouteSummary[], vndPerUsd: number | null = 26_000) {
   return renderWithProviders(
-    <MoreRoutes
-      title={ROUTES_TITLE}
-      items={routes}
-      renderCard={(route) => (
-        <RouteCard
-          route={route}
-          vndPerUsd={26_000}
-          headingLevel={3}
-          sizes={MORE_ROUTES_CARD_SIZES}
-        />
-      )}
-    />,
-    { locale: 'vi' },
-  );
-}
-
-function renderTours(tours: readonly TourSummary[]) {
-  return renderWithProviders(
-    <MoreRoutes
-      title={TOURS_TITLE}
-      items={tours}
-      renderCard={(tour) => (
-        <TourCard tour={tour} vndPerUsd={26_000} headingLevel={3} sizes={MORE_ROUTES_CARD_SIZES} />
-      )}
-    />,
+    <MoreRoutes origin={AIRPORT} routes={routes} vndPerUsd={vndPerUsd} />,
     { locale: 'vi' },
   );
 }
 
 describe('<MoreRoutes />', () => {
-  it('is a section named by its H2, the title it is given', () => {
+  it('is the section "more", named by its H2 with the origin', () => {
     renderRoutes([TO_DA_NANG]);
 
-    expect(screen.getByRole('region', { name: ROUTES_TITLE })).toContainElement(
-      screen.getByRole('heading', { level: 2, name: ROUTES_TITLE }),
-    );
+    const section = screen.getByRole('region', { name: TITLE });
+    expect(section).toHaveAttribute('id', 'more');
+    expect(section).toContainElement(screen.getByRole('heading', { level: 2, name: TITLE }));
   });
 
-  it('has a card per item, in the order it is given, each named by an H3 that links to its page', () => {
+  it('has the white card of each route, in the order it is given, in a group named by the title', () => {
     renderRoutes([TO_HUE, TO_DA_NANG]);
 
-    const titles = screen.getAllByRole('heading', { level: 3 });
-    expect(titles.map((title) => title.textContent)).toEqual([
-      'Sân bay Đà Nẵng → Huế',
-      'Sân bay Đà Nẵng → Đà Nẵng',
-    ]);
-    expect(within(titles[1]!).getByRole('link')).toHaveAttribute(
-      'href',
-      '/vi/routes/san-bay-da-nang-di-da-nang',
-    );
+    const cards = within(screen.getByRole('group', { name: TITLE })).getAllByRole('article');
+    expect(
+      cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent),
+    ).toEqual(['Sân bay Đà Nẵng → Huế', 'Sân bay Đà Nẵng → Đà Nẵng']);
+    for (const card of cards) expect(card).toHaveClass('ld-card');
   });
 
-  it('holds the cards in a group named by the title, the row that scrolls sideways on a phone', () => {
-    renderRoutes([TO_HUE, TO_DA_NANG]);
+  it('gives its cards the exchange rate of the page, and the width they show at', () => {
+    const { container } = renderRoutes([TO_HUE]);
 
-    const row = screen.getByRole('group', { name: ROUTES_TITLE });
-    expect(within(row).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('~$50')).toBeInTheDocument();
+    expect(container.querySelector('img')).toHaveAttribute('sizes', CARD_ROW_SIZES);
   });
 
-  it('loads the photos of its cards lazily, with an empty alt, as only the cover of the page loads first', () => {
-    const { container } = renderRoutes([TO_HUE, TO_DA_NANG]);
+  it('has no USD price with no exchange rate', () => {
+    const { container } = renderRoutes([TO_HUE], null);
 
-    const photos = Array.from(container.querySelectorAll('img'));
-    expect(photos).toHaveLength(2);
-    for (const photo of photos) {
-      expect(photo).toHaveAttribute('alt', '');
-      expect(photo).toHaveAttribute('loading', 'lazy');
-      expect(photo).not.toHaveAttribute('fetchpriority', 'high');
-    }
+    expect(container.textContent).not.toContain('$');
   });
 
-  it('AC21 of PCAR-104 takes the cards of the day trips, each an H3 whose link is the name of the tour', () => {
-    const { container } = renderTours([FOUR_SITES]);
-
-    const section = screen.getByRole('region', { name: TOURS_TITLE });
-    const title = within(section).getByRole('heading', { level: 3, name: FOUR_SITES.name });
-    expect(within(title).getByRole('link', { name: FOUR_SITES.name })).toHaveAttribute(
-      'href',
-      '/vi/day-trips/hue-city-tour-4-diem',
-    );
-    const photo = container.querySelector('img');
-    expect(photo).toHaveAttribute('loading', 'lazy');
-    expect(photo).toHaveAttribute('sizes', MORE_ROUTES_CARD_SIZES);
-    expect(photo).not.toHaveAttribute('fetchpriority', 'high');
-  });
-
-  it('is not there with no item', () => {
+  it('is not there with no other route', () => {
     const { container } = renderRoutes([]);
 
     expect(container).toBeEmptyDOMElement();

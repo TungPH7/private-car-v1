@@ -130,7 +130,7 @@ test.describe('the route page on the seed @local', () => {
 
     expect(response?.status()).toBe(200);
     // No image but the photos of the cards of the other routes from Da Nang, at the end of the page (USR-ROUT02.18).
-    await expect(page.getByRole('main').locator('img:not(.ld-route-card__media)')).toHaveCount(0);
+    await expect(page.getByRole('main').locator('img:not(.ld-card__media)')).toHaveCount(0);
     const placeholder = page.getByRole('main').locator('[aria-hidden="true"]').first();
     expect(await inFirstScreen(placeholder, PHONE.height)).toBe(true);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Da Nang to Hue private car');

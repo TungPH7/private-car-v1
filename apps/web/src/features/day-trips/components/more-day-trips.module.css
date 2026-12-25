@@ -1,0 +1,11 @@
+/* The H2 over the other day trips from the same city (USR-TRIP02.26 of docs/specs/PCAR-104/design.md), in the h2-sm
+   style; the cards are CardRow of the route page. */
+.title {
+  margin: 0 0 var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  text-wrap: balance;
+}

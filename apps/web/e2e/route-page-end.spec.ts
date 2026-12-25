@@ -31,13 +31,11 @@ const PHONE = { width: 390, height: 844 };
 const CHANNELS = ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger', 'Call'];
 
 /** The link to the way back: the card with the eyebrow "Return trip" (USR-ROUT02.17). */
-function returnTrip(page: Page, eyebrow = 'Return trip'): Locator {
+function returnTrip(page: Page): Locator {
   return page
     .getByRole('main')
-    .locator('div')
-    .filter({ has: page.getByText(eyebrow, { exact: true }) })
-    .last()
-    .getByRole('link');
+    .getByRole('link')
+    .filter({ has: page.getByText('Return trip', { exact: true }) });
 }
 
 /** The contact bar at the bottom of the page (USR-ROUT02.21). */
@@ -59,7 +57,7 @@ test.describe('the end of a route page on the seed @local', () => {
     await page.goto('/en/routes/da-nang-to-hoi-an');
 
     const back = returnTrip(page);
-    await expect(back).toHaveText('Hoi An to Da Nang private car');
+    await expect(back).toHaveText('Return trip Hoi An to Da Nang private car');
     await expect(back).toHaveAttribute('href', '/en/routes/hoi-an-to-da-nang');
 
     const more = page.getByRole('region', { name: 'More routes from Da Nang', exact: true });
@@ -113,7 +111,7 @@ test.describe('the end of a route page on the seed @local', () => {
     page,
   }) => {
     await page.goto('/en/routes/hue-to-hoi-an');
-    await expect(returnTrip(page)).toHaveText('Hoi An to Hue private car');
+    await expect(returnTrip(page)).toHaveText('Return trip Hoi An to Hue private car');
     await expect(returnTrip(page)).toHaveAttribute('href', '/en/routes/hoi-an-to-hue');
 
     await page.goto('/vi/routes/hue-di-hoi-an');

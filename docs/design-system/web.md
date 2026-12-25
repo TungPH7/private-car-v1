@@ -458,8 +458,8 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 | Tên | Export | Dùng ở |
 |---|---|---|
-| `route` | `RouteIcon` | Quãng đường của trang tuyến (USR-ROUT02.6, từ PCAR-146), trạng thái chưa có tuyến (USR-ROUT01.12) |
-| `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6) |
+| `route` | `RouteIcon` | Quãng đường của trang tuyến (USR-ROUT02.6, từ PCAR-146) và ở thẻ `ld-card` (USR-ROUT02.18), trạng thái chưa có tuyến (USR-ROUT01.12) |
+| `clock` | `ClockIcon` | Thời gian của tuyến (USR-ROUT02.6, .18) |
 | `ruler` | `RulerIcon` | Chưa nơi nào dùng: trang tuyến ghi quãng đường bằng `route` từ PCAR-146 |
 | `users` | `UsersIcon` | Ô Số khách (USR-HOME01.28), "Fits up to …" của thẻ giá trang tour và thẻ gói thuê theo giờ |
 | `plane` | `PlaneIcon` | Nhãn và chip "Airport pickup" |
@@ -500,7 +500,7 @@ Nhãn trên tiêu đề, kiểu eyebrow (13/18 700, viết hoa, `--tracking-eyeb
 
 ### Route card: `ld-route-card`
 
-Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-photo` của thiết kế), chữ `--on-blue` xếp từ dưới lên. Dùng ở danh sách tuyến (tên là H2) và "More routes from …" (tên là H3).
+Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-photo` của thiết kế), chữ `--on-blue` xếp từ dưới lên. Dùng ở danh sách tuyến và danh sách tour (tên là H2), và "More day trips from …" của trang tour (tên là H3).
 
 - `ld-route-card__media`: ảnh `object-fit: cover` phủ thẻ. Rê chuột thẻ thì ảnh phóng 1.03 trong `--dur-base`, chỉ bằng `transform`; giảm chuyển động thì không phóng.
 - `ld-route-card__badge`: nhãn "Airport pickup", dùng cùng `ld-glass-thick`: cao `--badge-h`, góc trên trái cách `--space-3`, chữ 13/18 700 `--blue-strong`, icon `plane` `--icon-sm`.
@@ -525,7 +525,7 @@ Thẻ ảnh 4:5 bo `--radius-xl`, nền `--photo-sea` khi chưa có ảnh (`ld-p
 
 ### Price with "VND" under it: `ld-vnd`
 
-Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Không nơi nào khác ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card` và `ld-package`.
+Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm trong một phần tử, nên đọc và chép ra là "1,300,000 VND". Component `VndLines` (`apps/web/src/features/routes/components/vnd-lines.tsx`, PCAR-141) nhận `amount` ("1,300,000", đã định dạng theo ngôn ngữ) và `unit` ("VND"), và dựng cả `dd`; đặt nó trong `dl`. Hai phần đó là `vndParts` của `useRoutePrice`, từ `vndParts()` ở `apps/web/src/lib/routes/money.ts`; giá trên một dòng là `vnd`, từ `formatVnd()` ở cùng file. Không nơi nào khác ghép số với "VND" (PCAR-144). Dùng ở `ld-route-card`, `ld-card` và `ld-package`.
 
 - `ld-vnd` mang cỡ của đơn vị, 13/18 600, và không đặt màu: chữ theo màu của thẻ, như `--on-blue` trên thẻ ảnh.
 - `ld-vnd__amount`: số, kiểu price (17/22 800), `tabular-nums`, không xuống dòng. Thẻ có cỡ số khác thì đặt lại trên class này: `.ld-route-card .ld-vnd__amount` 16/22 700, `.ld-package .ld-vnd__amount` kiểu h2-sm; cả hai giữ chữ số thường của font (`font-variant-numeric: normal`), như giá của hai thẻ này trước PCAR-140.
@@ -537,7 +537,7 @@ Giá ở thẻ đặt "VND" thành dòng riêng (PCAR-140). Số và "VND" nằm
 
 ### White route card: `ld-card`, `ld-fare`
 
-Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140): `--surface` viền `--line` bo `--radius-lg`, `--shadow-sm`, cao bằng ô của nó. Cả thẻ là một link, một tab stop, như `ld-route-card`. Rê chuột: nhấc 3px và `--shadow-lg` trong `--dur-base`; giảm chuyển động thì không đổi gì. Focus: `--focus-ring` quanh thẻ.
+Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140), component `RouteFareCard` (`apps/web/src/features/routes/components/route-fare-card.tsx`): `--surface` viền `--line` bo `--radius-lg`, `--shadow-sm`, cao bằng ô của nó. Cả thẻ là một link, một tab stop, như `ld-route-card`. Rê chuột: nhấc 3px và `--shadow-lg` trong `--dur-base`; giảm chuyển động thì không đổi gì. Focus: `--focus-ring` quanh thẻ.
 
 - `ld-card__media`: ảnh 16:10 `object-fit: cover`; là class của `MediaImage`, nên dải màu khi chưa có ảnh cùng cỡ.
 - `ld-card__body`: đệm 16px 20px 20px, các phần cách `--space-2`. `ld-card__title` (H3, 18/24 700) chứa `ld-card__link`, `::after` của link phủ thẻ. `ld-card__meta`: các `span` có icon `--icon-sm` `--blue-text` và chữ body-sm `--ink-muted`.
@@ -547,7 +547,7 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140): `--surface` vi
 <article class="ld-card">
   <img class="ld-card__media" src="…" alt="" width="800" height="500" />
   <div class="ld-card__body">
-    <h3 class="ld-card__title"><a class="ld-card__link" href="/en/routes/hue-to-da-nang">Hue to Da Nang private car</a></h3>
+    <h3 class="ld-card__title"><a class="ld-card__link" href="/en/routes/hue-to-da-nang">Hue → Da Nang</a></h3>
     <p class="ld-card__meta"><span><svg aria-hidden="true">…</svg>≈ 2 hours 30 minutes</span> <span><svg aria-hidden="true">…</svg>100 km</span></p>
     <dl class="ld-fares">
       <div class="ld-fare"><dt class="ld-fare__label">4 seats</dt><dd class="ld-vnd">…</dd><dd class="ld-fare__usd" aria-label="about 42 US dollars">~$42</dd></div>
@@ -614,6 +614,8 @@ Tấm nội dung đè lên mép dưới ảnh bìa trang tour, component `Detail
 
 Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space-8` từ 600px); từ 900px chữ bên trái, nút bên phải. `ld-cta__title` (H2, kiểu h2-sm), `ld-cta__text` (body), rồi `ld-chat`. `ld-cta__deco` là SVG `aria-hidden` ở nửa phải, sau chữ: `ld-cta__path` là nét đứt cong (2px, 6 cách 8, `--on-blue` 35%), `ld-cta__car` là xe màu `--on-blue`.
 
+Component `CtaBand` (`apps/web/src/features/routes/components/cta-band.tsx`) có prop tùy chọn `narrowActions`, chỉ trang tuyến dùng (USR-ROUT02.19 của PCAR-140): từ 900px nhóm nút rộng tối đa 420px và căn phải, tiêu đề `text-wrap: balance`. Không có prop đó thì băng như trên.
+
 ### Frame of the route page: `RouteSection`
 
 Khung của trang tuyến (PCAR-141, mục "Khung trang" của [plan.md PCAR-140](../specs/PCAR-140/plan.md)). Không có cột nào bọc mọi khối: mỗi khối dưới tấm tiêu đề tự có cột `--content-max`, lề `--gutter` nằm trong cột (nội dung rộng tối đa 1136px), và khoảng cách phía trên 48px, 80px từ 900px. Khối không có thì không để lại khoảng trống.
@@ -623,9 +625,16 @@ Khung của trang tuyến (PCAR-141, mục "Khung trang" của [plan.md PCAR-140
 - Khối nào của trang chưa vẽ lại thì dùng class `block` của `page.module.css`, cùng cột và khoảng cách, và giữ H2 cũ.
 - Không dùng `100vw` cho dải tràn ngang: nó tính cả thanh cuộn. Không đặt `overflow` ở phần tử nào bao khối điểm dừng: xe chạy theo `view()`, sẽ đứng yên trong khung cuộn mới.
 
-### Hàng thẻ cuối trang: `MoreRoutes`
+### Hàng thẻ cuối trang: `CardRow`
 
-H2 kiểu h2-sm rồi tối đa 3 thẻ `ld-route-card` có tên là H3: khối "More routes from {from}" của trang tuyến và "More day trips from {city}" của trang tour. Từ 900px lưới 3 cột cách `--space-6`; dưới 900px một hàng vuốt ngang bằng CSS thuần (`scroll-snap-type: x mandatory`), mỗi thẻ rộng 78% khung, cách `--space-3`. H2 (`title`), danh sách (`items`) và thẻ (`renderCard`) là tham số; danh sách trống thì không có section. Thẻ dùng `sizes` là `MORE_ROUTES_CARD_SIZES`, ảnh lazy. Component `apps/web/src/features/routes/components/more-routes.tsx`, style trong CSS module cùng tên (PCAR-71, PCAR-115).
+Hàng tối đa 3 thẻ ở cuối trang tuyến và trang tour: `apps/web/src/features/routes/components/card-row.tsx`, style trong CSS module cùng tên (tách khỏi `MoreRoutes` ở PCAR-148). Từ 900px lưới 3 cột cách `--space-6`; dưới 900px một hàng vuốt ngang bằng CSS thuần (`scroll-snap-type: x mandatory`), mỗi thẻ rộng 78% khung, cách `--space-3`, dừng ở lề của trang. `label` là tên của nhóm (chữ của H2 phía trên), `items` là danh sách, `renderCard` dựng thẻ. Thẻ dùng `sizes` là `CARD_ROW_SIZES`, ảnh lazy. Hai khối dùng nó, khối nào không có thẻ thì không có section:
+
+- `MoreRoutes` (cùng thư mục): "More routes from {from}" của trang tuyến (USR-ROUT02.18 của PCAR-140), là `RouteSection` với id `more`, thẻ trắng `RouteFareCard` (mục White route card).
+- `MoreDayTrips` (`apps/web/src/features/day-trips/components/more-day-trips.tsx`): "More day trips from {city}" của trang tour (USR-TRIP02.26), H2 kiểu h2-sm, thẻ ảnh `TourCard`.
+
+### Thẻ chiều ngược lại: `ReturnTripLink`
+
+Thẻ "Return trip" của trang tuyến (USR-ROUT02.17 của PCAR-140): `apps/web/src/features/routes/components/return-trip-link.tsx`, style trong CSS module cùng tên. Cả thẻ là một `a`: nền `--surface`, viền `--line`, bo `--radius-lg`, đệm `--space-5` `--space-6`; nhãn 13/18 700 `--ink-faint` không viết hoa, tên tuyến 18/24 700 `--ink`, icon `arrow-right` `--icon-lg` `--blue-text` ở cuối. Rê chuột: viền `--blue-text`; focus: `--focus-ring`. Thẻ "Hourly car hire" ở danh sách tour (USR-TRIP01.11, `HourlyHireLink`) giữ kiểu cũ trong CSS module riêng của nó: đệm `--space-4` `--space-5`, nhãn `--blue-text` viết hoa, chữ 18/29 700.
 
 ### Contact bar: `ld-contactbar`
 

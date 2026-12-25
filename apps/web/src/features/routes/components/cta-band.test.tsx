@@ -94,6 +94,26 @@ describe('<CtaBand />', () => {
     expect(container.querySelector('.ld-cta__deco')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  // Epic PCAR-140 (PCAR-148), AC21 and AC24: the narrow group is of the route page; the other pages keep their band.
+  it('keeps its chat buttons in a narrow group only when asked to', () => {
+    const band = (narrowActions?: true) => (
+      <CtaBand
+        title="Ready to book? Message us."
+        text="Tell us the date and the number of passengers."
+        contactLinks={CHANNELS}
+        location="route_cta"
+        {...(narrowActions && { narrowActions })}
+      />
+    );
+
+    const { rerender } = renderWithProviders(band());
+    expect(screen.getByRole('list').className).toBe('ld-chat');
+    expect(screen.getByRole('heading').className).toBe('ld-cta__title');
+
+    rerender(band(true));
+    expect(screen.getByRole('list').className).toMatch(/^ld-chat .*narrowActions/);
+  });
+
   it('is not there when no channel has a value', () => {
     const { container } = renderWithProviders(
       <CtaBand

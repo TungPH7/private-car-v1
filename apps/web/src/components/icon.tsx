@@ -17,7 +17,10 @@ const STROKE = {
   'aria-hidden': true,
 } as const;
 
-/** A route between two places: the empty state of the route list (USR-ROUT01.12). */
+/**
+ * A route between two places: the empty state of the route list (USR-ROUT01.12), and the distance on the card of another
+ * route (USR-ROUT02.18 of PCAR-140).
+ */
 export function RouteIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="route" {...props}>
@@ -28,7 +31,7 @@ export function RouteIcon(props: IconProps) {
   );
 }
 
-/** The time of a route (USR-ROUT02.6). */
+/** The time of a route (USR-ROUT02.6, .18). */
 export function ClockIcon(props: IconProps) {
   return (
     <svg {...STROKE} data-icon="clock" {...props}>

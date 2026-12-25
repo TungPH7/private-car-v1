@@ -1,0 +1,60 @@
+/* A row of cards at the end of a page: the other routes from the same origin (USR-ROUT02.18 of
+   docs/specs/PCAR-140/design.md), or the other day trips from the same city (USR-TRIP02.26 of
+   docs/specs/PCAR-104/design.md). Below 900px, it scrolls sideways, edge to edge: each card 78% of the frame, 12px
+   apart, snapped to the margin of the page, which also pads the start and the end of the row; its scrollbar hides on a
+   touch screen. From 900px, a grid of three columns, 24px apart. CSS only, no JS. The row keeps 4px above and below the
+   cards, so the focus ring of a card is not clipped by the scroll box. */
+.cards {
+  display: grid;
+  grid-auto-columns: 78%;
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--gutter));
+  padding: var(--space-1) var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+}
+
+/* The white cards of a route page have a shadow, which reaches 16px under them: as much room, so the scroll box does not
+   cut it. The margin takes it back, so nothing under the row moves. */
+.cards:has(:global(.ld-card)) {
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-bottom: var(--space-4);
+}
+
+.card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* A card that takes the focus from the keyboard comes into the frame. The browser leaves the row where it is while a
+   part of the link of the card shows, so that card becomes the one place the row stops at, and the row snaps to it. */
+.cards:has(:focus-visible) .card:not(:focus-within) {
+  scroll-snap-align: none;
+}
+
+@media (hover: none) {
+  .cards {
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .cards,
+  .cards:has(:global(.ld-card)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
