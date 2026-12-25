@@ -564,7 +564,7 @@ Thẻ trắng của "More routes" (USR-ROUT02.18 của PCAR-140), component `Rou
 
 ### Included and not included: `ld-checklist`
 
-Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, hai `ld-checklist__col`: từ 600px hai cột ngăn bằng vạch dọc `--line`, dưới 600px xếp dọc ngăn bằng vạch ngang; một cột thì nằm bên trái. Mỗi cột có `ld-checklist__title` (H3, 18/29 700) và `ld-checklist__list` (ul) các `ld-checklist__item`: icon `--icon-md` rồi chữ body. Dấu ✓ (`check`) màu `--blue-text`; danh sách có `ld-checklist__list--excluded` thì dấu ✗ (`x`) màu `--ink-muted`. Component `ChecklistFrame` (`apps/web/src/features/routes/components/checklist-frame.tsx`), trong `Checklist` có H2 kiểu h2-sm ở trang tour và trang thuê theo giờ.
+Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, hai `ld-checklist__col`: từ 600px hai cột ngăn bằng vạch dọc `--line`, dưới 600px xếp dọc ngăn bằng vạch ngang; một cột thì nằm bên trái. Mỗi cột có `ld-checklist__title` (H3, 18/29 700) và `ld-checklist__list` (ul) các `ld-checklist__item`: icon `--icon-md` rồi chữ body, từ dài hơn cột thì ngắt (NFR11 của PCAR-140). Dấu ✓ (`check`) màu `--blue-text`; danh sách có `ld-checklist__list--excluded` thì dấu ✗ (`x`) màu `--ink-muted`. Component `ChecklistFrame` (`apps/web/src/features/routes/components/checklist-frame.tsx`), trong `Checklist` có H2 kiểu h2-sm ở trang tour và trang thuê theo giờ.
 
 `ld-checklist--ruled` là khung của trang tuyến (USR-ROUT02.13, .14 của PCAR-140; `RouteIncluded` ở `route-included.tsx`, PCAR-147): đệm `--space-6` nằm ở từng cột, nên vạch ngăn chạy hết khung; tiêu đề 18/24 700; một cột thì rộng hết khung.
 
@@ -574,7 +574,7 @@ Một thẻ `--surface` viền `--line` bo `--radius-lg`, đệm `--space-6`, ha
 
 - `ld-step__num` (`aria-hidden`, vì `ol` đã nói thứ tự): vòng `--step-num` nền `--blue`, số `--on-blue` 17px 800, quầng 6px màu `--bg`.
 - Nét đứt 2px `--sky` nối vòng này tới vòng sau, cách mỗi vòng `--space-3`: `::before` của `ld-step`, trừ bước cuối.
-- `ld-step__title` (H3, 18/24 700) và `ld-step__text` (body `--ink-muted`).
+- `ld-step__title` (H3, 18/24 700) và `ld-step__text` (body `--ink-muted`; từ dài hơn cột thì ngắt, để chữ phóng to 200% không tràn, NFR11 của PCAR-140).
 
 ```html
 <ol class="ld-steps">

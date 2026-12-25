@@ -6,7 +6,8 @@
 //   api.setRouteMode({ kind: 'answer', bodyOf: routeDetailOf });
 //
 // The names of the places are those of the language of the page, as the admin gives them; the slugs, and the text of the
-// admin, are the same in every language. No route has an image, as the stub api serves none.
+// admin, are the same in every language, unless a test answers with ADMIN_TEXTS. No route has an image, as the stub api
+// serves none.
 
 /** The rate of the examples of the SPEC: 1,300,000 VND is about 50 dollars. */
 export const VND_PER_USD = 26_000;
@@ -284,6 +285,72 @@ const EVERY_BLOCK: StubBlocks = {
     ifFlightIsLate: 'We follow your flight number, so we wait at no extra cost.',
   },
 };
+/** What the admin writes in one language: the introduction, the two lists and the pickup of the airport. */
+type AdminText = Pick<StubBlocks, 'intro' | 'included' | 'excluded' | 'airportPickup'>;
+
+/**
+ * The text of the full route in each language, for a test that reads the page in all of them: a word of French may be
+ * wider than its column once the reader enlarges the text (NFR11). The text of the pickup is that of the seed of the api.
+ */
+export const ADMIN_TEXTS: Readonly<Record<string, AdminText>> = {
+  en: { ...LISTS, airportPickup: EVERY_BLOCK.airportPickup },
+  vi: {
+    intro: 'Tài xế đi đường ven biển về phía nam, đưa bạn thẳng tới khách sạn ở Hội An.',
+    included: ['Xăng và tài xế', 'Phí cầu đường và đỗ xe', 'Nước uống đóng chai'],
+    excluded: ['Vé tham quan', 'Bữa ăn'],
+    airportPickup: {
+      whereDriverWaits: 'Tài xế đợi ở cửa ra của ga đến, cầm bảng có tên bạn.',
+      howLongWeWait: 'Chúng tôi chờ miễn phí tối đa 60 phút sau khi máy bay hạ cánh.',
+      ifFlightIsLate:
+        'Chúng tôi theo dõi số hiệu chuyến bay, nên khi chuyến bay trễ, tài xế vẫn đợi mà không tính thêm phí.',
+    },
+  },
+  fr: {
+    intro: 'Votre chauffeur prend la route côtière vers le sud, directement jusqu’à votre hôtel.',
+    included: ['Carburant et chauffeur', 'Péages et frais de stationnement', 'Bouteilles d’eau'],
+    excluded: ['Billets d’entrée', 'Repas et rafraîchissements'],
+    airportPickup: {
+      whereDriverWaits:
+        'Votre chauffeur vous attend à la sortie des arrivées du terminal, avec une pancarte à votre nom.',
+      howLongWeWait:
+        "Nous attendons gratuitement jusqu'à 60 minutes après l'atterrissage de votre vol.",
+      ifFlightIsLate:
+        "Nous suivons votre numéro de vol : si votre vol est en retard, nous l'attendons sans frais supplémentaires.",
+    },
+  },
+  ja: {
+    intro: 'ドライバーが海沿いの道を南へ、ホイアンのホテルまで直接お送りします。',
+    included: ['燃料費とドライバー', '通行料と駐車料金', 'ミネラルウォーター'],
+    excluded: ['入場料', '食事'],
+    airportPickup: {
+      whereDriverWaits:
+        'ドライバーはターミナルの到着出口で、お名前を書いたボードを持ってお待ちします。',
+      howLongWeWait: '飛行機の着陸後、最大60分まで無料でお待ちします。',
+      ifFlightIsLate: '便名を確認しているので、フライトが遅れても追加料金なしでお待ちします。',
+    },
+  },
+  ko: {
+    intro: '기사가 해안 도로를 따라 남쪽으로 호이안 호텔까지 바로 모셔다 드립니다.',
+    included: ['연료비와 기사', '통행료와 주차비', '생수'],
+    excluded: ['입장료', '식사'],
+    airportPickup: {
+      whereDriverWaits: '기사가 터미널 도착 출구에서 고객님의 이름이 적힌 팻말을 들고 기다립니다.',
+      howLongWeWait: '항공편 착륙 후 최대 60분까지 무료로 기다립니다.',
+      ifFlightIsLate: '항공편 번호를 확인하므로 항공편이 지연되어도 추가 요금 없이 기다립니다.',
+    },
+  },
+  zh: {
+    intro: '司机沿海岸公路向南，直接送您到会安的酒店。',
+    included: ['油费和司机', '过路费和停车费', '瓶装水'],
+    excluded: ['景点门票', '餐费'],
+    airportPickup: {
+      whereDriverWaits: '司机在航站楼到达出口等候，手持写有您姓名的接机牌。',
+      howLongWeWait: '航班落地后，我们免费等候最多 60 分钟。',
+      ifFlightIsLate: '我们会跟踪您的航班号，航班延误时司机照常等候，不收额外费用。',
+    },
+  },
+};
+
 /** Twenty stops, the most the admin takes. */
 const TWENTY_STOPS: StubBlocks['stops'] = Array.from({ length: 20 }, (_, index) => ({
   id: `stop-${index + 1}`,
