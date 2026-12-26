@@ -29,7 +29,7 @@ import {
 
 export const TRACE_DIR = '.perf-traces';
 export const RUNS = 3;
-/** The pages of measured-pages.cjs: /en, /ja, and the route page and the tour page of the stub api. */
+/** The pages of measured-pages.cjs: /en, /ja, the route page and the tour page of the stub api, and the Contact page. */
 export const PAGES = measuredPages.MEASURED_PATHS;
 /** The categories of NFR2: the timeline and the frames of DevTools. */
 export const TRACE_CATEGORIES = [
@@ -42,6 +42,14 @@ const SCROLL_SPEED_PX_PER_S = 800;
 const SCROLL_END_TOLERANCE_PX = 2;
 /** The time the page gets after `load` to settle before the scroll. */
 const SETTLE_MS = 1000;
+
+/** What the run answers to the map of the Contact page: a page of the same size, with none of the scripts of Google. */
+const STATIC_MAP = '<!doctype html><title>Map</title><body style="margin:0;background:#e8eaed">';
+
+/** The frame of Google Maps, which no run loads: the check needs no network, and judges the frames of the web alone. */
+export function isGoogleMaps(url) {
+  return url.hostname === 'www.google.com' && url.pathname.startsWith('/maps/');
+}
 
 const kbps = (value) => (value * 1000) / 8;
 /** The 4G of DevTools ("Fast 4G"): 165 ms of latency, 9 Mbit/s down, 1.5 Mbit/s up, with its 0.9 factor. */
@@ -99,6 +107,9 @@ async function endTrace(cdp, path) {
 async function measure(browser, device, url, tracePath) {
   const context = await browser.newContext(device.context);
   try {
+    await context.route(isGoogleMaps, (route) =>
+      route.fulfill({ contentType: 'text/html', body: STATIC_MAP }),
+    );
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Network.enable');
