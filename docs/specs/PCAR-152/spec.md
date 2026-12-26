@@ -492,6 +492,207 @@ test('AC14 opens WhatsApp with the Korean opening message', async ({ page }) => 
 - **Trên Development:** bạn sửa một trang, một câu FAQ, một số điện thoại và tên thương hiệu trên admin, và web đổi theo trong 30 giây.
 - **Trên Production, sau bản release và trước ngày ra mắt:** bạn nhập kênh thật, mã QR WeChat và sửa bản nháp qua admin, không bước nào cần dev.
 
+## SEO
+
+Phần của seo. Viết cho các màn hình của app `web` (`seo: true`); các màn ADM thuộc app `admin`, không có mục SEO. Số lượt tìm mỗi tháng của mọi từ khóa: **chưa có số liệu** (chưa có từ Google Keyword Planner hay Search Console).
+
+### Chung cho 7 trang mới
+
+**Quyết định của seo**
+
+- **Đường dẫn** (Q12): giữ đúng mẫu của bản vẽ ở cả 6 ngôn ngữ, chỉ khác tiền tố ngôn ngữ: `/about`, `/contact`, `/how-booking-works`, `/faq`, `/cancellation-policy`, `/privacy-policy`, `/terms`. Cột Route của `design.md` không đổi.
+- **Menu chính:** không thêm mục nào. "Routes" và "Day trips" là hai lối vào trang bán; "Chat with us" lo việc liên hệ; cột Help và dòng pháp lý ở footer đã link tới 7 trang từ mọi trang.
+- **FAQ không có dữ liệu cấu trúc `FAQPage`:** Google đã bỏ kết quả nhiều định dạng này cho mọi trang. Câu hỏi và câu trả lời nằm trong HTML của server là đủ.
+- **Title của 7 trang là chuỗi cố định** (`metaTitle`) trong file ngôn ngữ của web, không sửa trên admin. Template sẵn có nối thêm ` · {brand}`; với "Lantern Drivers", mọi title dưới đây dài 50–60 ký tự.
+- **H1 và mô tả cho Google:** ở 5 trang nội dung, chúng là bản nháp nạp bằng migration, bạn sửa được trên admin. Ở Contact và FAQ, chúng là chuỗi cố định.
+- **Chuỗi cố định của seo thắng `design.md`** ở: H1 và câu dẫn của Contact và FAQ. Tên trang ở footer, breadcrumb và nút chuyển chính sách giữ theo `design.md`.
+- **ko, zh, ja, fr:** AI dịch từ en, mỗi trang một title và một mô tả khác nhau. Tiếng Hàn, Trung, Nhật nhắm title ≤ 30 ký tự (chưa kể brand) và mô tả 70–90 ký tự.
+
+**Kỹ thuật**
+
+- **Canonical** tự trỏ về chính trang ở ngôn ngữ đó.
+- **hreflang:** `en`, `vi`, `ko`, `zh-Hans`, `ja`, `fr` và `x-default` tới bản `/en`, chỉ liệt kê các bản được lập chỉ mục. `<html lang>` theo ngôn ngữ của URL.
+- **Bản chưa có nội dung** (AC5, AC9): `noindex, follow`; không canonical (kể cả canonical trỏ sang `/en`), không hreflang, không vào sitemap. Khối chữ tiếng Anh có `lang="en"`. Trang trả 500 của NFR4 có `noindex`.
+- **Sitemap:** thêm mỗi bản được lập chỉ mục của 7 trang, kèm `xhtml:link` tới các bản đó, không `lastmod`, `changefreq` hay `priority`. Một bản ngôn ngữ thêm hay bớt thì sitemap đổi trong 30 giây.
+- **robots:** không đổi `robots.txt`; 7 trang theo cờ `SITE_INDEXING` như mọi trang.
+- **JSON-LD:** một `@graph` mỗi trang như hiện có: Organization, WebSite, trang (`WebPage`, `AboutPage` hay `ContactPage`) và `BreadcrumbList` hai bậc, tên bậc đúng như breadcrumb trên trang. `name` là title chưa kể brand, `description` là mô tả cho Google, `inLanguage` theo `<html lang>`. Bản `noindex` không có thực thể trang và breadcrumb.
+- **Ảnh chia sẻ:** ảnh chung theo ngôn ngữ đã có (1200 × 630), trừ trang Giới thiệu khi có ảnh. `og:title`, `og:description`, `og:url` theo cách hiện có.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1; ngưỡng CI ở NFR1–NFR2 chặt hơn và vẫn áp dụng.
+
+**Không tranh từ khóa:** trang chủ giữ "private car with driver in Central Vietnam" / "thuê xe riêng có tài xế miền Trung"; danh sách tuyến, tour và thuê theo giờ giữ từ khóa đang có. 7 trang mới dùng cụm khác: tài xế địa phương, cách đặt, hỏi đáp, liên hệ, chính sách.
+
+### USR-HOME01 · Trang chủ và khung trang chung (`/`)
+
+- **Không đổi** title, mô tả, H1, canonical và hreflang của trang chủ.
+- **Footer** có trong HTML của server, mỗi link là thẻ `a` thật tới bản cùng ngôn ngữ, chữ đúng như cột `page.*` của "Chuỗi cố định", không dùng chữ chung như "Xem thêm".
+- **"Chat with us"** khi chưa có JS là link tới `/{locale}/contact`.
+- **Organization:** `name` theo tên thương hiệu; `telephone` chỉ khi kênh gọi điện đang hiện. Không thêm `sameAs`, đánh giá hay số sao.
+- **Core Web Vitals:** cột Help và nút WeChat không gây xê dịch bố cục (CLS dưới 0,1; LCP dưới 2,5 s; INP dưới 200 ms).
+
+### USR-BOOK01 · Nút liên hệ nổi và bảng chọn app (mọi trang)
+
+- Không phải một trang: không có URL, title hay dữ liệu cấu trúc riêng, và không vào sitemap.
+- Bảng **chỉ mở khi khách bấm**, không bao giờ tự mở: hộp tự bật che nội dung trên điện thoại làm trang bị đánh giá thấp.
+- Chữ của bảng giữ theo "Chuỗi cố định" của `design.md`.
+- **Core Web Vitals:** nút và bảng không đổi bố cục trang (CLS dưới 0,1), phản hồi cú bấm dưới 200 ms, không làm LCP vượt 2,5 s.
+
+### USR-INFO01 · Giới thiệu (`/about`)
+
+- **Ý định:** tìm hiểu dịch vụ trước khi tin (tới đúng trang web này); dạng trang "About us".
+- **Cụm:** trang vệ tinh của trang chủ.
+- **Từ khóa:** en chính `local drivers in Central Vietnam`; phụ `private driver company Da Nang`, `Hoi An local driver`. vi chính `tài xế địa phương miền Trung`; phụ `xe riêng Đà Nẵng`, `tài xế Hội An`.
+- **Trang đang xếp hạng:** trang "Why us" của nhà xe địa phương, dựa vào lời tự khen và số khách. Trang này không tự khen số liệu nào.
+
+| Chữ | vi | en |
+|---|---|---|
+| Title | Tài xế địa phương ở miền Trung Việt Nam | About our local drivers in Central Vietnam |
+| Mô tả cho Google | Gặp gỡ tài xế địa phương lái xe riêng ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình. Giá cố định theo xe. Nhắn cho chúng tôi để lên kế hoạch chuyến đi. | Meet the local drivers behind your private car in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh. Fixed price per car. Message us to plan your trip today. |
+| H1 | Tài xế địa phương ở miền Trung | Local drivers in Central Vietnam |
+| Câu dẫn (trước `##` đầu) | {brand} có tài xế địa phương ở miền Trung: Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình. Bạn đi xe riêng 4 hoặc 7 chỗ, giá theo xe, chốt trước khi đi. | {brand} gives you local drivers in Central Vietnam: Da Nang, Hoi An, Hue, Quang Tri and Quang Binh. You ride in a private 4- or 7-seat car, for a price per car fixed before you go. |
+| H2 USR-INFO01.6 | Chúng tôi phục vụ bạn thế nào | How we look after your trip |
+| H2 USR-INFO01.7 | Chúng tôi chạy đâu | Where we drive |
+| H2 USR-INFO01.8 | Lên kế hoạch chuyến đi cùng chúng tôi | Plan your trip with us |
+| Alt USR-INFO01.4 | Tài xế của chúng tôi bên xe | Our drivers with their cars |
+
+- **Bố cục chữ:** H1, câu dẫn, 4 điểm mạnh, một mục `##` (2–3 đoạn ngắn, chỉ nói điều có trong mục Dữ liệu: đón ở sảnh đến, giờ chờ, cách trả tiền), "Where we drive", dải kêu gọi. Không bịa năm, tên người, lời trích.
+- **Giá trị riêng:** điều kiện cụ thể (chờ bao lâu, trả tiền lúc nào) thay cho lời khen chung.
+- **E-E-A-T:** ảnh thật của tài xế và xe, rồi câu chuyện và tên người thật do bạn thêm trên admin.
+- **Link trong trang:** 5 viên địa danh → `/routes`; trong mục `##`: "cách đặt xe" / "how booking works" → `/how-booking-works`, "tour trong ngày" / "day trips" → `/day-trips`.
+- **Kỹ thuật:** `AboutPage` với `about` là Organization. Khi có ảnh: `primaryImageOfPage` (ImageObject, kích thước thật) và dùng ảnh đó làm `og:image` với alt ở trên; chưa có ảnh thì ảnh chung.
+
+### USR-INFO02 · Liên hệ (`/contact`)
+
+- **Ý định:** tới đúng trang này để nhắn hay gọi.
+- **Cụm:** trang vệ tinh của trang chủ.
+- **Từ khóa:** en chính `contact private driver Da Nang`; phụ `book a driver Hoi An`, `private driver Hue contact`. vi chính `liên hệ đặt xe riêng`; phụ `đặt xe có tài xế Đà Nẵng`, `nhà xe Hội An liên hệ`.
+- **Trang đang xếp hạng:** trang của nhà xe và sàn đặt dịch vụ, phần lớn chỉ có WhatsApp hay Zalo; không thấy trang nào có KakaoTalk.
+
+| Chữ (cố định) | vi | en |
+|---|---|---|
+| Title | Liên hệ đặt xe riêng ở Đà Nẵng, Hội An | Contact our drivers in Da Nang and Hoi An |
+| Mô tả cho Google | Liên hệ đặt xe riêng có tài xế ở Đà Nẵng, Hội An và Huế. Nhắn trên ứng dụng bạn đang dùng, gửi ngày đi, nơi đón và số khách để nhận giá cố định cho cả xe. | Contact a private driver in Da Nang, Hoi An or Hue. Chat on the app you already use, send your date, pickup place and group size, and get a fixed price per car. |
+| H1 (`contact.title`) | Liên hệ đặt xe riêng | Contact our private drivers |
+| Câu dẫn (`contact.lead`) | Nhắn cho tài xế của chúng tôi ở Đà Nẵng, Hội An và Huế trên app bạn dùng, hoặc gọi. Gửi ngày, nơi đón và số khách, chúng tôi trả lời giá cố định cho cả xe. | Message our drivers in Da Nang, Hoi An and Hue on the app you use, or call. Send your date, pickup place and number of passengers, and we reply with a fixed price for the car. |
+| Câu dẫn không có gọi điện (`contact.leadNoPhone`) | Nhắn cho tài xế của chúng tôi ở Đà Nẵng, Hội An và Huế trên app bạn dùng. Gửi ngày, nơi đón và số khách, chúng tôi trả lời giá cố định cho cả xe. | Message our drivers in Da Nang, Hoi An and Hue on the app you use. Send your date, pickup place and number of passengers, and we reply with a fixed price for the car. |
+
+- **H2 và nút:** giữ các chuỗi `contact.*` của `design.md`. Alt mã QR: "Mã QR WeChat" / "WeChat QR code". Tên khung bản đồ: "Bản đồ văn phòng" / "Map of our office".
+- **E-E-A-T:** địa chỉ thật, giờ trả lời, email, và mọi số hay ID viết thành chữ trong HTML.
+- **Kỹ thuật:** `ContactPage` với `about` là Organization. Riêng ở trang này, Organization có thêm `email` và `address` (chuỗi admin, nguyên văn) khi trang đang hiện chúng. Không `LocalBusiness`, không giờ mở cửa trong JSON-LD.
+- **Core Web Vitals:** khung bản đồ có chỗ giữ sẵn và chỉ tải sau (NFR2); LCP là chữ.
+
+### USR-INFO03 · Cách đặt xe (`/how-booking-works`)
+
+- **Ý định:** muốn biết cách đặt; dạng hướng dẫn theo bước.
+- **Cụm:** trang vệ tinh của trang chủ; link tới chính sách hủy và FAQ.
+- **Từ khóa:** en chính `how to book a driver in Central Vietnam`; phụ `how to book a private driver in Vietnam`, `private car booking Da Nang`. vi chính `cách đặt xe riêng có tài xế`; phụ `đặt xe có tài xế Đà Nẵng`, `đặt xe đón sân bay Đà Nẵng`.
+- **Trang đang xếp hạng:** bài hướng dẫn thuê xe có tài xế và trang bán của nhà xe, sàn đặt dịch vụ. Bài đứng đầu nói giá, cách chọn đơn vị và lừa đảo, không nêu từng bước đặt và điều kiện hủy.
+
+| Chữ | vi | en |
+|---|---|---|
+| Title | Cách đặt xe riêng có tài xế ở miền Trung | How to book a driver in Central Vietnam |
+| Mô tả cho Google | Cách đặt xe riêng có tài xế ở Đà Nẵng, Hội An và Huế: gửi chuyến đi, nhận giá cho cả xe, không đặt cọc. Nhắn cho chúng tôi trên ứng dụng bạn đang dùng. | How to book a private car with driver in Da Nang, Hoi An and Hue: send your trip, get one price per car, no deposit. Message us on the app you already use. |
+| H1 | Cách đặt xe riêng có tài xế | How to book a private driver |
+| Câu dẫn | Cách đặt xe riêng có tài xế ở miền Trung: nhắn một tin gồm ngày đi, nơi đón và số khách, chúng tôi trả lời giá cho cả xe. Bạn trả tiền cho tài xế sau chuyến đi, không đặt cọc. | How to book a driver in Central Vietnam: send one message with your date, pickup place and number of passengers, and we reply with a price for the car. You pay the driver after the trip, with no deposit. |
+| H2 USR-INFO03.3 | Ba bước đặt xe riêng | Three steps to book your driver |
+| H3 bước 1 | Gửi chuyến đi của bạn | Send us your trip |
+| H3 bước 2 | Nhận giá và xác nhận | Get one price and confirm |
+| H3 bước 3 | Gặp tài xế | Meet your driver |
+| H2 thẻ 1 | Cần gửi cho chúng tôi những gì | What to send us |
+| H2 thẻ 2 | Điều cần biết | Good to know |
+| H2 USR-INFO03.5 | Bắt đầu bằng một tin nhắn | Start with one message |
+
+- **Bố cục chữ:** khoảng 250–350 từ. Mỗi bước 1–2 câu. Thẻ 1: các dòng ngày giờ, nơi đón và nơi đến, số khách và hành lý, số hiệu chuyến bay. Thẻ 2: trả tiền, đặt trước bao lâu, hủy và đổi, đón sân bay, đúng bảng điều kiện.
+- **Giá trị riêng:** các bước thật và điều kiện cụ thể mà bài xếp hạng không có.
+- **E-E-A-T:** điều kiện khớp với trang chính sách; link tới chính sách ngay ở dòng nói về hủy.
+- **Link trong trang:** "chính sách hủy" / "cancellation policy" → `/cancellation-policy`; "câu hỏi thường gặp" / "common questions" → `/faq`; "xem giá từng tuyến" / "see route prices" → `/routes`.
+- **Kỹ thuật:** `WebPage` và `BreadcrumbList`. Không `HowTo` (Google không còn hiện).
+
+### USR-INFO04 · FAQ (`/faq`)
+
+- **Ý định:** muốn câu trả lời; dạng danh sách hỏi đáp theo nhóm.
+- **Cụm:** trang vệ tinh của USR-INFO03 (cách đặt).
+- **Từ khóa:** en chính `private driver FAQ`; phụ `private car price per person or per car`, `airport pickup flight delay driver`. vi chính `hỏi đáp đặt xe riêng`; phụ `giá thuê xe có tài xế`, `đón sân bay trễ chuyến bay`.
+- **Trang đang xếp hạng:** không có trang hỏi đáp riêng nổi bật; câu trả lời nằm rải ở trang bán và bài hướng dẫn, điều kiện mỗi nơi một khác.
+
+| Chữ (cố định) | vi | en |
+|---|---|---|
+| Title | Hỏi đáp đặt xe riêng, giá và đón sân bay | Private driver FAQ: booking and prices |
+| Mô tả cho Google | Trả lời câu hỏi về thuê xe riêng có tài xế ở miền Trung: cách đặt, giá theo xe gồm gì, đón sân bay, đổi và hủy chuyến. Còn thắc mắc? Nhắn cho chúng tôi. | Answers about hiring a private driver in Central Vietnam: how to book, what the price per car covers, airport pickups and changes. Still unsure? Ask us. |
+| H1 (`faq.title`) | Hỏi đáp đặt xe riêng | Private driver questions and answers |
+| Câu dẫn (`faq.lead`) | Trả lời ngắn về đặt xe riêng có tài xế ở miền Trung: giá, đón sân bay và ngày đi. | Short answers about booking a private driver in Central Vietnam: prices, airport pickups and the day of your trip. |
+
+- **H2** là 4 tên nhóm cố định. Câu hỏi giữ 9 câu của bản vẽ.
+- **Bản nháp câu trả lời:** câu đầu trả lời thẳng và nhắc lại điều được hỏi (để trích được khi đứng một mình), cả câu trả lời 40–60 từ, theo bảng điều kiện.
+- **Link trong câu trả lời:** "cách đặt xe" / "how booking works" → `/how-booking-works`; "chính sách hủy" / "cancellation policy" → `/cancellation-policy`; "liên hệ" / "contact us" → `/contact`.
+- **Kỹ thuật:** `WebPage` và `BreadcrumbList`; không `FAQPage`, không `QAPage`.
+
+### USR-INFO05 · Trang chính sách (`/cancellation-policy`, `/privacy-policy`, `/terms`)
+
+- **Ý định:** tới đúng trang này để đọc điều kiện.
+- **Cụm:** Cancellation policy là trang vệ tinh của USR-INFO03 và USR-INFO04; Privacy policy và Terms đứng riêng.
+- **Từ khóa:** Cancellation: `cancellation policy for private car` / `chính sách hủy chuyến xe riêng`. Privacy: `privacy policy` / `chính sách quyền riêng tư`. Terms: `terms of service` / `điều khoản đặt xe riêng`.
+- **Trang đang xếp hạng:** không tìm thấy trang hủy chuyến nào của nhà xe có tài xế ở Đà Nẵng khi tìm bằng tiếng Việt. Privacy và Terms là truy vấn điều hướng, không tìm.
+
+| Cancellation policy | vi | en |
+|---|---|---|
+| Title | Chính sách hủy chuyến xe riêng có tài xế | Cancellation policy for private car rides |
+| Mô tả cho Google | Chính sách hủy chuyến xe riêng: đổi hoặc hủy miễn phí tới 24 giờ trước giờ đón. Xem cách xử lý khi hủy muộn hay lỡ hẹn tài xế, rồi nhắn cho chúng tôi. | Private car cancellation policy: change or cancel free up to 24 hours before pickup. See what happens if you cancel later or miss your driver. Message us. |
+| H1 | Chính sách hủy chuyến xe riêng | Cancellation policy for private car rides |
+| H2 | Hủy miễn phí · Hủy muộn hơn · Đổi chuyến · Khi khách không đến | Free cancellation · Late cancellation · Changing a booking · No-show |
+
+| Privacy policy | vi | en |
+|---|---|---|
+| Title | Chính sách quyền riêng tư của trang web | Privacy policy for our website and chats |
+| Mô tả cho Google | Chính sách quyền riêng tư: trang web dùng Google Analytics và Google Ads ra sao, bản đồ và cookie làm gì, tin nhắn của bạn nằm ở đâu. Đọc hoặc hỏi chúng tôi. | Privacy policy: how this website uses Google Analytics and Google Ads, what the map and cookies do, and what stays in your chat app. Read it, or ask us. |
+| H1 | Chính sách quyền riêng tư | Privacy policy |
+| H2 | Chúng tôi đo những gì · Cookie và khách ở châu Âu · Bản đồ ở trang Liên hệ · App chat và tin nhắn của bạn | What we measure · Cookies and visitors in Europe · The map on our Contact page · Chat apps and your messages |
+
+| Terms | vi | en |
+|---|---|---|
+| Title | Điều khoản đặt xe riêng có tài xế | Terms of service for private car bookings |
+| Mô tả cho Google | Điều khoản đặt xe riêng có tài xế ở miền Trung: giá, thanh toán, đổi chuyến và trách nhiệm của hai bên. Đọc trước khi đặt, còn gì chưa rõ hãy hỏi chúng tôi. | Terms of service for booking a private car with driver in Central Vietnam: prices, payment, changes and what we each agree to. Read them before you book. |
+| H1 | Điều khoản đặt xe riêng | Terms of service |
+| H2 | Đặt xe · Giá và thanh toán · Đổi và hủy chuyến · Ngày đi | Booking a car · Price and payment · Changes and cancellation · On the day of your trip |
+
+- **Câu dẫn:** chữ trước `##` đầu tiên trả lời thẳng trong 1–2 câu, có từ khóa chính. Cancellation: "Theo chính sách hủy chuyến xe riêng của chúng tôi, bạn đổi hoặc hủy miễn phí tới 24 giờ trước giờ đón." / "Under our cancellation policy for private car rides, you can change or cancel free up to 24 hours before pickup." Privacy: "Chính sách quyền riêng tư này nói rõ trang web đo gì, và tin nhắn của bạn nằm ở đâu." / "This privacy policy explains what this website measures and where your chat messages stay." Terms: "Đây là điều khoản đặt xe riêng có tài xế của {brand}." / "These are the terms of service for private car bookings with {brand}."
+- **E-E-A-T:** ngày "Last updated" và link tới Contact. Trước ngày ra mắt bạn thêm trên admin tên và địa chỉ của người hay đơn vị cung cấp dịch vụ.
+- **Link trong trang:** Terms: "chính sách hủy" / "cancellation policy" → `/cancellation-policy`; cả ba: "liên hệ" / "contact us" → `/contact`.
+- **Kỹ thuật:** `WebPage` và `BreadcrumbList`; index cả ba trang (khách và nền tảng quảng cáo cần đọc được).
+
+### USR-ROUT02 · Trang tuyến (`/routes/{slug}`)
+
+- **Không đổi** title, mô tả, H1, JSON-LD (Product, Offer), canonical, hreflang và sitemap.
+- Thêm WeChat không làm mất chữ hay link nào đang có trong HTML của server; khi chưa có JS, nút WeChat là link tới `/{locale}/contact`.
+- **Core Web Vitals:** giữ ngưỡng ở NFR1; LCP dưới 2,5 s là mục tiêu cho khách thật, INP dưới 200 ms, CLS dưới 0,1 kể cả khi thanh đổi thứ tự app theo ngôn ngữ (thứ tự có sẵn từ server).
+
+### USR-TRIP02 · Trang tour (`/day-trips/{slug}`)
+
+- Như USR-ROUT02: không đổi title, mô tả, H1, JSON-LD, canonical, hreflang và sitemap. Nút nổi ẩn hay hiện không đổi bố cục.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+
+### USR-TRIP03 · Thuê xe theo giờ (`/hourly-car-hire`)
+
+- Như USR-ROUT02: không đổi title, mô tả, H1, JSON-LD, canonical, hreflang và sitemap. Nút nổi không che chữ cuối trang.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+
+### Hướng dẫn khi bạn sửa nội dung trên admin
+
+- **H1:** giữ cụm từ khóa chính của trang ở đầu câu; một H1 mỗi trang.
+- **Mô tả cho Google:** 150–160 ký tự (vi, en, fr): nói trang trả lời điều gì, rồi một lời mời nhắn tin. Không cần tên thương hiệu, vì title đã có. Đổi số giờ hủy hay cách trả tiền thì sửa cả mô tả, câu dẫn và câu FAQ có nhắc.
+- **Nội dung:** đoạn đầu trả lời thẳng; chữ của link nói rõ trang đích.
+- **FAQ:** câu đầu của câu trả lời là câu trả lời.
+- **Ảnh trang Giới thiệu:** ảnh thật của tài xế và xe. Ảnh khác chủ đề thì alt cố định không còn đúng.
+- **Địa chỉ:** viết đúng như trên Google Maps của nhà xe, giữ giống nhau ở mọi nơi.
+
+### Kiểm (cho qa, trên HTML server của mỗi trang)
+
+1. Title, mô tả, H1 ở vi và en đúng bảng trên (bản nháp chưa ai sửa); mỗi trang đúng một H1; title không trùng giữa các trang.
+2. Canonical tự trỏ; hreflang và sitemap chỉ có các bản được lập chỉ mục; `x-default` tới `/en`.
+3. Bản chưa có nội dung: `noindex, follow`, không canonical, không hreflang, không trong sitemap.
+4. Một script `application/ld+json`; loại thực thể đúng mục của màn; không `FAQPage`; `BreadcrumbList` đánh số 1, 2 và khớp breadcrumb.
+5. Trang Contact: `email` và `address` trong JSON-LD chỉ có khi trang hiện chúng.
+6. Footer có đủ 7 link trong HTML; menu chính không có mục mới.
+
 ## Open Questions
 
 Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1–Q13 theo đó, với một điều chỉnh vì bảo mật ở câu Q10. Các quyết định nằm ở:
