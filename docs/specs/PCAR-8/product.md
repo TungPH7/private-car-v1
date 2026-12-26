@@ -225,6 +225,16 @@ Các phần cắt khỏi Epic PCAR-152 (trang thông tin và kênh liên hệ), 
 
 Trang chủ (F02), Đội xe và tài xế (F06), Đánh giá Google (F07) và Blog (F08) cũng không nằm trong PCAR-152: mỗi tính năng một Epic riêng.
 
+Các phần cắt khỏi Epic PCAR-154 (đội xe và tài xế):
+
+| Phần | Vì sao chưa làm | Khi nào làm |
+|---|---|---|
+| Từng chiếc xe với biển số, lịch xe, phân công tài xế cho chuyến (F06) | Admin chỉ quản lý nội dung; bạn xếp xe và tài xế khi chốt chuyến qua chat | Khi số xe hay số chuyến nhiều hơn mức bạn tự nhớ và xếp kịp |
+| Đánh giá riêng của từng tài xế (F06, F07) | Chưa có đánh giá thật trên web để gắn với tài xế | Ở Epic Đánh giá Google, khi đánh giá thật có nhắc tên tài xế |
+| Thêm loại xe mới, như xe 16 chỗ (F06) | Bảng loại xe đã sẵn, nhưng web và form giá trên admin đang cố định hai loại | Khi bạn có xe loại đó và muốn hiện giá |
+| Khối tài xế trên trang chủ (F02, F06) | Các khối của trang chủ thuộc Epic Trang chủ | Ở Epic Trang chủ, khi đã có tài xế thật |
+| Sửa tên loại xe và số khách tối đa trên admin (F06) | Trang tuyến, tour, thuê theo giờ và tin nhắn dùng cùng tên và số cố định này | Khi thêm loại xe mới, hay khi số khách của một loại xe thay đổi |
+
 Các điểm Epic sau tự quyết, không cần quyết ở cổng ① này: hiện giá bằng USD bên cạnh VND không; khách gửi số hiệu chuyến bay ở đâu; ghế trẻ em; cách đặt cọc.
 
 ## Product User Stories
