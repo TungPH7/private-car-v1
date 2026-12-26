@@ -7,8 +7,8 @@ import org.springframework.http.HttpStatus;
  * được nội dung của nó.
  *
  * <p>Repo vẫn ưu tiên 400 cho input sai và 409 cho xung đột trạng thái ({@link ConflictException}).
- * 422 chỉ dùng khi có chuẩn chỉ định rõ: hiện là {@code PAY_IDEMPOTENCY_KEY_REUSED} — draft IETF
- * {@code Idempotency-Key} (§2.7) trả 422 khi một key được dùng lại cho request có payload khác.
+ * 422 chỉ dùng khi có chuẩn chỉ định rõ, như draft IETF {@code Idempotency-Key} (§2.7): một key
+ * được dùng lại cho request có payload khác. Hiện chưa endpoint nào trả 422.
  */
 public class UnprocessableContentException extends BusinessException {
 

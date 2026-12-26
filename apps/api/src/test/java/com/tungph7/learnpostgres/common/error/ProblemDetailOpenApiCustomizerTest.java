@@ -18,13 +18,13 @@ import io.swagger.v3.oas.models.responses.ApiResponses;
 class ProblemDetailOpenApiCustomizerTest {
 
   private static final String PROBLEM_REF = "#/components/schemas/ProblemDetail";
-  private static final String ORDER_REF = "#/components/schemas/OrderResponse";
+  private static final String ROUTE_REF = "#/components/schemas/RouteResponse";
 
   private final ProblemDetailOpenApiCustomizer customizer = new ProblemDetailOpenApiCustomizer();
 
   private static Content returnType() {
     return new Content()
-        .addMediaType("*/*", new MediaType().schema(new Schema<>().$ref(ORDER_REF)));
+        .addMediaType("*/*", new MediaType().schema(new Schema<>().$ref(ROUTE_REF)));
   }
 
   private static String ref(ApiResponse response, String mediaType) {
@@ -43,8 +43,8 @@ class ProblemDetailOpenApiCustomizerTest {
   }
 
   /**
-   * Controller khai {@code @ApiResponse(responseCode = "404", description = "ORD_NOT_FOUND")} — lỗi
-   * phải hiện là ProblemDetail, kể cả khi model đang mang schema của kiểu trả về.
+   * Controller khai {@code @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")}
+   * — lỗi phải hiện là ProblemDetail, kể cả khi model đang mang schema của kiểu trả về.
    */
   @Test
   void declared_error_responses_get_problem_detail_content() {
@@ -54,15 +54,16 @@ class ProblemDetailOpenApiCustomizerTest {
                 .addApiResponse(
                     "201", new ApiResponse().description("created").content(returnType()))
                 .addApiResponse(
-                    "404", new ApiResponse().description("ORD_NOT_FOUND").content(returnType()))
-                .addApiResponse("409", new ApiResponse().description("ORD_RACE_CONDITION")));
+                    "404",
+                    new ApiResponse().description("RESOURCE_NOT_FOUND").content(returnType()))
+                .addApiResponse("409", new ApiResponse().description("ROUTE_ORDER_STALE")));
 
     assertThat(out.get("404").getContent()).containsOnlyKeys("application/problem+json");
     assertThat(ref(out.get("404"), "application/problem+json")).isEqualTo(PROBLEM_REF);
-    assertThat(out.get("404").getDescription()).isEqualTo("ORD_NOT_FOUND");
+    assertThat(out.get("404").getDescription()).isEqualTo("RESOURCE_NOT_FOUND");
     assertThat(ref(out.get("409"), "application/problem+json")).isEqualTo(PROBLEM_REF);
     // Response thành công giữ nguyên schema của kiểu trả về
-    assertThat(ref(out.get("201"), "*/*")).isEqualTo(ORDER_REF);
+    assertThat(ref(out.get("201"), "*/*")).isEqualTo(ROUTE_REF);
   }
 
   @Test
@@ -71,9 +72,9 @@ class ProblemDetailOpenApiCustomizerTest {
         customise(
             new ApiResponses()
                 .addApiResponse("200", new ApiResponse().description("ok").content(returnType()))
-                .addApiResponse("400", new ApiResponse().description("ORD_PRODUCT_INACTIVE")));
+                .addApiResponse("400", new ApiResponse().description("VALIDATION_FAILED")));
 
-    assertThat(out.get("400").getDescription()).isEqualTo("ORD_PRODUCT_INACTIVE");
+    assertThat(out.get("400").getDescription()).isEqualTo("VALIDATION_FAILED");
     assertThat(ref(out.get("400"), "application/problem+json")).isEqualTo(PROBLEM_REF);
     assertThat(ref(out.get("500"), "application/problem+json")).isEqualTo(PROBLEM_REF);
   }
@@ -88,7 +89,7 @@ class ProblemDetailOpenApiCustomizerTest {
 
     assertThat(out).containsOnlyKeys("200", "400", "500");
     assertThat(out.get("400").getDescription()).startsWith("Bad Request");
-    assertThat(ref(out.get("200"), "*/*")).isEqualTo(ORDER_REF);
+    assertThat(ref(out.get("200"), "*/*")).isEqualTo(ROUTE_REF);
   }
 
   @Test

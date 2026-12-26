@@ -32,9 +32,6 @@ logging:
     org.testcontainers: "INFO"
     com.github.dockerjava: "WARN"
 app:
-  dashboard:
-    refresh:
-      enabled: false
   errors:
     base-url: "about:blank"
   media:
@@ -44,9 +41,6 @@ app:
     correlation-id-header: "X-Correlation-Id"
     correlation-id-mdc-key: "correlationId"
     max-correlation-id-length: 128
-  order:
-    expiration:
-      enabled: false
   security:
     cors:
       allowed-origins: "http://localhost:5173"

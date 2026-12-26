@@ -2,7 +2,7 @@
 
 export const ADMIN_ID = '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10';
 
-/** `GET /v1/users/me` of an ADMIN: the product permissions of V20, with method and path. */
+/** `GET /v1/users/me` of an ADMIN: the permissions every profile below starts from. */
 export const ADMIN_PROFILE = {
   id: ADMIN_ID,
   email: 'admin@example.com',
@@ -12,9 +12,13 @@ export const ADMIN_PROFILE = {
   role: {
     name: 'ADMIN',
     permissions: [
-      { name: 'product:create', module: 'product', method: 'POST', path: '/api/products' },
-      { name: 'product:delete', module: 'product', method: 'DELETE', path: '/api/products/{id}' },
-      { name: 'product:update', module: 'product', method: 'PUT', path: '/api/products/{id}' },
+      {
+        name: 'holiday-theme:update',
+        module: 'holiday-theme',
+        method: 'PUT',
+        path: '/api/v1/site-settings/holiday-theme',
+      },
+      { name: 'image:upload', module: 'image', method: 'POST', path: '/api/v1/admin/images' },
     ],
   },
 };

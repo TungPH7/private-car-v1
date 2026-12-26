@@ -14,10 +14,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Cổng khóa cho test concurrency: một giao dịch "chen ngang" giữ khóa row, đợi tới khi đủ N giao
  * dịch đứng chờ khóa đó, rồi mới nhả.
  *
- * <p>Khác {@link ConcurrencyTestSupport}: starting gate chỉ cho N thread XUẤT PHÁT cùng lúc — chúng
- * có thật sự chồng nhau ở đúng câu SQL cần đo hay không vẫn là may rủi của scheduler, thread đầu có
- * thể commit xong trước khi thread sau kịp đọc. Cổng khóa thì bảo đảm: lúc nhả, cả N giao dịch đã
- * chạy qua mọi câu đọc và đang đứng ở câu ghi đầu tiên chạm row bị khóa.
+ * <p>Khác một starting gate, thứ chỉ cho N thread XUẤT PHÁT cùng lúc — chúng có thật sự chồng nhau
+ * ở đúng câu SQL cần đo hay không vẫn là may rủi của scheduler, thread đầu có thể commit xong trước
+ * khi thread sau kịp đọc. Cổng khóa thì bảo đảm: lúc nhả, cả N giao dịch đã chạy qua mọi câu đọc và
+ * đang đứng ở câu ghi đầu tiên chạm row bị khóa.
  *
  * <pre>{@code
  * try (Connection gate = LockTestSupport.holdRowLock(dataSource, "SELECT 1 ... FOR UPDATE", id)) {

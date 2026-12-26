@@ -315,13 +315,19 @@ Chi tiết: `study-guide-impl/build-project/13-code-quality-tools/04-1-pre-commi
 │   │   ├── logging/             # correlation-id filter, MDC, JSON log
 │   │   └── security/            # SecurityConfig, headers, CORS, CSP, HSTS
 │   ├── feature/                 # feature module (vertical slice)
-│   │   ├── health/              # /api/health
-│   │   └── product/             # CRUD demo: controller / service / repo / mapper / dto / domain
+│   │   ├── auth/                # đăng nhập, vai trò, quyền
+│   │   ├── exchangerate/        # tỷ giá USD
+│   │   ├── hourlyhire/          # gói thuê xe theo giờ
+│   │   ├── media/               # ảnh
+│   │   ├── place/               # địa điểm
+│   │   ├── route/               # tuyến xe và giá
+│   │   ├── site/                # cài đặt site, theme dịp lễ, robots.txt
+│   │   └── tour/                # tour trong ngày
 │   └── infrastructure/          # gateway/adapter ra ngoài (sau này)
 ├── src/main/resources/
 │   ├── application.yml          # config chung
 │   ├── application-{dev,staging,prod,test}.yml
-│   ├── db/migration/            # V1__init.sql, V2__app_helpers.sql, V3__create_products_table.sql
+│   ├── db/migration/            # V1__init.sql, V2__app_helpers.sql, ... (V24 gỡ bảng của các module mẫu)
 │   └── logback-spring.xml
 ├── src/test/java/.../
 │   └── AbstractContainerBaseTest.java   # Testcontainers Postgres parent
@@ -342,13 +348,17 @@ Chi tiết: `study-guide-impl/build-project/13-code-quality-tools/04-1-pre-commi
 
 ## 10. Endpoint chính
 
-|        Endpoint        |               Mô tả                |
-|------------------------|------------------------------------|
-| `GET /actuator/health` | Liveness + readiness               |
-| `GET /actuator/info`   | Build info                         |
-| `GET /v3/api-docs`     | OpenAPI JSON                       |
-| `GET /swagger-ui.html` | Swagger UI                         |
-| `/api/products/**`     | CRUD demo (xem `feature/product/`) |
+|        Endpoint        |                                 Mô tả                                 |
+|------------------------|-----------------------------------------------------------------------|
+| `GET /actuator/health` | Liveness + readiness                                                  |
+| `GET /actuator/info`   | Build info                                                            |
+| `GET /v3/api-docs`     | OpenAPI JSON, tắt ở profile `prod`                                    |
+| `GET /swagger-ui.html` | Swagger UI, tắt ở profile `prod`                                      |
+| `GET /api/v1/...`      | Dữ liệu công khai cho web, từng đường dẫn khai trong `SecurityConfig` |
+| `/api/v1/admin/...`    | Cho admin, cần token và quyền                                         |
+
+Đường dẫn chưa khai trong `SecurityConfig` bị từ chối: 401 khi không có token, 403 khi có. Endpoint
+mới nào cũng cần một dòng ở đó.
 
 ---
 

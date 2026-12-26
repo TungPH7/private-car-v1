@@ -38,7 +38,7 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
   @Test
   void endpoint_response_has_the_noindex_header() throws Exception {
     mockMvc
-        .perform(get("/api/v1/health"))
+        .perform(get("/api/v1/site-settings"))
         .andExpect(status().isOk())
         .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
   }
@@ -54,7 +54,7 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
   @Test
   void not_found_response_has_the_noindex_header() throws Exception {
     mockMvc
-        .perform(get("/api/typo-not-exist"))
+        .perform(get("/api/v1/media/typo/not-exist"))
         .andExpect(status().isNotFound())
         .andExpect(header().string("X-Robots-Tag", "noindex, nofollow"));
   }
@@ -63,7 +63,7 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
   void cors_preflight_from_allowed_origin_succeeds() throws Exception {
     mockMvc
         .perform(
-            options("/api/products")
+            options("/api/v1/admin/places")
                 .header("Origin", "http://localhost:5173")
                 .header("Access-Control-Request-Method", "POST")
                 .header("Access-Control-Request-Headers", "Content-Type"))
@@ -72,17 +72,16 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
   }
 
   /**
-   * F06: tạo payment / refund bắt buộc header {@code Idempotency-Key}, và trình duyệt hỏi preflight
-   * trước khi gửi. Header chưa có trong {@code allowed-headers} thì Spring vẫn trả 200 nhưng bỏ nó
-   * khỏi {@code Access-Control-Allow-Headers} (chỉ trả 403 khi KHÔNG header nào được phép) — trình
-   * duyệt thấy thiếu nên chặn, request thật không bao giờ được gửi. Vì vậy test kiểm header của
-   * response, không chỉ status.
+   * Trình duyệt hỏi preflight trước khi gửi {@code Idempotency-Key}. Header chưa có trong {@code
+   * allowed-headers} thì Spring vẫn trả 200 nhưng bỏ nó khỏi {@code Access-Control-Allow-Headers}
+   * (chỉ trả 403 khi KHÔNG header nào được phép) — trình duyệt thấy thiếu nên chặn, request thật
+   * không bao giờ được gửi. Vì vậy test kiểm header của response, không chỉ status.
    */
   @Test
   void cors_preflight_allows_idempotency_key_header() throws Exception {
     mockMvc
         .perform(
-            options("/api/v1/orders/01930000-0000-7000-8000-0000000000d1/payments")
+            options("/api/v1/admin/places")
                 .header("Origin", "http://localhost:5173")
                 .header("Access-Control-Request-Method", "POST")
                 .header("Access-Control-Request-Headers", "content-type,idempotency-key"))
@@ -99,7 +98,7 @@ class SecurityHeadersIntegrationTest extends AbstractContainerBaseTest {
   void cors_preflight_from_disallowed_origin_returns_403() throws Exception {
     mockMvc
         .perform(
-            options("/api/products")
+            options("/api/v1/admin/places")
                 .header("Origin", "http://evil.com")
                 .header("Access-Control-Request-Method", "POST"))
         .andExpect(status().isForbidden());

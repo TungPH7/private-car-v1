@@ -115,7 +115,7 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * @PathVariable / @RequestParam sai kiểu (vd UUID không hợp lệ ở /products/{id}).
+   * @PathVariable / @RequestParam sai kiểu (vd UUID không hợp lệ ở /places/{placeId}).
    */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ProblemDetail> handleTypeMismatch(
@@ -149,10 +149,9 @@ public class GlobalExceptionHandler {
    * MissingServletRequestParameterException}: mọi kiểu "thiếu giá trị" đều cùng một câu trả lời, và
    * không phải thêm handler mỗi lần dùng tới một nguồn giá trị mới.
    *
-   * <p>Hai nguồn hay gặp có detail riêng kèm tên của giá trị thiếu: query param, và header (F06:
-   * {@code Idempotency-Key} — draft IETF §2.7 yêu cầu đúng 400 cho trường hợp này). Message gốc của
-   * Spring nhắc cả kiểu tham số Java ("for method parameter type String") — chi tiết cài đặt, không
-   * đưa ra client.
+   * <p>Hai nguồn hay gặp có detail riêng kèm tên của giá trị thiếu: query param, và header. Message
+   * gốc của Spring nhắc cả kiểu tham số Java ("for method parameter type String") — chi tiết cài
+   * đặt, không đưa ra client.
    */
   @ExceptionHandler(MissingRequestValueException.class)
   public ResponseEntity<ProblemDetail> handleMissingRequestValue(
@@ -203,8 +202,8 @@ public class GlobalExceptionHandler {
    *
    * <p>Từ Spring 6.1, MVC tự validate các tham số đó và ném {@link
    * HandlerMethodValidationException} — một lớp KHÁC {@link MethodArgumentNotValidException}. Thiếu
-   * handler này thì nó rơi xuống catch-all: {@code GET /api/v1/customers?page=-1} (F02) đã trả 500
-   * cho một lỗi rõ ràng của client.
+   * handler này thì nó rơi xuống catch-all: 500 cho một lỗi rõ ràng của client, như {@code
+   * ?page=-1}.
    *
    * <p>Cùng mã, cùng hình dạng {@code errors[]} với {@link #handleValidation} để client chỉ xử lý
    * một kiểu. {@link ParameterErrors} là tham số {@code @Valid @RequestBody} /
@@ -288,8 +287,8 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * HTTP method không được method handler nào support (vd PATCH /api/products khi controller chỉ có
-   * POST/GET/PUT/DELETE).
+   * HTTP method không được method handler nào support (vd PATCH /robots.txt khi controller chỉ có
+   * GET).
    */
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
   public ResponseEntity<ProblemDetail> handleMethodNotSupported(
@@ -461,10 +460,7 @@ public class GlobalExceptionHandler {
    * Deadlock (40P01) hoặc serialization failure (40001) — Postgres huỷ transaction để phá vòng đợi.
    *
    * <p>Không có handler thì rơi vào catch-all và client nhận <b>500</b>, tức là API nói "lỗi
-   * server" cho một tình huống mà request hoàn toàn hợp lệ và <em>gửi lại là xong</em>. F04 gặp
-   * thật: hai request cùng tạo campaign trùng khoảng thời gian, cả hai kịp INSERT trước khi bên nào
-   * kiểm tra xong EXCLUDE, thế là đợi vòng tròn — xem {@code
-   * CouponConcurrencyIntegrationTest.overlappingCouponsRaceIsDecidedByExclude}.
+   * server" cho một tình huống mà request hoàn toàn hợp lệ và <em>gửi lại là xong</em>.
    *
    * <p>Bắt ở {@link ConcurrencyFailureException} (cha của {@code CannotAcquireLockException},
    * {@code DeadlockLoserDataAccessException}, {@code PessimisticLockingFailureException}) thay vì
@@ -493,14 +489,14 @@ public class GlobalExceptionHandler {
    * <p>KHÔNG echo ex.getMessage() — Postgres error message chứa SQL fragment + tên constraint
    * internal.
    *
-   * <p>Bảng nhận diện tách theo feature ({@link #RESOLVERS}) thay vì một chuỗi if/else dài: chuỗi
-   * đó dài thêm theo mỗi feature mới và đã vượt giới hạn độ dài method của Checkstyle khi F04 thêm
-   * vào. Tên constraint không trùng nhau giữa các feature nên thứ tự gọi không ảnh hưởng kết quả.
+   * <p>Bảng nhận diện tách theo feature ({@link #RESOLVERS}) thay vì một chuỗi if/else dài thêm
+   * theo mỗi feature mới. Tên constraint không trùng nhau giữa các feature nên thứ tự gọi không ảnh
+   * hưởng kết quả.
    *
    * <p>Resolver chỉ nhìn DÒNG ĐẦU của message — nơi Postgres đặt tên constraint hoặc mã lỗi do
    * trigger raise. Các dòng sau ({@code Detail: Failing row contains (...)}, {@code Where: JSON
-   * data, line 1: ...}) chép lại DỮ LIỆU của request: so khớp trên đó thì một payload có chữ
-   * "unique slug" bị nhận thành {@code PRODUCT_SLUG_DUPLICATED}. Log vẫn ghi đủ.
+   * data, line 1: ...}) chép lại DỮ LIỆU của request: so khớp trên đó thì chữ trong một payload bị
+   * nhận thành tên lỗi. Log vẫn ghi đủ.
    */
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ProblemDetail> handleDataIntegrity(
@@ -536,14 +532,7 @@ public class GlobalExceptionHandler {
 
   /** Thêm feature mới: viết một resolver rồi thêm một dòng vào đây. */
   private static final List<Function<String, ConstraintMapping>> RESOLVERS =
-      List.of(
-          GlobalExceptionHandler::resolveRequestCharacter,
-          GlobalExceptionHandler::resolveCatalogConstraint,
-          GlobalExceptionHandler::resolveCustomerConstraint,
-          GlobalExceptionHandler::resolveInventoryConstraint,
-          GlobalExceptionHandler::resolveCouponConstraint,
-          GlobalExceptionHandler::resolveOrderConstraint,
-          GlobalExceptionHandler::resolvePaymentConstraint);
+      List.of(GlobalExceptionHandler::resolveRequestCharacter);
 
   /**
    * Ký tự NUL (mã 0) trong dữ liệu request — không thuộc feature nào.
@@ -559,248 +548,6 @@ public class GlobalExceptionHandler {
       return new ConstraintMapping(
           ErrorCode.VALIDATION_FAILED,
           "Dữ liệu gửi lên chứa ký tự NUL (mã 0) — PostgreSQL không lưu được ký tự này.");
-    }
-    return null;
-  }
-
-  /** F01 Catalog + Product. */
-  private static ConstraintMapping resolveCatalogConstraint(String rootMsg) {
-    if (rootMsg.contains("cat_cycle_detected")) {
-      return new ConstraintMapping(
-          ErrorCode.CAT_CYCLE_DETECTED, "Move này tạo cycle trong cây category.");
-    }
-    if (rootMsg.contains("categories_slug_unique")) {
-      return new ConstraintMapping(ErrorCode.CAT_SLUG_TAKEN, "Slug category đã tồn tại.");
-    }
-    if (rootMsg.contains("ck_categories_self_parent")) {
-      return new ConstraintMapping(
-          ErrorCode.CAT_SELF_PARENT, "Category không thể là parent của chính nó.");
-    }
-    if (rootMsg.contains("products_category_id_fkey")
-        || rootMsg.contains("categories_parent_id_fkey")) {
-      return new ConstraintMapping(
-          ErrorCode.CAT_HAS_REFERENCES,
-          "Không xóa được — còn product hoặc category con tham chiếu.");
-    }
-    if (rootMsg.contains("products_slug_unique")
-        || (rootMsg.contains("unique") && rootMsg.contains("slug"))) {
-      return new ConstraintMapping(
-          ErrorCode.PRODUCT_SLUG_DUPLICATED, "Product slug already exists.");
-    }
-    return null;
-  }
-
-  /** F02 Customer + Address. */
-  private static ConstraintMapping resolveCustomerConstraint(String rootMsg) {
-    if (rootMsg.contains("customers_email_unique")) {
-      return new ConstraintMapping(ErrorCode.CUS_EMAIL_TAKEN, "Email đã được đăng ký.");
-    }
-    if (rootMsg.contains("uq_customers_phone_active")) {
-      return new ConstraintMapping(
-          ErrorCode.CUS_PHONE_TAKEN, "Số điện thoại đã được dùng bởi tài khoản khác.");
-    }
-    if (rootMsg.contains("uq_addresses_default_per_type")) {
-      // Internal error — service phải đi qua swapDefault, không set is_default trực tiếp.
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION, "Đã có địa chỉ default cho type này.");
-    }
-    if (rootMsg.contains("ck_customers_email_format")) {
-      return new ConstraintMapping(ErrorCode.VALIDATION_FAILED, "Email không đúng định dạng.");
-    }
-    if (rootMsg.contains("ck_customers_phone_e164")
-        || rootMsg.contains("ck_addresses_phone_e164")) {
-      return new ConstraintMapping(
-          ErrorCode.VALIDATION_FAILED, "Phone phải theo định dạng E.164 (+CC...).");
-    }
-    return null;
-  }
-
-  /**
-   * F03 Inventory.
-   *
-   * <p>Các CHECK này là safety net cuối. Đường đi bình thường (atomic UPDATE có WHERE) đã chặn hết
-   * rồi, nên chạm tới đây nghĩa là request hợp lệ về cú pháp nhưng xung đột với tồn kho hiện tại —
-   * điển hình là adjust() truyền delta quá tay.
-   *
-   * <p>Vì là xung đột STATE (đổi số lượng đi thì thành công) nên trả 409, không phải 400. 400
-   * INV_NEGATIVE_QUANTITY để dành cho input tự nó đã vô nghĩa: qty không dương.
-   */
-  private static ConstraintMapping resolveInventoryConstraint(String rootMsg) {
-    if (rootMsg.contains("ck_inventory_reserved_le_on_hand")) {
-      return new ConstraintMapping(
-          ErrorCode.INV_INSUFFICIENT_STOCK, "Vi phạm invariant reserved <= on_hand.");
-    }
-    if (rootMsg.contains("ck_inventory_on_hand_non_neg")
-        || rootMsg.contains("ck_inventory_reserved_non_neg")) {
-      return new ConstraintMapping(
-          ErrorCode.INV_INSUFFICIENT_STOCK,
-          "Thao tác vượt quá tồn kho hiện có — on_hand/reserved sẽ bị âm.");
-    }
-    if (rootMsg.contains("ck_inventory_sold_non_neg")
-        || rootMsg.contains("ck_inventory_reorder_non_neg")) {
-      // Khác nhóm trên: giá trị truyền vào tự nó vô nghĩa, không phải do state.
-      return new ConstraintMapping(
-          ErrorCode.INV_NEGATIVE_QUANTITY,
-          "Giá trị không hợp lệ — sold và reorder_point không được âm.");
-    }
-    if (rootMsg.contains("ck_inv_mov_type")
-        || rootMsg.contains("ck_inv_mov_snapshot_non_neg")
-        || rootMsg.contains("ck_inv_mov_actor_non_blank")) {
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION, "Movement log không hợp lệ.");
-    }
-    if (rootMsg.contains("inventory_movements_product_id_fkey")) {
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION,
-          "Không xóa được product — còn movement log tham chiếu.");
-    }
-    return null;
-  }
-
-  /**
-   * F04 Coupon.
-   *
-   * <p>EXCLUDE constraint là đường duy nhất phát hiện overlap: service KHÔNG pre-check bằng SELECT
-   * vì giữa SELECT và INSERT luôn có khoảng hở cho request khác chen vào. Để DB quyết rồi dịch lỗi
-   * ở đây là cách duy nhất không có race.
-   */
-  private static ConstraintMapping resolveCouponConstraint(String rootMsg) {
-    if (rootMsg.contains("ex_coupons_code_no_overlap")) {
-      return new ConstraintMapping(
-          ErrorCode.CPN_PERIOD_OVERLAPS,
-          "Đã có coupon cùng code đang active trùng khoảng thời gian này.");
-    }
-    if (rootMsg.contains("ck_coupons_value")) {
-      return new ConstraintMapping(
-          ErrorCode.CPN_INVALID_VALUE,
-          "Value không hợp lệ cho type: PERCENT trong (0,100], AMOUNT dương, FREE_SHIPPING bằng"
-              + " 0.");
-    }
-    if (rootMsg.contains("ck_coupons_code_format")) {
-      return new ConstraintMapping(
-          ErrorCode.VALIDATION_FAILED,
-          "Code phải viết hoa, chỉ gồm A-Z 0-9 _ - và dài 3-40 ký tự.");
-    }
-    if (rootMsg.contains("ck_coupons_period_bounded")) {
-      // Bean Validation + TstzRange đã chặn from >= to trước khi tới DB, nên chạm nhánh
-      // này nghĩa là range rỗng hoặc vô hạn — chỉ xảy ra khi ghi bằng SQL thô.
-      return new ConstraintMapping(
-          ErrorCode.VALIDATION_FAILED,
-          "Khoảng hiệu lực phải có đủ 2 đầu và bắt đầu trước khi kết thúc.");
-    }
-    if (rootMsg.contains("ck_coupons_used_le_max") || rootMsg.contains("ck_coupons_used_count")) {
-      return new ConstraintMapping(
-          ErrorCode.CPN_EXHAUSTED, "Counter lượt dùng vượt quá giới hạn của coupon.");
-    }
-    if (rootMsg.contains("ck_coupons_max_discount")
-        || rootMsg.contains("ck_coupons_min_order")
-        || rootMsg.contains("ck_coupons_max_uses")
-        || rootMsg.contains("ck_coupons_max_per_customer")
-        || rootMsg.contains("ck_coupons_type")) {
-      return new ConstraintMapping(ErrorCode.VALIDATION_FAILED, "Tham số coupon không hợp lệ.");
-    }
-    if (rootMsg.contains("uq_coupon_redemption_order")) {
-      // Đường đi bình thường dùng insertIfAbsent (ON CONFLICT DO NOTHING) nên không bao
-      // giờ chạm tới đây. Tới được = có đường ghi khác bỏ qua idempotency → lỗi của app.
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION,
-          "Redemption trùng (coupon, order) — đường ghi này đã bỏ qua idempotency.");
-    }
-    if (rootMsg.contains("ck_coupon_redemption_discount_non_neg")) {
-      return new ConstraintMapping(ErrorCode.VALIDATION_FAILED, "Số tiền giảm không được âm.");
-    }
-    if (rootMsg.contains("coupon_redemptions_coupon_id_fkey")) {
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION,
-          "Không xóa được coupon — còn lịch sử redeem tham chiếu. Hãy deactivate thay vì xóa.");
-    }
-    if (rootMsg.contains("coupon_redemptions_customer_id_fkey")) {
-      return new ConstraintMapping(
-          ErrorCode.CUS_NOT_FOUND, "Customer của redemption không tồn tại.");
-    }
-    return null;
-  }
-
-  /**
-   * F05 Order.
-   *
-   * <p>Hai constraint là lỗi phía client, đáng một câu giải thích riêng:
-   *
-   * <ul>
-   *   <li>{@code order_items_product_id_fkey} — xóa product đã nằm trong đơn; FK RESTRICT giữ lịch
-   *       sử đơn hàng. Ở luồng thật, product đã vào đơn luôn có movement RESERVE, và Postgres báo
-   *       {@code inventory_movements_product_id_fkey} (F03) trước: trigger RI chạy theo thứ tự tạo,
-   *       V9 có trước V13. Entry này bắt trường hợp còn lại — order item còn mà movement không còn.
-   *   <li>{@code uq_order_items_order_product} — một đơn có 2 dòng cùng product. {@code placeOrder}
-   *       đã chặn trước khi ghi, nên chạm tới đây nghĩa là có đường ghi khác bỏ qua bước kiểm đó.
-   * </ul>
-   *
-   * <p>Các CHECK còn lại của V12–V14 (total khớp công thức, timestamp khớp status, ...) chỉ vi phạm
-   * được khi code app sai — để rơi xuống {@code DATA_INTEGRITY_VIOLATION} chung.
-   */
-  private static ConstraintMapping resolveOrderConstraint(String rootMsg) {
-    if (rootMsg.contains("order_items_product_id_fkey")) {
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION,
-          "Không xóa được product — đã có đơn hàng chứa nó, lịch sử đơn phải giữ.");
-    }
-    if (rootMsg.contains("uq_order_items_order_product")) {
-      return new ConstraintMapping(
-          ErrorCode.VALIDATION_FAILED,
-          "Mỗi product chỉ được có một dòng trong đơn — gộp số lượng vào một dòng.");
-    }
-    return null;
-  }
-
-  /**
-   * F06 Payment.
-   *
-   * <ul>
-   *   <li>Hai mã đầu là message do trigger {@code check_refund_against_payment} (V15) raise — cùng
-   *       cách F01 bắt {@code CAT_CYCLE_DETECTED}. {@code PAY_REFUND_EXCEEDS_PAYMENT} là chốt THẬT
-   *       của tổng refund: service không tự cộng. {@code PAY_INVALID_STATE} thì service đã kiểm
-   *       dưới khóa nên không chạm tới — entry này cho đường ghi khác.
-   *   <li>Mã giao dịch trùng (UNIQUE của reference): service không kiểm trước, vì UNIQUE mới là
-   *       trọng tài — kiểm trước chỉ thêm một khe race.
-   *   <li>{@code uq_payments_order_non_failed} và UNIQUE của idempotency key: service đi qua {@code
-   *       INSERT ... ON CONFLICT DO NOTHING} nên không chạm tới. Tới được là có đường ghi bỏ qua
-   *       idempotency.
-   *   <li>Payload gateway không phải JSON object: {@code 22P02} khi không parse được, CHECK khi
-   *       parse được nhưng là mảng / chuỗi. Lỗi của request → 400.
-   * </ul>
-   */
-  private static ConstraintMapping resolvePaymentConstraint(String rootMsg) {
-    if (rootMsg.contains("pay_refund_exceeds_payment")) {
-      return new ConstraintMapping(
-          ErrorCode.PAY_REFUND_EXCEEDS_PAYMENT,
-          "Tổng refund đang giữ tiền (PENDING + COMPLETED) vượt số tiền đã thu của payment.");
-    }
-    if (rootMsg.contains("pay_invalid_state")) {
-      return new ConstraintMapping(
-          ErrorCode.PAY_INVALID_STATE,
-          "Chỉ refund được payment đã thu tiền (CAPTURED / PARTIALLY_REFUNDED).");
-    }
-    if (rootMsg.contains("uq_payments_reference_gateway")
-        || rootMsg.contains("payment_refunds_reference_unique")) {
-      return new ConstraintMapping(
-          ErrorCode.PAY_REFERENCE_TAKEN,
-          "Mã giao dịch của gateway đã gắn với một payment / refund khác.");
-    }
-    if (rootMsg.contains("uq_payments_order_non_failed")) {
-      return new ConstraintMapping(
-          ErrorCode.PAY_ORDER_ALREADY_HAS_PAYMENT, "Order đã có một payment chưa FAILED.");
-    }
-    if (rootMsg.contains("payments_idempotency_key_unique")
-        || rootMsg.contains("payment_refunds_idempotency_key_unique")) {
-      return new ConstraintMapping(
-          ErrorCode.DATA_INTEGRITY_VIOLATION,
-          "Idempotency key trùng — đường ghi này đã bỏ qua INSERT ... ON CONFLICT DO NOTHING.");
-    }
-    if (rootMsg.contains("ck_payments_gateway_response_object")
-        || rootMsg.contains("ck_refunds_gateway_response_object")
-        || rootMsg.contains("invalid input syntax for type json")) {
-      return new ConstraintMapping(
-          ErrorCode.VALIDATION_FAILED, "gatewayResponse phải là một JSON object hợp lệ.");
     }
     return null;
   }

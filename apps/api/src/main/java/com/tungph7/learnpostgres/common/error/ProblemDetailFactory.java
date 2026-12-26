@@ -114,7 +114,7 @@ public class ProblemDetailFactory {
 
   // [08] Build URI doc cho 1 ErrorCode.
   //      base-url = "about:blank"            → ABOUT_BLANK (giữ hành vi cũ).
-  //      base-url = "https://docs.../errors" → "https://docs.../errors/PRODUCT_NOT_FOUND".
+  //      base-url = "https://docs.../errors" → "https://docs.../errors/RESOURCE_NOT_FOUND".
   private URI typeUriFor(ErrorCode code) {
     if (ABOUT_BLANK.equals(errorBaseUri)) {
       return ABOUT_BLANK;

@@ -26,9 +26,9 @@ import org.springframework.core.convert.ConversionFailedException;
 /**
  * {@link RecordRowMapper} — cùng luật map theo tên với {@code SimplePropertyRowMapper}, nhưng tìm
  * chỉ số cột một lần cho mỗi kết quả, không bao giờ qua {@code findColumn} (lần tìm trượt của nó là
- * một {@code SQLException} kèm stack trace, cho mỗi row). Repository test của từng feature
- * (dashboard, search, admin) đã kiểm việc map mọi record thật trên Postgres; ở đây là những thứ chỉ
- * thấy được khi đếm lời gọi lên {@code ResultSet}.
+ * một {@code SQLException} kèm stack trace, cho mỗi row). Repository test của từng feature (auth,
+ * site) đã kiểm việc map mọi record thật trên Postgres; ở đây là những thứ chỉ thấy được khi đếm
+ * lời gọi lên {@code ResultSet}.
  */
 @ExtendWith(MockitoExtension.class)
 class RecordRowMapperTest {

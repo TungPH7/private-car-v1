@@ -20,7 +20,7 @@ class ProblemDetailIntegrationTest extends AbstractContainerBaseTest {
   @Test
   void unknown_path_returns_404_with_full_problem_body() throws Exception {
     mockMvc
-        .perform(get("/api/typo-not-exist"))
+        .perform(get("/api/v1/media/typo/not-exist"))
         .andExpect(status().isNotFound())
         .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
         .andExpect(jsonPath("$.type").exists())
@@ -38,7 +38,7 @@ class ProblemDetailIntegrationTest extends AbstractContainerBaseTest {
     mockMvc
         .perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
-                "/api/products"))
+                "/robots.txt"))
         .andExpect(status().isMethodNotAllowed())
         .andExpect(jsonPath("$.code").value("METHOD_NOT_SUPPORTED"));
   }

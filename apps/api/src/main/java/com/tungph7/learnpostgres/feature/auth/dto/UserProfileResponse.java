@@ -25,14 +25,14 @@ public record UserProfileResponse(
       @Schema(example = "ADMIN") String name, List<PermissionResponse> permissions) {}
 
   /**
-   * @param name tên authority, như {@code product:delete}
-   * @param module nhóm, như {@code product}
+   * @param name tên authority, như {@code route:manage}
+   * @param module nhóm, như {@code route}
    * @param method method của endpoint mà quyền mở
    * @param path mẫu path của endpoint đó
    */
   public record PermissionResponse(
-      @Schema(example = "product:delete") String name,
-      @Schema(example = "product") String module,
+      @Schema(example = "route:manage") String name,
+      @Schema(example = "route") String module,
       @Schema(example = "DELETE") String method,
-      @Schema(example = "/api/products/{id}") String path) {}
+      @Schema(example = "/api/v1/admin/routes") String path) {}
 }

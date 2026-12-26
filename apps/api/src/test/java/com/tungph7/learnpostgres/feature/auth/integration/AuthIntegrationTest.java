@@ -92,7 +92,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.id").value(admin.getId().toString()))
         .andExpect(jsonPath("$.email").value(EMAIL))
         .andExpect(jsonPath("$.role.name").value("ADMIN"))
-        .andExpect(jsonPath("$.role.permissions.length()").value(10))
+        .andExpect(jsonPath("$.role.permissions.length()").value(7))
         .andExpect(jsonPath("$.role.permissions[0].name").value("exchange-rate:manage"))
         .andExpect(jsonPath("$.role.permissions[0].method").value("PUT"))
         .andExpect(jsonPath("$.role.permissions[0].path").value("/api/v1/admin/exchange-rate"))
@@ -105,16 +105,11 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.role.permissions[2].path").value("/api/v1/admin/hourly-packages"))
         .andExpect(jsonPath("$.role.permissions[3].name").value("image:upload"))
         .andExpect(jsonPath("$.role.permissions[4].name").value("place:manage"))
-        .andExpect(jsonPath("$.role.permissions[5].name").value("product:create"))
-        .andExpect(jsonPath("$.role.permissions[6].name").value("product:delete"))
-        .andExpect(jsonPath("$.role.permissions[6].method").value("DELETE"))
-        .andExpect(jsonPath("$.role.permissions[6].path").value("/api/products/{id}"))
-        .andExpect(jsonPath("$.role.permissions[7].name").value("product:update"))
-        .andExpect(jsonPath("$.role.permissions[8].name").value("route:manage"))
-        .andExpect(jsonPath("$.role.permissions[8].path").value("/api/v1/admin/routes/{routeId}"))
-        .andExpect(jsonPath("$.role.permissions[9].name").value("tour:manage"))
-        .andExpect(jsonPath("$.role.permissions[9].method").value("PUT"))
-        .andExpect(jsonPath("$.role.permissions[9].path").value("/api/v1/admin/tours/{tourId}"));
+        .andExpect(jsonPath("$.role.permissions[5].name").value("route:manage"))
+        .andExpect(jsonPath("$.role.permissions[5].path").value("/api/v1/admin/routes/{routeId}"))
+        .andExpect(jsonPath("$.role.permissions[6].name").value("tour:manage"))
+        .andExpect(jsonPath("$.role.permissions[6].method").value("PUT"))
+        .andExpect(jsonPath("$.role.permissions[6].path").value("/api/v1/admin/tours/{tourId}"));
   }
 
   @Test
@@ -177,7 +172,6 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void a_password_change_needs_a_token() throws Exception {
-    // Matcher /api/** còn mở: đặt matcher của tài khoản sau nó thì đây không còn là 401.
     mockMvc
         .perform(
             put("/api/v1/users/me/password")
@@ -200,7 +194,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
             .subject(admin.getId().toString())
             .issuedAt(now)
             .expiresAt(now.plusSeconds(300))
-            .claim("scope", "product:delete")
+            .claim("scope", "route:manage")
             .build();
     String forged =
         new NimbusJwtEncoder(new ImmutableSecret<>(otherKey))
@@ -437,9 +431,10 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.components.securitySchemes.accessToken.in").value("header"))
         .andExpect(
             jsonPath("$.components.securitySchemes.accessToken.name").value("X-Access-Token"))
-        .andExpect(jsonPath("$.paths['/api/products'].post.security[0].bearerAuth").exists())
-        .andExpect(jsonPath("$.paths['/api/products'].post.security[1].accessToken").exists())
-        .andExpect(jsonPath("$.paths['/api/products'].get.security").doesNotExist())
+        .andExpect(jsonPath("$.paths['/api/v1/admin/places'].post.security[0].bearerAuth").exists())
+        .andExpect(
+            jsonPath("$.paths['/api/v1/admin/places'].post.security[1].accessToken").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/routes'].get.security").doesNotExist())
         .andExpect(jsonPath("$.paths['/api/v1/users/me'].get.security[0].bearerAuth").exists())
         .andExpect(
             jsonPath("$.paths['/api/v1/users/me/password'].put.security[1].accessToken").exists())

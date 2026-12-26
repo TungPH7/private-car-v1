@@ -45,8 +45,8 @@ import com.tungph7.learnpostgres.common.security.TestSecurityConfig;
  * <p>Không tự {@code new} exception: điều cần chốt chính là cách Spring gói lỗi — ràng buộc trên
  * {@code @RequestParam}, và body {@code @Valid} của một method CŨNG có ràng buộc trực tiếp (Spring
  * đưa lỗi body vào {@code ParameterErrors} thay vì ném {@code MethodArgumentNotValidException}).
- * Cùng probe đó chốt thêm 2 việc F06 cần cho header {@code Idempotency-Key}: lỗi báo theo tên trên
- * request, và thiếu header bắt buộc thì detail nêu tên header.
+ * Cùng probe đó chốt thêm 2 việc cho header: lỗi báo theo tên trên request, và thiếu header bắt
+ * buộc thì detail nêu tên header.
  *
  * <p>{@link ProbeController} là controller riêng của test: lồng trong lớp test nên bị {@code
  * TestTypeExcludeFilter} loại khỏi component scan — không lọt vào context của test khác — và được

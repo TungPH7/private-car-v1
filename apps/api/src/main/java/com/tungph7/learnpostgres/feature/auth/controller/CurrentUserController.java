@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Tài khoản đang đăng nhập: {@code me} là chủ của access token, không nhận id từ client. */
 @RestController
-// Đường dẫn cũ không version còn tới Epic "Gỡ feature mẫu của api, bước 1" (ADR-0006).
+// Đường dẫn cũ không version còn tới một Task gỡ chúng (ADR-0006).
 @RequestMapping({"/api/v1/users/me", "/api/users/me"})
 @Tag(name = "Current user", description = "The account of the access token")
 @SecurityRequirement(name = "bearerAuth")

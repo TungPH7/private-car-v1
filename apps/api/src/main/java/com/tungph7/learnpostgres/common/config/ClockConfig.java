@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  * được các mốc khó như giao tháng.
  *
  * <p>Clock UTC: thời điểm là instant, không mang múi giờ. Code nào cần ngày/tháng theo lịch thì tự
- * chọn zone tường minh (vd business timezone ở {@link BusinessProperties}).
+ * chọn zone tường minh.
  */
 @Configuration
 public class ClockConfig {

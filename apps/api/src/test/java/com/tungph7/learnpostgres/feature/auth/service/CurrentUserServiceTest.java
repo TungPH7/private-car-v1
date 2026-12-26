@@ -61,7 +61,8 @@ class CurrentUserServiceTest {
     when(users.findById(USER_ID)).thenReturn(Optional.of(user));
     when(permissions.permissionsOf("ADMIN"))
         .thenReturn(
-            List.of(new Permission("product:delete", "product", "DELETE", "/api/products/{id}")));
+            List.of(
+                new Permission("route:manage", "route", "PUT", "/api/v1/admin/routes/{routeId}")));
 
     UserProfileResponse profile = service.profile(USER_ID);
 
@@ -71,7 +72,7 @@ class CurrentUserServiceTest {
     assertThat(profile.role().permissions())
         .containsExactly(
             new UserProfileResponse.PermissionResponse(
-                "product:delete", "product", "DELETE", "/api/products/{id}"));
+                "route:manage", "route", "PUT", "/api/v1/admin/routes/{routeId}"));
   }
 
   @Test

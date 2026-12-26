@@ -10,8 +10,7 @@ import com.tungph7.learnpostgres.common.domain.BaseEntity;
 import com.tungph7.learnpostgres.common.domain.CitextType;
 
 /**
- * Tài khoản đăng nhập vào web và admin ({@code app.users}, V20). Khác {@code Customer}: customer là
- * đối tượng nghiệp vụ của đơn hàng, tài khoản là người đăng nhập.
+ * Tài khoản đăng nhập vào web và admin ({@code app.users}, V20).
  *
  * <p>Vai trò giữ bằng mã ({@code role_code}), không map quan hệ: vai trò và quyền là dữ liệu tham
  * chiếu, đọc bằng JDBC ({@code PermissionRepository}).
@@ -20,7 +19,7 @@ import com.tungph7.learnpostgres.common.domain.CitextType;
 @Table(name = "users", schema = "app")
 public class UserAccount extends BaseEntity {
 
-  /** citext: so sánh không phân biệt hoa thường ở DB, như slug của Product. */
+  /** citext: so sánh không phân biệt hoa thường ở DB. */
   @Type(CitextType.class)
   @Column(name = "email", nullable = false, columnDefinition = "public.citext")
   private String email;
