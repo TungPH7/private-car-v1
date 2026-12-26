@@ -1,10 +1,16 @@
 import { readFileSync } from "node:fs";
 
-import { type Browser, expect, type Locator, type Page } from "@playwright/test";
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { parse } from "yaml";
 
 import { test } from "../apps/web/e2e/support/fixtures";
 import { headOf, metaContents } from "../apps/web/e2e/support/html";
+import { cutTexts, smallTargets } from "../apps/web/e2e/support/page-checks";
 
 // The information pages through both apps (Story PCAR-161, AC18 and AC5 of docs/specs/PCAR-152/spec.md): the owner edits
 // a page in the admin (ADM-INFO02) and saves; within 30 seconds the web shows the new text and its "Last updated"
@@ -19,6 +25,21 @@ const WEB_DEADLINE_MS = 30_000;
 const FIRST_VISIT_MS = 20_000;
 const LANGUAGE_KEY = "tungph7.i18n.lang"; // gitleaks:allow reason: the name of a localStorage key, not a secret
 const DESKTOP = { width: 1440, height: 900 };
+const PAGES = [
+  "about",
+  "how-booking-works",
+  "cancellation-policy",
+  "privacy-policy",
+  "terms",
+] as const;
+const LANGUAGES = [
+  "English",
+  "Tiếng Việt",
+  "한국어",
+  "中文",
+  "日本語",
+  "Français",
+] as const;
 const FIELDS = ["Tiêu đề trang (H1)", "Mô tả cho Google", "Nội dung"] as const;
 
 /** The title, the description and the text of one language. */
@@ -95,6 +116,36 @@ async function save(admin: Page): Promise<void> {
   ).toHaveCount(1);
 }
 
+/**
+ * The texts that do not read whole, at the foot of the page: the save bar is at its own place there, not over the fields
+ * that scroll under it.
+ */
+async function textsCut(admin: Page) {
+  await admin.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  return cutTexts(admin);
+}
+
+/**
+ * The controls smaller than 44 px, but for a link inside a sentence, whose size WCAG 2.2 leaves to the line of text, and
+ * the devtools that only the dev server has. The file picker is hidden behind "Chọn ảnh", 1 px wide.
+ */
+async function smallControls(admin: Page) {
+  const exempt = ["Cài đặt → Kênh liên hệ", "Open Tanstack query devtools"];
+  return (await smallTargets(admin)).filter(
+    ({ name, width }) => width > 1 && !exempt.includes(name),
+  );
+}
+
+function overflows(admin: Page): Promise<boolean> {
+  return admin.evaluate(
+    () =>
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth,
+  );
+}
+
 /** Today in Vietnam, YYYY-MM-DD, as the web dates "Last updated". */
 function todayInVietnam(): string {
   return new Intl.DateTimeFormat("sv-SE", {
@@ -125,6 +176,7 @@ test.describe("the information pages through the admin and the web @local", () =
   });
 
   test.afterEach(async () => {
+    await admin.setViewportSize(DESKTOP);
     // Back to the texts the test found, whatever a failed test left.
     if (found === undefined) return;
     const { code, language, texts } = found;
@@ -148,9 +200,7 @@ test.describe("the information pages through the admin and the web @local", () =
     );
     const line = `Dòng thêm lúc ${new Date().toISOString()}.`;
     await field(admin, "Nội dung").fill(`${body}\n\n${line}`);
-    await expect(
-      admin.getByText("Có thay đổi chưa lưu ở VI"),
-    ).toBeVisible();
+    await expect(admin.getByText("Có thay đổi chưa lưu ở VI")).toBeVisible();
 
     await save(admin);
 
@@ -231,6 +281,60 @@ test.describe("the information pages through the admin and the web @local", () =
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     expect(new URL(page.url()).origin).toBe(new URL(baseURL ?? "").origin);
   });
+
+  for (const width of [390, 768, 320]) {
+    test(`AC27 the list fits ${width} px, with no cut text`, async () => {
+      await admin.setViewportSize({ width, height: 844 });
+      await admin.goto("/pages");
+      await expect(admin.getByRole("link", { name: /^Sửa trang/ })).toHaveCount(
+        PAGES.length,
+        { timeout: FIRST_VISIT_MS },
+      );
+      expect(await overflows(admin)).toBe(false);
+      expect(await textsCut(admin)).toEqual([]);
+      if (width === 390) expect(await smallControls(admin)).toEqual([]);
+    });
+  }
+
+  for (const code of PAGES) {
+    test(`AC27 the form of ${code} fits 390 px in the 6 languages, with no cut text and targets of 44 px`, async () => {
+      await admin.setViewportSize({ width: 390, height: 844 });
+      await openForm(admin, code, "English");
+      // The six tabs fit the screen.
+      expect(
+        await admin
+          .getByRole("tablist")
+          .evaluate((list) => list.scrollWidth <= list.clientWidth),
+      ).toBe(true);
+      for (const language of LANGUAGES) {
+        await test.step(language, async () => {
+          await admin
+            .getByRole("tab", { name: new RegExp(`^${language}`) })
+            .click();
+          expect(await overflows(admin)).toBe(false);
+          expect(await textsCut(admin)).toEqual([]);
+          expect(await smallControls(admin)).toEqual([]);
+          await admin
+            .getByRole("button", { name: "Xem trước", exact: true })
+            .click();
+          expect(await overflows(admin)).toBe(false);
+          expect(await textsCut(admin)).toEqual([]);
+          await admin
+            .getByRole("button", { name: "Soạn", exact: true })
+            .click();
+        });
+      }
+    });
+  }
+
+  for (const width of [768, 320]) {
+    test(`AC27 the form fits ${width} px, with no cut text`, async () => {
+      await admin.setViewportSize({ width, height: 844 });
+      await openForm(admin, "about", "English");
+      expect(await overflows(admin)).toBe(false);
+      expect(await textsCut(admin)).toEqual([]);
+    });
+  }
 
   test("AC30 the web keeps its text when a save has no account of the admin", async ({
     page,

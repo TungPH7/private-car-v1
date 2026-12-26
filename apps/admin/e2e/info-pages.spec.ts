@@ -1,19 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { cutTexts, smallTargets } from '../../web/e2e/support/page-checks';
 import { scanWcag } from './support/axe';
 import { signIn } from './support/sign-in';
 
 // The information pages in the admin (Story PCAR-161, ADM-INFO01 and ADM-INFO02 of docs/specs/PCAR-152/design.md): the
 // list of the five pages, and the form of one of them in the 6 languages, on a desktop and on a phone. These tests save
-// nothing: a save is tested through the admin and the web, in e2e/info-pages.spec.ts. The admin speaks Vietnamese here,
+// nothing: a save is tested through the admin and the web, in e2e/info-pages.spec.ts, with the texts and the targets of
+// each tab on a phone. The admin speaks Vietnamese here,
 // as its owner does.
 
 const LANGUAGE_KEY = 'tungph7.i18n.lang'; // gitleaks:allow reason: the name of a localStorage key, not a secret
 const DESKTOP = { width: 1440, height: 900 };
-const RAIL = { width: 768, height: 1024 };
 const PHONE = { width: 390, height: 844 };
-const SMALL_PHONE = { width: 320, height: 640 };
 
 const PAGES = [
   ['Giới thiệu', '/about'],
@@ -43,13 +41,6 @@ function button(page: Page, name: string) {
   return page.getByRole('button', { name, exact: true });
 }
 
-async function openList(page: Page, baseURL: string | undefined): Promise<void> {
-  await signIn(page, baseURL);
-  await page.goto('/pages');
-  await expect(page.getByRole('heading', { level: 2, name: '5 trang' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Sửa trang/ })).toHaveCount(5);
-}
-
 async function openForm(page: Page, code: string): Promise<void> {
   await page.goto(`/pages/${code}`);
   await expect(page.getByRole('tab')).toHaveCount(TABS.length, { timeout: FIRST_VISIT_MS });
@@ -72,26 +63,6 @@ function watch(page: Page) {
     if (request.method() === 'PUT') saves.push(request.url());
   });
   return { errors, saves };
-}
-
-/**
- * The texts that do not read whole, at the foot of the page: the save bar is at its own place there, not over the
- * fields that scroll under it.
- */
-async function textsCut(page: Page) {
-  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
-  return cutTexts(page);
-}
-
-/**
- * The controls smaller than 44 px, but for a link inside a sentence, whose size WCAG 2.2 leaves to the line of text, and
- * the devtools that only the dev server has. The file picker is hidden behind "Chọn ảnh", 1 px wide.
- */
-async function smallControls(page: Page) {
-  const exempt = ['Cài đặt → Kênh liên hệ', 'Open Tanstack query devtools'];
-  return (await smallTargets(page)).filter(
-    ({ name, width }) => width > 1 && !exempt.includes(name),
-  );
 }
 
 for (const viewport of [DESKTOP, PHONE]) {
@@ -277,51 +248,6 @@ for (const [theme, mode] of [
         await button(page, 'Hủy thay đổi').click();
       });
     }
-  });
-}
-
-test('AC27 at 390 px the list and the form in the 6 languages have no sideways scroll, no cut text and targets of 44 px', async ({
-  page,
-  baseURL,
-}) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize(PHONE);
-  await openList(page, baseURL);
-  expect(await overflows(page)).toBe(false);
-  expect(await textsCut(page)).toEqual([]);
-  expect(await smallControls(page)).toEqual([]);
-
-  for (const [, path] of PAGES) {
-    await test.step(path, async () => {
-      await openForm(page, path.slice(1));
-      for (const name of TABS) {
-        await page.getByRole('tab', { name }).click();
-        expect(await overflows(page)).toBe(false);
-        expect(await textsCut(page)).toEqual([]);
-        expect(await smallControls(page)).toEqual([]);
-        await button(page, 'Xem trước').click();
-        expect(await overflows(page)).toBe(false);
-        expect(await textsCut(page)).toEqual([]);
-        await button(page, 'Soạn').click();
-      }
-    });
-  }
-  // The six tabs fit the screen.
-  const tabs = "document.querySelector('[role=tablist]')";
-  expect(await page.evaluate(`${tabs}.scrollWidth <= ${tabs}.clientWidth`)).toBe(true);
-});
-
-for (const viewport of [RAIL, SMALL_PHONE]) {
-  test(`AC27 the list and the form fit ${viewport.width} px`, async ({ page, baseURL }) => {
-    await page.setViewportSize(viewport);
-    await openList(page, baseURL);
-    expect(await overflows(page)).toBe(false);
-    expect(await textsCut(page)).toEqual([]);
-
-    await openForm(page, 'about');
-    await field(page, TITLE).fill('Changed');
-    expect(await overflows(page)).toBe(false);
-    expect(await textsCut(page)).toEqual([]);
   });
 }
 
