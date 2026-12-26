@@ -2,6 +2,9 @@ package com.tungph7.learnpostgres.feature.site;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -12,11 +15,17 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import javax.sql.DataSource;
+
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.tungph7.learnpostgres.AbstractContainerBaseTest;
 
@@ -151,6 +160,26 @@ class SampleTablesRemovalMigrationTest extends AbstractContainerBaseTest {
         new DriverManagerDataSource(url(database), POSTGRES.getUsername(), POSTGRES.getPassword()));
   }
 
+  /** Chạy file seed của Development, mỗi file trong một transaction, như Flyway. */
+  private static void runSeedScripts(String database, String... scripts) {
+    DataSource dataSource =
+        new DriverManagerDataSource(url(database), POSTGRES.getUsername(), POSTGRES.getPassword());
+    var transaction = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
+    JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+    for (String script : scripts) {
+      String sql = readUtf8("db/seed/dev/" + script);
+      transaction.executeWithoutResult(status -> jdbc.execute(sql));
+    }
+  }
+
+  private static String readUtf8(String location) {
+    try {
+      return new ClassPathResource(location).getContentAsString(StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
   private static List<String> strings(JdbcClient jdbc, String sql) {
     return jdbc.sql(sql).query(String.class).list();
   }
@@ -203,8 +232,10 @@ class SampleTablesRemovalMigrationTest extends AbstractContainerBaseTest {
   void migratesADatabaseAtV23WithoutTouchingOurs() throws SQLException {
     withFreshDatabase(
         database -> {
-          // Như Development: migration tới V23, cùng seed tuyến, tour, kênh liên hệ.
-          flyway(database, "23", "classpath:db/migration", "classpath:db/seed/dev").migrate();
+          // Như Development: migration tới V23, cùng dữ liệu thử của tuyến và tour. Không dùng
+          // location db/seed/dev: seed kênh liên hệ của nó cần V25.
+          flyway(database, "23", "classpath:db/migration").migrate();
+          runSeedScripts(database, "R__seed_dev_routes.sql", "R__seed_dev_tours.sql");
           JdbcClient jdbc = jdbc(database);
           insertSampleRows(jdbc);
           jdbc.sql(
@@ -218,8 +249,7 @@ class SampleTablesRemovalMigrationTest extends AbstractContainerBaseTest {
           assertThat(rowsBefore.get("routes")).isNotEmpty();
           assertThat(rowsBefore.get("tours")).isNotEmpty();
 
-          var result =
-              flyway(database, "24", "classpath:db/migration", "classpath:db/seed/dev").migrate();
+          var result = flyway(database, "24", "classpath:db/migration").migrate();
 
           assertThat(result.success).isTrue();
           assertThat(result.migrationsExecuted).isOne();

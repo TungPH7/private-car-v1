@@ -92,7 +92,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.id").value(admin.getId().toString()))
         .andExpect(jsonPath("$.email").value(EMAIL))
         .andExpect(jsonPath("$.role.name").value("ADMIN"))
-        .andExpect(jsonPath("$.role.permissions.length()").value(7))
+        .andExpect(jsonPath("$.role.permissions.length()").value(9))
         .andExpect(jsonPath("$.role.permissions[0].name").value("exchange-rate:manage"))
         .andExpect(jsonPath("$.role.permissions[0].method").value("PUT"))
         .andExpect(jsonPath("$.role.permissions[0].path").value("/api/v1/admin/exchange-rate"))
@@ -104,12 +104,16 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.role.permissions[2].method").value("PUT"))
         .andExpect(jsonPath("$.role.permissions[2].path").value("/api/v1/admin/hourly-packages"))
         .andExpect(jsonPath("$.role.permissions[3].name").value("image:upload"))
-        .andExpect(jsonPath("$.role.permissions[4].name").value("place:manage"))
-        .andExpect(jsonPath("$.role.permissions[5].name").value("route:manage"))
-        .andExpect(jsonPath("$.role.permissions[5].path").value("/api/v1/admin/routes/{routeId}"))
-        .andExpect(jsonPath("$.role.permissions[6].name").value("tour:manage"))
-        .andExpect(jsonPath("$.role.permissions[6].method").value("PUT"))
-        .andExpect(jsonPath("$.role.permissions[6].path").value("/api/v1/admin/tours/{tourId}"));
+        .andExpect(jsonPath("$.role.permissions[4].name").value("info-page:manage"))
+        .andExpect(jsonPath("$.role.permissions[4].path").value("/api/v1/admin/info-pages/{page}"))
+        .andExpect(jsonPath("$.role.permissions[5].name").value("place:manage"))
+        .andExpect(jsonPath("$.role.permissions[6].name").value("route:manage"))
+        .andExpect(jsonPath("$.role.permissions[6].path").value("/api/v1/admin/routes/{routeId}"))
+        .andExpect(jsonPath("$.role.permissions[7].name").value("site-settings:manage"))
+        .andExpect(jsonPath("$.role.permissions[7].path").value("/api/v1/admin/contact-settings"))
+        .andExpect(jsonPath("$.role.permissions[8].name").value("tour:manage"))
+        .andExpect(jsonPath("$.role.permissions[8].method").value("PUT"))
+        .andExpect(jsonPath("$.role.permissions[8].path").value("/api/v1/admin/tours/{tourId}"));
   }
 
   @Test

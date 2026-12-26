@@ -115,6 +115,37 @@ public class SecurityConfig {
   /** Quyền của V23 cho ADMIN, cũng là authority trong claim scope của access token. */
   static final String HOURLY_HIRE_MANAGE = "hourly-hire:manage";
 
+  /**
+   * Trang thông tin và FAQ của admin (AC30, NFR7 của PCAR-152): mọi method của các path này đòi
+   * {@link #INFO_PAGE_MANAGE}, kể cả {@code GET}, vì API admin trả cả câu FAQ đang tắt.
+   */
+  static final String[] ADMIN_INFO_PAGE_PATHS = {
+    "/api/v1/admin/info-pages",
+    "/api/v1/admin/info-pages/**",
+    "/api/v1/admin/faq-items",
+    "/api/v1/admin/faq-items/**",
+    "/api/v1/admin/faq-list",
+    "/api/v1/admin/faq-list/**"
+  };
+
+  /** Quyền của V25 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String INFO_PAGE_MANAGE = "info-page:manage";
+
+  /**
+   * Kênh liên hệ và thương hiệu của admin (AC30, NFR7 của PCAR-152): mọi method của các path này
+   * đòi {@link #SITE_SETTINGS_MANAGE}, kể cả {@code GET}, vì API admin trả giá trị của kênh đang
+   * tắt.
+   */
+  static final String[] ADMIN_SITE_SETTINGS_PATHS = {
+    "/api/v1/admin/contact-settings",
+    "/api/v1/admin/contact-settings/**",
+    "/api/v1/admin/brand",
+    "/api/v1/admin/brand/**"
+  };
+
+  /** Quyền của V25 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String SITE_SETTINGS_MANAGE = "site-settings:manage";
+
   /** Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. */
   static final String MEDIA_PATHS = "/api/v1/media/**";
 
@@ -131,6 +162,12 @@ public class SecurityConfig {
   static final String[] PUBLIC_TRIPS_PATHS = {
     "/api/v1/tours", "/api/v1/tours/*", "/api/v1/hourly-packages"
   };
+
+  /**
+   * Một trang thông tin theo mã và danh sách FAQ: công khai (NFR6 của PCAR-152), chỉ {@code GET}.
+   * Mẫu {@code /api/v1/info-pages/*} khớp đúng một đoạn: mã trang.
+   */
+  static final String[] PUBLIC_INFO_PATHS = {"/api/v1/info-pages/*", "/api/v1/faq"};
 
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
@@ -269,12 +306,26 @@ public class SecurityConfig {
         .requestMatchers(ADMIN_HOURLY_PACKAGE_PATHS)
         .hasAuthority(HOURLY_HIRE_MANAGE)
 
+        // === Trang thông tin và FAQ của admin (AC30 của PCAR-152) ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_INFO_PAGE_PATHS)
+        .hasAuthority(INFO_PAGE_MANAGE)
+
+        // === Kênh liên hệ và thương hiệu của admin (AC30 của PCAR-152) ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_SITE_SETTINGS_PATHS)
+        .hasAuthority(SITE_SETTINGS_MANAGE)
+
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATHS)
         .permitAll()
 
         // === Tour và gói thuê theo giờ công khai (NFR8 của PCAR-104): chỉ GET, không token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_TRIPS_PATHS)
+        .permitAll()
+
+        // === Trang thông tin và FAQ công khai (NFR6 của PCAR-152): chỉ GET, không token ===
+        .requestMatchers(HttpMethod.GET, PUBLIC_INFO_PATHS)
         .permitAll()
 
         // === Tài khoản đang đăng nhập ===
