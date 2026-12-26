@@ -1,0 +1,79 @@
+/* The three text styles that only the page of the cars (USR-FLT01) and the page of the drivers (USR-FLT02) of Epic
+   PCAR-154 use, from the items "mới" of the Design System section of docs/specs/PCAR-154/design.md. Only the layouts of
+   these two pages import this file, after the three files of the [locale] layout: with inline CSS (ADR-0007) no other
+   page carries it (NFR2). So it declares the tokens of these styles itself, not tokens.css. Colours and weights come
+   from tokens.css; the catalogue is docs/design-system/web.md. The frame around each text is in the CSS module of its
+   page. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    /* The number of a stat, such as 3 passengers (USR-FLT01.5) */
+    --text-figure: 1.5rem;
+    --leading-figure: 1.75rem;
+    --text-figure-sm: 1.25rem;
+    --leading-figure-sm: 1.5rem;
+    --tracking-figure: -0.02em;
+    /* The price "from" of a car (USR-FLT01.7) */
+    --text-from-price: 1.375rem;
+    --leading-from-price: 1.75rem;
+    --tracking-from-price: -0.015em;
+    /* The highlight of a driver (USR-FLT02.6) */
+    --text-quote: 1.25rem;
+    --leading-quote: 1.875rem;
+    --text-quote-sm: 1.125rem;
+    --leading-quote-sm: 1.6875rem;
+    --tracking-quote: -0.01em;
+  }
+}
+
+@layer base {
+  /* As the other text styles in base.css: no negative letter spacing in these languages, and taller lines of text. */
+  :where(:lang(ko), :lang(ja), :lang(zh)) {
+    --tracking-figure: 0;
+    --tracking-from-price: 0;
+    --tracking-quote: 0;
+    --leading-quote: 1.75;
+    --leading-quote-sm: 1.75;
+  }
+}
+
+@layer components {
+  .ld-figure {
+    color: var(--ink);
+    font-size: var(--text-figure-sm);
+    font-weight: var(--weight-extrabold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-figure);
+    line-height: var(--leading-figure-sm);
+  }
+
+  .ld-from-price {
+    color: var(--ink);
+    font-size: var(--text-from-price);
+    font-weight: var(--weight-extrabold);
+    letter-spacing: var(--tracking-from-price);
+    line-height: var(--leading-from-price);
+  }
+
+  .ld-quote {
+    color: var(--ink);
+    font-size: var(--text-quote-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-quote);
+    line-height: var(--leading-quote-sm);
+  }
+
+  @media (min-width: 900px) {
+    .ld-figure {
+      font-size: var(--text-figure);
+      line-height: var(--leading-figure);
+    }
+
+    .ld-quote {
+      font-size: var(--text-quote);
+      line-height: var(--leading-quote);
+    }
+  }
+}
