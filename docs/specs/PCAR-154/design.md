@@ -14,6 +14,8 @@ Cách đọc:
 - **Phần chung của mọi trang web** trong ảnh: header là USR-HOME01.1 đến .7, footer là USR-HOME01.14 đến .22, nút nổi là USR-BOOK01.1 của PCAR-152. USR-FLT01 và USR-FLT02 không lặp lại những khối đó. Cả hai trang có nút nổi, không có thanh liên hệ cố định.
 - **Hai màn chỉ đổi vài khối** (USR-HOME01, USR-INFO05): khung chữ chỉ vẽ các khối đó và giữ số khối cũ. Mọi khối khác giữ như cũ.
 - **Chuỗi cố định** của web nằm ở bảng "Chuỗi cố định" cuối phần Screen Details. Chuỗi của admin ghi ngay trong các khối, bằng tiếng Việt; fe-dev viết bản tiếng Anh như các màn admin khác.
+- **Phần ảnh không vẽ:** trạng thái đang tải, lỗi, trống, không có giá, không có ảnh và các câu báo lỗi dùng đúng chữ và cách hiện ghi trong các khối.
+- **Bề rộng và ngôn ngữ ảnh không có** (ảnh chỉ ở 1440 px và 390 px): web ở 900 px, admin từ 761 đến 1279 px, và tiếng Hàn, Nhật, Trung theo các khối của file này và CSS của trang render; bạn xem trên Development.
 
 Chỗ file này khác bản vẽ: cả 6 dòng của bảng "Chỗ khác bản vẽ" trong SPEC áp dụng nguyên văn. ux thêm các chỗ sau.
 
@@ -113,8 +115,10 @@ blocks:
     content: >-
       "Routes", "Day trips", "Cars", "Drivers" theo ngôn ngữ trang; hai mục mới trỏ /{locale}/cars và /{locale}/drivers.
       Kiểu link giữ như cũ (15/20 600, cách nhau --space-4 từ 900 đến 1199 px, --space-6 từ 1200 px). Từ 900 px cả 4 mục
-      nằm trên một dòng, không chữ nào bị cắt, ở cả 6 ngôn ngữ. Chữ của hai mục mới phải ngắn (bảng "Chuỗi cố định"): ở
-      883 px tiếng Pháp chỉ còn dư 40 px.
+      nằm trên một dòng, không chữ nào bị cắt, ở cả 6 ngôn ngữ. Chữ của hai mục mới là chữ ngắn: en Cars, Drivers; vi Đội
+      xe, Tài xế; ko 차량, 기사; zh 车型, 司机; ja 車両, ドライバー; fr Voitures, Chauffeurs. seo chốt chữ trong giới hạn bề rộng
+      đã đo: ở 883 px (900 px trừ thanh cuộn) tiếng Pháp chỉ còn dư 40 px, nên hai chữ tiếng Pháp cộng lại chỉ được rộng
+      hơn "Voitures" và "Chauffeurs" tối đa 40 px ("Nos voitures" và "Nos chauffeurs" tràn 18 px).
     states:
       đang xem: >-
         "Cars" ở /{locale}/cars, "Drivers" ở /{locale}/drivers có aria-current="page" và màu --blue-text.
@@ -210,7 +214,9 @@ blocks:
       14/20 600. Khách (3 hay 6, cố định), vali lớn, túi nhỏ; nhãn theo số ít và số nhiều của ngôn ngữ. Nhãn dài xuống
       dòng trong ô, như "grandes valises".
     states:
-      chưa có số vali hay túi: Không có ô đó; ô "khách" vẫn hiện và giữ bề rộng một cột.
+      chưa có số vali hay túi: >-
+        Chỉ xảy ra khi loại xe chưa được lưu lần nào (ADM-FLT02.4 bắt buộc cả hai). Không có ô đó; ô "khách" vẫn hiện và
+        giữ bề rộng một cột.
       số 0: Hiện "0".
     a11y: Mỗi ô đọc thành một mục, như "3 passengers"; icon aria-hidden.
     ac: [AC1, AC3]
@@ -294,7 +300,7 @@ blocks:
       "Home / Our drivers", H1 "Your driver, before you meet" cỡ display (display-sm dưới 900 px), câu dẫn cỡ lead. seo có
       thể đổi H1 và câu dẫn.
     states:
-      không tài xế nào: H1 giữ nguyên, câu dẫn đổi sang chuỗi drivers.leadEmpty (câu Q3).
+      không tài xế nào: H1 giữ nguyên, câu dẫn đổi sang chuỗi drivers.leadEmpty.
     ac: [AC6, AC8, AC11]
   2:
     name: Dải ảnh tròn có tên
@@ -312,8 +318,8 @@ blocks:
     name: Ảnh tài xế
     type: image
     content: >-
-      Bo radius-xl, cắt kiểu cover ở giữa. Từ 900 px tỉ lệ 4:5, rộng tối đa 420 px; dưới 900 px cắt vuông, rộng hết cột
-      (câu Q1).
+      Bo radius-xl, cắt kiểu cover ở giữa. Từ 900 px tỉ lệ 4:5, rộng tối đa 420 px; dưới 900 px cắt vuông từ cùng ảnh đó,
+      rộng hết cột.
     a11y: alt là tên gọi. Ảnh của hồ sơ đầu tải ưu tiên, ảnh còn lại tải trễ.
     ac: [AC6, AC18]
   4:
@@ -337,7 +343,8 @@ blocks:
     content: >-
       blockquote 20/30 600 (18/27 dưới 900 px), dấu mở ngoặc kép 44 px màu --accent ở góc trên trái chỉ để trang trí.
     states:
-      thiếu bản ngôn ngữ của trang: Hiện bản tiếng Anh có lang="en".
+      thiếu bản ngôn ngữ của trang: >-
+        Hiện bản tiếng Anh có lang="en". Xét riêng câu này: lời giới thiệu [7] vẫn hiện bản của ngôn ngữ trang nếu có.
     ac: [AC6, AC7]
   7:
     name: Lời giới thiệu
@@ -345,7 +352,8 @@ blocks:
     content: >-
       16/26 ink-muted, rộng tối đa 60ch, giữ chỗ xuống dòng bạn gõ, chữ thường (không chạy HTML).
     states:
-      thiếu bản ngôn ngữ của trang: Hiện bản tiếng Anh có lang="en".
+      thiếu bản ngôn ngữ của trang: >-
+        Hiện bản tiếng Anh có lang="en". Xét riêng đoạn này: câu nổi bật [6] vẫn hiện bản của ngôn ngữ trang nếu có.
     ac: [AC6, AC7, AC17]
   8:
     name: Dải kêu gọi "Want a driver who speaks your language?"
@@ -380,11 +388,12 @@ blocks:
     name: Nội dung
     type: content
     content: >-
-      Thêm mục H2 cuối trang. en: "Our drivers", "We show a driver's first name, photo, languages, years of driving, home town
-      and introduction on this website only when the driver has agreed. A driver can ask us to remove them at any time."
-      vi: "Tài xế của chúng tôi", "Web chỉ hiện tên gọi, ảnh, ngôn ngữ nói được, số năm lái, nơi sống và lời giới thiệu của
-      một tài xế khi người đó đã đồng ý. Tài xế có thể yêu cầu gỡ bất cứ lúc nào." (câu Q4). Từ 900 px mục lục của trang
-      tự có thêm mục này.
+      Thêm mục H2 cuối trang, kể đủ sáu thứ web hiện: tên gọi, ảnh, lời giới thiệu, ngôn ngữ nói được, số năm lái và nơi
+      sống. en: "Our drivers", "We show a driver's first name, photo, languages, years of driving, where they live and their
+      introduction on this website only when the driver has agreed. A driver can ask us to remove them at any time." vi:
+      "Tài xế của chúng tôi", "Web chỉ hiện tên gọi, ảnh, ngôn ngữ nói được, số năm lái, nơi sống và lời giới thiệu của một
+      tài xế khi người đó đã đồng ý. Tài xế có thể yêu cầu gỡ bất cứ lúc nào." Từ 900 px mục lục của trang tự có thêm mục
+      này.
     states:
       trang đã được bạn lưu trên admin: Migration không đổi gì; bạn tự dán đoạn này.
     ac: [AC10]
@@ -691,8 +700,11 @@ blocks:
     type: tabs
     content: >-
       Thẻ "Lời giới thiệu", mô tả "Một câu nổi bật và vài câu giới thiệu, mỗi ngôn ngữ một bản.", LanguageTabs EN VI KO ZH
-      JA FR; dấu tick khi có đủ cả hai ô.
-    ac: [AC16]
+      JA FR; dấu tick chỉ khi có đủ cả hai ô.
+    validation: >-
+      Ngôn ngữ khác tiếng Anh được lưu khi để trống một hay cả hai ô, không báo lỗi; web thay riêng ô thiếu bằng bản tiếng
+      Anh.
+    ac: [AC7, AC16]
   9:
     name: Câu nổi bật
     type: textarea
@@ -735,7 +747,7 @@ blocks:
 
 ## Chuỗi cố định
 
-Bản en và vi. ko, zh, ja, fr do AI dịch từ en (như SPEC); chữ tiếng Pháp của trang Đội xe lấy đúng từ artboard tiếng Pháp (ảnh `USR-FLT01-mobile-fr`). Chuỗi web đã có (tên loại xe, "4 seats", tin nhắn mở đầu) giữ nguyên. seo có thể đổi chữ menu, H1, câu dẫn và tên trang trong mục SEO; khi đó chuỗi của seo thắng.
+Bản en và vi. ko, zh, ja, fr do AI dịch từ en (như SPEC); chữ menu của bốn ngôn ngữ đó ghi ở USR-HOME01.3, và chữ tiếng Pháp của trang Đội xe lấy đúng từ artboard tiếng Pháp (ảnh `USR-FLT01-mobile-fr`). Chuỗi web đã có (tên loại xe, "4 seats", tin nhắn mở đầu) giữ nguyên. seo chốt chữ menu trong giới hạn bề rộng của USR-HOME01.3, và có thể đổi H1, câu dẫn và tên trang trong mục SEO; khi đó chuỗi của seo thắng.
 
 | Key | en | vi |
 |---|---|---|
@@ -818,18 +830,13 @@ Token và component đọc từ CSS của các trang render và hai Design Syste
 
 ## Open Questions
 
-Q1. Ảnh tài xế trên điện thoại: AC6 ghi "ảnh 4:5", bản vẽ 390 px cắt vuông. Đề xuất: theo bản vẽ (4:5 từ 900 px, vuông dưới 900 px), vì ảnh 4:5 ở 390 px cao 448 px; ba thêm "dưới 900 px cắt vuông" vào AC6.
+Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1–Q8 của file này (không phải Q1–Q5 của SPEC). Mỗi quyết định đã ghi vào chỗ của nó:
 
-Q2. Menu ở 900 px: 4 mục và nút chat đủ chữ không vừa một dòng (đo với Zalando Sans: tiếng Pháp thiếu tới 165 px). Đề xuất: từ 900 đến 1199 px nút chat chỉ còn icon, và chữ menu ngắn (en Cars, Drivers; vi Đội xe, Tài xế; ko 차량, 기사; zh 车型, 司机; ja 車両, ドライバー; fr Voitures, Chauffeurs). seo chốt chữ; ở tiếng Pháp, hai chữ cộng lại chỉ được dài hơn "Voitures" và "Chauffeurs" tối đa 40 px ("Nos voitures" và "Nos chauffeurs" đã tràn 18 px). Nút đổi theme giữ nguyên trên header.
-
-Q3. Ảnh không vẽ trang Tài xế khi chưa có ai (đúng tình trạng của Production trước khi bạn nhập). Câu dẫn đang có mời "xem ai nói được tiếng của bạn" trong khi không có ai. Đề xuất: dùng câu riêng `drivers.leadEmpty`.
-
-Q4. Mục tài xế của trang Privacy: SPEC ghi "tên gọi, ảnh và lời giới thiệu", còn web hiện thêm ngôn ngữ, số năm lái và nơi sống, và ô đồng ý của admin kể đủ sáu thứ. Đề xuất: mục Privacy kể đủ sáu thứ như đoạn ở USR-INFO05.5; ba sửa câu đó trong SPEC.
-
-Q5. Một ngôn ngữ chỉ có câu nổi bật hay chỉ có lời giới thiệu: SPEC không nói. Đề xuất: được lưu, mỗi ô thiếu tự thay bằng bản tiếng Anh có `lang="en"`, không thêm luật kiểm nào; dấu tick ở admin chỉ hiện khi đủ cả hai.
-
-Q6. Vali lớn và túi nhỏ có được để trống khi lưu loại xe không? Đề xuất: không, cả hai bắt buộc (AC13 đòi số nguyên 0 đến 9); ô trống trên web chỉ xảy ra khi loại xe chưa được lưu lần nào.
-
-Q7. Ảnh không vẽ trạng thái đang tải, lỗi, trống và câu báo lỗi của admin, cũng không vẽ phần "không có giá", "không ảnh" của web. Đề xuất: dùng đúng chữ và cách hiện ghi trong các khối ở trên.
-
-Q8. Ảnh chỉ có ở 1440 px và 390 px: không có bề rộng giữa (web 900 px, admin 761 đến 1279 px), và không có tiếng Hàn, Nhật, Trung. Đề xuất: theo các khối ở trên và CSS của trang render; bạn xem trên Development.
+- Câu Q1 (ảnh tài xế 4:5 từ 900 px, cắt vuông dưới 900 px; ba thêm vào AC6 của SPEC): USR-FLT02.3.
+- Câu Q2 (từ 900 đến 1199 px nút chat chỉ còn icon có aria-label, chữ menu ngắn do seo chốt trong giới hạn bề rộng, nút đổi theme giữ trên header): USR-HOME01.3 và .6.
+- Câu Q3 (câu dẫn riêng khi chưa có tài xế nào): USR-FLT02.1 và chuỗi drivers.leadEmpty.
+- Câu Q4 (mục Privacy kể đủ sáu thứ; ba sửa câu đó trong SPEC): USR-INFO05.5.
+- Câu Q5 (được lưu một ô, ô thiếu hiện bản tiếng Anh, dấu tick khi đủ cả hai): ADM-FLT04.8, USR-FLT02.6 và .7.
+- Câu Q6 (vali lớn và túi nhỏ bắt buộc, số nguyên 0 đến 9): ADM-FLT02.4 và USR-FLT01.5.
+- Câu Q7 (chữ và cách hiện của trạng thái ảnh không vẽ): mục "Cách đọc".
+- Câu Q8 (bề rộng giữa và tiếng Hàn, Nhật, Trung): mục "Cách đọc".
