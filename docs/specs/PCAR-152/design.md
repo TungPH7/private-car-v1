@@ -14,12 +14,16 @@ Cách đọc:
 - **Phần chung của mọi trang web** trong ảnh: header là USR-HOME01.1 đến .7, footer là USR-HOME01.14 đến .22, nút nổi là USR-BOOK01.1. Các màn INFO không lặp lại những khối đó.
 - **Không vẽ lại:** dải kêu gọi của USR-ROUT01 và USR-TRIP01 thêm WeChat theo cùng quy tắc như ở các trang khác; trang 404 (USR-ERR01) có nút nổi (AC12).
 - **Chuỗi cố định** của web và của admin nằm ở bảng "Chuỗi cố định" cuối phần Screen Details.
+- **Phần ảnh không vẽ:** phần mobile ngoài ảnh (dưới 2.000 px, menu mở, lỗi, trống) theo trang render và các khối của file này. Trạng thái lỗi, trống, đang tải và câu báo lỗi dùng đúng chữ ghi trong các khối.
 
 Chỗ file này khác bản vẽ: cả 10 dòng của bảng "Chỗ khác bản vẽ" trong SPEC áp dụng nguyên văn. ux thêm các chỗ sau:
 
 - **Không cắt chữ (AC27):** số và ID dài trên thẻ kênh và trong bảng chọn app xuống dòng, không kết thúc bằng "…"; hàng chip nhóm của FAQ và nút chuyển 3 trang chính sách xuống nhiều dòng, không cuộn ngang.
-- **Bản đồ của Contact:** nút "Open in Google Maps" nằm ngay dưới khung, không đè lên góc khung, để không che logo và dòng ghi nguồn của Google.
+- **Bản đồ của Contact:** nút "Open in Google Maps" nằm ngay dưới khung, không đè lên góc khung, để không che logo và dòng ghi nguồn của Google. Khi khung chưa tải, hình giữ chỗ có nút "Show map".
+- **Mã QR WeChat:** ô rộng 160 px ở Contact (120 px dưới 600 px) và 140 px trong bảng chọn app, cao theo ảnh, không cắt, để mã đủ lớn mà quét.
 - **"Call":** dải kêu gọi và ô "Still have a question?" có nút gọi khi kênh gọi điện đang hiện, vì SPEC ghi "các kênh đang hiện".
+- **Trích dẫn:** tên người dưới lời trích không có kiểu riêng.
+- **Admin, danh sách câu hỏi:** có thanh Lưu cho thứ tự và bật tắt, như danh sách tuyến.
 - **Nền dải kêu gọi:** giữ `--blue` đặc như PCAR-140, vì chữ trắng trên đầu sáng của dải màu chỉ đạt 2,9:1.
 - **Mục lục trang chính sách:** không tô mục nào, vì không thêm JS theo dõi cuộn.
 - **Đáy trang dưới 900 px:** footer chừa 80 px thay cho 64 px, để nút nổi (56 px, cách đáy 16 px) không đè lên chữ.
@@ -47,6 +51,8 @@ Chỗ file này khác bản vẽ: cả 10 dòng của bảng "Chỗ khác bản 
 | ADM-INFO03 | Câu hỏi thường gặp | `/pages/faq` | Sửa FAQ trên admin (AC20, AC21) | Claude Design | admin |
 | ADM-SET03 | Kênh liên hệ | `/settings/contact-channels` | Kênh liên hệ trên admin (AC22–AC25, AC32) | Claude Design | admin |
 | ADM-SET04 | Thương hiệu | `/settings/brand` | Thương hiệu trên admin (AC26) | Claude Design | admin |
+
+Đường dẫn web là mẫu của bản vẽ, seo chốt trong mục SEO của SPEC. seo đổi đường dẫn nào thì sửa cột Route ở bảng này, dòng `route:` của màn đó, và cột Route ở `docs/design-system/screens.md`.
 
 ## Flow
 
@@ -240,8 +246,8 @@ blocks:
     type: list
     content: >-
       Nhãn "Suggested for you" và một hàng lớn (cao tối thiểu 64, nền --blue-tint, viền --line, radius-md, chấm 44): tên app
-      16/22 700, số hay ID 13/18 600 ink-muted, icon cuối: mũi tên mở ngoài, mã QR (WeChat) hay điện thoại (Call). App đầu
-      tiên đang hiện theo thứ tự của ngôn ngữ trang.
+      16/22 700, số hay ID 13/18 600 ink-muted (viết như trên thẻ của Contact: "+84 …", LINE là "@<id>"), icon cuối: mũi tên
+      mở ngoài, mã QR (WeChat) hay điện thoại (Call). App đầu tiên đang hiện theo thứ tự của ngôn ngữ trang.
     behavior: >-
       Như hàng của [5].
     a11y: Cả hàng là một link (hay nút với WeChat), tên đọc "WhatsApp, +84 …, mở tab mới".
@@ -265,13 +271,13 @@ blocks:
     type: panel
     content: >-
       Bấm hàng WeChat (hay mở bảng từ một nút WeChat): hàng đổi nền --bg-alt, icon cuối thành mũi tên xuống, bên dưới là ô
-      QR trắng rộng 140 px (desktop) hay 120 px (390 px), cao theo ảnh, không cắt, kế đó là câu "chooser.wechatHint", ID
-      15/22 700, nút [7] và dòng "In WeChat: tap +, then Scan". Không có ảnh QR thì chỉ có ID và Copy ID, không có câu nói
-      quét mã. Bấm hàng lần nữa thì gập.
+      QR trắng rộng 140 px ở cả desktop và mobile, cao theo ảnh, không cắt, kế đó là câu "chooser.wechatHint", ID
+      15/22 700, nút [7] và dòng "In WeChat: tap +, then Scan". Dưới 360 px ô QR nằm trên, chữ và nút nằm dưới. Không có ảnh
+      QR thì chỉ có ID và Copy ID, không có câu nói quét mã. Bấm hàng lần nữa thì gập.
     behavior: >-
       Ảnh QR chỉ tải khi mục mở lần đầu. Mở mục là một generate_lead (lead_source wechat).
     states:
-      ảnh đang tải: Ô trống 120 x 120 nền trắng.
+      ảnh đang tải: Ô trống 140 x 140 nền trắng.
       ảnh lỗi: Ẩn ô, giữ ID và Copy ID.
     a11y: Hàng là nút có aria-expanded. Ảnh có alt "WeChat QR code". Mở bảng từ nút WeChat thì focus vào hàng WeChat và mục cuộn vào tầm nhìn.
     ac: [AC15, AC17, AC24]
@@ -334,7 +340,9 @@ blocks:
       object-fit cover.
     states:
       chưa có ảnh: Dải màu ld-photo, aria-hidden, không nhãn, không ảnh vỡ.
-    a11y: alt "about.photoAlt". Không có ảnh thì không có alt.
+    a11y: >-
+      alt cố định "about.photoAlt" ("Our drivers with their cars"), dịch theo ngôn ngữ trang; ảnh tải lên khác chủ đề đó thì
+      sửa chuỗi trong file ngôn ngữ. Không có ảnh thì không có alt.
     ac: [AC6, AC27]
   5:
     name: Bốn điểm mạnh
@@ -348,7 +356,8 @@ blocks:
     type: content
     content: >-
       Mỗi mục ## của admin: lưới 320px | 1fr (dưới 900 px một cột), H2 bên trái, nội dung Markdown bên phải (### là H3).
-      Trích dẫn ">" hiện 22/32 600, cách trên 24 px, vạch trên 2 px màu --accent. Bản nháp không có trích dẫn.
+      Trích dẫn ">" hiện 22/32 600, cách trên 24 px, vạch trên 2 px màu --accent. Không có kiểu riêng cho tên người dưới lời
+      trích: người viết ghi tên ở đoạn thường sau trích dẫn. Bản nháp không có trích dẫn.
     states:
       "không có mục ##": Không có khối này.
     ac: [AC6, AC2]
@@ -366,8 +375,8 @@ blocks:
     name: Dải kêu gọi
     type: cta
     content: >-
-      .ld-cta nền --blue đặc: H2 "Plan your trip with us", một câu, và nút kênh (.ld-chat) theo thứ tự của footer. Dưới
-      900 px nút nằm dưới chữ.
+      .ld-cta nền --blue đặc: H2 "Plan your trip with us", một câu, và nút kênh (.ld-chat) theo thứ tự của footer, gồm Call
+      khi kênh gọi điện đang hiện. Dưới 900 px nút nằm dưới chữ.
     behavior: Như USR-HOME01.15.
     states:
       không kênh nào hiện: Không có khối này.
@@ -421,7 +430,9 @@ blocks:
     content: >-
       Chiếm cả hàng: chấm, ô QR trắng rộng 160 px (dưới 600 px: 120 px), cao theo ảnh, không cắt; tên "WeChat", câu
       "contact.wechatHint", ID 15/22 700 và nút Copy ID (như USR-BOOK01.7).
-    behavior: Ảnh QR tải lười. Copy ID gửi generate_lead (lead_source wechat). Không có JS thì ẩn nút Copy ID.
+    behavior: >-
+      Ảnh QR tải lười. Copy ID gửi generate_lead (lead_source wechat). Không có JS thì ẩn nút Copy ID. qa quét thử trên web
+      một ảnh thật mà WeChat lưu ra (AC24).
     states:
       không có ảnh QR: Chỉ ID và Copy ID, câu đổi thành "contact.wechatHintNoQr".
     a11y: alt "WeChat QR code"; sau khi chép, role="status" đọc "ID copied".
@@ -431,8 +442,8 @@ blocks:
     type: card
     content: >-
       Thẻ radius-lg: H2 cỡ h3 "Address and hours", dl gồm "Address" (chuỗi admin, nguyên văn, không thêm gì), "We reply"
-      ("Every day, 06:00–22:00 (GMT+7)", giờ 24 giờ, viết theo ngôn ngữ trang), "Email" (link mailto). Mỗi dòng có icon. Từ
-      900 px là cột phải 460 px; hẹp hơn nằm dưới kênh.
+      ("Every day, 06:00–22:00 (GMT+7)": chữ theo ngôn ngữ trang, giờ viết 24 giờ "06:00–22:00" ở mọi ngôn ngữ), "Email"
+      (link mailto). Mỗi dòng có icon. Từ 900 px là cột phải 460 px; hẹp hơn nằm dưới kênh.
     states:
       thiếu một ô: Ẩn đúng dòng đó.
       thiếu cả ba: Ẩn thẻ.
@@ -441,16 +452,19 @@ blocks:
     name: Bản đồ và "Open in Google Maps"
     type: embed
     content: >-
-      Khung 4:3 radius-lg viền --line (chỗ giữ sẵn khi chưa tải, nền --bg-alt với icon ghim), rồi nút .ld-btn--secondary
-      "Open in Google Maps" ở ngay dưới khung.
+      Khung 4:3 radius-lg viền --line. Khi chưa tải, khung là hình giữ chỗ nền --bg-alt với icon ghim và nút
+      .ld-btn--secondary "Show map" ở giữa. Nút .ld-btn--secondary "Open in Google Maps" nằm ngay dưới khung, có cả trước và
+      sau khi tải.
     behavior: >-
       iframe chỉ được tạo khi người dùng đã cuộn và khung đang trong tầm nhìn (IntersectionObserver, không chỉ
-      loading="lazy"), vì ở 1440 x 900 khung đã ló ra ở màn đầu. Bấm vào chỗ giữ cũng tải. Nút là link thường trong HTML
-      tới Google Maps theo địa chỉ, mở tab mới, dùng được cả khi khung bị chặn.
+      loading="lazy"), hoặc khi bấm "Show map". Nhờ vậy AC11 đạt cả ở 1440 x 900, nơi khung đã ló ra ở màn đầu. "Open in
+      Google Maps" là link thường trong HTML tới Google Maps theo địa chỉ, mở tab mới, dùng được cả khi khung bị chặn. Không
+      có JS thì ẩn nút "Show map".
     states:
-      thiếu địa chỉ hay link nhúng: Không có khung và nút.
-      chưa tải: Chỗ giữ có aria-label "Map" và nút "Show map".
-    a11y: iframe có title "contact.mapTitle".
+      thiếu địa chỉ hay link nhúng: Không có khung và cả hai nút.
+      chưa tải: Hình giữ chỗ với "Show map".
+    a11y: >-
+      iframe có title "contact.mapTitle". Hai nút có vùng bấm cao 44 px. Bấm "Show map" thì focus chuyển vào khung.
     ac: [AC11, AC27]
   8:
     name: Dải kêu gọi
@@ -790,6 +804,8 @@ blocks:
 
 Shell (sidebar, thanh trên, ngăn kéo mobile) như ADM-ROUT01.1 và .2. Sidebar: nhóm Nội dung thêm "Trang thông tin" (icon trang giấy) sau "Thuê theo giờ"; nhóm Cài đặt có "Theme dịp lễ", "Tỷ giá", "Thương hiệu", "Kênh liên hệ". Mục "Trang thông tin" đang xem ở cả ba màn INFO.
 
+Đường dẫn của năm màn admin mới: `/pages`, `/pages/:pageId`, `/pages/faq`, `/settings/contact-channels`, `/settings/brand`. sa giữ hay đổi trong plan; đổi thì sửa cột Route ở bảng Screens, dòng `route:` và `docs/design-system/screens.md`.
+
 ```yaml
 screen: ADM-INFO01
 route: /pages
@@ -1013,7 +1029,8 @@ blocks:
       đoạn ngắn. Dùng được link: [chữ](đường dẫn)."), dưới cùng "Xóa câu hỏi" (danger, trái, không có khi thêm), "Hủy", "Lưu".
       Nội dung cuộn trong hộp khi cao quá màn hình.
     behavior: >-
-      Lưu lên web ngay (câu mới vào cuối nhóm). Đóng bằng ×, Hủy hay Esc; có thay đổi thì hỏi "Bỏ thay đổi?".
+      "Lưu" trong hộp lên web ngay, không chờ thanh Lưu của [4] (câu mới vào cuối nhóm); thay đổi đang chờ của các câu khác
+      giữ nguyên. Đóng bằng ×, Hủy hay Esc; có thay đổi thì hỏi "Bỏ thay đổi?".
     validation: >-
       "Chọn một nhóm."; EN bắt buộc: "Điền câu hỏi tiếng Anh.", "Điền câu trả lời tiếng Anh."; ngôn ngữ khác đủ cả hai hoặc
       trống: "Điền cả câu hỏi và câu trả lời, hoặc để trống cả hai." Không gì được lưu khi còn lỗi.
@@ -1029,7 +1046,9 @@ blocks:
     content: >-
       ConfirmDialog (role="alertdialog"): "Xóa câu hỏi này?", "Câu hỏi và mọi bản dịch bị xóa khỏi web. Không hoàn tác được.",
       "Hủy" (focus sẵn) và "Xóa" (danger).
-    behavior: Không đồng ý thì câu hỏi còn nguyên và hộp sửa vẫn mở.
+    behavior: >-
+      Đồng ý thì xóa và lên web ngay, không chờ thanh Lưu của [4]; thay đổi đang chờ của các câu khác giữ nguyên. Không đồng
+      ý thì câu hỏi còn nguyên và hộp sửa vẫn mở.
     ac: [AC20, AC21]
 ```
 
@@ -1196,7 +1215,7 @@ blocks:
 
 ## Chuỗi cố định
 
-Bản en và vi. ko, zh, ja, fr do AI dịch từ en (như SPEC), theo file ngôn ngữ của web; các chuỗi đã có giữ nguyên. seo có thể đổi H1, câu dẫn và tên trang trong mục SEO; khi đó chuỗi của seo thắng.
+Bản en và vi. ko, zh, ja, fr do AI dịch từ en (như SPEC), lấy chữ đã có trên artboard tiếng Pháp (USR-INFO04) và tiếng Hàn (USR-BOOK01) làm mẫu; bạn xem các bản này trên Development. Các chuỗi web đã có giữ nguyên. seo có thể đổi H1, câu dẫn và tên trang trong mục SEO; khi đó chuỗi của seo thắng.
 
 | Key | en | vi |
 |---|---|---|
@@ -1308,28 +1327,18 @@ Token và component đọc từ CSS của các trang render và hai Design Syste
 
 ## Open Questions
 
-Q1. Đường dẫn admin chưa có trong bản vẽ. Đề xuất: `/pages`, `/pages/:pageId`, `/pages/faq`, `/settings/contact-channels`, `/settings/brand`; sa giữ hay đổi trong plan.
+Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất của Q1–Q13 của file này (không phải Q1–Q13 của SPEC), main session chốt. Mỗi quyết định đã ghi vào chỗ của nó:
 
-Q2. seo có thể đổi đường dẫn web (`/about`, `/faq`, …) trong mục SEO. Đề xuất: khi đó sửa cột Route ở đây và ở `docs/design-system/screens.md`.
-
-Q3. Mã QR mà WeChat lưu ra là ảnh dọc, nên ở 96–120 px mã rất nhỏ. Đề xuất: ô rộng 160 px ở Contact (120 px dưới 600 px), 140 px trong bảng, cao theo ảnh, không cắt; qa quét thử ảnh thật (AC24).
-
-Q4. Dải kêu gọi và ô "Still have a question?" của bản vẽ không có "Call". Đề xuất: có khi kênh gọi điện đang hiện.
-
-Q5. Giờ trả lời viết theo 24 giờ "06:00–22:00" như giờ của lịch trình tour, không theo 12 giờ ở tiếng Anh. Đề xuất: giữ 24 giờ.
-
-Q6. LINE Official Account: Đề xuất hiện "@<id>" trên thẻ, admin nhập không có "@".
-
-Q7. Danh sách câu hỏi: bản vẽ không có nút lưu. Đề xuất: đổi thứ tự và bật tắt chờ nút "Lưu" như danh sách tuyến (AC20 ghi "rồi lưu"); thêm, sửa và xóa trong hộp thoại lưu ngay.
-
-Q8. Ảnh trang Giới thiệu: alt cố định "Our drivers with their cars" đúng với ảnh tài xế bên xe. Đề xuất: dùng alt cố định; ảnh khác chủ đề thì sửa chuỗi.
-
-Q9. Tên người dưới lời trích (bản vẽ ghi "[Tên], [vai trò]"): Đề xuất không có kiểu riêng; người viết ghi tên ở đoạn thường sau trích dẫn.
-
-Q10. Bản đồ tải khi khung đã trong tầm nhìn sau khi người dùng cuộn, hay bấm "Show map" (bản vẽ không có nút này). Đề xuất: như vậy để AC11 đạt cả ở 1440 x 900.
-
-Q11. Các trạng thái lỗi, trống, đang tải, và các câu báo lỗi của admin không có trong ảnh. Đề xuất: dùng đúng chữ ghi trong các khối ở trên.
-
-Q12. Hình mobile của mỗi màn: ảnh chỉ tới 2.000 px và không vẽ trạng thái mở của menu, lỗi hay trống. Đề xuất: theo trang render và các khối ở trên.
-
-Q13. ko, zh, ja, fr của các chuỗi cố định chưa có trong bảng. Đề xuất: AI dịch từ en, lấy chữ đã có trên artboard tiếng Pháp và tiếng Hàn làm mẫu; bạn xem trên Development.
+- Câu Q1 (đường dẫn admin, sa giữ hay đổi trong plan): phần mở đầu của ADM-INFO01.
+- Câu Q2 (seo đổi đường dẫn web thì sửa design.md và screens.md): đoạn dưới bảng Screens.
+- Câu Q3 (cỡ ô mã QR WeChat): USR-INFO02.5 và USR-BOOK01.6.
+- Câu Q4 ("Call" ở dải kêu gọi và ô "Still have a question?"): USR-INFO01.8 và USR-INFO04.4.
+- Câu Q5 (giờ 24 giờ ở mọi ngôn ngữ): USR-INFO02.6.
+- Câu Q6 (LINE hiện "@<id>", admin nhập không có "@"): USR-INFO02.4, USR-BOOK01.4 và ADM-SET03.2.
+- Câu Q7 (thứ tự và bật tắt chờ "Lưu", hộp thoại lưu ngay): ADM-INFO03.3 đến .6.
+- Câu Q8 (alt của ảnh trang Giới thiệu): USR-INFO01.4.
+- Câu Q9 (tên người dưới lời trích không có kiểu riêng): USR-INFO01.6.
+- Câu Q10 (bản đồ với "Show map"): USR-INFO02.7.
+- Câu Q11 (chữ của trạng thái lỗi, trống, đang tải): mục "Cách đọc".
+- Câu Q12 (phần mobile ngoài ảnh): mục "Cách đọc".
+- Câu Q13 (bản ko, zh, ja, fr của chuỗi cố định): mục "Chuỗi cố định".
