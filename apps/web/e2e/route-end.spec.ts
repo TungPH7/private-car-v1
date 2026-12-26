@@ -11,6 +11,7 @@ import {
   recordClicks,
   stubChats,
 } from './support/chats';
+import { CHANNEL_NAMES } from './support/contact';
 import { collectErrors } from './support/engines';
 import { test } from './support/fixtures';
 import { headingsOf, htmlOf } from './support/html';
@@ -46,7 +47,7 @@ const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 
 /** Every channel, in the order of the design: more buttons than one line of 420 px takes. */
-const CHANNELS = ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger', 'Call'];
+const CHANNELS = [...CHANNEL_NAMES];
 const SETTINGS = {
   ...STUB_SETTINGS,
   contactChannels: {
@@ -55,6 +56,7 @@ const SETTINGS = {
     messenger: 'lanterndrivers.test',
     kakaotalk: 'lanterndrivers.test',
     line: 'lanterndrivers.test',
+    wechat: 'lanterndrivers.test',
   },
 };
 

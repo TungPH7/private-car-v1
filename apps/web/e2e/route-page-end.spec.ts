@@ -8,6 +8,7 @@ import {
   recordClicks,
   stubChats,
 } from './support/chats';
+import { CHANNEL_NAMES, CONTACT_BAR_NAMES_EN } from './support/contact';
 import { collectErrors } from './support/engines';
 import { test } from './support/fixtures';
 
@@ -26,9 +27,6 @@ import { test } from './support/fixtures';
 
 /** A phone of 390 px, as in AC21. */
 const PHONE = { width: 390, height: 844 };
-
-/** The six channels of the seed, in the order of the design. */
-const CHANNELS = ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger', 'Call'];
 
 /** The link to the way back: the card with the eyebrow "Return trip" (USR-ROUT02.17). */
 function returnTrip(page: Page): Locator {
@@ -67,7 +65,7 @@ test.describe('the end of a route page on the seed @local', () => {
 
     const cta = page.getByRole('region', { name: 'Ready to book? Message us.', exact: true });
     await expect(cta.getByText('Tell us the date and the number of passengers.')).toBeVisible();
-    await expect(cta.getByRole('link')).toHaveText(CHANNELS);
+    await expect(cta.getByRole('link')).toHaveText([...CHANNEL_NAMES]);
 
     // In this order, after the stops, at the end of the main content.
     const ends = await Promise.all(
@@ -144,7 +142,7 @@ test.describe('the end of a route page on the seed @local', () => {
     await page.goto('/en/routes/hue-to-hoi-an');
 
     const bar = contactBar(page);
-    await expect(bar.getByRole('link')).toHaveText(CHANNELS);
+    await expect(bar.getByRole('link')).toHaveText([...CONTACT_BAR_NAMES_EN]);
     const maxScroll = await page.evaluate(
       () => document.documentElement.scrollHeight - window.innerHeight,
     );

@@ -189,6 +189,16 @@ const COPY: Record<
   },
 };
 
+/** The name of the Contact page in the footer (Story PCAR-159). */
+const CONTACT_NAMES: Record<Locale, string> = {
+  en: 'Contact',
+  vi: 'Liên hệ',
+  ko: '문의하기',
+  zh: '联系我们',
+  ja: 'お問い合わせ',
+  fr: 'Nous contacter',
+};
+
 /** What the Privacy policy says of the visitors in Europe, and that the web has no account and no form (AC3). */
 const PRIVACY: Record<Locale, { europe: RegExp; noAccount: RegExp }> = {
   en: {
@@ -325,16 +335,17 @@ test.describe('the pages of the policies on the api the web reads', () => {
       const footer = page.getByRole('contentinfo');
 
       const links = footer.getByRole('navigation', { name: help, exact: true }).getByRole('link');
-      await expect(links).toHaveText([names['cancellation-policy']]);
-      await expect(links).toHaveAttribute('href', `/${locale}/cancellation-policy`);
+      await expect(links).toHaveText([names['cancellation-policy'], CONTACT_NAMES[locale]]);
+      await expect(links.first()).toHaveAttribute('href', `/${locale}/cancellation-policy`);
+      await expect(links.last()).toHaveAttribute('href', `/${locale}/contact`);
       for (const policy of ['privacy-policy', 'terms'] as const) {
         await expect(
           footer.getByRole('link', { name: names[policy], exact: true }),
         ).toHaveAttribute('href', `/${locale}/${policy}`);
       }
-      for (const policy of POLICIES) {
-        const response = await request.get(`/${locale}/${policy}`, { maxRedirects: 0 });
-        expect(response.status(), policy).toBe(200);
+      for (const path of [...POLICIES, 'contact']) {
+        const response = await request.get(`/${locale}/${path}`, { maxRedirects: 0 });
+        expect(response.status(), path).toBe(200);
       }
     });
 
