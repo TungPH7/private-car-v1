@@ -71,7 +71,7 @@ class InfoPageDraftsJdbcTest extends AbstractContainerBaseTest {
           "cash",
           List.of(
               "in cash, in VND or USD",
-              "tiền mặt, bằng VND hoặc USD",
+              "tiền mặt cho tài xế sau chuyến đi, bằng VND hoặc USD",
               "VND 또는 USD 현금",
               "越南盾或美元现金",
               "現金（VNDまたはUSD）",

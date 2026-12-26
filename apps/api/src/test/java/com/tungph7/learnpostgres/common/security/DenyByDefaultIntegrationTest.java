@@ -192,6 +192,7 @@ class DenyByDefaultIntegrationTest extends AbstractContainerBaseTest {
             "GET /api/v1/tours",
             "GET /api/v1/tours/{slug}",
             "GET /api/v1/hourly-packages",
+            "GET /api/v1/info-pages/{page}",
             "GET /api/v1/media/{key}.jpg",
             "POST /api/v1/auth/tokens",
             "POST /api/v1/auth/revocations",

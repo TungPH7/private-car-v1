@@ -51,7 +51,7 @@ Bạn cho chúng tôi biết đi đâu và lúc nào, chúng tôi báo một gi�
 
 Ở sân bay, tài xế đợi bạn ở sảnh đến với bảng ghi tên bạn, tới 60 phút sau khi máy bay hạ cánh. Ở khách sạn, tài xế đợi 30 phút.
 
-Bạn trả tài xế sau chuyến đi, bằng tiền mặt, bằng VND hoặc USD, không đặt cọc.$md$),
+Bạn trả tiền mặt cho tài xế sau chuyến đi, bằng VND hoặc USD, không đặt cọc.$md$),
 
 ('about', 'ko',
  '베트남 중부의 현지 기사',
@@ -209,7 +209,7 @@ Khi đón ở sân bay, để tài xế theo dõi chuyến bay của bạn.
 
 ### Cách trả tiền
 
-Bạn trả tài xế sau chuyến đi, bằng tiền mặt, bằng VND hoặc USD. Giá đã gồm xe, tài xế, xăng, phí cầu đường và bến bãi. Vé tham quan chưa gồm.
+Bạn trả tiền mặt cho tài xế sau chuyến đi, bằng VND hoặc USD. Giá đã gồm xe, tài xế, xăng, phí cầu đường và bến bãi. Vé tham quan chưa gồm.
 
 ### Đặt trước bao lâu
 
@@ -370,7 +370,7 @@ $md$ベトナム中部でドライバー付きの車を予約する方法：日�
 
 ### 人数と荷物
 
-大人と子どもの人数、大きなスーツケース、ゴルフバッグ、ベビーカーをお知らせください。合う車を手配します。
+大人と子どもの人数、大きなスーツケース、ゴルフバッグ、ベビーカーをお知らせください。最適な車を手配します。
 
 ### 便名
 
@@ -775,7 +775,7 @@ Ce site ne dépose aucun cookie lui-même. Si vous choisissez le thème clair ou
 
 ## La carte de notre page Contact
 
-La page Contact peut afficher une carte Google Maps. La carte ne se charge que lorsque vous la faites défiler à l'écran ou que vous la demandez. Lors de notre essai avec un navigateur vierge, elle n'a déposé aucun cookie. Quand elle se charge, Google reçoit votre adresse IP et peut lire les cookies de Google déjà présents dans votre navigateur.
+La page Contact peut afficher une carte Google Maps. La carte ne se charge que lorsque vous faites défiler la page jusqu'à elle ou que vous la demandez. Lors de notre essai avec un navigateur vierge, elle n'a déposé aucun cookie. Quand elle se charge, Google reçoit votre adresse IP et peut lire les cookies de Google déjà présents dans votre navigateur.
 
 ## Applis de messagerie et vos messages
 
@@ -828,7 +828,7 @@ Bạn đặt xe bằng tin nhắn, trên app chat bạn đang dùng. Chuyến đ
 
 Giá tính cho cả xe, không tính theo người, và hai bên chốt trước chuyến đi. Giá đã gồm xe, tài xế, xăng, phí cầu đường và bến bãi. Vé tham quan, ăn uống và hướng dẫn viên chưa gồm.
 
-Bạn trả tài xế sau chuyến đi, bằng tiền mặt, bằng VND hoặc USD, không đặt cọc.
+Bạn trả tiền mặt cho tài xế sau chuyến đi, bằng VND hoặc USD, không đặt cọc.
 
 ## Đổi và hủy chuyến
 
