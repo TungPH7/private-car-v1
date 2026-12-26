@@ -52,9 +52,7 @@ public class AuthConfig {
     return decoder;
   }
 
-  /**
-   * Authority là chính tên quyền trong {@code scope}, như {@code product:delete}, không tiền tố.
-   */
+  /** Authority là chính tên quyền trong {@code scope}, như {@code route:manage}, không tiền tố. */
   @Bean
   JwtAuthenticationConverter jwtAuthenticationConverter() {
     JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();

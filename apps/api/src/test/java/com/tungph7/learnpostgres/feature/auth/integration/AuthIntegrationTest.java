@@ -200,7 +200,7 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
             .subject(admin.getId().toString())
             .issuedAt(now)
             .expiresAt(now.plusSeconds(300))
-            .claim("scope", "product:delete")
+            .claim("scope", "route:manage")
             .build();
     String forged =
         new NimbusJwtEncoder(new ImmutableSecret<>(otherKey))
@@ -437,9 +437,10 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
         .andExpect(jsonPath("$.components.securitySchemes.accessToken.in").value("header"))
         .andExpect(
             jsonPath("$.components.securitySchemes.accessToken.name").value("X-Access-Token"))
-        .andExpect(jsonPath("$.paths['/api/products'].post.security[0].bearerAuth").exists())
-        .andExpect(jsonPath("$.paths['/api/products'].post.security[1].accessToken").exists())
-        .andExpect(jsonPath("$.paths['/api/products'].get.security").doesNotExist())
+        .andExpect(jsonPath("$.paths['/api/v1/admin/places'].post.security[0].bearerAuth").exists())
+        .andExpect(
+            jsonPath("$.paths['/api/v1/admin/places'].post.security[1].accessToken").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/routes'].get.security").doesNotExist())
         .andExpect(jsonPath("$.paths['/api/v1/users/me'].get.security[0].bearerAuth").exists())
         .andExpect(
             jsonPath("$.paths['/api/v1/users/me/password'].put.security[1].accessToken").exists())

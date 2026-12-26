@@ -44,8 +44,8 @@ import org.springframework.jdbc.support.JdbcUtils;
  * <p>Một instance cho một lần gọi: chỉ số cột lưu trong instance, tìm lại ở row đầu của mỗi kết quả
  * — không dùng chung một instance giữa các thread.
  *
- * <p>Viết cho repository của dashboard (F07); F08 dùng lại cho search và admin — vì vậy nằm ở
- * {@code common} (quy ước PS-003: dùng bởi từ 2 feature trở lên).
+ * <p>Nằm ở {@code common} vì hơn một feature dùng nó (quy ước PS-003): quyền của tài khoản, cài đặt
+ * site và theme dịp lễ.
  */
 public final class RecordRowMapper<T extends Record> implements RowMapper<T> {
 

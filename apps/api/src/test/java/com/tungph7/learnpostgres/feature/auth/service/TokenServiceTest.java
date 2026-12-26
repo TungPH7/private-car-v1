@@ -61,8 +61,8 @@ class TokenServiceTest {
     when(permissions.permissionsOf("ADMIN"))
         .thenReturn(
             List.of(
-                new Permission("product:create", "product", "POST", "/api/products"),
-                new Permission("product:delete", "product", "DELETE", "/api/products/{id}")));
+                new Permission("place:manage", "place", "PUT", "/api/v1/admin/places/{placeId}"),
+                new Permission("route:manage", "route", "PUT", "/api/v1/admin/routes/{routeId}")));
     UserAccount admin = AuthFixtures.user(USER_ID, "ADMIN", "$2a$10$hash");
 
     TokenResponse tokens = service.issue(admin);
@@ -71,7 +71,7 @@ class TokenServiceTest {
     assertThat(jwt.getSubject()).isEqualTo(USER_ID.toString());
     assertThat(jwt.getClaimAsString("userId")).isEqualTo(USER_ID.toString());
     assertThat(jwt.getClaimAsString("roleName")).isEqualTo("ADMIN");
-    assertThat(jwt.getClaimAsString("scope")).isEqualTo("product:create product:delete");
+    assertThat(jwt.getClaimAsString("scope")).isEqualTo("place:manage route:manage");
     assertThat(jwt.getClaimAsString("iss")).isEqualTo(AuthFixtures.ISSUER);
     assertThat(jwt.getIssuedAt()).isEqualTo(now);
     assertThat(jwt.getExpiresAt()).isEqualTo(now.plusSeconds(900));

@@ -80,12 +80,12 @@ class GlobalExceptionHandlerTest {
 
   @Test
   void handleBusiness_4xx_returns_status_from_exception() {
-    BusinessException ex = new NotFoundException(ErrorCode.PRODUCT_NOT_FOUND, "missing");
+    BusinessException ex = new NotFoundException(ErrorCode.RESOURCE_NOT_FOUND, "missing");
 
     ResponseEntity<ProblemDetail> resp = handler.handleBusiness(ex, request());
 
     assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-    assertThat(resp.getBody().getProperties()).containsEntry("code", "PRODUCT_NOT_FOUND");
+    assertThat(resp.getBody().getProperties()).containsEntry("code", "RESOURCE_NOT_FOUND");
   }
 
   @Test
@@ -220,7 +220,7 @@ class GlobalExceptionHandlerTest {
   @Test
   void handleOptimisticLock_returns_409() {
     ObjectOptimisticLockingFailureException ex =
-        new ObjectOptimisticLockingFailureException("Product", "abc");
+        new ObjectOptimisticLockingFailureException("Route", "abc");
 
     ResponseEntity<ProblemDetail> resp = handler.handleOptimisticLock(ex, request());
 
@@ -243,20 +243,6 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
-  void handleDataIntegrity_returns_409_with_slug_code_when_unique_slug() {
-    DataIntegrityViolationException ex =
-        new DataIntegrityViolationException(
-            "wrapper",
-            new RuntimeException(
-                "duplicate key value violates unique constraint products_slug_unique"));
-
-    ResponseEntity<ProblemDetail> resp = handler.handleDataIntegrity(ex, request());
-
-    assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-    assertThat(resp.getBody().getProperties()).containsEntry("code", "PRODUCT_SLUG_DUPLICATED");
-  }
-
-  @Test
   void handleDataIntegrity_returns_409_with_generic_code_when_other_constraint() {
     DataIntegrityViolationException ex =
         new DataIntegrityViolationException(
@@ -267,43 +253,6 @@ class GlobalExceptionHandlerTest {
     assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     assertThat(resp.getBody().getProperties()).containsEntry("code", "DATA_INTEGRITY_VIOLATION");
   }
-
-  /** Message nguyên văn của Postgres 17 (SQLSTATE 23503) khi xóa product còn order item. */
-  @Test
-  void handleDataIntegrity_maps_order_item_product_fk_to_409_with_order_message() {
-    DataIntegrityViolationException ex =
-        new DataIntegrityViolationException(
-            "wrapper",
-            new RuntimeException(
-                "ERROR: update or delete on table \"products\" violates foreign key constraint"
-                    + " \"order_items_product_id_fkey\" on table \"order_items\""));
-
-    ResponseEntity<ProblemDetail> resp = handler.handleDataIntegrity(ex, request());
-
-    assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-    assertThat(resp.getBody().getProperties()).containsEntry("code", "DATA_INTEGRITY_VIOLATION");
-    assertThat(resp.getBody().getDetail()).contains("đã có đơn hàng");
-  }
-
-  /** 2 dòng cùng product trong một đơn là lỗi của request → 400, không phải 409. */
-  @Test
-  void handleDataIntegrity_maps_duplicate_order_line_to_400_validation() {
-    DataIntegrityViolationException ex =
-        new DataIntegrityViolationException(
-            "wrapper",
-            new RuntimeException(
-                "ERROR: duplicate key value violates unique constraint"
-                    + " \"uq_order_items_order_product\""));
-
-    ResponseEntity<ProblemDetail> resp = handler.handleDataIntegrity(ex, request());
-
-    assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-    assertThat(resp.getBody().getProperties()).containsEntry("code", "VALIDATION_FAILED");
-  }
-
-  // ----------------------------------------------------------------
-  // F06 Payment — message nguyên văn của Postgres 17 qua pgjdbc ("ERROR: ...\n  Detail: ...")
-  // ----------------------------------------------------------------
 
   private ResponseEntity<ProblemDetail> dataIntegrity(String rootMessage) {
     return handler.handleDataIntegrity(
@@ -317,117 +266,25 @@ class GlobalExceptionHandlerTest {
     assertThat(resp.getBody().getProperties()).containsEntry("code", code.code());
   }
 
-  /** 2 lỗi do trigger {@code check_refund_against_payment} (V15) raise, SQLSTATE 23514. */
-  @Test
-  void handleDataIntegrity_maps_refund_trigger_errors_to_payment_codes() {
-    assertProblem(
-        dataIntegrity(
-            "ERROR: PAY_REFUND_EXCEEDS_PAYMENT: refunds 350.00 > payment amount 300.00"
-                + " (payment 01a10098-3a1f-79aa-aa07-cdf867932b11)\n"
-                + "  Where: PL/pgSQL function check_refund_against_payment() line 39 at RAISE"),
-        HttpStatus.CONFLICT,
-        ErrorCode.PAY_REFUND_EXCEEDS_PAYMENT);
-    assertProblem(
-        dataIntegrity(
-            "ERROR: PAY_INVALID_STATE: payment 01a10099-00a0-7e1b-a76b-9c27546dd3b8 is PENDING,"
-                + " only CAPTURED or PARTIALLY_REFUNDED can be refunded\n"
-                + "  Where: PL/pgSQL function check_refund_against_payment() line 25 at RAISE"),
-        HttpStatus.CONFLICT,
-        ErrorCode.PAY_INVALID_STATE);
-  }
-
-  @Test
-  void handleDataIntegrity_maps_payment_unique_constraints() {
-    assertProblem(
-        dataIntegrity(
-            "ERROR: duplicate key value violates unique constraint"
-                + " \"uq_payments_reference_gateway\"\n"
-                + "  Detail: Key (payment_reference, gateway)=(pi_it_dup, STRIPE) already exists."),
-        HttpStatus.CONFLICT,
-        ErrorCode.PAY_REFERENCE_TAKEN);
-    assertProblem(
-        dataIntegrity(
-            "ERROR: duplicate key value violates unique constraint"
-                + " \"payment_refunds_reference_unique\"\n"
-                + "  Detail: Key (refund_reference)=(re_msg_1) already exists."),
-        HttpStatus.CONFLICT,
-        ErrorCode.PAY_REFERENCE_TAKEN);
-    assertProblem(
-        dataIntegrity(
-            "ERROR: duplicate key value violates unique constraint"
-                + " \"uq_payments_order_non_failed\"\n"
-                + "  Detail: Key (order_id)=(01a10099-009c-77d9-9c3d-1cc744b8b5a3) already"
-                + " exists."),
-        HttpStatus.CONFLICT,
-        ErrorCode.PAY_ORDER_ALREADY_HAS_PAYMENT);
-  }
-
   /**
-   * Service đi qua ON CONFLICT nên không chạm tới — tới được là có đường ghi bỏ qua idempotency.
-   */
-  @Test
-  void handleDataIntegrity_maps_idempotency_key_duplicates_to_generic_409() {
-    for (String constraint :
-        List.of("payments_idempotency_key_unique", "payment_refunds_idempotency_key_unique")) {
-      ResponseEntity<ProblemDetail> resp =
-          dataIntegrity(
-              "ERROR: duplicate key value violates unique constraint \""
-                  + constraint
-                  + "\"\n"
-                  + "  Detail: Key (idempotency_key)=(MSG-1) already exists.");
-
-      assertProblem(resp, HttpStatus.CONFLICT, ErrorCode.DATA_INTEGRITY_VIOLATION);
-      assertThat(resp.getBody().getDetail()).contains("ON CONFLICT");
-    }
-  }
-
-  /** Payload gateway: parse được nhưng không phải object (CHECK), hoặc không parse được (22P02). */
-  @Test
-  void handleDataIntegrity_maps_bad_gateway_payload_to_400() {
-    for (String message :
-        List.of(
-            "ERROR: new row for relation \"payments\" violates check constraint"
-                + " \"ck_payments_gateway_response_object\"\n"
-                + "  Detail: Failing row contains (01a10099, MSG-PAY-1, [1, 2], PENDING).",
-            "ERROR: new row for relation \"payment_refunds\" violates check constraint"
-                + " \"ck_refunds_gateway_response_object\"\n"
-                + "  Detail: Failing row contains (01a10099, MSG-REF-3, \"{\\\"a\\\": 1}\").",
-            "ERROR: invalid input syntax for type json\n"
-                + "  Detail: Token \"oops\" is invalid.\n"
-                + "  Where: JSON data, line 1: {oops...")) {
-      assertProblem(dataIntegrity(message), HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED);
-    }
-  }
-
-  /**
-   * Chỉ dòng đầu được so khớp. Các dòng Detail / Where chép DỮ LIỆU của request; một payload hoặc
-   * lý do refund có chữ "unique slug" từng bị resolver catalog ({@code unique && slug}) nhận thành
-   * {@code PRODUCT_SLUG_DUPLICATED}.
+   * Chỉ dòng đầu được so khớp. Các dòng Detail / Where chép DỮ LIỆU của request: một giá trị có chữ
+   * của lỗi khác không được đổi mã lỗi.
    */
   @Test
   void handleDataIntegrity_ignores_request_data_after_first_line() {
     assertProblem(
         dataIntegrity(
-            "ERROR: invalid input syntax for type json\n"
-                + "  Detail: Token \"oops\" is invalid.\n"
-                + "  Where: JSON data, line 1: {\"note\": \"unique slug\" oops..."),
-        HttpStatus.BAD_REQUEST,
-        ErrorCode.VALIDATION_FAILED);
-    assertProblem(
-        dataIntegrity(
-            "ERROR: new row for relation \"payment_refunds\" violates check constraint"
-                + " \"ck_refunds_amount_positive\"\n"
-                + "  Detail: Failing row contains (01a10099, MSG-REF-4, null, 0.00, unique slug,"
-                + " null, PENDING)."),
+            "ERROR: new row for relation \"place_translations\" violates check constraint"
+                + " \"ck_place_translations_name_non_blank\"\n"
+                + "  Detail: Failing row contains (01a10099, unsupported Unicode escape"
+                + " sequence)."),
         HttpStatus.CONFLICT,
         ErrorCode.DATA_INTEGRITY_VIOLATION);
   }
 
   /**
    * Ký tự NUL trong request: JSON hợp lệ, Jackson đọc qua, nhưng PostgreSQL không lưu được. Hai
-   * message nguyên văn lấy từ app chạy trên DB dev (F06 bài 04): cột text ({@code failure_reason})
-   * và cột jsonb ({@code gateway_response}). Trước đó cả hai ra 409 {@code
-   * DATA_INTEGRITY_VIOLATION}.
+   * message nguyên văn của Postgres 17: cột text và cột jsonb.
    */
   @Test
   void handleDataIntegrity_maps_nul_character_to_400() {
@@ -445,15 +302,14 @@ class GlobalExceptionHandlerTest {
     }
   }
 
-  /** Draft IETF Idempotency-Key §2.7: key dùng lại cho payload khác → 422. */
   @Test
-  void handleBusiness_returns_422_for_reused_idempotency_key() {
+  void handleBusiness_returns_422_for_unprocessable_content() {
     BusinessException ex =
-        new UnprocessableContentException(ErrorCode.PAY_IDEMPOTENCY_KEY_REUSED, "key K1");
+        new UnprocessableContentException(ErrorCode.VALIDATION_FAILED, "unprocessable");
 
     ResponseEntity<ProblemDetail> resp = handler.handleBusiness(ex, request());
 
-    assertProblem(resp, HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.PAY_IDEMPOTENCY_KEY_REUSED);
+    assertProblem(resp, HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED);
   }
 
   /**

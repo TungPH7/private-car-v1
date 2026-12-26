@@ -52,14 +52,14 @@ public class ProblemDetailOpenApiCustomizer implements OpenApiCustomizer {
             "type",
             new StringSchema()
                 .format("uri")
-                .example("https://docs.example.com/errors/PRODUCT_NOT_FOUND"))
-        .addProperty("title", new StringSchema().example("Product not found"))
+                .example("https://docs.example.com/errors/RESOURCE_NOT_FOUND"))
+        .addProperty("title", new StringSchema().example("Resource not found"))
         .addProperty("status", new IntegerSchema().example(EXAMPLE_NOT_FOUND_STATUS))
-        .addProperty("detail", new StringSchema().example("Product with id '...' not found."))
+        .addProperty("detail", new StringSchema().example("Place with id '...' not found."))
         .addProperty(
             "instance",
-            new StringSchema().format("uri-reference").example("/api/products/0193c1f4-..."))
-        .addProperty("code", new StringSchema().example("PRODUCT_NOT_FOUND"))
+            new StringSchema().format("uri-reference").example("/api/v1/admin/places/0193c1f4-..."))
+        .addProperty("code", new StringSchema().example("RESOURCE_NOT_FOUND"))
         .addProperty("timestamp", new StringSchema().format("date-time"))
         .addProperty("correlationId", new StringSchema().format("uuid"))
         .addProperty(
