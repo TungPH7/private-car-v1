@@ -3,7 +3,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ThemeSwitcher } from '~/components/theme-switcher';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { ContactLink } from '~/features/site/components/contact-link';
+import { CurrentPageLink } from '~/features/site/components/current-page-link';
 import { Wordmark } from '~/features/site/components/wordmark';
+import { HELP_LINKS, LEGAL_LINKS } from '~/features/site/model/help-links';
 import { type PopularDayTrip } from '~/features/site/model/popular-day-trips';
 import { type PopularRoute } from '~/features/site/model/popular-routes';
 import { buildCopyrightNotice } from '~/features/site/model/site';
@@ -35,11 +37,11 @@ interface SiteFooterProps {
 /**
  * The footer of the web (USR-HOME01): the brand block [14], the chat buttons [15], the column "Popular routes" [16]
  * when a route shows in the language of the page (Epic PCAR-52, AC14, AC15), the column "Popular day trips" [31] when a
- * tour does (Epic PCAR-104, AC2, AC3), and a bottom row with the copyright line [19] and the theme switch [20]. The
- * other columns of links [17], [18] and the legal links [21] come with their own items. Each column has a place of its
- * own in the grid, empty without it, so no column ever moves when another one comes or goes. A server component with no
- * state: every value comes from the layout, which reads the site settings, the routes and the tours; the theme switch
- * and the chat buttons, which send the event of a contact (AC36), are its client islands.
+ * tour does (Epic PCAR-104, AC2, AC3), the column "Help" [18] (Epic PCAR-152, AC4), and a bottom row with the copyright
+ * line [19], the theme switch [20] and the legal links [21] (AC4). Each column has a place of its own in the grid, empty
+ * without it, so no column ever moves when another one comes or goes. A server component with no state: every value
+ * comes from the layout, which reads the site settings, the routes and the tours; the theme switch, the chat buttons,
+ * which send the event of a contact (AC36), and the links that mark the page in view are its client islands.
  */
 export function SiteFooter({
   brandName,
@@ -49,6 +51,7 @@ export function SiteFooter({
   year,
 }: SiteFooterProps) {
   const t = useTranslations('Footer');
+  const tPages = useTranslations('InfoPages.name');
   const activeLocale = useLocale();
   const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
 
@@ -89,22 +92,43 @@ export function SiteFooter({
             text: dayTrip.name,
           }))}
         />
+        {/* USR-HOME01.18: only the pages that exist. */}
+        <LinkColumn
+          className={styles.help}
+          label={t('help')}
+          links={HELP_LINKS.map(({ key, pathname }) => ({
+            pathname,
+            text: tPages(key),
+          }))}
+        />
       </div>
-      {/* USR-HOME01.19 and USR-HOME01.20: the copyright line, then the theme switch, at the two ends of the row. */}
+      {/* USR-HOME01.19, .20 and .21: the copyright line, the theme switch, then the legal links, across the row. */}
       <div className={styles.bottom}>
         <p className={styles.copyright}>{buildCopyrightNotice(brandName, year)}</p>
         <ThemeSwitcher />
+        <ul className={styles.legal}>
+          {LEGAL_LINKS.map(({ key, pathname }) => (
+            <li key={key}>
+              <CurrentPageLink pathname={pathname}>{tPages(key)}</CurrentPageLink>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );
 }
+
+type FooterLink =
+  | { readonly href: string; readonly text: string }
+  /** A link that marks the page in view (USR-HOME01.18): the path of its page, without the language prefix. */
+  | { readonly pathname: string; readonly text: string };
 
 interface LinkColumnProps {
   /** The class of the place of the column in the grid. */
   className: string | undefined;
   /** The name of the column, in the language of the page. */
   label: string;
-  links: readonly { readonly href: string; readonly text: string }[];
+  links: readonly FooterLink[];
 }
 
 /**
@@ -120,13 +144,18 @@ function LinkColumn({ className, label, links }: LinkColumnProps) {
         {label}
       </p>
       <ul className={styles.list}>
-        {links.map((link) => (
-          <li key={link.href}>
-            <a href={link.href}>
-              <span className={styles.linkText}>{link.text}</span>
-            </a>
-          </li>
-        ))}
+        {links.map((link) => {
+          const text = <span className={styles.linkText}>{link.text}</span>;
+          return 'pathname' in link ? (
+            <li key={link.pathname}>
+              <CurrentPageLink pathname={link.pathname}>{text}</CurrentPageLink>
+            </li>
+          ) : (
+            <li key={link.href}>
+              <a href={link.href}>{text}</a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
