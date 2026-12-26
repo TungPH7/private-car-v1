@@ -343,21 +343,41 @@ describe('<SiteFooter />', () => {
     expect(screen.queryByText('Popular day trips')).not.toBeInTheDocument();
   });
 
-  it.each<[Locale, string, string, [string, string]]>([
-    ['en', 'Help', 'Cancellation policy', ['Privacy policy', 'Terms']],
-    ['vi', 'Trợ giúp', 'Chính sách hủy', ['Chính sách quyền riêng tư', 'Điều khoản']],
-    ['ko', '도움말', '취소 정책', ['개인정보 처리방침', '이용약관']],
-    ['zh', '帮助', '取消政策', ['隐私政策', '服务条款']],
-    ['ja', 'ヘルプ', 'キャンセルポリシー', ['プライバシーポリシー', '利用規約']],
+  it.each<[Locale, string, string[], [string, string]]>([
+    [
+      'en',
+      'Help',
+      ['About us', 'How booking works', 'FAQ', 'Cancellation policy'],
+      ['Privacy policy', 'Terms'],
+    ],
+    [
+      'vi',
+      'Trợ giúp',
+      ['Giới thiệu', 'Cách đặt xe', 'Câu hỏi thường gặp', 'Chính sách hủy'],
+      ['Chính sách quyền riêng tư', 'Điều khoản'],
+    ],
+    [
+      'ko',
+      '도움말',
+      ['회사 소개', '예약 방법', '자주 묻는 질문', '취소 정책'],
+      ['개인정보 처리방침', '이용약관'],
+    ],
+    ['zh', '帮助', ['关于我们', '预订流程', '常见问题', '取消政策'], ['隐私政策', '服务条款']],
+    [
+      'ja',
+      'ヘルプ',
+      ['私たちについて', '予約の流れ', 'よくある質問', 'キャンセルポリシー'],
+      ['プライバシーポリシー', '利用規約'],
+    ],
     [
       'fr',
       'Aide',
-      'Politique d’annulation',
+      ['À propos', 'Comment réserver', 'FAQ', 'Politique d’annulation'],
       ['Politique de confidentialité', 'Conditions de service'],
     ],
   ])(
     'AC4 in %s, has the column "%s" with the pages that exist, and the legal links in the last row',
-    (locale, help, cancellation, legal) => {
+    (locale, help, pages, legal) => {
       renderWithProviders(
         <SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />,
         {
@@ -370,7 +390,10 @@ describe('<SiteFooter />', () => {
 
       expect(within(column).getByText(help)).toHaveAttribute('aria-hidden', 'true');
       expect(rowsOf(within(column).getAllByRole('link'))).toEqual([
-        [cancellation, `/${locale}/cancellation-policy`],
+        [pages[0], `/${locale}/about`],
+        [pages[1], `/${locale}/how-booking-works`],
+        [pages[2], `/${locale}/faq`],
+        [pages[3], `/${locale}/cancellation-policy`],
       ]);
       const lastRow = screen.getByText('© 2027 Lantern Drivers').parentElement as HTMLElement;
       expect(rowsOf(within(lastRow).getAllByRole('link'))).toEqual([

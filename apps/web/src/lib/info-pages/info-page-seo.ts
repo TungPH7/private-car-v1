@@ -1,5 +1,7 @@
 import { type Locale, localeSettings } from '~/config/i18n';
-import { type InfoPageCode, infoPageHref } from '~/lib/info-pages/info-page-schema';
+import { infoPageHref, type InfoPageName } from '~/lib/info-pages/info-page-schema';
+import { mediaUrl } from '~/lib/media/media-url';
+import { type ImageRef } from '~/lib/routes/route-schema';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { type WebPageLdInput } from '~/lib/seo/structured-data';
 
@@ -17,15 +19,17 @@ export interface InfoPageSeoLabels {
 
 /**
  * The WebPage of the JSON-LD of an information page in one language, with its breadcrumb Home → the page (SEO section of
- * the SPEC of Epic PCAR-152, "Kỹ thuật"; AC28).
+ * the SPEC of Epic PCAR-152, "Kỹ thuật"; AC28). About us is an AboutPage, with its photo when it has one.
  */
 export function infoPageWebPageLd(
   locale: Locale,
-  page: InfoPageCode,
+  page: InfoPageName,
   labels: InfoPageSeoLabels,
+  image: ImageRef | null = null,
 ): WebPageLdInput {
   const url = localizedUrl(locale, infoPageHref(page));
   return {
+    ...(page === 'about' ? { type: 'AboutPage' } : {}),
     url,
     name: labels.title,
     description: labels.description,
@@ -34,5 +38,8 @@ export function infoPageWebPageLd(
       { name: labels.home, url: localizedUrl(locale, '/') },
       { name: labels.name, url },
     ],
+    ...(image
+      ? { primaryImage: { url: mediaUrl(image.key), width: image.width, height: image.height } }
+      : {}),
   };
 }

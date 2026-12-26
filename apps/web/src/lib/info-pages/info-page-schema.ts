@@ -24,8 +24,11 @@ export type PolicyCode = (typeof policyCodes)[number];
 export const infoPageCodes = ['about', 'how-booking-works', ...policyCodes] as const;
 export type InfoPageCode = (typeof infoPageCodes)[number];
 
+/** The information pages by the name of their path: those of the api, and the FAQ, whose words are the web's own. */
+export type InfoPageName = InfoPageCode | 'faq';
+
 /** The logical href of an information page, the same in every language (Q12 of the SPEC). */
-export function infoPageHref(page: InfoPageCode): `/${InfoPageCode}` {
+export function infoPageHref(page: InfoPageName): `/${InfoPageName}` {
   return `/${page}`;
 }
 

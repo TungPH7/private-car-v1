@@ -33,4 +33,37 @@ describe('infoPageWebPageLd', () => {
       ],
     });
   });
+
+  it('AC28 is a WebPage for the FAQ, whose words are the web’s own', () => {
+    const page = infoPageWebPageLd('en', 'faq', {
+      title: 'Private driver FAQ: booking and prices',
+      description: 'Answers.',
+      home: 'Home',
+      name: 'FAQ',
+    });
+
+    expect(page.type).toBeUndefined();
+    expect(page.url).toBe('https://site.example.test/en/faq');
+    expect(page.breadcrumb?.at(-1)).toEqual({
+      name: 'FAQ',
+      url: 'https://site.example.test/en/faq',
+    });
+  });
+
+  it('AC28 is an AboutPage for About us, with its photo at its real size when it has one', () => {
+    const labels = { title: 'About', description: 'Meet.', home: 'Home', name: 'About us' };
+    const imageId = 'a'.repeat(32);
+
+    expect(infoPageWebPageLd('en', 'about', labels, null)).not.toHaveProperty('primaryImage');
+    expect(
+      infoPageWebPageLd('en', 'about', labels, { key: imageId, width: 1600, height: 1200 }),
+    ).toMatchObject({
+      type: 'AboutPage',
+      primaryImage: {
+        url: `https://site.example.test/media/${imageId}.jpg`,
+        width: 1600,
+        height: 1200,
+      },
+    });
+  });
 });

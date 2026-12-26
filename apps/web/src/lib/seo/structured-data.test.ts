@@ -173,6 +173,55 @@ describe('siteGraphLd', () => {
     for (const reference of references ?? []) expect(ids).toContain(reference);
   });
 
+  // Epic PCAR-152, About us (USR-INFO01 of the SEO section): AboutPage `about` the Organization, with its breadcrumb,
+  // and the photo of the page when it has one.
+  const ABOUT_EN = {
+    type: 'AboutPage' as const,
+    url: `${ORIGIN}/en/about`,
+    name: 'About our local drivers in Central Vietnam',
+    description: 'Meet the local drivers behind your private car.',
+    inLanguage: 'en',
+    breadcrumb: [
+      { name: 'Home', url: `${ORIGIN}/en` },
+      { name: 'About us', url: `${ORIGIN}/en/about` },
+    ],
+  };
+
+  test('AC28 gives About us an AboutPage about the Organization, with its breadcrumb and no image', () => {
+    const graph = siteGraphLd({ brandName: 'Lantern Drivers', webPage: ABOUT_EN });
+
+    expect(nodeOf(graph, 'AboutPage')).toEqual({
+      '@type': 'AboutPage',
+      '@id': `${ORIGIN}/en/about#webpage`,
+      url: `${ORIGIN}/en/about`,
+      name: ABOUT_EN.name,
+      description: ABOUT_EN.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      breadcrumb: { '@id': `${ORIGIN}/en/about#breadcrumb` },
+      about: { '@id': `${ORIGIN}/#organization` },
+    });
+    expect(nodeOf(graph, 'WebPage')).toBeUndefined();
+    expect(nodeOf(graph, 'ImageObject')).toBeUndefined();
+  });
+
+  test('AC28 points About us at its photo, an ImageObject with its real size', () => {
+    const primaryImage = { url: `${ORIGIN}/media/photo.jpg`, width: 1600, height: 1200 };
+    const graph = siteGraphLd({
+      brandName: 'Lantern Drivers',
+      webPage: { ...ABOUT_EN, primaryImage },
+    });
+
+    expect(nodeOf(graph, 'AboutPage')).toMatchObject({
+      primaryImageOfPage: { '@id': `${ORIGIN}/en/about#primaryimage` },
+    });
+    expect(nodeOf(graph, 'ImageObject')).toEqual({
+      '@type': 'ImageObject',
+      '@id': `${ORIGIN}/en/about#primaryimage`,
+      ...primaryImage,
+    });
+  });
+
   // Epic PCAR-52, the route page (USR-ROUT02 "Technical"): WebPage with mainEntity → Product, breadcrumb →
   // BreadcrumbList Home → Routes → the route, primaryImageOfPage → ImageObject; Product with one Offer per car with a
   // price, in VND only, and no availability, rating or review.

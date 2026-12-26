@@ -90,11 +90,17 @@
   "InfoPages": {
     "breadcrumb": "当前位置",
     "name": {
+      "about": "关于我们",
+      "how-booking-works": "预订流程",
+      "faq": "常见问题",
       "cancellation-policy": "取消政策",
       "privacy-policy": "隐私政策",
       "terms": "服务条款"
     },
     "metaTitle": {
+      "about": "越南中部当地司机介绍",
+      "how-booking-works": "越南中部带司机包车预订方法",
+      "faq": "包车常见问题：预订、价格与接机",
       "cancellation-policy": "带司机包车行程取消政策",
       "privacy-policy": "网站与聊天隐私政策",
       "terms": "带司机包车预订服务条款"
@@ -106,6 +112,56 @@
       "question": "对本政策有疑问？",
       "questionTerms": "对这些条款有疑问？",
       "contact": "联系我们"
+    },
+    "about": {
+      "photoAlt": "我们的司机与车辆",
+      "strength": {
+        "cars": {
+          "title": "4座和7座车",
+          "text": "适合情侣、家庭和小团体"
+        },
+        "price": {
+          "title": "按车计价",
+          "text": "出发前确定，不按人数计价"
+        },
+        "chat": {
+          "title": "聊天预订",
+          "text": "就用您常用的应用"
+        },
+        "arrivals": {
+          "title": "到达大厅接您",
+          "text": "司机举着写有您姓名的牌子"
+        }
+      },
+      "driveTitle": "我们的服务地区",
+      "driveText": "机场接送、城市间线路和一日游，覆盖五个地区。",
+      "place": {
+        "daNang": "岘港",
+        "hoiAn": "会安",
+        "hue": "顺化",
+        "quangTri": "广治",
+        "quangBinh": "广平"
+      },
+      "ctaTitle": "和我们一起规划行程",
+      "ctaText": "告诉我们日期、上车地点和乘客人数。"
+    },
+    "how": {
+      "ctaTitle": "从一条消息开始",
+      "ctaText": "选择您常用的应用，我们会回复整辆车的价格。"
+    },
+    "faq": {
+      "metaDescription": "解答越南中部带司机包车的常见问题：如何预订、按车计价包含哪些费用、机场接机，以及行程的更改与取消。还有疑问？欢迎随时给我们发消息，我们会为您解答。",
+      "title": "带司机包车问答",
+      "lead": "关于预订越南中部带司机包车的简短解答：价格、机场接机和出行当天。",
+      "groups": "问题分类",
+      "group": {
+        "booking": "预订",
+        "prices": "价格与付款",
+        "airport": "机场接机",
+        "changes": "取消与更改"
+      },
+      "askTitle": "还有问题？",
+      "askText": "用您常用的应用问我们。由真人回复，不是机器人。"
     }
   },
   "RouteContents": {

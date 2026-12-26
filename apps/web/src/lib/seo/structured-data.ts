@@ -1,4 +1,5 @@
 import {
+  type AboutPage,
   type BreadcrumbList,
   type CollectionPage,
   type Graph,
@@ -61,10 +62,11 @@ export interface ProductLdInput {
 /** The WebPage of an indexed page: its canonical URL, its title without the brand, its meta description. */
 export interface WebPageLdInput {
   /**
-   * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01). Only
-   * the WebPage of the home page is `about` the Organization (USR-HOME01 of PCAR-8).
+   * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01);
+   * `AboutPage` for About us (USR-INFO01 of PCAR-152). Only the WebPage of the home page (USR-HOME01 of PCAR-8) and the
+   * AboutPage are `about` the Organization.
    */
-  type?: 'WebPage' | 'CollectionPage';
+  type?: 'WebPage' | 'CollectionPage' | 'AboutPage';
   /** The breadcrumb of the page, its own step last: a BreadcrumbList in the graph, which the page points at. */
   breadcrumb?: readonly BreadcrumbLdItem[];
   /** The absolute canonical URL of the page, such as `https://…/en`. */
@@ -149,6 +151,8 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
  *  - or a WebPage whose `mainEntity` is a Product, as a route page (USR-ROUT02 "Technical"), with its
  *    `primaryImageOfPage` when it has a cover;
  *  - or a WebPage with its breadcrumb alone, as a policy (USR-INFO05 of PCAR-152);
+ *  - or an AboutPage `about` the Organization, with its breadcrumb, and its `primaryImageOfPage` when it has a photo
+ *    (USR-INFO01 of PCAR-152);
  *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
  */
 function pageLd(
@@ -156,7 +160,7 @@ function pageLd(
   webSiteId: string,
   organizationId: string,
   brandName: string,
-): (WebPage | CollectionPage | BreadcrumbList | PixelImageObject | Product)[] {
+): (WebPage | CollectionPage | AboutPage | BreadcrumbList | PixelImageObject | Product)[] {
   const breadcrumbId = `${webPage.url}#breadcrumb`;
   const productId = `${webPage.url}#product`;
   const imageId = `${webPage.url}#primaryimage`;
@@ -172,14 +176,21 @@ function pageLd(
     ...(product ? { mainEntity: { '@id': productId } } : {}),
     ...(primaryImage ? { primaryImageOfPage: { '@id': imageId } } : {}),
   };
-  const page: WebPage | CollectionPage =
-    webPage.type === 'CollectionPage'
-      ? { '@type': 'CollectionPage', ...common }
-      : {
+  const about = { about: { '@id': organizationId } };
+  const pageOfType = (): WebPage | CollectionPage | AboutPage => {
+    switch (webPage.type) {
+      case 'CollectionPage':
+        return { '@type': 'CollectionPage', ...common };
+      case 'AboutPage':
+        return { '@type': 'AboutPage', ...common, ...about };
+      default:
+        return {
           '@type': 'WebPage',
           ...common,
-          ...(product || webPage.breadcrumb ? {} : { about: { '@id': organizationId } }),
+          ...(product || webPage.breadcrumb ? {} : about),
         };
+    }
+  };
 
   const breadcrumb: BreadcrumbList[] = webPage.breadcrumb
     ? [
@@ -209,7 +220,7 @@ function pageLd(
         }),
       ]
     : [];
-  return [page, ...breadcrumb, ...image, ...products];
+  return [pageOfType(), ...breadcrumb, ...image, ...products];
 }
 
 /**

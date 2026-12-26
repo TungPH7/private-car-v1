@@ -2,8 +2,9 @@ import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { defaultLocale, type Locale, locales } from '~/config/i18n';
+import { getFaq } from '~/lib/info-pages/get-faq';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
-import { infoPageHref, policyCodes } from '~/lib/info-pages/info-page-schema';
+import { infoPageCodes, infoPageHref, type InfoPageName } from '~/lib/info-pages/info-page-schema';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import { type RouteListResponse } from '~/lib/routes/route-schema';
 import {
@@ -92,22 +93,28 @@ async function hasHourlyPackages(): Promise<boolean> {
 }
 
 /**
- * The three policies in each language the admin has a text in (AC5, AC28 of Epic PCAR-152), one `<url>` per version, or
- * an error while the web has never read one of them (NFR4), as for the routes. The answer of the api lists the languages
- * of the page whatever the language asked for, so one read per page is enough.
+ * The information pages in each language the admin has a text in, and the FAQ in each language with a question that shows
+ * (AC5, AC9, AC28 of Epic PCAR-152), one `<url>` per version, or an error while the web has never read one of them
+ * (NFR4), as for the routes. The answer of the api lists the languages of the page whatever the language asked for, so
+ * one read per page is enough.
  */
-async function policyEntries(): Promise<SitemapEntry[]> {
-  const pages = await Promise.all(
-    policyCodes.map(async (page) => {
+async function infoPageEntries(): Promise<SitemapEntry[]> {
+  const versionsOf = (page: InfoPageName, languages: readonly Locale[]) => {
+    const href = infoPageHref(page);
+    return entriesOf(
+      Object.fromEntries(languages.map((locale) => [locale, localizedUrl(locale, href)])),
+    );
+  };
+  const [faq, ...pages] = await Promise.all([
+    getFaq(defaultLocale),
+    ...infoPageCodes.map(async (page) => {
       const content = await getInfoPage(page, defaultLocale);
       if (!content) throw new Error(`Sitemap: the web has never read the page ${page}`);
-      const href = infoPageHref(page);
-      return entriesOf(
-        Object.fromEntries(content.locales.map((locale) => [locale, localizedUrl(locale, href)])),
-      );
+      return versionsOf(page, content.locales);
     }),
-  );
-  return pages.flat();
+  ]);
+  if (!faq) throw new Error('Sitemap: the web has never read the FAQ');
+  return [...pages.flat(), ...versionsOf('faq', faq.locales)];
 }
 
 /** What the sitemap reads of a route or of a day trip in one language: its id, and its current slug there. */
@@ -162,7 +169,8 @@ function listAndPageEntriesOf(
  *  - The list of day trips in each language with a visible tour, and the page of each tour in each language with a
  *    published translation, in the same way (AC2, AC9 of Epic PCAR-104).
  *  - The hourly car hire in each of the six languages, like the home page, while the admin has a package (AC9, AC11).
- *  - Each policy in each language with a text, with an `xhtml:link` to those versions only (AC5, AC28 of PCAR-152).
+ *  - Each information page in each language with a text, and the FAQ in each language with a question that shows, with an
+ *    `xhtml:link` to those versions only (AC5, AC9, AC28 of PCAR-152).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -172,17 +180,17 @@ function listAndPageEntriesOf(
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const [routeLists, tourLists, hourlyCarHire, policies] = await Promise.all([
+  const [routeLists, tourLists, hourlyCarHire, infoPages] = await Promise.all([
     routeListsOf(),
     tourListsOf(),
     hasHourlyPackages(),
-    policyEntries(),
+    infoPageEntries(),
   ]);
   return [
     ...everyLanguageEntriesOf(HOME_HREF),
     ...listAndPageEntriesOf(ROUTES_HREF, (locale) => routeLists[locale].routes),
     ...listAndPageEntriesOf(DAY_TRIPS_HREF, (locale) => tourLists[locale].tours),
     ...(hourlyCarHire ? everyLanguageEntriesOf(HOURLY_CAR_HIRE_HREF) : []),
-    ...policies,
+    ...infoPages,
   ];
 }
