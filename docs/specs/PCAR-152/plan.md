@@ -19,7 +19,7 @@ Số liệu và kết quả thử trong plan này là của ngày 2026-12-26.
 | Chỗ | Trước | Plan | Vì sao |
 |---|---|---|---|
 | SPEC, Tech Stack và Project Structure | Migration từ V24 | Migration từ **V25** | V24 là `V24__drop_sample_modules.sql` của PCAR-153, đã vào `develop` |
-| SPEC, AC14: LINE nhận tin soạn sẵn | Ở mọi thiết bị | Chỉ trên điện thoại và máy tính bảng; trên máy tính mở trang thêm bạn của LINE (câu Q1) | Link có tin soạn sẵn của LINE không chạy trên máy tính |
+| SPEC, AC14: LINE nhận tin soạn sẵn | Ở mọi thiết bị | Chỉ trên điện thoại và máy tính bảng; trên máy tính, nút LINE mở trang tài khoản có mã QR để khách quét bằng điện thoại, không kèm tin. Bạn đồng ý ngày 2026-12-26; ba ghi vào AC14 | Link có tin soạn sẵn của LINE không chạy trên máy tính |
 | `design.md`, USR-INFO02.7 | Tạo khung bản đồ khi khách đã cuộn và khung trong tầm nhìn | Thêm: khi trang đã đứng yên 200 ms | Tạo khung giữa lúc cuộn thì có lần giật (mục Measuring speed and smoothness) |
 | `design.md`, ADM-SET03.2, gợi ý của KakaoTalk | "ID của Kênh KakaoTalk." | "ID của Kênh KakaoTalk: phần sau pf.kakao.com/, thường bắt đầu bằng _." | ID tìm kiếm như `@ten` mở ra một trang trống |
 
@@ -97,7 +97,7 @@ Chỉ `contact-links.ts` của web và bản chép của nó trong admin ("Thử
 
 Kết quả kiểm với tài liệu và với chính các link đó:
 
-- **LINE:** [tài liệu của LINE](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/) xác nhận mẫu `oaMessage` cho LINE Official Account, và ghi rằng LINE trên máy tính không nhận các link này. Mở thử từ máy tính, link `oaMessage` về trang chủ line.me, còn link `ti/p` mở trang của tài khoản có mã QR để quét. Vì vậy HTML luôn mang link `oaMessage`; khi khách bấm trên máy tính, web đổi sang link `ti/p`. iPad tự nhận là máy Mac, nên web nhận ra nó qua số điểm chạm của màn hình.
+- **LINE:** [tài liệu của LINE](https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme/) xác nhận mẫu `oaMessage` cho LINE Official Account, và ghi rằng LINE trên máy tính không nhận các link này. Mở thử từ máy tính, link `oaMessage` về trang chủ line.me, còn link `ti/p` mở trang của tài khoản có mã QR để quét. Vì vậy (bạn đồng ý ngày 2026-12-26) HTML luôn mang link `oaMessage`; khi khách bấm trên máy tính, web đổi sang link `ti/p`. iPad tự nhận là máy Mac, nên web nhận ra nó qua số điểm chạm của màn hình.
 - **KakaoTalk:** ID đúng là phần sau `pf.kakao.com/`. Mẫu `/chat` mở đúng Kênh; ID kiểu tìm kiếm trả một trang trống.
 - **Zalo:** zalo.me trả trang mở app cho cả số bắt đầu bằng `0` lẫn `84`, và chuyển nguyên số đã gõ vào app, nên không tự đổi dạng. Link của web đổi `84` ở đầu thành `0`, là dạng hue-car-tours ghi đã chạy; mã nước khác giữ nguyên. Tôi không thử với số của người thật. Bạn bấm "Thử mở" với số Zalo thật trước ngày ra mắt.
 - **Tin nhắn:** Story 5 thay `{brand}`, thêm dòng tuyến hay tour, rồi `encodeURIComponent`. Chữ của các dòng đó dùng lại chuỗi có sẵn: `MessageBar.message.from`, `.to`, `MessageBar.summary.request`; `TripBooking.message.tour`, `TripBooking.summary.tourRequest`. Tour không có tên tiếng Anh thì không có dòng tóm tắt.
@@ -480,4 +480,4 @@ Story 7 chờ Story 3, để E2E có trang web mà xem. Story 8 chờ Story 4 v�
 
 ## Open Questions
 
-Q1. AC14 đòi LINE nhận tin soạn sẵn, nhưng LINE chỉ nhận trên điện thoại và máy tính bảng. Trên máy tính, link đó đưa khách về trang chủ của LINE. Đề xuất: trên máy tính, nút LINE mở trang tài khoản của bạn, có mã QR để khách quét bằng điện thoại, không kèm tin; điện thoại giữ đúng AC14. Bạn đồng ý thì ba thêm một câu vào AC14, và plan không đổi.
+Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt câu Q1 (nút LINE trên máy tính) theo đó. Quyết định nằm ở mục "Link của từng app" và bảng "Chỗ plan khác chữ của SPEC hay `design.md`".
