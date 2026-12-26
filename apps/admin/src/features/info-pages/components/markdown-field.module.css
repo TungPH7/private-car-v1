@@ -1,0 +1,137 @@
+/* The field of the short Markdown (ADM-INFO02.5): the toolbar and the text in one frame, or the text as the web draws
+   it. The label, the hint, the error, the textarea and the segmented control are those of components.css. Colours and
+   sizes come from tokens.css. */
+
+.editor {
+  border-radius: var(--r-field);
+  background: var(--input-bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* The frame takes the ring of the .textarea inside it. */
+.editor:has(.area:focus) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accent-soft);
+}
+
+.editor:has(.area[aria-invalid='true']) {
+  box-shadow: inset 0 0 0 1.5px var(--bad);
+}
+
+.editor:has(.area[aria-invalid='true']:focus) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--bad),
+    0 0 0 4px var(--bad-soft);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.tools {
+  display: flex;
+  gap: 2px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tool:not([aria-disabled='true']):hover {
+  background: var(--card-2);
+}
+
+.tool[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The bold letter and the lists are another kind of format than the headings: a thin line between the two. */
+.tool:nth-child(3) {
+  position: relative;
+  margin-left: 11px;
+}
+
+.tool:nth-child(3)::before {
+  content: '';
+  position: absolute;
+  inset-block: 7px;
+  left: -7px;
+  width: 1px;
+  background: var(--line-2);
+}
+
+.toolIcon {
+  width: 17px;
+  height: 17px;
+}
+
+/* In the frame of the field: no frame, no ring and no colour of its own. */
+.area {
+  min-height: 300px;
+  border-radius: 0 0 var(--r-field) var(--r-field);
+  background: transparent;
+  line-height: 1.55;
+}
+
+.area,
+.area:focus,
+.area[aria-invalid='true'],
+.area[aria-invalid='true']:focus {
+  box-shadow: none;
+}
+
+.area[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tools {
+    justify-content: space-between;
+  }
+
+  .tool {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tool:nth-child(3) {
+    margin-left: 0;
+  }
+
+  .tool:nth-child(3)::before {
+    left: 0;
+  }
+
+  .modes > :global(.seg__option) {
+    flex: 1;
+    height: 44px;
+  }
+
+  .area {
+    min-height: 260px;
+  }
+}
