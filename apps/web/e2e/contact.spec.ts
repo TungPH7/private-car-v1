@@ -219,7 +219,13 @@ test.describe('the Contact page on the seed @local', () => {
     await code.scrollIntoViewIfNeeded();
     await expect(code).toBeVisible();
     await expect
-      .poll(() => code.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth))
+      .poll(
+        () => code.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth),
+        {
+          // The dev server makes each size of an image on its first request.
+          timeout: 30_000,
+        },
+      )
       .toBeGreaterThan(0);
     // Not cut: its box has the shape of the image.
     const { box, image } = await code.evaluate((element: HTMLImageElement) => ({
