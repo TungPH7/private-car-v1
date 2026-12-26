@@ -177,7 +177,6 @@ class AuthIntegrationTest extends AbstractContainerBaseTest {
 
   @Test
   void a_password_change_needs_a_token() throws Exception {
-    // Matcher /api/** còn mở: đặt matcher của tài khoản sau nó thì đây không còn là 401.
     mockMvc
         .perform(
             put("/api/v1/users/me/password")

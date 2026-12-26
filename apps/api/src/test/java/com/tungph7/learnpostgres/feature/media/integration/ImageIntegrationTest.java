@@ -498,7 +498,7 @@ class ImageIntegrationTest extends AbstractContainerBaseTest {
 
   /**
    * Mọi method của path tải lên và của path dưới nó ({@code /**} của matcher image:upload). Chỉ
-   * POST của path gốc có handler: các ca còn lại không có bộ lọc thì rơi vào {@code /api/**} mở.
+   * POST của path gốc có handler.
    */
   static Stream<Arguments> everyMethodOfTheUploadPaths() {
     return Stream.of(UPLOAD, UPLOAD + "/", UPLOAD + "/x")
