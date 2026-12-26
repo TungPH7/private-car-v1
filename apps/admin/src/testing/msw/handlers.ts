@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw';
 
 import {
+  ABOUT_PAGE,
+  ADMIN_INFO_PAGES,
   ADMIN_PLACES,
   ADMIN_PROFILE,
   ADMIN_ROUTES,
@@ -14,12 +16,14 @@ import {
   HAI_VAN_PASS,
   HAI_VAN_PASS_ID,
   apiTokenPair,
+  CANCELLATION_PAGE,
   EXCHANGE_RATE,
   HOLIDAY_THEMES,
   holidayThemeSelection,
   HOURLY_PACKAGES,
   savedExchangeRate,
   savedHourlyPackages,
+  savedInfoPage,
   savedPlace,
   savedRoute,
   SITE_SETTINGS,
@@ -83,6 +87,13 @@ export const handlers = [
   http.put('*/v1/admin/hourly-packages', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedHourlyPackages>[0];
     return HttpResponse.json(savedHourlyPackages(body));
+  }),
+  http.get('*/v1/admin/info-pages', () => HttpResponse.json(ADMIN_INFO_PAGES)),
+  http.get('*/v1/admin/info-pages/about', () => HttpResponse.json(ABOUT_PAGE)),
+  http.get('*/v1/admin/info-pages/cancellation-policy', () => HttpResponse.json(CANCELLATION_PAGE)),
+  http.put('*/v1/admin/info-pages/:page', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedInfoPage>[1];
+    return HttpResponse.json(savedInfoPage(String(params['page']), body));
   }),
   http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
   http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),

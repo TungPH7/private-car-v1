@@ -30,7 +30,7 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
     id: 'content',
     labelKey: 'shell.groups.content',
     // ADM-ROUT01.1: Routes first, Places right under it (AC38 of PCAR-52), then Day trips and Hourly car hire (AC14 and
-    // AC19 of PCAR-104).
+    // AC19 of PCAR-104), then Information pages (AC18 of PCAR-152).
     items: [
       {
         id: 'routes',
@@ -59,6 +59,13 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
         labelKey: 'nav.hourlyCarHire',
         icon: 'clock',
         module: 'hourly-hire',
+      },
+      {
+        id: 'info-pages',
+        to: paths.infoPages.getHref(),
+        labelKey: 'nav.infoPages',
+        icon: 'fileText',
+        module: 'info-page',
       },
     ],
   },

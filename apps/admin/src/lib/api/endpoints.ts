@@ -41,6 +41,11 @@ export const API_ENDPOINTS = {
   adminImages: '/v1/admin/images',
   /** GET, PUT: the USD exchange rate of the web; needs exchange-rate:manage (API Contract "Tỷ giá"). */
   adminExchangeRate: '/v1/admin/exchange-rate',
+  /**
+   * GET: the five information pages with their languages and their last save, and the number of questions of the FAQ.
+   * Needs info-page:manage (API Contract "Trang thông tin của admin").
+   */
+  adminInfoPages: '/v1/admin/info-pages',
 } as const;
 
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */
@@ -56,6 +61,11 @@ export function adminTourPath(tourId: string): string {
 /** GET: one place of the admin; PUT: saves it, with the version the form read; DELETE: deletes it. Needs place:manage. */
 export function adminPlacePath(placeId: string): string {
   return `${API_ENDPOINTS.adminPlaces}/${encodeURIComponent(placeId)}`;
+}
+
+/** GET: one information page with its texts in the 6 languages; PUT: saves it, with the version the form read. Needs info-page:manage. */
+export function adminInfoPagePath(page: string): string {
+  return `${API_ENDPOINTS.adminInfoPages}/${encodeURIComponent(page)}`;
 }
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

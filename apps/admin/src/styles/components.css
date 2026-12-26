@@ -732,6 +732,14 @@
       width: 40px;
       height: 40px;
     }
+
+    /* A round of 40px with a target of 44px (NFR17 of PCAR-152). */
+    .icon-btn:not(.icon-btn--sm)::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+    }
   }
 
   /* ---------- Switch .switch (ADM-SET01.7): a button with role="switch", 46 × 28px, knob 24px ---------- */
@@ -1142,6 +1150,7 @@
 
     .page-head__action > .btn {
       width: 100%;
+      height: 44px;
     }
   }
 
@@ -1640,6 +1649,66 @@
     display: none;
   }
 
+  /* On a phone a tab is 44px tall, and the six of them fit a screen of 390px without scrolling (ADM-INFO02.2). */
+  @media (max-width: 760px) {
+    .tabs__tab {
+      gap: 4px;
+      height: 44px;
+      padding: 0 8px;
+    }
+  }
+
+  /* ---------- Page tabs .page-tabs (ADM-INFO01.2 of PCAR-152): links to the pages of one item of the sidebar, the one in
+     view underlined in accent ---------- */
+  .page-tabs {
+    display: flex;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--line-2);
+    scrollbar-width: none;
+  }
+
+  .page-tabs__tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--ink-2);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .page-tabs__tab:hover {
+    color: var(--ink);
+  }
+
+  .page-tabs__tab[aria-current='page'] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  /* The row scrolls when it does not fit, so an outside ring would be cut. */
+  .page-tabs__tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .page-tabs__count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--card-3);
+    color: var(--ink-2);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* ---------- Image upload .upload (ADM-ROUT02.14, ADM-ROUT04.8): a 160 × 120 preview, its buttons, its limits ---------- */
   .upload {
     display: grid;
@@ -1953,6 +2022,10 @@
       gap: 10px;
       padding: 10px 10px 10px 14px;
       border-radius: 22px;
+    }
+
+    .save-bar > .btn {
+      height: 44px;
     }
 
     /* The bar may take two lines here. */
