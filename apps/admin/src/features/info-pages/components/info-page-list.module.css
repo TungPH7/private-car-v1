@@ -1,0 +1,155 @@
+/* The list of the Information pages page (ADM-INFO01.3–.5). The card, the buttons, the alert and the skeleton are those
+   of components.css; this module lays the table out. Colours and sizes come from tokens.css. */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px 12px 0;
+  vertical-align: middle;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.table thead th {
+  padding-block: 8px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.name,
+.otherName {
+  display: block;
+}
+
+.name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.otherName {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.path {
+  color: var(--ink-2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 24px and up to three letters, as a .pill, with the code in place of its dot. */
+.mark {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.markComplete {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.markMissing {
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+
+.updated {
+  color: var(--ink-2);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.updatedLabel {
+  display: none;
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.note a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Below 761px each page is a stacked block: name, path, languages, last edit, then Edit as wide as the card. The heads
+   of the columns stay for a screen reader. */
+@media (max-width: 760px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table :is(td, tbody th) {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px 0;
+  }
+
+  .table tbody :is(th, td) {
+    padding: 0;
+    text-align: left;
+  }
+
+  .updatedLabel {
+    display: inline;
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .action > :global(.btn) {
+    width: 100%;
+    height: 44px;
+    margin-top: 4px;
+  }
+}
