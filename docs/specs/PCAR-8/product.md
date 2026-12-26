@@ -233,7 +233,8 @@ Các phần cắt khỏi Epic PCAR-154 (đội xe và tài xế):
 | Đánh giá riêng của từng tài xế (F06, F07) | Chưa có đánh giá thật trên web để gắn với tài xế | Ở Epic Đánh giá Google, khi đánh giá thật có nhắc tên tài xế |
 | Thêm loại xe mới, như xe 16 chỗ (F06) | Bảng loại xe đã sẵn, nhưng web và form giá trên admin đang cố định hai loại | Khi bạn có xe loại đó và muốn hiện giá |
 | Khối tài xế trên trang chủ (F02, F06) | Các khối của trang chủ thuộc Epic Trang chủ | Ở Epic Trang chủ, khi đã có tài xế thật |
-| Sửa tên loại xe và số khách tối đa trên admin (F06) | Trang tuyến, tour, thuê theo giờ và tin nhắn dùng cùng tên và số cố định này | Khi thêm loại xe mới, hay khi số khách của một loại xe thay đổi |
+| Sửa tên loại xe và số khách tối đa trên admin (F06) | Trang tuyến, tour, thuê theo giờ, JSON-LD và tin nhắn dùng cùng tên và số cố định này; sửa riêng ở trang Đội xe thì các trang nói khác nhau | Khi thêm loại xe mới, hay khi số khách của một loại xe thay đổi |
+| Nút "Xóa hẳn" tài xế, có hỏi lại (F06) | Tắt tài xế là đủ khi họ nghỉ; khi họ rút lại đồng ý, bạn gỡ ảnh, xóa lời giới thiệu và đổi tên gọi được trên form | Khi có tài xế yêu cầu xóa dữ liệu của mình |
 
 Các điểm Epic sau tự quyết, không cần quyết ở cổng ① này: hiện giá bằng USD bên cạnh VND không; khách gửi số hiệu chuyến bay ở đâu; ghế trẻ em; cách đặt cọc.
 

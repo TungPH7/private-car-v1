@@ -35,9 +35,11 @@ Tài liệu của Epic:
 | ADM-FLT03 | Đội xe, tab Tài xế |
 | ADM-FLT04 | Thêm hoặc sửa tài xế |
 
-**Ngoài Epic này:** mục Scope "Out" của Epic. Các phần đó, cùng phần cắt ở câu Q4, có lý do và điều kiện để làm ở mục "Để sau MVP" của [product.md](../PCAR-8/product.md).
+**Ngoài Epic này:** mục Scope "Out" của Epic. Các phần đó, cùng hai phần cắt khi trả lời câu Q4 và Q5, có lý do và điều kiện để làm ở mục "Để sau MVP" của [product.md](../PCAR-8/product.md).
 
 ### Quyết định chung
+
+Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1–Q5 theo đó. Mã câu hỏi ghi cạnh quyết định của nó.
 
 - **Bản vẽ là chuẩn về bố cục, SPEC là chuẩn về nội dung và hành vi.** Chữ cam trong ngoặc vuông của bản vẽ là chỗ chờ nội dung. Các chỗ khác bản vẽ nằm ở bảng bên dưới.
 - **Dùng lại nền đang có,** không thêm hạ tầng: `app.vehicle_types`, API ảnh và nơi lưu ảnh của PCAR-52, bảng bản dịch theo ADR-0005, form và danh sách có thứ tự của admin, và cách làm mới web sau mỗi lần lưu.
@@ -45,6 +47,7 @@ Tài liệu của Epic:
 - **Chữ cố định** nằm trong file ngôn ngữ của web, dịch sẵn 6 ngôn ngữ: tiêu đề và câu dẫn của hai trang, tên loại xe, tên tiện nghi, 5 nơi sống (Đà Nẵng, Hội An, Huế, Quảng Trị, Quảng Bình).
 - **Chữ bạn viết trên admin** có một bản mỗi ngôn ngữ: mẫu xe, câu nổi bật và lời giới thiệu của tài xế. Bản tiếng Anh bắt buộc. Ngôn ngữ nào thiếu thì web hiện bản tiếng Anh, có `lang="en"`; loại xe hay tài xế đó không bị ẩn.
 - **Phần chưa có thì không hiện:** không ô trống, không ảnh vỡ. Riêng chỗ ảnh xe thì hiện dải màu `ld-photo`, như trang tuyến.
+- **Đường dẫn** (Q2): trang Đội xe là `/cars` và có link sang trang Tài xế, một trang riêng ở `/drivers`. Hai đường dẫn giữ nguyên ở 6 ngôn ngữ, như `/routes`; seo xác nhận trong mục SEO.
 - **Khi api lỗi,** hai trang giữ dữ liệu cuối cùng web lấy được, như PCAR-152.
 - **Bản dịch:** AI dịch ko, zh, ja, fr của chữ cố định từ bản en. Bạn xem trên Development; không PR nào chờ duyệt bản dịch.
 
@@ -53,7 +56,7 @@ Tài liệu của Epic:
 - ảnh chân dung của tài xế đã tắt hay đã gỡ còn mở được bằng link cũ trong bao lâu. Ảnh của tuyến được giữ 30 ngày và cache lâu; ảnh người thật cần ngắn hơn;
 - tên các `lead_location` mới; và ngưỡng Lighthouse của trang Đội xe, không nới quá ngưỡng đang có của trang tuyến.
 
-**Việc để seo chốt trong mục SEO:** đường dẫn (câu Q2), chữ của hai mục ở menu và footer, H1 và câu dẫn của hai trang.
+**Việc để seo chốt trong mục SEO:** xác nhận hai đường dẫn (Q2), chữ của hai mục ở menu và footer, H1 và câu dẫn của hai trang.
 
 **Việc để ux chốt trong `design.md`:** cách xếp 4 mục menu chính ở 900 px cho cả 6 ngôn ngữ; và hai màn danh sách của admin ở 390 px.
 
@@ -62,7 +65,7 @@ Tài liệu của Epic:
 | Bản vẽ | SPEC | Vì sao |
 |---|---|---|
 | Menu và footer không có mục Đội xe, Tài xế | Có cả hai (AC9) | Epic đòi; bản vẽ dùng lại khung trang cũ |
-| ADM-FLT02: sửa được "Tên hiện trên web" và "Khách tối đa" | Hai phần này cố định, chỉ hiện để đọc (câu Q4) | Trang tuyến, tour, thuê theo giờ và tin nhắn dùng cùng tên và số này |
+| ADM-FLT02: sửa được "Tên hiện trên web" và "Khách tối đa" | Hai phần này cố định, chỉ hiện để đọc (Q4) | Trang tuyến, tour, thuê theo giờ, JSON-LD và tin nhắn dùng cùng tên và số này |
 | ADM-FLT02: ô "Mô tả ảnh (alt), tiếng Anh" | Không có ô này; web ghép alt từ tên loại xe và mẫu xe, ở ngôn ngữ trang | Một ô tiếng Anh không đủ cho 6 ngôn ngữ |
 | USR-FLT01: giá "from" chỉ có VND | Có thêm USD như mọi giá "from" khác của web | Khách nước ngoài đã quen dòng này ở trang tuyến |
 | ADM-FLT04: "Vuông, tối thiểu 800 px" | Theo luật ảnh của PCAR-52; chữ gợi ý là "Ảnh đứng, mặt ở giữa" | Web hiện ảnh 4:5 và cắt tròn từ cùng ảnh đó, không cần ảnh vuông |
@@ -82,6 +85,8 @@ Là khách, tôi muốn xem xe 4 chỗ và 7 chỗ trông thế nào, chở đư
 
 Quyết định:
 
+- **Tiện nghi** (Q1) là danh sách cố định có icon, mỗi loại xe bật hay tắt riêng: điều hòa, nước uống, Wi-Fi, sạc điện thoại, ghế trẻ em khi đặt trước.
+- **Số khách** (Q4) là 3 với xe 4 chỗ và 6 với xe 7 chỗ, cùng số với trang tuyến.
 - **Giá "from"** của một loại xe là giá thấp nhất của loại đó trong các tuyến đang hiện ở ngôn ngữ trang. Giá tour và giá thuê theo giờ không tính, vì link dẫn tới danh sách tuyến.
 - **Nút "Ask for this car"** mở bảng chọn app của PCAR-152. Khi JS chưa tải, nút là link tới trang Contact; khi không kênh nào hiện thì không có nút.
 
@@ -137,6 +142,7 @@ Là chủ nhà xe, tôi muốn sửa ảnh, mẫu xe, số vali và tiện nghi 
 Quyết định:
 
 - Không thêm hay xóa loại xe, và số chỗ không sửa được: loại xe đi theo giá của tuyến và tour.
+- Tên loại xe và số khách tối đa cũng không sửa được trong MVP (Q4): form chỉ hiện để đọc.
 
 Tiêu chí:
 
@@ -152,7 +158,8 @@ Quyết định:
 - **Điều kiện để hiện trên web:** có đồng ý, ảnh, tên gọi, năm bắt đầu lái, nơi sống, ít nhất một ngôn ngữ nói được, câu nổi bật và lời giới thiệu tiếng Anh. Tài xế đang ẩn chỉ cần tên gọi, để lưu dần được.
 - **Đồng ý:** form lưu ngày bạn đánh dấu ô đồng ý và hiện lại ngày đó. Bỏ dấu thì tài xế tự chuyển sang ẩn.
 - **Không có số điện thoại riêng:** tên gọi không nhận chữ số. Câu nổi bật và lời giới thiệu không nhận dãy từ 9 chữ số trở lên, kể cả khi cách nhau bằng dấu cách, dấu chấm hay gạch nối.
-- **Tài xế nghỉ thì tắt, không xóa.** Tài xế rút lại đồng ý: câu Q5.
+- **Tài xế nghỉ thì tắt, không xóa.**
+- **Tài xế rút lại đồng ý** (Q5): bạn bỏ dấu đồng ý và lưu, web ẩn người đó trong 30 giây (AC15). Sau đó bạn gỡ ảnh, xóa lời giới thiệu và đổi tên gọi (AC22). Không có nút Xóa.
 
 Tiêu chí:
 
@@ -160,6 +167,7 @@ Tiêu chí:
 - AC15: Given form của tài xế, When bật "Hiện trên web" mà thiếu một điều kiện rồi lưu, Then ô thiếu báo lỗi, và không gì được lưu; api cũng từ chối khi nhận thẳng yêu cầu đó. When đánh dấu đồng ý và lưu, Then form hiện ngày đồng ý. When bỏ dấu đồng ý của một tài xế đang hiện và lưu, Then trong 30 giây tài xế đó không còn trên web.
 - AC16: Given form của tài xế, When lưu với một trong các lỗi sau, Then ô sai báo lỗi, và không gì được lưu: tên trống, dài quá 40 ký tự hay có chữ số; năm bắt đầu trước 1960 hay không trước năm hiện tại; câu nổi bật quá 140 ký tự; lời giới thiệu quá 600 ký tự; chữ có dãy số như số điện thoại; ảnh không theo luật ảnh của AC41 của PCAR-52.
 - AC17: Given một tài xế vừa bị tắt, When đọc HTML của mọi trang và mọi API công khai sau 30 giây, Then không có tên, link ảnh hay lời giới thiệu của người đó. API công khai cũng không trả ngày đồng ý của tài xế nào.
+- AC22: Given một tài xế đang ẩn và không còn đồng ý, When gỡ ảnh, xóa câu nổi bật và lời giới thiệu ở mọi ngôn ngữ, đổi tên gọi rồi lưu, Then lưu được, và mở lại form thì không còn phần nào đã xóa. Danh sách và form không có nút Xóa tài xế.
 
 ### Chung cho mọi màn hình mới
 
@@ -173,7 +181,7 @@ Quyết định:
 
 - **Dữ liệu thử chỉ có trên Development:** 2 loại xe với thông số của bản vẽ, và 3 tài xế mẫu tên "Demo An", "Demo Bình", "Demo Chi". Ảnh thử là hình vẽ đơn giản, tự tạo, không giống người thật nào. Demo Chi chỉ có lời giới thiệu ở en, vi và fr, để kiểm AC7.
 - **Staging và Production để trống** tới khi bạn nhập: khối loại xe hiện như AC3, trang Tài xế hiện như AC8.
-- Bạn nhập xe thật và tài xế thật trên admin của Production trước ngày ra mắt (câu Q3). Tên và ảnh thật không vào repo.
+- **Xe thật và tài xế thật** (Q3): bạn hỏi ý từng tài xế, rồi tự nhập trên admin của Production trước ngày ra mắt. Việc build không chờ. Khi chưa có tài xế nào hiện, trang Tài xế không được lập chỉ mục (AC8). Tên và ảnh thật không vào repo.
 
 Tiêu chí:
 
@@ -210,7 +218,7 @@ test('AC7 shows the English introduction on the French page', async ({ page }) =
 ## Testing Strategy
 
 - **Unit test,** viết theo TDD: giá "from" theo loại xe (AC2); số năm lái qua giao thừa theo giờ Việt Nam và bản tiếng Anh thay thế (AC7); tin nhắn có loại xe ở 6 ngôn ngữ (AC4); luật nhận ra số điện thoại (AC16).
-- **Integration test của api,** với Postgres: dữ liệu của AC13, AC15 và AC16; quyền của AC20; API công khai không trả tài xế đang ẩn (AC17); migration của trang Privacy trên trang chưa lưu và đã lưu (AC10).
+- **Integration test của api,** với Postgres: dữ liệu của AC13, AC15 và AC16; quyền của AC20; lưu tài xế đã gỡ hết ảnh và chữ (AC22); API công khai không trả tài xế đang ẩn (AC17); migration của trang Privacy trên trang chưa lưu và đã lưu (AC10).
 - **E2E,** Playwright trên Chromium, một test cho mỗi AC, tên bắt đầu bằng mã AC. Test mở app chat đọc URL của tab mới, không mở app thật.
 - **Accessibility:** axe (AC18).
 
@@ -231,17 +239,19 @@ test('AC7 shows the English introduction on the French page', async ({ page }) =
 ## Success Criteria
 
 - **Cổng ①:** bạn duyệt `spec.md`, có mục của sa và seo, cùng `design.md`. **Cổng ②:** bạn duyệt `plan.md`.
-- Mọi Story và Task của Epic Done theo DoD; E2E của AC1–AC21 pass, và E2E của các Epic trước vẫn pass.
+- Mọi Story và Task của Epic Done theo DoD; E2E của AC1–AC22 pass, và E2E của các Epic trước vẫn pass.
 - **Giống bản vẽ:** QA so 10 artboard với Development ở 1440 px và 390 px; chỉ được khác ở dữ liệu, ở bảng "Chỗ khác bản vẽ", và ở các chỗ `design.md` ghi khác.
 - **Trên Development:** bạn sửa một loại xe, thêm, tắt và đổi thứ tự tài xế trên admin, và web đổi theo trong 30 giây.
 - **Trên Production, sau bản release và trước ngày ra mắt:** bạn nhập ảnh, thông số xe và tài xế thật qua admin, không bước nào cần dev.
 
 ## Open Questions
 
-Ba câu đầu là Open Points của Epic. SPEC đang viết theo các đề xuất dưới đây; câu trả lời khác thì sửa SPEC.
+Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1–Q5 theo đó. Các quyết định nằm ở:
 
-- Q1: Danh sách tiện nghi gồm những gì? Đề xuất: năm mục cố định có icon, bạn bật hay tắt cho từng loại xe: điều hòa, nước uống, Wi-Fi, sạc điện thoại, ghế trẻ em khi đặt trước. Đúng như bản vẽ.
-- Q2: Tài xế có trang riêng không, và đường dẫn là gì? Đề xuất: có trang riêng `/drivers`, còn trang Đội xe là `/cars` và có link sang; giữ nguyên ở 6 ngôn ngữ như `/routes`. seo chốt trong mục SEO.
-- Q3: Tài xế thật đầu tiên là ai? Đề xuất: bạn hỏi ý từng tài xế, rồi tự nhập tên gọi, ảnh, ngôn ngữ và lời giới thiệu trên admin của Production trước ngày ra mắt, cùng ảnh và thông số xe thật. Việc build không chờ câu này; nếu chưa có ai thì trang Tài xế không được lập chỉ mục (AC8).
-- Q4: Tên loại xe và số khách tối đa có sửa được trên admin như bản vẽ không? Đề xuất: không. Số 3 và 6 khách cùng tên "Xe 4 chỗ", "Xe 7 chỗ" đang nằm ở trang tuyến, tour, thuê theo giờ, dữ liệu cho Google và tin nhắn; sửa riêng ở đây thì các trang nói khác nhau. Cho sửa ở mọi nơi là thêm việc ở ba trang đã xong, nên để sau MVP.
-- Q5: Tài xế rút lại đồng ý thì làm gì? Đề xuất: bạn bỏ dấu đồng ý và lưu, web ẩn trong 30 giây (AC15); rồi gỡ ảnh, xóa lời giới thiệu và đổi tên gọi, vì tài xế đang ẩn không cần các phần đó. Không có nút Xóa, đúng ý "tắt, không xóa" của Epic. Lựa chọn khác: thêm nút "Xóa hẳn" có hỏi lại, thêm khoảng một màn hỏi và một API.
+- Câu Q1 (danh sách tiện nghi): story Trang Đội xe.
+- Câu Q2 (đường dẫn hai trang): mục Quyết định chung.
+- Câu Q3 (tài xế thật): mục Dữ liệu, và AC8.
+- Câu Q4 (tên loại xe và số khách cố định): story Trang Đội xe, story Loại xe trên admin, và mục "Để sau MVP" của [product.md](../PCAR-8/product.md).
+- Câu Q5 (tài xế rút lại đồng ý): story Tài xế trên admin, AC15, AC22, và mục "Để sau MVP" của product.md.
+
+AC22 là AC mới. Không AC nào đổi chữ hay bị bỏ.
