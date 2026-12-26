@@ -4,6 +4,7 @@ import { type Locale } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { type PopularDayTrip } from '~/features/site/model/popular-day-trips';
 import { type PopularRoute } from '~/features/site/model/popular-routes';
+import type * as Navigation from '~/i18n/navigation';
 import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';

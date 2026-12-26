@@ -7,9 +7,9 @@ import { test } from './support/fixtures';
 // the header and the footer answers 200, and no item of a page not made yet shows (AC6). Since Epic PCAR-52 (Story
 // PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show, and
 // since Epic PCAR-104 (Story PCAR-116) "Day trips" and "Popular day trips"; their own tests are in main-menu.spec.ts
-// (AC15 of PCAR-52, AC3 of PCAR-104). These tests read the api the
-// web reads, so they hold whatever its channels are; the cases with and without WhatsApp on chosen values run on a stub
-// api, in site-settings.spec.ts.
+// (AC15 of PCAR-52, AC3 of PCAR-104). Since Epic PCAR-152 (Story PCAR-157) the footer has "Help" and the legal links:
+// their tests are in info-pages.spec.ts (AC4 of PCAR-152). These tests read the api the web reads, so they hold whatever
+// its channels are; the cases with and without WhatsApp on chosen values run on a stub api, in site-settings.spec.ts.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
@@ -27,12 +27,10 @@ const PAGES_NOT_MADE = [
   'Reviews',
   'Travel guide',
   'Our drivers',
+  'About us',
   'How booking works',
   'FAQ',
   'Contact',
-  'Cancellation',
-  'Privacy',
-  'Terms',
 ];
 
 interface Settings {

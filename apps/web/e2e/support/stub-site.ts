@@ -52,6 +52,8 @@ export const STUB_SITE_PORTS = {
   routeEnd: portsFrom(3092),
   routeContents: portsFrom(3094),
   routeLanguages: portsFrom(3096),
+  // Epic PCAR-152: the pairs of its plan, from 3040.
+  infoPages: portsFrom(3040),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -109,6 +111,30 @@ export function noTours(locale: string) {
  */
 export const NO_HOURLY_PACKAGES = { vndPerUsd: null, packages: [] };
 
+/**
+ * What the stub api does with `GET /api/v1/info-pages/{page}?locale=` (Epic PCAR-152): hold the request with no answer,
+ * or answer the body of the locale and the page of the request, or 404 when that body is `null`.
+ */
+export type StubInfoPageMode = StubRouteMode;
+
+/**
+ * The answer of `GET /api/v1/info-pages/{page}?locale=` with a short text in every language: what the stub api answers
+ * until a test sets the mode of the pages, for the sitemap, as `noTours`. With an upstream api, its drafts instead.
+ */
+export function shortInfoPage(locale: string, page: string) {
+  return {
+    page,
+    locale,
+    contentLocale: locale,
+    locales: ['en', 'vi', 'ko', 'zh', 'ja', 'fr'],
+    title: `Stub ${page}`,
+    seoDescription: `Stub ${page}`,
+    body: `The text of ${page}.`,
+    contentUpdatedAt: '2026-12-26T10:00:00Z',
+    image: null,
+  };
+}
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -122,6 +148,8 @@ export interface StubApi {
   setTourMode(mode: StubTourMode): void;
   /** The mode of `GET /api/v1/hourly-packages` (Epic PCAR-104: the hourly car hire). */
   setHourlyPackagesMode(mode: StubApiMode): void;
+  /** The mode of `GET /api/v1/info-pages/{page}?locale=` (Epic PCAR-152: the information pages). */
+  setInfoPageMode(mode: StubInfoPageMode): void;
   close(): Promise<void>;
 }
 
@@ -131,6 +159,7 @@ const ROUTE_PATH_PREFIX = `${ROUTE_LIST_PATH}/`;
 const TOUR_LIST_PATH = '/api/v1/tours';
 const TOUR_PATH_PREFIX = `${TOUR_LIST_PATH}/`;
 const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
+const INFO_PAGE_PATH_PREFIX = '/api/v1/info-pages/';
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -149,8 +178,8 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
- * answer, answers 404 for the route list until a test sets its mode, and no tour and no hourly package until a test
- * sets their modes.
+ * answer, answers 404 for the route list until a test sets its mode, and no tour, no hourly package and a short text for
+ * each information page until a test sets their modes.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -165,6 +194,7 @@ export async function startStubApi(
   let tourListMode: StubTourListMode | undefined;
   let tourMode: StubTourMode | undefined;
   let hourlyPackagesMode: StubApiMode | undefined;
+  let infoPageMode: StubInfoPageMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -176,7 +206,7 @@ export async function startStubApi(
     response.end(JSON.stringify(body));
   };
 
-  /** Answers one route or one tour, by the slug at the end of the path, in the locale of the request. */
+  /** Answers one route, one tour or one information page, by the slug at the end of the path, in the locale of the request. */
   const answerDetail = (
     response: ServerResponse,
     detail: StubRouteMode,
@@ -231,6 +261,14 @@ export async function startStubApi(
       else answer(response, packages.body);
       return;
     }
+    if (
+      url.pathname.startsWith(INFO_PAGE_PATH_PREFIX) &&
+      (infoPageMode !== undefined || upstream === undefined)
+    ) {
+      const pages: StubInfoPageMode = infoPageMode ?? { kind: 'answer', bodyOf: shortInfoPage };
+      answerDetail(response, pages, INFO_PAGE_PATH_PREFIX, url);
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -257,6 +295,9 @@ export async function startStubApi(
     },
     setHourlyPackagesMode(next) {
       hourlyPackagesMode = next;
+    },
+    setInfoPageMode(next) {
+      infoPageMode = next;
     },
     close() {
       for (const response of held) response.destroy();

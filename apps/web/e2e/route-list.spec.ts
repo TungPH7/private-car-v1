@@ -384,7 +384,8 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
 
     const footer = page.getByRole('contentinfo');
     await expect(footer).toBeVisible();
-    await expect(footer.getByRole('navigation')).toHaveCount(0);
+    // The column "Help" is the only one left (AC4 of PCAR-152).
+    await expect(footer.getByRole('navigation')).toHaveCount(1);
     await expect(footer.getByText('Popular routes')).toHaveCount(0);
     // The main menu stays: the route list and the list of day trips answer 200 (AC15, AC3 of PCAR-104).
     await expect(
