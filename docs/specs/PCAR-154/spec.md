@@ -345,6 +345,121 @@ test('AC7 shows the English introduction on the French page', async ({ page }) =
 - **Trên Development:** bạn sửa một loại xe, thêm, tắt và đổi thứ tự tài xế trên admin, và web đổi theo trong 30 giây.
 - **Trên Production, sau bản release và trước ngày ra mắt:** bạn nhập ảnh, thông số xe và tài xế thật qua admin, không bước nào cần dev.
 
+## SEO
+
+Phần của seo. Viết cho bốn màn của app `web` (`seo: true`): USR-HOME01, USR-FLT01, USR-FLT02, USR-INFO05. Bốn màn ADM thuộc app `admin`, không có mục SEO. Số lượt tìm mỗi tháng của mọi từ khóa: **chưa có số liệu** (chưa có từ Google Keyword Planner hay Search Console). Trang đang xếp hạng được xem bằng công cụ tìm kiếm đặt ở Mỹ, nên thứ tự ở nước khác có thể khác.
+
+### Chung cho hai trang mới
+
+**Quyết định của seo**
+
+- **Đường dẫn** (Q2): xác nhận `/cars` và `/drivers`, giống nhau ở 6 ngôn ngữ, chỉ khác tiền tố ngôn ngữ. Cột Route của `design.md` không đổi.
+- **Chữ menu và footer:** giữ chữ ngắn của USR-HOME01.3: en Cars, Drivers; vi Đội xe, Tài xế; ko 차량, 기사; zh 车型, 司机; ja 車両, ドライバー; fr Voitures, Chauffeurs. Breadcrumb giữ `breadcrumb.cars` và `breadcrumb.drivers`.
+- **Chuỗi của seo thắng `design.md`** ở: `cars.title` (H1), `cars.lead`, `drivers.title` (H1), `drivers.lead`, và hai chuỗi mới cho title và mô tả của mỗi trang. Mọi chuỗi khác, gồm `drivers.leadEmpty`, giữ theo `design.md`.
+- **Không tranh từ khóa:** trang chủ giữ "private car with driver in Central Vietnam"; trang Giới thiệu giữ "local drivers in Central Vietnam" / "tài xế địa phương miền Trung", nên trang Tài xế không dùng cụm đó trong title hay H1; trang Liên hệ, tuyến, tour và thuê theo giờ giữ từ khóa đang có. Trang Đội xe nhắm xe 4 và 7 chỗ, trang Tài xế nhắm người lái.
+- **Không nói điều chưa kiểm được:** chữ cố định không hứa tài xế nào cũng nói tiếng Anh, vì không điều kiện nào của một tài xế đòi điều đó. Khách xem chip ngôn ngữ của từng người.
+- **ko, zh, ja, fr:** AI dịch từ en, mỗi trang một title và một mô tả khác nhau, không trùng title của trang nào khác. Title ở ko, zh, ja ≤ 30 ký tự và mô tả 70–90 ký tự (chưa kể brand); ở fr title ≤ 42 ký tự chưa kể brand, mô tả 150–160.
+
+**Kỹ thuật**
+
+- **Title** là chuỗi cố định (`metaTitle`); template đang có nối thêm ` · {brand}`. Với "Lantern Drivers", title dưới đây dài 55–59 ký tự.
+- **Canonical** tự trỏ về chính trang ở ngôn ngữ đó. `<html lang>` theo ngôn ngữ của URL.
+- **hreflang:** `en`, `vi`, `ko`, `zh-Hans`, `ja`, `fr` và `x-default` tới bản `/en`. Đoạn tiếng Anh thay thế có `lang="en"` (AC7); bản đó vẫn được lập chỉ mục.
+- **Sitemap:** `/cars` đủ 6 bản; `/drivers` đủ 6 bản khi có ít nhất một tài xế đang hiện, không bản nào khi không có (AC8). Kèm `xhtml:link`, không `lastmod`, `changefreq` hay `priority`. Khi web chưa đọc được tài xế lần nào thì sitemap làm như với tuyến và tour: không trả bản thiếu.
+- **robots:** không đổi `robots.txt`; hai trang theo cờ `SITE_INDEXING` như mọi trang.
+- **JSON-LD:** một `@graph` mỗi trang: Organization, WebSite, `WebPage` và `BreadcrumbList` hai bậc (Home, rồi trang), tên bậc đúng như breadcrumb trên trang. `name` là title chưa kể brand, `description` là mô tả, `inLanguage` theo `<html lang>`. Không `Person`, `ItemList`, `Product`, `Offer`, `Car`, `FAQPage`, đánh giá hay số sao: chúng không cho kết quả nhiều định dạng ở trang loại này, và tên tài xế không nên có thêm một bản chép.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1 cho khách thật. Ngưỡng CI của NFR1–NFR3 vẫn áp dụng.
+
+### USR-HOME01 · Trang chủ và khung trang chung (`/`)
+
+- **Không đổi** title, mô tả, H1, JSON-LD, canonical và hreflang của trang chủ và các trang đang có.
+- **Menu chính, menu mobile và footer:** hai link mới là thẻ `a` thật trong HTML của server, tới bản cùng ngôn ngữ, chữ như mục "Chung". Menu chính giờ có 4 mục, thay quyết định "không thêm mục nào" của PCAR-152.
+- **Core Web Vitals:** hai mục mới và nút chat thu gọn không gây xê dịch bố cục (CLS dưới 0,1; LCP dưới 2,5 s; INP dưới 200 ms).
+
+### USR-FLT01 · Đội xe (`/cars`)
+
+- **Ý định:** so sánh trước khi đặt: xe nào đủ chỗ cho người và hành lý; dạng trang đội xe.
+- **Cụm:** trang vệ tinh của trang chủ; link sang trang Tài xế và danh sách tuyến.
+- **Từ khóa:** en chính `4 and 7 seat cars with driver`; phụ `7 seater car with driver Da Nang`, `4 seater car with driver`, `private car luggage space Vietnam`. vi chính `xe 4 chỗ và 7 chỗ có tài xế`; phụ `thuê xe 7 chỗ có tài xế Đà Nẵng`, `thuê xe 4 chỗ có tài xế`, `xe 7 chỗ chở được mấy vali`.
+- **Trang đang xếp hạng:** trang đặt dịch vụ của các sàn, và trang tuyến hay bài hướng dẫn của nhà xe. Số khách và số vali mỗi nơi ghi một kiểu, nhiều nơi không nói vali cỡ nào; bài tiếng Việt chủ yếu là quảng cáo, ít khi ghi số vali.
+- **Slug:** `/cars` ở cả vi và en.
+
+| Chữ | vi | en |
+|---|---|---|
+| Title (`metaTitle`) | Xe 4 chỗ và 7 chỗ có tài xế ở Đà Nẵng | 4- and 7-seat cars with driver in Da Nang |
+| Mô tả cho Google (`metaDescription`) | Xe 4 chỗ và 7 chỗ có tài xế ở Đà Nẵng, Hội An, Huế: xem mẫu xe, số khách, số vali và tiện nghi. Chọn cỡ xe hợp với đoàn rồi nhắn cho chúng tôi để đặt xe. | See our 4- and 7-seat cars with driver in Da Nang, Hoi An and Hue: models, passengers, suitcases and amenities. Pick your size, then message us to book. |
+| H1 (`cars.title`) | Xe 4 chỗ và 7 chỗ có tài xế | 4-seat and 7-seat cars with driver |
+| Câu dẫn (`cars.lead`) | Xe 4 chỗ và 7 chỗ có tài xế của chúng tôi là xe riêng, sạch và có điều hòa. Chọn cỡ xe; giá tính theo xe, không theo người. | Our 4- and 7-seat cars with driver are private, clean and air-conditioned. Pick the size; the price is per car, not per person. |
+| H2 USR-FLT01.4 | Xe 4 chỗ · Xe 7 chỗ | 4-seat car · 7-seat car |
+| H2 USR-FLT01.9 | Làm quen với tài xế | Meet the drivers |
+| H2 USR-FLT01.10 | Chưa biết chọn xe nào? | Not sure which car? |
+| Nút USR-FLT01.7 | Xem tuyến và giá | See routes and prices |
+| Nút USR-FLT01.8 | Hỏi xe này | Ask for this car |
+| Nút USR-FLT01.9 | Xem tài xế | See the drivers |
+| Alt USR-FLT01.3 | `<tên loại xe>: <mẫu xe>` | `<type of car>: <model>` |
+
+- **Outline:** một H1; mỗi loại xe một H2 (USR-FLT01.3–.8: ảnh, mẫu xe, ba ô số liệu, tiện nghi, giá, nút); H2 của dải tài xế; H2 của dải kêu gọi. Không H3, không thêm đoạn chữ. Khoảng 150–250 từ.
+- **Câu dẫn giữ ngắn** (không quá 150 ký tự ở vi và en), để ảnh xe đầu vẫn là phần tử LCP như NFR1 đã đo. H1 mới dài hơn H1 trong bản vẽ: ở 412 × 823 px ảnh xe đầu phải còn nằm trọn trong màn hình đầu.
+- **Giá trị riêng:** số khách, vali lớn, túi nhỏ và tiện nghi của đúng xe đang chạy, đặt cạnh nhau, kèm ảnh thật và giá "from" lấy từ các tuyến đang hiện.
+- **E-E-A-T:** ảnh xe thật (không ảnh AI, không ảnh catalogue của hãng), mẫu xe ghi "or similar", giá khớp trang tuyến, link tới tài xế.
+- **Link trong trang:** "Xem tuyến và giá" → `/routes`; "Xem tài xế" → `/drivers`.
+- **Kỹ thuật:** theo mục "Chung". Ảnh chia sẻ: khi loại xe đầu tiên theo thứ tự có ảnh thì dùng ảnh đó (kích thước thật, alt như trên) làm `og:image` và `primaryImageOfPage` (ImageObject), như trang tuyến dùng ảnh bìa; chưa có ảnh nào thì ảnh chung theo ngôn ngữ. Trang trả 500 của NFR5 có `noindex`.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+
+### USR-FLT02 · Tài xế (`/drivers`)
+
+- **Ý định:** muốn biết ai sẽ đón mình và người đó nói được tiếng gì; dạng trang hồ sơ đội ngũ.
+- **Cụm:** trang vệ tinh của trang Đội xe và trang chủ.
+- **Từ khóa:** en chính `meet your private driver`; phụ `private driver Da Nang and Hue`, `driver who speaks your language`, `English speaking driver Da Nang` (chỉ khớp qua chip ngôn ngữ thật của từng tài xế). vi chính `tài xế xe riêng`; phụ `tài xế xe riêng Đà Nẵng`, `tài xế nói tiếng Anh Đà Nẵng`, `lái xe riêng ở Huế`.
+- **Trang đang xếp hạng:** chủ yếu là trang đặt dịch vụ ghi chung "tài xế nói tiếng Anh", trong đó có nơi chỉ nói được tiếng Anh cơ bản. Ít nhà xe có trang hồ sơ tài xế; trang xem được chỉ toàn chữ, không ảnh, tên trong các hồ sơ không khớp nhau.
+- **Slug:** `/drivers` ở cả vi và en.
+
+| Chữ | vi | en |
+|---|---|---|
+| Title (`metaTitle`) | Làm quen tài xế xe riêng ở Đà Nẵng, Huế | Meet your private driver in Da Nang, Hue |
+| Mô tả cho Google (`metaDescription`) | Làm quen tài xế xe riêng ở Đà Nẵng, Hội An, Huế: xem ảnh, ngôn ngữ nói được, số năm lái xe và nơi sống. Nhắn cho chúng tôi để hỏi người bạn muốn đi cùng. | Meet your private driver before your trip in Da Nang, Hoi An and Hue: see photos, languages spoken and years behind the wheel. Message us to ask for one. |
+| H1 (`drivers.title`) | Làm quen tài xế xe riêng của bạn | Meet your private driver |
+| Câu dẫn (`drivers.lead`) | Tài xế xe riêng của chúng tôi đều sống ở miền Trung. Xem ai nói được tiếng của bạn và báo khi đặt xe; người đó rảnh ngày bạn đi thì chúng tôi cử tới. | Our private drivers all live in Central Vietnam. See who speaks your language and tell us when you book; we send them if they are free on your date. |
+| Câu dẫn khi trống (`drivers.leadEmpty`) | Hồ sơ tài xế sẽ sớm có. Khi đặt xe, hãy cho biết bạn cần tài xế nói tiếng gì. | Driver profiles are coming soon. Tell us which language you need when you book. |
+| H2 USR-FLT02.4 | `<tên gọi>` | `<first name>` |
+| H2 USR-FLT02.8 | Muốn tài xế nói được tiếng của bạn? | Want a driver who speaks your language? |
+| Alt USR-FLT02.3 | `<tên gọi>` | `<first name>` |
+
+- **Outline:** một H1; dải ảnh tròn; mỗi tài xế một H2 (USR-FLT02.3–.7); H2 của dải kêu gọi. Nút của dải kêu gọi là tên các kênh đang hiện, như ở footer.
+- **Giá trị riêng:** người thật, ảnh thật, ngôn ngữ, số năm lái và lời giới thiệu của từng người, điều các sàn đặt dịch vụ không có.
+- **E-E-A-T:** chỉ tài xế đã đồng ý; ngôn ngữ ghi đúng mức nói được; số năm tính từ năm bắt đầu; không bịa lời trích.
+- **Link trong trang:** dải ảnh tròn → hồ sơ (`#driver-<id>`); breadcrumb → trang chủ. Không thêm khối link ngoài bản vẽ.
+- **Kỹ thuật:** theo mục "Chung". `og:image` là ảnh chung theo ngôn ngữ, không bao giờ là ảnh chân dung (NFR9); tên tài xế không vào title, mô tả hay JSON-LD. Khi không tài xế nào hiện: `noindex, follow`, không canonical, không hreflang, không thẻ Open Graph riêng, không trong sitemap, và JSON-LD chỉ còn Organization và WebSite (AC8). Trang trả 500 của NFR5 có `noindex`.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+
+### USR-INFO05 · Trang chính sách (`/privacy-policy`)
+
+- **Không đổi** title, mô tả, H1, câu dẫn, JSON-LD, canonical, hreflang và sitemap của PCAR-152.
+- **H2 mới** ở cuối trang: "Tài xế của chúng tôi" / "Our drivers"; đoạn chữ đúng như USR-INFO05.5 của `design.md`. Không nhắm từ khóa nào.
+- **E-E-A-T:** mục này nói rõ web chỉ hiện thông tin của tài xế đã đồng ý, và tài xế có thể yêu cầu gỡ.
+- **Core Web Vitals:** LCP dưới 2,5 s, INP dưới 200 ms, CLS dưới 0,1.
+
+### Hướng dẫn khi bạn nhập trên admin
+
+- **Mẫu xe:** tên mẫu trước, rồi "or similar" viết bằng ngôn ngữ của tab, như "Toyota Vios hoặc tương đương". Không nhồi địa danh hay chữ "giá rẻ".
+- **Số vali và túi:** ghi số chở được khi xe đã đủ khách (3 hay 6) và không gập ghế. Khách tin con số này để chọn xe.
+- **Ảnh xe:** ảnh thật của xe đang chạy, nhìn ngang, nền sáng. Nhập đủ cả hai loại xe trên Production trước ngày ra mắt.
+- **Câu nổi bật:** một điều cụ thể, đúng về người đó, như cung đường họ rành. Không lời khen chung.
+- **Lời giới thiệu:** quê hay nơi sống, đã lái bao lâu, hay chạy đường nào, khách được gì khi đi cùng. Chỉ viết điều tài xế đồng ý; không họ tên đầy đủ, không số điện thoại.
+- **Nói được:** chỉ đánh dấu ngôn ngữ người đó trò chuyện được. Nếu chỉ ở mức cơ bản thì nói rõ trong lời giới thiệu.
+- **Tài xế rút lại đồng ý:** web gỡ trong 30 giây, nhưng Google có thể còn hiện chữ cũ tới lần đọc lại. Muốn nhanh hơn, dùng công cụ Removals của Search Console cho trang Tài xế.
+- **Trang Giới thiệu:** bạn có thể thêm trên admin một link "tài xế của chúng tôi" / "our drivers" tới `/drivers`.
+
+### Kiểm (cho qa, trên HTML server, ở vi và en)
+
+1. `/cars` và `/drivers`: title, mô tả, H1 và câu dẫn đúng hai bảng trên; mỗi trang đúng một H1; title không trùng title của trang khác ở cả 6 ngôn ngữ.
+2. Canonical tự trỏ; hreflang đủ 6 bản và `x-default` tới `/en`; sitemap có `/cars`, và có `/drivers` chỉ khi có tài xế đang hiện.
+3. Không tài xế nào hiện: `/drivers` trả 200, `noindex, follow` khi môi trường cho lập chỉ mục, không canonical, không hreflang, không trong sitemap.
+4. Một script `application/ld+json`: Organization, WebSite, `WebPage`, `BreadcrumbList` đánh số 1, 2 khớp breadcrumb; không `Person`, `Product` hay `ItemList`.
+5. `/cars` có ảnh xe đầu thì `og:image` và `primaryImageOfPage` là ảnh đó với kích thước thật; `og:image` và JSON-LD của `/drivers` không có ảnh chân dung.
+6. Mọi trang: menu và footer có link Cars và Drivers trong HTML, cùng ngôn ngữ, khi tắt JS.
+7. `/cars` ở 412 × 823 px: ảnh xe đầu nằm trọn trong màn hình đầu và là phần tử LCP.
+
 ## Open Questions
 
 Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1–Q5 theo đó. Các quyết định nằm ở:
