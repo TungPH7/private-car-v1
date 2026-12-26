@@ -11,6 +11,7 @@ import { TourList } from '~/features/day-trips/components/tour-list';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { siteGraphLd } from '~/lib/seo/structured-data';
+import { openingMessage } from '~/lib/chat/opening-message';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getHourlyPackages } from '~/lib/tours/get-hourly-packages';
@@ -106,7 +107,9 @@ export default async function DayTripsPage({ params }: { params: Promise<{ local
     throw new Error(`Tour list: the web has never read the day trips of ${locale}`);
   }
   // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
-  const contactLinks = buildContactLinks(settings.contactChannels);
+  const contactLinks = buildContactLinks(settings.contactChannels, {
+    message: openingMessage(settings, locale),
+  });
   const dayTripsUrl = localizedUrl(locale, DAY_TRIPS_HREF);
 
   return (

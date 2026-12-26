@@ -28,7 +28,8 @@ import { localizedPathname } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { routeShareImage } from '~/lib/seo/share-image';
 import { siteGraphLd } from '~/lib/seo/structured-data';
-import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
+import { routeOpeningMessage } from '~/lib/chat/opening-message';
+import { buildContactLinks, channelOrderOf, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
 import styles from './page.module.css';
@@ -129,7 +130,7 @@ export default async function RoutePage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [lookup, list, settings, t, tPage, tRoutes, tSeo] = await Promise.all([
+  const [lookup, list, settings, t, tPage, tRoutes, tSeo, tMessage] = await Promise.all([
     getRoute(locale, slug),
     getRouteList(locale),
     getSiteSettings(),
@@ -137,6 +138,7 @@ export default async function RoutePage({
     getTranslations({ locale, namespace: 'RoutePage' }),
     getTranslations({ locale, namespace: 'Routes' }),
     getTranslations({ locale, namespace: 'Seo' }),
+    getTranslations({ locale, namespace: 'MessageBar.message' }),
   ]);
   if (lookup === null) {
     throw new Error(`Route page: the web has never read the route ${locale}/${slug}`);
@@ -144,7 +146,13 @@ export default async function RoutePage({
 
   const { route, vndPerUsd } = foundAtSlug(locale, slug, lookup);
   // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
-  const contactLinks = buildContactLinks(settings.contactChannels);
+  // They open with the message of this route, and the contact bar has the order of the language (AC14, AC16 of PCAR-152).
+  const message = routeOpeningMessage(settings, locale, route, tMessage);
+  const contactLinks = buildContactLinks(settings.contactChannels, { message });
+  const contactBarLinks = buildContactLinks(settings.contactChannels, {
+    message,
+    order: channelOrderOf(locale),
+  });
   const otherRoutes = list?.routes ?? [];
   const returnTrip = findReturnTrip(otherRoutes, route);
   const moreRoutes = findMoreRoutes(otherRoutes, route);
@@ -213,7 +221,7 @@ export default async function RoutePage({
         ) : null}
       </main>
       {/* USR-ROUT02.21: below 900px, after the main content, as a landmark of its own. */}
-      <ContactBar contactLinks={contactLinks} location="route_contact_bar" />
+      <ContactBar contactLinks={contactBarLinks} location="route_contact_bar" />
     </>
   );
 }
