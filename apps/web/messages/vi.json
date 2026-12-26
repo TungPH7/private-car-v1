@@ -1,4 +1,31 @@
 {
+  "Contact": {
+    "metaTitle": "Liên hệ đặt xe riêng ở Đà Nẵng, Hội An",
+    "metaDescription": "Liên hệ đặt xe riêng có tài xế ở Đà Nẵng, Hội An và Huế. Nhắn trên ứng dụng bạn đang dùng, gửi ngày đi, nơi đón và số khách để nhận giá cố định cho cả xe.",
+    "title": "Liên hệ đặt xe riêng",
+    "lead": "Nhắn cho tài xế của chúng tôi ở Đà Nẵng, Hội An và Huế trên app bạn dùng, hoặc gọi. Gửi ngày, nơi đón và số khách, chúng tôi trả lời giá cố định cho cả xe.",
+    "leadNoPhone": "Nhắn cho tài xế của chúng tôi ở Đà Nẵng, Hội An và Huế trên app bạn dùng. Gửi ngày, nơi đón và số khách, chúng tôi trả lời giá cố định cho cả xe.",
+    "apps": "App chat và điện thoại",
+    "appsNoPhone": "App chat",
+    "callUs": "Gọi cho chúng tôi",
+    "wechatHint": "Quét mã trong WeChat (bấm +, rồi Quét), hoặc tìm ID của chúng tôi.",
+    "wechatHintNoQr": "Tìm ID của chúng tôi trong WeChat.",
+    "qrAlt": "Mã QR WeChat",
+    "copy": "Chép ID",
+    "copied": "Đã chép",
+    "copiedStatus": "Đã chép ID",
+    "copyFailed": "Chưa chép được. Giữ vào ID để chép.",
+    "details": "Địa chỉ và giờ",
+    "address": "Địa chỉ",
+    "reply": "Giờ trả lời",
+    "hours": "Hằng ngày, {from}–{to} (GMT+7)",
+    "email": "Email",
+    "mapTitle": "Bản đồ văn phòng",
+    "showMap": "Hiện bản đồ",
+    "openMap": "Mở trong Google Maps",
+    "ctaTitle": "Sẵn sàng khi bạn cần",
+    "ctaText": "Cho chúng tôi biết ngày, nơi đón và số khách."
+  },
   "DayTrip": {
     "allDayTrips": "Tất cả tour trong ngày",
     "hotelPickup": "Đón tại khách sạn ở {city}",
@@ -92,7 +119,8 @@
     "name": {
       "cancellation-policy": "Chính sách hủy",
       "privacy-policy": "Chính sách quyền riêng tư",
-      "terms": "Điều khoản"
+      "terms": "Điều khoản",
+      "contact": "Liên hệ"
     },
     "metaTitle": {
       "cancellation-policy": "Chính sách hủy chuyến xe riêng có tài xế",

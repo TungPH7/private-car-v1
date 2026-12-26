@@ -1,4 +1,31 @@
 {
+  "Contact": {
+    "metaTitle": "联系岘港、会安的包车司机",
+    "metaDescription": "在岘港、会安或顺化包车，欢迎直接联系我们的专职司机。用您常用的聊天软件发送出行日期、上车地点和乘客人数，即可获得每辆车的固定价格，按车计价，不按人数。",
+    "title": "联系我们的包车司机",
+    "lead": "用您常用的聊天软件给我们在岘港、会安和顺化的司机发消息，或直接致电。告诉我们出行日期、上车地点和乘客人数，我们会回复整车的固定价格。",
+    "leadNoPhone": "用您常用的聊天软件给我们在岘港、会安和顺化的司机发消息。告诉我们出行日期、上车地点和乘客人数，我们会回复整车的固定价格。",
+    "apps": "聊天软件和电话",
+    "appsNoPhone": "聊天软件",
+    "callUs": "致电我们",
+    "wechatHint": "在微信中扫描二维码（点按“+”，再点“扫一扫”），或搜索我们的微信号。",
+    "wechatHintNoQr": "在微信中搜索我们的微信号。",
+    "qrAlt": "微信二维码",
+    "copy": "复制微信号",
+    "copied": "已复制",
+    "copiedStatus": "微信号已复制",
+    "copyFailed": "复制失败。请长按微信号进行复制。",
+    "details": "地址和时间",
+    "address": "地址",
+    "reply": "回复时间",
+    "hours": "每天 {from}–{to}（GMT+7）",
+    "email": "电子邮箱",
+    "mapTitle": "我们办公室的地图",
+    "showMap": "显示地图",
+    "openMap": "在 Google 地图中打开",
+    "ctaTitle": "随时为您服务",
+    "ctaText": "告诉我们日期、上车地点和乘客人数。"
+  },
   "DayTrip": {
     "allDayTrips": "全部一日游",
     "hotelPickup": "{city}酒店接客",
@@ -92,7 +119,8 @@
     "name": {
       "cancellation-policy": "取消政策",
       "privacy-policy": "隐私政策",
-      "terms": "服务条款"
+      "terms": "服务条款",
+      "contact": "联系我们"
     },
     "metaTitle": {
       "cancellation-policy": "带司机包车行程取消政策",
