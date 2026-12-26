@@ -5,24 +5,24 @@ import { type Permission } from '@/features/auth/model/auth';
 import { hasModule, hasPermission } from './permission';
 
 const permissions: Permission[] = [
-  { name: 'list products', path: '/products', method: 'GET', module: 'product' },
+  { name: 'route:manage', path: '/api/v1/admin/routes/{routeId}', method: 'PUT', module: 'route' },
 ];
 
 // Pure-unit smoke test: proves Vitest runs framework-free unit tests (no DOM).
 describe('permission helpers', () => {
   it('hasPermission matches on method + path', () => {
-    expect(hasPermission(permissions, 'GET', '/products')).toBe(true);
-    expect(hasPermission(permissions, 'POST', '/products')).toBe(false);
-    expect(hasPermission(permissions, 'GET', '/orders')).toBe(false);
+    expect(hasPermission(permissions, 'PUT', '/api/v1/admin/routes/{routeId}')).toBe(true);
+    expect(hasPermission(permissions, 'DELETE', '/api/v1/admin/routes/{routeId}')).toBe(false);
+    expect(hasPermission(permissions, 'PUT', '/api/v1/admin/tours/{tourId}')).toBe(false);
   });
 
   it('hasModule matches on module', () => {
-    expect(hasModule(permissions, 'product')).toBe(true);
-    expect(hasModule(permissions, 'order')).toBe(false);
+    expect(hasModule(permissions, 'route')).toBe(true);
+    expect(hasModule(permissions, 'tour')).toBe(false);
   });
 
   it('an empty permission list denies everything', () => {
-    expect(hasPermission([], 'GET', '/products')).toBe(false);
-    expect(hasModule([], 'product')).toBe(false);
+    expect(hasPermission([], 'PUT', '/api/v1/admin/routes/{routeId}')).toBe(false);
+    expect(hasModule([], 'route')).toBe(false);
   });
 });

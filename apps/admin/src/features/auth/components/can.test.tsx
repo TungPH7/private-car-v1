@@ -15,24 +15,24 @@ describe('Can (element-level RBAC)', () => {
   it('hides children when the user lacks the permission', () => {
     // No token → profile query disabled → no permissions → children hidden.
     renderWithProviders(
-      <Can method="DELETE" path="/api/products/{id}">
-        <button>Delete</button>
+      <Can method="PUT" path="/api/v1/site-settings/holiday-theme">
+        <button>Edit</button>
       </Can>,
     );
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
   });
 
   it('shows children when the profile grants the permission', async () => {
-    // GET /users/me of an ADMIN of the API: product:delete is DELETE /api/products/{id}.
+    // GET /users/me of an ADMIN of the API: holiday-theme:update is PUT /api/v1/site-settings/holiday-theme.
     server.use(http.get('*/v1/users/me', () => HttpResponse.json(ADMIN_PROFILE)));
     setTokens({ accessToken: 'a', refreshToken: 'r' }); // before render → profile enabled
 
     renderWithProviders(
-      <Can method="DELETE" path="/api/products/{id}">
-        <button>Delete</button>
+      <Can method="PUT" path="/api/v1/site-settings/holiday-theme">
+        <button>Edit</button>
       </Can>,
     );
 
-    expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
   });
 });

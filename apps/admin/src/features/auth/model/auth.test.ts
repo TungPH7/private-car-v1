@@ -23,8 +23,12 @@ describe('auth model schemas', () => {
   });
 
   it('permissionSchema needs a known method and keeps name, path and module', () => {
-    const permission = { name: 'product:delete', path: '/api/products/{id}', module: 'product' };
-    expect(permissionSchema.safeParse({ ...permission, method: 'DELETE' }).success).toBe(true);
+    const permission = {
+      name: 'tour:manage',
+      path: '/api/v1/admin/tours/{tourId}',
+      module: 'tour',
+    };
+    expect(permissionSchema.safeParse({ ...permission, method: 'PUT' }).success).toBe(true);
     expect(permissionSchema.safeParse({ ...permission, method: 'FETCH' }).success).toBe(false);
   });
 
