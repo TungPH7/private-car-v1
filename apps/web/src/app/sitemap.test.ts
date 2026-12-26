@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import sitemap from '~/app/sitemap';
 import { type Locale, locales } from '~/config/i18n';
 import {
+  type InfoPageCode,
+  type InfoPageResponse,
+  policyCodes,
+} from '~/lib/info-pages/info-page-schema';
+import {
   type LocalizedSlug,
   type RouteListResponse,
   type RouteSummary,
@@ -39,6 +44,28 @@ vi.mock('~/lib/tours/get-tour-list', () => ({ getTourList }));
 // hire in the sitemap.
 const getHourlyPackages = vi.hoisted(() => vi.fn<() => Promise<HourlyPackagesResponse | null>>());
 vi.mock('~/lib/tours/get-hourly-packages', () => ({ getHourlyPackages }));
+
+// The information pages, as the cache of the web gives them (Epic PCAR-152). Every other test runs with a text in all
+// six languages; `urlsOfLists()` leaves their URLs out.
+const getInfoPage = vi.hoisted(() =>
+  vi.fn<(page: InfoPageCode, locale: Locale) => Promise<InfoPageResponse | null>>(),
+);
+vi.mock('~/lib/info-pages/get-info-page', () => ({ getInfoPage }));
+
+/** The answer of the api for a page with a text in these languages. */
+function infoPage(page: InfoPageCode, languages: readonly Locale[] = locales): InfoPageResponse {
+  return {
+    page,
+    locale: 'en',
+    contentLocale: 'en',
+    locales: languages,
+    title: page,
+    seoDescription: page,
+    body: page,
+    contentUpdatedAt: '2026-12-26T17:08:00Z',
+    image: null,
+  };
+}
 
 const NO_PACKAGES: HourlyPackagesResponse = { vndPerUsd: 26_000, packages: [] };
 const ONE_PACKAGE: HourlyPackagesResponse = {
@@ -144,9 +171,18 @@ beforeEach(() => {
   getTourList.mockImplementation(tourListOf(NO_TOURS));
   getHourlyPackages.mockReset();
   getHourlyPackages.mockResolvedValue(NO_PACKAGES);
+  getInfoPage.mockReset();
+  getInfoPage.mockImplementation((page) => Promise.resolve(infoPage(page)));
 });
 
 const ORIGIN = 'https://site.example.test';
+
+/** The policies, the last URLs of the sitemap. */
+const isPolicy = (url: string) => policyCodes.some((page) => url.endsWith(`/${page}`));
+
+/** The URLs of the sitemap but the policies: the home page, the lists and their pages. */
+const urlsOfLists = async () =>
+  (await sitemap()).map((entry) => entry.url).filter((url) => !isPolicy(url));
 
 /** The `<url>` of the sitemap with this `<loc>`. */
 async function entryOf(path: string) {
@@ -193,9 +229,7 @@ describe('sitemap', () => {
   });
 
   test('AC29 lists the route list in the languages with a visible route only, then each route page', async () => {
-    const entries = await sitemap();
-
-    expect(entries.map((entry) => entry.url).slice(6)).toEqual([
+    expect((await urlsOfLists()).slice(6)).toEqual([
       `${ORIGIN}/en/routes`,
       `${ORIGIN}/vi/routes`,
       `${ORIGIN}/fr/routes`,
@@ -284,7 +318,7 @@ describe('sitemap', () => {
   test('AC29 with no visible route in any language, the sitemap has the home pages alone', async () => {
     getRouteList.mockImplementation(listOf({ en: [], vi: [], ko: [], zh: [], ja: [], fr: [] }));
 
-    expect((await sitemap()).map((entry) => entry.url)).toEqual(HOME_URLS);
+    expect(await urlsOfLists()).toEqual(HOME_URLS);
   });
 
   test('NFR3 fails, so that the sitemap answers 500, while the web has never read the routes of a language', async () => {
@@ -298,7 +332,7 @@ describe('sitemap', () => {
   test('AC9 lists the list of day trips in the languages with a visible tour only, then each tour page, after the routes', async () => {
     getTourList.mockImplementation(tourListOf(TOURS_BY_LOCALE));
 
-    const urls = (await sitemap()).map((entry) => entry.url);
+    const urls = await urlsOfLists();
 
     expect(urls.slice(-4)).toEqual([
       `${ORIGIN}/en/day-trips`,
@@ -421,6 +455,51 @@ describe('sitemap', () => {
     getHourlyPackages.mockResolvedValue(null);
 
     await expect(sitemap()).rejects.toThrow(/hourly packages/);
+  });
+
+  test('AC28 lists the three policies in the six languages, each with the six versions and x-default to /en', async () => {
+    const pages = (await sitemap()).filter((entry) => isPolicy(entry.url));
+
+    expect(pages.map((entry) => entry.url)).toEqual(
+      ['cancellation-policy', 'privacy-policy', 'terms'].flatMap((page) =>
+        ['en', 'vi', 'ko', 'zh', 'ja', 'fr'].map((locale) => `${ORIGIN}/${locale}/${page}`),
+      ),
+    );
+    expect((await entryOf('/ko/terms'))?.alternates?.languages).toEqual({
+      en: `${ORIGIN}/en/terms`,
+      vi: `${ORIGIN}/vi/terms`,
+      ko: `${ORIGIN}/ko/terms`,
+      'zh-Hans': `${ORIGIN}/zh/terms`,
+      ja: `${ORIGIN}/ja/terms`,
+      fr: `${ORIGIN}/fr/terms`,
+      'x-default': `${ORIGIN}/en/terms`,
+    });
+  });
+
+  test('AC5 has no version of a policy in a language with no text, nor in the xhtml:link of the others', async () => {
+    getInfoPage.mockImplementation((page) =>
+      Promise.resolve(infoPage(page, page === 'terms' ? ['en', 'vi'] : locales)),
+    );
+
+    const terms = (await sitemap()).filter((entry) => entry.url.endsWith('/terms'));
+
+    expect(terms.map((entry) => entry.url)).toEqual([`${ORIGIN}/en/terms`, `${ORIGIN}/vi/terms`]);
+    for (const entry of terms) {
+      expect(entry.alternates?.languages).toEqual({
+        en: `${ORIGIN}/en/terms`,
+        vi: `${ORIGIN}/vi/terms`,
+        'x-default': `${ORIGIN}/en/terms`,
+      });
+    }
+    expect(await entryOf('/ja/privacy-policy')).toBeDefined();
+  });
+
+  test('NFR4 fails, so that the sitemap answers 500, while the web has never read a policy', async () => {
+    getInfoPage.mockImplementation((page) =>
+      Promise.resolve(page === 'terms' ? null : infoPage(page)),
+    );
+
+    await expect(sitemap()).rejects.toThrow(/terms/);
   });
 
   test('writes no lastmod, changefreq or priority', async () => {
