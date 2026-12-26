@@ -955,6 +955,16 @@
       0 0 0 4px var(--bad-soft);
   }
 
+  /* Read only, such as the name of a car on the web (ADM-FLT02.3 of PCAR-154): a dimmed ground, and a focus ring that
+     does not say "type here" as the accent one does. */
+  .input[readonly] {
+    background: var(--card-3);
+  }
+
+  .input[readonly]:focus {
+    box-shadow: inset 0 0 0 1.5px var(--muted);
+  }
+
   /* Forced colours drop box shadows: keep a visible focus there. */
   @media (forced-colors: active) {
     .input:focus {
@@ -1703,6 +1713,27 @@
     font-size: var(--fs-sm);
   }
 
+  /* Two more frames of the preview (PCAR-154): the portrait of a driver in a circle of 140px (ADM-FLT04.2), the photo
+     of a car in 16:10 at 200px (ADM-FLT02.2). */
+  .upload--round {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+
+  .upload--round .upload__preview {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+  }
+
+  .upload--wide {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .upload--wide .upload__preview {
+    width: 200px;
+    height: 125px;
+  }
+
   @media (max-width: 760px) {
     .upload {
       grid-template-columns: minmax(0, 1fr);
@@ -1963,6 +1994,194 @@
     :root:has(.save-bar__error) {
       scroll-padding-bottom: calc(210px + env(safe-area-inset-bottom));
     }
+  }
+
+  /* ==========  Components the pages of PCAR-154 share: Đội xe, its cars and its drivers (design.md of PCAR-154, Design
+     System, app admin, the "mới" rows). Same tokens as above; no new token. ========== */
+
+  /* ---------- Choices .choices (ADM-FLT02.5, ADM-FLT04.6): checkboxes, each in a bordered box of 44px ---------- */
+  .choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 761px) {
+    .choices--two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* A <label> around its checkbox, so the whole box is the target. */
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--r-field);
+    background: var(--card);
+    color: var(--ink);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    cursor: pointer;
+  }
+
+  .choice__input,
+  .consent__input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* The box around it shows the focus. */
+  .choice__input:focus-visible,
+  .consent__input:focus-visible {
+    outline: none;
+  }
+
+  /* ---------- Consent .consent (ADM-FLT04.7): a <label> around a checkbox a page depends on, on warn-soft ---------- */
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-field);
+    background: var(--warn-soft);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+
+  .consent:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .consent:has([aria-invalid='true']) {
+    box-shadow: inset 0 0 0 1.5px var(--bad);
+  }
+
+  /* ---------- Note .note (ADM-FLT04.11): what a control does, on info-soft ----------
+     Its ground is opaque, as the one of .menu: an orb behind the glass of a .card would take the text below 4.5:1. */
+  .note {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-field);
+    background:
+      linear-gradient(var(--info-soft), var(--info-soft)),
+      linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .note__icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    color: var(--info);
+  }
+
+  /* ---------- Row with a picture .rows__media (ADM-FLT01.3, ADM-FLT03.3): a .thumb, then the name of the item ---------- */
+  .rows__media {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* The name over its .rows__meta. A long name wraps rather than pushing the columns. */
+  .rows__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* An <img>, or a <span> around an icon while the item has no picture. */
+  .thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 44px;
+    border-radius: var(--r-sm);
+    background: var(--card-3);
+    color: var(--muted);
+    object-fit: cover;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .thumb--round {
+    width: 44px;
+    border-radius: 50%;
+  }
+
+  .thumb__icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---------- Language codes .lang-codes (ADM-FLT01.3, ADM-FLT03.3) ----------
+     A plain code is a language a driver speaks; --done and --todo say whether a language has its text, by a fill or by
+     a ring, not by colour alone. Opaque, as .note, so a code reads over every orb. */
+  .lang-codes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .lang-code {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--r-pill);
+    background:
+      linear-gradient(var(--card-3), var(--card-3)),
+      linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
+    color: var(--ink-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+
+  :is(.lang-code--done, .lang-code--todo) {
+    height: 22px;
+    padding: 0 7px;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .lang-code--done {
+    background:
+      linear-gradient(var(--good-soft), var(--good-soft)),
+      linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
+    color: var(--good);
+  }
+
+  .lang-code--todo {
+    background: linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--line-2);
   }
 
   /* ---------- Fallbacks, last so they win over the surfaces above ---------- */

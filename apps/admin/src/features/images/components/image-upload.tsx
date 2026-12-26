@@ -9,6 +9,12 @@ import styles from './image-upload.module.css';
 import { type ImageUploadField } from './use-image-upload';
 import { useImageText } from './use-image-text';
 
+/** The preview of a portrait, in a circle, and of a photo in 16:10 (ADM-FLT04.2, ADM-FLT02.2 of PCAR-154). */
+const FRAME_CLASSES = {
+  round: 'upload upload--round',
+  wide: 'upload upload--wide',
+} as const;
+
 interface ImageUploadProps {
   upload: ImageUploadField;
   /** The name of the field, such as "Ảnh" of a place. */
@@ -19,13 +25,23 @@ interface ImageUploadProps {
   emptyText: string;
   /** The id of Choose image, which the error summary of a form links to. */
   buttonId?: string;
+  /** The frame of the preview; 160 × 120 without one. */
+  frame?: keyof typeof FRAME_CLASSES | undefined;
 }
 
 // An image field of the design system (.upload of docs/design-system/admin.md; ADM-ROUT02.14, ADM-ROUT04.8): the
-// 160 × 120 preview, Choose image (Change image once there is one) and Remove image, the line of limits always under
-// them, what an upload in progress or a refused image says, and the native file picker hidden behind the button.
+// preview, 160 × 120 unless `frame` says otherwise, Choose image (Change image once there is one) and Remove image, the
+// line of limits always under them, what an upload in progress or a refused image says, and the native file picker
+// hidden behind the button.
 // use-image-upload.ts holds the logic, so the cover of a route reuses both.
-export function ImageUpload({ upload, label, description, emptyText, buttonId }: ImageUploadProps) {
+export function ImageUpload({
+  upload,
+  label,
+  description,
+  emptyText,
+  buttonId,
+  frame,
+}: ImageUploadProps) {
   const { t } = useTranslation();
   const text = useImageText();
   const labelId = useId();
@@ -68,7 +84,7 @@ export function ImageUpload({ upload, label, description, emptyText, buttonId }:
       <p id={descriptionId} className="field__hint">
         {description}
       </p>
-      <div className="upload">
+      <div className={frame === undefined ? 'upload' : FRAME_CLASSES[frame]}>
         <div className="upload__preview">
           {src === null ? (
             <span className="upload__empty">

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import componentsCss from '@/styles/components.css?raw';
 import globalCss from '@/styles/global.css?raw';
 import tokensCss from '@/styles/tokens.css?raw';
+import adminDoc from '../../../../docs/design-system/admin.md?raw';
 
 // Integrity checks of the "Lantern Drivers Admin" design system (PCAR-10). jsdom cannot lay out or paint, so these
 // tests read the stylesheets as text and check the contract between them: every token a rule reads is declared, the
@@ -43,6 +44,45 @@ const ROOT = ':root';
 const DARK = ":root[data-mode='dark']";
 const CHRISTMAS = ":root[data-holiday='christmas']";
 const CHRISTMAS_DARK = ":root[data-holiday='christmas'][data-mode='dark']";
+
+type Rgb = readonly [red: number, green: number, blue: number];
+
+const HEX_RE = /#[0-9a-f]{3,8}\b/gi;
+
+function parseHex(hex: string): { color: Rgb; alpha: number } {
+  const digits = hex.slice(1);
+  const long = digits.length < 6 ? [...digits].map((digit) => digit + digit).join('') : digits;
+  const at = (start: number) => Number.parseInt(long.slice(start, start + 2), 16);
+  return { color: [at(0), at(2), at(4)], alpha: long.length === 8 ? at(6) / 255 : 1 };
+}
+
+/** `top`, a colour with its alpha, painted over an opaque colour. */
+function over(top: string, bottom: Rgb): Rgb {
+  const { color, alpha } = parseHex(top);
+  const mix = (index: 0 | 1 | 2) => color[index] * alpha + bottom[index] * (1 - alpha);
+  return [mix(0), mix(1), mix(2)];
+}
+
+/** What the glass makes of a colour behind it: the saturate() and brightness() of --blur (CSS Filter Effects). */
+function throughBlur(blur: string, [red, green, blue]: Rgb): Rgb {
+  const saturate = Number(/saturate\((\d+)%\)/.exec(blur)?.[1] ?? 100) / 100;
+  const brightness = Number(/brightness\(([\d.]+)\)/.exec(blur)?.[1] ?? 1);
+  const grey = 0.213 * red + 0.715 * green + 0.072 * blue;
+  const channel = (value: number) =>
+    Math.min(255, Math.max(0, grey + (value - grey) * saturate)) * brightness;
+  return [channel(red), channel(green), channel(blue)];
+}
+
+function luminance(color: Rgb): number {
+  const linear = (value: number) =>
+    value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * linear(color[0]) + 0.7152 * linear(color[1]) + 0.0722 * linear(color[2]);
+}
+
+function contrast(one: Rgb, other: Rgb): number {
+  const [high, low] = [luminance(one), luminance(other)].sort((a, b) => b - a) as [number, number];
+  return (high + 0.05) / (low + 0.05);
+}
 
 describe('tokens.css', () => {
   const rootTokens = namesOf(blockOf(tokensCss, ROOT), DECLARATION_RE);
@@ -332,5 +372,156 @@ describe('components.css', () => {
 
   it('sits in the components layer', () => {
     expect(stripComments(componentsCss).trimStart()).toMatch(/^@layer components\s*\{/);
+  });
+});
+
+// The components the pages of the cars and the drivers share (design.md of PCAR-154, Design System, app admin, the
+// "mới" rows; PCAR-177).
+describe('components.css (PCAR-154)', () => {
+  const css = stripComments(componentsCss);
+
+  it('draws a choice as a 44px box, two in a row from 761px in .choices--two and one below', () => {
+    expect(blockOf(componentsCss, '.choice')).toMatch(/min-height:\s*44px/);
+    expect(blockOf(componentsCss, '.choices')).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+    expect(css).toMatch(
+      /@media \(min-width: 761px\)\s*\{\s*\.choices--two\s*\{\s*grid-template-columns:\s*repeat\(2,/,
+    );
+  });
+
+  it.each(['.choice', '.consent'])('draws the focus of the checkbox around the whole %s', (box) => {
+    expect(blockOf(componentsCss, `${box}:has(:focus-visible)`)).toMatch(
+      /outline:\s*2px solid var\(--accent\)/,
+    );
+  });
+
+  it('tells a read-only .input from one to fill in: card-3, and a focus ring that is not the accent', () => {
+    expect(blockOf(componentsCss, '.input[readonly]')).toMatch(/background:\s*var\(--card-3\)/);
+    const focus = blockOf(componentsCss, '.input[readonly]:focus');
+    expect(focus).toMatch(/var\(--muted\)/);
+    expect(focus).not.toMatch(/accent/);
+  });
+
+  it('frames the picture of a row in 64 × 44px, and in a 44px circle with --round', () => {
+    expect(blockOf(componentsCss, '.thumb')).toMatch(/width:\s*64px;\s*height:\s*44px/);
+    expect(blockOf(componentsCss, '.thumb--round')).toMatch(
+      /width:\s*44px;\s*border-radius:\s*50%/,
+    );
+  });
+
+  it('frames the preview of an image in a 140px circle and in 16:10 at 200px', () => {
+    expect(blockOf(componentsCss, '.upload--round .upload__preview')).toMatch(
+      /width:\s*140px;\s*height:\s*140px;\s*border-radius:\s*50%/,
+    );
+    expect(blockOf(componentsCss, '.upload--wide .upload__preview')).toMatch(
+      /width:\s*200px;\s*height:\s*125px/,
+    );
+  });
+
+  it('marks a language code that is there by its fill and one that is not by its ring, not by colour alone', () => {
+    expect(blockOf(componentsCss, '.lang-code--done')).not.toMatch(/box-shadow/);
+    expect(blockOf(componentsCss, '.lang-code--todo')).toMatch(/box-shadow:\s*inset 0 0 0 1px/);
+  });
+
+  /** The tokens in effect for a combination of data-mode and data-holiday, as the cascade applies them. */
+  function tokensOf(...selectors: string[]): Map<string, string> {
+    const declarations = [ROOT, ...selectors].flatMap((selector) =>
+      [...blockOf(tokensCss, selector).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(
+        (match) => [match[1] ?? '', match[2] ?? ''] as const,
+      ),
+    );
+    return new Map(declarations);
+  }
+
+  function valueOf(tokens: Map<string, string>, name: string): string {
+    const value = tokens.get(name);
+    if (value === undefined) throw new Error(`${name} is not declared`);
+    const reference = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1];
+    return reference ? valueOf(tokens, reference) : value;
+  }
+
+  /** What a card may lie on: each colour of the wall and of the five orbs, seen through its glass. */
+  function cardsOf(tokens: Map<string, string>): Rgb[] {
+    const behind = ['--wall', '--orb-1', '--orb-2', '--orb-3', '--orb-4', '--orb-5'].flatMap(
+      (name) => valueOf(tokens, name).match(HEX_RE) ?? [],
+    );
+    return behind.map((hex) =>
+      over(valueOf(tokens, '--glass'), throughBlur(valueOf(tokens, '--blur'), parseHex(hex).color)),
+    );
+  }
+
+  /** The background of a rule over `card`: its layers from the last, --bg alone hiding the card. */
+  function groundOf(tokens: Map<string, string>, selector: string, card: Rgb): Rgb {
+    const rule = blockOf(componentsCss, selector);
+    const background = /background:\s*([^;]+);/.exec(rule)?.[1] ?? '';
+    const layers = [
+      ...new Set([...background.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1] ?? '')),
+    ];
+    return layers.reduceRight((ground, name) => over(valueOf(tokens, name), ground), card);
+  }
+
+  function colorOf(tokens: Map<string, string>, selector: string): Rgb {
+    const name = /(?:^|[\s;])color:\s*var\((--[a-z0-9-]+)\)/.exec(
+      blockOf(componentsCss, selector),
+    )?.[1];
+    if (!name) throw new Error(`No colour in ${selector}`);
+    return parseHex(valueOf(tokens, name)).color;
+  }
+
+  // Each text, or icon, then the rule that paints behind it, and the minimum of WCAG AA (1.4.3, 1.4.11).
+  const PAIRS: [text: string, behind: string, minimum: number][] = [
+    ['.choice', '.choice', 4.5],
+    ['.consent', '.consent', 4.5],
+    ['.input', '.input[readonly]', 4.5],
+    ['.note', '.note', 4.5],
+    ['.note__icon', '.note', 3],
+    ['.lang-code', '.lang-code', 4.5],
+    ['.lang-code--done', '.lang-code--done', 4.5],
+    ['.lang-code--todo', '.lang-code--todo', 4.5],
+  ];
+
+  it.each([
+    ['light, default', []],
+    ['dark, default', [DARK]],
+    ['light, christmas', [CHRISTMAS]],
+    ['dark, christmas', [DARK, CHRISTMAS, CHRISTMAS_DARK]],
+  ])('meets WCAG AA over the wall and every orb: %s', (_combination, selectors) => {
+    const tokens = tokensOf(...selectors);
+    const failing = PAIRS.flatMap(([text, behind, minimum]) => {
+      const ratio = Math.min(
+        ...cardsOf(tokens).map((card) =>
+          contrast(colorOf(tokens, text), groundOf(tokens, behind, card)),
+        ),
+      );
+      return ratio < minimum ? [`${text} on ${behind}: ${ratio.toFixed(2)}`] : [];
+    });
+
+    expect(failing).toEqual([]);
+  });
+
+  it('is in the catalogue docs/design-system/admin.md, class by class', () => {
+    const classes = [
+      '.choices',
+      '.choices--two',
+      '.choice',
+      '.choice__input',
+      '.consent',
+      '.consent__input',
+      '.note',
+      '.note__icon',
+      '.rows__media',
+      '.rows__text',
+      '.thumb',
+      '.thumb--round',
+      '.thumb__icon',
+      '.lang-codes',
+      '.lang-code',
+      '.lang-code--done',
+      '.lang-code--todo',
+      '.upload--round',
+      '.upload--wide',
+    ];
+    const styled = new Set([...css.matchAll(/\.[a-z][\w-]*/g)].map(([name]) => name));
+    expect(classes.filter((name) => !styled.has(name))).toEqual([]);
+    expect(classes.filter((name) => !adminDoc.includes(name))).toEqual([]);
   });
 });
