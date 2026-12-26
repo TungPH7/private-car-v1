@@ -68,7 +68,7 @@ Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1�
 | ADM-FLT02: sửa được "Tên hiện trên web" và "Khách tối đa" | Hai phần này cố định, chỉ hiện để đọc (Q4) | Trang tuyến, tour, thuê theo giờ, JSON-LD và tin nhắn dùng cùng tên và số này |
 | ADM-FLT02: ô "Mô tả ảnh (alt), tiếng Anh" | Không có ô này; web ghép alt từ tên loại xe và mẫu xe, ở ngôn ngữ trang | Một ô tiếng Anh không đủ cho 6 ngôn ngữ |
 | USR-FLT01: giá "from" chỉ có VND | Có thêm USD như mọi giá "from" khác của web | Khách nước ngoài đã quen dòng này ở trang tuyến |
-| ADM-FLT04: "Vuông, tối thiểu 800 px" | Theo luật ảnh của PCAR-52; chữ gợi ý là "Ảnh đứng, mặt ở giữa" | Web hiện ảnh 4:5 và cắt tròn từ cùng ảnh đó, không cần ảnh vuông |
+| ADM-FLT04: "Vuông, tối thiểu 800 px" | Theo luật ảnh của PCAR-52; chữ gợi ý là "Ảnh đứng, mặt ở giữa" | Web cắt ảnh 4:5, ảnh vuông (dưới 900 px) và ảnh tròn từ cùng một ảnh, nên ảnh gốc không cần vuông |
 | ADM-FLT04: tài xế đồng ý hiện "ảnh, tên gọi và lời giới thiệu" | Kể đủ: ảnh, tên gọi, ngôn ngữ nói được, số năm lái, nơi sống và lời giới thiệu | Lời đồng ý phải khớp với những gì web hiện |
 
 ### Chỗ thay SPEC cũ
@@ -117,7 +117,7 @@ Quyết định:
 
 Tiêu chí:
 
-- AC6: Given ba tài xế đang hiện, When mở trang, Then thấy breadcrumb, H1, câu dẫn, dải ảnh tròn có tên của ba người, rồi ba hồ sơ, cả hai theo thứ tự của admin, và dải kêu gọi. Mỗi hồ sơ có ảnh 4:5, tên gọi, các ngôn ngữ, số năm lái, nơi sống, câu nổi bật và lời giới thiệu. Từ 900 px, ảnh và chữ đổi bên xen kẽ. When bấm một ảnh tròn, Then trang tới đúng hồ sơ đó.
+- AC6: Given ba tài xế đang hiện, When mở trang, Then thấy breadcrumb, H1, câu dẫn, dải ảnh tròn có tên của ba người, rồi ba hồ sơ, cả hai theo thứ tự của admin, và dải kêu gọi. Mỗi hồ sơ có ảnh 4:5 (dưới 900 px cắt vuông), tên gọi, các ngôn ngữ, số năm lái, nơi sống, câu nổi bật và lời giới thiệu. Từ 900 px, ảnh và chữ đổi bên xen kẽ. When bấm một ảnh tròn, Then trang tới đúng hồ sơ đó.
 - AC7: Given tài xế lái từ năm 2012, sống ở Huế, nói tiếng Việt và tiếng Anh, chỉ có lời giới thiệu tiếng Anh, When mở `/fr` trong năm 2027, Then số năm là 15, nơi sống và nhãn viết bằng tiếng Pháp, hai chip là "Tiếng Việt" và "English", còn câu nổi bật và lời giới thiệu là bản tiếng Anh có `lang="en"`.
 - AC8: Given không tài xế nào hiện, When mở trang, Then trang trả 200, có H1, câu dẫn và dải kêu gọi, không có dải ảnh hay hồ sơ; trang có `noindex` và không có trong sitemap hay hreflang.
 
@@ -127,7 +127,7 @@ Là khách, tôi muốn tới hai trang này từ menu, footer và Google, để
 
 Quyết định:
 
-- Trang Privacy policy thêm một mục về tài xế: web hiện tên gọi, ảnh và lời giới thiệu của tài xế khi họ đồng ý, và tài xế có thể yêu cầu gỡ. Migration thêm mục này ở 6 ngôn ngữ, chỉ khi trang Privacy ở môi trường đó chưa ai lưu trên admin. Nếu bạn đã lưu, bạn tự dán mục này trên admin; PR ghi sẵn chữ.
+- Trang Privacy policy thêm một mục về tài xế: web hiện tên gọi, ảnh, lời giới thiệu, ngôn ngữ nói được, số năm lái và nơi sống của tài xế khi họ đồng ý, và tài xế có thể yêu cầu gỡ. Migration thêm mục này ở 6 ngôn ngữ, chỉ khi trang Privacy ở môi trường đó chưa ai lưu trên admin. Nếu bạn đã lưu, bạn tự dán mục này trên admin; PR ghi sẵn chữ.
 
 Tiêu chí:
 
@@ -254,4 +254,4 @@ Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất,
 - Câu Q4 (tên loại xe và số khách cố định): story Trang Đội xe, story Loại xe trên admin, và mục "Để sau MVP" của [product.md](../PCAR-8/product.md).
 - Câu Q5 (tài xế rút lại đồng ý): story Tài xế trên admin, AC15, AC22, và mục "Để sau MVP" của product.md.
 
-AC22 là AC mới. Không AC nào đổi chữ hay bị bỏ.
+AC22 là AC mới. AC6 thêm "dưới 900 px cắt vuông", theo câu Q1 của `design.md`. Không AC nào bị bỏ.
