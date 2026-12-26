@@ -1954,6 +1954,15 @@
       padding: 10px 10px 10px 14px;
       border-radius: 22px;
     }
+
+    /* The bar may take two lines here. */
+    :root:has(.save-bar) {
+      scroll-padding-bottom: calc(136px + env(safe-area-inset-bottom));
+    }
+
+    :root:has(.save-bar__error) {
+      scroll-padding-bottom: calc(210px + env(safe-area-inset-bottom));
+    }
   }
 
   /* ---------- Fallbacks, last so they win over the surfaces above ---------- */
