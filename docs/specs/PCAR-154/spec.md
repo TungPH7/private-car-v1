@@ -43,6 +43,7 @@ Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt Q1�
 
 - **Bản vẽ là chuẩn về bố cục, SPEC là chuẩn về nội dung và hành vi.** Chữ cam trong ngoặc vuông của bản vẽ là chỗ chờ nội dung. Các chỗ khác bản vẽ nằm ở bảng bên dưới.
 - **Dùng lại nền đang có,** không thêm hạ tầng: `app.vehicle_types`, API ảnh và nơi lưu ảnh của PCAR-52, bảng bản dịch theo ADR-0005, form và danh sách có thứ tự của admin, và cách làm mới web sau mỗi lần lưu.
+- **Ảnh chân dung của tài xế nằm trong Postgres,** không ở S3 ([ADR-0011](../../adr/0011-driver-photos-in-postgres.md); bạn đồng ý ngày 2026-12-26, ở câu hỏi của plan). Đây là ảnh người thật: ẩn hay gỡ thì link cũ phải mất ngay, và không bản nào ở lại S3. Ảnh xe và mọi ảnh khác vẫn ở S3.
 - **Epic này lên sau các phần sau của PCAR-152:** bảng chọn app, tin nhắn mở đầu, cột Help ở footer và trang Privacy policy.
 - **Chữ cố định** nằm trong file ngôn ngữ của web, dịch sẵn 6 ngôn ngữ: tiêu đề và câu dẫn của hai trang, tên loại xe, tên tiện nghi, 5 nơi sống (Đà Nẵng, Hội An, Huế, Quảng Trị, Quảng Bình).
 - **Chữ bạn viết trên admin** có một bản mỗi ngôn ngữ: mẫu xe, câu nổi bật và lời giới thiệu của tài xế. Bản tiếng Anh bắt buộc. Ngôn ngữ nào thiếu thì web hiện bản tiếng Anh, có `lang="en"`; loại xe hay tài xế đó không bị ẩn.
@@ -230,12 +231,12 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   - Trước khi tìm số, api và admin đổi chữ về dạng chuẩn NFKC, nên số toàn khổ như `０９０` cũng bị nhận ra. Ngoài các dấu của story, dấu ngoặc tròn, dấu cộng và khoảng trắng không ngắt cũng không cắt đứt dãy số.
   - api và admin qua cùng một bộ ví dụ trong test, có cả chữ phải được nhận, như "Lái xe từ 2012 đến 2024".
   - Mẫu xe, tên gọi, câu nổi bật và lời giới thiệu là chữ thuần (NFR11 của PCAR-52).
-- NFR9. **Ảnh chân dung không ở lại khi tài xế không còn hiện** (AC17, AC22). Ảnh đang có trên web được cache một năm, và ảnh đã gỡ còn mở được 30 ngày. Ảnh chân dung có luật riêng:
-  - **Link cũ hết mở được trong ≤ 15 phút** sau khi tài xế bị ẩn, hay ảnh bị gỡ hoặc thay. Từ đó mọi link của ảnh trên web và api trả 404 cho người chưa đăng nhập admin, kể cả các bản thu nhỏ. 15 phút bằng hạn cache của dữ liệu trên web (NFR1 của PCAR-52), nên khi lần làm mới lỗi, trang cũ còn đang phục vụ hầu như không có ảnh vỡ.
+- NFR9. **Ảnh chân dung không ở lại khi tài xế không còn hiện** (AC17, AC22). Ảnh của tuyến và địa điểm được cache một năm, và khi đã gỡ còn mở được 30 ngày. Ảnh chân dung có luật riêng:
+  - **Link cũ hết mở được ngay khi lưu:** tài xế bị ẩn, hay ảnh bị gỡ hoặc thay, thì mọi link của ảnh trên web và api trả 404 cho người chưa đăng nhập admin, kể cả bản nhỏ. api kiểm công tắc hiện và đồng ý ở mỗi lần đọc ảnh, và web không giữ bản nào. Đổi lại, trang khách mở sẵn từ trước, hay trang cũ còn phục vụ khi lần làm mới lỗi, có thể thiếu ảnh đó.
   - **Trình duyệt của khách** giữ ảnh ≤ 1 giờ, không phải một năm.
   - Admin đã đăng nhập vẫn xem được ảnh của tài xế đang ẩn. Bật lại thì ảnh hiện lại, không phải tải lên lần nữa.
   - Ảnh chân dung có `X-Robots-Tag: noindex`, và không dùng cho `og:image` hay JSON-LD: Google Images và app chat giữ bản chép mà web không gỡ được.
-  - Bản api trước Epic không biết các luật này, nên trong lúc rollback link cũ có thể mở lại. Chấp nhận: key không đoán được, và không trang nào trỏ tới.
+  - Bản api trước Epic không có đường đọc ảnh này, nên trong lúc rollback không link nào mở lại được.
 - NFR10. **Đo lượt liên hệ và log** (AC4; NFR20 của PCAR-8). `generate_lead` chỉ mang app và `lead_location`, không mang loại xe hay tên tài xế:
 
   | Mã `lead_location` mới | Ở đâu |
@@ -258,8 +259,9 @@ Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic
   | Dữ liệu | Giữ bao lâu |
   |---|---|
   | Tài xế đang ẩn | Tới khi bạn xóa chữ và gỡ ảnh trên form. Không có lịch sử sửa nào giữ bản cũ |
-  | Ảnh chân dung đã gỡ hay thay | Xóa khỏi nơi lưu trong ≤ 24 giờ, không phải 30 ngày như ảnh khác. S3 giữ phiên bản cũ thêm 30 ngày, chỉ mở được bằng tài khoản AWS của bạn |
-  | Bản sao lưu DB của Production | 30 ngày (NFR23 của PCAR-8), nên tên và lời giới thiệu đã xóa còn ở đó tối đa 30 ngày |
+  | Ảnh chân dung đã gỡ hay thay | Xóa khỏi DB trong chính lần lưu đó, không phải sau 30 ngày như ảnh khác. Không có bản nào trên S3 |
+  | Ảnh chân dung tải lên mà không lưu form | ≤ 24 giờ, cộng tối đa 1 giờ chờ lượt dọn |
+  | Bản sao lưu DB của Production | 30 ngày (NFR23 của PCAR-8), nên tên, lời giới thiệu và ảnh chân dung đã xóa còn ở đó tối đa 30 ngày. Ảnh làm DB và mỗi bản sao lưu nặng thêm khoảng 4 MB cho 30 tài xế |
 
   - **Khôi phục bản sao lưu** có thể làm hiện lại một tài xế đã rút đồng ý sau lúc sao lưu. Runbook khôi phục của Production, hiện chưa viết, phải có bước tắt mọi tài xế trước khi mở lại web, rồi bạn bật lại từng người.
   - Ô đồng ý là ghi chép của bạn, không phải bằng chứng. Trước khi đánh dấu, bạn giữ tin nhắn hay giấy đồng ý của tài xế ở ngoài hệ thống.
@@ -281,7 +283,8 @@ Không thêm dịch vụ, hạ tầng, biến môi trường hay thư viện. Ep
 | Hai trang của web | Next.js, React, next-intl; bảng chọn app của PCAR-152 | 16.4.6; 19.2.7; 4.13.0 |
 | Bốn màn của admin | React, react-hook-form, zod; `LanguageTabs`, `ImageUpload`, `ConfirmDialog` đang có | 19.2.7; 7.80.0; 4.6.7 |
 | API và lược đồ | Spring Boot, Java, Postgres; Flyway tiếp sau V27 của PCAR-152 | 4.0.11; 21; 17 |
-| Ảnh | API ảnh và S3 của PCAR-52 | Có sẵn |
+| Ảnh xe | API ảnh và S3 của PCAR-52 | Có sẵn |
+| Ảnh chân dung của tài xế | Một bảng riêng trong Postgres (ADR-0011); phần kiểm và chuẩn hóa ảnh của PCAR-52 | 17 |
 | Kiểm | Vitest; Playwright với `@axe-core/playwright`; Lighthouse CI | 4.1.12; 1.65.0 với 4.12.1; 0.16.1 |
 
 Nếu khi viết plan sa thấy cần thêm thư viện, nó vào New Libraries ở bản chính xác, để bạn duyệt ở cổng ②.
@@ -289,7 +292,7 @@ Nếu khi viết plan sa thấy cần thêm thư viện, nó vào New Libraries 
 Ba điều của code hiện có mà plan phải tính tới:
 
 - **`next/image` giữ ảnh đã mất.** Tôi chạy thử bộ cache ảnh của Next 16.4.6 với hạn 1 giây: ảnh gốc đã trả 404 mà bản thu nhỏ vẫn được trả, ở cả 5 lần hỏi trong 7,5 giây. Web còn đặt hạn cache ảnh là một năm (`apps/web/src/config/images.ts`). Vì vậy chỉ xóa ảnh gốc thì không đạt NFR9: ảnh chân dung cần đường đọc riêng, và test phải hỏi cả link của bản thu nhỏ.
-- **api đọc ảnh thẳng từ nơi lưu theo key,** không biết ảnh thuộc về ai, và việc dọn ảnh có một hạn 30 ngày chung cho mọi ảnh (`ImageCleanupJob`). NFR9 và NFR13 cần api phân biệt được ảnh chân dung.
+- **api đọc ảnh thẳng từ nơi lưu theo key,** không biết ảnh thuộc về ai, và việc dọn ảnh có một hạn 30 ngày chung cho mọi ảnh (`ImageCleanupJob`). Vì vậy ảnh chân dung có bảng và đường đọc riêng (ADR-0011), để đạt NFR9 và NFR13.
 - **Số khách 3 và 6 chỉ nằm trong câu chữ** ở `apps/web/messages/`, như "Fits up to 3 passengers", và admin không có tên loại xe của 6 ngôn ngữ (USR-FLT01.5, ADM-FLT02.3, ADM-FLT02.4). Plan chọn một nơi giữ số khách, và một test so tên trên admin với tên trên web.
 
 ## Commands

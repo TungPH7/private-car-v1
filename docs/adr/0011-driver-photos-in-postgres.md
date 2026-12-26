@@ -12,7 +12,7 @@ Proposed with the plan of PCAR-154; it takes effect when you approve the plan at
 
 ## Context
 
-Epic PCAR-154 đưa ảnh của tài xế thật lên web. Ảnh này là dữ liệu cá nhân: khi tài xế bị ẩn, rút lại đồng ý hay đổi ảnh, link cũ phải hết mở được (NFR9 của SPEC), và ảnh đã gỡ phải bị xóa trong ≤ 24 giờ (NFR13).
+Epic PCAR-154 đưa ảnh của tài xế thật lên web. Ảnh này là dữ liệu cá nhân: khi tài xế bị ẩn, rút lại đồng ý hay đổi ảnh, link cũ phải hết mở được ngay (NFR9 của SPEC), và ảnh đã gỡ không được ở lại nơi lưu (NFR13).
 
 Đường ảnh đang có (ADR-0008) được làm cho ảnh của tuyến và địa điểm, nên đi ngược lại:
 
@@ -26,14 +26,14 @@ Số lượng nhỏ: vài chục tài xế, mỗi người một ảnh, bạn s�
 
 Lưu ảnh chân dung trong bảng `app.driver_photos` của Postgres, dạng `bytea`, đã nén sẵn thành hai cỡ (≤ 120 KB và ≤ 15 KB). Đường đọc công khai lấy ảnh bằng một câu truy vấn có nối với tài xế, và chỉ trả ảnh khi tài xế đang hiện và còn đồng ý. Ảnh bị thay hay gỡ bị xóa trong chính transaction của lần lưu.
 
-ADR-0008 vẫn áp cho mọi ảnh khác, kể cả ảnh xe.
+ADR-0008 vẫn áp cho mọi ảnh khác, kể cả ảnh xe. Bạn đồng ý ngoại lệ này ngày 2026-12-26.
 
 ## Alternatives Considered
 
 ### S3, với `app.images` có thêm cột loại ảnh
 - Pros: một nơi lưu cho mọi ảnh, đúng lựa chọn S3 của bạn ngày 2026-12-12; DB không giữ byte ảnh.
 - Cons: phải sửa bốn phần đang chạy cho ảnh của tuyến: tên object, đường đọc `/api/v1/media`, việc dọn ảnh và hạn 30 ngày của nó. Lỗi ở việc dọn có thể xóa ảnh đang dùng trên Production. Đường đọc phải hỏi DB rồi mới đọc S3. S3 giữ phiên bản cũ thêm 30 ngày sau khi xóa.
-- Rejected: nhiều việc và nhiều rủi ro hơn cho khoảng 4 MB ảnh, mà ảnh của người đã rút đồng ý lại ở lâu hơn. Đây là phương án thay thế nếu bạn không đồng ý ở câu Q1 của plan.
+- Rejected: nhiều việc và nhiều rủi ro hơn cho khoảng 4 MB ảnh, mà ảnh của người đã rút đồng ý lại ở lâu hơn.
 
 ### S3 với đường `/media` như ảnh của tuyến
 - Pros: không phải làm gì thêm.

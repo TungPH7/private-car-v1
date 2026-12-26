@@ -10,22 +10,19 @@ Epic thêm trang Đội xe và trang Tài xế ở 6 ngôn ngữ, và bốn màn
 2. **Web** (Story 3–5): trang Đội xe; trang Tài xế; menu, footer và trang Privacy.
 3. **Admin** (Story 6–8): loại xe; form tài xế; bật tắt và thứ tự tài xế.
 
-Có một câu cần bạn quyết ở cổng ②: ảnh chân dung nằm trong Postgres thay vì S3 (Q1, ở cuối file).
-
 ## Architecture Decisions
 
-### Chỗ plan khác chữ của SPEC hay `design.md`
+### Chỗ plan khác chữ của `design.md`
 
 | Chỗ | Trước | Plan | Vì sao |
 |---|---|---|---|
-| SPEC: Quyết định chung, Tech Stack, NFR11, NFR13 | Ảnh chân dung ở S3, trong `app.images` | Ở bảng riêng trong Postgres (ADR-0011, Q1). Ảnh xe vẫn ở S3 | Biết ngay ảnh của ai và người đó còn đồng ý không; không phải sửa đường ảnh của tuyến |
-| SPEC, NFR9 và NFR13 | Link cũ hết mở được trong ≤ 15 phút; ảnh đã gỡ bị xóa trong ≤ 24 giờ, S3 giữ thêm 30 ngày | Cả hai xảy ra ngay khi lưu; không có bản trên S3 | Theo cách lưu trên. Đổi lại, trang mở sẵn từ trước có thể thiếu ảnh của người vừa bị ẩn |
 | `design.md`, ADM-FLT02.6, ADM-FLT03.7, ADM-FLT04.12 | Không có câu lỗi khi bị lưu đè | Thêm: "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại." | NFR7 của SPEC đòi |
 
 Bốn đường dẫn admin mà `design.md` đề xuất giữ nguyên: `/fleet`, `/fleet/cars/:vehicleType`, `/fleet/drivers`, `/fleet/drivers/:driverId`. Form của người mới là `/fleet/drivers/new`.
 
 ### Ảnh chân dung
 
+- **Nơi lưu:** một bảng riêng trong Postgres (ADR-0011; bạn đồng ý ngày 2026-12-26). Lý do: đây là ảnh người thật, nên ẩn hay gỡ thì link cũ phải mất ngay, và không bản nào ở lại S3. Giá: DB và mỗi bản sao lưu nặng thêm khoảng 4 MB cho 30 tài xế. Ảnh xe và mọi ảnh khác vẫn ở S3, và đường ảnh đang chạy không phải sửa.
 - **Khi tải lên,** ảnh đi qua `ImageNormalizer` đang có, với cùng luật và cùng mã lỗi như ảnh của tuyến (AC41 của PCAR-52). Rồi api cắt giữa và nén hai cỡ, ngay trong lượt xử lý đó:
 
   | Cỡ | Kích thước | Tối đa | Dùng ở |
@@ -34,7 +31,7 @@ Bốn đường dẫn admin mà `design.md` đề xuất giữ nguyên: `/fleet`
   | `small` | 216 × 216 px | 15 KB | Ảnh tròn ở web và admin |
 
   api hạ chất lượng JPEG từ 0,82 xuống 0,5 cho tới khi vừa mức; vẫn quá thì giảm kích thước. Ảnh nhỏ không bị phóng to. Tôi nén thử bốn ảnh phong cảnh của bộ đo bằng sharp, cắt 840 × 1050: chất lượng 0,82 cho 145–162 KB, 0,60 cho 84–96 KB. Bản 216 × 216 ở 0,82 là 10–12 KB. Bộ nén của Java có thể cho số hơi khác.
-- **Khi đọc công khai,** một câu truy vấn lấy ảnh cùng tài xế, và chỉ trả ảnh khi người đó đang hiện và còn đồng ý. Mọi trường hợp khác là 404 giống nhau.
+- **Khi đọc công khai,** một câu truy vấn lấy ảnh cùng tài xế, và chỉ trả ảnh khi người đó đang hiện và còn đồng ý. Mọi trường hợp khác là 404 giống nhau. Vì vậy trang khách mở sẵn từ trước có thể thiếu ảnh của người vừa bị ẩn.
 - **Web** đọc qua `/driver-photos/<key>-<cỡ>.jpg` bằng thẻ `<img>` thường, không qua `next/image`. Web không cache ảnh; trình duyệt giữ tối đa 1 giờ.
 - **Admin** phải gửi token trong header, nên tải ảnh bằng `fetch` rồi hiện qua `blob:`. CSP của admin đã cho phép.
 - **Xóa:** ảnh bị thay hay gỡ bị xóa trong transaction của lần lưu. Ảnh tải lên mà không lưu form bị một việc chạy mỗi giờ xóa sau 24 giờ.
@@ -387,4 +384,4 @@ Không có.
 
 ## Open Questions
 
-Q1. Ảnh chân dung của tài xế nằm trong Postgres, thay vì S3 như SPEC ghi và như bạn chọn cho ảnh ngày 2026-12-12, được không? Đề xuất: được, chỉ riêng ảnh tài xế; ảnh xe và mọi ảnh khác vẫn ở S3. Lợi: ẩn hay gỡ là link cũ mất ngay, không bản nào ở lại S3, và không phải sửa đường ảnh đang chạy. Giá: DB và mỗi bản sao lưu nặng thêm khoảng 4 MB cho 30 tài xế. Khi bạn đồng ý, tôi sửa các chỗ của SPEC nói về S3 cho khớp. Nếu không, Task 2 dùng phương án S3 trong ADR-0011: link cũ mất trong ≤ 15 phút, S3 giữ ảnh đã xóa thêm 30 ngày; API và các item khác không đổi.
+Không còn câu hỏi mở. Ngày 2026-12-26 bạn giao làm theo đề xuất, và main session chốt câu Q1 (ảnh chân dung của tài xế nằm trong Postgres) theo đó. Quyết định nằm ở mục "Ảnh chân dung" và ADR-0011; các chỗ của SPEC nói về S3 đã sửa theo.
