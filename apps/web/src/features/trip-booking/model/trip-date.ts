@@ -1,5 +1,6 @@
 import { type Locale, localeSettings } from '~/config/i18n';
 import { daysInMonth, ENGLISH_MONTHS } from '~/lib/date/calendar';
+import { vietnamDay } from '~/lib/date/vietnam-day';
 
 /**
  * The date of the WhatsApp forms of Epic PCAR-104 (USR-TRIP02.16, USR-TRIP03.16; AC7, NFR18): a day of the calendar in
@@ -11,14 +12,6 @@ import { daysInMonth, ENGLISH_MONTHS } from '~/lib/date/calendar';
 /** A value of `<input type="date">`: `YYYY-MM-DD`. */
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Writes the parts of a day in Vietnam, with two digits for the month and the day. */
-const VIETNAM_DAY = new Intl.DateTimeFormat('en', {
-  timeZone: 'Asia/Ho_Chi_Minh',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
 /** A day of the calendar as numbers. */
 export interface TripDate {
   readonly year: number;
@@ -29,10 +22,7 @@ export interface TripDate {
 
 /** Today in Vietnam, as a value of a date field: its `min`, and what a date is compared with. */
 export function vietnamToday(nowMs: number): string {
-  const parts = VIETNAM_DAY.formatToParts(nowMs);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((candidate) => candidate.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
+  return vietnamDay(nowMs);
 }
 
 /** The numbers of the value of a date field, or null when it is empty or no real date. */
