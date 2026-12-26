@@ -357,7 +357,7 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
 
 ### Phase 1: Nền
 
-- [ ] Task 1: Design system của web và admin, và bộ đọc Markdown · fe-dev · level standard · task: nền dùng chung cho USR-INFO*, USR-BOOK01 và ADM-INFO*, ADM-SET03, ADM-SET04; chưa trang nào dùng tới
+- [ ] PCAR-155 Task 1: Design system của web và admin, và bộ đọc Markdown · fe-dev · level standard · task: nền dùng chung cho USR-INFO*, USR-BOOK01 và ADM-INFO*, ADM-SET03, ADM-SET04; chưa trang nào dùng tới
   - Các mục "mới" ở Design System của `design.md`:
     - web: `src/styles/tokens.css` (`--chat-wechat`), `src/styles/components.css` (chấm WeChat, nút nổi và bảng chọn app), `src/styles/info.css` (chỉ 7 trang mới import), `src/components/icon.tsx`, `src/components/breadcrumb.tsx`;
     - web, Markdown: `src/lib/markdown/parse-markdown.ts`, `src/components/markdown.tsx`; `e2e/contract/markdown-examples.json` (AC2, NFR8);
@@ -365,7 +365,7 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
   - Component mà chỉ một màn dùng thì làm ở Story của màn đó: tab cấp trang và thanh công cụ Markdown ở Story 7; chip lọc và hộp thoại sửa ở Story 8; ô có tiền tố và bong bóng tin ở Story 9; xem trước header và Google ở Story 10.
   - Cập nhật `docs/design-system/web.md` và `docs/design-system/admin.md`. `design-system.test.ts` kiểm tương phản của chỗ mới ở 4 tổ hợp theme.
   - Test Markdown: mọi ví dụ của bộ chung; 20.000 ký tự `[` và 20.000 ký tự `*` xong trong ≤ 50 ms; `{brand}` có ký tự Markdown không tạo định dạng.
-- [ ] Task 2: Lược đồ, quyền và cài đặt site mới · be-dev · level heavy: quyền và đường dẫn của mọi API mới, và chuyển dữ liệu kênh đang có; sai thì người lạ sửa được số liên hệ, hay kênh bạn đã tắt lại hiện · task: nền dùng chung cho mọi Story; `GET /api/v1/site-settings` chỉ thêm trường, chưa trang nào hiện chúng
+- [ ] PCAR-156 Task 2: Lược đồ, quyền và cài đặt site mới · be-dev · level heavy: quyền và đường dẫn của mọi API mới, và chuyển dữ liệu kênh đang có; sai thì người lạ sửa được số liên hệ, hay kênh bạn đã tắt lại hiện · task: nền dùng chung cho mọi Story; `GET /api/v1/site-settings` chỉ thêm trường, chưa trang nào hiện chúng
   - NFR6, NFR7, NFR12, NFR13; AC30; AC31 (kênh). Mục Database Changes; API Contract "Cài đặt site công khai".
     - `V25__create_info_pages_and_contact_settings.sql`; `R__seed_dev_contact_channels.sql` và ảnh mã QR thử;
     - `common/security/SecurityConfig.java`: hai quyền, năm đường dẫn admin cùng dạng `/**`, hai đường dẫn công khai;
@@ -385,7 +385,7 @@ Task 1 và Task 2 build cùng lúc.
 
 ### Phase 2: Web
 
-- [ ] Story 3: Trang chính sách và điều khoản, và cột Help ở footer · be-dev, fe-dev (Sub-task) · level standard · seo: USR-INFO05, USR-HOME01
+- [ ] PCAR-157 Story 3: Trang chính sách và điều khoản, và cột Help ở footer · be-dev, fe-dev (Sub-task) · level standard · seo: USR-INFO05, USR-HOME01
   - AC1, AC2, AC3, AC4 (các link đã có trang), AC5, AC27, AC28, AC31 (5 trang); USR-INFO05.1–USR-INFO05.6, USR-HOME01.18, USR-HOME01.21. API Contract "Trang thông tin công khai".
   - BE:
     - `V26__seed_info_page_drafts.sql`: đủ 5 trang, theo mục "Bản nháp nội dung";
@@ -396,14 +396,14 @@ Task 1 và Task 2 build cùng lúc.
     - `src/features/info-pages/components/policy-page.tsx`, và ba `page.tsx` vài dòng ở `src/app/[locale]/`;
     - `src/features/site/model/help-links.ts`, `src/features/site/components/site-footer.tsx`; `src/app/sitemap.ts`.
   - Footer chỉ link tới trang đã có. Mỗi Story sau thêm dòng của trang mình vào `help-links.ts`.
-- [ ] Story 4: Giới thiệu, Cách đặt xe và FAQ · be-dev, fe-dev (Sub-task) · level standard · seo: USR-INFO01, USR-INFO03, USR-INFO04
+- [ ] PCAR-158 Story 4: Giới thiệu, Cách đặt xe và FAQ · be-dev, fe-dev (Sub-task) · level standard · seo: USR-INFO01, USR-INFO03, USR-INFO04
   - AC4, AC5, AC6, AC7, AC8, AC9, AC27, AC28, AC31 (FAQ); USR-INFO01.1–USR-INFO01.8, USR-INFO03.1–USR-INFO03.5, USR-INFO04.1–USR-INFO04.4. API Contract "FAQ công khai".
   - BE: `V27__seed_faq_drafts.sql`, `R__seed_dev_faq.sql`; `feature/infopage/controller/PublicFaqController.java`, `feature/infopage/repository/PublicFaqRepository.java`, `feature/infopage/dto/FaqResponse.java`.
   - FE:
     - `src/features/info-pages/model/info-sections.ts`: chia nội dung theo `##` và `###` (AC7);
     - `src/features/info-pages/components/about-page.tsx`, `how-booking-page.tsx`, `faq-page.tsx`; `src/lib/info-pages/get-faq.ts`; ba `page.tsx`;
     - `src/lib/seo/structured-data.ts`: `AboutPage`, `primaryImageOfPage`; `src/lib/analytics/lead.ts`; `src/app/sitemap.ts`.
-- [ ] Story 5: Trang Liên hệ, và nút kênh có tin soạn sẵn ở mọi trang · fe-dev · level standard · seo: USR-INFO02, USR-HOME01, USR-ROUT02, USR-TRIP02, USR-TRIP03
+- [ ] PCAR-159 Story 5: Trang Liên hệ, và nút kênh có tin soạn sẵn ở mọi trang · fe-dev · level standard · seo: USR-INFO02, USR-HOME01, USR-ROUT02, USR-TRIP02, USR-TRIP03
   - AC10, AC11, AC14 (nút kênh ngoài bảng chọn app), AC16 (thứ tự và WeChat trong thanh liên hệ), AC17 (Copy ID ở Contact), AC4 (đủ 7 link), AC27, AC28, AC29 (Contact); USR-INFO02.1–USR-INFO02.8, USR-HOME01.15, USR-ROUT02.12, USR-ROUT02.19, USR-ROUT02.21, USR-TRIP02.23, USR-TRIP02.25, USR-TRIP03.22.
     - `src/lib/site-settings/site-settings-schema.ts`, `src/lib/site-settings/contact-links.ts`: mẫu link, ba thứ tự (footer, trang Contact, theo ngôn ngữ), WeChat; `e2e/contract/contact-examples.json`;
     - `src/lib/chat/opening-message.ts`: tin mở đầu, dòng tuyến và tour, dòng tóm tắt tiếng Anh;
@@ -412,7 +412,7 @@ Task 1 và Task 2 build cùng lúc.
     - sửa nhỏ: `src/config/security-headers.ts`, `src/lib/seo/structured-data.ts` (`ContactPage`), `src/lib/analytics/lead.ts`, các trang gọi `buildContactLinks`; `scripts/perf/measured-pages.cjs`, `smoothness.mjs`, `stub-api.mjs`.
   - Sửa E2E cũ đọc link kênh không có tin (PCAR-8, PCAR-52, PCAR-104). Ba form nhắn WhatsApp giữ nguyên tin.
   - Kiểm: `perf:lighthouse` và `perf:smoothness` đạt ngưỡng chung ở mọi trang đo, cả `/en/contact`.
-- [ ] Story 6: Nút liên hệ nổi và bảng chọn app · fe-dev · level standard · seo: USR-BOOK01, USR-HOME01, USR-ROUT02, USR-TRIP02, USR-TRIP03
+- [ ] PCAR-160 Story 6: Nút liên hệ nổi và bảng chọn app · fe-dev · level standard · seo: USR-BOOK01, USR-HOME01, USR-ROUT02, USR-TRIP02, USR-TRIP03
   - AC12, AC13, AC14 (trong bảng), AC15, AC16, AC17, AC27, AC29; USR-BOOK01.1–USR-BOOK01.8, USR-HOME01.6, USR-HOME01.30, USR-TRIP02.20, USR-TRIP03.20; NFR1, NFR16, NFR17.
     - `src/features/chat-chooser/model/chat-chooser.ts`: trạng thái chung và hàm mở bảng;
     - `src/features/chat-chooser/components/chat-fab.tsx`, `chat-sheet.tsx`, `page-chat-message.tsx`; `use-hide-chat-fab.ts` cho ba form;
@@ -430,16 +430,16 @@ Story 3 chờ Task 1 và Task 2. Story 4 và Story 5 chờ Story 3, vì cần fo
 
 ### Phase 3: Admin
 
-- [ ] Story 7: Sửa trang thông tin trên admin · be-dev, fe-dev (Sub-task) · level standard
+- [ ] PCAR-161 Story 7: Sửa trang thông tin trên admin · be-dev, fe-dev (Sub-task) · level standard
   - AC18, AC19, AC5 (lưu bản `ja` rồi web đổi), AC27, AC30; ADM-INFO01.1–ADM-INFO01.5, ADM-INFO02.1–ADM-INFO02.9. API Contract "Trang thông tin của admin".
   - BE: `feature/infopage/controller/AdminInfoPageController.java`; `service/InfoPageService.java`, `service/InfoPageInputRules.java`, `service/MarkdownLinks.java` (đọc bộ ví dụ chung); `repository/InfoPageRepository.java`; dto. Sự kiện sau commit gửi tag `info-pages`.
   - FE, `src/features/info-pages/`: `api/info-pages.ts`; `model/parse-markdown.ts`, `model/info-page-rules.ts`; `components/info-page-list.tsx`, `components/info-page-form.tsx`, `components/markdown-field.tsx` (thanh công cụ, Soạn và Xem trước).
   - `e2e/info-pages.spec.ts` ở gốc: sửa trên admin rồi xem web trong 30 giây.
-- [ ] Story 8: Sửa FAQ trên admin · be-dev, fe-dev (Sub-task) · level standard
+- [ ] PCAR-162 Story 8: Sửa FAQ trên admin · be-dev, fe-dev (Sub-task) · level standard
   - AC20, AC21, AC27, AC30; ADM-INFO03.1–ADM-INFO03.6. API Contract "FAQ của admin".
   - BE: `feature/infopage/controller/AdminFaqController.java`, `service/FaqService.java`, `service/FaqInputRules.java`, `repository/FaqRepository.java`; dto; hai `ErrorCode` mới.
   - FE, `src/features/faq/`: `api/faq.ts`, `model/faq-rules.ts`, `components/faq-list.tsx` (chip lọc, Lên và Xuống, switch), `components/faq-dialog.tsx`, `components/use-faq-list.ts`.
-- [ ] Story 9: Kênh liên hệ trên admin · be-dev, fe-dev (Sub-task) · level heavy: số sai hay một kênh đã tắt lại hiện thì mất khách, và lần lưu ghi cả hai nơi giữ kênh cùng ảnh mã QR
+- [ ] PCAR-163 Story 9: Kênh liên hệ trên admin · be-dev, fe-dev (Sub-task) · level heavy: số sai hay một kênh đã tắt lại hiện thì mất khách, và lần lưu ghi cả hai nơi giữ kênh cùng ảnh mã QR
   - AC22, AC23, AC24, AC25, AC32, AC27, AC30; ADM-SET03.1–ADM-SET03.8. API Contract "Kênh liên hệ của admin".
   - BE: `feature/site/controller/AdminContactSettingsController.java`, `service/ContactSettingsService.java`, `service/ContactSettingsInputRules.java`, `repository/ContactSettingsRepository.java`; dto. Một transaction: bảng kênh, bản chép sáu cột cũ, tin nhắn, địa chỉ, ảnh mã QR (NFR14).
   - FE, `src/features/contact-settings/`: `api/contact-settings.ts`; `model/contact-links.ts`, `model/contact-settings-rules.ts`; `components/contact-settings-form.tsx`, `components/channel-rows.tsx`, `components/opening-message-card.tsx`, `components/address-card.tsx`. Mã QR dùng `ImageUpload` có sẵn, hiện cả ảnh.
@@ -447,7 +447,7 @@ Story 3 chờ Task 1 và Task 2. Story 4 và Story 5 chờ Story 3, vì cần fo
     - lưu rồi so bảng kênh với sáu cột cũ; tắt rồi bật lại giữ giá trị; đổi theme dịp lễ và thương hiệu không làm form này nhận 409; một ô sai thì không gì được ghi, cả ảnh;
     - mọi giá trị của AC32 và của `contact-examples.json`; log không có số, ID, địa chỉ hay tin nhắn;
     - AC24 ở `e2e/contact-channels.spec.ts`: tải lên ảnh dọc JPEG và PNG có nền trong suốt, rồi giải mã ảnh web trả.
-- [ ] Story 10: Thương hiệu trên admin · be-dev, fe-dev (Sub-task) · level standard
+- [ ] PCAR-164 Story 10: Thương hiệu trên admin · be-dev, fe-dev (Sub-task) · level standard
   - AC26, AC27, AC30; ADM-SET04.1–ADM-SET04.6. API Contract "Thương hiệu của admin".
   - BE: `feature/site/controller/AdminBrandController.java`, `service/BrandService.java`, `repository/BrandRepository.java`; dto.
   - FE, `src/features/brand/`: `api/brand.ts`, `components/brand-form.tsx`, `components/brand-preview.tsx`.
