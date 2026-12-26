@@ -305,13 +305,133 @@ Tiêu chí:
 
 - AC31: Given Development sau khi deploy, When mở web, Then 7 trang có nội dung ở 6 ngôn ngữ, mọi trang và câu FAQ nhắc tới một điều kiện của bảng trên đều ghi đúng bảng đó, đủ 7 kênh hiện, và có một câu FAQ đang tắt và một câu chỉ có bản tiếng Anh để kiểm AC9. Given Staging hay Production, Then 5 trang và FAQ có bản nháp, không kênh nào hiện, và Contact không có địa chỉ, giờ, email hay bản đồ.
 
+### Non-functional requirements
+
+Phần của sa, áp cho mọi item của Epic. Mã NFR1, NFR2… là của Epic này. Mục này chỉ ghi điều khác hay điều thêm; NFR của PCAR-8, PCAR-52, PCAR-104 và PCAR-140 vẫn áp cho mọi item, và ghi rõ "của PCAR-8"… khi được nhắc. Plan nói cách làm ở cổng ②.
+
+#### Performance
+
+- NFR1. **Nút nổi và cột Help không làm chậm trang nào** (AC4, AC12, AC29). Mọi ngưỡng đang có giữ nguyên.
+  - Mốc để so: trung vị 3 lần đo mobile của CI trên `develop` ngày 2026-12-25 (run 51783029226).
+
+    | Trang đo | Performance | FCP | LCP | TBT |
+    |---|---|---|---|---|
+    | `/en` | 0,99 | 812 ms | 812 ms | 140 ms |
+    | `/ja` | 0,98 | 810 ms | 810 ms | 178 ms |
+    | Trang tuyến | 0,90 | 952 ms | 3.528 ms | 122 ms |
+    | Trang tour | 0,90 | 966 ms | 3.431 ms | 135 ms |
+    | Ngưỡng | ≥ 0,85 | ≤ 1.100 ms | ≤ 2.000 ms; tuyến và tour ≤ 4.000 ms | ≤ 300 ms |
+
+  - Trang tuyến và trang tour chỉ còn dư khoảng 140 ms FCP, và CSS nằm trong HTML (ADR-0007). Vì vậy HTML và CSS thêm vào mỗi trang đang có ≤ 4 KB nén. CSS của nút và bảng trong bản vẽ là 1,1 KB nén.
+  - JS tải trước sự kiện `load` tăng ≤ 3 KB nén (JS của các trang đo hôm nay là 205–217 KB). Phần còn lại của bảng chọn app ≤ 10 KB nén, tải sau `load` hay khi khách chạm vào nút. Phần đó tải lỗi thì nút mở trang Contact, như khi JS chưa tải.
+  - Nút nổi có nền đặc, không blur, chỉ animate `transform` và `opacity`. Việc ẩn và hiện nút không nghe sự kiện cuộn. CLS vẫn 0.
+- NFR2. **Bản đồ của trang Contact** (AC11, AC29).
+  - Đo thử ngày 2026-12-26 trên Chrome: khung nhúng tải khoảng 35 request và 750 KB, từ 5 host của Google, gần gấp ba cả trang `/en`. Vì vậy trước khi khách cuộn tới hay bấm "Show map", trang không tải gì của bản đồ. Khung giữ chỗ có tỉ lệ cố định, nên CLS 0.
+  - Lighthouse không cuộn trang, nên nó đo Contact không có bản đồ. LCP của trang là chữ, như `/en`, nên Contact giữ ngưỡng Lighthouse chung.
+  - Check độ mượt có cuộn trang. Trong CI, request tới Google Maps nhận một trang tĩnh của test, để kết quả không phụ thuộc mạng của Google. sa đo độ mượt với bản đồ thật một lần khi viết plan; chỉ khi lần đo đó không đạt, plan mới đề xuất nới ngưỡng của Contact.
+- NFR3. **Trang không chờ api, và web đổi trong 30 giây** (NFR1 và NFR2 của PCAR-52).
+  - 5 trang nội dung và FAQ đọc qua hàm `'use cache'` có tag, HTML ra khỏi server trong ≤ 200 ms ở p95. Kênh, địa chỉ, giờ, email và tin nhắn mở đầu đi cùng cài đặt site đã cache, nên không trang nào thêm lần gọi api cho nút nổi.
+  - API ghi trả lời trong ≤ 1 giây ở p95. Sau khi transaction commit, api nhờ web làm mới. Tag mới có ở danh sách cho phép của cả api và web, và api gửi nó trong một lần gọi riêng: web bản cũ trả 400 cho cả request có tag lạ.
+- NFR4. **Khi api lỗi** (NFR3 của PCAR-104).
+  - Web giữ bản tốt cuối cùng của từng trang và của FAQ ở mỗi ngôn ngữ. Chưa có bản nào thì trang đó trả 500 có `noindex`, không trả trang trống với mã 200.
+  - Contact và mọi trang khác vẫn trả 200. Khi web chưa lấy được cài đặt site lần nào thì không kênh nào hiện, và web hỏi lại sau ≤ 60 giây (NFR6 của PCAR-8).
+- NFR5. **Ảnh** (AC6, AC10, AC15).
+  - Ảnh của trang Giới thiệu là ảnh duy nhất có `fetchpriority="high"` của trang đó, không lazy, ≤ 120 KB ở bản mà điện thoại tải.
+  - Ảnh mã QR lazy ở Contact, và chỉ tải trong bảng khi khách mở mục WeChat. AC24 giải mã đúng bản mà trình duyệt đã tải, ở màn hình DPR 1, vì đó là bản nhỏ nhất.
+
+#### Security
+
+- NFR6. **API đọc công khai** (NFR9 của PCAR-52): `GET` dưới `/api/v1/`, không cần token, nội dung trang và FAQ một ngôn ngữ mỗi lần, kèm danh sách ngôn ngữ đã có nội dung.
+  - Không trả kênh đang tắt hay giá trị của nó, câu FAQ đang tắt, `version` hay `updated_by`.
+  - API cài đặt site đang có chỉ thêm trường, không đổi hay bỏ trường nào.
+- NFR7. **API ghi của admin** (AC19, AC21, AC23, AC30; NFR10 của PCAR-52).
+  - Dưới `/api/v1/admin/`, quyền mới thêm bằng migration và gán cho vai trò `ADMIN`. `GET` cũng đòi quyền, vì nó trả cả kênh đang tắt. Mỗi đường dẫn được khai báo riêng trong `SecurityConfig`, nên đúng cả trước và sau PCAR-153. Plan đặt tên quyền.
+  - Access token sống 15 phút, nên admin đang đăng nhập lúc deploy có thể nhận 403 ở màn mới tới lần làm mới token kế tiếp.
+  - api kiểm mọi trường ở biên, dù admin đã kiểm; DB có CHECK làm lớp thứ hai. Giới hạn, ngoài các giới hạn đã có trong tiêu chí:
+
+    | Trường | Tối đa |
+    |---|---|
+    | Tiêu đề H1 | 120 ký tự |
+    | Mô tả cho Google | 160 ký tự |
+    | Nội dung của một trang, mỗi ngôn ngữ | 20.000 ký tự |
+    | Câu hỏi; câu trả lời | 200; 2.000 ký tự |
+    | Số câu hỏi | 60; đủ thì nút "Thêm câu hỏi" khóa, kèm chữ "Đã đủ 60 câu hỏi" |
+    | ID của kênh | 64 ký tự, chỉ gồm chữ, số, `.`, `_`, `-` |
+    | Địa chỉ | 200 ký tự |
+    | Email | 254 ký tự |
+    | Link nhúng bản đồ | 2.000 ký tự |
+
+  - **Lưu đè:** mỗi trang, mỗi câu hỏi, form kênh và form thương hiệu có `version` riêng. Bản ghi đã được lưu ở tab khác thì api trả 409 và không ghi gì; admin báo "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+    - Đổi thương hiệu hay theme dịp lễ không làm form kênh nhận 409, dù cả ba cùng thuộc cài đặt site.
+    - Lưu thứ tự và bật tắt FAQ gửi đủ tập câu hỏi. Tập đó khác tập trong DB thì api trả 409. Lưu hay xóa một câu trong hộp thoại của chính tab đó không làm lần lưu danh sách sau bị 409.
+- NFR8. **Markdown không thành HTML tùy ý** (AC2, AC7, AC19).
+  - Web dựng Markdown thành phần tử React ở server, không `dangerouslySetInnerHTML`, không thêm JS cho khách. Xem trước của admin cũng không gán HTML. Cú pháp ngoài danh sách của Quyết định chung, như ảnh, bảng hay HTML, hiện như chữ.
+  - Web, api và admin cùng qua một bộ ví dụ trong test: đầu vào, kết quả, link được nhận hay không. Nhờ vậy Xem trước giống web, và api không nhận link mà web bỏ.
+  - **Link:** `/đường-dẫn` không bắt đầu bằng `//` hay `/\`; `https://` có host; `mailto:` với đúng một địa chỉ, không có `?`. Web kiểm lại lúc hiện, nên một link sai có sẵn trong DB cũng chỉ là chữ.
+  - `{brand}` được thay sau khi phân tích Markdown, như chữ thuần. Ký tự Markdown trong tên thương hiệu không tạo được định dạng hay link.
+  - Thời gian phân tích tăng tuyến tính theo độ dài: nội dung 20.000 ký tự xấu nhất, như một chuỗi dài `[` hay `*`, xong trong ≤ 50 ms ở api và ở web.
+- NFR9. **Kênh, email và bản đồ an toàn khi thành link** (AC14, AC22, AC32; NFR11 của PCAR-8).
+  - Link của WhatsApp, Zalo, Messenger, KakaoTalk, LINE và gọi điện theo mẫu cố định; "Thử mở" của admin dùng cùng mẫu, kiểm bằng cùng bộ ví dụ với web. Tin nhắn chỉ đi vào tham số chữ của link, qua `encodeURIComponent`. Link dài nhất, với chữ CJK và một `{brand}`, dưới 8 KB.
+  - Email là đúng một địa chỉ, không có khoảng trắng, `?`, `&` hay `%`, nên không thêm được gì vào link `mailto:`.
+  - **Bản đồ** chỉ nhận dạng mà nút "Nhúng bản đồ" của Google Maps cho: `https://www.google.com/maps/embed?pb=…`, không có tên đăng nhập, cổng hay `#`. Đường dẫn phải đúng bằng `/maps/embed`: `/maps/embed/../search` cũng bắt đầu như vậy, nhưng trình duyệt mở trang khác. api và CHECK của DB cùng kiểm; web kiểm lại trước khi dựng khung.
+  - CSP của web chỉ thêm `https://www.google.com/maps/embed` vào `frame-src`; đo thử cho thấy bản đồ chạy đủ với đúng nguồn này. CSP của admin giữ nguyên.
+  - Trong trình duyệt sạch, khung bản đồ không đặt cookie nào (đo thử ở NFR2). Google vẫn nhận địa chỉ IP của khách, và có thể đọc cookie Google đã có trong trình duyệt. Trang Privacy ghi đúng như vậy (AC3).
+- NFR10. **Tin nhắn không tới GA4, Google Ads hay log** (AC17; NFR20 của PCAR-8).
+  - Từ Epic này, link của kênh mang tin trong URL. Mục "Outbound clicks" của Enhanced measurement trong GA4 gửi URL của link được bấm, nên sẽ gửi cả tin, và code không chặn được. Khi tạo property GA4 cho Production, bạn tắt mục này; `generate_lead` đã đếm các lượt bấm đó.
+  - Log của api ghi tài khoản, hành động và id của bản ghi, không ghi số, ID, địa chỉ, email hay chữ nội dung.
+- NFR11. **Ảnh mã QR và ảnh trang Giới thiệu** (AC24; NFR13, NFR14 và NFR19 của PCAR-52) đi qua API ảnh đang có, với cùng quyền, giới hạn, cách chuẩn hóa, S3 và đường dẫn trên web. Không thêm loại ảnh, bucket hay biến môi trường. Ảnh mã QR sau khi chuẩn hóa không bị cắt, phần trong suốt thành nền trắng, và vẫn giải mã được.
+
+#### Data and retention
+
+- NFR12. **Migration chỉ thêm, và bản trước chạy đúng trên lược đồ mới** (NFR16 của PCAR-52), trong lúc deployer chuyển bản và sau một lần rollback.
+  - api bản trước đọc sáu cột kênh của `app.site_settings`, và không biết kênh nào đang tắt. Vì vậy sáu cột đó luôn chỉ giữ kênh đang hiện: kênh đang tắt là NULL ở đó, còn giá trị của nó nằm ở cấu trúc mới. Nhờ vậy rollback không làm hiện lại một kênh bạn đã tắt.
+  - Migration giữ nguyên tên thương hiệu và mọi giá trị kênh đang có; kênh có giá trị thành kênh đang bật.
+  - Web mới đọc được cài đặt site của api bản trước: trường chưa có thì coi như trống. Web bản trước bỏ qua kênh `wechat` và các trường mới.
+  - Plan nói cột nào, nếu có, bị bỏ ở bản release nào.
+- NFR13. **Bản nháp và dữ liệu thử không đè nội dung của bạn** (AC31; quyết định của mục Dữ liệu).
+  - Migration nạp bản nháp một lần. Migration sau này chỉ được sửa một trang hay câu hỏi mà chưa ai lưu trên admin.
+  - Seed của Development chạy lại khi file của nó đổi, nên nó chỉ ghi khi cài đặt chưa ai lưu trên admin.
+  - Ngày "Last updated" có cột riêng, chỉ đổi khi bạn bấm Lưu; trước đó nó là ngày nạp bản nháp. Một migration sửa dòng đó không đổi ngày.
+- NFR14. **Một lần lưu là một transaction** (AC19, AC21, AC23; NFR17 của PCAR-52): một trang cùng 6 ngôn ngữ và ảnh; một câu hỏi cùng các bản dịch; cả danh sách khi đổi thứ tự và bật tắt; cả form kênh cùng ảnh mã QR và 6 tin nhắn.
+- NFR15. **Thời hạn lưu giữ.**
+  - Trang, câu hỏi và cài đặt không có lịch sử sửa, và xóa một câu hỏi là mất hẳn. Bản sao lưu DB 30 ngày của Production (NFR23 của PCAR-8) là đường lấy lại duy nhất, nên nó phải chạy trước khi bạn nhập nội dung thật trên Production.
+  - Ảnh bị thay hay gỡ được giữ 30 ngày rồi bị dọn (NFR20 của PCAR-52). Trang Giới thiệu và ảnh mã QR trỏ tới `app.images` bằng khóa ngoại `ON DELETE RESTRICT`, nên việc dọn, kể cả của api bản trước, không xóa ảnh đang dùng.
+  - Không có dữ liệu cá nhân của khách. Số, ID, email và địa chỉ là thông tin công khai của nhà xe; giá trị thật chỉ nằm trong DB và bản sao lưu.
+
+#### Compatibility and accessibility
+
+- NFR16. **Trình duyệt** (NFR24 của PCAR-8). FAQ, mục lục, nội dung và mọi link của kênh dùng được khi tắt JS, trừ WeChat, dẫn tới Contact. Trình duyệt không cho ghi clipboard thì khách vẫn chọn được ID bằng tay (USR-BOOK01.7).
+- NFR17. **Accessibility:** web và admin đạt WCAG 2.2 mức AA (AC27). Thêm hai điều mà axe không kiểm được:
+  - phần tử đang focus không nằm hẳn sau nút nổi, như đã làm với thanh liên hệ cố định;
+  - ở bề ngang 320 px, bằng màn hình 1280 px phóng to 400%, trang và bảng chọn app không cuộn ngang, và mọi app trong bảng vẫn tới được bằng cuộn dọc.
+
 ## Tech Stack
 
-Không thêm hạ tầng. Phiên bản như README và Tech Stack của các SPEC trước. Nếu đọc Markdown cần thư viện thì sa đưa vào New Libraries của plan, ở bản chính xác, để bạn duyệt ở cổng ②.
+Không thêm dịch vụ, hạ tầng hay biến môi trường. Epic này dùng lại các phần sau, ở bản đang có trong repo:
+
+| Phần | Dùng | Phiên bản |
+|---|---|---|
+| Trang và nút nổi của web | Next.js, React, next-intl; `details`/`summary`, `IntersectionObserver` và Clipboard API của trình duyệt | 16.4.6; 19.2.7; 4.13.0 |
+| Form của admin | React, react-hook-form, zod; `LanguageTabs`, `ImageUpload`, `ConfirmDialog` đang có | 19.2.7; 7.80.0; 4.6.7 |
+| API và lược đồ | Spring Boot, Java, Postgres, Flyway từ V24 | 4.0.11; 21; 17 |
+| Ảnh | API ảnh và S3 của PCAR-52, `next/image` | Có sẵn |
+| Bản đồ | Khung nhúng của Google Maps, không khóa API, không SDK | Không gói |
+| Đọc Markdown | Bộ đọc nhỏ viết riêng cho cú pháp rút gọn. Thư viện Markdown đầy đủ nhận nhiều cú pháp hơn SPEC cho phép, và ba app vẫn phải thống nhất luật link (NFR8) | Không gói |
+| Kiểm | Vitest; Playwright với `@axe-core/playwright`; Lighthouse CI | 4.1.12; 1.65.0 với 4.12.1; 0.16.1 |
+| Giải mã QR trong test (AC24) | `jsqr`, giấy phép Apache-2.0, chỉ là devDependency; bạn duyệt trong New Libraries của plan | 1.4.0 |
+
+Nếu khi viết plan sa thấy cần thêm thư viện, như cho Markdown, nó vào New Libraries ở bản chính xác, để bạn duyệt ở cổng ②.
+
+Bốn điều của code hiện có mà plan phải tính tới:
+
+- **Chỗ của nút nổi ở máy dev:** `next.config.ts` đặt nút dev tools của Next ở góc dưới phải, đúng chỗ của nút nổi. E2E ở máy chạy trên `next dev`, nên cú bấm vào nút nổi có thể trúng nút của Next. Item làm nút nổi phải dời nút đó.
+- **Số migration:** PCAR-153 cũng thêm một migration sau V23. Item lên sau lấy số kế tiếp.
+- **Link của kênh:** mọi nút kênh, trừ ba form nhắn WhatsApp, đi qua component `ContactLink`. WeChat không có link, nên nó không theo được kiểu dữ liệu hiện nay.
+- **Trang đo:** danh sách nằm ở `apps/web/scripts/perf/measured-pages.cjs`, dùng chung cho Lighthouse và độ mượt. `lighthouse-config.cjs` chỉ giữ ngưỡng riêng của từng trang.
 
 ## Commands
 
-Không đổi so với README. Danh sách trang đo ở `apps/web/scripts/perf/lighthouse-config.cjs` có thêm trang Contact (AC29).
+Không đổi so với README. Danh sách trang đo ở `apps/web/scripts/perf/measured-pages.cjs` có thêm trang Contact (AC29).
 
 ## Project Structure
 
