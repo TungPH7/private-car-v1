@@ -34,7 +34,7 @@ Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn đồng ý ngày 2026
 
 | Code | Name | App | Route | Epic | State |
 |---|---|---|---|---|---|
-| USR-HOME01 | Trang chủ | web | `/{locale}` | PCAR-8, PCAR-52, PCAR-104, PCAR-152 | dùng |
+| USR-HOME01 | Trang chủ | web | `/{locale}` | PCAR-8, PCAR-52, PCAR-104, PCAR-152, PCAR-154 | dùng |
 | ADM-SET01 | Theme dịp lễ | admin | `/settings/holiday-theme` | PCAR-8 | dùng |
 | USR-ERR01 | Không tìm thấy trang (404) | web | `/{locale}/*` | PCAR-8 | dùng |
 | ADM-AUTH01 | Đăng nhập | admin | `/login` | PCAR-8 | dùng |
@@ -58,9 +58,15 @@ Tiền tố và vùng do ux đề xuất ở PCAR-8; bạn đồng ý ngày 2026
 | USR-INFO02 | Liên hệ | web | `/{locale}/contact` | PCAR-152 | dùng |
 | USR-INFO03 | Cách đặt xe | web | `/{locale}/how-booking-works` | PCAR-152 | dùng |
 | USR-INFO04 | FAQ | web | `/{locale}/faq` | PCAR-152 | dùng |
-| USR-INFO05 | Trang chính sách | web | `/{locale}/{policy}` | PCAR-152 | dùng |
+| USR-INFO05 | Trang chính sách | web | `/{locale}/{policy}` | PCAR-152, PCAR-154 | dùng |
 | ADM-INFO01 | Trang thông tin | admin | `/pages` | PCAR-152 | dùng |
 | ADM-INFO02 | Sửa một trang | admin | `/pages/:pageId` | PCAR-152 | dùng |
 | ADM-INFO03 | Câu hỏi thường gặp | admin | `/pages/faq` | PCAR-152 | dùng |
 | ADM-SET03 | Kênh liên hệ | admin | `/settings/contact-channels` | PCAR-152 | dùng |
 | ADM-SET04 | Thương hiệu | admin | `/settings/brand` | PCAR-152 | dùng |
+| USR-FLT01 | Đội xe | web | `/{locale}/cars` | PCAR-154 | dùng |
+| USR-FLT02 | Tài xế | web | `/{locale}/drivers` | PCAR-154 | dùng |
+| ADM-FLT01 | Đội xe, tab Loại xe | admin | `/fleet` | PCAR-154 | dùng |
+| ADM-FLT02 | Sửa loại xe | admin | `/fleet/cars/:vehicleType` | PCAR-154 | dùng |
+| ADM-FLT03 | Đội xe, tab Tài xế | admin | `/fleet/drivers` | PCAR-154 | dùng |
+| ADM-FLT04 | Thêm hoặc sửa tài xế | admin | `/fleet/drivers/:driverId` | PCAR-154 | dùng |
