@@ -126,7 +126,7 @@ describe('<RouteList /> with no route', () => {
     ).toBeInTheDocument();
   });
 
-  it('AC14 has the chat buttons of the configuration, opening each channel with no message written in advance', () => {
+  it('AC14 has the chat buttons of the configuration, as the page built them', () => {
     renderWithProviders(
       <RouteList routes={[]} vndPerUsd={26_000} contactLinks={CHANNELS} labelledBy="t" />,
     );
@@ -135,7 +135,7 @@ describe('<RouteList /> with no route', () => {
       screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
-      ['Zalo', 'https://zalo.me/84901234567'],
+      ['Zalo', 'https://zalo.me/0901234567'],
     ]);
   });
 

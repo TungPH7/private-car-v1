@@ -46,6 +46,7 @@ const allChannels = buildContactLinks({
   messenger: 'lanterndrivers.test',
   kakaotalk: 'lanterndrivers.test',
   line: 'lanterndrivers.test',
+  wechat: 'lanterndrivers.test',
 });
 
 describe('<SiteFooter />', () => {
@@ -98,8 +99,9 @@ describe('<SiteFooter />', () => {
     const links = chats().getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
-      ['KakaoTalk', 'https://pf.kakao.com/lanterndrivers.test'],
-      ['LINE', 'https://line.me/R/ti/p/@lanterndrivers.test'],
+      ['KakaoTalk', 'https://pf.kakao.com/lanterndrivers.test/chat'],
+      ['LINE', 'https://line.me/R/ti/p/%40lanterndrivers.test'],
+      ['WeChat', '/en/contact'],
       ['Zalo', 'https://zalo.me/15555550101'],
       ['Messenger', 'https://m.me/lanterndrivers.test'],
       ['Call', 'tel:+15555550102'],
@@ -119,7 +121,7 @@ describe('<SiteFooter />', () => {
     expect(screen.getByRole('link', { name: 'Call' })).not.toHaveAttribute('target');
   });
 
-  it('AC36 a click on each chat button sends generate_lead for its channel from the footer', () => {
+  it('AC36 a click on each chat button but WeChat, a link to the Contact page, sends generate_lead from the footer', () => {
     renderWithProviders(
       <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,
     );
