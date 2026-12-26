@@ -216,7 +216,7 @@ Chung cho mọi endpoint: tiền tố `/api/v1/` (ADR-0006), danh từ số nhi�
 | Có đăng nhập | `GET/POST/PUT/DELETE /api/v1/admin/...` của từng thực thể, đủ 6 bản dịch | admin | F03 trở đi |
 
 - API công khai chỉ trả trường công khai và nội dung `PUBLISHED`. Chưa có giới hạn số request: web gọi qua mạng nội bộ và cache kết quả. Khi một endpoint công khai bị trình duyệt gọi trực tiếp (như bảng đặt xe ở F05), Epic đó thêm giới hạn số request.
-- Endpoint của các feature mẫu (`/api/products`, và catalog, order, payment, coupon… dưới `/api/v1/`) còn mở qua matcher `/api/**` của `SecurityConfig`. Matcher của mọi endpoint của sản phẩm đứng trước matcher đó (ADR-0006). Epic "Gỡ feature mẫu của api" ở lộ trình xóa các feature mẫu và đường dẫn cũ không version của đăng nhập, nên cũng đóng điều kiện đầu của NFR14.
+- Api từ chối mọi đường dẫn không khai báo: `SecurityConfig` kết thúc bằng `denyAll`, nên endpoint mới nào cũng cần matcher của nó, và một đường dẫn không khai báo trả 401 khi không có token, 403 khi có. PCAR-153 đã gỡ các feature mẫu (`/api/products`, và catalog, order, payment, coupon… dưới `/api/v1/`) cùng bảng của chúng (V24). Đường dẫn cũ không version của đăng nhập (ADR-0006) còn lại, chờ một Task gỡ.
 - Đổi một endpoint theo cách làm hỏng client thì thêm `/api/v2/...` cạnh bản `v1` (ADR-0006). `/robots.txt`, `/actuator/**` của api và `/api/revalidate` của web không có version.
 
 ## Media Pipeline
