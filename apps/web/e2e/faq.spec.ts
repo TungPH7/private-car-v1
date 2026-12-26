@@ -804,6 +804,10 @@ test.describe('the pages on a stub api with the indexing flag on @local', () => 
   });
 
   test('NFR4 keeps the last good questions when the api then fails', async ({ request }) => {
+    // The page itself reads the questions of the api, not the sitemap: each route keeps its own last good answer.
+    await revalidate(request, 'info-pages');
+    await waitForText(request, '/en/faq', 'How do I book a car?');
+
     api?.setFaqMode({ kind: 'answer', bodyOf: () => null });
     await revalidate(request, 'info-pages');
     // The first request after the webhook may still serve the questions it had: read the page twice.
@@ -864,10 +868,12 @@ test.describe('the pages on a stub api with the indexing flag on @local', () => 
       for (const name of PAGES) {
         await page.goto(`${WEB_URL}/${locale}/${name}`);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        // Every answer open, so that its text counts too.
-        for (const question of await page.locator('main details:not([open]) > summary').all()) {
-          await question.click();
+        // Every answer open, the first one of the page as it came, so that its text counts too.
+        const questions = questionsOf(page);
+        for (let index = 1; index < (await questions.count()); index += 1) {
+          await questions.nth(index).click();
         }
+        await expect(page.locator('main details:not([open])')).toHaveCount(0);
         expect.soft(await scrollsSideways(page), name).toBe(false);
         expect.soft(await cutTexts(page), name).toEqual([]);
         // A link inside a sentence is as high as its line (WCAG 2.5.8): only the controls around the text count.
