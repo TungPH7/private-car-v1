@@ -1,0 +1,600 @@
+{
+  "about": [
+    "The Markdown of the information pages and the FAQ, as one contract for the three apps (docs/specs/PCAR-152/plan.md, \"Markdown rút gọn\").",
+    "examples: `blocks` is the tree that the readers of web and admin return for `markdown`. `links` is every `[text](target)` in it that is not an image, in order, and whether its target is accepted: the api refuses the text when one is not, and the web shows that one as text.",
+    "targets: whether a target is accepted, on its own.",
+    "Fake values only: numbers of the range 555-01xx, domains of .test."
+  ],
+  "examples": [
+    { "name": "nothing", "markdown": "", "blocks": [], "links": [] },
+    {
+      "name": "only blank lines",
+      "markdown": "\n  \n\t\n",
+      "blocks": [],
+      "links": []
+    },
+    {
+      "name": "one paragraph",
+      "markdown": "We drive every day.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "We drive every day." }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "one line break becomes a space, a blank line starts a new paragraph",
+      "markdown": "Send us the date\nand the pickup.\n\nWe reply with a price.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "text", "text": "Send us the date and the pickup." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "We reply with a price." }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "Windows line breaks",
+      "markdown": "## Prices\r\nOne price.\r\n\r\nPer car.",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [{ "type": "text", "text": "Prices" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "One price." }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "Per car." }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "the spaces around a line are dropped",
+      "markdown": "   ## Prices  \n    One price.   ",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [{ "type": "text", "text": "Prices" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "One price." }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "two levels of headings",
+      "markdown": "## Before the trip\n### Send a message\nAny app.",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [{ "type": "text", "text": "Before the trip" }]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "children": [{ "type": "text", "text": "Send a message" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "Any app." }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "# and #### are no headings, nor is ## without a space or a text",
+      "markdown": "# One\n\n#### Four\n\n##Two\n\n##",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "# One" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "#### Four" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "##Two" }]
+        },
+        { "type": "paragraph", "children": [{ "type": "text", "text": "##" }] }
+      ],
+      "links": []
+    },
+    {
+      "name": "a heading with bold text and a link",
+      "markdown": "## **Free** until [24 hours](/cancellation-policy)",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "strong",
+              "children": [{ "type": "text", "text": "Free" }]
+            },
+            { "type": "text", "text": " until " },
+            {
+              "type": "link",
+              "href": "/cancellation-policy",
+              "text": "24 hours"
+            }
+          ]
+        }
+      ],
+      "links": [{ "target": "/cancellation-policy", "accepted": true }]
+    },
+    {
+      "name": "a list of dots, with either sign, right under a paragraph",
+      "markdown": "Included:\n- Fuel\n* Tolls",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "Included:" }]
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            [{ "type": "text", "text": "Fuel" }],
+            [{ "type": "text", "text": "Tolls" }]
+          ]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "a numbered list, one level only",
+      "markdown": "1. Send a message\n  2. Get a price\n12. Go",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "start": 1,
+          "items": [
+            [{ "type": "text", "text": "Send a message" }],
+            [{ "type": "text", "text": "Get a price" }],
+            [{ "type": "text", "text": "Go" }]
+          ]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "blank lines between the items keep one list",
+      "markdown": "1. Send a message\n\n2. Get a price",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "start": 1,
+          "items": [
+            [{ "type": "text", "text": "Send a message" }],
+            [{ "type": "text", "text": "Get a price" }]
+          ]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "a numbered list that goes on after a paragraph keeps its number",
+      "markdown": "1. Send a message\nAny app.\n2. Get a price",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "start": 1,
+          "items": [[{ "type": "text", "text": "Send a message" }]]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "Any app." }]
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "start": 2,
+          "items": [[{ "type": "text", "text": "Get a price" }]]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "the two kinds of list do not mix",
+      "markdown": "- Fuel\n1. Send a message",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [[{ "type": "text", "text": "Fuel" }]]
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "start": 1,
+          "items": [[{ "type": "text", "text": "Send a message" }]]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "no list: a year, a price, a sign with no space or no text",
+      "markdown": "2027. The year\n\n1.500.000 VND\n\n-Fuel\n\n-",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "2027. The year" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "1.500.000 VND" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "-Fuel" }]
+        },
+        { "type": "paragraph", "children": [{ "type": "text", "text": "-" }] }
+      ],
+      "links": []
+    },
+    {
+      "name": "lines of a quote next to each other are one quote, a blank line starts another",
+      "markdown": "> We grew up here.\n> We know the road.\n\n> **Ask** us.\nMinh",
+      "blocks": [
+        {
+          "type": "quote",
+          "children": [
+            { "type": "text", "text": "We grew up here. We know the road." }
+          ]
+        },
+        {
+          "type": "quote",
+          "children": [
+            {
+              "type": "strong",
+              "children": [{ "type": "text", "text": "Ask" }]
+            },
+            { "type": "text", "text": " us." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "Minh" }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "bold text with a link in it",
+      "markdown": "Read **the [policy](/cancellation-policy) first**.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "text", "text": "Read " },
+            {
+              "type": "strong",
+              "children": [
+                { "type": "text", "text": "the " },
+                {
+                  "type": "link",
+                  "href": "/cancellation-policy",
+                  "text": "policy"
+                },
+                { "type": "text", "text": " first" }
+              ]
+            },
+            { "type": "text", "text": "." }
+          ]
+        }
+      ],
+      "links": [{ "target": "/cancellation-policy", "accepted": true }]
+    },
+    {
+      "name": "signs with no pair stay as text",
+      "markdown": "**Free, [until 24 hours (see below) * and _more_ `code`",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "**Free, [until 24 hours (see below) * and _more_ `code`"
+            }
+          ]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "bold text with nothing in it stays as text",
+      "markdown": "**** Free ****",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "**** Free ****" }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "bold text and a link do not cross a paragraph",
+      "markdown": "**Free\n\nuntil** [24\n\nhours](/faq)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "**Free" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "until** [24" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "hours](/faq)" }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "the text of a link is plain text",
+      "markdown": "[**Our** FAQ](/faq)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "link", "href": "/faq", "text": "**Our** FAQ" }
+          ]
+        }
+      ],
+      "links": [{ "target": "/faq", "accepted": true }]
+    },
+    {
+      "name": "the text of a link over two lines",
+      "markdown": "[Questions and\nanswers](/faq)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "link", "href": "/faq", "text": "Questions and answers" }
+          ]
+        }
+      ],
+      "links": [{ "target": "/faq", "accepted": true }]
+    },
+    {
+      "name": "the link starts at the nearest bracket",
+      "markdown": "[See [the FAQ](/faq)]",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "text", "text": "[See " },
+            { "type": "link", "href": "/faq", "text": "the FAQ" },
+            { "type": "text", "text": "]" }
+          ]
+        }
+      ],
+      "links": [{ "target": "/faq", "accepted": true }]
+    },
+    {
+      "name": "brackets with no target, or with no text, are no link",
+      "markdown": "[1] (see below) [](/faq) [ ](/faq)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "text", "text": "[1] (see below) [](/faq) [ ](/faq)" }
+          ]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "the target ends at the first closing bracket",
+      "markdown": "[Map](https://maps.test/a_(b))",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "link", "href": "https://maps.test/a_(b", "text": "Map" },
+            { "type": "text", "text": ")" }
+          ]
+        }
+      ],
+      "links": [{ "target": "https://maps.test/a_(b", "accepted": true }]
+    },
+    {
+      "name": "a link with a wrong target stays as text, and the next link is still one",
+      "markdown": "[Run](javascript:alert(1) or **ask** [us](/contact)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            { "type": "text", "text": "[Run](javascript:alert(1) or " },
+            {
+              "type": "strong",
+              "children": [{ "type": "text", "text": "ask" }]
+            },
+            { "type": "text", "text": " " },
+            { "type": "link", "href": "/contact", "text": "us" }
+          ]
+        }
+      ],
+      "links": [
+        { "target": "javascript:alert(1", "accepted": false },
+        { "target": "/contact", "accepted": true }
+      ]
+    },
+    {
+      "name": "a wrong target is text as a whole, its stars too",
+      "markdown": "[Prices](not **a** link)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "[Prices](not **a** link)" }]
+        }
+      ],
+      "links": [{ "target": "not **a** link", "accepted": false }]
+    },
+    {
+      "name": "links to the web and to an address",
+      "markdown": "[Site](https://example.test/a?b=1#c) or [write](mailto:hello@example.test)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "link",
+              "href": "https://example.test/a?b=1#c",
+              "text": "Site"
+            },
+            { "type": "text", "text": " or " },
+            {
+              "type": "link",
+              "href": "mailto:hello@example.test",
+              "text": "write"
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "target": "https://example.test/a?b=1#c", "accepted": true },
+        { "target": "mailto:hello@example.test", "accepted": true }
+      ]
+    },
+    {
+      "name": "HTML, a table and an image stay as text",
+      "markdown": "<script>alert(1)</script>\n<b>Free</b> &amp; easy\n\n| a | b |\n\n![Car](/car.png)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "<script>alert(1)</script> <b>Free</b> &amp; easy"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "| a | b |" }]
+        },
+        {
+          "type": "paragraph",
+          "children": [{ "type": "text", "text": "![Car](/car.png)" }]
+        }
+      ],
+      "links": []
+    },
+    {
+      "name": "the name of the brand is left for the page to write",
+      "markdown": "**{brand}** answers. [{brand}](/{brand})",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "strong",
+              "children": [{ "type": "text", "text": "{brand}" }]
+            },
+            { "type": "text", "text": " answers. " },
+            { "type": "link", "href": "/{brand}", "text": "{brand}" }
+          ]
+        }
+      ],
+      "links": [{ "target": "/{brand}", "accepted": true }]
+    },
+    {
+      "name": "Korean, Japanese, Chinese and Vietnamese",
+      "markdown": "## 예약 방법\n- **24時間**前まで無料\n- 请联系[我们](/contact)\n- Giá theo xe",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [{ "type": "text", "text": "예약 방법" }]
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            [
+              {
+                "type": "strong",
+                "children": [{ "type": "text", "text": "24時間" }]
+              },
+              { "type": "text", "text": "前まで無料" }
+            ],
+            [
+              { "type": "text", "text": "请联系" },
+              { "type": "link", "href": "/contact", "text": "我们" }
+            ],
+            [{ "type": "text", "text": "Giá theo xe" }]
+          ]
+        }
+      ],
+      "links": [{ "target": "/contact", "accepted": true }]
+    }
+  ],
+  "targets": [
+    { "target": "/", "accepted": true },
+    { "target": "/faq", "accepted": true },
+    { "target": "/en/faq", "accepted": true },
+    { "target": "/routes/da-nang-hoi-an?car=7#prices", "accepted": true },
+    { "target": "//evil.test", "accepted": false },
+    { "target": "/\\evil.test", "accepted": false },
+    { "target": "/a\\b", "accepted": false },
+    { "target": "/a b", "accepted": false },
+    { "target": "/a\tb", "accepted": false },
+    { "target": "/a\"b", "accepted": false },
+    { "target": "/a'b", "accepted": false },
+    { "target": "/a<b", "accepted": false },
+    { "target": "/a>b", "accepted": false },
+    { "target": "faq", "accepted": false },
+    { "target": "#section-1", "accepted": false },
+    { "target": "", "accepted": false },
+    { "target": " /faq", "accepted": false },
+    { "target": "https://example.test", "accepted": true },
+    { "target": "https://example.test:8443/a/b", "accepted": true },
+    { "target": "https://example.test?a=b@c", "accepted": true },
+    { "target": "https://", "accepted": false },
+    { "target": "https:///path", "accepted": false },
+    { "target": "https://?a=1", "accepted": false },
+    { "target": "https://:443", "accepted": false },
+    { "target": "https:example.test", "accepted": false },
+    { "target": "https://user@example.test", "accepted": false },
+    { "target": "https://user:@example.test", "accepted": false },
+    { "target": "https://example.test\\@evil.test", "accepted": false },
+    { "target": "http://example.test", "accepted": false },
+    { "target": "javascript:alert(1", "accepted": false },
+    { "target": "JavaScript:alert", "accepted": false },
+    { "target": "data:text/html,hi", "accepted": false },
+    { "target": "tel:+12025550123", "accepted": false },
+    { "target": "mailto:hello@example.test", "accepted": true },
+    { "target": "mailto:first.last+tag@mail.example.test", "accepted": true },
+    { "target": "mailto:", "accepted": false },
+    { "target": "mailto:hello", "accepted": false },
+    { "target": "mailto:hello@example", "accepted": false },
+    { "target": "mailto:a@example.test,b@example.test", "accepted": false },
+    { "target": "mailto:a@example.test;b@example.test", "accepted": false },
+    { "target": "mailto:a%40example.test%2Cb@example.test", "accepted": false },
+    { "target": "mailto:hello@example.test?subject=Hi", "accepted": false }
+  ]
+}

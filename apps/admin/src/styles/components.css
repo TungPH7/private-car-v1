@@ -1890,6 +1890,81 @@
     outline-offset: 2px;
   }
 
+  /* ---------- Save bar .save-bar (ADM-INFO02.9 of PCAR-152): the state of a form and its buttons, a .glass pill that
+     stays 16px above the foot of the window while the form scrolls ---------- */
+  .save-bar {
+    position: sticky;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 12px;
+    margin-top: var(--gap);
+    padding: 12px 14px 12px 20px;
+    border-radius: var(--r-pill);
+    /* Solid, as .top once the page scrolls: a photo of the form under --glass would take --muted below 4.5:1. */
+    background-color: var(--glass-solid);
+  }
+
+  /* On its own line when the buttons leave it fewer than 110px, as on a phone of 320px. */
+  .save-bar__status {
+    display: flex;
+    flex: 1 1 110px;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .save-bar__status .status-dot {
+    flex: none;
+    margin-right: 10px;
+  }
+
+  .save-bar__error {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+
+  /* A pill cuts the corners of the message. */
+  .save-bar:has(.save-bar__error) {
+    padding: 14px;
+    border-radius: var(--r-lg);
+  }
+
+  /* A field the keyboard reaches, or the line being typed, stops above the bar (WCAG 2.2, 2.4.11): the height of the
+     bar, its distance to the foot of the window and 8px more. */
+  :root:has(.save-bar) {
+    scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  :root:has(.save-bar__error) {
+    scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 760px) {
+    .save-bar {
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      gap: 10px;
+      padding: 10px 10px 10px 14px;
+      border-radius: 22px;
+    }
+
+    /* The bar may take two lines here. */
+    :root:has(.save-bar) {
+      scroll-padding-bottom: calc(136px + env(safe-area-inset-bottom));
+    }
+
+    :root:has(.save-bar__error) {
+      scroll-padding-bottom: calc(210px + env(safe-area-inset-bottom));
+    }
+  }
+
   /* ---------- Fallbacks, last so they win over the surfaces above ---------- */
 
   /* A solid surface where the glass cannot blur, or where the device asks for less transparency. */

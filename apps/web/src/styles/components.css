@@ -515,6 +515,10 @@
     background: var(--chat-line);
   }
 
+  .ld-chat__dot--wechat {
+    background: var(--chat-wechat);
+  }
+
   .ld-chat__dot--zalo {
     background: var(--chat-zalo);
   }
@@ -531,6 +535,341 @@
     height: var(--chat-h-sm);
     padding: 0 var(--space-3) 0 var(--space-1-5);
     font-size: var(--text-body-sm);
+  }
+
+  /* ---------- Floating contact button (USR-BOOK01.1 of PCAR-152) ----------
+     On every page, in the bottom right corner: a round button of 56px under 900px, whose label only a screen reader
+     reads, and a pill with its label from 900px. A link to the Contact page until its script is there. Markup:
+       <a class="ld-chatfab"> icon, <span class="ld-chatfab__label">Chat</span> */
+  .ld-chatfab {
+    position: fixed;
+    right: var(--space-4);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-lg);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--blue);
+    color: var(--on-blue);
+    font: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-label);
+    text-decoration: none;
+    box-shadow: var(--shadow-blue), var(--shadow-lg);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ld-chatfab svg {
+    flex: none;
+    width: var(--icon-xl);
+    height: var(--icon-xl);
+  }
+
+  .ld-chatfab:hover {
+    background: var(--blue-hover);
+  }
+
+  .ld-chatfab:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring), var(--shadow-lg);
+  }
+
+  @media (max-width: 899px) {
+    .ld-chatfab {
+      width: var(--control-lg);
+    }
+
+    .ld-chatfab__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ld-chatfab {
+      right: var(--space-6);
+      bottom: var(--space-6);
+      padding: 0 var(--space-6) 0 var(--space-5);
+    }
+  }
+
+  /* ---------- App chooser (USR-BOOK01.2–.8 of PCAR-152) ----------
+     Under 900px a sheet from the bottom over a scrim, from 900px a panel above the floating button. It scrolls inside,
+     and its rows wrap a long number or ID. Markup:
+       <div class="ld-chooser__scrim">
+       <div class="ld-chooser" role="dialog"> <span class="ld-chooser__grab">
+         <div class="ld-chooser__head"> <h2 class="ld-chooser__title">, <button class="ld-iconbtn">
+         <p class="ld-chooser__intro">, <p class="ld-chooser__label">
+         <ul class="ld-chooser__list"> <li>
+           <a class="ld-chooser__row"> or <button class="ld-chooser__row" aria-expanded>, with --suggested for the first:
+             .ld-chat__dot, <span class="ld-chooser__text"> .ld-chooser__name, .ld-chooser__id; .ld-chooser__end
+           <div class="ld-chooser__wechat"> .ld-qr, <div class="ld-chooser__side"> .ld-chooser__hint, .ld-copyid,
+             .ld-chooser__scan, under an open row of WeChat */
+  .ld-chooser__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 21;
+    background: var(--scrim);
+  }
+
+  .ld-chooser {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 22;
+    max-height: 86dvh;
+    padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    animation: ld-chooser-in var(--dur-base) var(--ease-out);
+  }
+
+  @keyframes ld-chooser-in {
+    from {
+      translate: 0 var(--space-10);
+      opacity: 0;
+    }
+  }
+
+  .ld-chooser__grab {
+    display: block;
+    width: var(--space-10);
+    height: var(--space-1);
+    margin: 0 auto var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--line);
+  }
+
+  .ld-chooser__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .ld-chooser__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-chooser__intro {
+    margin: var(--space-1) 0 var(--space-4);
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-chooser__label {
+    margin: var(--space-4) 0 var(--space-2);
+    color: var(--ink-faint);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-chooser__list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-chooser__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--chooser-row);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ld-chooser__row:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-chooser__row:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-chooser__row--suggested {
+    min-height: var(--space-16);
+    border: 1px solid var(--line);
+    background: var(--blue-tint);
+  }
+
+  .ld-chooser__row--suggested:hover {
+    border-color: var(--blue-text);
+    background: var(--blue-tint);
+  }
+
+  /* Open, the row of WeChat and the part under it are one block */
+  .ld-chooser__row[aria-expanded='true'] {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--bg-alt);
+  }
+
+  .ld-chooser__row .ld-chat__dot {
+    width: var(--chooser-dot);
+    height: var(--chooser-dot);
+  }
+
+  .ld-chooser__row--suggested .ld-chat__dot {
+    width: var(--tap-min);
+    height: var(--tap-min);
+  }
+
+  .ld-chooser__row .ld-chat__dot svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .ld-chooser__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ld-chooser__name {
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-chooser__id {
+    color: var(--ink-muted);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-chooser__end {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--ink-faint);
+  }
+
+  .ld-chooser__wechat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: var(--bg-alt);
+  }
+
+  /* Next to the code, or under it when fewer than 144px are left, as under 360px */
+  .ld-chooser__side {
+    display: grid;
+    flex: 1 1 9rem;
+    gap: var(--space-2);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .ld-chooser__hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-chooser__scan {
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+  }
+
+  @media (min-width: 900px) {
+    .ld-chooser__scrim {
+      display: none;
+    }
+
+    .ld-chooser__grab {
+      display: none;
+    }
+
+    /* 16px above the button: 24 + 56 + 16 = 96px from the bottom, and 16px free above the panel */
+    .ld-chooser {
+      right: var(--space-6);
+      bottom: calc(var(--space-6) + var(--control-lg) + var(--space-4));
+      left: auto;
+      width: var(--chooser-w);
+      max-height: min(var(--chooser-max-h), 100dvh - 7rem);
+      padding: var(--space-5) var(--space-5) var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+    }
+  }
+
+  /* ---------- WeChat code and ID (USR-BOOK01.6, .7, USR-INFO02.5 of PCAR-152) ----------
+     The code lies on white in both modes, whole and as tall as its picture, to be scanned: the picture that WeChat
+     saves is taller than wide. The empty box holds its place while the picture loads. Markup:
+       <span class="ld-qr"> <img>
+       <p class="ld-copyid"> <span> the ID, <button class="ld-btn ld-btn--secondary ld-btn--sm"> */
+  .ld-qr {
+    display: block;
+    flex: none;
+    width: var(--qr-w);
+    min-height: var(--qr-w);
+    padding: var(--space-1-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--on-blue);
+  }
+
+  .ld-qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ld-copyid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-body-sm);
+    overflow-wrap: anywhere;
   }
 
   /* ---------- Message bar: ld-search on ld-glass-liquid (USR-HOME01.22–.29 of PCAR-52) ----------

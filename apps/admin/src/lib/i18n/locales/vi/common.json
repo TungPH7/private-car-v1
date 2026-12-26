@@ -66,6 +66,20 @@
   "confirmDialog": {
     "cancel": "Hủy"
   },
+  "saveBar": {
+    "savedAt": "Đã lưu lúc {{time}}",
+    "unsaved": "Có thay đổi chưa lưu",
+    "unsavedIn": "Có thay đổi chưa lưu ở {{languages}}",
+    "discard": "Hủy thay đổi",
+    "save": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "unsavedGuard": {
+    "title": "Bỏ thay đổi chưa lưu?",
+    "description": "Những gì bạn vừa sửa ở trang này sẽ mất.",
+    "stay": "Ở lại",
+    "leave": "Bỏ thay đổi"
+  },
   "state": {
     "loading": "Đang tải…"
   },

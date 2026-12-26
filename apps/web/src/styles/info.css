@@ -1,0 +1,608 @@
+/* The ld-* classes of the information pages of Epic PCAR-152 (USR-INFO01–05): About us, Contact, How booking works, FAQ
+   and the three policies, from the items "mới" of the Design System section of docs/specs/PCAR-152/design.md. Only the
+   layout of these pages imports this file, after routes.css when a page draws ld-cta or ld-steps: with inline CSS
+   (ADR-0007) no other page carries it. A page keeps its columns and the space between its blocks in a CSS module.
+   Colours, sizes, radii and timing come from tokens.css only; the catalogue and the markup each class expects is
+   docs/design-system/web.md.
+
+   No text is cut and no row scrolls sideways (AC27): a long name, number or ID takes more lines. */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer components {
+  /* ---------- Breadcrumb (USR-INFO01.1), drawn by src/components/breadcrumb.tsx ---------- */
+  .ld-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body-sm);
+    list-style: none;
+  }
+
+  .ld-breadcrumb__item {
+    display: inline-flex;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  /* The empty text after the slash keeps a screen reader from reading "slash" */
+  .ld-breadcrumb__item + .ld-breadcrumb__item::before {
+    color: var(--ink-faint);
+    font-weight: var(--weight-regular);
+    content: '/';
+    content: '/' / '';
+  }
+
+  .ld-breadcrumb__link {
+    position: relative;
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  /* A touch area of --tap-min around the word */
+  .ld-breadcrumb__link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--tap-min));
+    height: var(--tap-min);
+    translate: -50% -50%;
+  }
+
+  .ld-breadcrumb__link:hover {
+    color: var(--blue-text);
+  }
+
+  /* ---------- Strip of four strengths (USR-INFO01.5) ----------
+     One column up to 420px, 2 × 2 up to 900px, then four in a row with a line between them. Markup:
+       <ul class="ld-trust-strip"> <li class="ld-trust-strip__item">
+         <span class="ld-trust-strip__icon"> icon, <div> .ld-trust-strip__title, .ld-trust-strip__text */
+  .ld-trust-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4) var(--space-5);
+    margin: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    list-style: none;
+  }
+
+  .ld-trust-strip__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ld-trust-strip__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border-radius: var(--radius-sm);
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+  }
+
+  .ld-trust-strip__icon svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .ld-trust-strip__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+  }
+
+  .ld-trust-strip__text {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  @media (min-width: 421px) {
+    .ld-trust-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ld-trust-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+      padding: var(--space-5) var(--space-6);
+    }
+
+    .ld-trust-strip__item + .ld-trust-strip__item {
+      padding-left: var(--space-4);
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  /* ---------- Channel cards of the Contact page (USR-INFO02.4, .5) ----------
+     One column under 600px, two from there; the card of WeChat takes the whole row. Markup:
+       <ul class="ld-channels"> <li> <a class="ld-channel"> .ld-chat__dot,
+         <span class="ld-channel__text"> .ld-channel__name, .ld-channel__id; an arrow with .ld-channel__end
+       <li class="ld-channels__wide"> <div class="ld-channel ld-channel--wechat"> .ld-chat__dot, .ld-qr,
+         <div class="ld-channel__text"> .ld-channel__name, .ld-channel__hint, .ld-copyid */
+  .ld-channels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-channel {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 100%;
+    min-height: var(--channel-h);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  a.ld-channel:hover {
+    border-color: var(--blue-text);
+  }
+
+  .ld-channel .ld-chat__dot {
+    width: var(--control-sm);
+    height: var(--control-sm);
+  }
+
+  .ld-channel .ld-chat__dot svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .ld-channel__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ld-channel__name {
+    margin: 0;
+    font-size: var(--text-price);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-channel__id {
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-channel__end {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--blue-text);
+  }
+
+  .ld-channel--wechat {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  /* Next to the code, or under it when fewer than 144px are left */
+  .ld-channel--wechat .ld-channel__text {
+    flex-basis: 9rem;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .ld-channel__hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body-sm);
+  }
+
+  .ld-channel .ld-qr {
+    width: var(--qr-w-sm);
+    min-height: var(--qr-w-sm);
+  }
+
+  @media (min-width: 600px) {
+    .ld-channels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ld-channels__wide {
+      grid-column: 1 / -1;
+    }
+
+    .ld-channel .ld-qr {
+      width: var(--qr-w-lg);
+      min-height: var(--qr-w-lg);
+    }
+  }
+
+  /* ---------- Map of the Contact page (USR-INFO02.7) ----------
+     A frame of 4:3 that holds its place before the map is there, so nothing moves. The link "Open in Google Maps" goes
+     under it, not on it. Markup:
+       <div class="ld-map"> a pin with .ld-map__pin, <button class="ld-btn ld-btn--secondary"> until it loads
+       <div class="ld-map"> <iframe> */
+  .ld-map {
+    display: grid;
+    gap: var(--space-3);
+    place-content: center;
+    justify-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg-alt);
+  }
+
+  .ld-map:has(> iframe) {
+    display: block;
+  }
+
+  .ld-map__pin {
+    width: var(--space-10);
+    height: var(--space-10);
+    color: var(--blue-text);
+  }
+
+  .ld-map > iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* ---------- Questions of the FAQ (USR-INFO04.2, .3) ----------
+     The links to the groups, then the native details and summary, which open with no script; the plus turns into a
+     cross. Markup:
+       <ul class="ld-faq__nav"> <li> <a class="ld-faq__chip" href="#…">
+       <details class="ld-faq__item"> <summary class="ld-faq__question"> the question, <span class="ld-faq__mark"> plus
+         <div class="ld-faq__answer"> <Markdown> */
+  .ld-faq__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-faq__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+    text-decoration: none;
+  }
+
+  .ld-faq__chip:hover {
+    border-color: var(--blue-text);
+    color: var(--blue-text);
+  }
+
+  .ld-faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ld-faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--space-16);
+    padding-block: var(--space-4);
+    border-radius: var(--radius-xs);
+    color: var(--ink);
+    font-size: var(--text-price);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-card-title);
+    list-style: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .ld-faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .ld-faq__question:hover {
+    color: var(--blue-text);
+  }
+
+  .ld-faq__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    background: var(--blue-tint);
+    color: var(--blue-strong);
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .ld-faq__mark svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .ld-faq__item[open] .ld-faq__mark {
+    rotate: 45deg;
+    background: var(--blue);
+    color: var(--on-blue);
+  }
+
+  .ld-faq__answer {
+    padding-bottom: var(--space-6);
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-faq__answer > * {
+    margin: 0;
+  }
+
+  .ld-faq__answer > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .ld-faq__answer a {
+    border-radius: var(--radius-xs);
+    color: var(--blue-text);
+    font-weight: var(--weight-semibold);
+    text-underline-offset: 3px;
+  }
+
+  @media (min-width: 900px) {
+    .ld-faq__question {
+      font-size: var(--text-card-title);
+      line-height: var(--leading-body);
+    }
+
+    .ld-faq__answer {
+      padding-right: var(--space-12);
+    }
+  }
+
+  /* ---------- Links between the policies (USR-INFO05.3) ----------
+       <ul class="ld-docs"> <li> <a class="ld-docs__link" aria-current="page"> */
+  .ld-docs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1);
+    border-radius: var(--radius-lg);
+    background: var(--bg-alt);
+    list-style: none;
+  }
+
+  .ld-docs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-5);
+    border-radius: var(--radius-lg);
+    color: var(--ink-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-label);
+    text-decoration: none;
+  }
+
+  .ld-docs__link:hover {
+    color: var(--ink);
+  }
+
+  .ld-docs__link[aria-current='page'] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ---------- Table of contents of a policy (USR-INFO05.4) ----------
+     From 900px only. No section is marked as the one in view: that would take a script.
+       <nav class="ld-toc"> <p class="ld-toc__title">, <ol class="ld-toc__list"> <li> <a class="ld-toc__link"> */
+  .ld-toc {
+    display: none;
+    padding: var(--space-1) 0 var(--space-1) var(--space-6);
+    border-left: 2px solid var(--line);
+  }
+
+  .ld-toc__title {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-faint);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-caption);
+  }
+
+  .ld-toc__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-toc__link {
+    display: inline-block;
+    padding-block: var(--space-1-5);
+    border-radius: var(--radius-xs);
+    color: var(--ink-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body-sm);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .ld-toc__link:hover {
+    color: var(--blue-text);
+  }
+
+  @media (min-width: 900px) {
+    .ld-toc {
+      display: block;
+    }
+  }
+
+  /* ---------- Article: the Markdown of the admin (USR-INFO05.5, USR-INFO01.6) ----------
+     Around src/components/markdown.tsx, whose elements have no class: 16/26 under 900px, 17/28 from there. */
+  .ld-prose {
+    max-width: 68ch;
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-prose > * {
+    margin: 0;
+  }
+
+  .ld-prose > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .ld-prose > h2 {
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+    scroll-margin-top: var(--space-6);
+  }
+
+  .ld-prose > h3 {
+    font-size: var(--text-card-title);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-card-title);
+  }
+
+  .ld-prose > :is(h2, h3) + * {
+    margin-top: var(--space-3);
+  }
+
+  .ld-prose > * + h2 {
+    margin-top: var(--space-12);
+  }
+
+  .ld-prose > p + h3,
+  .ld-prose > :is(ul, ol, blockquote) + h3 {
+    margin-top: var(--space-8);
+  }
+
+  .ld-prose > :is(ul, ol) {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.2em;
+  }
+
+  /* Room for a number of two digits and its dot */
+  .ld-prose > ol {
+    padding-left: 1.8em;
+  }
+
+  .ld-prose li::marker {
+    color: var(--blue-text);
+  }
+
+  .ld-prose a {
+    border-radius: var(--radius-xs);
+    color: var(--blue-text);
+    text-underline-offset: 3px;
+  }
+
+  .ld-prose > blockquote {
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--accent);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2-sm);
+  }
+
+  .ld-prose > * + blockquote {
+    margin-top: var(--space-10);
+  }
+
+  .ld-prose > blockquote p {
+    margin: 0;
+  }
+
+  @media (min-width: 900px) {
+    .ld-prose {
+      font-size: var(--text-prose);
+      line-height: var(--leading-prose);
+    }
+  }
+
+  /* ---------- Note with a link, under an article (USR-INFO05.6) ----------
+       <aside class="ld-note"> <p class="ld-note__text">, <a class="ld-btn ld-btn--secondary"> */
+  .ld-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: 68ch;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--bg-alt);
+    color: var(--ink);
+  }
+
+  .ld-note__text {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ---------- Focus ring of the links of these pages ---------- */
+  :is(
+    .ld-breadcrumb__link,
+    .ld-channel,
+    .ld-faq__chip,
+    .ld-faq__question,
+    .ld-faq__answer a,
+    .ld-docs__link,
+    .ld-toc__link,
+    .ld-prose a
+  ):focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+}

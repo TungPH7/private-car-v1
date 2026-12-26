@@ -15,10 +15,12 @@ Giao diện kính kiểu `cirrel` của app admin, dựng ở PCAR-10 theo mục
 | `apps/admin/src/components/theme/document-theme.tsx` | Ghi `data-mode` lên `<html>` theo store theme, gắn một lần ở `AppProvider` |
 | `apps/admin/src/features/site-settings/components/document-holiday.tsx` | Ghi `data-holiday` lên `<html>` theo `GET /api/v1/site-settings`, gắn một lần ở `AppProvider` trong `QueryClientProvider` (PCAR-41) |
 | `apps/admin/src/config/holiday-themes.ts` | Mã các theme dịp lễ admin có token: `default`, `christmas`. Mã api trả mà không có ở đây thì admin không hiện, và `data-holiday` về `default` |
-| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `info`, `logOut`, `menu`, `moon`, `sparkles`; PCAR-54 thêm 10 icon của các trang tuyến, địa điểm và tỷ giá (PCAR-52): `route` (mục Tuyến xe), `mapPin` (mục Địa điểm), `banknote` (mục Tỷ giá), `plus` (nút Thêm), `arrowUp`, `arrowDown` (nút Lên, Xuống), `arrowLeft` (link quay lại), `x` (nút Bỏ), `plane` (sân bay), `image` (ô tải ảnh); PCAR-107 thêm 2 icon của Epic tour (PCAR-104): `compass` (mục Tour trong ngày), `clock` (mục Thuê theo giờ, và trạng thái chưa có gói của ADM-TRIP03). Hình tròn và chữ nhật của Lucide viết thành path. Cỡ do class của chỗ dùng đặt |
+| `apps/admin/src/components/icon/icon.tsx` | Icon nét 24 px theo `currentColor` (hình của Lucide, như thiết kế ADM-SET01): `check`, `alertCircle`, `chevronsUpDown`, `externalLink`, `info`, `logOut`, `menu`, `moon`, `sparkles`; PCAR-54 thêm 10 icon của các trang tuyến, địa điểm và tỷ giá (PCAR-52): `route` (mục Tuyến xe), `mapPin` (mục Địa điểm), `banknote` (mục Tỷ giá), `plus` (nút Thêm), `arrowUp`, `arrowDown` (nút Lên, Xuống), `arrowLeft` (link quay lại), `x` (nút Bỏ), `plane` (sân bay), `image` (ô tải ảnh); PCAR-107 thêm 2 icon của Epic tour (PCAR-104): `compass` (mục Tour trong ngày), `clock` (mục Thuê theo giờ, và trạng thái chưa có gói của ADM-TRIP03); PCAR-155 thêm 6 icon của Epic trang thông tin (PCAR-152): `fileText`, `messageCircle`, `palette` (các mục mới của sidebar), `list`, `listOrdered`, `link` (thanh công cụ Markdown). Hình tròn và chữ nhật của Lucide viết thành path. Cỡ do class của chỗ dùng đặt |
 | `apps/admin/src/components/form/text-field.tsx` | `TextField`: nhãn, `.input` và lỗi của một ô (`.field`, PCAR-31) |
 | `apps/admin/src/components/form/text-area-field.tsx` | `TextAreaField`: như `TextField`, với `.textarea` (ADM-ROUT04.11–.15, PCAR-83) |
 | `apps/admin/src/components/form/language-tabs.tsx`, `use-language-tabs.ts` | `LanguageTabs`: tab sáu ngôn ngữ của form nội dung (ADM-ROUT02.16, ADM-ROUT04.9, PCAR-54), xem mục [LanguageTabs](#languagetabs) |
+| `apps/admin/src/components/form/save-bar.tsx` | `SaveBar`: thanh Lưu dính đáy của form (ADM-INFO02.9, PCAR-155), xem mục [SaveBar](#savebar) |
+| `apps/admin/src/components/form/use-unsaved-guard.ts` | `useUnsavedGuard`: hỏi trước khi rời trang còn thay đổi chưa lưu (PCAR-155), xem mục [useUnsavedGuard](#useunsavedguard) |
 | `apps/admin/src/components/feedback/confirm-dialog.tsx`, `use-confirm-dialog.ts` | `ConfirmDialog`: hộp thoại xác nhận một việc không hoàn tác được (ADM-ROUT04.17, PCAR-54), xem mục [ConfirmDialog](#confirmdialog) |
 | `apps/admin/src/components/i18n/language-switcher.tsx` | `LanguageSwitcher`: `.seg` chọn ngôn ngữ của admin (ADM-AUTH01.7, PCAR-31) |
 | `apps/admin/src/components/feedback/error-fallback.tsx` | `ErrorFallback`: trang khi render hỏng, bố cục của ADM-ERR01 (PCAR-31) |
@@ -203,6 +205,7 @@ PCAR-54 thêm theo các mục "mới" của mục Design System, app admin, tron
 | `.dialog` | `ConfirmDialog`: `<dialog class="dialog" role="alertdialog">` mở bằng `showModal()` > `h2.dialog__title`, `p.dialog__desc`, `.dialog__actions` | Rộng tối đa 420px ở giữa màn hình, nền `--glass-solid` có blur, bo `--r-lg`, bóng `--shadow-lg`; lớp mờ `--scrim` như `.drawer`; hiện ra trong `--dur-base`. Nút xếp bên phải, Hủy trước |
 | `.skeleton` | `<span class="skeleton">` trong khối có `aria-busy="true"`; `.skeleton--row` cho một dòng của `.rows` | Thanh nền `--card-3`, bo `--r-sm`, cao 16px (dòng: 42px); nhấp nháy độ mờ 1.4s; đứng yên khi giảm chuyển động |
 | `.alert-summary` | `<div class="alert alert-summary" role="alert" tabindex="-1">` > `p.alert-summary__title`, `ul.alert-summary__list` > `li` > `a[href="#<id của ô>"]` | `.alert` xếp dọc: dòng đậm "Có 2 lỗi, chưa lưu.", rồi mỗi lỗi một link tới ô sai. Lưu không được thì script đưa focus vào đây; vòng focus 2px `--bad` hiện cả khi bấm chuột (ADM-ROUT02.5) |
+| `.save-bar` | `SaveBar`: `<div class="save-bar glass">`, con cuối của `form` > `p.save-bar__status[role=status]`, `.btn`, `.btn.btn--primary`; lỗi là `p.alert.save-bar__error` ở hàng đầu | Dính cách đáy 16px (dưới 761px: 14px, cộng vùng an toàn của iPhone), viên `--r-pill` (dưới 761px bo 22px, có lỗi thì `--r-lg`). Nền `--glass-solid`, không phải `--glass`: ảnh của form trôi dưới kính trong sẽ kéo chữ `--muted` xuống dưới 4.5:1. `:root` có `scroll-padding-bottom`, nên ô đang focus dừng trên thanh (PCAR-155) |
 
 ### LanguageTabs
 
@@ -216,11 +219,28 @@ PCAR-54 thêm theo các mục "mới" của mục Design System, app admin, tron
 
 ### ConfirmDialog
 
-`<ConfirmDialog open title description confirmLabel pending onConfirm onCancel />`: hộp thoại xác nhận một việc không hoàn tác được.
+`<ConfirmDialog open title description confirmLabel cancelLabel pending onConfirm onCancel />`: hộp thoại xác nhận một việc không hoàn tác được.
 
-- Chủ của nó giữ `open`. Mở thì nhớ phần tử đang có focus (nút đã mở hộp), gọi `showModal()` và đưa focus vào nút Hủy (khóa `confirmDialog.cancel`).
+- Chủ của nó giữ `open`. Mở thì nhớ phần tử đang có focus (nút đã mở hộp), gọi `showModal()` và đưa focus vào nút Hủy (khóa `confirmDialog.cancel`, hay `cancelLabel` khi "Hủy" không rõ nghĩa, như "Ở lại").
 - Tab và Shift+Tab quay vòng trong hộp. Esc, nút Hủy, hay trình duyệt tự đóng hộp đều gọi `onCancel`; khi `open` thành `false` hộp đóng và focus trở về nút đã mở nó.
 - `title` là tên truy cập, `description` là mô tả truy cập. Nút xác nhận là `.btn--danger`; khi `pending` nó có `aria-disabled="true"`, vẫn nhận focus, và bấm không làm gì, để việc không chạy hai lần.
+
+### SaveBar
+
+`<SaveBar unsaved unsavedLanguages savedAt saving held error onDiscard />`: con cuối của một `form`; nút "Lưu" submit form đó.
+
+- Trạng thái: "Đã lưu lúc 10:42" từ `savedAt`; "Có thay đổi chưa lưu ở EN, VI" khi `unsaved`, với mã các ngôn ngữ ở `unsavedLanguages` (bỏ trống thì "Có thay đổi chưa lưu"). Chữ ở khóa `saveBar` của hai file ngôn ngữ.
+- "Hủy thay đổi" chỉ có khi `unsaved`; bấm thì gọi `onDiscard` và focus chuyển sang "Lưu", vì nút này biến mất cùng thay đổi.
+- `saving` khóa cả hai nút và đổi chữ thành "Đang lưu…"; `held` chỉ khóa "Lưu", như khi ảnh đang tải lên. Khóa bằng `aria-disabled`, nút vẫn giữ focus.
+- `error` là câu lỗi đã dịch của trang, đọc ngay (`role="alert"`). Lỗi từng ô vẫn ở `.alert-summary` đầu form.
+
+### useUnsavedGuard
+
+`<ConfirmDialog {...useUnsavedGuard(unsaved)} />`, đặt ngoài `.card`: khi `unsaved`, link, nút Back hay lệnh chuyển sang trang khác của admin mở hộp "Bỏ thay đổi chưa lưu?" ("Ở lại", "Bỏ thay đổi"); đóng hay tải lại tab thì trình duyệt tự hỏi (`beforeunload`). Chữ ở khóa `unsavedGuard`.
+
+- Chuyển trong cùng trang (`#ô` của tóm tắt lỗi, tham số của URL) không hỏi.
+- Đường về trang đăng nhập không hỏi: phiên đã hết thì không còn trang để ở lại.
+- Cần data router (`useBlocker`), nên test render nó bằng `renderWithRouter`.
 
 Kính thành nền đặc `--glass-solid` khi trình duyệt không có `backdrop-filter` (`@supports not`) hay máy bật giảm độ trong suốt (`prefers-reduced-transparency: reduce`). Khi máy bật giảm chuyển động, mọi transition và animation kết thúc ngay.
 

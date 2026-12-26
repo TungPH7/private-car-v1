@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import { ChatIcon } from '~/components/icon';
+import { ChatIcon, PhoneIcon } from '~/components/icon';
 
 import { type LeadLocation, trackLead } from '~/lib/analytics/lead';
 import {
@@ -24,26 +24,9 @@ interface ContactLinkProps {
   children?: ReactNode;
 }
 
-/** The stroke icons of the design (USR-HOME01.6, .15): the chat bubble of icon.tsx for the apps, a handset for a call. */
-const PHONE_ICON_PATH =
-  'M5 4h3.5l1.5 4-2 1.3a10 10 0 0 0 4.7 4.7L14 12l4 1.5V17a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z';
-
 /** An icon of a channel: the chat bubble, or the handset of a call. Decorative: the link has the name. */
 export function ContactIcon({ phone = false }: { phone?: boolean }) {
-  if (!phone) return <ChatIcon />;
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={PHONE_ICON_PATH} />
-    </svg>
-  );
+  return phone ? <PhoneIcon /> : <ChatIcon />;
 }
 
 /**

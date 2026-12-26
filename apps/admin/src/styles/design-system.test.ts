@@ -277,6 +277,21 @@ describe('components.css', () => {
     expect(stripComments(componentsCss)).toMatch(new RegExp(`${escaped}(?![\\w-])[^{]*\\{`));
   });
 
+  // The save bar of the forms of PCAR-152 (ADM-INFO02.9).
+  it('keeps .save-bar at the foot of the window, on a surface its words read on', () => {
+    const bar = blockOf(componentsCss, '.save-bar');
+    expect(bar).toMatch(/position:\s*sticky/);
+    expect(bar).toMatch(/bottom:[^;]*env\(safe-area-inset-bottom\)/);
+    expect(bar).toMatch(/background-color:\s*var\(--glass-solid\)/);
+    // After .glass, which it is drawn with and which would make it position: relative again.
+    const css = stripComments(componentsCss);
+    expect(css.indexOf('.save-bar {')).toBeGreaterThan(css.indexOf('.glass,'));
+  });
+
+  it('stops a focused field above .save-bar', () => {
+    expect(blockOf(componentsCss, ':root:has(.save-bar)')).toMatch(/scroll-padding-bottom:/);
+  });
+
   it('shapes .textarea and .select like .input: the same field radius, focus ring and error state', () => {
     const css = stripComments(componentsCss);
     for (const selector of ['textarea', 'select']) {

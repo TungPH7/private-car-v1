@@ -1,7 +1,8 @@
 import { type SVGProps } from 'react';
 
 // The icons of Epic PCAR-52 (Design System section of docs/specs/PCAR-52/design.md): the message bar of the home page
-// (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02); one person comes from Epic PCAR-140.
+// (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02); one person comes from Epic PCAR-140,
+// and the last ten from Epic PCAR-152, for the app chooser (USR-BOOK01) and the information pages (USR-INFO01–05).
 // Outline icons on a 24 grid, stroked with currentColor and hidden from assistive technology, as every icon of the
 // design system; the ld-* class around them sets their size. Each icon is its own export, so a client component bundles
 // only the icons it draws.
@@ -198,6 +199,106 @@ export function ChatIcon(props: IconProps) {
   );
 }
 
+/** Copy the WeChat ID (USR-BOOK01.7, USR-INFO02.5). */
+export function CopyIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="copy" {...props}>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+    </svg>
+  );
+}
+
+/** A code to scan: the closed row of WeChat in the app chooser (USR-BOOK01.4). */
+export function QrIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="qr" {...props}>
+      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" />
+      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" />
+      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" />
+      <path d="M14 14h3v3h-3zM20.5 14v.01M14 20.5h.01M17 17h3.5v3.5H17z" />
+    </svg>
+  );
+}
+
+/** A link that leaves the web: a row of the app chooser (USR-BOOK01.4) and Google Maps (USR-INFO02.7). */
+export function ExternalLinkIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="external-link" {...props}>
+      <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </svg>
+  );
+}
+
+/** The open row of WeChat in the app chooser (USR-BOOK01.6). */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="chevron-down" {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+/** A call: the chat buttons (USR-HOME01.15), the app chooser (USR-BOOK01.4) and the Contact page (USR-INFO02.4). */
+export function PhoneIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="phone" {...props}>
+      <path d="M5 4h3.5l1.5 4-2 1.3a10 10 0 0 0 4.7 4.7L14 12l4 1.5V17a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
+/** The email address of the Contact page (USR-INFO02.6). */
+export function MailIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="mail" {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+/** One price per car, on the strip of strengths (USR-INFO01.5). */
+export function TagIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="tag" {...props}>
+      <path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z" />
+      <circle cx="8" cy="8" r="1.6" />
+    </svg>
+  );
+}
+
+/** The sign with the name of the guest at arrivals, on the strip of strengths (USR-INFO01.5). */
+export function SignIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="sign" {...props}>
+      <rect x="3" y="6" width="18" height="11" rx="2" />
+      <path d="M7 10.5h10M7 13.5h6" />
+    </svg>
+  );
+}
+
+/** Payment, in the icon list of the design of PCAR-152. */
+export function WalletIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="wallet" {...props}>
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4" />
+      <rect x="4" y="9" width="16" height="10" rx="2" />
+      <path d="M16 14h.01" />
+    </svg>
+  );
+}
+
+/** Luggage, in the icon list of the design of PCAR-152. */
+export function BriefcaseIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="briefcase" {...props}>
+      <rect x="5" y="7" width="14" height="13" rx="2" />
+      <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
 /** Every icon by its name in design.md, for the catalogue of docs/design-system/web.md and its tests. */
 export const ICONS = {
   route: RouteIcon,
@@ -218,6 +319,16 @@ export const ICONS = {
   pin: PinIcon,
   chat: ChatIcon,
   user: UserIcon,
+  copy: CopyIcon,
+  qr: QrIcon,
+  'external-link': ExternalLinkIcon,
+  'chevron-down': ChevronDownIcon,
+  phone: PhoneIcon,
+  mail: MailIcon,
+  tag: TagIcon,
+  sign: SignIcon,
+  wallet: WalletIcon,
+  briefcase: BriefcaseIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
