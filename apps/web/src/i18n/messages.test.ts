@@ -88,6 +88,8 @@ const SAMPLE_VALUES = {
   km: 50,
   date: '15/12/2026',
   car: '4-seat car',
+  // The date of a policy (Epic PCAR-152), in its <time>.
+  time: (chunks: string) => chunks,
   accent: (chunks: string) => chunks,
   wbr: () => '',
 };

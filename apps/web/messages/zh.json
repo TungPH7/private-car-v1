@@ -87,6 +87,27 @@
       "passengers": "• 乘客人数：{passengers}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "当前位置",
+    "name": {
+      "cancellation-policy": "取消政策",
+      "privacy-policy": "隐私政策",
+      "terms": "服务条款"
+    },
+    "metaTitle": {
+      "cancellation-policy": "带司机包车行程取消政策",
+      "privacy-policy": "网站与聊天隐私政策",
+      "terms": "带司机包车预订服务条款"
+    },
+    "policy": {
+      "nav": "政策",
+      "updated": "最后更新：<time>{date}</time>",
+      "contents": "本页内容",
+      "question": "对本政策有疑问？",
+      "questionTerms": "对这些条款有疑问？",
+      "contact": "联系我们"
+    }
+  },
   "RouteContents": {
     "title": "本页内容",
     "prices": "价格",
@@ -237,7 +258,8 @@
     "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。",
     "popularRoutes": "热门线路",
     "popularRoute": "{from}到{to}",
-    "popularDayTrips": "热门一日游"
+    "popularDayTrips": "热门一日游",
+    "help": "帮助"
   },
   "ContactChannel": {
     "phone": "致电"

@@ -94,6 +94,27 @@
       "passengers": "{count, plural, one {# passenger} other {# passengers}}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "Breadcrumb",
+    "name": {
+      "cancellation-policy": "Cancellation policy",
+      "privacy-policy": "Privacy policy",
+      "terms": "Terms"
+    },
+    "metaTitle": {
+      "cancellation-policy": "Cancellation policy for private car rides",
+      "privacy-policy": "Privacy policy for our website and chats",
+      "terms": "Terms of service for private car bookings"
+    },
+    "policy": {
+      "nav": "Policies",
+      "updated": "Last updated: <time>{date}</time>",
+      "contents": "On this page",
+      "question": "Questions about this policy?",
+      "questionTerms": "Questions about these terms?",
+      "contact": "Contact us"
+    }
+  },
   "RouteContents": {
     "title": "On this page",
     "prices": "Prices",
@@ -254,7 +275,8 @@
     "description": "Private cars with local drivers in Da Nang, Hoi An, Hue, Quang Tri and Quang Binh.",
     "popularRoutes": "Popular routes",
     "popularRoute": "{from} to {to}",
-    "popularDayTrips": "Popular day trips"
+    "popularDayTrips": "Popular day trips",
+    "help": "Help"
   },
   "ContactChannel": {
     "phone": "Call"

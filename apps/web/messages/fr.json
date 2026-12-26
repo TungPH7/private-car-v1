@@ -87,6 +87,27 @@
       "passengers": "• Passagers : {passengers}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "Fil d’Ariane",
+    "name": {
+      "cancellation-policy": "Politique d’annulation",
+      "privacy-policy": "Politique de confidentialité",
+      "terms": "Conditions de service"
+    },
+    "metaTitle": {
+      "cancellation-policy": "Politique d’annulation : voiture privée",
+      "privacy-policy": "Politique de confidentialité du site web",
+      "terms": "Conditions de service : voiture privée"
+    },
+    "policy": {
+      "nav": "Politiques",
+      "updated": "Dernière mise à jour : <time>{date}</time>",
+      "contents": "Sur cette page",
+      "question": "Une question sur cette politique ?",
+      "questionTerms": "Une question sur ces conditions ?",
+      "contact": "Nous contacter"
+    }
+  },
   "RouteContents": {
     "title": "Sur cette page",
     "prices": "Tarifs",
@@ -237,7 +258,8 @@
     "description": "Voitures privées avec chauffeurs locaux à Da Nang, Hoi An, Hué, Quang Tri et Quang Binh.",
     "popularRoutes": "Trajets populaires",
     "popularRoute": "{from} à {to}",
-    "popularDayTrips": "Excursions populaires"
+    "popularDayTrips": "Excursions populaires",
+    "help": "Aide"
   },
   "ContactChannel": {
     "phone": "Appeler"
