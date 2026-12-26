@@ -116,8 +116,7 @@ class PublicFaqIntegrationTest extends AbstractContainerBaseTest {
     assertThat(texts(faq.get("locales"))).containsExactly("en", "vi");
     assertThat(faq.get("items")).hasSize(1);
     JsonNode item = faq.get("items").get(0);
-    assertThat(item.propertyNames())
-        .containsExactlyInAnyOrder("id", "group", "question", "answer");
+    assertThat(item.propertyNames()).containsExactlyInAnyOrder("id", "group", "question", "answer");
     assertThat(item.get("id").asString()).isEqualTo(id.toString());
     assertThat(item.get("group").asString()).isEqualTo("prices");
     assertThat(item.get("question").asString()).isEqualTo("Trả tiền cho {brand} thế nào?");
