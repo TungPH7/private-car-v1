@@ -28,10 +28,12 @@ public class SiteSettingsController {
 
   @GetMapping
   @Operation(
-      summary = "The brand name, the holiday theme in use and the contact channels",
+      summary =
+          "The brand name, the holiday theme in use, the contact channels and the contact info",
       description =
-          "Public. contactChannels lists only the channels that have a value. Cache-Control:"
-              + " no-cache: the web and the admin keep their own cache.")
+          "Public. contactChannels lists only the enabled channels, and wechatQr is null when"
+              + " WeChat is not one of them. Cache-Control: no-cache: the web and the admin keep"
+              + " their own cache.")
   @ApiResponse(responseCode = "200", description = "OK")
   public ResponseEntity<SiteSettingsResponse> current() {
     return ResponseEntity.ok().cacheControl(CacheControl.noCache()).body(siteSettings.current());
