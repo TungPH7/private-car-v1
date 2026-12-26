@@ -210,6 +210,21 @@ MVP để ra mắt năm 2027 gồm F01 tới F11. F12 (bản riêng cho nhà xe 
 - Thêm ngôn ngữ thứ 7 trở đi.
 - Công cụ tìm kiếm ngoài Google, theo đánh giá của seo.
 
+Các phần cắt khỏi Epic PCAR-152 (trang thông tin và kênh liên hệ), để ra MVP sớm:
+
+| Phần | Vì sao chưa làm | Khi nào làm |
+|---|---|---|
+| Cài đặt → Ngôn ngữ: bật, tắt hay thêm ngôn ngữ trên admin (F10) | MVP giữ cố định 6 ngôn ngữ | Khi cần ngôn ngữ thứ 7, hay muốn tắt một ngôn ngữ |
+| Sửa thứ tự app gợi ý theo ngôn ngữ trên admin (F05) | Chưa có số liệu nói thứ tự cố định trong code là sai | Khi GA4 sau ra mắt cho thấy khách của một ngôn ngữ chọn app khác nhiều hơn app gợi ý |
+| Tin soạn sẵn từ thẻ tuyến ở danh sách tuyến (F05) | Bấm thẻ thì mở trang tuyến, nơi tin nhắn đã có tên tuyến | Khi GA4 cho thấy nhiều khách nhắn ngay từ danh sách tuyến |
+| Bản nháp và lịch sử sửa của trang thông tin và FAQ (F10) | Chỉ một người sửa, và form có nút Xem trước | Khi có người thứ hai sửa nội dung, hay cần khôi phục một bản cũ |
+| Thêm hay đổi tên nhóm FAQ, và kéo thả để đổi thứ tự câu hỏi (F09) | Bốn nhóm đủ cho 9 câu đầu; nút Lên và Xuống đủ cho danh sách ngắn | Khi có câu hỏi không hợp nhóm nào, hay một nhóm dài hơn 10 câu |
+| Sửa dải 4 điểm mạnh và 5 nơi phục vụ của trang Giới thiệu trên admin (F09) | Các phần này ít đổi | Khi mở thêm vùng phục vụ |
+| Đổi tên miền và Search Console (F11) | Chưa mua tên miền | Khi bạn mua tên miền, trước ngày ra mắt |
+| Form gửi yêu cầu đặt xe, đặt và trả tiền online | Khách chốt chuyến qua app chat; thanh toán online nằm ngoài Product Scope | Khi lượng khách qua chat nhiều hơn mức bạn trả lời kịp |
+
+Trang chủ (F02), Đội xe và tài xế (F06), Đánh giá Google (F07) và Blog (F08) cũng không nằm trong PCAR-152: mỗi tính năng một Epic riêng.
+
 Các điểm Epic sau tự quyết, không cần quyết ở cổng ① này: hiện giá bằng USD bên cạnh VND không; khách gửi số hiệu chuyến bay ở đâu; ghế trẻ em; cách đặt cọc.
 
 ## Product User Stories
