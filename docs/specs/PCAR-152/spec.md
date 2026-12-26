@@ -189,7 +189,7 @@ Quyết định:
 | ja | LINE, WhatsApp, Messenger, KakaoTalk, WeChat, Zalo, gọi điện |
 | zh | WeChat, WhatsApp, LINE, Messenger, KakaoTalk, Zalo, gọi điện |
 
-- **Tin nhắn mở đầu** dùng cho mọi nút kênh trên web, không chỉ bảng chọn app. WhatsApp, Messenger và LINE mở với tin đã viết sẵn. Zalo, KakaoTalk và gọi điện mở không có tin.
+- **Tin nhắn mở đầu** dùng cho mọi nút kênh trên web, không chỉ bảng chọn app. WhatsApp, Messenger và LINE mở với tin đã viết sẵn; riêng LINE trên máy tính thì không (AC14). Zalo, KakaoTalk và gọi điện mở không có tin.
 - **Trên trang tuyến và trang tour,** tin của bảng chọn, của thanh liên hệ và của các nút trong trang có thêm tên tuyến hay tên tour. Ở trang khác `/en`, tin có thêm dòng tóm tắt tiếng Anh để bạn đọc được. Các dòng này dùng lại chuỗi đã có của thanh nhắn tin và form tour. Nút của footer chỉ có tin nhắn mở đầu.
 - **Ba form nhắn WhatsApp đã có** (trang chủ, trang tour, thuê theo giờ) giữ nguyên tin của chúng.
 - **Khi JS chưa tải,** nút nổi, nút "Chat with us" và mọi nút WeChat là link tới trang Contact.
@@ -198,7 +198,7 @@ Tiêu chí:
 
 - AC12: Given có ít nhất một kênh hiện, When mở bất kỳ trang nào, kể cả trang 404, Then có nút nổi ở góc dưới phải, trừ chỗ ở AC16. When bấm nút nổi, hay "Chat with us" ở header hoặc menu mobile, Then bảng chọn app mở, với app gợi ý rồi các app khác, theo bảng thứ tự của ngôn ngữ trang; kênh không hiện thì không có trong bảng, và app kế tiếp thành app gợi ý. Từ 900 px, bảng rộng 380 px mở phía trên nút; hẹp hơn thì bảng trượt từ đáy, có lớp tối phía sau. Given không kênh nào hiện, Then không có nút nổi và "Chat with us".
 - AC13: Given bảng đang mở, When bấm Esc, nút × hay lớp tối, Then bảng đóng và focus về nút đã mở nó. Given bảng trượt từ đáy đang mở, When bấm Tab, Then focus ở trong bảng, và trang phía sau không cuộn.
-- AC14: Given tên thương hiệu "Lantern Drivers", When khách ở `/ko` chọn WhatsApp, Then tab mới mở `https://wa.me/<số của cấu hình>` với `text` là tin nhắn mở đầu tiếng Hàn, `{brand}` đã thay bằng tên thương hiệu; Messenger và LINE cũng nhận đúng tin đó. When khách ở `/vi`, trên trang tuyến Huế → Hội An, chọn WhatsApp trong bảng, Then `text` đúng bằng:
+- AC14: Given tên thương hiệu "Lantern Drivers", When khách ở `/ko` chọn WhatsApp, Then tab mới mở `https://wa.me/<số của cấu hình>` với `text` là tin nhắn mở đầu tiếng Hàn, `{brand}` đã thay bằng tên thương hiệu; Messenger và LINE cũng nhận đúng tin đó. When khách chọn LINE trên máy tính, Then tab mới mở `https://line.me/R/ti/p/%40<id của cấu hình>`, là trang tài khoản LINE có mã QR để quét bằng điện thoại, không kèm tin; trên điện thoại và máy tính bảng, LINE nhận tin soạn sẵn như trên. When khách ở `/vi`, trên trang tuyến Huế → Hội An, chọn WhatsApp trong bảng, Then `text` đúng bằng:
 
   ```
   Xin chào Lantern Drivers, tôi muốn đặt xe riêng.
