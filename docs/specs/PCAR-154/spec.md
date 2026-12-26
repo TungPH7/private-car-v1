@@ -1,6 +1,6 @@
 # Spec: Đội xe và tài xế
 
-> **Epic:** PCAR-154 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-154 · **Status:** Draft
+> **Epic:** PCAR-154 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-154 · **Status:** Approved 2026-12-26
 
 ## Objective
 

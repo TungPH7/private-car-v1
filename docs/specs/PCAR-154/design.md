@@ -1,6 +1,6 @@
 # Design: Đội xe và tài xế
 
-> **Epic:** PCAR-154 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-154 · **Spec:** docs/specs/PCAR-154/spec.md · **Status:** Draft
+> **Epic:** PCAR-154 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-154 · **Spec:** docs/specs/PCAR-154/spec.md · **Status:** Approved 2026-12-26
 >
 > **Figma version:** none
 >
