@@ -54,6 +54,7 @@ export const STUB_SITE_PORTS = {
   routeLanguages: portsFrom(3096),
   // Epic PCAR-152: the pairs of its plan, from 3040.
   infoPages: portsFrom(3040),
+  faq: portsFrom(3042),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -135,6 +136,27 @@ export function shortInfoPage(locale: string, page: string) {
   };
 }
 
+/**
+ * What the stub api does with `GET /api/v1/faq?locale=` (Epic PCAR-152): hold the request with no answer, or answer the
+ * body of the locale of the request, or 404 when that body is `null`.
+ */
+export type StubFaqMode =
+  | { kind: 'hang' }
+  | { kind: 'answer'; bodyOf: (locale: string) => unknown };
+
+/**
+ * The answer of `GET /api/v1/faq?locale=` with one question in every language: what the stub api answers until a test
+ * sets the mode of the FAQ, for the sitemap, as `noTours`. With an upstream api, its questions instead.
+ */
+export function shortFaq(locale: string) {
+  return {
+    locale,
+    contentLocale: locale,
+    locales: ['en', 'vi', 'ko', 'zh', 'ja', 'fr'],
+    items: [{ id: 'stub-question', group: 'booking', question: 'Stub question?', answer: 'Yes.' }],
+  };
+}
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -150,6 +172,8 @@ export interface StubApi {
   setHourlyPackagesMode(mode: StubApiMode): void;
   /** The mode of `GET /api/v1/info-pages/{page}?locale=` (Epic PCAR-152: the information pages). */
   setInfoPageMode(mode: StubInfoPageMode): void;
+  /** The mode of `GET /api/v1/faq?locale=` (Epic PCAR-152: the FAQ). */
+  setFaqMode(mode: StubFaqMode): void;
   close(): Promise<void>;
 }
 
@@ -160,6 +184,7 @@ const TOUR_LIST_PATH = '/api/v1/tours';
 const TOUR_PATH_PREFIX = `${TOUR_LIST_PATH}/`;
 const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
 const INFO_PAGE_PATH_PREFIX = '/api/v1/info-pages/';
+const FAQ_PATH = '/api/v1/faq';
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -178,8 +203,8 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
- * answer, answers 404 for the route list until a test sets its mode, and no tour, no hourly package and a short text for
- * each information page until a test sets their modes.
+ * answer, answers 404 for the route list until a test sets its mode, and no tour, no hourly package, a short text for each
+ * information page and one question for the FAQ until a test sets their modes.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -195,6 +220,7 @@ export async function startStubApi(
   let tourMode: StubTourMode | undefined;
   let hourlyPackagesMode: StubApiMode | undefined;
   let infoPageMode: StubInfoPageMode | undefined;
+  let faqMode: StubFaqMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -269,6 +295,17 @@ export async function startStubApi(
       answerDetail(response, pages, INFO_PAGE_PATH_PREFIX, url);
       return;
     }
+    if (url.pathname === FAQ_PATH && (faqMode !== undefined || upstream === undefined)) {
+      const faq: StubFaqMode = faqMode ?? { kind: 'answer', bodyOf: shortFaq };
+      if (faq.kind === 'hang') {
+        hold(response);
+        return;
+      }
+      const body = faq.bodyOf(url.searchParams.get('locale') ?? '');
+      if (body === null) response.writeHead(404).end();
+      else answer(response, body);
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -298,6 +335,9 @@ export async function startStubApi(
     },
     setInfoPageMode(next) {
       infoPageMode = next;
+    },
+    setFaqMode(next) {
+      faqMode = next;
     },
     close() {
       for (const response of held) response.destroy();

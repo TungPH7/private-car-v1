@@ -15,7 +15,6 @@ const SAMPLE_PAGES = [
   '/en/caching',
   '/en/error-demo',
   '/en/forbidden',
-  '/en/about',
 ];
 
 for (const path of SAMPLE_PAGES) {
@@ -49,7 +48,7 @@ test('AC5 leaves no sample page of the template in the sitemap', async ({ reques
   const xml = await response.text();
 
   expect(response.status()).toBe(200);
-  expect(xml).not.toMatch(/\/(about|products)\b/);
+  expect(xml).not.toMatch(/\/products\b/);
 });
 
 test('AC5 leaves no link to a sample page of the template on the home page', async ({ page }) => {
@@ -59,8 +58,6 @@ test('AC5 leaves no link to a sample page of the template on the home page', asy
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
   expect(
-    hrefs.filter((href) =>
-      /\/(about|products|login|account|caching|error-demo|forbidden)\b/.test(href),
-    ),
+    hrefs.filter((href) => /\/(products|login|account|caching|error-demo|forbidden)\b/.test(href)),
   ).toEqual([]);
 });

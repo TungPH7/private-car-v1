@@ -84,7 +84,7 @@ test.describe('the indexing flag on @local', () => {
 
   // Since Epic PCAR-52 the sitemap also has the route list and the route pages after the home pages (AC29, in
   // route-list-seo.spec.ts).
-  test('AC33 sitemap.xml lists the six home pages first, with no /about or /products', async ({
+  test('AC33 sitemap.xml lists the six home pages first, with no /products', async ({
     request,
     baseURL,
   }) => {
@@ -93,7 +93,7 @@ test.describe('the indexing flag on @local', () => {
     expect(urls.map((url) => url.loc).slice(0, HOME_PAGES.length)).toEqual(
       HOME_PAGES.map(({ prefix }) => `${originOf(baseURL)}/${prefix}`),
     );
-    expect(urls.filter((url) => /\/(about|products)\b/.test(url.loc))).toEqual([]);
+    expect(urls.filter((url) => /\/products\b/.test(url.loc))).toEqual([]);
   });
 
   test('AC33 every home page of the sitemap has an xhtml:link to its six versions and x-default to /en', async ({
