@@ -14,7 +14,9 @@ public enum RevalidationTag {
    * Mọi dữ liệu tuyến (PCAR-52): tuyến, địa điểm, giá, bản dịch, thứ tự, chuyển hướng slug và tỷ
    * giá.
    */
-  ROUTES("routes");
+  ROUTES("routes"),
+  /** Trang thông tin và FAQ (PCAR-152): nội dung, ảnh, bản dịch, thứ tự và bật tắt của câu hỏi. */
+  INFO_PAGES("info-pages");
 
   private final String value;
 
