@@ -24,6 +24,7 @@ const baseCss = readText('./base.css');
 const componentsCss = readText('./components.css');
 const routesCss = readText('./routes.css');
 const tripsCss = readText('./trips.css');
+const infoCss = readText('./info.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
 const tokenBlocks = parseCssBlocks(tokensCss);
@@ -102,6 +103,7 @@ describe('tokens.css', () => {
       '--chat-kakaotalk',
       '--chat-kakaotalk-ink',
       '--chat-line',
+      '--chat-wechat',
       '--chat-zalo',
       '--chat-messenger',
       '--chat-dot-ink',
@@ -255,7 +257,7 @@ describe('fallback font of Zalando Sans', () => {
   });
 });
 
-describe('base.css, components.css, routes.css and trips.css', () => {
+describe('base.css, components.css, routes.css, trips.css and info.css', () => {
   const declaredTokens = new Set(
     tokenBlocks
       .flatMap((block) => [...block.declarations.keys()])
@@ -267,6 +269,7 @@ describe('base.css, components.css, routes.css and trips.css', () => {
     ['components.css', componentsCss],
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
+    ['info.css', infoCss],
   ])('%s uses only tokens that tokens.css declares', (_file, css) => {
     const used = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name ?? '');
 
@@ -278,6 +281,7 @@ describe('base.css, components.css, routes.css and trips.css', () => {
     ['components.css', componentsCss],
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
+    ['info.css', infoCss],
   ])('%s takes every colour from a token, with no raw colour value', (_file, css) => {
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -289,6 +293,7 @@ describe('base.css, components.css, routes.css and trips.css', () => {
     ['components.css', componentsCss],
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
+    ['info.css', infoCss],
     ['tokens.css', tokensCss],
   ])('%s puts its rules in the layer order of ADR-0003', (_file, css) => {
     expect(css).toContain('@layer reset, tokens, base, components, utilities;');
@@ -965,6 +970,233 @@ describe('trips.css (PCAR-104)', () => {
   });
 });
 
+// Epic PCAR-152 (PCAR-155): the floating contact button and the app chooser (USR-BOOK01), on every page, and the shared
+// classes of the information pages (USR-INFO01–05), from the items "mới" of the Design System section of
+// docs/specs/PCAR-152/design.md.
+describe('floating button, app chooser and information pages (PCAR-152)', () => {
+  const blocks = [...parseCssBlocks(componentsCss), ...parseCssBlocks(infoCss)];
+  const declarationsOf = (selector: string, ...media: string[]) =>
+    blocks.find(
+      (candidate) =>
+        candidate.path.join(' | ') === ['@layer components', ...media, selector].join(' | '),
+    )?.declarations;
+
+  const DESKTOP = '@media (min-width: 900px)';
+  const PHONE = '@media (max-width: 899px)';
+
+  /** The colour token that a declaration draws with. */
+  function colourTokenOf(selector: string, property: string): string {
+    const value = declarationsOf(selector)?.get(property);
+    const token = value ? /var\((--[\w-]+)\)/.exec(value)?.[1] : undefined;
+    if (!token) throw new Error(`no colour token in ${selector} { ${property} }`);
+    return token;
+  }
+
+  it.each<[string, string]>([
+    ['--chat-wechat', '#07c160'],
+    ['--text-prose', '1.0625rem'],
+    ['--leading-prose', '1.75rem'],
+    ['--chooser-w', '23.75rem'],
+    ['--chooser-max-h', '41.25rem'],
+    ['--chooser-row', '3.25rem'],
+    ['--chooser-dot', '2.25rem'],
+    ['--qr-w', '8.75rem'],
+    ['--qr-w-sm', '7.5rem'],
+    ['--qr-w-lg', '10rem'],
+    ['--channel-h', '4.75rem'],
+  ])('declares %s: %s, the same in the four combinations', (name, value) => {
+    for (const [mode, holiday] of COMBINATIONS) {
+      expect(tokensOf(mode, holiday).get(name)).toBe(value);
+    }
+  });
+
+  it('gives the text of an article taller lines in Korean, Japanese and Chinese, as every text', () => {
+    const languages = parseCssBlocks(baseCss).find((block) =>
+      block.declarations.has('--leading-body'),
+    );
+
+    expect(languages?.declarations.get('--leading-prose')).toBe('1.75');
+  });
+
+  // The page behind a class with no background of its own is --bg. Each pair: the text, then what it lies on.
+  const PAGE = '--bg';
+  const TEXTS: [string, string][] = [
+    ['.ld-chatfab', '.ld-chatfab'],
+    ['.ld-chatfab', '.ld-chatfab:hover'],
+    ['.ld-chooser__title', '.ld-chooser'],
+    ['.ld-chooser__intro', '.ld-chooser'],
+    ['.ld-chooser__label', '.ld-chooser'],
+    ['.ld-chooser__row', '.ld-chooser'],
+    ['.ld-chooser__row', '.ld-chooser__row:hover'],
+    ['.ld-chooser__row', '.ld-chooser__row--suggested'],
+    ['.ld-chooser__id', '.ld-chooser'],
+    ['.ld-chooser__id', '.ld-chooser__row:hover'],
+    ['.ld-chooser__id', '.ld-chooser__row--suggested'],
+    ['.ld-chooser__hint', '.ld-chooser__wechat'],
+    ['.ld-chooser__scan', '.ld-chooser__wechat'],
+    ['.ld-copyid', '.ld-chooser__wechat'],
+    ['.ld-copyid', '.ld-channel'],
+    ['.ld-breadcrumb', PAGE],
+    ['.ld-breadcrumb__link:hover', PAGE],
+    ['.ld-trust-strip__title', '.ld-trust-strip'],
+    ['.ld-trust-strip__text', '.ld-trust-strip'],
+    ['.ld-channel', '.ld-channel'],
+    ['.ld-channel__id', '.ld-channel'],
+    ['.ld-faq__chip', '.ld-faq__chip'],
+    ['.ld-faq__chip:hover', '.ld-faq__chip'],
+    ['.ld-faq__question', PAGE],
+    ['.ld-faq__question:hover', PAGE],
+    ['.ld-faq__answer', PAGE],
+    ['.ld-faq__answer a', PAGE],
+    ['.ld-docs__link', '.ld-docs'],
+    [".ld-docs__link[aria-current='page']", ".ld-docs__link[aria-current='page']"],
+    ['.ld-toc__title', PAGE],
+    ['.ld-toc__link', PAGE],
+    ['.ld-toc__link:hover', PAGE],
+    ['.ld-prose', PAGE],
+    ['.ld-prose a', PAGE],
+    // The cards of "How booking works" and the note of a policy
+    ['.ld-prose a', '.ld-channel'],
+    ['.ld-prose a', '.ld-note'],
+    ['.ld-note', '.ld-note'],
+  ];
+  // WCAG 1.4.11: an icon that says what a control does.
+  const ICONS_ON: [string, string][] = [
+    ['.ld-chooser__end', '.ld-chooser'],
+    ['.ld-chooser__end', '.ld-chooser__row:hover'],
+    ['.ld-chooser__end', '.ld-chooser__row--suggested'],
+    ['.ld-channel__end', '.ld-channel'],
+    ['.ld-trust-strip__icon', '.ld-trust-strip__icon'],
+    ['.ld-faq__mark', '.ld-faq__mark'],
+    ['.ld-faq__item[open] .ld-faq__mark', '.ld-faq__item[open] .ld-faq__mark'],
+    ['.ld-map__pin', '.ld-map'],
+  ];
+
+  it.each(COMBINATIONS)(
+    'AC27 meets WCAG AA for every text and icon of the new classes in %s mode with the %s holiday theme',
+    (mode, holiday) => {
+      const tokens = tokensOf(mode, holiday);
+      const failing = [
+        ...TEXTS.map((pair) => ({ pair, minimum: 4.5 })),
+        ...ICONS_ON.map((pair) => ({ pair, minimum: 3 })),
+      ]
+        .map(({ pair: [text, behind], minimum }) => ({
+          pair: `${text} on ${behind}`,
+          ratio: contrast(
+            resolveColor(tokens, colourTokenOf(text, 'color')),
+            resolveColor(tokens, behind === PAGE ? PAGE : colourTokenOf(behind, 'background')),
+          ),
+          minimum,
+        }))
+        .filter(({ ratio, minimum }) => ratio < minimum);
+
+      expect(failing).toEqual([]);
+    },
+  );
+
+  // USR-BOOK01.1
+  it('keeps the floating button 56px tall in the corner, round under 900px with its name for screen readers', () => {
+    const button = declarationsOf('.ld-chatfab');
+
+    expect(button?.get('position')).toBe('fixed');
+    expect(button?.get('height')).toBe('var(--control-lg)');
+    expect(button?.get('right')).toBe('var(--space-4)');
+    expect(button?.get('bottom')).toBe('calc(var(--space-4) + env(safe-area-inset-bottom))');
+    expect(declarationsOf('.ld-chatfab', DESKTOP)?.get('right')).toBe('var(--space-6)');
+    expect(declarationsOf('.ld-chatfab', DESKTOP)?.get('bottom')).toBe('var(--space-6)');
+    expect(declarationsOf('.ld-chatfab', PHONE)?.get('width')).toBe('var(--control-lg)');
+    expect(declarationsOf('.ld-chatfab__label', PHONE)?.get('clip-path')).toBe('inset(50%)');
+    expect(declarationsOf('.ld-chatfab__label', PHONE)?.has('display')).toBe(false);
+  });
+
+  // USR-BOOK01.8
+  it('opens the chooser as a sheet over a scrim under 900px, and above the button from 900px', () => {
+    expect(declarationsOf('.ld-chooser')?.get('max-height')).toBe('86dvh');
+    expect(declarationsOf('.ld-chooser')?.get('overflow-y')).toBe('auto');
+    expect(declarationsOf('.ld-chooser', DESKTOP)?.get('width')).toBe('var(--chooser-w)');
+    expect(declarationsOf('.ld-chooser', DESKTOP)?.get('max-height')).toBe(
+      'min(var(--chooser-max-h), 100dvh - 7rem)',
+    );
+    expect(declarationsOf('.ld-chooser__scrim')?.get('background')).toBe('var(--scrim)');
+    expect(declarationsOf('.ld-chooser__scrim', DESKTOP)?.get('display')).toBe('none');
+    // --dur-base is 0 when the device asks for less motion, so the chooser is there at once.
+    expect(declarationsOf('.ld-chooser')?.get('animation')).toContain('var(--dur-base)');
+  });
+
+  it.each([
+    ['.ld-chooser__row', 'var(--chooser-row)'],
+    ['.ld-chooser__row--suggested', 'var(--space-16)'],
+    ['.ld-channel', 'var(--channel-h)'],
+    ['.ld-faq__chip', 'var(--tap-min)'],
+    ['.ld-faq__question', 'var(--space-16)'],
+    ['.ld-docs__link', 'var(--tap-min)'],
+  ])('AC27 makes %s at least %s tall', (selector, height) => {
+    expect(declarationsOf(selector)?.get('min-height')).toBe(height);
+  });
+
+  // "Không cắt chữ (AC27)" of the design: a long number or ID wraps, and the chips and the policies take more lines.
+  it.each(['.ld-chooser__id', '.ld-channel__id', '.ld-copyid', '.ld-prose', '.ld-faq__question'])(
+    'AC27 breaks a long word of %s rather than cut it',
+    (selector) => {
+      expect(declarationsOf(selector)?.get('overflow-wrap')).toBe('anywhere');
+    },
+  );
+
+  it('AC27 never cuts a text with an ellipsis nor scrolls a row sideways', () => {
+    expect(infoCss).not.toMatch(/ellipsis|nowrap|overflow-x/);
+    for (const selector of ['.ld-faq__nav', '.ld-docs']) {
+      expect(declarationsOf(selector)?.get('flex-wrap')).toBe('wrap');
+    }
+  });
+
+  // USR-BOOK01.6, USR-INFO02.5: a WeChat code is taller than wide; it keeps its whole picture on white, to be scanned.
+  it('draws the WeChat code whole, on white', () => {
+    expect(resolveColor(tokensOf('dark', 'default'), colourTokenOf('.ld-qr', 'background'))).toBe(
+      '#ffffff',
+    );
+    expect(declarationsOf('.ld-qr')?.get('width')).toBe('var(--qr-w)');
+    expect(declarationsOf('.ld-qr img')?.get('height')).toBe('auto');
+    expect(declarationsOf('.ld-channel .ld-qr')?.get('width')).toBe('var(--qr-w-sm)');
+    expect(declarationsOf('.ld-channel .ld-qr', '@media (min-width: 600px)')?.get('width')).toBe(
+      'var(--qr-w-lg)',
+    );
+  });
+
+  // USR-INFO05.5
+  it('writes an article in 17/28 from 900px and 16/26 below, at most 68 characters wide', () => {
+    expect(declarationsOf('.ld-prose')?.get('max-width')).toBe('68ch');
+    expect(declarationsOf('.ld-prose')?.get('font-size')).toBe('var(--text-body)');
+    expect(declarationsOf('.ld-prose')?.get('line-height')).toBe('var(--leading-body)');
+    expect(declarationsOf('.ld-prose', DESKTOP)?.get('font-size')).toBe('var(--text-prose)');
+    expect(declarationsOf('.ld-prose', DESKTOP)?.get('line-height')).toBe('var(--leading-prose)');
+  });
+
+  it('shows the table of contents only from 900px', () => {
+    expect(declarationsOf('.ld-toc')?.get('display')).toBe('none');
+    expect(declarationsOf('.ld-toc', DESKTOP)?.get('display')).toBe('block');
+  });
+});
+
+// The plan of PCAR-152: only the seven information pages import info.css.
+describe('info.css (PCAR-152)', () => {
+  it.each([
+    ['the home page', '(marketing)/page.tsx'],
+    ['the route pages', 'routes/layout.tsx'],
+    ['the day trip pages', 'day-trips/layout.tsx'],
+    ['the hourly car hire page', 'hourly-car-hire/layout.tsx'],
+  ])('is not loaded by %s', (_page, entry) => {
+    const css = cssReachedFrom(
+      ['layout.tsx', entry].map((file) =>
+        fileURLToPath(new URL(`../app/[locale]/${file}`, import.meta.url)),
+      ),
+      fileURLToPath(new URL('../', import.meta.url)),
+    );
+
+    expect(css.length).toBeGreaterThan(0);
+    expect(css.filter((file) => file.endsWith('info.css'))).toEqual([]);
+  });
+});
+
 // The plan of PCAR-104: only the layouts of /{locale}/day-trips and /{locale}/hourly-car-hire import trips.css, after
 // routes.css. With inline CSS (ADR-0007) the route list and the route pages do not carry it.
 describe('CSS of the route pages (PCAR-104)', () => {
@@ -1041,6 +1273,7 @@ describe('docs/design-system/web.md', () => {
     ['components.css', componentsCss],
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
+    ['info.css', infoCss],
   ])('lists every ld-* class of %s', (_file, css) => {
     const classes = [...new Set([...css.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? ''))];
 

@@ -1,6 +1,6 @@
 # Design system của web: Lantern Drivers Web
 
-Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107), và của [docs/specs/PCAR-140/design.md](../specs/PCAR-140/design.md) cho trang tuyến vẽ lại và giá "VND" (PCAR-141); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107), và của [docs/specs/PCAR-140/design.md](../specs/PCAR-140/design.md) cho trang tuyến vẽ lại và giá "VND" (PCAR-141), và của [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md) cho nút nổi, bảng chọn app và các trang thông tin (PCAR-155); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
 
 ## Files
 
@@ -11,7 +11,10 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52, PCAR-140). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
+| `apps/web/src/styles/info.css` | Các class `ld-*` chỉ bảy trang thông tin dùng (PCAR-152). Chỉ `layout.tsx` của các trang đó import nó (mục Information pages). |
 | `apps/web/src/components/icon.tsx` | Icon dùng chung (mục Icons). |
+| `apps/web/src/components/breadcrumb.tsx` | Dòng "Home / …" trên tiêu đề của trang thông tin (mục Breadcrumb, PCAR-155). |
+| `apps/web/src/components/markdown.tsx`, `apps/web/src/lib/markdown/` | Đọc và vẽ Markdown ngắn của admin (mục Markdown, PCAR-155). |
 | `apps/web/src/components/media-image.tsx` | Ảnh của api qua `next/image`, và ảnh giữ chỗ `ld-photo` khi chưa có ảnh (mục Image of the api, PCAR-62). |
 | `apps/web/src/config/fonts.ts` | Zalando Sans qua `next/font/google`, font của mọi trang. |
 | `apps/web/src/app/[locale]/layout.tsx` | Nạp ba file CSS theo thứ tự trên, đặt class font của Zalando Sans lên `<html>`. |
@@ -24,7 +27,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 - **Đơn vị.** Cỡ chữ, khoảng cách và chiều cao control tính bằng `rem` (1rem = 16px), để theo cỡ chữ người xem chọn; bo góc, viền, bóng và blur bằng `px`.
 - **CSS module cạnh component** giữ bố cục riêng của màn hình (header, hero, footer…), và dùng class `ld-*` cho phần mọi màn hình dùng chung.
 - **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó. Icon dùng chung ở `icon.tsx` (mục Icons).
-- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` hay `trips.css` lọt vào; test `CSS of the route pages` chặn `trips.css` lọt vào trang tuyến.
+- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` hay `trips.css` lọt vào (`info.css` thì test `info.css (PCAR-152)` chặn); test `CSS of the route pages` chặn `trips.css` lọt vào trang tuyến.
 
 ## Themes
 
@@ -129,6 +132,7 @@ Chấm màu của app chat, giống nhau ở sáng và tối; logo chính thức
 | `--chat-kakaotalk` | #fee500 | KakaoTalk |
 | `--chat-kakaotalk-ink` | #191919 | Icon trên chấm KakaoTalk |
 | `--chat-line` | #06c755 | LINE |
+| `--chat-wechat` | #07c160 | WeChat |
 | `--chat-zalo` | #0068ff | Zalo |
 | `--chat-messenger` | #0084ff | Messenger |
 | `--chat-phone` | `var(--blue)` | Call |
@@ -136,7 +140,7 @@ Chấm màu của app chat, giống nhau ở sáng và tối; logo chính thức
 
 Kính lỏng ở chế độ sáng lấy đúng prototype thanh tìm chuyến của PCAR-8. Ở chế độ tối, ux đề xuất và bạn đồng ý ngày 2026-12-12 (Q6 của design.md PCAR-52), trừ `--glass-liquid`: đề xuất là #121c2e99 (60%), nhưng ở đó chữ `--ink` của ô đang rê chuột chỉ còn 4.0:1 trên các mốc sáng của ảnh hero (#b5e0ff, #e6d5b0), dưới 4.5:1 của NFR24. Nên kính tối đục bằng `--glass` tối (#121c2eb8, 72%): ô thường ≥ 7.1:1, ô đang rê chuột ≥ 5.4:1 trên ảnh hero, và ≥ 4.7:1 kể cả trên nền trắng của một ảnh thật sau này. Bạn vẫn nhìn thanh ở chế độ tối trên Development trước khi lên Production.
 
-Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint`, `--surface` và, từ PCAR-140, `--bg-alt`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn. Thêm hai nhóm của PCAR-52: `--ink` trên `--glass-liquid`, lúc thường và lúc rê chuột (`--liquid-sheen` phủ thêm), phủ trên từng mốc màu của `--photo-sea`, trên `--bg` (chỗ ảnh mờ hết) và trên nền trắng, ≥ 4.5:1; `--on-blue` trên các mốc 0% và 40% của `--photo-shade` phủ ảnh trắng ≥ 4.5:1 (11.1:1 và 7.0:1).
+Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp chữ thường ≥ 4.5:1 (`--ink`, `--ink-muted`, `--ink-faint`, `--blue-text` trên `--bg`, `--bg-alt`, `--surface`; `--on-blue` trên `--blue` và `--blue-hover`; `--blue-strong` trên `--blue-tint`; `--accent-text` trên `--accent-tint`, `--surface` và, từ PCAR-140, `--bg-alt`), `--blue-bright` trên `--bg` ≥ 3:1 vì chỉ dùng cho chữ lớn. Thêm hai nhóm của PCAR-52: `--ink` trên `--glass-liquid`, lúc thường và lúc rê chuột (`--liquid-sheen` phủ thêm), phủ trên từng mốc màu của `--photo-sea`, trên `--bg` (chỗ ảnh mờ hết) và trên nền trắng, ≥ 4.5:1; `--on-blue` trên các mốc 0% và 40% của `--photo-shade` phủ ảnh trắng ≥ 4.5:1 (11.1:1 và 7.0:1). PCAR-155 thêm mọi chỗ mới của PCAR-152 (nút nổi, hàng của bảng chọn app, thẻ kênh, câu hỏi, link chính sách, bài Markdown): chữ ≥ 4.5:1, icon ≥ 3:1. Test đọc cặp màu từ chính các class.
 
 ### Type
 
@@ -163,11 +167,12 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | caption | `--text-caption` 13px | `--leading-caption` 18px | | 400 | Bản quyền, chú thích |
 | card-title | `--text-card-title` 18px | `--leading-card-title` 24px | | 800 | Tên tuyến trên thẻ tuyến; 700 cho các tiêu đề H3 của trang tuyến (PCAR-52) |
 | price | `--text-price` 17px | `--leading-price` 22px | | 800 | Số của giá ở `ld-vnd`, số thứ tự của `ld-step` (PCAR-140) |
+| prose | `--text-prose` 17px | `--leading-prose` 28px | | 400 | Chữ của `ld-prose` từ 900px (USR-INFO05.5 của PCAR-152); dưới đó là body |
 | menu-link | `--text-menu-link` 17px | `--leading-label` 20px | | 600 | Dòng của menu chính trong menu mobile, USR-HOME01.30 (PCAR-52) |
 | code | `--text-code` 12px | | `--tracking-code` .04em | 700 | Mã ngôn ngữ trong `ld-menu` |
 | wordmark | `--text-wordmark` 20px, `--text-wordmark-sm` 18px (thanh trên dưới 900px), `--text-wordmark-lg` 40px | 1 | `--tracking-wordmark` -0.03em | 800 | `ld-wordmark` |
 
-Ở tiếng Hàn, Nhật, Trung (`base.css`), dòng của display, display-sm, h2, h2-sm và h3 là 1.55 lần cỡ chữ, của lead, body và body-sm là 1.75. Chữ của các ngôn ngữ này chiếm trọn chiều cao của em, nên với dòng 60px cho chữ 56px thì gạch chân của cụm nhấn chạm đỉnh chữ dòng dưới (QA của PCAR-23).
+Ở tiếng Hàn, Nhật, Trung (`base.css`), dòng của display, display-sm, h2, h2-sm và h3 là 1.55 lần cỡ chữ, của lead, body, body-sm và prose là 1.75. Chữ của các ngôn ngữ này chiếm trọn chiều cao của em, nên với dòng 60px cho chữ 56px thì gạch chân của cụm nhấn chạm đỉnh chữ dòng dưới (QA của PCAR-23).
 
 ### Spacing and layout
 
@@ -249,6 +254,10 @@ Tương phản (WCAG AA, test kiểm ở cả bốn tổ hợp): mọi cặp ch�
 | `--person-icon` | 14px | Mỗi người ở góc thẻ giá của trang tuyến (PCAR-140) |
 | `--journey-car` | 30px | Vòng xe trên hành trình điểm dừng của trang tuyến (PCAR-140) |
 | `--journey-end` | 14px | Vòng điểm đi và điểm đến trên hành trình điểm dừng của trang tuyến (PCAR-140) |
+| `--chooser-w` / `--chooser-max-h` | 380px / 660px | Bảng `ld-chooser` từ 900px (PCAR-152) |
+| `--chooser-row` / `--chooser-dot` | 52px / 36px | Hàng app của `ld-chooser` và chấm của nó |
+| `--qr-w` / `--qr-w-sm` / `--qr-w-lg` | 140px / 120px / 160px | Ô `ld-qr`: trong `ld-chooser`, trong `ld-channel` dưới 600px, và từ 600px |
+| `--channel-h` | 76px | Cao tối thiểu của `ld-channel` |
 | `--press-scale` | 0.97 | Nút co lại khi nhấn |
 | `--disabled-opacity` | 0.45 | Nút bị khóa |
 
@@ -400,7 +409,7 @@ Khung viên thuốc nền `--bg-alt` viền `--line`, chứa các nút `ld-seg__
 
 ### Chat buttons: `ld-chat`
 
-Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`, nền `--surface` viền `--line`, chữ 15px 600, mở đầu bằng chấm `ld-chat__dot` cỡ `--chat-dot` và một modifier của app: `ld-chat__dot--whatsapp`, `ld-chat__dot--kakaotalk`, `ld-chat__dot--line`, `ld-chat__dot--zalo`, `ld-chat__dot--messenger`, `ld-chat__dot--phone`. `ld-chat--sm` trên `ul` cho nút cao `--chat-h-sm`, chữ 14px, vùng bấm nới ra `--tap-min`, như ở footer.
+Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`, nền `--surface` viền `--line`, chữ 15px 600, mở đầu bằng chấm `ld-chat__dot` cỡ `--chat-dot` và một modifier của app: `ld-chat__dot--whatsapp`, `ld-chat__dot--kakaotalk`, `ld-chat__dot--line`, `ld-chat__dot--wechat`, `ld-chat__dot--zalo`, `ld-chat__dot--messenger`, `ld-chat__dot--phone`. `ld-chat--sm` trên `ul` cho nút cao `--chat-h-sm`, chữ 14px, vùng bấm nới ra `--tap-min`, như ở footer.
 
 ```html
 <ul class="ld-chat ld-chat--sm">
@@ -409,6 +418,48 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 ```
 
 Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`. `ContactLink` nhận thêm `className`, `ariaLabel` và nội dung riêng, để nút "Chat with us" của header và menu mobile cũng mở kênh qua nó (PCAR-20): một chỗ duy nhất mở kênh, nơi sự kiện liên hệ được gắn sau này.
+
+### Floating contact button: `ld-chatfab`
+
+Nút nổi của mọi trang (USR-BOOK01.1 của PCAR-152; PCAR-155 dựng class, Story 6 của plan gắn vào layout). Nền `--blue`, chữ `--on-blue`, cách mép 16px và cộng `env(safe-area-inset-bottom)`. Dưới 900px là nút tròn `--control-lg`, `ld-chatfab__label` chỉ trình đọc màn hình đọc; từ 900px là viên có chữ, cách mép 24px. `z-index` 20, trên `ld-contactbar`.
+
+Phần của Story đó: ẩn nút ở trang có `ld-contactbar` dưới 900px, và chừa 80px dưới footer để nút không che dòng cuối.
+
+```html
+<a class="ld-chatfab" href="/contact"><svg aria-hidden="true">…</svg><span class="ld-chatfab__label">Chat</span></a>
+```
+
+### App chooser: `ld-chooser`
+
+Bảng chọn app (USR-BOOK01.2–.8). Dưới 900px là sheet từ đáy, cao tối đa 86dvh, trên `ld-chooser__scrim`; từ 900px là bảng `--chooser-w` ở trên nút nổi 16px, cao tối đa `--chooser-max-h`, không có lớp mờ và không có `ld-chooser__grab`. Nền `--surface` đặc, cuộn bên trong.
+
+- `ld-chooser__head`: `ld-chooser__title` 18/24 700 và nút đóng `ld-iconbtn`; dưới là `ld-chooser__intro` và `ld-chooser__label` (nhãn "Other apps").
+- `ld-chooser__list`: mỗi app một `ld-chooser__row`, `a` hay `button`, cao tối thiểu `--chooser-row`, chấm `--chooser-dot`; `ld-chooser__row--suggested` cao tối thiểu 64px, nền `--blue-tint`, chấm `--tap-min`. Trong hàng: `ld-chat__dot`, `ld-chooser__text` (`ld-chooser__name`, `ld-chooser__id`), icon `ld-chooser__end`.
+- WeChat là `button` có `aria-expanded`; mở ra thì `ld-chooser__wechat` nối liền dưới hàng: `ld-qr` và `ld-chooser__side` (`ld-chooser__hint`, `ld-copyid`, `ld-chooser__scan`). Dưới 360px phần chữ xuống dưới mã.
+
+Đóng mở, focus và `Esc` là phần của Story.
+
+```html
+<div class="ld-chooser__scrim"></div>
+<div class="ld-chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+  <span class="ld-chooser__grab"></span>
+  <div class="ld-chooser__head"><h2 class="ld-chooser__title" id="chooser-title">…</h2><button class="ld-iconbtn" type="button" aria-label="Close">…</button></div>
+  <p class="ld-chooser__intro">…</p>
+  <ul class="ld-chooser__list">
+    <li>
+      <a class="ld-chooser__row ld-chooser__row--suggested" href="https://wa.me/…">
+        <span class="ld-chat__dot ld-chat__dot--whatsapp"><svg aria-hidden="true">…</svg></span>
+        <span class="ld-chooser__text"><span class="ld-chooser__name">WhatsApp</span><span class="ld-chooser__id">+84 …</span></span>
+        <svg class="ld-chooser__end" aria-hidden="true">…</svg>
+      </a>
+    </li>
+  </ul>
+</div>
+```
+
+### WeChat code: `ld-qr`, `ld-copyid`
+
+`ld-qr` là ô trắng (`--on-blue`) ở cả hai chế độ, rộng `--qr-w`, đệm 6px, viền `--line`: mã phải nằm trên nền trắng để quét được. Ảnh giữ tỉ lệ của nó và không bị cắt, vì ảnh lưu từ WeChat cao hơn rộng; ô trống giữ sẵn một ô vuông. `ld-copyid` là ID 15/22 700 và nút "Copy" (`ld-btn ld-btn--secondary ld-btn--sm`), ID dài thì xuống dòng.
 
 ### Header
 
@@ -454,7 +505,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 15 trong 16 icon của design.md PCAR-52 (`ruler` đã bỏ ở PCAR-151: trang tuyến ghi quãng đường bằng `route`), thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76) và một người (PCAR-141), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 15 trong 16 icon của design.md PCAR-52 (`ruler` đã bỏ ở PCAR-151: trang tuyến ghi quãng đường bằng `route`), thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76), một người (PCAR-141) và mười icon của PCAR-152 (PCAR-155), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -475,6 +526,15 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `pin` | `PinIcon` | Chip của hero trang chủ (USR-HOME01.9), ô Từ (USR-HOME01.23) |
 | `chat` | `ChatIcon` | "Chat with us" (USR-HOME01.6), nút chat của footer, nút "Message on WhatsApp" (USR-HOME01.29); logo chính thức của app chat ở Epic 8 thay nó ở chỗ này |
 | `user` | `UserIcon` | Một người: số chỗ ở góc thẻ giá và "Fits up to …" của trang tuyến (USR-ROUT02.10, .11 của PCAR-140) |
+| `copy` | `CopyIcon` | Nút "Copy" của ID WeChat (USR-BOOK01.7, USR-INFO02.5) |
+| `qr` | `QrIcon` | Hàng WeChat đang đóng của `ld-chooser` |
+| `external-link` | `ExternalLinkIcon` | Hàng app của `ld-chooser`, "Open in Google Maps" (USR-INFO02.7) |
+| `chevron-down` | `ChevronDownIcon` | Hàng WeChat đang mở của `ld-chooser` (USR-BOOK01.6) |
+| `phone` | `PhoneIcon` | Gọi điện: `ld-chat__dot--phone` ở mọi chỗ |
+| `mail` | `MailIcon` | Email của trang Liên hệ (USR-INFO02.6) |
+| `tag` | `TagIcon` | Giá theo xe ở `ld-trust-strip` (USR-INFO01.5) |
+| `sign` | `SignIcon` | Bảng tên ở sân bay, `ld-trust-strip` (USR-INFO01.5) |
+| `wallet` / `briefcase` | `WalletIcon` / `BriefcaseIcon` | Thanh toán và hành lý, trong danh sách icon của design.md PCAR-152 |
 
 Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh nhắn tin (USR-HOME01.22–.29) dùng icon này. Bong bóng chat ở `icon.tsx` từ PCAR-76, vì nút của thanh nhắn tin dùng chung với nút "Chat with us".
 
@@ -742,9 +802,95 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
 </article>
 ```
 
+## Information pages: `info.css`
+
+Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng, chưa trang nào dùng. Chỉ `layout.tsx` của bảy trang thông tin import `info.css`; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
+
+Phần của từng Story, không có ở đây: cột chữ và khoảng cách giữa các khối của trang (CSS module của trang), cột "Help" của footer, hai mã script và chuỗi cố định của từng khối. Không khối nào cuộn ngang hay cắt chữ (AC27): tên, số hay ID dài thì xuống dòng.
+
+### Breadcrumb: `Breadcrumb`, `ld-breadcrumb`
+
+`src/components/breadcrumb.tsx` (USR-INFO01.1): `nav` có `aria-label`, `ol.ld-breadcrumb` 14/22 600 `--ink-muted`; mỗi trang một `ld-breadcrumb__item`, dấu "/" do CSS viết (trình đọc màn hình không đọc), trang trên là `ld-breadcrumb__link` với vùng bấm `--tap-min`, trang này là `aria-current="page"`.
+
+```tsx
+<Breadcrumb label={t('breadcrumb')} parents={[{ name: t('home'), href: '/' }]} current={t('about')} />
+```
+
+### Markdown: `Markdown`, `ld-prose`
+
+`parseMarkdown()` (`src/lib/markdown/parse-markdown.ts`) đọc chữ của admin thành cây; `Markdown` (`src/components/markdown.tsx`) vẽ cây ở server. Trình duyệt không nhận mã nào của nó, không có `dangerouslySetInnerHTML`, không có thư viện. Cú pháp là của mục Markdown trong spec: `##`, `###`, `**đậm**`, `[nhãn](đích)`, danh sách `-` và `1.`, `>` trích dẫn. Dấu khác, thẻ HTML, ảnh, và link có đích ngoài danh sách cho phép giữ nguyên là chữ. Bộ đọc của admin và api phải cho cùng kết quả trên `e2e/contract/markdown-examples.json`.
+
+- `{brand}` được thay trong từng đoạn chữ sau khi đọc (`fill-brand.ts`), nên tên thương hiệu có dấu Markdown vẫn là chữ, và `{brand}` trong đích link không được thay.
+- Link nội bộ (`/faq`) theo ngôn ngữ của trang; link ngoài thì không đổi.
+- `numberSections` đặt cho mỗi H2 id `section-1`, `section-2`… (`sectionId()`), cho mục lục `ld-toc`. Chỉ bật cho một bài của trang.
+- `ld-prose` bọc ngoài: chữ 16/26, từ 900px là `--text-prose`/`--leading-prose`, rộng tối đa 68ch; H2 24/30 700, H3 18/24 700; dấu đầu dòng và link màu `--blue-text`; trích dẫn cỡ H3 600, vạch `--accent` ở trên.
+
+```tsx
+<div className="ld-prose">
+  <Markdown blocks={parseMarkdown(page.body)} brand={brand} numberSections />
+</div>
+```
+
+### Strip of strengths: `ld-trust-strip`
+
+`ul` bốn ô (USR-INFO01.5): nền `--surface`, viền `--line`, `--radius-lg`. Một cột đến 420px, 2 × 2 dưới 900px, từ 900px bốn ô một hàng có vạch ngăn. Mỗi `ld-trust-strip__item` có `ld-trust-strip__icon` (ô `--control-sm` nền `--blue-tint`, icon `--blue-strong`), `ld-trust-strip__title` 15/20 600 và `ld-trust-strip__text` 13/18.
+
+```html
+<ul class="ld-trust-strip">
+  <li class="ld-trust-strip__item">
+    <span class="ld-trust-strip__icon"><svg aria-hidden="true">…</svg></span>
+    <div><p class="ld-trust-strip__title">Fixed price per car</p><p class="ld-trust-strip__text">…</p></div>
+  </li>
+</ul>
+```
+
+### Channel cards: `ld-channels`, `ld-channel`
+
+Các kênh của trang Liên hệ (USR-INFO02.4, .5). `ld-channels` một cột, hai cột từ 600px; `ld-channels__wide` trên `li` của WeChat trải hết hàng. `ld-channel` cao tối thiểu `--channel-h`, viền `--line`, `--radius-lg`: `ld-chat__dot`, `ld-channel__text` (`ld-channel__name` 17/24 700, `ld-channel__id` 14/20 600), mũi tên `ld-channel__end`. `ld-channel--wechat` không phải link: `ld-qr` (`--qr-w-sm`, từ 600px `--qr-w-lg`), tên, `ld-channel__hint` và `ld-copyid`; thiếu chỗ thì chữ xuống dưới mã.
+
+```html
+<ul class="ld-channels">
+  <li>
+    <a class="ld-channel" href="https://wa.me/…">
+      <span class="ld-chat__dot ld-chat__dot--whatsapp"><svg aria-hidden="true">…</svg></span>
+      <span class="ld-channel__text"><span class="ld-channel__name">WhatsApp</span><span class="ld-channel__id">+84 …</span></span>
+      <svg class="ld-channel__end" aria-hidden="true">…</svg>
+    </a>
+  </li>
+  <li class="ld-channels__wide">
+    <div class="ld-channel ld-channel--wechat">
+      <span class="ld-chat__dot ld-chat__dot--wechat"><svg aria-hidden="true">…</svg></span>
+      <span class="ld-qr"><img src="…" alt="…" /></span>
+      <div class="ld-channel__text"><p class="ld-channel__name">WeChat</p><p class="ld-channel__hint">…</p><p class="ld-copyid">…</p></div>
+    </div>
+  </li>
+</ul>
+```
+
+### Map: `ld-map`
+
+Khung 4:3 nền `--bg-alt` (USR-INFO02.7), giữ chỗ nên trang không nhảy khi bản đồ hiện: lúc đầu có `ld-map__pin` và nút "Show map" (`ld-btn ld-btn--secondary`), bấm rồi thay bằng `iframe` phủ hết khung. Link "Open in Google Maps" nằm dưới khung, không đè lên bản đồ.
+
+### Questions: `ld-faq`
+
+Trang FAQ (USR-INFO04.2, .3), chạy không cần script. `ld-faq__nav` là các link `ld-faq__chip` tới từng nhóm, cao `--tap-min`, xuống dòng khi hết chỗ. Mỗi câu là một `ld-faq__item` (`details`); `ld-faq__question` (`summary`) cao tối thiểu 64px, chữ 17/24 600, từ 900px 18/26; `ld-faq__mark` là ô tròn 32px có icon `plus`, mở ra thì xoay thành dấu x trên nền `--blue`. `ld-faq__answer` bọc `Markdown`, chữ 16/26 `--ink-muted`.
+
+```html
+<details class="ld-faq__item">
+  <summary class="ld-faq__question">How do I pay?<span class="ld-faq__mark"><svg aria-hidden="true">…</svg></span></summary>
+  <div class="ld-faq__answer"><p>…</p></div>
+</details>
+```
+
+### Policy pages: `ld-docs`, `ld-toc`, `ld-note`
+
+- `ld-docs` (USR-INFO05.3): `ul` các `ld-docs__link` cao `--tap-min` trên nền `--bg-alt`; trang đang mở có `aria-current="page"`, nền `--surface`. Xuống dòng trên màn hình hẹp.
+- `ld-toc` (USR-INFO05.4): `nav` chỉ hiện từ 900px, vạch `--line` bên trái; `ld-toc__title`, `ld-toc__list`, `ld-toc__link` trỏ tới `#section-<n>`. Không đánh dấu mục đang xem: việc đó cần script.
+- `ld-note` (USR-INFO05.6): ô nền `--bg-alt` rộng bằng bài, `ld-note__text` 600 bên trái, một `ld-btn` bên phải; hẹp thì nút xuống dưới.
+
 ## Not yet in the design system
 
 Các phần của design system "Lantern Drivers Web" chưa có trong code, làm cùng item dùng chúng:
 
 - `ld-container`: bố cục của từng khối, ở CSS module của trang dùng nó. `ld-hero--full` và `ld-photo` đã có ở CSS module của hero (mục Hero), `ld-photo` của ảnh tuyến và địa điểm ở CSS module của `MediaImage` (mục Image of the api), `ld-footer` và `ld-header` ở CSS module của footer và header (mục Footer, Header).
-- Chấm WeChat và logo chính thức của app chat: Epic đặt xe qua app chat (F05).
+- Logo chính thức của app chat: Epic đặt xe qua app chat (F05).

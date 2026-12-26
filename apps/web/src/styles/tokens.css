@@ -87,6 +87,7 @@
     --chat-kakaotalk: #fee500;
     --chat-kakaotalk-ink: #191919;
     --chat-line: #06c755;
+    --chat-wechat: #07c160;
     --chat-zalo: #0068ff;
     --chat-messenger: #0084ff;
     --chat-phone: var(--blue);
@@ -158,6 +159,9 @@
     /* A price on a white card of "More routes", USR-ROUT02.18, and the number of a step, USR-ROUT02.15 (PCAR-140) */
     --text-price: 1.0625rem;
     --leading-price: 1.375rem;
+    /* The text of an article from 900px, USR-INFO05.5 (PCAR-152); body below */
+    --text-prose: 1.0625rem;
+    --leading-prose: 1.75rem;
     /* A link of the main menu in the mobile menu, USR-HOME01.30 (PCAR-52) */
     --text-menu-link: 1.0625rem;
 
@@ -238,6 +242,16 @@
     --person-icon: 0.875rem;
     --journey-car: 1.875rem;
     --journey-end: 0.875rem;
+    /* Sizes of Epic PCAR-152: the panel of the app chooser from 900px, its rows and their dots; the white box of the
+       WeChat code in the chooser, then on the Contact page under 600px and from 600px; a channel card there. */
+    --chooser-w: 23.75rem;
+    --chooser-max-h: 41.25rem;
+    --chooser-row: 3.25rem;
+    --chooser-dot: 2.25rem;
+    --qr-w: 8.75rem;
+    --qr-w-sm: 7.5rem;
+    --qr-w-lg: 10rem;
+    --channel-h: 4.75rem;
     --press-scale: 0.97;
     --disabled-opacity: 0.45;
 
