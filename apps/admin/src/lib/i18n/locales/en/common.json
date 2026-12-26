@@ -66,6 +66,20 @@
   "confirmDialog": {
     "cancel": "Cancel"
   },
+  "saveBar": {
+    "savedAt": "Saved at {{time}}",
+    "unsaved": "Unsaved changes",
+    "unsavedIn": "Unsaved changes in {{languages}}",
+    "discard": "Discard changes",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "unsavedGuard": {
+    "title": "Discard unsaved changes?",
+    "description": "What you just changed on this page will be lost.",
+    "stay": "Stay",
+    "leave": "Discard changes"
+  },
   "state": {
     "loading": "Loading…"
   },

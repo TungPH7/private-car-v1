@@ -13,6 +13,8 @@ interface ConfirmDialogProps {
   description: string;
   /** The label of the step itself, such as "Xóa". */
   confirmLabel: string;
+  /** The label of the button that does no harm, when "Hủy" would not be clear, such as "Ở lại". */
+  cancelLabel?: string;
   /** The step is running: the confirm button stays focusable but does nothing, so it cannot run twice. */
   pending?: boolean;
   onConfirm: () => void;
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   pending = false,
   onConfirm,
   onCancel,
@@ -55,7 +58,7 @@ export function ConfirmDialog({
       </p>
       <div className="dialog__actions">
         <button ref={initialFocusRef} type="button" className="btn" onClick={onCancel}>
-          {t('confirmDialog.cancel')}
+          {cancelLabel ?? t('confirmDialog.cancel')}
         </button>
         <button
           type="button"
