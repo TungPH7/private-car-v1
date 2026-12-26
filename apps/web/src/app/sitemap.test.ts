@@ -177,12 +177,13 @@ beforeEach(() => {
 
 const ORIGIN = 'https://site.example.test';
 
-/** The policies, the last URLs of the sitemap. */
+/** The policies and the Contact page, the last URLs of the sitemap. */
 const isPolicy = (url: string) => policyCodes.some((page) => url.endsWith(`/${page}`));
+const isContact = (url: string) => url.endsWith('/contact');
 
-/** The URLs of the sitemap but the policies: the home page, the lists and their pages. */
+/** The URLs of the sitemap but the information pages: the home page, the lists and their pages. */
 const urlsOfLists = async () =>
-  (await sitemap()).map((entry) => entry.url).filter((url) => !isPolicy(url));
+  (await sitemap()).map((entry) => entry.url).filter((url) => !isPolicy(url) && !isContact(url));
 
 /** The `<url>` of the sitemap with this `<loc>`. */
 async function entryOf(path: string) {
@@ -474,6 +475,30 @@ describe('sitemap', () => {
       fr: `${ORIGIN}/fr/terms`,
       'x-default': `${ORIGIN}/en/terms`,
     });
+  });
+
+  test('AC28 lists the Contact page in the six languages, each with the six versions and x-default to /en', async () => {
+    const entries = (await sitemap()).filter((entry) => isContact(entry.url));
+
+    expect(entries.map((entry) => entry.url)).toEqual(
+      ['en', 'vi', 'ko', 'zh', 'ja', 'fr'].map((locale) => `${ORIGIN}/${locale}/contact`),
+    );
+    for (const entry of entries) {
+      expect(entry).toEqual({
+        url: entry.url,
+        alternates: {
+          languages: {
+            en: `${ORIGIN}/en/contact`,
+            vi: `${ORIGIN}/vi/contact`,
+            ko: `${ORIGIN}/ko/contact`,
+            'zh-Hans': `${ORIGIN}/zh/contact`,
+            ja: `${ORIGIN}/ja/contact`,
+            fr: `${ORIGIN}/fr/contact`,
+            'x-default': `${ORIGIN}/en/contact`,
+          },
+        },
+      });
+    }
   });
 
   test('AC5 has no version of a policy in a language with no text, nor in the xhtml:link of the others', async () => {

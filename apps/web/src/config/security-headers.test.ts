@@ -100,10 +100,11 @@ test('NFR13 connect-src adds the hosts of the guide to self: the browser still c
   ]);
 });
 
-test('NFR13 frame-src lets the Google tag open its frame, and keeps self as default-src gave it', () => {
+test('NFR13 frame-src lets the Google tag and the map of the Contact page open their frames, and no other of Google', () => {
   expect(directivesOf(buildContentSecurityPolicy(false)).get('frame-src')).toEqual([
     "'self'",
     'https://www.googletagmanager.com',
+    'https://www.google.com/maps/embed',
   ]);
 });
 

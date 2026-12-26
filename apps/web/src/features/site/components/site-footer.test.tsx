@@ -345,21 +345,22 @@ describe('<SiteFooter />', () => {
     expect(screen.queryByText('Popular day trips')).not.toBeInTheDocument();
   });
 
-  it.each<[Locale, string, string, [string, string]]>([
-    ['en', 'Help', 'Cancellation policy', ['Privacy policy', 'Terms']],
-    ['vi', 'Trợ giúp', 'Chính sách hủy', ['Chính sách quyền riêng tư', 'Điều khoản']],
-    ['ko', '도움말', '취소 정책', ['개인정보 처리방침', '이용약관']],
-    ['zh', '帮助', '取消政策', ['隐私政策', '服务条款']],
-    ['ja', 'ヘルプ', 'キャンセルポリシー', ['プライバシーポリシー', '利用規約']],
+  it.each<[Locale, string, string, string, [string, string]]>([
+    ['en', 'Help', 'Cancellation policy', 'Contact', ['Privacy policy', 'Terms']],
+    ['vi', 'Trợ giúp', 'Chính sách hủy', 'Liên hệ', ['Chính sách quyền riêng tư', 'Điều khoản']],
+    ['ko', '도움말', '취소 정책', '문의하기', ['개인정보 처리방침', '이용약관']],
+    ['zh', '帮助', '取消政策', '联系我们', ['隐私政策', '服务条款']],
+    ['ja', 'ヘルプ', 'キャンセルポリシー', 'お問い合わせ', ['プライバシーポリシー', '利用規約']],
     [
       'fr',
       'Aide',
       'Politique d’annulation',
+      'Nous contacter',
       ['Politique de confidentialité', 'Conditions de service'],
     ],
   ])(
     'AC4 in %s, has the column "%s" with the pages that exist, and the legal links in the last row',
-    (locale, help, cancellation, legal) => {
+    (locale, help, cancellation, contact, legal) => {
       renderWithProviders(
         <SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />,
         {
@@ -373,6 +374,7 @@ describe('<SiteFooter />', () => {
       expect(within(column).getByText(help)).toHaveAttribute('aria-hidden', 'true');
       expect(rowsOf(within(column).getAllByRole('link'))).toEqual([
         [cancellation, `/${locale}/cancellation-policy`],
+        [contact, `/${locale}/contact`],
       ]);
       const lastRow = screen.getByText('© 2027 Lantern Drivers').parentElement as HTMLElement;
       expect(rowsOf(within(lastRow).getAllByRole('link'))).toEqual([
