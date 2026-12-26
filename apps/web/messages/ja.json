@@ -87,6 +87,27 @@
       "passengers": "• 人数：{passengers}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "現在の位置",
+    "name": {
+      "cancellation-policy": "キャンセルポリシー",
+      "privacy-policy": "プライバシーポリシー",
+      "terms": "利用規約"
+    },
+    "metaTitle": {
+      "cancellation-policy": "ドライバー付き専用車のキャンセルポリシー",
+      "privacy-policy": "サイトとチャットのプライバシーポリシー",
+      "terms": "ドライバー付き専用車のご予約の利用規約"
+    },
+    "policy": {
+      "nav": "ポリシー",
+      "updated": "最終更新日：<time>{date}</time>",
+      "contents": "このページの内容",
+      "question": "このポリシーについてご質問がありますか？",
+      "questionTerms": "この利用規約についてご質問がありますか？",
+      "contact": "お問い合わせ"
+    }
+  },
   "RouteContents": {
     "title": "このページの内容",
     "prices": "料金",
@@ -237,7 +258,8 @@
     "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。",
     "popularRoutes": "人気のルート",
     "popularRoute": "{from}から{to}",
-    "popularDayTrips": "人気の日帰りツアー"
+    "popularDayTrips": "人気の日帰りツアー",
+    "help": "ヘルプ"
   },
   "ContactChannel": {
     "phone": "電話する"

@@ -87,6 +87,27 @@
       "passengers": "• 인원: {passengers}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "현재 위치",
+    "name": {
+      "cancellation-policy": "취소 정책",
+      "privacy-policy": "개인정보 처리방침",
+      "terms": "이용약관"
+    },
+    "metaTitle": {
+      "cancellation-policy": "기사 포함 단독 차량 취소 정책",
+      "privacy-policy": "웹사이트와 채팅 개인정보 처리방침",
+      "terms": "기사 포함 단독 차량 예약 이용약관"
+    },
+    "policy": {
+      "nav": "정책",
+      "updated": "최종 업데이트: <time>{date}</time>",
+      "contents": "이 페이지의 내용",
+      "question": "이 정책에 대해 궁금한 점이 있으신가요?",
+      "questionTerms": "이 약관에 대해 궁금한 점이 있으신가요?",
+      "contact": "문의하기"
+    }
+  },
   "RouteContents": {
     "title": "이 페이지의 내용",
     "prices": "요금",
@@ -237,7 +258,8 @@
     "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량.",
     "popularRoutes": "인기 노선",
     "popularRoute": "{from}에서 {to}",
-    "popularDayTrips": "인기 당일 투어"
+    "popularDayTrips": "인기 당일 투어",
+    "help": "도움말"
   },
   "ContactChannel": {
     "phone": "전화하기"

@@ -1,0 +1,71 @@
+/* The page of a policy (USR-INFO05 of docs/specs/PCAR-152/design.md): the space between its blocks and its two columns.
+   The blocks themselves are the ld-* classes of info.css. */
+.head {
+  padding-bottom: var(--space-8);
+}
+
+/* USR-INFO05.1: the one H1, in the display-sm style below 900px and the display style from there. A word longer than
+   the line breaks, never cut. */
+.title {
+  max-width: 20ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink);
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--tracking-display-sm);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* USR-INFO05.2 */
+.updated {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  color: var(--ink-faint);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-body-sm);
+}
+
+/* As high as the first line, so the icon stays beside it when the text takes two */
+.updated svg {
+  flex: none;
+  width: var(--icon-md);
+  height: 1lh;
+}
+
+/* USR-INFO05.3 */
+.policies {
+  margin-top: var(--space-8);
+}
+
+.text {
+  min-width: 0;
+}
+
+/* USR-INFO05.6 */
+.note {
+  margin-top: var(--space-12);
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding-bottom: var(--space-12);
+  }
+
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* USR-INFO05.4 and .5: the table of contents, then the text; one column for a text with no section. */
+  .columns {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+}

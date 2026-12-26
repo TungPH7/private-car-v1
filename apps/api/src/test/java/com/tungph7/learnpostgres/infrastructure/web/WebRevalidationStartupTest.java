@@ -19,8 +19,9 @@ import com.tungph7.learnpostgres.infrastructure.web.FakeWebServer.Status;
 /**
  * Khởi động thật của Spring Boot, với {@code application.yml} của api: {@code
  * ApplicationReadyEvent} gọi webhook của web, với URL và secret đọc từ {@code
- * APP_WEB_REVALIDATE_URL} và {@code REVALIDATE_SECRET} (NFR5), rồi gọi lần nữa với tag {@code
- * routes} của PCAR-52. Không cần DB: context chỉ có client và cấu hình của nó.
+ * APP_WEB_REVALIDATE_URL} và {@code REVALIDATE_SECRET} (NFR5), rồi hai lần nữa, mỗi lần một tag:
+ * {@code routes} của PCAR-52 và {@code info-pages} của PCAR-152. Không cần DB: context chỉ có
+ * client và cấu hình của nó.
  */
 class WebRevalidationStartupTest {
 
@@ -34,10 +35,11 @@ class WebRevalidationStartupTest {
 
   @Test
   @DisplayName(
-      "api sẵn sàng thì gọi webhook với brand và holiday-theme, rồi routes trong request riêng,"
-          + " Bearer REVALIDATE_SECRET")
-  void applicationReady_callsWebhookWithBrandAndThemeThenWithRoutes() throws Exception {
-    try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(200));
+      "api sẵn sàng thì gọi webhook với brand và holiday-theme, rồi routes và info-pages, mỗi tag"
+          + " trong request riêng, Bearer REVALIDATE_SECRET")
+  void applicationReady_callsWebhookWithBrandAndThemeThenWithEachLaterTag() throws Exception {
+    try (FakeWebServer web =
+            FakeWebServer.start(new Status(200), new Status(200), new Status(200));
         ConfigurableApplicationContext context =
             new SpringApplicationBuilder(ClientOnly.class)
                 .web(WebApplicationType.NONE)
@@ -46,7 +48,7 @@ class WebRevalidationStartupTest {
                     "--spring.profiles.active=test",
                     "--APP_WEB_REVALIDATE_URL=" + web.url(),
                     "--REVALIDATE_SECRET=" + SECRET)) {
-      web.awaitAnswers(2);
+      web.awaitAnswers(3);
 
       assertThat(context.isRunning()).isTrue();
       assertThat(web.requests())
@@ -62,7 +64,13 @@ class WebRevalidationStartupTest {
                   "/api/revalidate",
                   "Bearer " + SECRET,
                   "application/json",
-                  "{\"tags\":[\"routes\"]}"));
+                  "{\"tags\":[\"routes\"]}"),
+              new ReceivedRequest(
+                  "POST",
+                  "/api/revalidate",
+                  "Bearer " + SECRET,
+                  "application/json",
+                  "{\"tags\":[\"info-pages\"]}"));
     }
   }
 }

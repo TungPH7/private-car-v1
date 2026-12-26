@@ -148,6 +148,7 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
  *    `inLanguage` and `breadcrumb`, and no ItemList, for which Google shows no rich result on this kind of page;
  *  - or a WebPage whose `mainEntity` is a Product, as a route page (USR-ROUT02 "Technical"), with its
  *    `primaryImageOfPage` when it has a cover;
+ *  - or a WebPage with its breadcrumb alone, as a policy (USR-INFO05 of PCAR-152);
  *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
  */
 function pageLd(
@@ -174,7 +175,11 @@ function pageLd(
   const page: WebPage | CollectionPage =
     webPage.type === 'CollectionPage'
       ? { '@type': 'CollectionPage', ...common }
-      : { '@type': 'WebPage', ...common, ...(product ? {} : { about: { '@id': organizationId } }) };
+      : {
+          '@type': 'WebPage',
+          ...common,
+          ...(product || webPage.breadcrumb ? {} : { about: { '@id': organizationId } }),
+        };
 
   const breadcrumb: BreadcrumbList[] = webPage.breadcrumb
     ? [

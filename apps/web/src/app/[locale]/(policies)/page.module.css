@@ -1,0 +1,14 @@
+/* The pages of the policies (USR-INFO05 of docs/specs/PCAR-152/design.md): the 1200px column; the breadcrumb 40px under
+   the bar below 900px and 64px from 900px, and the footer 48px and 80px under the text. */
+.page {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-10) var(--gutter) var(--space-12);
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-20);
+  }
+}

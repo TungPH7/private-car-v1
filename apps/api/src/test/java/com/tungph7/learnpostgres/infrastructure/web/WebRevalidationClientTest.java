@@ -357,7 +357,7 @@ class WebRevalidationClientTest {
       try (FakeWebServer web = FakeWebServer.start()) {
         List<Outcome> outcomes = await(client(web.url(), shortSecret).revalidateOnStartup());
 
-        assertThat(outcomes).containsExactly(Outcome.SKIPPED, Outcome.SKIPPED);
+        assertThat(outcomes).containsExactly(Outcome.SKIPPED, Outcome.SKIPPED, Outcome.SKIPPED);
         assertThat(web.requests()).isEmpty();
       }
 
@@ -392,33 +392,42 @@ class WebRevalidationClientTest {
 
     @Test
     @DisplayName(
-        "đủ cấu hình: brand và holiday-theme trong một request, rồi routes trong request riêng")
-    void revalidateOnStartup_whenConfigured_revalidatesBrandAndThemeThenRoutesApart()
+        "đủ cấu hình: brand và holiday-theme trong một request, rồi routes và info-pages, mỗi tag"
+            + " trong request riêng")
+    void revalidateOnStartup_whenConfigured_revalidatesBrandAndThemeThenEachLaterTagApart()
         throws Exception {
-      try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(200))) {
+      try (FakeWebServer web =
+          FakeWebServer.start(new Status(200), new Status(200), new Status(200))) {
         List<Outcome> outcomes =
             await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
-        assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REVALIDATED);
+        assertThat(outcomes)
+            .containsExactly(Outcome.REVALIDATED, Outcome.REVALIDATED, Outcome.REVALIDATED);
         assertThat(web.requests())
             .extracting(ReceivedRequest::body)
-            .containsExactly("{\"tags\":[\"brand\",\"holiday-theme\"]}", "{\"tags\":[\"routes\"]}");
+            .containsExactly(
+                "{\"tags\":[\"brand\",\"holiday-theme\"]}",
+                "{\"tags\":[\"routes\"]}",
+                "{\"tags\":[\"info-pages\"]}");
       }
     }
 
     @Test
-    @DisplayName("web cũ trả 400 cho routes: log ERROR, brand và holiday-theme vẫn được làm mới")
-    void revalidateOnStartup_whenAnOldWebRejectsRoutes_logsItAndKeepsBrandAndTheme(
+    @DisplayName(
+        "web cũ trả 400 cho info-pages: log ERROR, brand, holiday-theme và routes vẫn được làm mới")
+    void revalidateOnStartup_whenAnOldWebRejectsInfoPages_logsItAndKeepsTheOtherTags(
         CapturedOutput output) throws Exception {
-      try (FakeWebServer web = FakeWebServer.start(new Status(200), new Status(400))) {
+      try (FakeWebServer web =
+          FakeWebServer.start(new Status(200), new Status(200), new Status(400))) {
         List<Outcome> outcomes =
             await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
-        assertThat(outcomes).containsExactly(Outcome.REVALIDATED, Outcome.REJECTED);
-        assertThat(web.requests()).hasSize(2);
+        assertThat(outcomes)
+            .containsExactly(Outcome.REVALIDATED, Outcome.REVALIDATED, Outcome.REJECTED);
+        assertThat(web.requests()).hasSize(3);
       }
 
-      assertThat(output.getAll().lines().filter(line -> line.contains("tags [routes] failed")))
+      assertThat(output.getAll().lines().filter(line -> line.contains("tags [info-pages] failed")))
           .singleElement()
           .satisfies(line -> assertThat(line).contains("ERROR").contains("correlationId="));
       // Mã của web nằm trong exception in ngay dưới dòng đó.
@@ -426,17 +435,19 @@ class WebRevalidationClientTest {
     }
 
     @Test
-    @DisplayName("brand và holiday-theme bị từ chối: vẫn gửi routes")
-    void revalidateOnStartup_whenBrandAndThemeAreRejected_stillSendsRoutes() throws Exception {
-      try (FakeWebServer web = FakeWebServer.start(new Status(400), new Status(200))) {
+    @DisplayName("brand và holiday-theme bị từ chối: vẫn gửi routes và info-pages")
+    void revalidateOnStartup_whenBrandAndThemeAreRejected_stillSendsTheOtherTags()
+        throws Exception {
+      try (FakeWebServer web =
+          FakeWebServer.start(new Status(400), new Status(200), new Status(200))) {
         List<Outcome> outcomes =
             await(client(web.url(), SECRET, ONE_REQUEST_TIMEOUT).revalidateOnStartup());
 
-        assertThat(outcomes).containsExactly(Outcome.REJECTED, Outcome.REVALIDATED);
+        assertThat(outcomes)
+            .containsExactly(Outcome.REJECTED, Outcome.REVALIDATED, Outcome.REVALIDATED);
         assertThat(web.requests())
             .extracting(ReceivedRequest::body)
-            .last()
-            .isEqualTo("{\"tags\":[\"routes\"]}");
+            .endsWith("{\"tags\":[\"routes\"]}", "{\"tags\":[\"info-pages\"]}");
       }
     }
   }

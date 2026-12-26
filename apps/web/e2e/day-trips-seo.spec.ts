@@ -375,7 +375,9 @@ test.describe('AC2 and NFR3 on a stub api with the indexing flag on @local', () 
 
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('contentinfo')).toBeVisible();
-    await expect(page.getByRole('contentinfo').getByRole('navigation')).toHaveCount(0);
+    // The column "Help" is the only one left (AC4 of PCAR-152).
+    await expect(page.getByRole('contentinfo').getByRole('navigation')).toHaveCount(1);
+    await expect(page.getByRole('contentinfo').getByText('Popular day trips')).toHaveCount(0);
   });
 
   test('AC2 with no visible tour in the language, the page answers 200 with "No day trips yet" and the chat buttons', async ({
@@ -420,7 +422,8 @@ test.describe('AC2 and NFR3 on a stub api with the indexing flag on @local', () 
       await page.goto(`${WEB_URL}${path}`);
       const footer = page.getByRole('contentinfo');
       await expect(footer).toBeVisible();
-      await expect(footer.getByRole('navigation')).toHaveCount(0);
+      // The column "Help" is the only one left (AC4 of PCAR-152).
+      await expect(footer.getByRole('navigation')).toHaveCount(1);
       await expect(footer.getByText('Popular day trips')).toHaveCount(0);
     }
 

@@ -4,6 +4,7 @@ import { type Locale } from '~/config/i18n';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { type PopularDayTrip } from '~/features/site/model/popular-day-trips';
 import { type PopularRoute } from '~/features/site/model/popular-routes';
+import type * as Navigation from '~/i18n/navigation';
 import { trackLead } from '~/lib/analytics/lead';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
@@ -12,10 +13,31 @@ import { fireEvent, renderWithProviders, screen, within } from '~/testing/render
 // the copyright line, every brand value from the configuration (AC30), and no button for a channel with no value
 // (AC31). Epic PCAR-52 adds the column "Popular routes" (USR-HOME01.16): the routes the layout picks, each linked to its
 // page with the text of the SEO section of the SPEC, and no column at all when there is none (AC14, AC15). Epic PCAR-104
-// adds the column "Popular day trips" (USR-HOME01.31) in the same way, with the name of each tour (AC2, AC3).
+// adds the column "Popular day trips" (USR-HOME01.31) in the same way, with the name of each tour (AC2, AC3). Epic
+// PCAR-152 adds the column "Help" (USR-HOME01.18) and the legal links of the last row (USR-HOME01.21), only to pages
+// that exist (AC4).
 
 // AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
+
+// The link of the page in view (AC4 of PCAR-152): usePathname gives the path without the language, as in the browser.
+const usePathname = vi.hoisted(() => vi.fn(() => '/'));
+vi.mock('~/i18n/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof Navigation>()),
+  usePathname,
+}));
+
+/** The list of the chat buttons (USR-HOME01.15), or null: the one list in the brand block. */
+const chatList = () => document.querySelector<HTMLElement>('ul.ld-chat');
+const chats = () => {
+  const list = chatList();
+  if (!list) throw new Error('the footer has no chat button');
+  return within(list);
+};
+
+/** The names of the columns of links of the footer, in their order. */
+const footerColumns = () =>
+  screen.queryAllByRole('navigation').map((column) => column.getAttribute('aria-label'));
 
 const allChannels = buildContactLinks({
   whatsapp: '15555550100',
@@ -73,7 +95,7 @@ describe('<SiteFooter />', () => {
       <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,
     );
 
-    const links = within(screen.getByRole('list')).getAllByRole('link');
+    const links = chats().getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
       ['KakaoTalk', 'https://pf.kakao.com/lanterndrivers.test'],
@@ -102,7 +124,7 @@ describe('<SiteFooter />', () => {
       <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,
     );
 
-    for (const link of within(screen.getByRole('list')).getAllByRole('link')) {
+    for (const link of chats().getAllByRole('link')) {
       // jsdom cannot open the link: stop it once the click has reached the link.
       link.addEventListener('click', (event) => event.preventDefault());
       fireEvent.click(link);
@@ -140,15 +162,14 @@ describe('<SiteFooter />', () => {
       />,
     );
 
-    expect(within(screen.getByRole('list')).getAllByRole('link')).toHaveLength(1);
+    expect(chats().getAllByRole('link')).toHaveLength(1);
     expect(screen.queryByRole('link', { name: 'WhatsApp' })).not.toBeInTheDocument();
   });
 
   it('AC31 has no list of chat buttons when no channel has a value', () => {
     renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
 
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(chatList()).toBeNull();
   });
 
   it('AC15 has a column named "Popular routes", with a link to the page of each route, in the order given', () => {
@@ -243,14 +264,14 @@ describe('<SiteFooter />', () => {
       <SiteFooter brandName="Lantern Drivers" contactLinks={[]} popularRoutes={[]} year={2027} />,
     );
 
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(footerColumns()).toEqual(['Help']);
     expect(screen.queryByText('Popular routes')).not.toBeInTheDocument();
   });
 
   it('AC14 has no column "Popular routes" when the layout gives no routes', () => {
     renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
 
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(footerColumns()).toEqual(['Help']);
   });
 
   it('AC3 has a column named "Popular day trips", with the name of each tour linked to its page, in the order given', () => {
@@ -318,8 +339,78 @@ describe('<SiteFooter />', () => {
       />,
     );
 
-    expect(screen.getAllByRole('navigation')).toHaveLength(1);
-    expect(screen.getByRole('navigation', { name: 'Popular routes' })).toBeInTheDocument();
+    expect(footerColumns()).toEqual(['Popular routes', 'Help']);
     expect(screen.queryByText('Popular day trips')).not.toBeInTheDocument();
+  });
+
+  it.each<[Locale, string, string, [string, string]]>([
+    ['en', 'Help', 'Cancellation policy', ['Privacy policy', 'Terms']],
+    ['vi', 'Trợ giúp', 'Chính sách hủy', ['Chính sách quyền riêng tư', 'Điều khoản']],
+    ['ko', '도움말', '취소 정책', ['개인정보 처리방침', '이용약관']],
+    ['zh', '帮助', '取消政策', ['隐私政策', '服务条款']],
+    ['ja', 'ヘルプ', 'キャンセルポリシー', ['プライバシーポリシー', '利用規約']],
+    [
+      'fr',
+      'Aide',
+      'Politique d’annulation',
+      ['Politique de confidentialité', 'Conditions de service'],
+    ],
+  ])(
+    'AC4 in %s, has the column "%s" with the pages that exist, and the legal links in the last row',
+    (locale, help, cancellation, legal) => {
+      renderWithProviders(
+        <SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />,
+        {
+          locale,
+        },
+      );
+      const column = screen.getByRole('navigation', { name: help });
+      const rowsOf = (links: HTMLElement[]) =>
+        links.map((link) => [link.textContent, link.getAttribute('href')]);
+
+      expect(within(column).getByText(help)).toHaveAttribute('aria-hidden', 'true');
+      expect(rowsOf(within(column).getAllByRole('link'))).toEqual([
+        [cancellation, `/${locale}/cancellation-policy`],
+      ]);
+      const lastRow = screen.getByText('© 2027 Lantern Drivers').parentElement as HTMLElement;
+      expect(rowsOf(within(lastRow).getAllByRole('link'))).toEqual([
+        [legal[0], `/${locale}/privacy-policy`],
+        [legal[1], `/${locale}/terms`],
+      ]);
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    },
+  );
+
+  it('AC4 puts the column "Help" after the other columns, and the legal links after the theme switch', () => {
+    renderWithProviders(
+      <SiteFooter
+        brandName="Lantern Drivers"
+        contactLinks={[]}
+        popularRoutes={[{ slug: 'hue-to-hoi-an', from: 'Hue', to: 'Hoi An' }]}
+        popularDayTrips={[{ slug: 'hue-dmz-tour', name: 'DMZ' }]}
+        year={2027}
+      />,
+    );
+
+    expect(footerColumns()).toEqual(['Popular routes', 'Popular day trips', 'Help']);
+    expect(
+      screen
+        .getByRole('group', { name: 'Theme' })
+        .compareDocumentPosition(screen.getByRole('link', { name: 'Terms' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('AC4 marks the link of the page in view, and no other', () => {
+    usePathname.mockReturnValue('/terms');
+    renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
+    usePathname.mockReturnValue('/');
+
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).not.toHaveAttribute(
+      'aria-current',
+    );
+    expect(screen.getByRole('link', { name: 'Cancellation policy' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 });

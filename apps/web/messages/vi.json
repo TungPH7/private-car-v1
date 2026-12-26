@@ -87,6 +87,27 @@
       "passengers": "• Số khách: {passengers}"
     }
   },
+  "InfoPages": {
+    "breadcrumb": "Vị trí trang",
+    "name": {
+      "cancellation-policy": "Chính sách hủy",
+      "privacy-policy": "Chính sách quyền riêng tư",
+      "terms": "Điều khoản"
+    },
+    "metaTitle": {
+      "cancellation-policy": "Chính sách hủy chuyến xe riêng có tài xế",
+      "privacy-policy": "Chính sách quyền riêng tư của trang web",
+      "terms": "Điều khoản đặt xe riêng có tài xế"
+    },
+    "policy": {
+      "nav": "Các chính sách",
+      "updated": "Cập nhật: <time>{date}</time>",
+      "contents": "Trong trang này",
+      "question": "Có câu hỏi về chính sách này?",
+      "questionTerms": "Có câu hỏi về điều khoản này?",
+      "contact": "Liên hệ"
+    }
+  },
   "RouteContents": {
     "title": "Trong trang này",
     "prices": "Giá xe",
@@ -237,7 +258,8 @@
     "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình.",
     "popularRoutes": "Tuyến phổ biến",
     "popularRoute": "{from} đi {to}",
-    "popularDayTrips": "Tour phổ biến"
+    "popularDayTrips": "Tour phổ biến",
+    "help": "Trợ giúp"
   },
   "ContactChannel": {
     "phone": "Gọi điện"

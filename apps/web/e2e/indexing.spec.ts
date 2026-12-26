@@ -127,8 +127,9 @@ test.describe('the indexing flag on @local', () => {
     request,
   }) => {
     // Since Epic PCAR-52 the sitemap of the seed has about fifty pages, the route pages included (AC29), which the dev
-    // server compiles on their first request: more than the 30 seconds of a test.
-    test.setTimeout(180_000);
+    // server compiles on their first request: more than the 30 seconds of a test. Epic PCAR-152 adds its information
+    // pages in the six languages.
+    test.setTimeout(300_000);
     for (const url of await sitemapUrlsOf(request)) {
       const robots = await robotsMetaOf(request, new URL(url.loc).pathname);
 

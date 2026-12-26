@@ -1,5 +1,6 @@
-/* The footer of the web (USR-HOME01.14 to .20), `ld-footer` of the design of PCAR-8: the brand block, then the columns
-   of links. Epic PCAR-52 adds the column "Popular routes" [16], Epic PCAR-104 "Popular day trips" [31]. */
+/* The footer of the web (USR-HOME01.14 to .21), `ld-footer` of the design of PCAR-8: the brand block, then the columns
+   of links. Epic PCAR-52 adds the column "Popular routes" [16], Epic PCAR-104 "Popular day trips" [31],
+   Epic PCAR-152 "Help" [18] and the legal links [21]. */
 .footer {
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -7,9 +8,9 @@
   font-size: var(--text-label);
 }
 
-/* The grid of five columns of the design: the brand block, "Popular routes", "Popular day trips", then "Lantern Drivers"
-   and "Help", which come with their own Epics. Each column has a place of its own, which stays empty without it rather
-   than let the others close up, so a column never moves when another one comes or goes (USR-HOME01.16 of PCAR-104). */
+/* The grid of five columns of the design: the brand block, "Popular routes", "Popular day trips" and "Help"; the fifth
+   has no column yet. Each column has a place of its own, which stays empty without it rather than let the others close
+   up, so a column never moves when another one comes or goes (USR-HOME01.16 of PCAR-104). */
 .inner {
   display: grid;
   grid-template-columns: 1.5fr repeat(4, 1fr);
@@ -31,6 +32,10 @@
 
 .popularDayTrips {
   grid-column: 3;
+}
+
+.help {
+  grid-column: 4;
 }
 
 /* "rộng tối đa 320px" of USR-HOME01.14, in rem so that it follows the font size the visitor picks. */
@@ -60,9 +65,9 @@
   list-style: none;
 }
 
-.list a {
+:is(.list, .legal) a {
   border-radius: var(--radius-xs);
-  color: var(--ink-muted);
+  color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -77,11 +82,11 @@
   line-clamp: 2;
 }
 
-.list a:hover {
+:is(.list, .legal) a:hover {
   color: var(--ink);
 }
 
-.list a:focus-visible {
+:is(.list, .legal) a:focus-visible {
   outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
 }
@@ -105,6 +110,16 @@
   margin: 0;
 }
 
+/* USR-HOME01.21: in the colour and the size of the row. */
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* Under 900px, two columns, the brand block across both, as the design of PCAR-8. */
 @media (max-width: 899px) {
   .inner {
@@ -124,16 +139,25 @@
     grid-column: 2;
   }
 
+  .help {
+    grid-column: 1;
+  }
+
   /* Each link a touch target of --tap-min high, one under the other, so the targets touch without overlapping (NFR25
      of PCAR-8): the text lines sit 24px apart rather than the --space-2 of the desktop. */
   .list {
     gap: 0;
   }
 
-  .list a {
+  :is(.list, .legal) a {
     display: flex;
     align-items: center;
     min-height: var(--tap-min);
+  }
+
+  /* A short word, such as "Terms", is narrower than a touch target. */
+  .legal a {
+    min-width: var(--tap-min);
   }
 
   .bottom {
