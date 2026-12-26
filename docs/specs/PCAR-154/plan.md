@@ -270,13 +270,13 @@ Thứ tự build từ trên xuống. "Task n" và "Story n" là số của plan;
 
 ### Phase 1: Nền
 
-- [ ] Task 1: Design system của web và admin · fe-dev · level light: icon, CSS và tài liệu, không có logic, chưa màn nào dùng tới · task: nền dùng chung cho USR-FLT* và ADM-FLT*
+- [ ] PCAR-177 Task 1: Design system của web và admin · fe-dev · level light: icon, CSS và tài liệu, không có logic, chưa màn nào dùng tới · task: nền dùng chung cho USR-FLT* và ADM-FLT*
   - Các mục "mới" ở Design System của `design.md` mà nhiều màn dùng:
     - web: 9 icon ở `src/components/icon.tsx`; `src/styles/fleet.css` với ba cỡ chữ mới, chỉ hai trang mới import;
     - admin: 4 icon ở `src/components/icon/icon.tsx`; `src/styles/components.css`: ô chọn có viền, ô đồng ý và ghi chú thông tin, ô chỉ đọc, ô danh sách có ảnh và mã ngôn ngữ, khung xem trước tròn và 16:10; `src/features/images/components/image-upload.tsx` nhận kiểu khung, mặc định như cũ.
   - Component chỉ một trang dùng thì làm ở Story của trang đó.
   - Cập nhật `docs/design-system/web.md`, `docs/design-system/admin.md`. Test tương phản của chỗ mới ở 4 tổ hợp theme.
-- [ ] Task 2: Lược đồ, quyền và ảnh chân dung của tài xế · be-dev · level heavy: ảnh của người thật và quyền của mọi API mới; sai một điều kiện thì ảnh của người đã rút đồng ý còn mở được · task: nền dùng chung cho mọi Story; chưa trang nào hiện các API này
+- [ ] PCAR-178 Task 2: Lược đồ, quyền và ảnh chân dung của tài xế · be-dev · level heavy: ảnh của người thật và quyền của mọi API mới; sai một điều kiện thì ảnh của người đã rút đồng ý còn mở được · task: nền dùng chung cho mọi Story; chưa trang nào hiện các API này
   - NFR6, NFR7 (quyền và CHECK), NFR9, NFR11, NFR13; AC20. Mục Database Changes và Ảnh chân dung; API Contract "Ảnh chân dung".
     - `V28__create_fleet.sql`; `common/security/SecurityConfig.java`;
     - `feature/fleet/controller/PublicDriverPhotoController.java`, `AdminDriverPhotoController.java`;
@@ -298,7 +298,7 @@ Task 1 chờ PCAR-155, Task 2 chờ PCAR-156. Hai Task build cùng lúc.
 
 ### Phase 2: Web
 
-- [ ] Story 3: Trang Đội xe · be-dev, fe-dev (Sub-task) · level standard · seo: USR-FLT01
+- [ ] PCAR-179 Story 3: Trang Đội xe · be-dev, fe-dev (Sub-task) · level standard · seo: USR-FLT01
   - AC1, AC2, AC3, AC4, AC5 (dải kêu gọi), AC11, AC18, AC19, AC21 (loại xe); USR-FLT01.1–USR-FLT01.8, USR-FLT01.10; NFR1–NFR5, NFR10, NFR14, NFR15. API Contract "Loại xe công khai" và "Webhook làm mới của web".
   - BE:
     - `feature/fleet/controller/PublicVehicleTypeController.java`, `feature/fleet/repository/PublicVehicleTypeRepository.java`;
@@ -310,7 +310,7 @@ Task 1 chờ PCAR-155, Task 2 chờ PCAR-156. Hai Task build cùng lúc.
     - `src/app/[locale]/cars/page.tsx` và `layout.tsx`;
     - sửa nhỏ: `src/lib/chat/opening-message.ts`, `src/features/chat-chooser/model/chat-chooser.ts` (nhận tin riêng của một nút), `src/lib/analytics/lead.ts`, `src/app/sitemap.ts`; `scripts/perf/measured-pages.cjs`, `lighthouse-config.cjs`, `stub-api.mjs`, `make-fixture-images.mjs`.
   - Kiểm: `perf:lighthouse` và `perf:smoothness` đạt ở mọi trang đo, cả `/en/cars` theo NFR1. Ở 412 × 823 px, ảnh xe đầu nằm trọn trong màn hình đầu và là phần tử LCP.
-- [ ] Story 4: Trang Tài xế, và dải "Meet the drivers" · be-dev, fe-dev (Sub-task) · level heavy: đưa dữ liệu cá nhân ra công khai; lọc sai thì tài xế chưa đồng ý lên web · seo: USR-FLT02, USR-FLT01
+- [ ] PCAR-180 Story 4: Trang Tài xế, và dải "Meet the drivers" · be-dev, fe-dev (Sub-task) · level heavy: đưa dữ liệu cá nhân ra công khai; lọc sai thì tài xế chưa đồng ý lên web · seo: USR-FLT02, USR-FLT01
   - AC5 (dải tài xế), AC6, AC7, AC8, AC11, AC17 (trang và API công khai), AC18, AC21 (tài xế); USR-FLT02.1–USR-FLT02.8, USR-FLT01.9; NFR2–NFR6, NFR9, NFR10, NFR14, NFR15. API Contract "Tài xế công khai" và "Ảnh chân dung".
   - BE: `feature/fleet/controller/PublicDriverController.java`, `feature/fleet/repository/PublicDriverRepository.java`; `R__seed_dev_drivers.sql`, `feature/fleet/seed/DevSeedDriverPhotos.java` và ba ảnh tự vẽ.
   - FE:
@@ -321,7 +321,7 @@ Task 1 chờ PCAR-155, Task 2 chờ PCAR-156. Hai Task build cùng lúc.
     - tắt một tài xế rồi đọc HTML của hai trang và API công khai: không còn tên, link ảnh hay lời giới thiệu; link ảnh cũ trả 404 ở cả hai cỡ, ở cả web và api;
     - `/_next/image` từ chối đường dẫn `/driver-photos/`; `og:image` và JSON-LD không có ảnh hay tên tài xế;
     - "không có tài xế" (200, `noindex`) khác "chưa đọc được" (500), theo NFR5.
-- [ ] Story 5: Đường tới hai trang: menu, footer và trang Privacy · be-dev, fe-dev (Sub-task) · level standard · seo: USR-HOME01, USR-INFO05
+- [ ] PCAR-181 Story 5: Đường tới hai trang: menu, footer và trang Privacy · be-dev, fe-dev (Sub-task) · level standard · seo: USR-HOME01, USR-INFO05
   - AC9, AC10, AC18; USR-HOME01.3, USR-HOME01.6, USR-HOME01.18, USR-HOME01.30, USR-INFO05.5; NFR2. Không có API mới.
   - BE: `V29__add_drivers_section_to_privacy_policy.sql`. Test với trang chưa lưu và trang đã lưu. PR ghi chữ của mục này ở 6 ngôn ngữ, để bạn tự dán nếu đã lưu trang.
   - FE: `src/features/site/model/main-menu.ts`, `src/features/site/model/help-links.ts`, `src/features/site/components/site-header.tsx` và CSS của nó.
@@ -336,12 +336,12 @@ Story 3 chờ Task 1, Task 2 và PCAR-160 (bảng chọn app). Story 4 chờ Sto
 
 ### Phase 3: Admin
 
-- [ ] Story 6: Loại xe trên admin · be-dev, fe-dev (Sub-task) · level standard
+- [ ] PCAR-182 Story 6: Loại xe trên admin · be-dev, fe-dev (Sub-task) · level standard
   - AC12, AC13, AC18, AC20; ADM-FLT01.1–ADM-FLT01.4, ADM-FLT02.1–ADM-FLT02.6; NFR7, NFR12, NFR15. API Contract "Loại xe của admin".
   - BE: `feature/fleet/controller/AdminVehicleTypeController.java`, `feature/fleet/service/VehicleTypeService.java`, `VehicleTypeInputRules.java`, `feature/fleet/repository/VehicleTypeRepository.java`.
   - FE, `src/features/fleet/`: `api/vehicle-types.ts`, `model/vehicle-type-rules.ts`, `components/fleet-tabs.tsx`, `components/vehicle-type-list.tsx`, `components/vehicle-type-form.tsx`. Mục "Đội xe" ở `src/components/shell/shell-nav.ts`. Tab "Tài xế" chỉ hiện từ Story 7.
   - `e2e/vehicle-type.spec.ts` ở gốc: sửa trên admin rồi xem web trong 30 giây.
-- [ ] Story 7: Thêm và sửa tài xế trên admin · be-dev, fe-dev (Sub-task) · level heavy: ghi sự đồng ý và dữ liệu cá nhân; sai thì tài xế chưa đồng ý lên web, hay phần đã xóa vẫn còn
+- [ ] PCAR-183 Story 7: Thêm và sửa tài xế trên admin · be-dev, fe-dev (Sub-task) · level heavy: ghi sự đồng ý và dữ liệu cá nhân; sai thì tài xế chưa đồng ý lên web, hay phần đã xóa vẫn còn
   - AC15, AC16, AC17, AC18, AC20, AC22, AC14 (người mới đứng cuối, dòng "Còn thiếu"); ADM-FLT03.1, ADM-FLT03.2, ADM-FLT03.3, ADM-FLT03.6, ADM-FLT04.1–ADM-FLT04.12; NFR7, NFR8, NFR10 (log), NFR12, NFR13, NFR15. API Contract "Tài xế của admin".
   - BE: `feature/fleet/controller/AdminDriverController.java`, `feature/fleet/service/DriverService.java`, `DriverInputRules.java`, `PhoneNumberRule.java`, `feature/fleet/repository/DriverRepository.java`.
   - FE, `src/features/fleet/`: `api/drivers.ts`, `model/driver-rules.ts`, `components/driver-photo.tsx`, `components/driver-list.tsx`, `components/driver-form.tsx`, `components/driver-details-card.tsx`, `components/driver-introduction-card.tsx`. `src/features/images/components/use-image-upload.ts` nhận nơi tải lên và cách đọc ảnh.
@@ -351,7 +351,7 @@ Story 3 chờ Task 1, Task 2 và PCAR-160 (bảng chọn app). Story 4 chờ Sto
     - bật hiện mà thiếu từng điều kiện: 400 và không gì được ghi, kể cả ảnh;
     - AC22: gỡ ảnh, xóa chữ và đổi tên rồi lưu; DB không còn dòng ảnh hay chữ cũ;
     - log và `detail` không có tên hay lời giới thiệu.
-- [ ] Story 8: Bật tắt và sắp thứ tự tài xế · be-dev, fe-dev (Sub-task) · level standard
+- [ ] PCAR-184 Story 8: Bật tắt và sắp thứ tự tài xế · be-dev, fe-dev (Sub-task) · level standard
   - AC14, AC17, AC18, AC20; ADM-FLT03.4, ADM-FLT03.5, ADM-FLT03.7; NFR7, NFR12, NFR15. API Contract "Danh sách tài xế".
   - Mức standard, vì api và CHECK của DB đã chặn hiện một người không còn đồng ý; lỗi ở đây chỉ làm sai thứ tự hay hiện lại một người đã nghỉ.
   - BE: `feature/fleet/service/DriverListService.java`; `AdminDriverController.java` và `DriverRepository.java` thêm phần danh sách; một `ErrorCode` mới.
