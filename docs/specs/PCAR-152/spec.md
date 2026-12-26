@@ -1,6 +1,6 @@
 # Spec: Trang thông tin và kênh liên hệ
 
-> **Epic:** PCAR-152 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-152 · **Status:** Draft
+> **Epic:** PCAR-152 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-152 · **Status:** Approved 2026-12-26
 
 ## Objective
 

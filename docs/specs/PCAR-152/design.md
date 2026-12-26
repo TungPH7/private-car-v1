@@ -1,6 +1,6 @@
 # Design: Trang thông tin và kênh liên hệ
 
-> **Epic:** PCAR-152 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-152 · **Spec:** docs/specs/PCAR-152/spec.md · **Status:** Draft
+> **Epic:** PCAR-152 · **Jira:** https://phunghuutung12b4.atlassian.net/browse/PCAR-152 · **Spec:** docs/specs/PCAR-152/spec.md · **Status:** Approved 2026-12-26
 >
 > **Figma version:** none
 >
