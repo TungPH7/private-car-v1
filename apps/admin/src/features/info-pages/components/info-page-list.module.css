@@ -85,7 +85,6 @@
 .updated {
   color: var(--ink-2);
   font-size: var(--fs-md);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -112,7 +111,7 @@
 }
 
 /* Below 761px each page is a stacked block: name, path, languages, last edit, then Edit as wide as the card. The heads
-   of the columns stay for a screen reader. */
+   of the columns go, as there is no column left: each part says itself what it is. */
 @media (max-width: 760px) {
   .table,
   .table tbody,
@@ -122,11 +121,7 @@
   }
 
   .table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
 
   .table tbody tr {

@@ -187,7 +187,7 @@ function LanguageFields({ form, text, locale, hint }: LanguageFieldsProps) {
         </div>
         <textarea
           id={description.id}
-          className="textarea"
+          className={`textarea ${styles['description'] ?? ''}`}
           rows={DESCRIPTION_ROWS}
           value={description.value}
           aria-invalid={description.error !== undefined || undefined}

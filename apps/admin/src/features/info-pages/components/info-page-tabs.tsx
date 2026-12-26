@@ -17,16 +17,17 @@ export function InfoPageTabs({ faqCount }: InfoPageTabsProps) {
       <NavLink className="page-tabs__tab" to={paths.infoPages.getHref()} end>
         {t('tabs.pages')}
       </NavLink>
-      <NavLink className="page-tabs__tab" to={paths.faq.getHref()}>
+      <NavLink
+        className="page-tabs__tab"
+        to={paths.faq.getHref()}
+        aria-label={
+          faqCount === undefined
+            ? undefined
+            : `${t('tabs.faq')}, ${t('tabs.faqCount', { count: faqCount })}`
+        }
+      >
         {t('tabs.faq')}
-        {faqCount === undefined ? null : (
-          <>
-            <span className="visually-hidden">, {t('tabs.faqCount', { count: faqCount })}</span>
-            <span className="page-tabs__count" aria-hidden="true">
-              {faqCount}
-            </span>
-          </>
-        )}
+        {faqCount === undefined ? null : <span className="page-tabs__count">{faqCount}</span>}
       </NavLink>
     </nav>
   );
