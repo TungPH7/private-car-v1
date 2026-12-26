@@ -311,6 +311,30 @@ describe('siteGraphLd', () => {
     expect(nodeOf(graph, 'Product')?.offers).toHaveLength(1);
   });
 
+  test('AC28 is not about the Organization on a policy, which has a breadcrumb: only the home page is', () => {
+    const graph = siteGraphLd({
+      brandName: 'Lantern Drivers',
+      webPage: {
+        url: `${ORIGIN}/en/terms`,
+        name: 'Terms of service for private car bookings',
+        description: 'Prices, payment, changes.',
+        inLanguage: 'en',
+        breadcrumb: [
+          { name: 'Home', url: `${ORIGIN}/en` },
+          { name: 'Terms', url: `${ORIGIN}/en/terms` },
+        ],
+      },
+    })['@graph'];
+
+    expect(graph.map((node) => (node as { '@type': string })['@type'])).toEqual([
+      'Organization',
+      'WebSite',
+      'WebPage',
+      'BreadcrumbList',
+    ]);
+    expect(graph[2]).not.toHaveProperty('about');
+  });
+
   test('is not about the Organization on a route page, whose main entity is the Product', () => {
     expect(
       nodeOf(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }), 'WebPage'),
