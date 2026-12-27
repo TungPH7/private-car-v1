@@ -146,6 +146,25 @@ public class SecurityConfig {
   /** Quyền của V25 cho ADMIN, cũng là authority trong claim scope của access token. */
   static final String SITE_SETTINGS_MANAGE = "site-settings:manage";
 
+  /**
+   * Loại xe, tài xế, danh sách tài xế và ảnh chân dung của admin (AC20, NFR7 của PCAR-154): mọi
+   * method của các path này đòi {@link #FLEET_MANAGE}, kể cả {@code GET}, vì API admin trả tài xế
+   * đang ẩn và ảnh của họ. Ảnh xe vẫn tải lên bằng {@link #IMAGE_UPLOAD}.
+   */
+  static final String[] ADMIN_FLEET_PATHS = {
+    "/api/v1/admin/vehicle-types",
+    "/api/v1/admin/vehicle-types/**",
+    "/api/v1/admin/drivers",
+    "/api/v1/admin/drivers/**",
+    "/api/v1/admin/driver-list",
+    "/api/v1/admin/driver-list/**",
+    "/api/v1/admin/driver-photos",
+    "/api/v1/admin/driver-photos/**"
+  };
+
+  /** Quyền của V28 cho ADMIN, cũng là authority trong claim scope của access token. */
+  static final String FLEET_MANAGE = "fleet:manage";
+
   /** Đọc ảnh theo key: công khai (NFR9 của PCAR-52), vì ảnh nào trên web cũng công khai. */
   static final String MEDIA_PATHS = "/api/v1/media/**";
 
@@ -168,6 +187,15 @@ public class SecurityConfig {
    * Mẫu {@code /api/v1/info-pages/*} khớp đúng một đoạn: mã trang.
    */
   static final String[] PUBLIC_INFO_PATHS = {"/api/v1/info-pages/*", "/api/v1/faq"};
+
+  /**
+   * Loại xe, tài xế đang hiện, và ảnh chân dung của họ: công khai (NFR6 của PCAR-154), chỉ {@code
+   * GET}. Mẫu {@code /api/v1/driver-photos/*} khớp đúng một đoạn, tên file; câu truy vấn của ảnh tự
+   * lọc tài xế đang ẩn hay hết đồng ý (NFR9).
+   */
+  static final String[] PUBLIC_FLEET_PATHS = {
+    "/api/v1/vehicle-types", "/api/v1/drivers", "/api/v1/driver-photos/*"
+  };
 
   /** AC35: không crawler nào lập chỉ mục host của api, trên mọi response kể cả lỗi. */
   static final String X_ROBOTS_TAG = "X-Robots-Tag";
@@ -316,6 +344,11 @@ public class SecurityConfig {
         .requestMatchers(ADMIN_SITE_SETTINGS_PATHS)
         .hasAuthority(SITE_SETTINGS_MANAGE)
 
+        // === Loại xe, tài xế và ảnh chân dung của admin (AC20 của PCAR-154) ===
+        // Mọi method đòi quyền, kể cả GET và method không có handler.
+        .requestMatchers(ADMIN_FLEET_PATHS)
+        .hasAuthority(FLEET_MANAGE)
+
         // === Tuyến công khai (NFR9 của PCAR-52): chỉ GET, không cần token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_ROUTES_PATHS)
         .permitAll()
@@ -326,6 +359,10 @@ public class SecurityConfig {
 
         // === Trang thông tin và FAQ công khai (NFR6 của PCAR-152): chỉ GET, không token ===
         .requestMatchers(HttpMethod.GET, PUBLIC_INFO_PATHS)
+        .permitAll()
+
+        // === Loại xe, tài xế và ảnh chân dung công khai (NFR6 của PCAR-154): chỉ GET ===
+        .requestMatchers(HttpMethod.GET, PUBLIC_FLEET_PATHS)
         .permitAll()
 
         // === Tài khoản đang đăng nhập ===
