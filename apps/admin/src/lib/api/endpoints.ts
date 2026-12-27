@@ -47,6 +47,13 @@ export const API_ENDPOINTS = {
    */
   adminInfoPages: '/v1/admin/info-pages',
   /**
+   * GET: every question of the FAQ, hidden ones included, by group then place; POST: adds a question → 201. Needs
+   * info-page:manage (API Contract "FAQ của admin").
+   */
+  adminFaqItems: '/v1/admin/faq-items',
+  /** PUT: the order and the switches of every question → 204; needs info-page:manage. */
+  adminFaqList: '/v1/admin/faq-list',
+  /**
    * GET, PUT: the brand name and the contact email of the web, with a version of their own. Needs site-settings:manage
    * (API Contract "Thương hiệu của admin").
    */
@@ -71,6 +78,11 @@ export function adminPlacePath(placeId: string): string {
 /** GET: one information page with its texts in the 6 languages; PUT: saves it, with the version the form read. Needs info-page:manage. */
 export function adminInfoPagePath(page: string): string {
   return `${API_ENDPOINTS.adminInfoPages}/${encodeURIComponent(page)}`;
+}
+
+/** PUT: saves one question of the FAQ, with the version the dialog read; DELETE: deletes it. Needs info-page:manage. */
+export function adminFaqItemPath(itemId: string): string {
+  return `${API_ENDPOINTS.adminFaqItems}/${encodeURIComponent(itemId)}`;
 }
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

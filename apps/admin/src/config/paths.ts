@@ -62,7 +62,7 @@ export const paths = {
     path: '/pages/:pageId',
     getHref: (page: string) => `/pages/${encodeURIComponent(page)}`,
   },
-  /** The questions of the FAQ (ADM-INFO03): PCAR-162 adds the page. */
+  /** The questions of the FAQ (ADM-INFO03), the second tab of the Information pages page. */
   faq: {
     path: '/pages/faq',
     getHref: () => '/pages/faq',

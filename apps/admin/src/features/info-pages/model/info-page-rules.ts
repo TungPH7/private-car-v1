@@ -78,12 +78,13 @@ const TOO_LONG: Record<InfoPagePart, InfoPageErrorCode> = {
   body: INFO_PAGE_ERROR.bodyTooLong,
 };
 
-function byLocale<T>(make: (locale: ContentLocale) => T): Record<ContentLocale, T> {
+/** A value for each language of the web. */
+export function byLocale<T>(make: (locale: ContentLocale) => T): Record<ContentLocale, T> {
   const entries = CONTENT_LOCALES.map((locale) => [locale, make(locale)] as const);
   return Object.fromEntries(entries) as Record<ContentLocale, T>;
 }
 
-function isBlank(text: string): boolean {
+export function isBlank(text: string): boolean {
   return text.trim() === '';
 }
 
