@@ -78,6 +78,21 @@
     --theme-preview-christmas: #e0263a;
     --theme-preview-snow: #fff;
 
+    /* ---------- The contact channels (ADM-SET03.2, .5): the dot of each app and the bubble of WhatsApp, as the web and the
+       app have them, the same in light and dark; the ground of a QR code, white so that a phone reads it ---------- */
+    --channel-ink: #fff;
+    --channel-whatsapp: #1f9d55;
+    --channel-zalo: #0068ff;
+    --channel-messenger: #0a7cff;
+    --channel-kakaotalk: #fee500;
+    --channel-kakaotalk-ink: #191919;
+    --channel-line: #06a74b;
+    --channel-wechat: #07a35a;
+    --channel-phone: #56657f;
+    --bubble: #dcf8c6;
+    --bubble-ink: #111b21;
+    --qr-ground: #fff;
+
     /* ---------- The glowing orbs behind the glass (ADM-SET01.18): blue, orange, teal, green, white ---------- */
     --orb-1: radial-gradient(circle at 32% 28%, #b9dcff 0%, #3b93ff 34%, #0a5ad6 68%, #06378f 100%);
     --orb-2: radial-gradient(circle at 30% 28%, #fff1cf 0%, #ffbf4d 40%, #f2861d 78%, #c2580b 100%);
