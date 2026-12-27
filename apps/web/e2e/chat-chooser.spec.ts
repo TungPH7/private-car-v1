@@ -240,7 +240,7 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
           await open(page, opener);
           // The message of a page comes with the hydration of its content, after that of the footer.
           await expect
-            .poll(messageOf)
+            .poll(messageOf, { timeout: SLOW_START })
             .toBe(
               'Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Từ: Huế\n• Đến: Hội An\nPrivate car request: Hue → Hoi An.',
             );
@@ -248,7 +248,7 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
           await openHydrated(page, TOUR_EN, SLOW_START);
           await open(page, opener);
           await expect
-            .poll(messageOf)
+            .poll(messageOf, { timeout: SLOW_START })
             .toBe(
               "Hello Lantern Drivers, I'd like to book a private car.\n• Tour: Hue City Tour – 3 Sites",
             );
@@ -785,6 +785,7 @@ test.describe('the app chooser on chosen settings @local', () => {
     page,
     request,
   }) => {
+    await giveSettings(request, {}, (html) => html.includes('class="ld-chatfab"'));
     const { html } = await htmlOf(request, `${WEB_URL}/en/contact`);
     expect(html).toContain('class="ld-chatfab" href="/en/contact"');
     expect(html).not.toContain('role="dialog"');
@@ -807,7 +808,9 @@ test.describe('the app chooser on chosen settings @local', () => {
 
   test('NFR16 with the script of the chooser blocked, the buttons go to the Contact page', async ({
     page,
+    request,
   }) => {
+    await giveSettings(request, {}, (html) => html.includes('class="ld-chatfab"'));
     await page.route('**/_next/static/chunks/*.js', async (route) => {
       const response = await route.fetch();
       const body = await response.text();
@@ -825,5 +828,7 @@ test.describe('the app chooser on chosen settings @local', () => {
       await button.click();
       await expect(page).toHaveURL(`${WEB_URL}/en/contact`);
     }
+    // The last page may still be asking for scripts when the test ends.
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 });
