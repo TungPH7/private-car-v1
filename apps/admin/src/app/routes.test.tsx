@@ -445,7 +445,10 @@ describe('routes of the admin', () => {
 
       renderAt('/settings/brand');
 
-      expect(await screen.findByRole('heading', { level: 1, name: 'Brand' })).toBeInTheDocument();
+      // The first test to load the chunk of this page: longer than the default second on a busy machine.
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Brand' }, { timeout: 5_000 }),
+      ).toBeInTheDocument();
       expect(await screen.findByRole('textbox', { name: 'Brand name' })).toBeInTheDocument();
       const navigation = within(sidebar()).getByRole('navigation');
       expect(within(navigation).getByRole('link', { name: 'Brand' })).toHaveAttribute(
