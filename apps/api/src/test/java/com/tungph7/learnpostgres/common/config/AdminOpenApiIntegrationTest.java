@@ -54,9 +54,9 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
   @Test
   @DisplayName(
       "404 ở đọc, lưu, xóa địa điểm và đọc, lưu tuyến, tour, trang thông tin, đọc ảnh chân dung;"
-          + " 409 ở thứ tự tuyến và"
-          + " tour, thêm, lưu tuyến và tour, lưu và xóa địa điểm, lưu tỷ giá, bảng gói thuê theo"
-          + " giờ, trang thông tin, thương hiệu và kênh liên hệ; 503 ở tải ảnh và ảnh chân dung lên")
+          + " 409 ở thứ tự tuyến và tour, thêm, lưu tuyến và tour, lưu và xóa địa điểm, lưu tỷ giá,"
+          + " bảng gói thuê theo giờ, trang thông tin, thương hiệu và kênh liên hệ; 503 ở tải ảnh"
+          + " và ảnh chân dung lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
