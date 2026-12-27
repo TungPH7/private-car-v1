@@ -113,6 +113,17 @@ describe('trackLead', () => {
     });
   });
 
+  it.each(['about_cta', 'how_booking_cta', 'faq_contact'] as const)(
+    'Epic PCAR-152 names %s, a place of the chat buttons of an information page (USR-INFO01.8, USR-INFO03.5, USR-INFO04.4)',
+    (location) => {
+      const tag = startedTag();
+
+      trackLead('whatsapp', location, tag);
+
+      expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: location });
+    },
+  );
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

@@ -1,17 +1,18 @@
 # Design system của web: Lantern Drivers Web
 
-Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107), và của [docs/specs/PCAR-140/design.md](../specs/PCAR-140/design.md) cho trang tuyến vẽ lại và giá "VND" (PCAR-141), và của [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md) cho nút nổi, bảng chọn app và các trang thông tin (PCAR-155); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
+Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. Giá trị lấy từ mục Design System của [docs/specs/PCAR-8/design.md](../specs/PCAR-8/design.md), và của [docs/specs/PCAR-52/design.md](../specs/PCAR-52/design.md) cho thanh nhắn tin, danh sách tuyến và trang tuyến (PCAR-53), và của [docs/specs/PCAR-104/design.md](../specs/PCAR-104/design.md) cho trang tour và trang thuê xe theo giờ (PCAR-107), và của [docs/specs/PCAR-140/design.md](../specs/PCAR-140/design.md) cho trang tuyến vẽ lại và giá "VND" (PCAR-141), và của [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md) cho nút nổi, bảng chọn app và các trang thông tin (PCAR-155), và của [docs/specs/PCAR-154/design.md](../specs/PCAR-154/design.md) cho trang Đội xe và trang Tài xế (PCAR-177); cách đặt theme theo [ADR-0003](../adr/0003-css-tokens-and-themes.md). Mã màn hình ở [screens.md](screens.md).
 
 ## Files
 
 | File | Nội dung |
 |---|---|
-| `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. |
+| `apps/web/src/styles/tokens.css` | Mọi token: màu, chữ, khoảng cách, bo góc, bóng, blur, kích thước, chuyển động. Chỗ duy nhất có mã màu. Ba kiểu chữ riêng của trang Đội xe và trang Tài xế có token ở `fleet.css`. |
 | `apps/web/src/styles/base.css` | Reset, kiểu chữ của trang, font và nhịp chữ của tiếng Hàn, Nhật, Trung. |
 | `apps/web/src/styles/components.css` | Các class `ld-*` dùng chung, nạp ở mọi trang. |
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52, PCAR-140). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
 | `apps/web/src/styles/info.css` | Các class `ld-*` chỉ bảy trang thông tin dùng (PCAR-152). Chỉ `layout.tsx` của các trang đó import nó (mục Information pages). |
+| `apps/web/src/styles/fleet.css` | Ba kiểu chữ `ld-*` chỉ trang Đội xe và trang Tài xế dùng (PCAR-154), và token của chúng. Chỉ `layout.tsx` của hai trang đó sẽ import nó (mục Fleet pages). |
 | `apps/web/src/components/icon.tsx` | Icon dùng chung (mục Icons). |
 | `apps/web/src/components/breadcrumb.tsx` | Dòng "Home / …" trên tiêu đề của trang thông tin (mục Breadcrumb, PCAR-155). |
 | `apps/web/src/components/markdown.tsx`, `apps/web/src/lib/markdown/` | Đọc và vẽ Markdown ngắn của admin (mục Markdown, PCAR-155). |
@@ -27,7 +28,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 - **Đơn vị.** Cỡ chữ, khoảng cách và chiều cao control tính bằng `rem` (1rem = 16px), để theo cỡ chữ người xem chọn; bo góc, viền, bóng và blur bằng `px`.
 - **CSS module cạnh component** giữ bố cục riêng của màn hình (header, hero, footer…), và dùng class `ld-*` cho phần mọi màn hình dùng chung.
 - **Icon** là SVG nội tuyến, `aria-hidden="true"`, nét `currentColor`; class `ld-*` đặt cỡ của nó. Icon dùng chung ở `icon.tsx` (mục Icons).
-- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` hay `trips.css` lọt vào (`info.css` thì test `info.css (PCAR-152)` chặn); test `CSS of the route pages` chặn `trips.css` lọt vào trang tuyến.
+- **CSS của một nhóm trang** mà trang chủ không dùng nằm ở file riêng, layout của nhóm đó import, như `routes.css`. Với CSS nội tuyến (ADR-0007) mọi file mà layout và page import đều vào `<style>` của trang, nên file nào trang chủ import cũng tính vào ngân sách 30 KB của NFR4. Test `CSS of the home page` đi theo import của `layout.tsx` và `(marketing)/page.tsx`, nén các file CSS chạm tới, và chặn khi quá 30 KB hay khi `routes.css` hay `trips.css` lọt vào (`info.css` và `fleet.css` thì test `info.css (PCAR-152)` và `fleet.css (PCAR-154)` chặn); test `CSS of the route pages` chặn `trips.css` lọt vào trang tuyến.
 
 ## Themes
 
@@ -513,7 +514,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 ### Icons
 
-`apps/web/src/components/icon.tsx` (PCAR-53): 15 trong 16 icon của design.md PCAR-52 (`ruler` đã bỏ ở PCAR-151: trang tuyến ghi quãng đường bằng `route`), thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76), một người (PCAR-141) và mười icon của PCAR-152 (PCAR-155), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
+`apps/web/src/components/icon.tsx` (PCAR-53): 15 trong 16 icon của design.md PCAR-52 (`ruler` đã bỏ ở PCAR-151: trang tuyến ghi quãng đường bằng `route`), thêm icon ghim (PCAR-70), bong bóng chat (PCAR-76), một người (PCAR-141), mười icon của PCAR-152 (PCAR-155) và chín icon của PCAR-154 (PCAR-177), mỗi icon một export để client component chỉ đóng gói icon nó vẽ. Nét 1.8 trên lưới 24, `currentColor`, `aria-hidden`, có `data-icon` là tên; class `ld-*` quanh nó đặt cỡ. `ICONS` và `ICON_NAMES` liệt kê theo tên, cho test.
 
 | Tên | Export | Dùng ở |
 |---|---|---|
@@ -543,6 +544,10 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 | `tag` | `TagIcon` | Giá theo xe ở `ld-trust-strip` (USR-INFO01.5) |
 | `sign` | `SignIcon` | Bảng tên ở sân bay, `ld-trust-strip` (USR-INFO01.5) |
 | `wallet` / `briefcase` | `WalletIcon` / `BriefcaseIcon` | Thanh toán và hành lý, trong danh sách icon của design.md PCAR-152 |
+| `suitcase` / `bag` | `SuitcaseIcon` / `BagIcon` | Vali lớn và túi nhỏ của một loại xe (USR-FLT01.5) |
+| `snowflake` / `bottle` / `plug` / `wifi` / `child` | `SnowflakeIcon` / `BottleIcon` / `PlugIcon` / `WifiIcon` / `ChildIcon` | Tiện nghi: điều hòa, nước uống, sạc điện thoại, Wi-Fi, ghế trẻ em (USR-FLT01.6) |
+| `steering-wheel` | `SteeringWheelIcon` | Số năm lái của tài xế (USR-FLT02.5) |
+| `globe` | `GlobeIcon` | Chip ngôn ngữ của tài xế (USR-FLT02.4) |
 
 Icon ghim (`PinIcon`) chuyển từ chip hero (`home-hero.tsx`) vào `icon.tsx` ở PCAR-70, khi bước đầu của đón sân bay cần nó; ô Từ của thanh nhắn tin (USR-HOME01.22–.29) dùng icon này. Bong bóng chat ở `icon.tsx` từ PCAR-76, vì nút của thanh nhắn tin dùng chung với nút "Chat with us".
 
@@ -681,7 +686,7 @@ Tấm nội dung đè lên mép dưới ảnh bìa trang tour, component `Detail
 
 Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space-8` từ 600px); từ 900px chữ bên trái, nút bên phải. `ld-cta__title` (H2, kiểu h2-sm), `ld-cta__text` (body), rồi `ld-chat`. `ld-cta__deco` là SVG `aria-hidden` ở nửa phải, sau chữ: `ld-cta__path` là nét đứt cong (2px, 6 cách 8, `--on-blue` 35%), `ld-cta__car` là xe màu `--on-blue`.
 
-Component `CtaBand` (`apps/web/src/features/routes/components/cta-band.tsx`) có prop tùy chọn `narrowActions`, chỉ trang tuyến dùng (USR-ROUT02.19 của PCAR-140): từ 900px nhóm nút rộng tối đa 420px và căn phải, tiêu đề `text-wrap: balance`. Không có prop đó thì băng như trên.
+Component `CtaBand` (`apps/web/src/features/routes/components/cta-band.tsx`) có prop tùy chọn `narrowActions`, trang tuyến (USR-ROUT02.19 của PCAR-140), Giới thiệu và Cách đặt xe (USR-INFO01.8, USR-INFO03.5 của PCAR-152) dùng: từ 900px nhóm nút rộng tối đa 420px và căn phải, tiêu đề `text-wrap: balance`. Không có prop đó thì băng như trên.
 
 ### Frame of the route page: `RouteSection`
 
@@ -812,7 +817,7 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
 
 ## Information pages: `info.css`
 
-Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Trang Liên hệ (USR-INFO02, PCAR-159) dùng `ld-breadcrumb`, `ld-channels`, `ld-qr`, `ld-copyid`, `ld-map` và `ld-cta`; layout của nó import `routes.css` rồi `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
+Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Giới thiệu và Cách đặt xe (USR-INFO01, 03, PCAR-158) dùng `ld-trust-strip`, `ld-prose`, `ld-steps` và `ld-cta`, nên layout của nhóm `src/app/[locale]/(guides)` import `routes.css` rồi `info.css`; FAQ (USR-INFO04, PCAR-158) dùng `ld-faq` và layout của `src/app/[locale]/faq` chỉ import `info.css`. Trang Liên hệ (USR-INFO02, PCAR-159) dùng `ld-breadcrumb`, `ld-channels`, `ld-qr`, `ld-copyid`, `ld-map` và `ld-cta`; layout của nó import `routes.css` rồi `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
 
 Phần của từng Story, không có ở đây: cột chữ và khoảng cách giữa các khối của trang (CSS module của trang), cột "Help" của footer, hai mã script và chuỗi cố định của từng khối. Không khối nào cuộn ngang hay cắt chữ (AC27): tên, số hay ID dài thì xuống dòng.
 
@@ -823,6 +828,10 @@ Phần của từng Story, không có ở đây: cột chữ và khoảng cách 
 ```tsx
 <Breadcrumb label={t('breadcrumb')} parents={[{ name: t('home'), href: '/' }]} current={t('about')} />
 ```
+
+### Page intro: `PageIntro`
+
+`src/features/info-pages/components/page-intro.tsx` (USR-INFO01.1–.3, USR-INFO03.1–.2, USR-INFO04.1): breadcrumb, một H1 (`display-sm`, từ 900px `display`) và câu dẫn `lead` `--ink-muted` của Giới thiệu, Cách đặt xe và FAQ. `textLang` đặt `lang` cho H1 và câu dẫn khi chữ của admin không ở ngôn ngữ của trang.
 
 ### Markdown: `Markdown`, `ld-prose`
 
@@ -899,6 +908,24 @@ Trang FAQ (USR-INFO04.2, .3), chạy không cần script. `ld-faq__nav` là các
 - `ld-docs` (USR-INFO05.3): `ul` các `ld-docs__link` cao `--tap-min` trên nền `--bg-alt`; trang đang mở có `aria-current="page"`, nền `--surface`. Xuống dòng trên màn hình hẹp.
 - `ld-toc` (USR-INFO05.4): `nav` chỉ hiện từ 900px, vạch `--line` bên trái; `ld-toc__title`, `ld-toc__list`, `ld-toc__link` trỏ tới `#section-<n>`. Không đánh dấu mục đang xem: việc đó cần script.
 - `ld-note` (USR-INFO05.6): ô nền `--bg-alt` rộng bằng bài, `ld-note__text` 600 bên trái, một `ld-btn` bên phải; hẹp thì nút xuống dưới.
+
+## Fleet pages: `fleet.css`
+
+Ba kiểu chữ mới của trang Đội xe (USR-FLT01) và trang Tài xế (USR-FLT02) của PCAR-154, theo mục Design System của [docs/specs/PCAR-154/design.md](../specs/PCAR-154/design.md); PCAR-177 dựng chúng. `layout.tsx` của hai trang import file này sau ba file của layout chung; trang nào vẽ `ld-cta` hay `ld-vnd` thì import cả `routes.css`, trang nào vẽ `ld-breadcrumb` thì import cả `info.css`. Không trang nào khác mang nó (NFR2, test `fleet.css (PCAR-154)`), nên token của ba kiểu chữ khai ngay trong file này, không ở `tokens.css`.
+
+| Class | Cỡ | Dòng | Cách chữ | Đậm | Dùng cho |
+|---|---|---|---|---|---|
+| `ld-figure` | `--text-figure` 24px; dưới 900px `--text-figure-sm` 20px | `--leading-figure` 28px; dưới 900px `--leading-figure-sm` 24px | `--tracking-figure` -0.02em | 800 | Số của ô số liệu, trên `--surface` (USR-FLT01.5); chữ số cùng độ rộng |
+| `ld-from-price` | `--text-from-price` 22px | `--leading-from-price` 28px | `--tracking-from-price` -0.015em | 800 | Giá "from" của loại xe (USR-FLT01.7) |
+| `ld-quote` | `--text-quote` 20px; dưới 900px `--text-quote-sm` 18px | `--leading-quote` 30px; dưới 900px `--leading-quote-sm` 27px | `--tracking-quote` -0.01em | 600 | Câu nổi bật của tài xế (USR-FLT02.6) |
+
+Cả ba màu `--ink`. Ở tiếng Hàn, Nhật, Trung: cách chữ 0, đậm tối đa 700, dòng của `ld-quote` là 1.75 lần cỡ chữ. Khung quanh chữ (ô số liệu, vạch trên giá, dấu ngoặc kép của câu nổi bật) nằm ở CSS module của trang.
+
+```html
+<li><svg aria-hidden="true">…</svg><b class="ld-figure">3</b><span>passengers</span></li>
+<b class="ld-from-price">900,000 VND</b>
+<blockquote class="ld-quote">…</blockquote>
+```
 
 ## Not yet in the design system
 

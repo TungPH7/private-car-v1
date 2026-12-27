@@ -2,7 +2,8 @@ import { type SVGProps } from 'react';
 
 // The icons of Epic PCAR-52 (Design System section of docs/specs/PCAR-52/design.md): the message bar of the home page
 // (USR-HOME01.22–.29), the route list (USR-ROUT01) and the route page (USR-ROUT02); one person comes from Epic PCAR-140,
-// and the last ten from Epic PCAR-152, for the app chooser (USR-BOOK01) and the information pages (USR-INFO01–05).
+// ten from Epic PCAR-152, for the app chooser (USR-BOOK01) and the information pages (USR-INFO01–05), and the last nine
+// from Epic PCAR-154, for the page of the cars (USR-FLT01) and the page of the drivers (USR-FLT02).
 // Outline icons on a 24 grid, stroked with currentColor and hidden from assistive technology, as every icon of the
 // design system; the ld-* class around them sets their size. Each icon is its own export, so a client component bundles
 // only the icons it draws.
@@ -299,6 +300,96 @@ export function BriefcaseIcon(props: IconProps) {
   );
 }
 
+/** Large suitcases a car takes (USR-FLT01.5). */
+export function SuitcaseIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="suitcase" {...props}>
+      <rect x="6" y="7" width="12" height="13" rx="2" />
+      <path d="M9.5 7V4.5h5V7M9 20v1.5M15 20v1.5M10 11v5M14 11v5" />
+    </svg>
+  );
+}
+
+/** Small bags a car takes (USR-FLT01.5). */
+export function BagIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="bag" {...props}>
+      <rect x="7" y="9" width="10" height="10" rx="2" />
+      <path d="M10 9V7a2 2 0 0 1 4 0v2" />
+    </svg>
+  );
+}
+
+/** Air-conditioning (USR-FLT01.6). */
+export function SnowflakeIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="snowflake" {...props}>
+      <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+      <path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2" />
+    </svg>
+  );
+}
+
+/** Bottled water (USR-FLT01.6). */
+export function BottleIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="bottle" {...props}>
+      <path d="M10 3h4v3l1.5 2.5V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z" />
+      <path d="M8.5 12h7" />
+    </svg>
+  );
+}
+
+/** A phone charger (USR-FLT01.6). */
+export function PlugIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="plug" {...props}>
+      <path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5" />
+    </svg>
+  );
+}
+
+/** Wi-Fi in the car (USR-FLT01.6). */
+export function WifiIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="wifi" {...props}>
+      <path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" />
+      <path d="M12 19.5h.01" />
+    </svg>
+  );
+}
+
+/** A child seat on request (USR-FLT01.6). */
+export function ChildIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="child" {...props}>
+      <circle cx="12" cy="6.5" r="2.5" />
+      <path d="M7 21v-5a5 5 0 0 1 10 0v5M7 14l-2-2M17 14l2-2" />
+    </svg>
+  );
+}
+
+/** The years a driver has driven (USR-FLT02.5). */
+export function SteeringWheelIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="steering-wheel" {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 14v6.5M10.2 11 4 9.5M13.8 11 20 9.5" />
+    </svg>
+  );
+}
+
+/** A language a driver speaks (USR-FLT02.4). */
+export function GlobeIcon(props: IconProps) {
+  return (
+    <svg {...STROKE} data-icon="globe" {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z" />
+    </svg>
+  );
+}
+
 /** Every icon by its name in design.md, for the catalogue of docs/design-system/web.md and its tests. */
 export const ICONS = {
   route: RouteIcon,
@@ -329,6 +420,15 @@ export const ICONS = {
   sign: SignIcon,
   wallet: WalletIcon,
   briefcase: BriefcaseIcon,
+  suitcase: SuitcaseIcon,
+  bag: BagIcon,
+  snowflake: SnowflakeIcon,
+  bottle: BottleIcon,
+  plug: PlugIcon,
+  wifi: WifiIcon,
+  child: ChildIcon,
+  'steering-wheel': SteeringWheelIcon,
+  globe: GlobeIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

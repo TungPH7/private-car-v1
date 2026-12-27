@@ -61,6 +61,11 @@ export function Markdown({ blocks, brand, numberSections = false }: MarkdownProp
   });
 }
 
+/** The words of one heading of `parseMarkdown()`, for a page that draws the heading itself. */
+export function MarkdownTitle({ spans, brand }: { spans: MarkdownSpan[]; brand: string }) {
+  return drawSpans(spans, brand);
+}
+
 function drawSpans(spans: MarkdownSpan[], brand: string): ReactNode {
   return spans.map((span, index) => {
     switch (span.type) {

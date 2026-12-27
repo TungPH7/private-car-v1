@@ -3,8 +3,9 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Breadcrumb } from '~/components/breadcrumb';
 import { CalendarIcon, ChatIcon } from '~/components/icon';
 import { Markdown } from '~/components/markdown';
-import { defaultLocale, isLocale, localeSettings } from '~/config/i18n';
+import { defaultLocale, isLocale } from '~/config/i18n';
 import { policyContents } from '~/features/info-pages/model/policy-contents';
+import { textLangOf } from '~/features/info-pages/model/text-lang';
 import { getPathname } from '~/i18n/navigation';
 import { VIETNAM_TIME_ZONE, vietnamDay } from '~/lib/date/vietnam-day';
 import {
@@ -40,10 +41,7 @@ export function PolicyPage({ page, content, brandName }: PolicyPageProps) {
   const format = useFormatter();
   const activeLocale = useLocale();
   const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
-  const textLang =
-    content.contentLocale === locale
-      ? undefined
-      : localeSettings[content.contentLocale].languageTag;
+  const textLang = textLangOf(content.contentLocale, locale);
   const updatedAt = new Date(content.contentUpdatedAt);
   const blocks = parseMarkdown(content.body);
   const contents = policyContents(blocks, brandName);
