@@ -120,22 +120,23 @@ final class InfoPageInputRules {
     if (body == null) {
       errors.add(path + ".body", null, whenBlank);
     } else {
-      checkBody(path + ".body", body, errors);
+      checkMarkdown(path + ".body", body, BODY_MAX_LENGTH, errors);
     }
     return new InfoPageTranslation(title, seoDescription, body);
   }
 
   /**
-   * Độ dài, rồi link. Lỗi không chép lại nội dung: {@code rejectedValue} là số ký tự, hay đích sai
-   * đầu tiên, là phần cần tìm trong một nội dung dài.
+   * Độ dài, rồi link, của một ô Markdown: nội dung trang, hay câu trả lời của FAQ. Lỗi không chép
+   * lại nội dung: {@code rejectedValue} là số ký tự, hay đích sai đầu tiên, là phần cần tìm trong
+   * một nội dung dài.
    */
-  private static void checkBody(String field, String body, Errors errors) {
-    int length = body.codePointCount(0, body.length());
-    if (length > BODY_MAX_LENGTH) {
-      errors.add(field, length, "must be at most %d characters".formatted(BODY_MAX_LENGTH));
+  static void checkMarkdown(String field, String markdown, int maxLength, Errors errors) {
+    int length = markdown.codePointCount(0, markdown.length());
+    if (length > maxLength) {
+      errors.add(field, length, "must be at most %d characters".formatted(maxLength));
       return;
     }
-    MarkdownLinks.find(body).stream()
+    MarkdownLinks.find(markdown).stream()
         .filter(link -> !link.accepted())
         .map(Link::target)
         .findFirst()
