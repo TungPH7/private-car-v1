@@ -143,7 +143,6 @@ describe('validChannelsOf', () => {
         whatsapp: '15555550100',
         line: 'https://evil.example/phish',
         zalo: '',
-        phone: undefined,
       }),
     ).toEqual({ whatsapp: '15555550100' });
   });

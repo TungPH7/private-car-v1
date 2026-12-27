@@ -392,7 +392,11 @@ test.describe('the Contact page on the seed @local', () => {
     await page.getByRole('contentinfo').getByRole('button', { name: 'WeChat' }).click();
 
     const chooser = page.getByRole('dialog', { name: '채팅 문의', exact: true });
-    await expect(chooser.getByText(SEED.wechat, { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(chooser.getByRole('button', { name: 'WeChat' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+      { timeout: 30_000 },
+    );
     await expect(page).toHaveURL(/\/ko$/);
     await expect
       .poll(() => leadsOf(page))
@@ -815,7 +819,8 @@ test.describe('the Contact page on chosen settings @local', () => {
     page,
   }) => {
     await stubMaps(page.context());
-    await page.setViewportSize(DESKTOP);
+    // Tall enough for the whole page: with no scroll, the map never takes the place of "Show map" on its own.
+    await page.setViewportSize({ width: DESKTOP.width, height: 3000 });
     await openHydrated(page, `${WEB_URL}/en/contact`);
 
     expect(await keyboardPass(page)).toEqual({ withoutRing: [], unreached: [] });

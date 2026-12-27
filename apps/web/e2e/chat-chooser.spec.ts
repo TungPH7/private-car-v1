@@ -308,6 +308,7 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
           // On a phone the page of a tour has the contact bar, and never the floating button.
           const paths = ['/en', '/en/hourly-car-hire', ...(isPhone ? [] : [TOUR_EN])];
           for (const path of paths) {
+            await page.setViewportSize(on.viewport);
             await openHydrated(page, path, SLOW_START);
             const submit = page.getByRole('main').locator('form button[type="submit"]');
             await expect(submit).toHaveCount(1, { timeout: SLOW_START });
@@ -315,7 +316,9 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
             await submit.scrollIntoViewIfNeeded();
             await expect(fab(page), path).toBeHidden();
 
-            // At the end of the page, or at its start when the form is still on the screen at the end.
+            // A computer shows the form of the home page at the end of the page too, unless its window is low. The form is
+            // off the screen at the end of the page, or at its start.
+            await page.setViewportSize({ width: on.viewport.width, height: 480 });
             await submit.evaluate((button) => {
               window.scrollTo(0, document.documentElement.scrollHeight);
               if (button.getBoundingClientRect().bottom > 0) window.scrollTo(0, 0);
