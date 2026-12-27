@@ -159,8 +159,7 @@ class DriverPhotoRendererTest {
     byte[] source = ImageFixtures.withJpegExif(ImageFixtures.jpeg(plain(400, 300)), 6);
     assertThat(new String(source, StandardCharsets.ISO_8859_1)).contains("Exif", "TEST-CAMERA");
 
-    DriverPhotoRenderer.Rendered photo =
-        new ImageNormalizer().normalize(source, renderer::render);
+    DriverPhotoRenderer.Rendered photo = new ImageNormalizer().normalize(source, renderer::render);
 
     assertThat(photo.width()).isEqualTo(300);
     assertThat(photo.height()).isEqualTo(375);

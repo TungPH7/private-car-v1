@@ -104,10 +104,7 @@ class DriverPhotoRenderer {
     BufferedImage current = source;
     while (current.getWidth() >= 2 * width && current.getHeight() >= 2 * height) {
       current =
-          draw(
-              current,
-              Math.ceilDiv(current.getWidth(), 2),
-              Math.ceilDiv(current.getHeight(), 2));
+          draw(current, Math.ceilDiv(current.getWidth(), 2), Math.ceilDiv(current.getHeight(), 2));
     }
     return draw(current, width, height);
   }

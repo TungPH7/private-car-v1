@@ -879,8 +879,7 @@ class ImageNormalizerTest {
     ImageNormalizer withSlots =
         new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
     byte[] source =
-        ImageFixtures.withJpegExif(
-            ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> RED)), 6);
+        ImageFixtures.withJpegExif(ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> RED)), 6);
 
     List<Integer> seen =
         withSlots.normalize(
