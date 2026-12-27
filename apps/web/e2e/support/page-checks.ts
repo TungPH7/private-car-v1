@@ -262,6 +262,8 @@ export function cutTexts(page: Page, root = 'main'): Promise<CutText[]> {
       const text = node.textContent?.trim();
       const holder = node.parentElement;
       if (!text || !holder?.checkVisibility({ visibilityProperty: true })) continue;
+      // A text for screen readers only, such as "(opens in a new tab)", shows nowhere.
+      if (getComputedStyle(holder).clipPath === 'inset(50%)') continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const lineHeight = parseFloat(getComputedStyle(holder).lineHeight) || Infinity;

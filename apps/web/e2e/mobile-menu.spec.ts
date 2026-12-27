@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { chatWithUsOf, type ContactSettings } from './support/contact';
+import { channelLinksOf, type ContactSettings } from './support/contact';
 import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './support/header-fit';
 
@@ -88,7 +88,7 @@ test.describe('AC3 the mobile menu', () => {
     );
   });
 
-  test('AC3 holds "Chat with us" to the WhatsApp of the api, and nothing when WhatsApp has no value', async ({
+  test('AC3 holds "Chat with us", which opens the app chooser, and nothing when the api has no channel', async ({
     page,
     request,
   }) => {
@@ -96,33 +96,26 @@ test.describe('AC3 the mobile menu', () => {
     const settings = (await (
       await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
     ).json()) as ContactSettings;
-    // With the message written in advance in the language of the page (AC14 of PCAR-152).
-    const chatWithUs = chatWithUsOf(settings, 'en');
+    const expected = channelLinksOf(settings, 'en').length > 0 ? 1 : 0;
     // The web may ask before the api is up, and then shows its defaults for 60 seconds at most (NFR6). The closed
     // menu is out of the accessibility tree, so this waits on the icon of "Chat with us" in the bar.
     await expect
       .poll(
         async () => {
-          await page.goto('/en');
-          return page
-            .getByRole('banner')
-            .getByRole('link', { name: 'Chat with us' })
-            .getAttribute('href', { timeout: 1_000 })
-            .catch(() => null);
+          await openPage(page);
+          return page.getByRole('banner').getByRole('button', { name: 'Chat with us' }).count();
         },
         { timeout: 90_000, intervals: [5_000] },
       )
-      .toBe(chatWithUs);
+      .toBe(expected);
 
-    await openPage(page);
     await openMenu(page);
-    const chat = menu(page).getByRole('link', { name: 'Chat with us' });
-    if (chatWithUs === null) {
+    const chat = menu(page).getByRole('button', { name: 'Chat with us' });
+    if (expected === 0) {
       await expect(chat).toHaveCount(0);
       return;
     }
-    await expect(chat).toHaveAttribute('href', chatWithUs);
-    await expect(chat).toHaveAttribute('target', '_blank');
+    await expect(chat).toHaveAttribute('aria-haspopup', 'dialog');
     // Across the panel, 56 px high (ld-btn--lg ld-btn--block).
     const [chatBox, menuBox] = await Promise.all([chat.boundingBox(), menu(page).boundingBox()]);
     expect(chatBox?.height).toBeCloseTo(56, 0);
@@ -233,7 +226,7 @@ test.describe('AC3 the mobile menu', () => {
 
 // The bar with "Open menu" fits the narrowest phone (review of PR #37): at 320 px the page does not scroll sideways and
 // every control of the header is inside its glass, in each language. "Chat with us" shows here when the api has a
-// WhatsApp; the stub api of site-settings.spec.ts checks the bar without it and with it on chosen values.
+// channel; the stub api of site-settings.spec.ts checks the bar without it and with it on chosen values.
 test.describe('AC3 the header with "Open menu" at 320 px', () => {
   test.use({ viewport: NARROWEST });
 
@@ -261,25 +254,22 @@ test.describe('AC3 the header with "Open menu" at 320 px', () => {
     const clipped = await wordmark.evaluate((link) => link.scrollWidth > link.clientWidth);
     expect(clipped).toBe(false);
 
-    const areas = await banner
-      .getByRole('button')
-      .or(banner.getByRole('link', { name: 'Chat with us' }))
-      .evaluateAll((controls) =>
-        controls.map((control) => {
-          const box = control.getBoundingClientRect();
-          const before = getComputedStyle(control, '::before');
-          const width = Math.max(box.width, parseFloat(before.width) || 0);
-          const height = Math.max(box.height, parseFloat(before.height) || 0);
-          const centre = box.left + box.width / 2;
-          return {
-            name: control.getAttribute('aria-label') ?? '',
-            left: centre - width / 2,
-            right: centre + width / 2,
-            width,
-            height,
-          };
-        }),
-      );
+    const areas = await banner.getByRole('button').evaluateAll((controls) =>
+      controls.map((control) => {
+        const box = control.getBoundingClientRect();
+        const before = getComputedStyle(control, '::before');
+        const width = Math.max(box.width, parseFloat(before.width) || 0);
+        const height = Math.max(box.height, parseFloat(before.height) || 0);
+        const centre = box.left + box.width / 2;
+        return {
+          name: control.getAttribute('aria-label') ?? '',
+          left: centre - width / 2,
+          right: centre + width / 2,
+          width,
+          height,
+        };
+      }),
+    );
     expect(areas.length).toBeGreaterThanOrEqual(2);
     areas.forEach((area, index) => {
       expect(area.width, area.name).toBeGreaterThanOrEqual(TAP_MIN);

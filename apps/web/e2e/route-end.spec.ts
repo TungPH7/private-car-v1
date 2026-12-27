@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
+  channelButtonsOf,
   clickChat,
   clicksPreventedOf,
   leadsOf,
@@ -445,13 +446,13 @@ test.describe('the end of a route page on a stub api @local', () => {
       await open(page, pathOf(ROUTE_SLUGS.full));
 
       const band = callToAction(page);
-      await expect(band.getByRole('link')).toHaveText(CHANNELS);
+      await expect(channelButtonsOf(band)).toHaveText(CHANNELS);
       const group = await boxOf(band.getByRole('list'));
       const bandBox = await boxOf(band);
       expect(group.width).toBeLessThanOrEqual(420);
       // The padding of the band is 32px.
       expect(group.x + group.width).toBeCloseTo(bandBox.x + bandBox.width - 32, 0);
-      const buttons = await Promise.all((await band.getByRole('link').all()).map(boxOf));
+      const buttons = await Promise.all((await channelButtonsOf(band).all()).map(boxOf));
       const lines = new Map<number, number>();
       for (const { x, y, width: wide } of buttons) {
         lines.set(Math.round(y), Math.max(lines.get(Math.round(y)) ?? 0, x + wide));

@@ -379,10 +379,8 @@ test.describe('AC3 "Day trips" of the main menu and Popular day trips on the see
       await page.setViewportSize({ width: 900, height: 800 });
       await page.goto(`/${locale}`);
 
-      // "Chat with us" shows with the WhatsApp of the seed: the bar at its fullest.
-      await expect(
-        page.getByRole('banner').locator('a[href^="https://wa.me/"]:visible'),
-      ).toHaveCount(1);
+      // "Chat with us" shows with the channels of the seed: the bar at its fullest.
+      await expect(page.getByRole('banner').locator('.ld-btn--primary:visible')).toHaveCount(1);
       await expect(mainMenu(page, locale).getByRole('link')).toHaveCount(2);
       await expectHeaderInsideGlass(page, locale);
       const wordmark = page.getByRole('banner').getByRole('link', { name: 'Lantern Drivers' });

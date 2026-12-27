@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
+  channelButtonsOf,
   clickChat,
   clicksPreventedOf,
   leadsOf,
@@ -249,7 +250,7 @@ test.describe('the end of the page of a tour on the seed @local', () => {
     const cta = callToAction(page);
 
     await expect(cta.getByText('Tell us the date and the number of passengers.')).toBeVisible();
-    await expect(cta.getByRole('link')).toHaveText([...CHANNEL_NAMES]);
+    await expect(channelButtonsOf(cta)).toHaveText([...CHANNEL_NAMES]);
     await clickChat(page, cta.getByRole('link', { name: 'KakaoTalk' }));
 
     await expect
@@ -267,7 +268,7 @@ test.describe('the end of the page of a tour on the seed @local', () => {
     await recordClicks(page);
 
     const bar = contactBar(page);
-    await expect(bar.getByRole('link')).toHaveText([...CONTACT_BAR_NAMES_EN]);
+    await expect(channelButtonsOf(bar)).toHaveText([...CONTACT_BAR_NAMES_EN]);
     const maxScroll = await page.evaluate(
       () => document.documentElement.scrollHeight - window.innerHeight,
     );

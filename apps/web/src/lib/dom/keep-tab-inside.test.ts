@@ -35,11 +35,40 @@ describe('keepTabInside', () => {
       true,
       'last',
     ],
-    ['Tab between the two ends is left to the browser', 'middle', { key: 'Tab' }, false, 'middle'],
-    ['Tab on the first control is left to the browser', 'first', { key: 'Tab' }, false, 'first'],
+    // Safari leaves links out of Tab: left to the browser, the focus would skip the link, then leave the panel.
+    ['Tab goes to the next control, a link too', 'first', { key: 'Tab' }, true, 'middle'],
+    [
+      'Shift+Tab goes to the control before, a link too',
+      'last',
+      { key: 'Tab', shiftKey: true },
+      true,
+      'middle',
+    ],
     ['any other key is left alone', 'last', { key: 'Enter' }, false, 'last'],
   ])('AC13 %s', (_case, id, init, taken, focused) => {
     expect(press(id, init)).toEqual({ taken, focused });
+  });
+
+  it.each([
+    ['Tab', false, 'first'],
+    ['Shift+Tab', true, 'last'],
+  ])(
+    'AC13 %s brings the focus back from the text of the panel, which is no control',
+    (_case, shiftKey, focused) => {
+      panel.tabIndex = -1;
+      panel.focus();
+
+      panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true }));
+
+      expect(document.activeElement?.id).toBe(focused);
+    },
+  );
+
+  it('passes over a control that takes no focus, such as one of a closed list', () => {
+    const middle = document.getElementById('middle')!;
+    middle.focus = () => undefined;
+
+    expect(press('first', { key: 'Tab' })).toEqual({ taken: true, focused: 'last' });
   });
 
   it('leaves the key alone in a panel with nothing to focus', () => {

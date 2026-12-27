@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { clickChat } from './support/chats';
+import { appInChooser, clickChat } from './support/chats';
 import { linkExample } from './support/contact';
 import { test } from './support/fixtures';
 import { GTAG_SCRIPT, isGoogle } from './support/google';
@@ -129,13 +129,14 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
     expect(await clicksPreventedOf(page)).toEqual([false, false, false, false, false, false]);
   });
 
-  test('AC36 Chat with us of the header sends generate_lead with whatsapp and header, and WhatsApp opens', async ({
+  test('AC36 WhatsApp in the chooser that Chat with us of the header opens sends generate_lead with whatsapp and header', async ({
     page,
   }) => {
     await stubChats(page.context());
     await openWithChannels(page);
 
-    await clickChat(page, page.getByRole('banner').getByRole('link', { name: 'Chat with us' }));
+    await page.getByRole('banner').getByRole('button', { name: 'Chat with us' }).click();
+    await clickChat(page, appInChooser(page, 'WhatsApp'));
 
     await expect
       .poll(() => leadsOf(page))
@@ -145,7 +146,7 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
   test.describe('on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('AC36 Chat with us of the mobile menu sends generate_lead with whatsapp and mobile_menu, and WhatsApp opens', async ({
+    test('AC36 WhatsApp in the chooser that Chat with us of the mobile menu opens sends generate_lead with whatsapp and mobile_menu', async ({
       page,
     }) => {
       await stubChats(page.context());
@@ -154,7 +155,8 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
       const menu = page.getByRole('dialog', { name: 'Menu' });
       await expect(menu).toBeVisible();
 
-      await clickChat(page, menu.getByRole('link', { name: 'Chat with us' }));
+      await menu.getByRole('button', { name: 'Chat with us' }).click();
+      await clickChat(page, appInChooser(page, 'WhatsApp'));
 
       await expect
         .poll(() => leadsOf(page))

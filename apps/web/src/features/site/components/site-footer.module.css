@@ -121,8 +121,8 @@
 }
 
 /* Room for the floating contact button under the last row (USR-BOOK01.1 of PCAR-152), up to the width where the button
-   lies beside the row. */
-@media (max-width: 1407px) {
+   lies beside the row in every language: French has the longest word. */
+@media (max-width: 1499px) {
   :global(:root:has(.ld-chatfab)) .footer {
     padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom));
   }

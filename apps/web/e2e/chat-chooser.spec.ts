@@ -238,15 +238,20 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
             );
           await openHydrated(page, ROUTE_VI, SLOW_START);
           await open(page, opener);
-          expect(await messageOf()).toBe(
-            'Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Từ: Huế\n• Đến: Hội An\nPrivate car request: Hue → Hoi An.',
-          );
+          // The message of a page comes with the hydration of its content, after that of the footer.
+          await expect
+            .poll(messageOf)
+            .toBe(
+              'Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Từ: Huế\n• Đến: Hội An\nPrivate car request: Hue → Hoi An.',
+            );
 
           await openHydrated(page, TOUR_EN, SLOW_START);
           await open(page, opener);
-          expect(await messageOf()).toBe(
-            "Hello Lantern Drivers, I'd like to book a private car.\n• Tour: Hue City Tour – 3 Sites",
-          );
+          await expect
+            .poll(messageOf)
+            .toBe(
+              "Hello Lantern Drivers, I'd like to book a private car.\n• Tour: Hue City Tour – 3 Sites",
+            );
         });
       });
 
@@ -310,9 +315,12 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
             await submit.scrollIntoViewIfNeeded();
             await expect(fab(page), path).toBeHidden();
 
-            await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
-            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-            await expect(submit).not.toBeInViewport();
+            // At the end of the page, or at its start when the form is still on the screen at the end.
+            await submit.evaluate((button) => {
+              window.scrollTo(0, document.documentElement.scrollHeight);
+              if (button.getBoundingClientRect().bottom > 0) window.scrollTo(0, 0);
+            });
+            await expect(submit, path).not.toBeInViewport();
             await expect(fab(page), path).toBeVisible();
           }
         });
@@ -544,9 +552,11 @@ test.describe('the app chooser on the seed @local', () => {
   }
 
   test('AC12 the floating button never lies on the last rows of the footer', async ({ page }) => {
-    for (const width of [320, 390, 768, 899, 900, 1024, 1280, 1407, 1408, 1440]) {
+    // French has the longest word on the button; from 1500 px the button lies beside the row.
+    for (const width of [320, 390, 768, 899, 900, 1024, 1280, 1440, 1499, 1500, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      await openHydrated(page, '/en/contact', SLOW_START);
+      await openHydrated(page, '/fr/contact', SLOW_START);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
       const covered = await page.evaluate(() => {
