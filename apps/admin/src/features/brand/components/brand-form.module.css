@@ -81,8 +81,15 @@
   font-size: var(--fs-2xl);
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
+}
+
+/* On a phone, a name such as "Lantern Drivers" stays on one line beside the button. */
+@media (max-width: 760px) {
+  .wordmark {
+    font-size: var(--fs-xl);
+  }
 }
 
 .wordmarkAccent {

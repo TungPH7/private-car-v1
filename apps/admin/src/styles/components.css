@@ -1995,6 +1995,15 @@
   }
 
   /* The focus comes here by script when a save fails: show it whatever the input device. */
+  /* On a phone, each link is a target of 44px (NFR17 of PCAR-152). */
+  @media (max-width: 760px) {
+    .alert-summary__list a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
   .alert-summary:focus {
     outline: 2px solid var(--bad);
     outline-offset: 2px;
