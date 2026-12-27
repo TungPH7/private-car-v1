@@ -24,8 +24,8 @@ import com.tungph7.learnpostgres.feature.site.repository.SiteSettingsRepository;
 @Service
 public class SiteSettingsService {
 
-  /** Thứ tự kênh của API Contract. */
-  private static final List<String> CHANNEL_ORDER =
+  /** 7 kênh, theo thứ tự của API Contract. */
+  static final List<String> CHANNEL_ORDER =
       List.of("whatsapp", "zalo", "messenger", "kakaotalk", "line", "wechat", "phone");
 
   private static final DateTimeFormatter TIME_OF_DAY = DateTimeFormatter.ofPattern("HH:mm");

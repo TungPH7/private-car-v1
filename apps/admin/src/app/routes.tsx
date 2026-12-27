@@ -194,6 +194,15 @@ export const routes: RouteObject[] = [
                           return { Component: BrandRoute };
                         },
                       },
+                      {
+                        path: paths.contactChannels.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { ContactChannelsRoute } =
+                            await import('@/app/routes/settings/contact-channels-route');
+                          return { Component: ContactChannelsRoute };
+                        },
+                      },
                     ],
                   },
                   {

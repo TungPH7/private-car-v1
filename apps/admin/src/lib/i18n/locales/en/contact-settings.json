@@ -1,0 +1,109 @@
+{
+  "title": "Contact channels",
+  "description": "The numbers and IDs of the chat apps that the contact buttons, the Contact page and the footer of the web use. Turn a channel off and the web hides it everywhere.",
+  "loading": "Loading the contact channels",
+  "errors": {
+    "loadFailed": "The contact channels did not load. Check your connection, then try again.",
+    "retry": "Try again"
+  },
+  "channels": {
+    "title": "Chat apps and phone",
+    "description": "Press \"Try it\" to check a channel before you save.",
+    "names": {
+      "whatsapp": "WhatsApp",
+      "zalo": "Zalo",
+      "messenger": "Messenger",
+      "kakaotalk": "KakaoTalk",
+      "line": "LINE",
+      "wechat": "WeChat",
+      "phone": "Phone call"
+    },
+    "hints": {
+      "whatsapp": "The number with its country code, such as 84 then the number without its first 0.",
+      "zalo": "The phone number registered with Zalo, with its country code.",
+      "messenger": "The username of the Facebook page.",
+      "kakaotalk": "The ID of the KakaoTalk Channel: the part after pf.kakao.com/, which often starts with _.",
+      "line": "The LINE ID, without @.",
+      "wechat": "The WeChat ID. Its QR code is in the card below.",
+      "phone": "The number with its country code, such as 84 then the number without its first 0."
+    },
+    "off": {
+      "whatsapp": "Off: the web hides the WhatsApp button.",
+      "zalo": "Off: the web hides the Zalo button.",
+      "messenger": "Off: the web hides the Messenger button.",
+      "kakaotalk": "Off: the web hides the KakaoTalk button.",
+      "line": "Off: the web hides the LINE button.",
+      "wechat": "Off: the web hides the WeChat button.",
+      "phone": "Off: the web hides the call button."
+    },
+    "withPrefix": "{{name}}, {{prefix}}",
+    "enable": "Turn on {{name}}",
+    "try": "Try it",
+    "tryName": "Try it: {{name}} (opens a new tab)"
+  },
+  "qr": {
+    "title": "WeChat QR code",
+    "description": "WeChat opens no message written in advance from a link, so the web shows this code for guests to scan.",
+    "label": "Image of the QR code",
+    "purpose": "The web shows the whole image, uncut.",
+    "empty": "No QR code yet",
+    "hint": "JPEG or PNG, up to {{mb, number}} MB. In WeChat: Me → My QR Code → Save Image.",
+    "remove": "Remove"
+  },
+  "message": {
+    "title": "Opening message",
+    "description": "Already typed when a guest opens WhatsApp, Messenger or LINE. Route and tour pages add the name of the route or the tour after it.",
+    "tabs": "Message by language",
+    "tabStatus": {
+      "complete": "Has a message",
+      "incomplete": "No message yet"
+    },
+    "label": "Message",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Too long",
+    "counterOver": "The message has more than {{max, number}} characters.",
+    "hint": "Type {brand} to insert the brand name.",
+    "preview": "Guests see this in WhatsApp:"
+  },
+  "address": {
+    "title": "Address and hours",
+    "description": "Shown on the Contact page.",
+    "address": "Address",
+    "map": "Place on the map",
+    "mapHint": "Paste an embed link, or the whole \"Embed a map\" code of Google Maps; the web keeps only the link.",
+    "hours": "Hours we reply to messages, every day",
+    "from": "From",
+    "to": "To",
+    "noTime": "Not shown",
+    "hoursHint": "Vietnam time (GMT+7). The web writes it in the language of the guest."
+  },
+  "suggested": {
+    "title": "First app suggested",
+    "note": "This order is fixed in the MVP. When an app is off, the next one comes first."
+  },
+  "summary": {
+    "message": "{{language}}, Message: {{message}}",
+    "hours": "Reply hours, {{end}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "numberRequired": "A channel that is on needs a number.",
+    "idRequired": "A channel that is on needs an ID.",
+    "number": "Type only the country code then the number, 7 to 15 digits.",
+    "id": "An ID has only letters, digits, dots, underscores and hyphens.",
+    "offWrong": "This channel is off but its value is wrong. Turn it on to fix or clear the value, then turn it off again.",
+    "messageRequired": "Enter the message.",
+    "messageTooLong": "A message has at most {{max, number}} characters.",
+    "addressTooLong": "An address has at most {{max, number}} characters.",
+    "map": "Paste an embed link of Google Maps (https://www.google.com/maps/embed…) or its \"Embed a map\" code.",
+    "hoursIncomplete": "Choose both hours, or leave both empty.",
+    "hoursOrder": "The end must be after the start.",
+    "image": "Choose another image, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page, then try again."
+  },
+  "saveErrors": {
+    "failed": "Not saved. Check your connection, then press Save again.",
+    "forbidden": "This account has no right to edit the contact channels.",
+    "conflict": "This content was changed somewhere else. Reload the page, then make your changes again."
+  }
+}

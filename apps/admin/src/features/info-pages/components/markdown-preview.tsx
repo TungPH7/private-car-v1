@@ -5,12 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { type ContentLocale, isContentLocale } from '@/config/content-locales';
 import { useWebUrl } from '@/config/use-runtime-config';
 import { useBrandName } from '@/features/site-settings/api/get-site-settings';
+import { fillBrand } from '@/features/site-settings/model/fill-brand';
 
 import { type MarkdownBlock, type MarkdownSpan, readMarkdown } from '../model/parse-markdown';
 import styles from './markdown-preview.module.css';
 
-/** What the admin types where the name of the brand goes, as the web fills it (fill-brand.ts of the web). */
-const BRAND_PLACEHOLDER = '{brand}';
 /** The first part of a path of the web: its language, unless it has none. */
 const FIRST_SEGMENT = /^\/([^/?#]*)/;
 
@@ -33,7 +32,7 @@ function hrefOf(target: string, { locale, webUrl }: PreviewContext): string | un
 }
 
 function drawSpans(spans: readonly MarkdownSpan[], context: PreviewContext): ReactNode {
-  const fill = (text: string) => text.replaceAll(BRAND_PLACEHOLDER, () => context.brand);
+  const fill = (text: string) => fillBrand(text, context.brand);
   return spans.map((span, index) => {
     switch (span.type) {
       case 'text':

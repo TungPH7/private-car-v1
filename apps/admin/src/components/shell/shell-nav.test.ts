@@ -86,7 +86,7 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items[1]).toMatchObject({ labelKey: 'nav.exchangeRate', icon: 'banknote' });
   });
 
-  it('AC26 adds Brand to the Settings group, for an account that manages the settings of the site', () => {
+  it('AC22, AC26 end the Settings group with Brand, then Contact channels, for an account that manages the settings of the site', () => {
     const groups = visibleNavGroups(
       (module) => module === 'exchange-rate' || module === 'site-settings',
     );
@@ -96,6 +96,7 @@ describe('the navigation of the sidebar', () => {
       ['/settings/holiday-theme', 'nav.holidayTheme', 'sparkles'],
       ['/settings/exchange-rate', 'nav.exchangeRate', 'banknote'],
       ['/settings/brand', 'nav.brand', 'palette'],
+      ['/settings/contact-channels', 'nav.contactChannels', 'messageCircle'],
     ]);
   });
 

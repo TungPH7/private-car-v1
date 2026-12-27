@@ -1,0 +1,35 @@
+/* The form of the contact channels (ADM-SET03). The cards, the fields, the image, the alerts and the save bar are those
+   of components.css; this module lays the form out. */
+
+/* The summary is outside a card, right over the page: on a solid ground, as .save-bar, its red keeps 4.5:1 there too. */
+.summary {
+  margin-bottom: var(--gap);
+  border-radius: var(--r-sm);
+  background: var(--glass-solid);
+}
+
+/* From 1180px the address and the first apps are beside the channels; below, under them. */
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+}
+
+.column {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
