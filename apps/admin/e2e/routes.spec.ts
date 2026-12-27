@@ -97,5 +97,6 @@ test('AC10 leaves only the pages that exist in the sidebar', async ({ page, base
     'Trang thông tin',
     'Theme dịp lễ',
     'Tỷ giá',
+    'Thương hiệu',
   ]);
 });

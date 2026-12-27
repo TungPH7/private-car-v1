@@ -86,6 +86,19 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items[1]).toMatchObject({ labelKey: 'nav.exchangeRate', icon: 'banknote' });
   });
 
+  it('AC26 adds Brand to the Settings group, for an account that manages the settings of the site', () => {
+    const groups = visibleNavGroups(
+      (module) => module === 'exchange-rate' || module === 'site-settings',
+    );
+
+    expect(groups.map((group) => group.id)).toEqual(['settings']);
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/settings/holiday-theme', 'nav.holidayTheme', 'sparkles'],
+      ['/settings/exchange-rate', 'nav.exchangeRate', 'banknote'],
+      ['/settings/brand', 'nav.brand', 'palette'],
+    ]);
+  });
+
   it('hides a group, label included, until it has a first item the account may open (AC10)', () => {
     expect(
       visibleNavGroups(EVERY_MODULE, [

@@ -1,5 +1,6 @@
 import 'i18next';
 
+import type brand from './locales/en/brand.json';
 import type common from './locales/en/common.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
 import type hourlyPackages from './locales/en/hourly-packages.json';
@@ -16,6 +17,7 @@ declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';
     resources: {
+      brand: typeof brand;
       common: typeof common;
       'exchange-rate': typeof exchangeRate;
       'hourly-packages': typeof hourlyPackages;

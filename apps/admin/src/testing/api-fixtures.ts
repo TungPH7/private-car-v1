@@ -698,3 +698,36 @@ export function savedInfoPage(
     version: body.version + 1,
   };
 }
+
+/** `GET /v1/users/me` of an ADMIN who manages the brand: site-settings:manage, as V25 of the api grants it. */
+export const BRAND_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'site-settings:manage',
+        module: 'site-settings',
+        method: 'PUT',
+        path: '/api/v1/admin/brand',
+      },
+    ],
+  },
+};
+
+/** `GET /api/v1/admin/brand` (API Contract "Thương hiệu của admin" of the plan of PCAR-152). */
+export const BRAND = {
+  brandName: 'Lantern Drivers',
+  email: 'hello@lanterndrivers.test',
+  version: 4,
+  savedAt: '2026-12-24T03:42:00Z',
+};
+
+/** `PUT /api/v1/admin/brand` on success: the name and the email sent, and the next version. */
+export function savedBrand(
+  body: { brandName: string; email: string | null; version: number },
+  savedAt = '2026-12-27T03:42:00Z',
+) {
+  return { brandName: body.brandName, email: body.email, version: body.version + 1, savedAt };
+}
