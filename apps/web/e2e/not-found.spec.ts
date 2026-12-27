@@ -39,7 +39,7 @@ async function expectNotFoundPage(
 }
 
 test.describe('AC5 the 404 page of Lantern Drivers', () => {
-  for (const path of ['/en/khong-co', '/en/products', '/en/login', '/en/about']) {
+  for (const path of ['/en/khong-co', '/en/products', '/en/login', '/en/account']) {
     test(`AC5 answers ${path} with 404, noindex, and no canonical or hreflang in the response`, async ({
       request,
     }) => {

@@ -1,18 +1,19 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 
-import { policyMetadata, PolicyRoute, type PolicyRouteProps } from '../policy-route';
+import { infoPageMetadata, type InfoPageRouteProps } from '../../info-page-route';
+import { PolicyRoute } from '../policy-route';
 
 // The page blocks with its layout, which reads the env at request time (ADR-0002): no instant-navigation validation.
 export const instant = false;
 
 export function generateMetadata(
-  props: PolicyRouteProps,
+  props: InfoPageRouteProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return policyMetadata('terms', props, parent);
+  return infoPageMetadata('terms', props, parent);
 }
 
 /** The Terms, `/{locale}/terms` (USR-INFO05 of docs/specs/PCAR-152/design.md). */
-export default function TermsPage({ params }: PolicyRouteProps) {
+export default function TermsPage({ params }: InfoPageRouteProps) {
   return <PolicyRoute page="terms" params={params} />;
 }

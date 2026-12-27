@@ -117,12 +117,18 @@
   "InfoPages": {
     "breadcrumb": "Vị trí trang",
     "name": {
+      "about": "Giới thiệu",
+      "how-booking-works": "Cách đặt xe",
+      "faq": "Câu hỏi thường gặp",
       "cancellation-policy": "Chính sách hủy",
       "privacy-policy": "Chính sách quyền riêng tư",
       "terms": "Điều khoản",
       "contact": "Liên hệ"
     },
     "metaTitle": {
+      "about": "Tài xế địa phương ở miền Trung Việt Nam",
+      "how-booking-works": "Cách đặt xe riêng có tài xế ở miền Trung",
+      "faq": "Hỏi đáp đặt xe riêng, giá và đón sân bay",
       "cancellation-policy": "Chính sách hủy chuyến xe riêng có tài xế",
       "privacy-policy": "Chính sách quyền riêng tư của trang web",
       "terms": "Điều khoản đặt xe riêng có tài xế"
@@ -134,6 +140,56 @@
       "question": "Có câu hỏi về chính sách này?",
       "questionTerms": "Có câu hỏi về điều khoản này?",
       "contact": "Liên hệ"
+    },
+    "about": {
+      "photoAlt": "Tài xế của chúng tôi bên xe",
+      "strength": {
+        "cars": {
+          "title": "Xe 4 và 7 chỗ",
+          "text": "Cho cặp đôi, gia đình và nhóm nhỏ"
+        },
+        "price": {
+          "title": "Giá theo xe",
+          "text": "Chốt trước khi đi, không tính theo người"
+        },
+        "chat": {
+          "title": "Đặt qua chat",
+          "text": "Trên app bạn đang dùng"
+        },
+        "arrivals": {
+          "title": "Đón ở sảnh đến",
+          "text": "Tài xế cầm bảng ghi tên bạn"
+        }
+      },
+      "driveTitle": "Chúng tôi chạy đâu",
+      "driveText": "Đón sân bay, đường giữa các thành phố và tour trong ngày ở năm tỉnh.",
+      "place": {
+        "daNang": "Đà Nẵng",
+        "hoiAn": "Hội An",
+        "hue": "Huế",
+        "quangTri": "Quảng Trị",
+        "quangBinh": "Quảng Bình"
+      },
+      "ctaTitle": "Lên kế hoạch chuyến đi cùng chúng tôi",
+      "ctaText": "Cho chúng tôi biết ngày, nơi đón và số khách."
+    },
+    "how": {
+      "ctaTitle": "Bắt đầu bằng một tin nhắn",
+      "ctaText": "Chọn app bạn dùng. Chúng tôi trả lời giá cho cả xe."
+    },
+    "faq": {
+      "metaDescription": "Trả lời câu hỏi về thuê xe riêng có tài xế ở miền Trung: cách đặt, giá theo xe gồm gì, đón sân bay, đổi và hủy chuyến. Còn thắc mắc? Nhắn cho chúng tôi.",
+      "title": "Hỏi đáp đặt xe riêng",
+      "lead": "Trả lời ngắn về đặt xe riêng có tài xế ở miền Trung: giá, đón sân bay và ngày đi.",
+      "groups": "Các nhóm câu hỏi",
+      "group": {
+        "booking": "Đặt xe",
+        "prices": "Giá và thanh toán",
+        "airport": "Đón sân bay",
+        "changes": "Hủy và thay đổi"
+      },
+      "askTitle": "Còn câu hỏi?",
+      "askText": "Hỏi chúng tôi trên app bạn dùng. Người thật trả lời, không phải bot."
     }
   },
   "RouteContents": {

@@ -54,6 +54,8 @@ const LOCALES = ['en', 'vi', 'ko', 'zh', 'ja', 'fr'] as const;
 type Locale = (typeof LOCALES)[number];
 const POLICIES = ['cancellation-policy', 'privacy-policy', 'terms'] as const;
 type Policy = (typeof POLICIES)[number];
+/** The links of the column "Help", in its order; Contact comes with its own Story of the Epic. */
+const HELP_PAGES = ['about', 'how-booking-works', 'faq', 'cancellation-policy'] as const;
 
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -129,10 +131,17 @@ const SEO = {
 /** The strings of the footer and of the page in `design.md`, word for word. */
 const COPY: Record<
   Locale,
-  { help: string; names: Record<Policy, string>; contents: string; homeName: string }
+  {
+    help: string;
+    guides: readonly [about: string, howBookingWorks: string, faq: string];
+    names: Record<Policy, string>;
+    contents: string;
+    homeName: string;
+  }
 > = {
   en: {
     help: 'Help',
+    guides: ['About us', 'How booking works', 'FAQ'],
     names: {
       'cancellation-policy': 'Cancellation policy',
       'privacy-policy': 'Privacy policy',
@@ -143,6 +152,7 @@ const COPY: Record<
   },
   vi: {
     help: 'Trợ giúp',
+    guides: ['Giới thiệu', 'Cách đặt xe', 'Câu hỏi thường gặp'],
     names: {
       'cancellation-policy': 'Chính sách hủy',
       'privacy-policy': 'Chính sách quyền riêng tư',
@@ -153,6 +163,7 @@ const COPY: Record<
   },
   ko: {
     help: '도움말',
+    guides: ['회사 소개', '예약 방법', '자주 묻는 질문'],
     names: {
       'cancellation-policy': '취소 정책',
       'privacy-policy': '개인정보 처리방침',
@@ -163,12 +174,14 @@ const COPY: Record<
   },
   zh: {
     help: '帮助',
+    guides: ['关于我们', '预订流程', '常见问题'],
     names: { 'cancellation-policy': '取消政策', 'privacy-policy': '隐私政策', terms: '服务条款' },
     contents: '本页内容',
     homeName: '首页',
   },
   ja: {
     help: 'ヘルプ',
+    guides: ['私たちについて', '予約の流れ', 'よくある質問'],
     names: {
       'cancellation-policy': 'キャンセルポリシー',
       'privacy-policy': 'プライバシーポリシー',
@@ -179,6 +192,7 @@ const COPY: Record<
   },
   fr: {
     help: 'Aide',
+    guides: ['À propos', 'Comment réserver', 'FAQ'],
     names: {
       'cancellation-policy': 'Politique d’annulation',
       'privacy-policy': 'Politique de confidentialité',
@@ -330,22 +344,27 @@ test.describe('the pages of the policies on the api the web reads', () => {
       page,
       request,
     }) => {
-      const { help, names } = COPY[locale];
+      const { help, guides, names } = COPY[locale];
       await page.goto(`/${locale}`);
       const footer = page.getByRole('contentinfo');
 
       const links = footer.getByRole('navigation', { name: help, exact: true }).getByRole('link');
-      await expect(links).toHaveText([names['cancellation-policy'], CONTACT_NAMES[locale]]);
-      await expect(links.first()).toHaveAttribute('href', `/${locale}/cancellation-policy`);
-      await expect(links.last()).toHaveAttribute('href', `/${locale}/contact`);
+      await expect(links).toHaveText([
+        ...guides,
+        names['cancellation-policy'],
+        CONTACT_NAMES[locale],
+      ]);
+      for (const [index, page] of [...HELP_PAGES, 'contact'].entries()) {
+        await expect(links.nth(index)).toHaveAttribute('href', `/${locale}/${page}`);
+      }
       for (const policy of ['privacy-policy', 'terms'] as const) {
         await expect(
           footer.getByRole('link', { name: names[policy], exact: true }),
         ).toHaveAttribute('href', `/${locale}/${policy}`);
       }
-      for (const path of [...POLICIES, 'contact']) {
-        const response = await request.get(`/${locale}/${path}`, { maxRedirects: 0 });
-        expect(response.status(), path).toBe(200);
+      for (const linked of [...HELP_PAGES, 'contact', 'privacy-policy', 'terms']) {
+        const response = await request.get(`/${locale}/${linked}`, { maxRedirects: 0 });
+        expect(response.status(), linked).toBe(200);
       }
     });
 

@@ -117,12 +117,18 @@
   "InfoPages": {
     "breadcrumb": "Fil d’Ariane",
     "name": {
+      "about": "À propos",
+      "how-booking-works": "Comment réserver",
+      "faq": "FAQ",
       "cancellation-policy": "Politique d’annulation",
       "privacy-policy": "Politique de confidentialité",
       "terms": "Conditions de service",
       "contact": "Nous contacter"
     },
     "metaTitle": {
+      "about": "Nos chauffeurs locaux au centre du Vietnam",
+      "how-booking-works": "Réserver un chauffeur au centre du Vietnam",
+      "faq": "FAQ chauffeur privé : réservation et prix",
       "cancellation-policy": "Politique d’annulation : voiture privée",
       "privacy-policy": "Politique de confidentialité du site web",
       "terms": "Conditions de service : voiture privée"
@@ -134,6 +140,56 @@
       "question": "Une question sur cette politique ?",
       "questionTerms": "Une question sur ces conditions ?",
       "contact": "Nous contacter"
+    },
+    "about": {
+      "photoAlt": "Nos chauffeurs à côté de leurs voitures",
+      "strength": {
+        "cars": {
+          "title": "Voitures 4 et 7 places",
+          "text": "Pour les couples, les familles et les petits groupes"
+        },
+        "price": {
+          "title": "Prix par voiture",
+          "text": "Fixé avant le départ, pas par personne"
+        },
+        "chat": {
+          "title": "Réservation par chat",
+          "text": "Sur l’appli que vous utilisez déjà"
+        },
+        "arrivals": {
+          "title": "Accueil aux arrivées",
+          "text": "Votre chauffeur tient un panneau à votre nom"
+        }
+      },
+      "driveTitle": "Où nous roulons",
+      "driveText": "Transferts d’aéroport, trajets de ville en ville et excursions d’une journée dans cinq provinces.",
+      "place": {
+        "daNang": "Da Nang",
+        "hoiAn": "Hoi An",
+        "hue": "Hué",
+        "quangTri": "Quang Tri",
+        "quangBinh": "Quang Binh"
+      },
+      "ctaTitle": "Préparez votre voyage avec nous",
+      "ctaText": "Indiquez-nous la date, le lieu de prise en charge et le nombre de passagers."
+    },
+    "how": {
+      "ctaTitle": "Commencez par un message",
+      "ctaText": "Choisissez l’appli que vous utilisez. Nous vous répondons avec un prix pour la voiture."
+    },
+    "faq": {
+      "metaDescription": "Réponses sur la location d’une voiture avec chauffeur au centre du Vietnam : réservation, prix par voiture, accueil à l’aéroport, changements. Écrivez-nous.",
+      "title": "Chauffeur privé : questions et réponses",
+      "lead": "Des réponses courtes sur la réservation d’un chauffeur privé au centre du Vietnam : prix, accueil à l’aéroport et jour du trajet.",
+      "groups": "Groupes de questions",
+      "group": {
+        "booking": "Réservation",
+        "prices": "Prix et paiement",
+        "airport": "Accueil à l’aéroport",
+        "changes": "Annulation et modifications"
+      },
+      "askTitle": "Une autre question ?",
+      "askText": "Posez-la sur l’appli que vous utilisez. Une personne vous répond, pas un robot."
     }
   },
   "RouteContents": {

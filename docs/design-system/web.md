@@ -686,7 +686,7 @@ Tấm nội dung đè lên mép dưới ảnh bìa trang tour, component `Detail
 
 Băng `--blue` bo `--radius-xl`, chữ `--on-blue`, đệm `--space-6` (`--space-8` từ 600px); từ 900px chữ bên trái, nút bên phải. `ld-cta__title` (H2, kiểu h2-sm), `ld-cta__text` (body), rồi `ld-chat`. `ld-cta__deco` là SVG `aria-hidden` ở nửa phải, sau chữ: `ld-cta__path` là nét đứt cong (2px, 6 cách 8, `--on-blue` 35%), `ld-cta__car` là xe màu `--on-blue`.
 
-Component `CtaBand` (`apps/web/src/features/routes/components/cta-band.tsx`) có prop tùy chọn `narrowActions`, chỉ trang tuyến dùng (USR-ROUT02.19 của PCAR-140): từ 900px nhóm nút rộng tối đa 420px và căn phải, tiêu đề `text-wrap: balance`. Không có prop đó thì băng như trên.
+Component `CtaBand` (`apps/web/src/features/routes/components/cta-band.tsx`) có prop tùy chọn `narrowActions`, trang tuyến (USR-ROUT02.19 của PCAR-140), Giới thiệu và Cách đặt xe (USR-INFO01.8, USR-INFO03.5 của PCAR-152) dùng: từ 900px nhóm nút rộng tối đa 420px và căn phải, tiêu đề `text-wrap: balance`. Không có prop đó thì băng như trên.
 
 ### Frame of the route page: `RouteSection`
 
@@ -817,7 +817,7 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
 
 ## Information pages: `info.css`
 
-Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Trang Liên hệ (USR-INFO02, PCAR-159) dùng `ld-breadcrumb`, `ld-channels`, `ld-qr`, `ld-copyid`, `ld-map` và `ld-cta`; layout của nó import `routes.css` rồi `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
+Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Giới thiệu và Cách đặt xe (USR-INFO01, 03, PCAR-158) dùng `ld-trust-strip`, `ld-prose`, `ld-steps` và `ld-cta`, nên layout của nhóm `src/app/[locale]/(guides)` import `routes.css` rồi `info.css`; FAQ (USR-INFO04, PCAR-158) dùng `ld-faq` và layout của `src/app/[locale]/faq` chỉ import `info.css`. Trang Liên hệ (USR-INFO02, PCAR-159) dùng `ld-breadcrumb`, `ld-channels`, `ld-qr`, `ld-copyid`, `ld-map` và `ld-cta`; layout của nó import `routes.css` rồi `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
 
 Phần của từng Story, không có ở đây: cột chữ và khoảng cách giữa các khối của trang (CSS module của trang), cột "Help" của footer, hai mã script và chuỗi cố định của từng khối. Không khối nào cuộn ngang hay cắt chữ (AC27): tên, số hay ID dài thì xuống dòng.
 
@@ -828,6 +828,10 @@ Phần của từng Story, không có ở đây: cột chữ và khoảng cách 
 ```tsx
 <Breadcrumb label={t('breadcrumb')} parents={[{ name: t('home'), href: '/' }]} current={t('about')} />
 ```
+
+### Page intro: `PageIntro`
+
+`src/features/info-pages/components/page-intro.tsx` (USR-INFO01.1–.3, USR-INFO03.1–.2, USR-INFO04.1): breadcrumb, một H1 (`display-sm`, từ 900px `display`) và câu dẫn `lead` `--ink-muted` của Giới thiệu, Cách đặt xe và FAQ. `textLang` đặt `lang` cho H1 và câu dẫn khi chữ của admin không ở ngôn ngữ của trang.
 
 ### Markdown: `Markdown`, `ld-prose`
 
