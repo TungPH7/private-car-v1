@@ -1,8 +1,10 @@
 /* The fields of the dialog of a question (ADM-INFO03.5). The dialog, the fields, the tabs, the switch and the alert are
    those of components.css; this module lays them out. Colours and sizes come from tokens.css. */
 
+/* minmax(0, 1fr): the six tabs scroll on a narrow phone instead of widening the dialog. */
 .fields {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
