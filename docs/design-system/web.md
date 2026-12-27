@@ -418,15 +418,23 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 </ul>
 ```
 
-Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`. `ContactLink` nhận thêm `className`, `ariaLabel` và nội dung riêng, để nút "Chat with us" của header và menu mobile cũng mở kênh qua nó (PCAR-20): một chỗ duy nhất mở kênh, nơi sự kiện liên hệ được gắn sau này.
+Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`. `ContactLink` nhận thêm `className`, `ariaLabel` và nội dung riêng, để hàng app của `ld-chooser` cũng mở kênh qua nó: một chỗ duy nhất mở kênh và gửi `generate_lead`.
 
-Từ PCAR-159 link mang tin nhắn mở đầu (WhatsApp, Messenger, LINE) mà trang đưa cho `buildContactLinks()` qua `message`, dựng ở server bằng `src/lib/chat/opening-message.ts`. Hai kênh khác các kênh còn lại: LINE trên máy tính đổi link lúc bấm sang trang tài khoản có mã QR, vì LINE trên máy tính không nhận tin từ link; WeChat không có link mở chat, nên nút của nó là link thường tới trang Liên hệ, cùng tab, và không gửi `generate_lead`. Thứ tự: footer, dải kêu gọi và "Book by chat" theo `contactChannelOrder`; thanh liên hệ theo ngôn ngữ trang, `channelOrderOf(locale)`.
+Từ PCAR-159 link mang tin nhắn mở đầu (WhatsApp, Messenger, LINE) mà trang đưa cho `buildContactLinks()` qua `message`, dựng ở server bằng `src/lib/chat/opening-message.ts`. Hai kênh khác các kênh còn lại: LINE trên máy tính đổi link lúc bấm sang trang tài khoản có mã QR, vì LINE trên máy tính không nhận tin từ link; WeChat không có link mở chat, nên từ PCAR-160 nút của nó là `ChatOpener`, mở `ld-chooser` ngay mục WeChat và gửi `generate_lead` một lần. Thứ tự: footer, dải kêu gọi và "Book by chat" theo `contactChannelOrder`; thanh liên hệ theo ngôn ngữ trang, `channelOrderOf(locale)`.
+
+### Chat opener
+
+`ChatOpener` (`apps/web/src/features/site/components/chat-opener.tsx`, PCAR-160) là mọi nút mở `ld-chooser`: "Chat with us" của header và menu mobile, và nút WeChat ở mọi chỗ. HTML của server là link tới trang Liên hệ, nên nút dùng được khi chưa hydrate hay không có JS (NFR16); hydrate xong là `button` có `aria-haspopup="dialog"`. `location` là `lead_location` của app khách chọn trong bảng.
 
 ### Floating contact button: `ld-chatfab`
 
-Nút nổi của mọi trang (USR-BOOK01.1 của PCAR-152; PCAR-155 dựng class, Story 6 của plan gắn vào layout). Nền `--blue`, chữ `--on-blue`, cách mép 16px và cộng `env(safe-area-inset-bottom)`. Dưới 900px là nút tròn `--control-lg`, `ld-chatfab__label` chỉ trình đọc màn hình đọc; từ 900px là viên có chữ, cách mép 24px. `z-index` 20, trên `ld-contactbar`.
+Nút nổi của mọi trang (USR-BOOK01.1 của PCAR-152; PCAR-155 dựng class). Nền `--blue`, chữ `--on-blue`, cách mép 16px và cộng `env(safe-area-inset-bottom)`. Dưới 900px là nút tròn `--control-lg`, `ld-chatfab__label` chỉ trình đọc màn hình đọc; từ 900px là viên có chữ, cách mép 24px. `z-index` 20, trên `ld-contactbar`.
 
-Phần của Story đó: ẩn nút ở trang có `ld-contactbar` dưới 900px, và chừa 80px dưới footer để nút không che dòng cuối.
+Component `ChatFab` (`apps/web/src/features/chat-chooser/components/chat-fab.tsx`, PCAR-160) nằm ở layout, sau footer, khi có ít nhất một kênh; cũng là link tới trang Liên hệ cho tới khi hydrate.
+
+- Ẩn dưới 900px ở trang có `ld-contactbar`.
+- Ẩn khi nút gửi của form WhatsApp đang trên màn hình: form gắn `ref={hideChatFabInView}` (`src/lib/chat/hide-chat-fab.ts`) vào nút gửi, hàm đó bật `data-whatsapp-form-in-view` trên `<html>`. Form mới phải gắn cùng ref. Đang mở bảng thì nút vẫn ở lại để đóng.
+- Dưới 1500px footer chừa `--space-20` để nút không che dòng cuối; từ đó nút nằm cạnh dòng ở mọi ngôn ngữ. `:root` có `scroll-padding-bottom` để phần tử đang focus không nằm sau nút.
 
 ```html
 <a class="ld-chatfab" href="/contact"><svg aria-hidden="true">…</svg><span class="ld-chatfab__label">Chat</span></a>
@@ -440,7 +448,12 @@ Bảng chọn app (USR-BOOK01.2–.8). Dưới 900px là sheet từ đáy, cao t
 - `ld-chooser__list`: mỗi app một `ld-chooser__row`, `a` hay `button`, cao tối thiểu `--chooser-row`, chấm `--chooser-dot`; `ld-chooser__row--suggested` cao tối thiểu 64px, nền `--blue-tint`, chấm `--tap-min`. Trong hàng: `ld-chat__dot`, `ld-chooser__text` (`ld-chooser__name`, `ld-chooser__id`), icon `ld-chooser__end`.
 - WeChat là `button` có `aria-expanded`; mở ra thì `ld-chooser__wechat` nối liền dưới hàng: `ld-qr` và `ld-chooser__side` (`ld-chooser__hint`, `ld-copyid`, `ld-chooser__scan`). Dưới 360px phần chữ xuống dưới mã.
 
-Đóng mở, focus và `Esc` là phần của Story.
+Component `ChatSheet` (`apps/web/src/features/chat-chooser/components/chat-sheet.tsx`, logic ở `use-chat-sheet.ts`, PCAR-160) nằm trong chunk riêng, tải khi trang đã `load` và rảnh, hay lúc bấm; tải không được thì sang trang Liên hệ. Thứ tự app theo ngôn ngữ, `channelOrderOf(locale)`, app đầu là app gợi ý.
+
+- Mở qua `openChooser()` của `src/lib/chat/chooser.ts`. Trang có tin riêng (tuyến, tour) đặt `PageChatMessage` để link trong bảng mang tin đó.
+- Mở thì focus vào nút đóng, hay vào hàng WeChat khi nút WeChat mở. `Esc`, nút đóng và bấm ra ngoài đều đóng và trả focus về nút đã mở.
+- Dưới 900px bảng là modal: phần sau `inert` và không cuộn, Tab quay vòng (`src/lib/dom/keep-tab-inside.ts`, tự chuyển focus từng bước vì Tab của Safari bỏ qua link).
+- Ảnh QR chỉ tải khi mục WeChat mở. Server dựng `src` và `srcSet` (`model/chooser-qr.ts`), để chunk không mang `next/image`.
 
 ```html
 <div class="ld-chooser__scrim"></div>
@@ -464,11 +477,11 @@ Bảng chọn app (USR-BOOK01.2–.8). Dưới 900px là sheet từ đáy, cao t
 
 `ld-qr` là ô trắng (`--on-blue`) ở cả hai chế độ, rộng `--qr-w`, đệm 6px, viền `--line`: mã phải nằm trên nền trắng để quét được. Ảnh giữ tỉ lệ của nó và không bị cắt, vì ảnh lưu từ WeChat cao hơn rộng; ô trống giữ sẵn một ô vuông. `ld-copyid` là ID 15/22 700 và nút "Copy" (`ld-btn ld-btn--secondary ld-btn--sm`), ID dài thì xuống dòng.
 
-Component `CopyId` (`apps/web/src/features/contact/components/copy-id.tsx`, PCAR-159): chép ID vào clipboard, đổi chữ nút thành "Copied" một lúc, báo qua `role="status"` và gửi `generate_lead` của WeChat; clipboard bị chặn thì báo khách tự chép. Chữ do trang server đưa vào. Chưa có JS thì nút giữ chỗ mà không hiện.
+Component `CopyId` (`apps/web/src/features/contact/components/copy-id.tsx`, PCAR-159): chép ID vào clipboard, đổi chữ nút thành "Copied" một lúc, báo qua `role="status"` và gửi `generate_lead` của WeChat khi có `location` (trong `ld-chooser` thì không, vì mở mục WeChat đã gửi); clipboard bị chặn thì báo khách tự chép. Chữ do trang server đưa vào. Chưa có JS thì nút giữ chỗ mà không hiện.
 
 ### Header
 
-`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: nút sáng/tối `ThemeToggle` (chỉ từ 900px, PCAR-21), bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), chỉ có khi WhatsApp có giá trị (`findChatWithUsLink` của `features/site/model/site.ts`). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Dưới 900px nút "Open menu" của menu mobile đứng cuối nhóm bên phải (mục Mobile menu).
+`apps/web/src/features/site/components/site-header.tsx` và `site-header.module.css` (USR-HOME01.1, .2, .5, .6; PCAR-20), `ld-header` của thiết kế: viên thuốc `ld-glass` cao `--header-h`, bo `--radius-full`, đệm 0 `--space-2` 0 `--space-6`, các phần cách nhau `--space-6` (`--space-4` ở 900–1199px). Nằm trong luồng ở đầu trang, không dính khi cuộn; cách trên `--space-4`, hai mép theo cột `--content-max` của chữ hero, và cách hai bên ít nhất `--space-4`. Chứa `Wordmark`, rồi nhóm bên phải: nút sáng/tối `ThemeToggle` (chỉ từ 900px, PCAR-21), bộ chọn ngôn ngữ và nút "Chat with us" (`ld-btn ld-btn--primary ld-btn--sm`, icon bong bóng chat, chuỗi `Header.chat`), mở `ld-chooser`, chỉ có khi có ít nhất một kênh (`hasChat`, PCAR-160). Dưới 900px: cách trên và hai bên `--space-2`, đệm trái `--space-4`, khe `--space-1`, wordmark `--text-wordmark-sm`, nút chat chỉ còn icon, tròn `--control-sm`, giữ `aria-label`. Dưới 900px nút "Open menu" của menu mobile đứng cuối nhóm bên phải (mục Mobile menu).
 
 Menu chính (USR-HOME01.3, .30; PCAR-75): `apps/web/src/features/site/components/main-nav.tsx` và `main-nav.module.css`, client component vì đọc `usePathname`. Các mục lấy từ `MAIN_MENU_ITEMS` của `features/site/model/main-menu.ts`, mỗi mục hiện cùng Epic làm trang của nó: "Routes" (chuỗi `Header.routes`) trỏ `/{locale}/routes`, rồi "Day trips" (`Header.dayTrips`) trỏ `/{locale}/day-trips` (PCAR-116). Thẻ `nav` tên `Header.mainMenu` ("Main"); link của phần đang xem (`isCurrentMenuItem`: trang của mục, mọi trang dưới nó, và `relatedPathnames` như trang thuê theo giờ của "Day trips") có `aria-current="page"` và màu `--blue-text`. Link thường, như wordmark: trang tải lại. `variant="bar"`: giữa thanh, chỉ từ 900px, link `--text-label` 600 màu `--ink` (rê chuột `--blue-text`), cao tối thiểu `--tap-min`, cách nhau `--space-6` (`--space-4` ở 900–1199px). `variant="menu"`: các dòng trong menu mobile (mục Mobile menu).
 
@@ -480,7 +493,7 @@ Dưới 390px, bề ngang của thiết kế mobile, thanh thu gọn để vừa
 
 - Nút "Open menu" (chuỗi `Header.openMenu`): `ld-iconbtn ld-iconbtn--ghost`, icon ba gạch, chỉ có dưới 900px; `aria-expanded`, `aria-controls`.
 - Tấm menu là `<dialog>` gốc mở bằng `showModal()`: `ld-glass-thick` bo `--radius-lg`, cách trên và hai bên `--space-2` như thanh trên, cao tối đa bằng màn hình rồi cuộn bên trong. Lớp mờ là `::backdrop` màu `--scrim`; trang phía sau không cuộn. Tên "Menu" (chuỗi `Header.menu`), `aria-modal="true"`.
-- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-muted` (trên kính, `--ink-faint` dưới 4.5:1 khi nền sau tối nhất, AC28) và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, chỉ có khi WhatsApp có giá trị. Giữa hàng wordmark và nhãn "Language" là menu chính `MainNav variant="menu"` (USR-HOME01.30; PCAR-75): mỗi mục một dòng cao `--control-lg`, chữ `--text-menu-link` 600 màu `--ink`, cuối dòng `ArrowRightIcon` cỡ `--icon-md` màu `--ink-faint`, vạch `--line` giữa các dòng; dòng của trang đang xem màu `--blue-text`.
+- Trong tấm, theo thứ tự: `Wordmark` và nút "Close menu" (`Header.closeMenu`) trên hàng cao `--header-h`, đúng chỗ của wordmark và nút "Open menu" trên thanh; nhãn eyebrow "Language" màu `--ink-muted` (trên kính, `--ink-faint` dưới 4.5:1 khi nền sau tối nhất, AC28) và `LanguageList` (`ld-menu` không kính, rộng hết tấm); nhãn "Theme" và `ThemeSwitcher`; nút "Chat with us" `ld-btn ld-btn--primary ld-btn--lg ld-btn--block`, đóng menu rồi mở `ld-chooser`, chỉ có khi có ít nhất một kênh. Giữa hàng wordmark và nhãn "Language" là menu chính `MainNav variant="menu"` (USR-HOME01.30; PCAR-75): mỗi mục một dòng cao `--control-lg`, chữ `--text-menu-link` 600 màu `--ink`, cuối dòng `ArrowRightIcon` cỡ `--icon-md` màu `--ink-faint`, vạch `--line` giữa các dòng; dòng của trang đang xem màu `--blue-text`.
 - Mở thì focus vào "Close menu"; Tab và Shift+Tab quay vòng trong tấm; "Close menu" hay Esc đóng tấm và đưa focus về "Open menu". Mở và đóng trong `--dur-base` với `--ease-out` (mờ dần và trượt `--space-2`); giảm chuyển động thì hiện ngay.
 
 ### Hero

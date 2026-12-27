@@ -7,6 +7,7 @@ import {
   chatAppNames,
   contactPageChannelOrder,
   telephoneOf,
+  validChannelsOf,
   validChannelValue,
 } from '~/lib/site-settings/contact-links';
 import { contactChannels } from '~/lib/site-settings/site-settings-schema';
@@ -132,5 +133,22 @@ describe('telephoneOf', () => {
   test('gives nothing when the phone channel is empty or malformed', () => {
     expect(telephoneOf({})).toBeUndefined();
     expect(telephoneOf({ phone: '+1 555' })).toBeUndefined();
+  });
+});
+
+describe('validChannelsOf', () => {
+  test('AC31 keeps the well-formed values only, so no other value reaches the browser', () => {
+    expect(
+      validChannelsOf({
+        whatsapp: '15555550100',
+        line: 'https://evil.example/phish',
+        zalo: '',
+        phone: undefined,
+      }),
+    ).toEqual({ whatsapp: '15555550100' });
+  });
+
+  test('AC12 is empty with no channel, and then the page has no button to write with', () => {
+    expect(validChannelsOf({})).toEqual({});
   });
 });
