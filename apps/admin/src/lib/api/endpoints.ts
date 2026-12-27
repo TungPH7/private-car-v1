@@ -46,6 +46,11 @@ export const API_ENDPOINTS = {
    * Needs info-page:manage (API Contract "Trang thông tin của admin").
    */
   adminInfoPages: '/v1/admin/info-pages',
+  /**
+   * GET, PUT: the brand name and the contact email of the web, with a version of their own. Needs site-settings:manage
+   * (API Contract "Thương hiệu của admin").
+   */
+  adminBrand: '/v1/admin/brand',
 } as const;
 
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */

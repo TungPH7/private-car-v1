@@ -1,0 +1,47 @@
+{
+  "title": "Thương hiệu",
+  "description": "Tên hiện ở header, footer, tiêu đề trang trên Google và trong tin nhắn soạn sẵn.",
+  "loading": "Đang tải thương hiệu",
+  "form": {
+    "title": "Tên và email",
+    "name": "Tên thương hiệu",
+    "nameHint": "Chữ cuối cùng của tên hiện màu xanh ở logo chữ.",
+    "email": "Email liên hệ",
+    "emailHint": "Hiện ở trang Liên hệ.",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Quá dài",
+    "counterOver": "{{field}} dài quá {{max, number}} ký tự.",
+    "renameNote": "Đổi tên: web đổi chữ ở mọi trang sau vài giây. Google cập nhật kết quả tìm kiếm sau vài ngày."
+  },
+  "preview": {
+    "title": "Xem trước",
+    "withName": "Xem trước với tên: {{name}}",
+    "header": "Header của web",
+    "google": "Kết quả trên Google"
+  },
+  "sample": {
+    "chat": "Chat with us",
+    "source": "{{name}} · {{host}} › routes",
+    "sourceNoHost": "{{name}} › routes",
+    "title": "Hue Airport → Hoi An: private car · {{name}}",
+    "description": "Private car from Hue Airport to Hoi An: ≈ 3 hours, 125 km. Fixed price per car…"
+  },
+  "summary": {
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "nameRequired": "Điền tên thương hiệu.",
+    "nameTooLong": "Tên tối đa {{max, number}} ký tự.",
+    "emailInvalid": "Email chưa đúng định dạng.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa thương hiệu.",
+    "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được thương hiệu. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  }
+}

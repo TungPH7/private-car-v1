@@ -1,0 +1,137 @@
+/* The Brand page (ADM-SET04). The cards, the fields, the alerts and the save bar are those of components.css; this
+   module lays the form out and draws the preview. Colours and sizes come from tokens.css. */
+
+/* The summary is outside a card, right over the page: on a solid ground, as .save-bar, its red keeps 4.5:1 there too. */
+.summary {
+  margin-bottom: var(--gap);
+  border-radius: var(--r-sm);
+  background: var(--glass-solid);
+}
+
+/* From 1180px the preview is beside the fields; below, under them. */
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fields {
+  display: grid;
+  gap: 16px;
+}
+
+/* ADM-SET04.4 */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-field);
+  background: var(--warn-soft);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.noteIcon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: var(--warn);
+}
+
+/* ADM-SET04.5: the web and Google are drawn on their own white, in the light and the dark mode. */
+.preview {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.previewLabel {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* A name of 60 characters goes on to a second line, and the button keeps its place. */
+.webHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-radius: var(--r-lg);
+  background: var(--web-preview-bg);
+}
+
+.wordmark {
+  min-width: 0;
+  color: var(--web-preview-ink);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.wordmarkAccent {
+  color: var(--web-preview-accent);
+}
+
+.webButton {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--web-preview-accent);
+  color: var(--web-preview-bg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.result {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-field);
+  background: var(--web-preview-bg);
+  overflow-wrap: anywhere;
+}
+
+.resultSource,
+.resultText {
+  color: var(--web-preview-result-text);
+  line-height: 1.45;
+}
+
+.resultSource {
+  font-size: var(--fs-xs);
+}
+
+.resultText {
+  font-size: var(--fs-sm);
+}
+
+.resultTitle {
+  color: var(--web-preview-result-link);
+  font-size: var(--fs-xl);
+  line-height: 1.35;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

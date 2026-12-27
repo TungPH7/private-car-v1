@@ -78,6 +78,14 @@
     --theme-preview-christmas: #e0263a;
     --theme-preview-snow: #fff;
 
+    /* ---------- The preview of the Brand page (ADM-SET04.5): the header of the web and a result on Google, the same in
+       light and dark, as they draw another site */
+    --web-preview-bg: #fff;
+    --web-preview-ink: #0e1a2b;
+    --web-preview-accent: #0066e6;
+    --web-preview-result-link: #1a0dab;
+    --web-preview-result-text: #4d5156;
+
     /* ---------- The glowing orbs behind the glass (ADM-SET01.18): blue, orange, teal, green, white ---------- */
     --orb-1: radial-gradient(circle at 32% 28%, #b9dcff 0%, #3b93ff 34%, #0a5ad6 68%, #06378f 100%);
     --orb-2: radial-gradient(circle at 30% 28%, #fff1cf 0%, #ffbf4d 40%, #f2861d 78%, #c2580b 100%);
