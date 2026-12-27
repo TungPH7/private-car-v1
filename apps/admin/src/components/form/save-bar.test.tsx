@@ -113,6 +113,16 @@ describe('SaveBar', () => {
     );
   });
 
+  it('shows the button of an error beside it, and only while there is an error', () => {
+    const errorAction = <button type="button">Reload</button>;
+    const { update } = renderBar({ unsaved: true, errorAction });
+    expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
+
+    update({ error: 'The list changed somewhere else.' });
+
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
+
   it('writes its words in the language of the admin', async () => {
     await act(async () => {
       await testI18n.changeLanguage('vi');

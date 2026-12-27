@@ -1,0 +1,83 @@
+{
+  "add": "Add question",
+  "full": "The FAQ has its {{max}} questions",
+  "groups": {
+    "booking": "Booking",
+    "prices": "Prices and payment",
+    "airport": "Airport pickup",
+    "changes": "Cancellation and changes"
+  },
+  "filter": {
+    "label": "Filter by group",
+    "all": "All",
+    "shown_one": "{{count}} question",
+    "shown_other": "{{count}} questions",
+    "empty": "This group has no question yet."
+  },
+  "list": {
+    "title": "Questions",
+    "description": "Press Up or Down to change the order. The web shows the questions in this order, inside each group.",
+    "loading": "Loading the questions",
+    "empty": "No question yet.",
+    "groupAndQuestion": "{{group}} · <question>{{question}}</question>",
+    "up": "Move {{question}} up",
+    "down": "Move {{question}} down",
+    "visible": "Show the question {{question}} on the web",
+    "edit": "Edit the question {{question}}",
+    "moved": "{{question}}: place {{position}} of {{count}} in the group {{group}}."
+  },
+  "errors": {
+    "listFailed": "The questions did not load. Check your connection and try again.",
+    "retry": "Try again",
+    "saveFailed": "Not saved. Check your connection, then press Save again.",
+    "deleteFailed": "Not deleted. Check your connection and try again.",
+    "forbidden": "This account has no right to edit the questions.",
+    "conflict": "This content was changed somewhere else. Reload the page, then make your changes again.",
+    "full": "The FAQ has its {{max}} questions. Delete one, then add a new one.",
+    "stale": "The list was changed somewhere else. Reload it, then make your changes again.",
+    "reload": "Reload"
+  },
+  "dialog": {
+    "add": "Add question",
+    "edit": "Edit question",
+    "close": "Close",
+    "group": "Group",
+    "chooseGroup": "Choose a group",
+    "visible": "Shown on the web",
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "languages": "Content by language",
+    "tabStatus": {
+      "complete": "Has content",
+      "incomplete": "No content yet"
+    },
+    "question": "Question",
+    "answer": "Answer",
+    "answerHint": "One or two short paragraphs. Links work: [text](path).",
+    "delete": "Delete question",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "fieldErrors": {
+    "groupRequired": "Choose a group.",
+    "questionRequired": "Enter the English question.",
+    "answerRequired": "Enter the English answer.",
+    "incomplete": "Fill in both the question and the answer, or leave both empty.",
+    "questionTooLong": "The question takes at most {{max, number}} characters.",
+    "answerTooLong": "The answer takes at most {{max, number}} characters.",
+    "link": "A link takes only /path, https:// or mailto:.",
+    "invalid": "Some data is not valid. Reload the page and try again."
+  },
+  "discard": {
+    "title": "Discard changes?",
+    "description": "What you just typed in this dialog will be lost.",
+    "stay": "Stay",
+    "leave": "Discard changes"
+  },
+  "delete": {
+    "title": "Delete this question?",
+    "description": "The question and all its translations leave the web. This cannot be undone.",
+    "confirm": "Delete"
+  }
+}

@@ -699,6 +699,62 @@ export function savedInfoPage(
   };
 }
 
+/**
+ * `GET /api/v1/admin/faq-items` (API Contract "FAQ của admin" of the plan of PCAR-152): six questions, by group. The
+ * first has a text in English, Vietnamese and French; the third has only English; the fifth is off the web; no question
+ * is in the group "changes".
+ */
+export const FAQ_ITEMS = {
+  items: [
+    faqItem(1, 'booking', {
+      en: ['How do I book a car?', 'Send us [a message](/contact).'],
+      vi: ['Làm sao để đặt xe?', 'Nhắn cho chúng tôi.'],
+      fr: ['Comment réserver ?', 'Écrivez-nous.'],
+    }),
+    faqItem(2, 'booking', {
+      en: ['How far ahead should I book?', 'One day is enough.'],
+      vi: ['Nên đặt trước bao lâu?', 'Một ngày là đủ.'],
+    }),
+    faqItem(3, 'booking', { en: ['Can I book for today?', 'Yes, ask us first.'] }),
+    faqItem(4, 'prices', {
+      en: ['Is the price per person?', 'No, per car.'],
+      vi: ['Giá tính theo người hay theo xe?', 'Theo xe.'],
+    }),
+    {
+      ...faqItem(5, 'prices', {
+        en: ['How do I pay?', 'In cash.'],
+        vi: ['Trả tiền thế nào?', 'Tiền mặt.'],
+      }),
+      isVisible: false,
+    },
+    faqItem(6, 'airport', {
+      en: ['Where will my driver meet me?', 'At arrivals.'],
+      vi: ['Tài xế đón ở đâu?', 'Ở sảnh đến.'],
+    }),
+  ],
+};
+
+/** A question of the FAQ, on the web, at version 1; null in every language `texts` leaves out. */
+export function faqItem(
+  number: number,
+  group: string,
+  texts: Partial<Record<string, [question: string, answer: string]>>,
+) {
+  const translations = Object.fromEntries(
+    ALL_LOCALES.map((locale) => {
+      const text = texts[locale];
+      return [locale, text ? { question: text[0], answer: text[1] } : null];
+    }),
+  );
+  const id = `01970000-0000-7000-8000-${String(1000 + number).padStart(12, '0')}`;
+  return { id, group, isVisible: true, translations, version: 1 };
+}
+
+/** `POST` and `PUT /api/v1/admin/faq-items` on success: the question sent, with the next version. */
+export function savedFaqItem(id: string, { version = 0, ...input }: { version?: number }) {
+  return { id, ...input, version: version + 1 };
+}
+
 /** `GET /v1/users/me` of an ADMIN who manages the brand: site-settings:manage, as V25 of the api grants it. */
 export const BRAND_ADMIN_PROFILE = {
   ...ADMIN_PROFILE,

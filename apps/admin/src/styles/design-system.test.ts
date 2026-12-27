@@ -422,6 +422,22 @@ describe('components.css (PCAR-154)', () => {
     expect(blockOf(componentsCss, '.lang-code--todo')).toMatch(/box-shadow:\s*inset 0 0 0 1px/);
   });
 
+  // The dialog with a form and the filter chips of the FAQ page (ADM-INFO03 of PCAR-152; PCAR-162).
+  it('scrolls a .dialog--form taller than the window inside itself', () => {
+    const dialog = blockOf(componentsCss, '.dialog--form');
+    expect(dialog).toMatch(/width:\s*min\(680px, calc\(100% - 28px\)\)/);
+    expect(dialog).toMatch(/max-height:\s*calc\(100dvh - 28px\)/);
+    expect(dialog).toMatch(/overflow-y:\s*auto/);
+    // After .dialog, whose width it takes over.
+    expect(css.indexOf('.dialog--form {')).toBeGreaterThan(css.indexOf('.dialog {'));
+  });
+
+  it('paints the chip in use like .btn--primary', () => {
+    const chip = blockOf(componentsCss, ".chip[aria-pressed='true']");
+    expect(chip).toMatch(/background:\s*var\(--accent-grad\)/);
+    expect(chip).toMatch(/color:\s*var\(--accent-ink\)/);
+  });
+
   /** The tokens in effect for a combination of data-mode and data-holiday, as the cascade applies them. */
   function tokensOf(...selectors: string[]): Map<string, string> {
     const declarations = [ROOT, ...selectors].flatMap((selector) =>
@@ -477,6 +493,8 @@ describe('components.css (PCAR-154)', () => {
     ['.lang-code', '.lang-code', 4.5],
     ['.lang-code--done', '.lang-code--done', 4.5],
     ['.lang-code--todo', '.lang-code--todo', 4.5],
+    // PCAR-162: a chip of a filter lies on the backdrop itself.
+    ['.chip', '.chip', 4.5],
   ];
 
   it.each([
@@ -519,6 +537,13 @@ describe('components.css (PCAR-154)', () => {
       '.lang-code--todo',
       '.upload--round',
       '.upload--wide',
+      '.dialog--form',
+      '.dialog__head',
+      '.dialog__foot',
+      '.dialog__danger',
+      '.chips',
+      '.chip',
+      '.chip__count',
     ];
     const styled = new Set([...css.matchAll(/\.[a-z][\w-]*/g)].map(([name]) => name));
     expect(classes.filter((name) => !styled.has(name))).toEqual([]);

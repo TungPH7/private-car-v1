@@ -103,7 +103,14 @@ public enum ErrorCode {
   // DELETE /api/v1/admin/places/{placeId}: địa điểm là điểm đi, điểm đến hay điểm dừng của một
   // tuyến (AC37), hay là thành phố xuất phát hay một dòng lịch trình của một tour (AC17 của
   // PCAR-104). Body có routes: RouteRef[] và tours: TourRef[] để admin nêu tên chúng. Không gì đổi.
-  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is in use");
+  PLACE_IN_USE(HttpStatus.CONFLICT, "Place is in use"),
+
+  // ==== PCAR-152 FAQ của admin ======================================
+  // POST /api/v1/admin/faq-items: FAQ đã có 60 câu, kể cả câu đang tắt (NFR7). Không gì được lưu.
+  FAQ_LIMIT_REACHED(HttpStatus.CONFLICT, "FAQ is full"),
+  // PUT /api/v1/admin/faq-list: danh sách đã đổi từ lúc tab này tải nó, như khi tab khác thêm, xóa,
+  // tắt, sửa hay đổi chỗ một câu. Không gì đổi; admin tải lại danh sách rồi sửa lại.
+  FAQ_LIST_STALE(HttpStatus.CONFLICT, "FAQ list is stale");
 
   private final HttpStatus defaultStatus;
   private final String defaultTitle;

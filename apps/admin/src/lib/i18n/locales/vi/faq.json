@@ -1,0 +1,83 @@
+{
+  "add": "Thêm câu hỏi",
+  "full": "Đã đủ {{max}} câu hỏi",
+  "groups": {
+    "booking": "Đặt xe",
+    "prices": "Giá và thanh toán",
+    "airport": "Đón sân bay",
+    "changes": "Hủy và thay đổi"
+  },
+  "filter": {
+    "label": "Lọc theo nhóm",
+    "all": "Tất cả",
+    "shown_one": "{{count}} câu hỏi",
+    "shown_other": "{{count}} câu hỏi",
+    "empty": "Nhóm này chưa có câu hỏi."
+  },
+  "list": {
+    "title": "Câu hỏi",
+    "description": "Bấm nút Lên, Xuống để đổi thứ tự. Web hiện câu hỏi theo thứ tự này, trong từng nhóm.",
+    "loading": "Đang tải danh sách câu hỏi",
+    "empty": "Chưa có câu hỏi nào.",
+    "groupAndQuestion": "{{group}} · <question>{{question}}</question>",
+    "up": "Chuyển câu {{question}} lên",
+    "down": "Chuyển câu {{question}} xuống",
+    "visible": "Hiện câu hỏi {{question}} trên web",
+    "edit": "Sửa câu hỏi {{question}}",
+    "moved": "Câu {{question}}: vị trí {{position}} trên {{count}} trong nhóm {{group}}."
+  },
+  "errors": {
+    "listFailed": "Chưa tải được danh sách câu hỏi. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "saveFailed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "deleteFailed": "Chưa xóa được. Kiểm tra mạng rồi thử lại.",
+    "forbidden": "Tài khoản này không có quyền sửa câu hỏi.",
+    "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại.",
+    "full": "Đã đủ {{max}} câu hỏi. Xóa một câu rồi thêm câu mới.",
+    "stale": "Danh sách đã đổi ở nơi khác. Tải lại rồi sửa lại.",
+    "reload": "Tải lại"
+  },
+  "dialog": {
+    "add": "Thêm câu hỏi",
+    "edit": "Sửa câu hỏi",
+    "close": "Đóng",
+    "group": "Nhóm",
+    "chooseGroup": "Chọn nhóm",
+    "visible": "Hiện trên web",
+    "shown": "Đang hiện",
+    "hidden": "Đang ẩn",
+    "languages": "Nội dung theo ngôn ngữ",
+    "tabStatus": {
+      "complete": "Đã có nội dung",
+      "incomplete": "Chưa có nội dung"
+    },
+    "question": "Câu hỏi",
+    "answer": "Trả lời",
+    "answerHint": "Một hai đoạn ngắn. Dùng được link: [chữ](đường dẫn).",
+    "delete": "Xóa câu hỏi",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "saving": "Đang lưu…"
+  },
+  "fieldErrors": {
+    "groupRequired": "Chọn một nhóm.",
+    "questionRequired": "Điền câu hỏi tiếng Anh.",
+    "answerRequired": "Điền câu trả lời tiếng Anh.",
+    "incomplete": "Điền cả câu hỏi và câu trả lời, hoặc để trống cả hai.",
+    "questionTooLong": "Câu hỏi tối đa {{max, number}} ký tự.",
+    "answerTooLong": "Câu trả lời tối đa {{max, number}} ký tự.",
+    "link": "Link chỉ nhận /đường-dẫn, https:// hay mailto:.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "discard": {
+    "title": "Bỏ thay đổi?",
+    "description": "Những gì bạn vừa nhập trong hộp này sẽ mất.",
+    "stay": "Ở lại",
+    "leave": "Bỏ thay đổi"
+  },
+  "delete": {
+    "title": "Xóa câu hỏi này?",
+    "description": "Câu hỏi và mọi bản dịch bị xóa khỏi web. Không hoàn tác được.",
+    "confirm": "Xóa"
+  }
+}

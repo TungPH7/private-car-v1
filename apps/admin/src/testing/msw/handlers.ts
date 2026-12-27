@@ -20,12 +20,14 @@ import {
   CANCELLATION_PAGE,
   CONTACT_SETTINGS,
   EXCHANGE_RATE,
+  FAQ_ITEMS,
   HOLIDAY_THEMES,
   holidayThemeSelection,
   HOURLY_PACKAGES,
   savedBrand,
   savedContactSettings,
   savedExchangeRate,
+  savedFaqItem,
   savedHourlyPackages,
   savedInfoPage,
   savedPlace,
@@ -99,6 +101,19 @@ export const handlers = [
     const body = (await request.json()) as Parameters<typeof savedInfoPage>[1];
     return HttpResponse.json(savedInfoPage(String(params['page']), body));
   }),
+  http.get('*/v1/admin/faq-items', () => HttpResponse.json(FAQ_ITEMS)),
+  http.post('*/v1/admin/faq-items', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedFaqItem>[1];
+    return HttpResponse.json(savedFaqItem('01970000-0000-7000-8000-000000001099', body), {
+      status: 201,
+    });
+  }),
+  http.put('*/v1/admin/faq-items/:itemId', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedFaqItem>[1];
+    return HttpResponse.json(savedFaqItem(String(params['itemId']), body));
+  }),
+  http.delete('*/v1/admin/faq-items/:itemId', () => new HttpResponse(null, { status: 204 })),
+  http.put('*/v1/admin/faq-list', () => new HttpResponse(null, { status: 204 })),
   http.get('*/v1/admin/brand', () => HttpResponse.json(BRAND)),
   http.put('*/v1/admin/brand', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedBrand>[0];

@@ -4,10 +4,10 @@ import { type RefObject, useEffect, useRef } from 'react';
 const FOCUSABLE =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-interface UseConfirmDialogResult {
+interface UseConfirmDialogResult<Initial extends HTMLElement> {
   dialogRef: RefObject<HTMLDialogElement | null>;
-  /** The button that takes the focus when the dialog opens: the one that does no harm, Cancel. */
-  initialFocusRef: RefObject<HTMLButtonElement | null>;
+  /** What takes the focus when the dialog opens: Cancel, which does no harm, or the first field of a form. */
+  initialFocusRef: RefObject<Initial | null>;
 }
 
 /** Tab and Shift+Tab wrap around the ends of the dialog instead of leaving it. */
@@ -27,17 +27,20 @@ function keepTabInside(dialog: HTMLDialogElement, event: KeyboardEvent) {
   }
 }
 
-// The modal behaviour of ConfirmDialog. showModal() makes the rest of the page inert in the browser; this hook adds what
-// the design asks on top of it (ADM-ROUT04.17), the same in every browser:
-// - on open, the focus goes to Cancel, and the element that had it is kept;
+// The modal behaviour of ConfirmDialog, and of a dialog with a form (ADM-INFO03.5). showModal() makes the rest of the
+// page inert in the browser; this hook adds what the design asks on top of it (ADM-ROUT04.17), the same in every browser:
+// - on open, the focus goes to the element of `initialFocusRef`, and the element that had it is kept;
 // - Tab and Shift+Tab wrap inside the dialog, instead of leaving it for the address bar;
 // - Esc asks the owner to close, and the dialog closes when `open` turns false;
 // - on close, the focus goes back to the element that opened it.
 // When the browser closes the dialog by itself, the owner hears it through onCancel, so `open` follows. The listeners
 // sit on the element, not in the JSX, as in useNavDrawer: the dialog is no control of its own.
-export function useConfirmDialog(open: boolean, onCancel: () => void): UseConfirmDialogResult {
+export function useConfirmDialog<Initial extends HTMLElement = HTMLButtonElement>(
+  open: boolean,
+  onCancel: () => void,
+): UseConfirmDialogResult<Initial> {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const initialFocusRef = useRef<HTMLButtonElement>(null);
+  const initialFocusRef = useRef<Initial>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const onCancelRef = useRef(onCancel);
 

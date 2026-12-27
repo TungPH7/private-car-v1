@@ -53,10 +53,10 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
   /** 404 / 409 / 503 chỉ khai ở đúng những thao tác ném chúng, body là ProblemDetail. */
   @Test
   @DisplayName(
-      "404 ở đọc, lưu, xóa địa điểm và đọc, lưu tuyến, tour, trang thông tin, đọc ảnh chân dung;"
-          + " 409 ở thứ tự tuyến và tour, thêm, lưu tuyến và tour, lưu và xóa địa điểm, lưu tỷ giá,"
-          + " bảng gói thuê theo giờ, trang thông tin, thương hiệu và kênh liên hệ; 503 ở tải ảnh"
-          + " và ảnh chân dung lên")
+      "404 ở đọc, lưu, xóa địa điểm và đọc, lưu tuyến, tour, trang thông tin, lưu và xóa câu FAQ,"
+          + " đọc ảnh chân dung; 409 ở thứ tự tuyến và tour, thêm, lưu tuyến và tour, lưu và xóa"
+          + " địa điểm, lưu tỷ giá, bảng gói thuê theo giờ, trang thông tin, thương hiệu và kênh"
+          + " liên hệ, thêm và lưu câu FAQ, lưu danh sách FAQ; 503 ở tải ảnh và ảnh chân dung lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
@@ -71,6 +71,8 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "put /tours/{tourId}",
                 "get /info-pages/{page}",
                 "put /info-pages/{page}",
+                "put /faq-items/{itemId}",
+                "delete /faq-items/{itemId}",
                 "get /driver-photos/{file}"),
             "409",
             List.of(
@@ -86,6 +88,9 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "put /hourly-packages",
                 "put /contact-settings",
                 "put /info-pages/{page}",
+                "post /faq-items",
+                "put /faq-items/{itemId}",
+                "put /faq-list",
                 "put /brand"),
             "503",
             List.of("post /images", "post /driver-photos"));

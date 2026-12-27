@@ -9,6 +9,7 @@ import {
   CITY_TOUR_ID,
   DA_NANG_AIRPORT_ID,
   EXCHANGE_RATE_ADMIN_PROFILE,
+  INFO_PAGE_ADMIN_PROFILE,
   PLACE_ADMIN_PROFILE,
   ROUTE_ADMIN_PROFILE,
   HOURLY_HIRE_ADMIN_PROFILE,
@@ -466,6 +467,32 @@ describe('routes of the admin', () => {
         await screen.findByRole('heading', { level: 1, name: 'No access' }),
       ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the FAQ page (ADM-INFO03)', () => {
+    it('AC20 opens the FAQ, a tab of the Information pages, and names itself on a phone', async () => {
+      signedIn();
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(INFO_PAGE_ADMIN_PROFILE)));
+
+      renderAt('/pages/faq');
+
+      expect(await screen.findByRole('list', { name: 'Questions' })).toBeInTheDocument();
+      expect(within(screen.getByRole('banner')).getByText('FAQ')).toBeInTheDocument();
+      expect(within(sidebar()).getByRole('link', { name: 'Information pages' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+    });
+
+    it('AC30 opens the No access page for an account without the right', async () => {
+      signedIn();
+
+      renderAt('/pages/faq');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
     });
   });
 
