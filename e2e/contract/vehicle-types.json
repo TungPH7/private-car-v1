@@ -1,0 +1,33 @@
+{
+  "about": [
+    "The two vehicle types as one contract for the three apps (docs/specs/PCAR-154/plan.md, \"Dữ liệu và code của api\"), by position.",
+    "passengers: the most passengers of a car, without the driver. The api holds it in app.vehicle_types; the route pages of web say it in their own words, such as \"Fits up to 3 passengers\".",
+    "names: the name of the type in the six languages, that of RoutePage.offer in apps/web/messages. Admin shows the same names."
+  ],
+  "vehicleTypes": [
+    {
+      "code": "seat-4",
+      "passengers": 3,
+      "names": {
+        "en": "4-seat car",
+        "vi": "Xe 4 chỗ",
+        "ko": "4인승 차량",
+        "zh": "4座车",
+        "ja": "4人乗りの車",
+        "fr": "Voiture de 4 places"
+      }
+    },
+    {
+      "code": "seat-7",
+      "passengers": 6,
+      "names": {
+        "en": "7-seat car",
+        "vi": "Xe 7 chỗ",
+        "ko": "7인승 차량",
+        "zh": "7座车",
+        "ja": "7人乗りの車",
+        "fr": "Voiture de 7 places"
+      }
+    }
+  ]
+}
