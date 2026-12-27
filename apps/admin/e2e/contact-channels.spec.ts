@@ -202,12 +202,15 @@ test('AC24 shows the whole QR code, and a refused file leaves it as it was', asy
   await signIn(page, baseURL);
   await openForm(page);
   const code = page.getByRole('img', { name: 'Ảnh xem trước' });
-  await expect.poll(() => code.evaluate('(image) => image.naturalWidth')).toBeGreaterThan(0);
-  // Not cut: the box of the preview has the shape of the image.
-  const shapes: { box: number; image: number } = await code.evaluate(
-    '(element) => ({ box: element.clientWidth / element.clientHeight, image: element.naturalWidth / element.naturalHeight })',
-  );
-  expect(shapes.box).toBeCloseTo(shapes.image, 1);
+  // [the ratio of its box, the ratio of the image]: not cut, so the two are the same. NaN until it has loaded.
+  await expect
+    .poll(async () => {
+      const [box = 0, image = 0] = await page.evaluate<number[]>(
+        `(({ clientWidth, clientHeight, naturalWidth, naturalHeight }) => [clientWidth / clientHeight, naturalWidth / naturalHeight])(document.querySelector('.upload__image'))`,
+      );
+      return Math.abs(box - image);
+    })
+    .toBeLessThan(0.05);
   const src = (await code.getAttribute('src')) ?? '';
 
   await page.getByTestId('image-upload-input').setInputFiles(webp());
