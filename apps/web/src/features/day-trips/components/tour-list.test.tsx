@@ -145,7 +145,7 @@ describe('<TourList /> with no tour', () => {
       screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
-      ['Zalo', 'https://zalo.me/84901234567'],
+      ['Zalo', 'https://zalo.me/0901234567'],
     ]);
     expect(screen.queryByRole('region')).toBeNull();
 

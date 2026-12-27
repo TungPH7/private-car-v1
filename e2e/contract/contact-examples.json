@@ -1,0 +1,465 @@
+{
+  "about": [
+    "The contact channels, the email and the map as one contract for the three apps (docs/specs/PCAR-152/plan.md, \"Link của từng app\").",
+    "links: the link that web and the \"Try it\" of admin build for a channel. `message` is the message written in advance, with {brand} already filled; the apps that take none ignore it. `href` is the link in the HTML; `desktopHref`, only for LINE with a message, is the link a click opens on a computer. WeChat has no link of its own: web links to its Contact page.",
+    "channelValues, emails, mapEmbedUrls: whether a value is accepted. The api and the form of admin refuse one that is not, and web shows nothing for it. An email has at most 254 characters, and an embed URL at most 2,000.",
+    "Fake values only: numbers of the range 555-01xx or all zeros, domains of .test."
+  ],
+  "links": [
+    {
+      "name": "WhatsApp with the message in en",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "Hello Lantern Drivers, I'd like to book a private car.",
+      "href": "https://wa.me/15555550100?text=Hello%20Lantern%20Drivers%2C%20I'd%20like%20to%20book%20a%20private%20car."
+    },
+    {
+      "name": "WhatsApp with the message in vi",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "Xin chào Lantern Drivers, tôi muốn đặt xe riêng.",
+      "href": "https://wa.me/15555550100?text=Xin%20ch%C3%A0o%20Lantern%20Drivers%2C%20t%C3%B4i%20mu%E1%BB%91n%20%C4%91%E1%BA%B7t%20xe%20ri%C3%AAng."
+    },
+    {
+      "name": "WhatsApp with the message in ko",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "안녕하세요 Lantern Drivers, 전용 차량을 예약하고 싶습니다.",
+      "href": "https://wa.me/15555550100?text=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%20Lantern%20Drivers%2C%20%EC%A0%84%EC%9A%A9%20%EC%B0%A8%EB%9F%89%EC%9D%84%20%EC%98%88%EC%95%BD%ED%95%98%EA%B3%A0%20%EC%8B%B6%EC%8A%B5%EB%8B%88%EB%8B%A4."
+    },
+    {
+      "name": "WhatsApp with the message in zh",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "您好 Lantern Drivers，我想预订包车。",
+      "href": "https://wa.me/15555550100?text=%E6%82%A8%E5%A5%BD%20Lantern%20Drivers%EF%BC%8C%E6%88%91%E6%83%B3%E9%A2%84%E8%AE%A2%E5%8C%85%E8%BD%A6%E3%80%82"
+    },
+    {
+      "name": "WhatsApp with the message in ja",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "こんにちは Lantern Drivers、専用車を予約したいです。",
+      "href": "https://wa.me/15555550100?text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%20Lantern%20Drivers%E3%80%81%E5%B0%82%E7%94%A8%E8%BB%8A%E3%82%92%E4%BA%88%E7%B4%84%E3%81%97%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%80%82"
+    },
+    {
+      "name": "WhatsApp with the message in fr",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "Bonjour Lantern Drivers, je souhaite réserver une voiture privée.",
+      "href": "https://wa.me/15555550100?text=Bonjour%20Lantern%20Drivers%2C%20je%20souhaite%20r%C3%A9server%20une%20voiture%20priv%C3%A9e."
+    },
+    {
+      "name": "Messenger with the message in en",
+      "channel": "messenger",
+      "value": "lanterndrivers.test",
+      "message": "Hello Lantern Drivers, I'd like to book a private car.",
+      "href": "https://m.me/lanterndrivers.test?text=Hello%20Lantern%20Drivers%2C%20I'd%20like%20to%20book%20a%20private%20car."
+    },
+    {
+      "name": "LINE with the message in en, and its page with a QR code for a computer",
+      "channel": "line",
+      "value": "lanterndrivers.test",
+      "message": "Hello Lantern Drivers, I'd like to book a private car.",
+      "href": "https://line.me/R/oaMessage/%40lanterndrivers.test/?Hello%20Lantern%20Drivers%2C%20I'd%20like%20to%20book%20a%20private%20car.",
+      "desktopHref": "https://line.me/R/ti/p/%40lanterndrivers.test"
+    },
+    {
+      "name": "Messenger with the message in ko",
+      "channel": "messenger",
+      "value": "lanterndrivers.test",
+      "message": "안녕하세요 Lantern Drivers, 전용 차량을 예약하고 싶습니다.",
+      "href": "https://m.me/lanterndrivers.test?text=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%20Lantern%20Drivers%2C%20%EC%A0%84%EC%9A%A9%20%EC%B0%A8%EB%9F%89%EC%9D%84%20%EC%98%88%EC%95%BD%ED%95%98%EA%B3%A0%20%EC%8B%B6%EC%8A%B5%EB%8B%88%EB%8B%A4."
+    },
+    {
+      "name": "LINE with the message in ko, and its page with a QR code for a computer",
+      "channel": "line",
+      "value": "lanterndrivers.test",
+      "message": "안녕하세요 Lantern Drivers, 전용 차량을 예약하고 싶습니다.",
+      "href": "https://line.me/R/oaMessage/%40lanterndrivers.test/?%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%20Lantern%20Drivers%2C%20%EC%A0%84%EC%9A%A9%20%EC%B0%A8%EB%9F%89%EC%9D%84%20%EC%98%88%EC%95%BD%ED%95%98%EA%B3%A0%20%EC%8B%B6%EC%8A%B5%EB%8B%88%EB%8B%A4.",
+      "desktopHref": "https://line.me/R/ti/p/%40lanterndrivers.test"
+    },
+    {
+      "name": "WhatsApp with a message of several lines",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Từ: Huế\n• Đến: Hội An\nPrivate car request: Hue → Hoi An.",
+      "href": "https://wa.me/15555550100?text=Xin%20ch%C3%A0o%20Lantern%20Drivers%2C%20t%C3%B4i%20mu%E1%BB%91n%20%C4%91%E1%BA%B7t%20xe%20ri%C3%AAng.%0A%E2%80%A2%20T%E1%BB%AB%3A%20Hu%E1%BA%BF%0A%E2%80%A2%20%C4%90%E1%BA%BFn%3A%20H%E1%BB%99i%20An%0APrivate%20car%20request%3A%20Hue%20%E2%86%92%20Hoi%20An."
+    },
+    {
+      "name": "WhatsApp with the signs a URL uses, kept inside the text",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "message": "A & B? 100% #1 + 2 = \"3\"",
+      "href": "https://wa.me/15555550100?text=A%20%26%20B%3F%20100%25%20%231%20%2B%202%20%3D%20%223%22"
+    },
+    {
+      "name": "LINE with the signs a URL uses, kept inside the text",
+      "channel": "line",
+      "value": "lanterndrivers.test",
+      "message": "A & B? 100% #1 + 2 = \"3\"",
+      "href": "https://line.me/R/oaMessage/%40lanterndrivers.test/?A%20%26%20B%3F%20100%25%20%231%20%2B%202%20%3D%20%223%22",
+      "desktopHref": "https://line.me/R/ti/p/%40lanterndrivers.test"
+    },
+    {
+      "name": "WhatsApp with no message",
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "href": "https://wa.me/15555550100"
+    },
+    {
+      "name": "Messenger with no message",
+      "channel": "messenger",
+      "value": "lanterndrivers.test",
+      "href": "https://m.me/lanterndrivers.test"
+    },
+    {
+      "name": "LINE with no message opens the page of the account",
+      "channel": "line",
+      "value": "lanterndrivers.test",
+      "href": "https://line.me/R/ti/p/%40lanterndrivers.test"
+    },
+    {
+      "name": "KakaoTalk takes no message",
+      "channel": "kakaotalk",
+      "value": "lanterndrivers.test",
+      "message": "안녕하세요 Lantern Drivers, 전용 차량을 예약하고 싶습니다.",
+      "href": "https://pf.kakao.com/lanterndrivers.test/chat"
+    },
+    {
+      "name": "Zalo takes no message, and a Vietnamese number starts with 0",
+      "channel": "zalo",
+      "value": "84000000001",
+      "message": "Xin chào Lantern Drivers, tôi muốn đặt xe riêng.",
+      "href": "https://zalo.me/0000000001"
+    },
+    {
+      "name": "Zalo keeps the number of another country",
+      "channel": "zalo",
+      "value": "15555550101",
+      "message": "Xin chào Lantern Drivers, tôi muốn đặt xe riêng.",
+      "href": "https://zalo.me/15555550101"
+    },
+    {
+      "name": "A call takes no message",
+      "channel": "phone",
+      "value": "15555550102",
+      "message": "Hello Lantern Drivers, I'd like to book a private car.",
+      "href": "tel:+15555550102"
+    }
+  ],
+  "channelValues": [
+    {
+      "channel": "whatsapp",
+      "value": "15555550100",
+      "accepted": true
+    },
+    {
+      "channel": "zalo",
+      "value": "15555550100",
+      "accepted": true
+    },
+    {
+      "channel": "phone",
+      "value": "15555550100",
+      "accepted": true
+    },
+    {
+      "channel": "zalo",
+      "value": "84000000001",
+      "accepted": true
+    },
+    {
+      "channel": "phone",
+      "value": "1111111",
+      "accepted": true
+    },
+    {
+      "channel": "phone",
+      "value": "111111111111111",
+      "accepted": true
+    },
+    {
+      "channel": "phone",
+      "value": "111111",
+      "accepted": false
+    },
+    {
+      "channel": "phone",
+      "value": "1111111111111111",
+      "accepted": false
+    },
+    {
+      "channel": "whatsapp",
+      "value": "+15555550100",
+      "accepted": false
+    },
+    {
+      "channel": "zalo",
+      "value": "+15555550100",
+      "accepted": false
+    },
+    {
+      "channel": "phone",
+      "value": "+15555550100",
+      "accepted": false
+    },
+    {
+      "channel": "zalo",
+      "value": "0905555010",
+      "accepted": false
+    },
+    {
+      "channel": "whatsapp",
+      "value": "1 555 555 0100",
+      "accepted": false
+    },
+    {
+      "channel": "whatsapp",
+      "value": "https://evil.test/15555550100",
+      "accepted": false
+    },
+    {
+      "channel": "whatsapp",
+      "value": "",
+      "accepted": false
+    },
+    {
+      "channel": "messenger",
+      "value": "lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "channel": "kakaotalk",
+      "value": "lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "channel": "line",
+      "value": "lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "channel": "wechat",
+      "value": "lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "channel": "messenger",
+      "value": "Lantern_Drivers-01",
+      "accepted": true
+    },
+    {
+      "channel": "kakaotalk",
+      "value": "Lantern_Drivers-01",
+      "accepted": true
+    },
+    {
+      "channel": "line",
+      "value": "Lantern_Drivers-01",
+      "accepted": true
+    },
+    {
+      "channel": "wechat",
+      "value": "Lantern_Drivers-01",
+      "accepted": true
+    },
+    {
+      "channel": "messenger",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "accepted": true
+    },
+    {
+      "channel": "messenger",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "accepted": false
+    },
+    {
+      "channel": "messenger",
+      "value": "@lanterndrivers",
+      "accepted": false
+    },
+    {
+      "channel": "kakaotalk",
+      "value": "@lanterndrivers",
+      "accepted": false
+    },
+    {
+      "channel": "line",
+      "value": "@lanterndrivers",
+      "accepted": false
+    },
+    {
+      "channel": "wechat",
+      "value": "@lanterndrivers",
+      "accepted": false
+    },
+    {
+      "channel": "messenger",
+      "value": "lantern drivers",
+      "accepted": false
+    },
+    {
+      "channel": "kakaotalk",
+      "value": "lantern drivers",
+      "accepted": false
+    },
+    {
+      "channel": "line",
+      "value": "lantern drivers",
+      "accepted": false
+    },
+    {
+      "channel": "wechat",
+      "value": "lantern drivers",
+      "accepted": false
+    },
+    {
+      "channel": "messenger",
+      "value": "evil.test/phish",
+      "accepted": false
+    },
+    {
+      "channel": "line",
+      "value": "javascript:alert(1)",
+      "accepted": false
+    },
+    {
+      "channel": "wechat",
+      "value": "lantern?text=1",
+      "accepted": false
+    },
+    {
+      "channel": "kakaotalk",
+      "value": "",
+      "accepted": false
+    }
+  ],
+  "emails": [
+    {
+      "value": "hello@lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "value": "first.last+cars@mail.lanterndrivers.test",
+      "accepted": true
+    },
+    {
+      "value": "hello",
+      "accepted": false
+    },
+    {
+      "value": "hello@",
+      "accepted": false
+    },
+    {
+      "value": "@lanterndrivers.test",
+      "accepted": false
+    },
+    {
+      "value": "a@lanterndrivers.test,b@lanterndrivers.test",
+      "accepted": false
+    },
+    {
+      "value": "hello @lanterndrivers.test",
+      "accepted": false
+    },
+    {
+      "value": "hello@lanterndrivers.test?bcc=other@evil.test",
+      "accepted": false
+    },
+    {
+      "value": "hello@lanterndrivers.test?subject=Hi",
+      "accepted": false
+    },
+    {
+      "value": "hello@lanterndrivers.test&cc=x",
+      "accepted": false
+    },
+    {
+      "value": "hello%0A@lanterndrivers.test",
+      "accepted": false
+    },
+    {
+      "value": "Hello <hello@lanterndrivers.test>",
+      "accepted": false
+    },
+    {
+      "value": "mailto:hello@lanterndrivers.test",
+      "accepted": false
+    },
+    {
+      "value": "",
+      "accepted": false
+    }
+  ],
+  "mapEmbedUrls": [
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698",
+      "accepted": true
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698!2sH%E1%BA%BFu",
+      "accepted": true
+    },
+    {
+      "value": "<iframe src=\"https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698\"></iframe>",
+      "accepted": false
+    },
+    {
+      "value": "http://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com.evil.test/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698",
+      "accepted": false
+    },
+    {
+      "value": "https://maps.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698",
+      "accepted": false
+    },
+    {
+      "value": "https://evil.test@www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed/v1/place?q=Hue",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps?q=Hue",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698 onload=alert(1)",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698\"onload=\"alert(1)",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698#x",
+      "accepted": false
+    },
+    {
+      "value": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698\\x",
+      "accepted": false
+    },
+    {
+      "value": "javascript:alert(1)",
+      "accepted": false
+    },
+    {
+      "value": "",
+      "accepted": false
+    }
+  ]
+}

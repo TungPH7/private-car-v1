@@ -1,5 +1,7 @@
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
+import { clickChat } from './support/chats';
+import { linkExample } from './support/contact';
 import { test } from './support/fixtures';
 import { GTAG_SCRIPT, isGoogle } from './support/google';
 
@@ -92,14 +94,6 @@ async function openWithChannels(page: Page) {
   });
 }
 
-/** Clicks a link of a chat app and checks that its page opens in a new tab at once. */
-async function clickChat(page: Page, link: ReturnType<Page['getByRole']>) {
-  const href = await link.getAttribute('href');
-  const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
-  expect(popup.url()).toBe(href);
-  await popup.close();
-}
-
 test.describe('AC36 generate_lead of the contact channels @local', () => {
   test.describe.configure({ timeout: 150_000 });
 
@@ -112,7 +106,12 @@ test.describe('AC36 generate_lead of the contact channels @local', () => {
     const footer = page.getByRole('contentinfo');
 
     for (const name of ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger']) {
-      await clickChat(page, footer.getByRole('link', { name }));
+      // On a computer LINE opens the page of the account, with a QR code to scan (AC14 of PCAR-152).
+      const opens =
+        name === 'LINE'
+          ? linkExample('LINE with no message opens the page of the account').href
+          : undefined;
+      await clickChat(page, footer.getByRole('link', { name }), opens);
     }
     await footer.getByRole('link', { name: 'Call' }).click();
 

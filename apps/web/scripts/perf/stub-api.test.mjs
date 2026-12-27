@@ -42,7 +42,7 @@ function imageKeysOf(routes) {
 }
 
 describe('handleStubRequest', () => {
-  it('answers the site settings of the API Contract, with all six contact channels', () => {
+  it('answers the site settings of the API Contract, with all seven contact channels', () => {
     const answer = call('GET', SITE_SETTINGS_PATH);
 
     expect(answer.status).toBe(200);
@@ -53,6 +53,7 @@ describe('handleStubRequest', () => {
       'line',
       'messenger',
       'phone',
+      'wechat',
       'whatsapp',
       'zalo',
     ]);

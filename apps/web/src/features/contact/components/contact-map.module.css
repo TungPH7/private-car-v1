@@ -1,0 +1,4 @@
+/* The button "Show map" (USR-INFO02.7): it keeps its place until the page hydrates. */
+.waiting {
+  visibility: hidden;
+}

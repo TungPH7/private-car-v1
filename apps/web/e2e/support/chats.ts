@@ -16,9 +16,11 @@ export async function stubChats(context: BrowserContext): Promise<void> {
 }
 
 /** Opens a page and waits for hydration, when the theme switch of the footer presses the choice saved. */
-export async function openHydrated(page: Page, path: string): Promise<void> {
+export async function openHydrated(page: Page, path: string, timeout = 5_000): Promise<void> {
   await page.goto(path);
-  await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo').locator('[aria-pressed="true"]')).toHaveCount(1, {
+    timeout,
+  });
 }
 
 /** The parameters of each generate_lead in the data layer, in order. */
@@ -46,11 +48,15 @@ export function clicksPreventedOf(page: Page): Promise<boolean[]> {
   return page.evaluate(() => (window as unknown as { clicksPrevented: boolean[] }).clicksPrevented);
 }
 
-/** Clicks a link of a chat app and checks that its page opens in a new tab at once. */
-export async function clickChat(page: Page, link: Locator): Promise<void> {
-  const href = await link.getAttribute('href');
+/**
+ * Clicks a link of a chat app and checks that its page opens in a new tab at once: the page of its `href`, or `opens`
+ * for LINE, which opens another page on a computer (AC14 of PCAR-152).
+ */
+export async function clickChat(page: Page, link: Locator, opens?: string): Promise<void> {
+  const url = opens ?? (await link.getAttribute('href')) ?? '';
   const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
-  expect(popup.url()).toBe(href);
+  // The browser writes some signs of the message in its own way, such as %27 for an apostrophe.
+  expect(popup.url()).toBe(new URL(url).href);
   await popup.close();
 }
 

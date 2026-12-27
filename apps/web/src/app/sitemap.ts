@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 
 import { defaultLocale, type Locale, locales } from '~/config/i18n';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
-import { infoPageHref, policyCodes } from '~/lib/info-pages/info-page-schema';
+import { CONTACT_HREF, infoPageHref, policyCodes } from '~/lib/info-pages/info-page-schema';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import { type RouteListResponse } from '~/lib/routes/route-schema';
 import {
@@ -163,6 +163,7 @@ function listAndPageEntriesOf(
  *    published translation, in the same way (AC2, AC9 of Epic PCAR-104).
  *  - The hourly car hire in each of the six languages, like the home page, while the admin has a package (AC9, AC11).
  *  - Each policy in each language with a text, with an `xhtml:link` to those versions only (AC5, AC28 of PCAR-152).
+ *  - The Contact page in each of the six languages, whose words are the web's own (AC28 of PCAR-152).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -184,5 +185,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listAndPageEntriesOf(DAY_TRIPS_HREF, (locale) => tourLists[locale].tours),
     ...(hourlyCarHire ? everyLanguageEntriesOf(HOURLY_CAR_HIRE_HREF) : []),
     ...policies,
+    ...everyLanguageEntriesOf(CONTACT_HREF),
   ];
 }

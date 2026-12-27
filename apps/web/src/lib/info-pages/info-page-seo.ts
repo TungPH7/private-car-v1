@@ -1,5 +1,5 @@
 import { type Locale, localeSettings } from '~/config/i18n';
-import { type InfoPageCode, infoPageHref } from '~/lib/info-pages/info-page-schema';
+import { CONTACT_HREF, type InfoPageCode, infoPageHref } from '~/lib/info-pages/info-page-schema';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { type WebPageLdInput } from '~/lib/seo/structured-data';
 
@@ -24,7 +24,16 @@ export function infoPageWebPageLd(
   page: InfoPageCode,
   labels: InfoPageSeoLabels,
 ): WebPageLdInput {
-  const url = localizedUrl(locale, infoPageHref(page));
+  return webPageLd(locale, infoPageHref(page), labels);
+}
+
+/** The same of the Contact page (USR-INFO02), a ContactPage. */
+export function contactWebPageLd(locale: Locale, labels: InfoPageSeoLabels): WebPageLdInput {
+  return { type: 'ContactPage', ...webPageLd(locale, CONTACT_HREF, labels) };
+}
+
+function webPageLd(locale: Locale, href: string, labels: InfoPageSeoLabels): WebPageLdInput {
+  const url = localizedUrl(locale, href);
   return {
     url,
     name: labels.title,

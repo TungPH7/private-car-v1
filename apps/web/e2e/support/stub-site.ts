@@ -54,6 +54,7 @@ export const STUB_SITE_PORTS = {
   routeLanguages: portsFrom(3096),
   // Epic PCAR-152: the pairs of its plan, from 3040.
   infoPages: portsFrom(3040),
+  contact: portsFrom(3044),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;

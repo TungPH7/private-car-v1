@@ -3,6 +3,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { siteDefaults } from '~/config/site-defaults';
+import { contactExamples } from '~/testing/contact-examples';
 import { server } from '~/testing/msw/server';
 
 // The site settings of the web (AC25, AC30, NFR6 of PCAR-8): read from the api at request time into a tagged cache,
@@ -20,6 +21,16 @@ const apiSettings = {
   holidayTheme: 'christmas',
   contactChannels: { whatsapp: '15555550100', line: 'lanterndrivers.test' },
   updatedAt: '2026-12-05T03:42:00Z',
+};
+
+/** The QR code of WeChat, with a key of the right format, low in entropy. */
+const QR = { key: 'a'.repeat(32), width: 828, height: 1124 };
+
+const CONTACT_INFO = {
+  address: '1 Test Street, Hue, Vietnam',
+  mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m14!1m12',
+  replyHours: { from: '06:00', to: '22:00' },
+  email: 'hello@lanterndrivers.test',
 };
 
 /** A fresh module each time, so the last good value of one test does not leak into the next. */
@@ -42,7 +53,97 @@ describe('fetchSiteSettings', () => {
       brandName: 'Lantern Drivers',
       holidayTheme: 'christmas',
       contactChannels: { whatsapp: '15555550100', line: 'lanterndrivers.test' },
+      // Fields an older api does not send: they count as empty (API Contract of PCAR-152).
+      wechatQr: null,
+      openingMessages: {},
+      contactInfo: { address: null, mapEmbedUrl: null, replyHours: null, email: null },
     });
+  });
+
+  /** What the web reads of a body of the api. */
+  async function read(body: Record<string, unknown>) {
+    server.use(http.get(SETTINGS_URL, () => HttpResponse.json({ ...apiSettings, ...body })));
+    const { fetchSiteSettings } = await loadModule();
+    return fetchSiteSettings();
+  }
+
+  test('AC10 reads WeChat with its QR code, the opening messages and the contact details', async () => {
+    const added = {
+      wechatQr: QR,
+      openingMessages: { en: 'Hello {brand}.', ko: '안녕하세요 {brand}.' },
+      contactInfo: CONTACT_INFO,
+    };
+
+    await expect(
+      read({ ...added, contactChannels: { wechat: 'lanterndrivers.test' } }),
+    ).resolves.toMatchObject({
+      ...added,
+      contactChannels: { wechat: 'lanterndrivers.test' },
+    });
+  });
+
+  test.each([
+    ['a QR code with a malformed key', { wechatQr: { ...QR, key: '../evil' } }, 'wechatQr', null],
+    ['a QR code with no size', { wechatQr: { key: QR.key } }, 'wechatQr', null],
+    [
+      'messages that are not a list by language',
+      { openingMessages: 'Hello' },
+      'openingMessages',
+      {},
+    ],
+    [
+      'a message that is blank, too long, not a text or of an unknown language',
+      { openingMessages: { en: ' ', vi: 'x'.repeat(301), ko: 7, de: 'Hallo', fr: 'Bonjour' } },
+      'openingMessages',
+      { fr: 'Bonjour' },
+    ],
+    [
+      'contact details that are not an object',
+      { contactInfo: 'Hue' },
+      'contactInfo',
+      { address: null, mapEmbedUrl: null, replyHours: null, email: null },
+    ],
+    [
+      'contact details with one malformed value, which leaves the others',
+      { contactInfo: { ...CONTACT_INFO, address: '  ', replyHours: { from: '6h', to: '22:00' } } },
+      'contactInfo',
+      { ...CONTACT_INFO, address: null, replyHours: null },
+    ],
+  ])('AC25 reads %s as empty, and keeps the rest', async (_case, body, field, expected) => {
+    const settings = await read(body);
+
+    expect(settings.brandName).toBe('Lantern Drivers');
+    expect(settings[field as keyof typeof settings]).toEqual(expected);
+  });
+
+  test.each(contactExamples.emails)(
+    'takes an email only when it adds nothing to mailto: $value',
+    async ({ value, accepted }) => {
+      const { contactInfo } = await read({ contactInfo: { ...CONTACT_INFO, email: value } });
+
+      expect(contactInfo.email).toBe(accepted ? value : null);
+    },
+  );
+
+  test.each(contactExamples.mapEmbedUrls)(
+    'takes a map only from the embed link of Google Maps: $value',
+    async ({ value, accepted }) => {
+      const { contactInfo } = await read({ contactInfo: { ...CONTACT_INFO, mapEmbedUrl: value } });
+
+      expect(contactInfo.mapEmbedUrl).toBe(accepted ? value : null);
+    },
+  );
+
+  test('refuses an email over 254 characters and an embed link over 2,000', async () => {
+    const { contactInfo } = await read({
+      contactInfo: {
+        ...CONTACT_INFO,
+        email: `${'a'.repeat(250)}@b.test`,
+        mapEmbedUrl: CONTACT_INFO.mapEmbedUrl + '1'.repeat(2000),
+      },
+    });
+
+    expect(contactInfo).toMatchObject({ email: null, mapEmbedUrl: null });
   });
 
   test('renders a theme code with no tokens as default', async () => {
@@ -59,7 +160,7 @@ describe('fetchSiteSettings', () => {
       http.get(SETTINGS_URL, () =>
         HttpResponse.json({
           ...apiSettings,
-          contactChannels: { whatsapp: '15555550100', wechat: 'ld', phone: 15555550102 },
+          contactChannels: { whatsapp: '15555550100', telegram: 'ld', phone: 15555550102 },
         }),
       ),
     );

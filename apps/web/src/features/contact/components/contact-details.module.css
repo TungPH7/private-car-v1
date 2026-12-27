@@ -1,0 +1,69 @@
+/* The card "Address and hours" of the Contact page (USR-INFO02.6 of docs/specs/PCAR-152/design.md). */
+.card {
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-h3);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+/* The icon in a column of its own, beside the name; the name and the value line up after it. */
+.detail {
+  position: relative;
+  padding-left: calc(var(--space-6) + var(--space-3));
+}
+
+.detail svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--blue-text);
+}
+
+.name {
+  color: var(--ink-faint);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-caption);
+}
+
+/* A long address or email takes more lines, never cut (AC27). */
+.value {
+  margin: calc(var(--space-1) / 2) 0 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+/* A touch area of --tap-min around the one line of the email */
+.link {
+  position: relative;
+  border-radius: var(--radius-xs);
+  color: var(--blue-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 3px;
+}
+
+.link::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(100%, var(--tap-min));
+  translate: 0 -50%;
+}
