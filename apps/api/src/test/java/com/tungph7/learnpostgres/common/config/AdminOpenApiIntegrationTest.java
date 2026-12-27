@@ -56,7 +56,7 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
       "404 ở đọc, lưu, xóa địa điểm và đọc, lưu tuyến, tour, trang thông tin, đọc ảnh chân dung;"
           + " 409 ở thứ tự tuyến và"
           + " tour, thêm, lưu tuyến và tour, lưu và xóa địa điểm, lưu tỷ giá, bảng gói thuê theo"
-          + " giờ và trang thông tin; 503 ở tải ảnh và ảnh chân dung lên")
+          + " giờ, trang thông tin và thương hiệu; 503 ở tải ảnh và ảnh chân dung lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
@@ -84,7 +84,8 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "delete /places/{placeId}",
                 "put /exchange-rate",
                 "put /hourly-packages",
-                "put /info-pages/{page}"),
+                "put /info-pages/{page}",
+                "put /brand"),
             "503",
             List.of("post /images", "post /driver-photos"));
 

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/routes';
 import { clearTokens, getAccessToken, setTokens } from '@/lib/auth/token-storage';
 import {
+  BRAND_ADMIN_PROFILE,
   CITY_TOUR_ID,
   DA_NANG_AIRPORT_ID,
   EXCHANGE_RATE_ADMIN_PROFILE,
@@ -429,6 +430,37 @@ describe('routes of the admin', () => {
       signedIn();
 
       const { router } = renderAt('/settings/exchange-rate');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
+  describe('the Brand page (ADM-SET04)', () => {
+    it('AC26 opens at /settings/brand from the Settings group, for an account that manages the settings of the site', async () => {
+      signedIn();
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(BRAND_ADMIN_PROFILE)));
+
+      renderAt('/settings/brand');
+
+      // The first test to load the chunk of this page: longer than the default second on a busy machine.
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Brand' }, { timeout: 5_000 }),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('textbox', { name: 'Brand name' })).toBeInTheDocument();
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(within(navigation).getByRole('link', { name: 'Brand' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('AC30 sends an account that does not manage them to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/settings/brand');
 
       expect(
         await screen.findByRole('heading', { level: 1, name: 'No access' }),

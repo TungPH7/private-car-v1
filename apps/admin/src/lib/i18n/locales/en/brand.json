@@ -1,0 +1,47 @@
+{
+  "title": "Brand",
+  "description": "The name shows in the header, the footer, the page titles on Google and the ready messages.",
+  "loading": "Loading the brand",
+  "form": {
+    "title": "Name and email",
+    "name": "Brand name",
+    "nameHint": "The last word of the name is blue in the wordmark.",
+    "email": "Contact email",
+    "emailHint": "Shown on the Contact page.",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Too long",
+    "counterOver": "{{field}}: over {{max, number}} characters",
+    "renameNote": "A new name: the web changes it on every page in a few seconds. Google updates its search results in a few days."
+  },
+  "preview": {
+    "title": "Preview",
+    "withName": "Preview with the name: {{name}}",
+    "header": "Header of the web",
+    "google": "Google result"
+  },
+  "sample": {
+    "chat": "Chat with us",
+    "source": "{{name}} · {{host}} › routes",
+    "sourceNoHost": "{{name}} › routes",
+    "title": "Hue Airport → Hoi An: private car · {{name}}",
+    "description": "Private car from Hue Airport to Hoi An: ≈ 3 hours, 125 km. Fixed price per car…"
+  },
+  "summary": {
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "nameRequired": "Enter the brand name.",
+    "nameTooLong": "The name takes at most {{max, number}} characters.",
+    "emailInvalid": "The email is not in the right format.",
+    "invalid": "Some data is not valid. Reload the page and try again."
+  },
+  "saveErrors": {
+    "failed": "Not saved. Check your connection, then press Save again.",
+    "forbidden": "This account has no right to edit the brand.",
+    "conflict": "This content was changed somewhere else. Reload the page, then make your changes again."
+  },
+  "errors": {
+    "loadFailed": "The brand did not load. Check your connection, then try again.",
+    "retry": "Try again"
+  }
+}

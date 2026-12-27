@@ -184,6 +184,19 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="site-settings" />,
+                    children: [
+                      {
+                        path: paths.brand.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { BrandRoute } = await import('@/app/routes/settings/brand-route');
+                          return { Component: BrandRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.accessDenied.path,
                     handle: ACCESS_DENIED_HANDLE,
                     HydrateFallback: RouteLoading,
