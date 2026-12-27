@@ -17,10 +17,12 @@ import {
   HAI_VAN_PASS_ID,
   apiTokenPair,
   CANCELLATION_PAGE,
+  CONTACT_SETTINGS,
   EXCHANGE_RATE,
   HOLIDAY_THEMES,
   holidayThemeSelection,
   HOURLY_PACKAGES,
+  savedContactSettings,
   savedExchangeRate,
   savedHourlyPackages,
   savedInfoPage,
@@ -94,6 +96,11 @@ export const handlers = [
   http.put('*/v1/admin/info-pages/:page', async ({ request, params }) => {
     const body = (await request.json()) as Parameters<typeof savedInfoPage>[1];
     return HttpResponse.json(savedInfoPage(String(params['page']), body));
+  }),
+  http.get('*/v1/admin/contact-settings', () => HttpResponse.json(CONTACT_SETTINGS)),
+  http.put('*/v1/admin/contact-settings', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedContactSettings>[0];
+    return HttpResponse.json(savedContactSettings(body));
   }),
   http.get('*/v1/admin/places', () => HttpResponse.json(ADMIN_PLACES)),
   http.get(`*/v1/admin/places/${DA_NANG_AIRPORT_ID}`, () => HttpResponse.json(DA_NANG_AIRPORT)),

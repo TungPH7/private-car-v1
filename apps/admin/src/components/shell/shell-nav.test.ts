@@ -86,6 +86,18 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items[1]).toMatchObject({ labelKey: 'nav.exchangeRate', icon: 'banknote' });
   });
 
+  it('AC22 ends the Settings group with Contact channels, for an account that manages the settings of the site', () => {
+    const groups = visibleNavGroups((module) =>
+      ['exchange-rate', 'site-settings'].includes(module),
+    );
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/settings/holiday-theme', 'nav.holidayTheme', 'sparkles'],
+      ['/settings/exchange-rate', 'nav.exchangeRate', 'banknote'],
+      ['/settings/contact-channels', 'nav.contactChannels', 'messageCircle'],
+    ]);
+  });
+
   it('hides a group, label included, until it has a first item the account may open (AC10)', () => {
     expect(
       visibleNavGroups(EVERY_MODULE, [

@@ -1,0 +1,128 @@
+/* The rows of the channels (ADM-SET03.2): the dot of the app, its field, its switch. */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  padding: 16px 0;
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--channel);
+  color: var(--channel-ink);
+}
+
+.dotIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.whatsapp {
+  --channel: var(--channel-whatsapp);
+}
+
+.zalo {
+  --channel: var(--channel-zalo);
+}
+
+.messenger {
+  --channel: var(--channel-messenger);
+}
+
+.kakaotalk {
+  --channel: var(--channel-kakaotalk);
+
+  color: var(--channel-kakaotalk-ink);
+}
+
+.line {
+  --channel: var(--channel-line);
+}
+
+.wechat {
+  --channel: var(--channel-wechat);
+}
+
+.phone {
+  --channel: var(--channel-phone);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  align-self: flex-start;
+  min-height: 28px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* A channel that is off: its value stays, dimmed. */
+.value:disabled {
+  opacity: 0.55;
+}
+
+.switch {
+  margin-top: 5px;
+}
+
+.tryLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.tryLink:hover {
+  text-decoration: underline;
+}
+
+.tryLink[aria-disabled='true'] {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.tryIcon {
+  width: 14px;
+  height: 14px;
+}
+
+/* On a phone, targets of 44px (NFR17). */
+@media (max-width: 760px) {
+  .tryLink {
+    min-height: 44px;
+    padding-right: 12px;
+  }
+}

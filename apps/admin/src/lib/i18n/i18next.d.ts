@@ -1,6 +1,7 @@
 import 'i18next';
 
 import type common from './locales/en/common.json';
+import type contactSettings from './locales/en/contact-settings.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
 import type hourlyPackages from './locales/en/hourly-packages.json';
 import type infoPages from './locales/en/info-pages.json';
@@ -17,6 +18,7 @@ declare module 'i18next' {
     defaultNS: 'common';
     resources: {
       common: typeof common;
+      'contact-settings': typeof contactSettings;
       'exchange-rate': typeof exchangeRate;
       'hourly-packages': typeof hourlyPackages;
       'info-pages': typeof infoPages;

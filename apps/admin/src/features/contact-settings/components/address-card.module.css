@@ -1,0 +1,12 @@
+/* The address, the map and the hours (ADM-SET03.6). */
+
+.fields {
+  display: grid;
+  gap: 16px;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}

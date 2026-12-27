@@ -76,7 +76,7 @@ export const paths = {
     path: '/settings/exchange-rate',
     getHref: () => '/settings/exchange-rate',
   },
-  /** The contact channels of the web (ADM-SET03): PCAR-163 adds the page. */
+  /** The contact channels of the web (ADM-SET03). */
   contactChannels: {
     path: '/settings/contact-channels',
     getHref: () => '/settings/contact-channels',

@@ -46,6 +46,12 @@ export const API_ENDPOINTS = {
    * Needs info-page:manage (API Contract "Trang thông tin của admin").
    */
   adminInfoPages: '/v1/admin/info-pages',
+  /**
+   * GET: the contact channels, those that are off too, the QR code of WeChat, the opening messages, the address and the
+   * hours; PUT: saves the whole form, with the version it read. Needs site-settings:manage (API Contract "Kênh liên hệ
+   * của admin").
+   */
+  adminContactSettings: '/v1/admin/contact-settings',
 } as const;
 
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */

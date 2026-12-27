@@ -2,6 +2,7 @@ import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import enCommon from '@/lib/i18n/locales/en/common.json';
+import enContactSettings from '@/lib/i18n/locales/en/contact-settings.json';
 import enExchangeRate from '@/lib/i18n/locales/en/exchange-rate.json';
 import enHourlyPackages from '@/lib/i18n/locales/en/hourly-packages.json';
 import enInfoPages from '@/lib/i18n/locales/en/info-pages.json';
@@ -9,6 +10,7 @@ import enPlaces from '@/lib/i18n/locales/en/places.json';
 import enRoutes from '@/lib/i18n/locales/en/routes.json';
 import enTours from '@/lib/i18n/locales/en/tours.json';
 import viCommon from '@/lib/i18n/locales/vi/common.json';
+import viContactSettings from '@/lib/i18n/locales/vi/contact-settings.json';
 import viExchangeRate from '@/lib/i18n/locales/vi/exchange-rate.json';
 import viHourlyPackages from '@/lib/i18n/locales/vi/hourly-packages.json';
 import viInfoPages from '@/lib/i18n/locales/vi/info-pages.json';
@@ -25,6 +27,7 @@ void testI18n.use(initReactI18next).init({
   resources: {
     en: {
       common: enCommon,
+      'contact-settings': enContactSettings,
       'exchange-rate': enExchangeRate,
       'hourly-packages': enHourlyPackages,
       'info-pages': enInfoPages,
@@ -34,6 +37,7 @@ void testI18n.use(initReactI18next).init({
     },
     vi: {
       common: viCommon,
+      'contact-settings': viContactSettings,
       'exchange-rate': viExchangeRate,
       'hourly-packages': viHourlyPackages,
       'info-pages': viInfoPages,
@@ -44,7 +48,16 @@ void testI18n.use(initReactI18next).init({
   },
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['common', 'exchange-rate', 'hourly-packages', 'info-pages', 'places', 'routes', 'tours'],
+  ns: [
+    'common',
+    'contact-settings',
+    'exchange-rate',
+    'hourly-packages',
+    'info-pages',
+    'places',
+    'routes',
+    'tours',
+  ],
   defaultNS: 'common',
   interpolation: { escapeValue: false },
   react: { useSuspense: false },

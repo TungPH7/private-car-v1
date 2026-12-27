@@ -184,6 +184,20 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="site-settings" />,
+                    children: [
+                      {
+                        path: paths.contactChannels.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { ContactChannelsRoute } =
+                            await import('@/app/routes/settings/contact-channels-route');
+                          return { Component: ContactChannelsRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.accessDenied.path,
                     handle: ACCESS_DENIED_HANDLE,
                     HydrateFallback: RouteLoading,
