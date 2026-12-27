@@ -2,7 +2,7 @@ import 'server-only';
 
 import { env } from '~/config/env/server';
 import { logger } from '~/lib/logger/app-logger';
-import { MEDIA_EXTENSION } from '~/lib/media/media-url';
+import { MEDIA_EXTENSION } from '~/lib/media/media-path';
 
 /** The folder of the images of the api (API Contract "Ảnh" of the plan of PCAR-52), open without a token. */
 export const API_MEDIA_PATH = '/api/v1/media/';

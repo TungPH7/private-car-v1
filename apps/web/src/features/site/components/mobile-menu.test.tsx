@@ -1,9 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { MobileMenu } from '~/features/site/components/mobile-menu';
-import { trackLead } from '~/lib/analytics/lead';
+import { openChooser } from '~/lib/chat/chooser';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
-import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
 // The mobile menu of the web (USR-HOME01.7 of PCAR-8, AC3, AC6): "Open menu" opens a modal dialog named "Menu" with the
@@ -19,8 +18,7 @@ vi.mock('~/i18n/navigation', () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) =>
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
-// AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
-vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
+vi.mock('~/lib/chat/chooser', () => ({ openChooser: vi.fn() }));
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
 }));
@@ -40,11 +38,9 @@ afterEach(() => {
   navigation.pathname = '/';
 });
 
-const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
-
 async function openMenu(locale: 'en' | 'vi' = 'en', withChat = true) {
   const rendered = renderWithProviders(
-    <MobileMenu brandName="Lantern Drivers" chatLink={withChat ? whatsappLink : undefined} />,
+    <MobileMenu brandName="Lantern Drivers" hasChat={withChat} />,
     { locale },
   );
   await rendered.user.click(
@@ -58,7 +54,7 @@ async function openMenu(locale: 'en' | 'vi' = 'en', withChat = true) {
 
 describe('<MobileMenu />', () => {
   it('AC3 has an "Open menu" button, closed, that controls the menu', () => {
-    renderWithProviders(<MobileMenu brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    renderWithProviders(<MobileMenu brandName="Lantern Drivers" hasChat />);
 
     const opener = screen.getByRole('button', { name: 'Open menu' });
     expect(opener).toHaveAttribute('aria-expanded', 'false');
@@ -215,36 +211,44 @@ describe('<MobileMenu />', () => {
     ).toEqual(['Light', 'Dark', 'Same as device']);
   });
 
-  it('AC3 holds "Chat with us", a full-width primary button to WhatsApp, in a new tab', async () => {
+  it('AC3 holds "Chat with us", a full-width primary button', async () => {
     const { dialog } = await openMenu();
 
-    const chat = within(dialog).getByRole('link', { name: 'Chat with us' });
-    expect(chat).toHaveAttribute('href', 'https://wa.me/15555550100');
-    expect(chat).toHaveAttribute('target', '_blank');
-    expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(chat).toHaveClass('ld-btn', 'ld-btn--primary', 'ld-btn--lg', 'ld-btn--block');
+    expect(within(dialog).getByRole('button', { name: 'Chat with us' })).toHaveClass(
+      'ld-btn',
+      'ld-btn--primary',
+      'ld-btn--lg',
+      'ld-btn--block',
+    );
   });
 
-  it('AC36 a click on "Chat with us" sends generate_lead for WhatsApp from the mobile menu', async () => {
+  it('AC12 AC13 "Chat with us" closes the menu, then opens the app chooser, which gives the focus back to "Open menu"', async () => {
     const { dialog, user } = await openMenu();
 
-    await user.click(within(dialog).getByRole('link', { name: 'Chat with us' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Chat with us' }));
 
-    expect(trackLead).toHaveBeenCalledExactlyOnceWith('whatsapp', 'mobile_menu');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(openChooser).toHaveBeenCalledExactlyOnceWith(
+      {
+        location: 'mobile_menu',
+        opener: screen.getByRole('button', { name: 'Open menu' }),
+        wechat: false,
+      },
+      '/en/contact',
+    );
   });
 
-  it('AC3 has no "Chat with us" when WhatsApp has no value', async () => {
+  it('AC12 has no "Chat with us" when no channel shows', async () => {
     const { dialog } = await openMenu('en', false);
 
-    expect(within(dialog).queryByRole('link', { name: 'Chat with us' })).not.toBeInTheDocument();
-    expect(dialog.innerHTML).not.toContain('wa.me');
+    expect(dialog).not.toHaveTextContent('Chat with us');
   });
 
   it('AC3 names its buttons and the dialog in the language of the page', async () => {
     const { dialog } = await openMenu('vi');
 
     expect(within(dialog).getByRole('button', { name: 'Đóng menu' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Chat với chúng tôi' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Chat với chúng tôi' })).toBeInTheDocument();
   });
 
   it('AC3 closes with "Close menu" and gives the focus back to "Open menu"', async () => {
@@ -270,7 +274,7 @@ describe('<MobileMenu />', () => {
   it('AC3 keeps Tab inside the menu: from the last control to the first, and back with Shift+Tab', async () => {
     const { user, dialog } = await openMenu();
     const wordmark = within(dialog).getByRole('link', { name: 'Lantern Drivers' });
-    const chat = within(dialog).getByRole('link', { name: 'Chat with us' });
+    const chat = within(dialog).getByRole('button', { name: 'Chat with us' });
 
     chat.focus();
     await user.tab();
@@ -317,25 +321,14 @@ describe('<MobileMenu />', () => {
     );
   });
 
-  it('AC6 links only to the route list, the list of day trips, the home pages of the six languages and WhatsApp: no page not made yet', async () => {
+  it('AC6 links only to the route list, the list of day trips, and the home pages of the six languages: no page not made yet', async () => {
     const { dialog } = await openMenu();
 
     const hrefs = within(dialog)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     expect(hrefs.sort()).toEqual(
-      [
-        '/en',
-        '/en/routes',
-        '/en/day-trips',
-        '/en',
-        '/vi',
-        '/ko',
-        '/zh',
-        '/ja',
-        '/fr',
-        'https://wa.me/15555550100',
-      ].sort(),
+      ['/en', '/en/routes', '/en/day-trips', '/en', '/vi', '/ko', '/zh', '/ja', '/fr'].sort(),
     );
     for (const item of ['Fleet', 'Reviews', 'Travel guide']) {
       expect(dialog).not.toHaveTextContent(item);

@@ -1,0 +1,12 @@
+/* The app chooser (USR-BOOK01 of PCAR-152): the classes of the design system draw it, in components.css. */
+
+/* What only a screen reader needs: the icon at the end of the row says it to everyone else. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

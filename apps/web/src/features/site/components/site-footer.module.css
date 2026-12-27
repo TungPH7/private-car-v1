@@ -120,6 +120,21 @@
   list-style: none;
 }
 
+/* Room for the floating contact button under the last row (USR-BOOK01.1 of PCAR-152), up to the width where the button
+   lies beside the row. */
+@media (max-width: 1407px) {
+  :global(:root:has(.ld-chatfab)) .footer {
+    padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom));
+  }
+}
+
+/* The contact bar of a page takes the place of the button, and keeps its own room (routes.css). */
+@media (max-width: 899px) {
+  :global(:root:has(.ld-contactbar)) .footer {
+    padding-bottom: 0;
+  }
+}
+
 /* Under 900px, two columns, the brand block across both, as the design of PCAR-8. */
 @media (max-width: 899px) {
   .inner {

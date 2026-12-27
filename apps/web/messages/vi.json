@@ -347,5 +347,22 @@
   },
   "ContactChannel": {
     "phone": "Gọi điện"
+  },
+  "ChatChooser": {
+    "title": "Nhắn cho chúng tôi",
+    "button": "Chat",
+    "intro": "Chọn app bạn dùng. App nào cho phép thì tin đã viết sẵn; bạn sửa được trước khi gửi.",
+    "suggested": "Gợi ý cho bạn",
+    "otherApps": "App khác",
+    "close": "Đóng",
+    "opensInNewTab": "(mở tab mới)",
+    "wechatHint": "WeChat không mở được tin soạn sẵn từ link. Quét mã trong WeChat, hoặc tìm ID.",
+    "wechatHintNoQr": "WeChat không mở được tin soạn sẵn từ link. Tìm ID trong WeChat.",
+    "scan": "Trong WeChat: bấm +, rồi Quét",
+    "qrAlt": "Mã QR WeChat",
+    "copy": "Chép ID",
+    "copied": "Đã chép",
+    "copiedStatus": "Đã chép ID",
+    "copyFailed": "Chưa chép được. Giữ vào ID để chép."
   }
 }

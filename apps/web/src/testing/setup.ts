@@ -11,6 +11,14 @@ beforeAll(() => {
   server.listen({ onUnhandledRequest: 'error' });
 });
 
+/** jsdom has no layout, so no IntersectionObserver: nothing is ever in view, unless a test says so with its own. */
+class NothingInView implements Partial<IntersectionObserver> {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.IntersectionObserver ??= NothingInView as unknown as typeof IntersectionObserver;
+
 afterEach(() => {
   // RTL auto-cleanup chỉ chạy khi bật globals; ta để globals:false -> dọn cây React
   // bằng tay sau mỗi test.

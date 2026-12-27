@@ -347,5 +347,22 @@
   },
   "ContactChannel": {
     "phone": "전화하기"
+  },
+  "ChatChooser": {
+    "title": "채팅 문의",
+    "button": "채팅",
+    "intro": "사용하시는 앱을 선택하세요. 앱에서 지원하는 경우 메시지가 미리 작성되어 있으며, 보내기 전에 수정할 수 있습니다.",
+    "suggested": "추천 앱",
+    "otherApps": "다른 앱",
+    "close": "닫기",
+    "opensInNewTab": "(새 탭에서 열림)",
+    "wechatHint": "WeChat은 링크로 미리 작성된 메시지를 열 수 없습니다. WeChat에서 코드를 스캔하거나 ID를 검색하세요.",
+    "wechatHintNoQr": "WeChat은 링크로 미리 작성된 메시지를 열 수 없습니다. WeChat에서 ID를 검색하세요.",
+    "scan": "WeChat에서 +를 누른 뒤 스캔",
+    "qrAlt": "WeChat QR 코드",
+    "copy": "ID 복사",
+    "copied": "복사됨",
+    "copiedStatus": "ID가 복사되었습니다",
+    "copyFailed": "복사하지 못했습니다. ID를 길게 눌러 복사하세요."
   }
 }

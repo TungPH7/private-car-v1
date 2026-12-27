@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SiteHeader } from '~/features/site/components/site-header';
-import { trackLead } from '~/lib/analytics/lead';
+import { openChooser } from '~/lib/chat/chooser';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
-import { buildContactLinks } from '~/lib/site-settings/contact-links';
-import { fireEvent, renderWithProviders, screen, within } from '~/testing/render';
+import { renderWithProviders, screen, within } from '~/testing/render';
 
 // The header of the web (USR-HOME01.1, .2, .5, .6 of PCAR-8): the wordmark of the configuration, the language switcher,
-// and "Chat with us" to WhatsApp only when WhatsApp has a value (AC4, AC31). The main menu [3] shows the items that have
+// and "Chat with us", which opens the app chooser when a channel shows (AC12 of PCAR-152). The main menu [3] shows the items that have
 // a page, "Routes" from Epic PCAR-52, in the bar and in the mobile menu (AC15 of PCAR-52), and no other (AC6). The locale-aware navigation of next-intl needs the App Router: a faithful
 // stub stands in for it, as in the test of the language switcher.
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
@@ -17,14 +16,11 @@ vi.mock('~/i18n/navigation', () => ({
     href === '/' ? `/${locale}` : `/${locale}${href}`,
 }));
 
-// AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
-vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
+vi.mock('~/lib/chat/chooser', () => ({ openChooser: vi.fn() }));
 
 afterEach(() => {
   navigation.pathname = '/';
 });
-
-const [whatsappLink] = buildContactLinks({ whatsapp: '15555550100' });
 
 describe('<SiteHeader />', () => {
   it('is the banner landmark of the page', () => {
@@ -48,18 +44,19 @@ describe('<SiteHeader />', () => {
   });
 
   it('AC19 holds the theme button first in the group on the right, before the language switcher', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     const buttons = within(screen.getByRole('banner')).getAllByRole('button');
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Switch to dark mode',
       'Language: English',
+      'Chat with us',
       'Open menu',
     ]);
   });
 
   it('AC3 ends the group on the right with "Open menu", which controls the mobile menu', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     const buttons = within(screen.getByRole('banner')).getAllByRole('button');
     const opener = buttons.at(-1);
@@ -67,55 +64,39 @@ describe('<SiteHeader />', () => {
     expect(opener).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('AC4 links "Chat with us" to WhatsApp, in a new tab', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+  it('AC12 opens the app chooser from "Chat with us", with the header as its place', async () => {
+    const { user } = renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
+    const chat = screen.getByRole('button', { name: 'Chat with us' });
 
-    const chat = within(screen.getByRole('banner')).getAllByRole('link', {
-      name: 'Chat with us',
-    })[0];
-    expect(chat).toHaveAttribute('href', 'https://wa.me/15555550100');
-    expect(chat).toHaveAttribute('target', '_blank');
-    expect(chat).toHaveAttribute('rel', 'noopener noreferrer');
-  });
+    await user.click(chat);
 
-  it('AC36 a click on "Chat with us" sends generate_lead for WhatsApp from the header', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
-    const [chat] = within(screen.getByRole('banner')).getAllByRole('link', {
-      name: 'Chat with us',
-    });
-    if (chat === undefined) throw new Error('no Chat with us in the header');
-
-    fireEvent.click(chat);
-
-    expect(trackLead).toHaveBeenCalledExactlyOnceWith('whatsapp', 'header');
-  });
-
-  it('AC4 shows the text of "Chat with us" next to its icon, for the screens from 900 px', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
-
-    expect(screen.getByRole('link', { name: 'Chat with us' })).toHaveTextContent('Chat with us');
-  });
-
-  it('AC4 names "Chat with us" in the language of the page, for the icon-only button under 900 px', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />, {
-      locale: 'vi',
-    });
-
-    expect(screen.getByRole('link', { name: 'Chat với chúng tôi' })).toHaveAttribute(
-      'href',
-      'https://wa.me/15555550100',
+    expect(openChooser).toHaveBeenCalledExactlyOnceWith(
+      { location: 'header', opener: chat, wechat: false },
+      '/en/contact',
     );
   });
 
-  it('AC4 has no "Chat with us" when WhatsApp has no value', () => {
+  it('AC4 shows the text of "Chat with us" next to its icon, for the screens from 900 px', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
+
+    expect(screen.getByRole('button', { name: 'Chat with us' })).toHaveTextContent('Chat with us');
+  });
+
+  it('AC4 names "Chat with us" in the language of the page, for the icon-only button under 900 px', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />, { locale: 'vi' });
+
+    expect(screen.getByRole('button', { name: 'Chat với chúng tôi' })).toBeInTheDocument();
+  });
+
+  it('AC12 has no "Chat with us", in the bar and in the mobile menu, when no channel shows', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" />);
 
-    expect(screen.queryByRole('link', { name: 'Chat with us' })).not.toBeInTheDocument();
-    expect(screen.getByRole('banner').innerHTML).not.toContain('wa.me');
+    expect(screen.getByRole('banner')).not.toHaveTextContent('Chat with us');
+    expect(screen.queryByRole('button', { name: 'Chat with us' })).not.toBeInTheDocument();
   });
 
   it('AC15 holds the main menu with "Routes" between the wordmark and the group on the right', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     const banner = screen.getByRole('banner');
     const nav = within(banner).getByRole('navigation', { name: 'Main' });
@@ -138,32 +119,21 @@ describe('<SiteHeader />', () => {
   });
 
   it('AC6 shows no item of the main menu whose page is not made yet', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     for (const item of ['Fleet', 'Reviews', 'Travel guide']) {
       expect(screen.getByRole('banner')).not.toHaveTextContent(item);
     }
   });
 
-  it('AC6 links only to the route list and the home pages of the six languages, besides WhatsApp, in the bar and in the mobile menu', () => {
-    renderWithProviders(<SiteHeader brandName="Lantern Drivers" chatLink={whatsappLink} />);
+  it('AC6 links only to the route list and the home pages of the six languages in the bar and in the mobile menu', () => {
+    renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     const hrefs = within(screen.getByRole('banner'))
       .getAllByRole('link', { hidden: true })
       .map((link) => link.getAttribute('href'));
-    // The bar: the wordmark, "Routes", "Day trips", the six languages and WhatsApp; the closed mobile menu: the same again.
-    const bar = [
-      '/en',
-      '/en/routes',
-      '/en/day-trips',
-      '/en',
-      '/vi',
-      '/ko',
-      '/zh',
-      '/ja',
-      '/fr',
-      'https://wa.me/15555550100',
-    ];
+    // The bar: the wordmark, "Routes", "Day trips" and the six languages; the closed mobile menu: the same again.
+    const bar = ['/en', '/en/routes', '/en/day-trips', '/en', '/vi', '/ko', '/zh', '/ja', '/fr'];
     expect(hrefs.sort()).toEqual([...bar, ...bar].sort());
   });
 

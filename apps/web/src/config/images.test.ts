@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { imagesConfig } from '~/config/images';
-import { mediaPath } from '~/lib/media/media-url';
+import { mediaPath } from '~/lib/media/media-path';
 
 // Epic PCAR-52. The `images` block of next.config.ts (NFR5, NFR14; section "Ảnh" of the plan, "next/image"): next/image
 // optimizes the images on the host of the web only, at /media/** with no query, and no remote host, SVG or AVIF.

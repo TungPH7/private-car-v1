@@ -98,4 +98,14 @@ describe('<CopyId />', () => {
 
     expect(trackLead).toHaveBeenCalledExactlyOnceWith('wechat', 'contact_channels');
   });
+
+  it('AC17 sends nothing with no place, as in the app chooser, whose section has sent its own', async () => {
+    renderWithProviders(<CopyId id="lanterndrivers.test" labels={LABELS} />);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+    await press();
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('lanterndrivers.test');
+    expect(trackLead).not.toHaveBeenCalled();
+  });
 });

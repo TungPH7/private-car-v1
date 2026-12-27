@@ -2,12 +2,10 @@
 
 import { type MouseEvent, type ReactNode } from 'react';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { ChatIcon, PhoneIcon } from '~/components/icon';
-
-import { defaultLocale, isLocale } from '~/config/i18n';
-import { getPathname } from '~/i18n/navigation';
+import { ChatOpener } from '~/features/site/components/chat-opener';
 import { type LeadLocation, trackLead } from '~/lib/analytics/lead';
 import { isComputer } from '~/lib/chat/is-computer';
 import {
@@ -43,8 +41,8 @@ export function ContactIcon({ phone = false }: { phone?: boolean }) {
  *
  * Two channels differ (AC14, AC17 of PCAR-152). LINE takes the message of its link on a phone or a tablet only: on a
  * computer, the click opens the page of the account in its place, with a QR code to scan. WeChat opens no chat from a
- * link, so its button goes to the Contact page of the web, with the ID and the QR code; that is no contact yet, so it
- * sends no event.
+ * link, so its button opens the app chooser at its section of WeChat, with the ID and the QR code (AC15), and is a link
+ * to the Contact page until the page hydrates.
  */
 export function ContactLink({
   link,
@@ -56,7 +54,6 @@ export function ContactLink({
   const t = useTranslations('ContactChannel');
   const label = link.channel === 'phone' ? t('phone') : chatAppNames[link.channel];
 
-  const activeLocale = useLocale();
   const content = children ?? (
     <>
       <span className={`ld-chat__dot ld-chat__dot--${link.channel}`}>
@@ -67,15 +64,10 @@ export function ContactLink({
   );
 
   if (link.channel === 'wechat') {
-    const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
     return (
-      <a
-        className={className}
-        href={getPathname({ href: link.href, locale })}
-        aria-label={ariaLabel}
-      >
+      <ChatOpener location={location} className={className} ariaLabel={ariaLabel} wechat>
         {content}
-      </a>
+      </ChatOpener>
     );
   }
 

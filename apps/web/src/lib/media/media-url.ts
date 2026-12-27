@@ -1,3 +1,4 @@
+import { MEDIA_EXTENSION, mediaPath } from '~/lib/media/media-path';
 import { absoluteUrl } from '~/lib/seo/site-url';
 
 /**
@@ -7,22 +8,8 @@ import { absoluteUrl } from '~/lib/seo/site-url';
  * and search engines only ever see this path: never a URL of the bucket, a signed URL of S3, or a URL of the api.
  */
 
-/** The folder of the images on the host of the web. */
-export const MEDIA_PATH_PREFIX = '/media/';
-
-/** The api stores every image as a JPEG. */
-export const MEDIA_EXTENSION = '.jpg';
-
 /** A file of the folder: 32 lowercase hex digits, the key of the api, then `.jpg`. Nothing else, not even a query. */
 const MEDIA_FILE_PATTERN = /^[0-9a-f]{32}\.jpg$/;
-
-/**
- * The path of an image on the host of the web, for HTML and `next/image`. The key is that of an `ImageRef`, whose format
- * `route-schema.ts` has checked on the response of the api.
- */
-export function mediaPath(key: string): string {
-  return `${MEDIA_PATH_PREFIX}${key}${MEDIA_EXTENSION}`;
-}
 
 /**
  * The absolute URL of an image on the SITE_URL of the server, for `og:image` and the `ImageObject` of JSON-LD (SEO

@@ -347,5 +347,22 @@
   },
   "ContactChannel": {
     "phone": "Appeler"
+  },
+  "ChatChooser": {
+    "title": "Discuter avec nous",
+    "button": "Discuter",
+    "intro": "Choisissez l’application que vous utilisez. Si elle le permet, votre message est déjà rédigé ; modifiez-le librement avant de l’envoyer.",
+    "suggested": "Suggérée pour vous",
+    "otherApps": "Autres applications",
+    "close": "Fermer",
+    "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
+    "wechatHint": "WeChat ne peut pas ouvrir un message déjà rédigé à partir d’un lien. Scannez le code dans WeChat ou cherchez l’ID.",
+    "wechatHintNoQr": "WeChat ne peut pas ouvrir un message déjà rédigé à partir d’un lien. Cherchez l’ID dans WeChat.",
+    "scan": "Dans WeChat : touchez +, puis Scanner",
+    "qrAlt": "QR code WeChat",
+    "copy": "Copier l’ID",
+    "copied": "Copié",
+    "copiedStatus": "ID copié",
+    "copyFailed": "Échec de la copie. Appuyez longuement sur l’ID pour le copier."
   }
 }

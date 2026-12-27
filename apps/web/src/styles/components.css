@@ -604,6 +604,25 @@
     }
   }
 
+  /* The button never lies on the end of the page, nor on the control that has the focus (WCAG 2.4.11): the footer keeps
+     its room under its last row (site-footer.module.css), and a control scrolls into view above it. */
+  :root:has(.ld-chatfab) {
+    scroll-padding-bottom: calc(var(--control-lg) + var(--space-8) + env(safe-area-inset-bottom));
+  }
+
+  /* While the button that sends a WhatsApp form is on the screen (hide-chat-fab.ts), one way to write is enough. Not
+     seen and not focused, but nothing moves; and it stays while its chooser is open, to close it (AC16) */
+  :root[data-whatsapp-form-in-view] .ld-chatfab:not([aria-expanded='true']) {
+    visibility: hidden;
+  }
+
+  /* Under 900px the contact bar of a page has every app at hand (AC16) */
+  @media (max-width: 899px) {
+    :root:has(.ld-contactbar) .ld-chatfab {
+      display: none;
+    }
+  }
+
   /* ---------- App chooser (USR-BOOK01.2–.8 of PCAR-152) ----------
      Under 900px a sheet from the bottom over a scrim, from 900px a panel above the floating button. It scrolls inside,
      and its rows wrap a long number or ID. Markup:
@@ -639,6 +658,11 @@
     color: var(--ink);
     box-shadow: var(--shadow-lg);
     animation: ld-chooser-in var(--dur-base) var(--ease-out);
+  }
+
+  /* As a sheet it is modal: the page behind it stays where it is (AC13) */
+  :root:has(.ld-chooser[aria-modal='true']) {
+    overflow: hidden;
   }
 
   @keyframes ld-chooser-in {

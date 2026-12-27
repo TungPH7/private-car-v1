@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContactLink } from '~/features/site/components/contact-link';
 import { trackLead } from '~/lib/analytics/lead';
+import { openChooser } from '~/lib/chat/chooser';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { fireEvent, renderWithProviders, screen } from '~/testing/render';
 
 // The link of one contact channel (USR-HOME01.6, .7, .15 of PCAR-8): a click sends the generate_lead of its channel and
 // its place, and the channel opens at once, as the link does by itself (AC36). The event itself is lead.ts's.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
+vi.mock('~/lib/chat/chooser', () => ({ openChooser: vi.fn() }));
 
 /** The link of a channel with a well-formed value. */
 function linkOf(channel: 'whatsapp' | 'phone' | 'line' | 'wechat') {
@@ -138,14 +140,16 @@ describe('<ContactLink />', () => {
     expect(clickedHref).toBe('https://line.me/R/oaMessage/%40lanterndrivers.test/?Hello');
   });
 
-  it('AC17 links WeChat to the Contact page of the language, in the same tab, and sends no lead', () => {
+  it('AC15 opens the app chooser at WeChat, with the place of the button, and sends no lead of its own', () => {
     renderWithProviders(<ContactLink link={wechat} location="footer" />, { locale: 'ko' });
-    const link = screen.getByRole('link', { name: 'WeChat' });
+    const button = screen.getByRole('button', { name: 'WeChat' });
 
-    fireEvent.click(link);
+    fireEvent.click(button);
 
-    expect(link).toHaveAttribute('href', '/ko/contact');
-    expect(link).not.toHaveAttribute('target');
+    expect(openChooser).toHaveBeenCalledExactlyOnceWith(
+      { location: 'footer', opener: button, wechat: true },
+      '/ko/contact',
+    );
     expect(trackLead).not.toHaveBeenCalled();
   });
 });

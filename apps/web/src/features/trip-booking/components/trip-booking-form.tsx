@@ -20,6 +20,7 @@ import {
   type TripSummaryMessages,
 } from '~/features/trip-booking/model/build-trip-message';
 import { type LeadLocation } from '~/lib/analytics/lead';
+import { hideChatFabInView } from '~/lib/chat/hide-chat-fab';
 
 import styles from './trip-booking.module.css';
 
@@ -211,7 +212,7 @@ export function TripBookingForm({
       </fieldset>
       {/* USR-TRIP02.20: a link to WhatsApp until the page hydrates, then the submit of the form. */}
       {hydrated ? (
-        <button className={buttonClass} type="submit">
+        <button ref={hideChatFabInView} className={buttonClass} type="submit">
           {buttonContent}
         </button>
       ) : (

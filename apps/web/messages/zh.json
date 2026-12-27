@@ -347,5 +347,22 @@
   },
   "ContactChannel": {
     "phone": "致电"
+  },
+  "ChatChooser": {
+    "title": "联系我们",
+    "button": "咨询",
+    "intro": "请选择您常用的应用。如果应用支持，消息已为您写好，发送前可随意修改。",
+    "suggested": "为您推荐",
+    "otherApps": "其他应用",
+    "close": "关闭",
+    "opensInNewTab": "（在新标签页中打开）",
+    "wechatHint": "微信无法通过链接打开已写好的消息。请在微信中扫描二维码，或搜索微信号。",
+    "wechatHintNoQr": "微信无法通过链接打开已写好的消息。请在微信中搜索微信号。",
+    "scan": "在微信中：点按“+”，再点“扫一扫”",
+    "qrAlt": "微信二维码",
+    "copy": "复制微信号",
+    "copied": "已复制",
+    "copiedStatus": "微信号已复制",
+    "copyFailed": "复制失败。请长按微信号进行复制。"
   }
 }
