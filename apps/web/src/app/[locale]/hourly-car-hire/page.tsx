@@ -12,6 +12,7 @@ import { TripBooking } from '~/features/trip-booking/components/trip-booking';
 import { packageOptions } from '~/features/trip-booking/model/trip-options';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { siteGraphLd } from '~/lib/seo/structured-data';
+import { openingMessage } from '~/lib/chat/opening-message';
 import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getHourlyPackages } from '~/lib/tours/get-hourly-packages';
@@ -129,7 +130,9 @@ export default async function HourlyCarHirePage({
           packages={packages}
           vndPerUsd={vndPerUsd}
           // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
-          contactLinks={buildContactLinks(settings.contactChannels)}
+          contactLinks={buildContactLinks(settings.contactChannels, {
+            message: openingMessage(settings, locale),
+          })}
         >
           {/* USR-TRIP03.14–.20: with no WhatsApp number, nothing and no space for it. */}
           <TripBooking

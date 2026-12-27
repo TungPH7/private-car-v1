@@ -56,6 +56,7 @@ test('AC14 opens the Day trips page from "Tour trong ngày", after Places in the
     'Địa điểm',
     'Tour trong ngày',
     'Thuê theo giờ',
+    'Trang thông tin',
   ]);
   await navigation.getByRole('link', { name: 'Tour trong ngày' }).click();
 

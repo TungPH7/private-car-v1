@@ -26,6 +26,7 @@ const IMAGE_KEYS = Object.freeze({
   'stop-marble-mountains': 'cafe0000000000000000000000000002',
   'stop-my-khe-beach': 'cafe0000000000000000000000000003',
   'tour-cover': 'cafe0000000000000000000000000004',
+  'wechat-qr': 'cafe0000000000000000000000000005',
 });
 
 /** The image of a fixture, as the api names an image. */
@@ -33,6 +34,13 @@ export const imageRef = (name) => ({
   key: IMAGE_KEYS[name],
   width: FIXTURE_WIDTH,
   height: FIXTURE_HEIGHT,
+});
+
+/** The QR code of WeChat of the Contact page (PCAR-159): the picture of the Development seed, of no real account. */
+export const STUB_WECHAT_QR = Object.freeze({
+  key: IMAGE_KEYS['wechat-qr'],
+  width: 828,
+  height: 1124,
 });
 
 const DA_NANG_AIRPORT = {

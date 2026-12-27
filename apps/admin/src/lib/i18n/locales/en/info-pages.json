@@ -1,0 +1,120 @@
+{
+  "title": "Information pages",
+  "description": "The about, booking and policy pages in the footer of the web. Once saved, the web updates in a few seconds.",
+  "tabs": {
+    "label": "Content of the web",
+    "pages": "Pages",
+    "faq": "FAQ",
+    "faqCount_one": "{{count}} question",
+    "faqCount_other": "{{count}} questions"
+  },
+  "pages": {
+    "about": { "name": "About us", "otherName": "Giới thiệu" },
+    "how-booking-works": { "name": "How booking works", "otherName": "Cách đặt xe" },
+    "cancellation-policy": { "name": "Cancellation policy", "otherName": "Chính sách hủy" },
+    "privacy-policy": { "name": "Privacy policy", "otherName": "Chính sách quyền riêng tư" },
+    "terms": { "name": "Terms", "otherName": "Điều khoản" }
+  },
+  "list": {
+    "title_one": "{{count}} page",
+    "title_other": "{{count}} pages",
+    "loading": "Loading the pages",
+    "columns": {
+      "page": "Page",
+      "path": "Path",
+      "languages": "Content by language",
+      "updated": "Last edited",
+      "edit": "Edit"
+    },
+    "languages": "Has content: {{complete}}",
+    "missing": "no content yet: {{missing}}",
+    "edit": "Edit",
+    "editPage": "Edit the page {{name}}",
+    "contact": "The Contact page takes its channels, address and hours from <channels>Settings → Contact channels</channels>."
+  },
+  "errors": {
+    "listFailed": "The pages did not load. Check your connection and try again.",
+    "pageFailed": "This page did not load. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "form": {
+    "back": "Information pages",
+    "loading": "Loading the page",
+    "shownAt": "Shown at <path>{{path}}</path> and in the footer of the web.",
+    "viewOnWeb": "View on web",
+    "viewOnWebName": "View on web: {{name}} (opens in a new tab)",
+    "content": "Content",
+    "contentDescription": "One version per language. Green tick: has content.",
+    "contentByLanguage": "Content by language",
+    "tabStatus": {
+      "complete": "Has content",
+      "incomplete": "No content yet"
+    },
+    "titleLabel": "Page title (H1)",
+    "descriptionLabel": "Description for Google",
+    "descriptionHint": "Shown under the title in the search results.",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Too long",
+    "counterOver": "{{field}} is longer than {{max, number}} characters.",
+    "bodyLabel": "Content",
+    "bodyHint": {
+      "about": "The paragraph before the first ## is the lead under the title.",
+      "how-booking-works": "The first ## section becomes the steps, one ### per step. Each later ## section is a card, one ### per line.",
+      "policy": "## is a section title, - is a line of a list. The web makes the \"On this page\" contents from the ## titles."
+    }
+  },
+  "markdown": {
+    "toolbar": "Formatting",
+    "heading": "Section title",
+    "subheading": "Small title",
+    "bold": "Bold",
+    "bullets": "List",
+    "numbers": "Numbered list",
+    "link": "Link",
+    "linkText": "text",
+    "mode": "Mode",
+    "write": "Write",
+    "preview": "Preview",
+    "previewLabel": "Preview of the content",
+    "previewEmpty": "Nothing to preview yet."
+  },
+  "languagesCard": {
+    "title": "Languages",
+    "count": "{{count}} of {{total}} languages have content.",
+    "complete": "Has content",
+    "missing": "None yet",
+    "note": "In a language with no content, the web shows the English version and asks Google not to index that page."
+  },
+  "updatedCard": {
+    "title": "Date of update",
+    "description": "\"Last updated\" on the web becomes the day you press Save.",
+    "shown": "Shown on the web"
+  },
+  "imageCard": {
+    "title": "Image of the page",
+    "label": "Image",
+    "description": "The web crops it to 4:5 on a desktop and 4:3 on a phone.",
+    "empty": "No image yet"
+  },
+  "summary": {
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "titleRequired": "Enter the English title.",
+    "descriptionRequired": "Enter the English description.",
+    "bodyRequired": "Enter the English content.",
+    "incomplete": "Fill in the title, the description and the content, or leave all three empty.",
+    "titleTooLong": "The title takes at most {{max, number}} characters.",
+    "descriptionTooLong": "The description takes at most {{max, number}} characters.",
+    "bodyTooLong": "The content takes at most {{max, number}} characters.",
+    "link": "A link takes only /path, https:// or mailto:.",
+    "image": "Choose another image, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page and try again."
+  },
+  "saveErrors": {
+    "failed": "Not saved. Check your connection, then press Save again.",
+    "forbidden": "This account has no right to edit the pages.",
+    "conflict": "This content was changed somewhere else. Reload the page, then make your changes again."
+  }
+}

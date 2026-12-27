@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
-import { infoPageWebPageLd } from '~/lib/info-pages/info-page-seo';
+import { contactWebPageLd, infoPageWebPageLd } from '~/lib/info-pages/info-page-seo';
 
 // The JSON-LD of an information page (SEO section of the SPEC of Epic PCAR-152, "Kỹ thuật"; AC28): the WebPage and the
 // two steps of its breadcrumb, with the words the page shows.
@@ -30,6 +30,29 @@ describe('infoPageWebPageLd', () => {
       breadcrumb: [
         { name: '首页', url: 'https://site.example.test/zh' },
         { name: '服务条款', url: 'https://site.example.test/zh/terms' },
+      ],
+    });
+  });
+});
+
+describe('contactWebPageLd', () => {
+  it('AC28 is a ContactPage with the title without the brand, the meta description and Home → Contact', () => {
+    expect(
+      contactWebPageLd('fr', {
+        title: 'Contacter nos chauffeurs',
+        description: 'Écrivez-nous.',
+        home: 'Accueil',
+        name: 'Nous contacter',
+      }),
+    ).toEqual({
+      type: 'ContactPage',
+      url: 'https://site.example.test/fr/contact',
+      name: 'Contacter nos chauffeurs',
+      description: 'Écrivez-nous.',
+      inLanguage: 'fr',
+      breadcrumb: [
+        { name: 'Accueil', url: 'https://site.example.test/fr' },
+        { name: 'Nous contacter', url: 'https://site.example.test/fr/contact' },
       ],
     });
   });

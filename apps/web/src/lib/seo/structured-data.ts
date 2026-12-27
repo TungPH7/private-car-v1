@@ -1,6 +1,7 @@
 import {
   type BreadcrumbList,
   type CollectionPage,
+  type ContactPage,
   type Graph,
   type Offer,
   type Organization,
@@ -61,10 +62,11 @@ export interface ProductLdInput {
 /** The WebPage of an indexed page: its canonical URL, its title without the brand, its meta description. */
 export interface WebPageLdInput {
   /**
-   * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01). Only
-   * the WebPage of the home page is `about` the Organization (USR-HOME01 of PCAR-8).
+   * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01);
+   * `ContactPage` for the Contact page (USR-INFO02 of PCAR-152). Only the WebPage of the home page (USR-HOME01 of
+   * PCAR-8) and the ContactPage are `about` the Organization.
    */
-  type?: 'WebPage' | 'CollectionPage';
+  type?: 'WebPage' | 'CollectionPage' | 'ContactPage';
   /** The breadcrumb of the page, its own step last: a BreadcrumbList in the graph, which the page points at. */
   breadcrumb?: readonly BreadcrumbLdItem[];
   /** The absolute canonical URL of the page, such as `https://…/en`. */
@@ -86,6 +88,10 @@ export interface SiteGraphLdInput {
   brandName: string;
   /** The phone channel in E.164 form, only when it has a well-formed value (AC31). */
   telephone?: string | undefined;
+  /** The email of the admin, on the page that shows it only: the Contact page (USR-INFO02 of PCAR-152). */
+  email?: string | undefined;
+  /** The address of the admin, word for word, on the page that shows it only: the Contact page. */
+  address?: string | undefined;
   /** The WebPage of an indexed page; none on a page that is not indexed, such as the 404 page. */
   webPage?: WebPageLdInput | undefined;
 }
@@ -114,8 +120,15 @@ export interface SiteGraph extends Omit<Graph, '@graph'> {
  *    root of the domain, `{origin}/`: Google reads the site name at the domain level only.
  *  - The Organization has a `telephone` only when the phone channel has a value (AC31). No `logo` yet (the wordmark is
  *    text, and `/icon.svg` of the template is not the logo of the brand), no `sameAs`, and never a rating or a review.
+ *  - The Contact page alone adds the `email` and the `address` it shows, and no LocalBusiness nor opening hours.
  */
-export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput): SiteGraph {
+export function siteGraphLd({
+  brandName,
+  telephone,
+  email,
+  address,
+  webPage,
+}: SiteGraphLdInput): SiteGraph {
   const origin = getSiteUrl();
   const organizationId = `${origin}/#organization`;
   const webSiteId = `${origin}/#website`;
@@ -126,6 +139,8 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
     name: brandName,
     url: `${origin}/`,
     ...(telephone ? { telephone } : {}),
+    ...(email ? { email } : {}),
+    ...(address ? { address } : {}),
   };
   const webSite: WebSite = {
     '@type': 'WebSite',
@@ -148,6 +163,7 @@ export function siteGraphLd({ brandName, telephone, webPage }: SiteGraphLdInput)
  *    `inLanguage` and `breadcrumb`, and no ItemList, for which Google shows no rich result on this kind of page;
  *  - or a WebPage whose `mainEntity` is a Product, as a route page (USR-ROUT02 "Technical"), with its
  *    `primaryImageOfPage` when it has a cover;
+ *  - or a ContactPage `about` the Organization, with its breadcrumb (USR-INFO02 of PCAR-152);
  *  - or a WebPage with its breadcrumb alone, as a policy (USR-INFO05 of PCAR-152);
  *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
  */
@@ -156,7 +172,7 @@ function pageLd(
   webSiteId: string,
   organizationId: string,
   brandName: string,
-): (WebPage | CollectionPage | BreadcrumbList | PixelImageObject | Product)[] {
+): (WebPage | CollectionPage | ContactPage | BreadcrumbList | PixelImageObject | Product)[] {
   const breadcrumbId = `${webPage.url}#breadcrumb`;
   const productId = `${webPage.url}#product`;
   const imageId = `${webPage.url}#primaryimage`;
@@ -172,14 +188,14 @@ function pageLd(
     ...(product ? { mainEntity: { '@id': productId } } : {}),
     ...(primaryImage ? { primaryImageOfPage: { '@id': imageId } } : {}),
   };
-  const page: WebPage | CollectionPage =
-    webPage.type === 'CollectionPage'
-      ? { '@type': 'CollectionPage', ...common }
-      : {
-          '@type': 'WebPage',
-          ...common,
-          ...(product || webPage.breadcrumb ? {} : { about: { '@id': organizationId } }),
-        };
+  const type = webPage.type ?? 'WebPage';
+  const isAboutOrganization =
+    type === 'ContactPage' || (type === 'WebPage' && !product && !webPage.breadcrumb);
+  const page: WebPage | CollectionPage | ContactPage = {
+    '@type': type,
+    ...common,
+    ...(isAboutOrganization ? { about: { '@id': organizationId } } : {}),
+  };
 
   const breadcrumb: BreadcrumbList[] = webPage.breadcrumb
     ? [

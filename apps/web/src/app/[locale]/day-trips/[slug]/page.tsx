@@ -22,7 +22,8 @@ import { localizedPathname } from '~/lib/seo/alternates';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { routeShareImage } from '~/lib/seo/share-image';
 import { siteGraphLd } from '~/lib/seo/structured-data';
-import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
+import { tourOpeningMessage } from '~/lib/chat/opening-message';
+import { buildContactLinks, channelOrderOf, telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getTour, type TourLookup } from '~/lib/tours/get-tour';
 import { getTourList } from '~/lib/tours/get-tour-list';
@@ -122,7 +123,7 @@ export default async function DayTripPage({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [lookup, list, settings, t, tDayTrips, tRoutePage, tSeo] = await Promise.all([
+  const [lookup, list, settings, t, tDayTrips, tRoutePage, tSeo, tMessage] = await Promise.all([
     getTour(locale, slug),
     getTourList(locale),
     getSiteSettings(),
@@ -130,6 +131,7 @@ export default async function DayTripPage({
     getTranslations({ locale, namespace: 'DayTrips' }),
     getTranslations({ locale, namespace: 'RoutePage' }),
     getTranslations({ locale, namespace: 'Seo' }),
+    getTranslations({ locale, namespace: 'TripBooking.message' }),
   ]);
   if (lookup === null) {
     throw new Error(`Tour page: the web has never read the tour ${locale}/${slug}`);
@@ -137,7 +139,13 @@ export default async function DayTripPage({
 
   const { tour, vndPerUsd } = foundAtSlug(locale, slug, lookup);
   // The channels of the configuration with a well-formed value, as in the footer (AC31 of PCAR-8).
-  const contactLinks = buildContactLinks(settings.contactChannels);
+  // They open with the message of this tour, and the contact bar has the order of the language (AC14, AC16 of PCAR-152).
+  const message = tourOpeningMessage(settings, locale, tour, tMessage);
+  const contactLinks = buildContactLinks(settings.contactChannels, { message });
+  const contactBarLinks = buildContactLinks(settings.contactChannels, {
+    message,
+    order: channelOrderOf(locale),
+  });
 
   return (
     <>
@@ -207,7 +215,7 @@ export default async function DayTripPage({
         </div>
       </main>
       {/* USR-TRIP02.25: below 900px, after the main content, as a landmark of its own. */}
-      <ContactBar contactLinks={contactLinks} location="day_trip_contact_bar" />
+      <ContactBar contactLinks={contactBarLinks} location="day_trip_contact_bar" />
     </>
   );
 }

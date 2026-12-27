@@ -62,20 +62,25 @@ describe('Icon of PCAR-104', () => {
 });
 
 // The icons of the new pages of PCAR-152 (design.md, Design System, app admin): the sidebar items "Trang thông tin"
-// (fileText), "Kênh liên hệ" (messageCircle) and "Thương hiệu" (palette), and the lists and the link of the Markdown
-// toolbar (ADM-INFO02).
+// (fileText), "Kênh liên hệ" (messageCircle) and "Thương hiệu" (palette), the lists and the link of the Markdown
+// toolbar (ADM-INFO02), and "Sửa" (pencil, ADM-INFO01.4).
 describe('Icon of PCAR-152', () => {
-  it.each(['fileText', 'palette', 'messageCircle', 'list', 'listOrdered', 'link'] as const)(
-    'draws %s on the same 24px stroke grid',
-    (name) => {
-      const { container } = render(<Icon name={name} />);
-      const svg = container.querySelector('svg');
+  it.each([
+    'fileText',
+    'palette',
+    'messageCircle',
+    'list',
+    'listOrdered',
+    'link',
+    'pencil',
+  ] as const)('draws %s on the same 24px stroke grid', (name) => {
+    const { container } = render(<Icon name={name} />);
+    const svg = container.querySelector('svg');
 
-      expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
-      expect(svg).toHaveAttribute('stroke', 'currentColor');
-      expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
-    },
-  );
+    expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+    expect(svg).toHaveAttribute('stroke', 'currentColor');
+    expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
+  });
 });
 
 // The icons of the new pages of PCAR-154 (design.md, Design System, app admin): the sidebar item "Đội xe" (car), the

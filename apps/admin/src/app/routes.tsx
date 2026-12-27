@@ -137,6 +137,30 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="info-page" />,
+                    children: [
+                      {
+                        path: paths.infoPages.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { InfoPageListRoute } =
+                            await import('@/app/routes/info-pages/info-page-list-route');
+                          return { Component: InfoPageListRoute };
+                        },
+                      },
+                      {
+                        // The five pages alone; any other id, /pages/faq included until PCAR-162, is Not found.
+                        path: paths.infoPage.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { InfoPageEditRoute } =
+                            await import('@/app/routes/info-pages/info-page-edit-route');
+                          return { Component: InfoPageEditRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     path: paths.holidayTheme.path,
                     HydrateFallback: RouteLoading,
                     lazy: async () => {

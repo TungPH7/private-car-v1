@@ -4,9 +4,11 @@ import { dirname } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
+import { type Channel, channelLinksOf, type ContactSettings } from './support/contact';
 import { collectErrors, ENGINES, newEngineContext } from './support/engines';
 import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST } from './support/header-fit';
+import { decode } from './support/html';
 import {
   buildWeb,
   startStubApi,
@@ -37,20 +39,11 @@ const API_HEADERS: Record<string, string> =
     ? { authorization: `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}` }
     : {};
 
-type Channel = 'whatsapp' | 'kakaotalk' | 'line' | 'zalo' | 'messenger' | 'phone';
-
-// The patterns of the plan of PCAR-8 ("Kênh liên hệ"), in the order of the buttons of USR-HOME01.15.
-const PATTERNS: [Channel, string, (value: string) => string][] = [
-  ['whatsapp', 'WhatsApp', (number) => `https://wa.me/${number}`],
-  ['kakaotalk', 'KakaoTalk', (id) => `https://pf.kakao.com/${id}`],
-  ['line', 'LINE', (id) => `https://line.me/R/ti/p/@${id}`],
-  ['zalo', 'Zalo', (number) => `https://zalo.me/${number}`],
-  ['messenger', 'Messenger', (id) => `https://m.me/${id}`],
-  ['phone', 'Call', (number) => `tel:+${number}`],
-];
-
-/** The hosts of the links of each channel, to check that a channel left out has no link anywhere on the page. */
-const LINK_PREFIXES: Record<Channel, string> = {
+/**
+ * The hosts of the links of each channel, to check that a channel left out has no link anywhere on the page. WeChat has
+ * none: its button goes to the Contact page of the web, which the footer links in any case.
+ */
+const LINK_PREFIXES: Record<Exclude<Channel, 'wechat'>, string> = {
   whatsapp: 'https://wa.me/',
   kakaotalk: 'https://pf.kakao.com/',
   line: 'https://line.me/',
@@ -58,11 +51,6 @@ const LINK_PREFIXES: Record<Channel, string> = {
   messenger: 'https://m.me/',
   phone: 'tel:',
 };
-
-interface Settings {
-  brandName: string;
-  contactChannels: Partial<Record<Channel, string>>;
-}
 
 /** The `<head>` of an HTML document, as the server sent it. */
 function headOf(html: string): string {
@@ -99,7 +87,9 @@ function entity(html: string, type: string): Record<string, unknown> | undefined
 /** The links of the chat buttons of the footer, read on the HTML of the response. */
 function footerHrefsOf(html: string): string[] {
   const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-  return [...footer.matchAll(/class="ld-chat__btn" href="([^"]+)"/g)].map(([, href]) => href ?? '');
+  return [...footer.matchAll(/class="ld-chat__btn" href="([^"]+)"/g)].map(([, href]) =>
+    decode(href ?? ''),
+  );
 }
 
 /** The text and the link of every chat button of the footer, in order. */
@@ -116,14 +106,6 @@ async function footerChannels(page: Page): Promise<[string, string | null][]> {
   );
 }
 
-/** The buttons the footer should show for these channels: label and link, in the order of the design. */
-function expectedChannels(channels: Settings['contactChannels']): [string, string][] {
-  return PATTERNS.flatMap(([channel, label, toHref]) => {
-    const value = channels[channel];
-    return value ? [[label, toHref(value)] as [string, string]] : [];
-  });
-}
-
 test.describe('AC30 the web shows the brand and the channels of the api', () => {
   test.describe.configure({ timeout: 120_000 });
 
@@ -135,7 +117,9 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
       headers: API_HEADERS,
     });
     expect(apiResponse.status()).toBe(200);
-    const settings = (await apiResponse.json()) as Settings;
+    const settings = (await apiResponse.json()) as ContactSettings;
+    // With the message written in advance in the language of the page (AC14 of PCAR-152).
+    const channels = channelLinksOf(settings, 'en');
 
     // Playwright starts the web and the api together, and the web may ask before the api is up: it then shows its
     // defaults for 60 seconds at most before it asks again (NFR6).
@@ -144,7 +128,7 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
         timeout: 90_000,
         intervals: [5_000],
       })
-      .toEqual(expectedChannels(settings.contactChannels).map(([, href]) => href));
+      .toEqual(channels.map(([, href]) => href));
 
     const response = await page.goto('/en');
     expect(response?.status()).toBe(200);
@@ -160,7 +144,7 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
     const footer = page.getByRole('contentinfo');
     await expect(footer.locator('.ld-wordmark')).toHaveText(settings.brandName);
     await expect(footer.getByText(new RegExp(`^© \\d{4} ${settings.brandName}$`))).toBeVisible();
-    expect(await footerChannels(page)).toEqual(expectedChannels(settings.contactChannels));
+    expect(await footerChannels(page)).toEqual(channels);
   });
 
   test('AC31 a channel with no value in the api has no link anywhere on /en', async ({
@@ -169,12 +153,12 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
   }) => {
     const settings = (await (
       await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
-    ).json()) as Settings;
+    ).json()) as ContactSettings;
     const html = (await (await page.goto('/en'))?.text()) ?? '';
 
-    for (const [channel] of PATTERNS) {
-      if (!settings.contactChannels[channel])
-        expect(html, channel).not.toContain(LINK_PREFIXES[channel]);
+    for (const [channel, prefix] of Object.entries(LINK_PREFIXES)) {
+      if (!settings.contactChannels[channel as Channel])
+        expect(html, channel).not.toContain(prefix);
     }
   });
 });
@@ -434,7 +418,7 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     );
     expect(await footerChannels(page)).toEqual([
       ['WhatsApp', 'https://wa.me/15555550199'],
-      ['Zalo', 'https://zalo.me/84901234567'],
+      ['Zalo', 'https://zalo.me/0901234567'],
     ]);
     await expect(
       page.getByRole('banner').getByRole('link', { name: 'Chat with us' }),

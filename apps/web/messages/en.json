@@ -1,4 +1,31 @@
 {
+  "Contact": {
+    "metaTitle": "Contact our drivers in Da Nang and Hoi An",
+    "metaDescription": "Contact a private driver in Da Nang, Hoi An or Hue. Chat on the app you already use, send your date, pickup place and group size, and get a fixed price per car.",
+    "title": "Contact our private drivers",
+    "lead": "Message our drivers in Da Nang, Hoi An and Hue on the app you use, or call. Send your date, pickup place and number of passengers, and we reply with a fixed price for the car.",
+    "leadNoPhone": "Message our drivers in Da Nang, Hoi An and Hue on the app you use. Send your date, pickup place and number of passengers, and we reply with a fixed price for the car.",
+    "apps": "Chat apps and phone",
+    "appsNoPhone": "Chat apps",
+    "callUs": "Call us",
+    "wechatHint": "Scan the code in WeChat (tap +, then Scan), or search our ID.",
+    "wechatHintNoQr": "Search our ID in WeChat.",
+    "qrAlt": "WeChat QR code",
+    "copy": "Copy ID",
+    "copied": "Copied",
+    "copiedStatus": "ID copied",
+    "copyFailed": "Copy failed. Press and hold the ID to copy it.",
+    "details": "Address and hours",
+    "address": "Address",
+    "reply": "We reply",
+    "hours": "Every day, {from}–{to} (GMT+7)",
+    "email": "Email",
+    "mapTitle": "Map of our office",
+    "showMap": "Show map",
+    "openMap": "Open in Google Maps",
+    "ctaTitle": "Ready when you are",
+    "ctaText": "Tell us the date, the pickup and the number of passengers."
+  },
   "DayTrip": {
     "allDayTrips": "All day trips",
     "hotelPickup": "Hotel pickup in {city}",
@@ -99,7 +126,8 @@
     "name": {
       "cancellation-policy": "Cancellation policy",
       "privacy-policy": "Privacy policy",
-      "terms": "Terms"
+      "terms": "Terms",
+      "contact": "Contact"
     },
     "metaTitle": {
       "cancellation-policy": "Cancellation policy for private car rides",

@@ -86,6 +86,12 @@ const GOOGLE_TAG_SOURCES: readonly Readonly<Record<GoogleTagDirective, readonly 
   },
 ];
 
+/**
+ * The frame of the map of the Contact page (USR-INFO02.7 of Epic PCAR-152): the embed page of Google Maps alone, the one
+ * address the api accepts for the map. A source with a path and no `/` at its end matches that path only.
+ */
+const GOOGLE_MAPS_EMBED = 'https://www.google.com/maps/embed';
+
 /** The sources of the Google tag for one directive, each once, in the order of the guide. */
 function googleTagSources(directive: GoogleTagDirective): string {
   const sources = new Set(GOOGLE_TAG_SOURCES.flatMap((table) => table[directive]));
@@ -123,8 +129,8 @@ export function buildContentSecurityPolicy(isDev: boolean): string {
     // `connect-src` tới origin backend (vì SPA gọi backend trực tiếp từ trình duyệt). Dev: +ws cho HMR. Beside it,
     // the hits of the Google tag.
     `connect-src 'self'${isDev ? ' ws: wss:' : ''} ${googleTagSources('connect-src')}`,
-    // The frame of the Google tag; 'self' as default-src gave it before.
-    `frame-src 'self' ${googleTagSources('frame-src')}`,
+    // The frame of the Google tag, and the map of the Contact page; 'self' as default-src gave it before.
+    `frame-src 'self' ${googleTagSources('frame-src')} ${GOOGLE_MAPS_EMBED}`,
     `object-src 'none'`, // chặn <object>/<embed>/<applet> (vector chèn plugin)
     `base-uri 'self'`, // chặn <base> bị chèn để đổi base URL (đánh lừa đường dẫn tương đối)
     `form-action 'self'`, // form chỉ submit về self (Server Action POST = self)

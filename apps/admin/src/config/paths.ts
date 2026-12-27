@@ -52,6 +52,21 @@ export const paths = {
     path: '/hourly-car-hire',
     getHref: () => '/hourly-car-hire',
   },
+  /** The Information pages page (ADM-INFO01): the five pages of the web the owner writes. */
+  infoPages: {
+    path: '/pages',
+    getHref: () => '/pages',
+  },
+  /** The form of one information page (ADM-INFO02), by its code, which is also its path on the web. */
+  infoPage: {
+    path: '/pages/:pageId',
+    getHref: (page: string) => `/pages/${encodeURIComponent(page)}`,
+  },
+  /** The questions of the FAQ (ADM-INFO03): PCAR-162 adds the page. */
+  faq: {
+    path: '/pages/faq',
+    getHref: () => '/pages/faq',
+  },
   holidayTheme: {
     path: '/settings/holiday-theme',
     getHref: () => '/settings/holiday-theme',
@@ -60,6 +75,11 @@ export const paths = {
   exchangeRate: {
     path: '/settings/exchange-rate',
     getHref: () => '/settings/exchange-rate',
+  },
+  /** The contact channels of the web (ADM-SET03): PCAR-163 adds the page. */
+  contactChannels: {
+    path: '/settings/contact-channels',
+    getHref: () => '/settings/contact-channels',
   },
   login: {
     path: '/login',

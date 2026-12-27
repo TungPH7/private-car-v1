@@ -8,6 +8,7 @@ import {
   recordClicks,
   stubChats,
 } from './support/chats';
+import { CHANNEL_NAMES, CONTACT_BAR_NAMES_EN } from './support/contact';
 import { collectErrors } from './support/engines';
 import { test } from './support/fixtures';
 import { headingsOf, htmlOf, tagsOf } from './support/html';
@@ -26,9 +27,6 @@ import { headingsOf, htmlOf, tagsOf } from './support/html';
 /** A phone of 390 px, as in AC4. */
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
-
-/** The six channels of the seed, in the order of the design. */
-const CHANNELS = ['WhatsApp', 'KakaoTalk', 'LINE', 'Zalo', 'Messenger', 'Call'];
 
 const HUE_TOUR_EN = '/en/day-trips/hue-city-tour-3-sites';
 const HUE_TOUR_VI = '/vi/day-trips/hue-city-tour-3-diem';
@@ -251,7 +249,7 @@ test.describe('the end of the page of a tour on the seed @local', () => {
     const cta = callToAction(page);
 
     await expect(cta.getByText('Tell us the date and the number of passengers.')).toBeVisible();
-    await expect(cta.getByRole('link')).toHaveText(CHANNELS);
+    await expect(cta.getByRole('link')).toHaveText([...CHANNEL_NAMES]);
     await clickChat(page, cta.getByRole('link', { name: 'KakaoTalk' }));
 
     await expect
@@ -269,7 +267,7 @@ test.describe('the end of the page of a tour on the seed @local', () => {
     await recordClicks(page);
 
     const bar = contactBar(page);
-    await expect(bar.getByRole('link')).toHaveText(CHANNELS);
+    await expect(bar.getByRole('link')).toHaveText([...CONTACT_BAR_NAMES_EN]);
     const maxScroll = await page.evaluate(
       () => document.documentElement.scrollHeight - window.innerHeight,
     );

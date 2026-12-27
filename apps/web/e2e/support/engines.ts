@@ -25,6 +25,8 @@ export interface EngineContextOptions {
   httpCredentials?: HTTPCredentials | HTTPCredentials[];
   /** The language of the browser, such as ko-KR: the date and time fields draw their values in it. */
   locale?: string;
+  /** The browser it says it is, such as Safari on an iPhone: the web reads it for LINE (AC14 of PCAR-152). */
+  userAgent?: string;
 }
 
 /**
@@ -39,7 +41,7 @@ export interface EngineContextOptions {
  */
 export async function newEngineContext(
   browser: Browser,
-  { viewport, baseURL, httpCredentials, locale }: EngineContextOptions,
+  { viewport, baseURL, httpCredentials, locale, userAgent }: EngineContextOptions,
 ): Promise<BrowserContext> {
   const [credentials, ...others] = [httpCredentials ?? []].flat();
   if (others.length > 0)
@@ -49,6 +51,7 @@ export async function newEngineContext(
     viewport,
     ...(baseURL ? { baseURL } : {}),
     ...(locale ? { locale } : {}),
+    ...(userAgent ? { userAgent } : {}),
     ...(credentials && !origin ? { httpCredentials: credentials } : {}),
   });
   await stubGoogle(context);
