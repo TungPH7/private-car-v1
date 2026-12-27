@@ -14,24 +14,19 @@ import java.awt.image.ColorConvertOp;
 import java.awt.image.DataBuffer;
 import java.awt.image.DirectColorModel;
 import java.awt.image.SampleModel;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Iterator;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
-import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageTypeSpecifier;
-import javax.imageio.ImageWriteParam;
-import javax.imageio.ImageWriter;
-import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
 import javax.imageio.stream.ImageInputStream;
-import javax.imageio.stream.MemoryCacheImageOutputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -129,6 +124,22 @@ public class ImageNormalizer {
    *     lượt xử lý
    */
   public NormalizedImage normalize(byte[] bytes) {
+    return normalize(bytes, ImageNormalizer::normalizedJpeg);
+  }
+
+  /**
+   * Như {@link #normalize(byte[])}, nhưng {@code step} làm ra kết quả thay cho bản JPEG chuẩn hóa,
+   * như cắt và nén hai cỡ của ảnh chân dung. {@code step} chạy trong lượt xử lý của ảnh này, nên
+   * không quá {@value #MAX_CONCURRENT} ảnh giải mã sống cùng lúc, dù ảnh thuộc loại nào.
+   *
+   * @param bytes các byte của file tải lên
+   * @param step nhận ảnh đứng thẳng, sRGB, nền trắng, cạnh dài tối đa {@value #TARGET_LONG_SIDE}
+   *     px; không giữ ảnh đó sau khi trả về
+   * @return kết quả của {@code step}
+   * @throws BadRequestException như {@link #normalize(byte[])}, và {@code step} không chạy
+   * @throws ServiceUnavailableException như {@link #normalize(byte[])}
+   */
+  public <T> T normalize(byte[] bytes, Function<BufferedImage, T> step) {
     ImageFormat format =
         ImageFormat.detect(bytes)
             .orElseThrow(
@@ -143,7 +154,7 @@ public class ImageNormalizer {
     }
     acquireSlot();
     try {
-      return normalizeChecked(format, bytes);
+      return step.apply(uprightSrgb(format, bytes, decodeDeadline));
     } finally {
       slots.release();
     }
@@ -155,9 +166,15 @@ public class ImageNormalizer {
    * ignoreMetadata} của reader PNG, với file mà bước 2 từ chối.
    */
   NormalizedImage normalizeChecked(ImageFormat format, byte[] bytes) {
-    BufferedImage image = uprightSrgb(format, bytes, decodeDeadline);
+    return normalizedJpeg(uprightSrgb(format, bytes, decodeDeadline));
+  }
+
+  private static NormalizedImage normalizedJpeg(BufferedImage image) {
     return new NormalizedImage(
-        encode(image), image.getWidth(), image.getHeight(), NormalizedImage.JPEG);
+        JpegEncoder.encode(image, JPEG_QUALITY),
+        image.getWidth(),
+        image.getHeight(),
+        NormalizedImage.JPEG);
   }
 
   /** Ảnh đứng thẳng, sRGB, nền trắng, đã thu nhỏ. Ảnh giải mã chỉ sống trong hàm này. */
@@ -380,26 +397,5 @@ public class ImageNormalizer {
       // Java chỉ kiểm một profile bằng cách đọc nó: profile hỏng thì giữ màu như sRGB.
       return Optional.empty();
     }
-  }
-
-  private static byte[] encode(BufferedImage image) {
-    ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    try (MemoryCacheImageOutputStream output = new MemoryCacheImageOutputStream(out)) {
-      writer.setOutput(output);
-      ImageWriteParam param = writer.getDefaultWriteParam();
-      param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-      param.setCompressionQuality(JPEG_QUALITY);
-      if (param instanceof JPEGImageWriteParam jpeg) {
-        jpeg.setOptimizeHuffmanTables(true);
-      }
-      // Không metadata: writer chỉ ghi APP0 của JFIF, bảng lượng tử và Huffman.
-      writer.write(null, new IIOImage(image, null, null), param);
-    } catch (IOException e) {
-      throw new IllegalStateException("Could not write the normalized JPEG", e);
-    } finally {
-      writer.dispose();
-    }
-    return out.toByteArray();
   }
 }

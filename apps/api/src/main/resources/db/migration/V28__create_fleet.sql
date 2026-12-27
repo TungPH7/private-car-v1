@@ -114,7 +114,7 @@ CREATE TABLE app.driver_photos (
 );
 
 COMMENT ON TABLE  app.driver_photos           IS 'Ảnh chân dung của tài xế (ADR-0011), không có bản nào trên S3. Ảnh bị thay hay gỡ bị xóa trong transaction của lần lưu; ảnh tải lên mà không gắn bị dọn sau 24 giờ (NFR13).';
-COMMENT ON COLUMN app.driver_photos.photo_key IS '32 chữ hex ngẫu nhiên, trong đường dẫn của ảnh. Không ghi vào log.';
+COMMENT ON COLUMN app.driver_photos.photo_key IS '32 chữ hex ngẫu nhiên, trong đường dẫn của ảnh.';
 COMMENT ON COLUMN app.driver_photos.large     IS 'JPEG rộng tối đa 840 px, tỉ lệ từ 4:5 tới vuông, tối đa 120 KB, không metadata.';
 COMMENT ON COLUMN app.driver_photos.small     IS 'JPEG vuông, tối đa 216 × 216 px và 15 KB, không metadata.';
 COMMENT ON COLUMN app.driver_photos.width     IS 'Chiều rộng của bản large, px.';

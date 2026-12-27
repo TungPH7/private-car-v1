@@ -872,6 +872,43 @@ class ImageNormalizerTest {
     assertThat(slots.availablePermits()).isEqualTo(2);
   }
 
+  /** PCAR-178: ảnh chân dung cắt và nén hai cỡ trong chính lượt xử lý của nó. */
+  @Test
+  void normalize_withAStep_runsItOnTheUprightImageWhileHoldingItsSlot() {
+    Semaphore slots = new Semaphore(2);
+    ImageNormalizer withSlots =
+        new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
+    byte[] source =
+        ImageFixtures.withJpegExif(
+            ImageFixtures.jpeg(ImageFixtures.rgb(64, 32, (x, y) -> RED)), 6);
+
+    List<Integer> seen =
+        withSlots.normalize(
+            source,
+            image -> List.of(image.getWidth(), image.getHeight(), slots.availablePermits()));
+
+    assertThat(seen).containsExactly(32, 64, 1);
+    assertThat(slots.availablePermits()).isEqualTo(2);
+  }
+
+  @Test
+  void normalize_withAStepThatFails_givesItsSlotBack() {
+    Semaphore slots = new Semaphore(2);
+    ImageNormalizer withSlots =
+        new ImageNormalizer(slots, Duration.ofMillis(50), ImageNormalizer.DECODE_DEADLINE);
+    byte[] source = ImageFixtures.png(ImageFixtures.rgb(8, 8, (x, y) -> RED));
+
+    assertThatThrownBy(
+            () ->
+                withSlots.normalize(
+                    source,
+                    image -> {
+                      throw new IllegalStateException("the step failed");
+                    }))
+        .hasMessage("the step failed");
+    assertThat(slots.availablePermits()).isEqualTo(2);
+  }
+
   @Test
   void normalize_whenInterruptedWhileWaiting_throwsServiceUnavailableAndKeepsTheInterrupt() {
     Semaphore slots = new Semaphore(2);
