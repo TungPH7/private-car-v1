@@ -163,8 +163,7 @@ class ContactSettingsInputRulesTest {
     return elements(contract().get("mapEmbedUrls"))
         .map(
             example ->
-                Arguments.of(
-                    example.get("value").asString(), example.get("accepted").asBoolean()));
+                Arguments.of(example.get("value").asString(), example.get("accepted").asBoolean()));
   }
 
   @ParameterizedTest(name = "AC32 [{0}], accepted: {1}")

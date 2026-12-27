@@ -85,8 +85,7 @@ final class ContactSettingsInputRules {
       errors.add("version", null, NOT_NULL);
     }
     errors.throwIfAny();
-    return new ContactSettingsContent(
-        channels, messages, address, mapEmbedUrl, replyFrom, replyTo);
+    return new ContactSettingsContent(channels, messages, address, mapEmbedUrl, replyFrom, replyTo);
   }
 
   private static Map<String, ContactChannelSetting> channels(
@@ -191,8 +190,7 @@ final class ContactSettingsInputRules {
     return LocalTime.parse(sent);
   }
 
-  private static void checkLength(
-      String field, String sent, String text, int max, Errors errors) {
+  private static void checkLength(String field, String sent, String text, int max, Errors errors) {
     if (text.length() > max) {
       errors.add(field, sent, atMost(max));
     }
