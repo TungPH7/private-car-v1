@@ -88,7 +88,8 @@ test('AC10 leaves only the pages that exist in the sidebar', async ({ page, base
     .getByRole('navigation')
     .getByRole('link');
   // Routes (PCAR-88) is the first page of the Content group, Places (PCAR-81) right under it, then Day trips
-  // (PCAR-121) and Hourly car hire (PCAR-130); Exchange rate (PCAR-78) follows Holiday theme in Settings.
+  // (PCAR-121) and Hourly car hire (PCAR-130); Exchange rate (PCAR-78) follows Holiday theme in Settings, then Contact
+  // channels (PCAR-163).
   await expect(links).toHaveText([
     'Tuyến xe',
     'Địa điểm',
@@ -97,5 +98,6 @@ test('AC10 leaves only the pages that exist in the sidebar', async ({ page, base
     'Trang thông tin',
     'Theme dịp lễ',
     'Tỷ giá',
+    'Kênh liên hệ',
   ]);
 });
