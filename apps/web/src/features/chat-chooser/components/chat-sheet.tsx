@@ -32,6 +32,8 @@ import type {
   ContactChannelValues,
 } from '~/lib/site-settings/site-settings-schema';
 
+import '~/styles/chooser.css';
+
 import styles from './chat-sheet.module.css';
 
 /** What the chooser shows, from the configuration of the site. */

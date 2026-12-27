@@ -12,6 +12,7 @@ Design system "Lantern Drivers Web" (Liquid Glass riêng) của app `apps/web`. 
 | `apps/web/src/styles/routes.css` | Các class `ld-*` chỉ danh sách tuyến và trang tuyến dùng (PCAR-52, PCAR-140). Chỉ `src/app/[locale]/routes/layout.tsx` import nó, nên trang chủ không mang nó (mục Route pages). |
 | `apps/web/src/styles/trips.css` | Các class `ld-*` chỉ trang tour và trang thuê xe theo giờ dùng (PCAR-104). Chỉ `layout.tsx` của `src/app/[locale]/day-trips` và của `src/app/[locale]/hourly-car-hire` import nó, sau `routes.css`, nên trang chủ và trang tuyến không mang nó (mục Day trip pages). |
 | `apps/web/src/styles/info.css` | Các class `ld-*` chỉ bảy trang thông tin dùng (PCAR-152). Chỉ `layout.tsx` của các trang đó import nó (mục Information pages). |
+| `apps/web/src/styles/chooser.css` | Các class `ld-chooser` (PCAR-152). Chỉ `chat-sheet.tsx` import nó, nên nó về cùng chunk của bảng chọn app, sau khi trang đã tải. |
 | `apps/web/src/styles/fleet.css` | Ba kiểu chữ `ld-*` chỉ trang Đội xe và trang Tài xế dùng (PCAR-154), và token của chúng. Chỉ `layout.tsx` của hai trang đó sẽ import nó (mục Fleet pages). |
 | `apps/web/src/components/icon.tsx` | Icon dùng chung (mục Icons). |
 | `apps/web/src/components/breadcrumb.tsx` | Dòng "Home / …" trên tiêu đề của trang thông tin (mục Breadcrumb, PCAR-155). |
@@ -442,7 +443,7 @@ Component `ChatFab` (`apps/web/src/features/chat-chooser/components/chat-fab.tsx
 
 ### App chooser: `ld-chooser`
 
-Bảng chọn app (USR-BOOK01.2–.8). Dưới 900px là sheet từ đáy, cao tối đa 86dvh, trên `ld-chooser__scrim`; từ 900px là bảng `--chooser-w` ở trên nút nổi 16px, cao tối đa `--chooser-max-h`, không có lớp mờ và không có `ld-chooser__grab`. Nền `--surface` đặc, cuộn bên trong.
+Bảng chọn app (USR-BOOK01.2–.8), class ở `chooser.css`. Dưới 900px là sheet từ đáy, cao tối đa 86dvh, trên `ld-chooser__scrim`; từ 900px là bảng `--chooser-w` ở trên nút nổi 16px, cao tối đa `--chooser-max-h`, không có lớp mờ và không có `ld-chooser__grab`. Nền `--surface` đặc, cuộn bên trong.
 
 - `ld-chooser__head`: `ld-chooser__title` 18/24 700 và nút đóng `ld-iconbtn`; dưới là `ld-chooser__intro` và `ld-chooser__label` (nhãn "Other apps").
 - `ld-chooser__list`: mỗi app một `ld-chooser__row`, `a` hay `button`, cao tối thiểu `--chooser-row`, chấm `--chooser-dot`; `ld-chooser__row--suggested` cao tối thiểu 64px, nền `--blue-tint`, chấm `--tap-min`. Trong hàng: `ld-chat__dot`, `ld-chooser__text` (`ld-chooser__name`, `ld-chooser__id`), icon `ld-chooser__end`.
