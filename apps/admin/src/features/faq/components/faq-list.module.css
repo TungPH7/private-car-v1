@@ -90,8 +90,12 @@
     padding: 14px 0;
   }
 
-  .visible {
+  .languages {
     align-self: center;
+  }
+
+  .edit,
+  .visible {
     justify-self: end;
   }
 
