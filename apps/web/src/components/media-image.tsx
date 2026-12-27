@@ -1,8 +1,7 @@
 import Image from 'next/image';
 
-import { mediaPath } from '~/lib/media/media-path';
-// A type import: the app chooser loads this file in the browser, and the schema file runs Zod, which is server-only.
-import type { ImageRef } from '~/lib/routes/route-schema';
+import { mediaPath } from '~/lib/media/media-url';
+import { type ImageRef } from '~/lib/routes/route-schema';
 
 import styles from './media-image.module.css';
 
@@ -26,8 +25,6 @@ export interface MediaImageProps {
    * only. Ignored with `priority`.
    */
   readonly eager?: boolean;
-  /** Runs when the image does not load, for a client component that shows something else then. */
-  readonly onError?: () => void;
 }
 
 /** How the image loads: first and with high priority, at once, or lazy, the default of next/image. */
@@ -53,7 +50,6 @@ export function MediaImage({
   className,
   priority = false,
   eager = false,
-  onError,
 }: MediaImageProps) {
   if (image === null) {
     const classes = [styles.photo, className].filter(Boolean).join(' ');
@@ -68,7 +64,6 @@ export function MediaImage({
       height={image.height}
       sizes={sizes}
       className={className}
-      {...(onError === undefined ? {} : { onError })}
       {...loadingOf(priority, eager)}
     />
   );

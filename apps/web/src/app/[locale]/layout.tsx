@@ -13,6 +13,7 @@ import { env } from '~/config/env/server';
 import { zalandoSans } from '~/config/fonts';
 import { isLocale, localeSettings, locales } from '~/config/i18n';
 import { ChatFab } from '~/features/chat-chooser/components/chat-fab';
+import { chooserQrOf } from '~/features/chat-chooser/model/chooser-qr';
 import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
@@ -183,7 +184,7 @@ export default async function LocaleLayout({
               <ChatFab
                 channels={validChannelsOf(settings.contactChannels)}
                 message={message}
-                wechatQr={settings.wechatQr}
+                wechatQr={chooserQrOf(settings.wechatQr)}
               />
             ) : null}
           </NextIntlClientProvider>

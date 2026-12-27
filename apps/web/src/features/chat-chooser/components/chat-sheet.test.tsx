@@ -28,7 +28,7 @@ const CHANNELS: ContactChannelValues = {
   phone: '15555550102',
   wechat: 'lanterndrivers.wx',
 };
-const QR = { key: 'a'.repeat(32), width: 828, height: 1124 };
+const QR = { src: '/qr.jpg', srcSet: '/qr.jpg 1x, /qr-2x.jpg 2x', width: 140, height: 190 };
 
 const scrollIntoView = vi.fn();
 let widthListeners: (() => void)[] = [];
@@ -293,8 +293,8 @@ describe('<ChatSheet /> WeChat', () => {
     const section = document.getElementById(wechatRow().getAttribute('aria-controls') ?? '');
     if (section === null) throw new Error('no section of WeChat');
     expect(within(section).getByRole('img', { name: 'WeChat QR code' })).toHaveAttribute(
-      'width',
-      '828',
+      'src',
+      '/qr.jpg',
     );
     expect(section).toHaveTextContent('Scan the code in WeChat, or search the ID.');
     expect(section).toHaveTextContent('In WeChat: tap +, then Scan');

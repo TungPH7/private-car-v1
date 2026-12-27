@@ -246,15 +246,15 @@ export interface CutText {
 }
 
 /**
- * Every text of `<main>` that does not read whole (NFR11 of PCAR-140). It reaches past the edge of a box that hides what
+ * Every text of `<main>`, or of the element of `root`, that does not read whole (NFR11 of PCAR-140). It reaches past the edge of a box that hides what
  * overflows, past a box with a border or a background, as the text of a box of a fixed height does, or past the edge of
  * the screen; or it lies over another text. In a row that scrolls sideways, a text counts inside its card only.
  */
-export function cutTexts(page: Page): Promise<CutText[]> {
-  return page.evaluate(() => {
+export function cutTexts(page: Page, root = 'main'): Promise<CutText[]> {
+  return page.evaluate((selector) => {
     const TRANSPARENT = 'rgba(0, 0, 0, 0)';
-    const main = document.querySelector('main');
-    if (!main) throw new Error('the page has no <main>');
+    const main = document.querySelector(selector);
+    if (!main) throw new Error(`the page has no ${selector}`);
 
     const texts: { text: string; rects: DOMRect[]; by: string }[] = [];
     const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
@@ -318,7 +318,7 @@ export function cutTexts(page: Page): Promise<CutText[]> {
       const cut = by || (under ? `the text "${under.text}"` : '');
       return cut === '' ? [] : [{ text, by: cut }];
     });
-  });
+  }, root);
 }
 
 /** The boxes of `<main>` that scroll sideways, by the id of their section, or their own class outside a section. */

@@ -741,7 +741,9 @@
     background: var(--bg-alt);
   }
 
+  /* Over the section of WeChat under its row, which would hide a side of the ring */
   .ld-chooser__row:focus-visible {
+    position: relative;
     outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
   }

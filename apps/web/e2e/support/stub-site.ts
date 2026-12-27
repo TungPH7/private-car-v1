@@ -56,6 +56,7 @@ export const STUB_SITE_PORTS = {
   infoPages: portsFrom(3040),
   faq: portsFrom(3042),
   contact: portsFrom(3044),
+  chatChooser: portsFrom(3046),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;

@@ -12,15 +12,15 @@ import {
   QrIcon,
   XIcon,
 } from '~/components/icon';
-import { MediaImage } from '~/components/media-image';
 import { defaultLocale, isLocale } from '~/config/i18n';
 import { useChatSheet } from '~/features/chat-chooser/components/use-chat-sheet';
+// A type import: the server makes the code, with next/image.
+import type { ChooserQr } from '~/features/chat-chooser/model/chooser-qr';
 import { CopyId } from '~/features/contact/components/copy-id';
 import { channelText } from '~/features/contact/model/channel-text';
 import { ContactLink } from '~/features/site/components/contact-link';
 import { trackLead } from '~/lib/analytics/lead';
 import { type ChooserRequest, closeChooser, usePageMessage } from '~/lib/chat/chooser';
-import type { ImageRef } from '~/lib/routes/route-schema';
 import {
   buildContactLinks,
   channelOrderOf,
@@ -34,16 +34,13 @@ import type {
 
 import styles from './chat-sheet.module.css';
 
-/** The code shows 140px wide; twice that keeps every module sharp enough to scan on a plain screen (AC24). */
-const QR_SIZES = '280px';
-
 /** What the chooser shows, from the configuration of the site. */
 export interface ChatSheetContent {
   /** The channels that show, their values checked. */
   readonly channels: ContactChannelValues;
   /** The opening message of the site in the language of the page; the page of a route or a tour has its own (AC14). */
   readonly message: string | undefined;
-  readonly wechatQr: ImageRef | null;
+  readonly wechatQr: ChooserQr | null;
 }
 
 interface ChatSheetProps extends ChatSheetContent {
@@ -117,7 +114,7 @@ export function ChatSheet({ request, channels, message, wechatQr }: ChatSheetPro
           <button
             ref={closeRef}
             type="button"
-            className="ld-iconbtn ld-iconbtn--ghost"
+            className="ld-iconbtn"
             aria-label={t('close')}
             onClick={() => closeChooser()}
           >
@@ -168,7 +165,7 @@ interface WechatRowProps {
   readonly rowRef: RefObject<HTMLButtonElement | null>;
   readonly className: string;
   readonly id: string;
-  readonly qr: ImageRef | null;
+  readonly qr: ChooserQr | null;
   readonly open: boolean;
   readonly onToggle: () => void;
 }
@@ -204,12 +201,9 @@ function WechatRow({ rowRef, className, id, qr, open, onToggle }: WechatRowProps
         <div id={sectionId} className="ld-chooser__wechat">
           {code === null ? null : (
             <span className="ld-qr">
-              <MediaImage
-                image={code}
-                alt={t('qrAlt')}
-                sizes={QR_SIZES}
-                onError={() => setQrFailed(true)}
-              />
+              <picture>
+                <img {...code} alt={t('qrAlt')} onError={() => setQrFailed(true)} />
+              </picture>
             </span>
           )}
           <div className="ld-chooser__side">

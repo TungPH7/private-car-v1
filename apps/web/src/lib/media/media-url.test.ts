@@ -21,6 +21,14 @@ async function loadMediaUrl(siteUrl = 'https://site.example.test') {
   return import('~/lib/media/media-url');
 }
 
+describe('mediaPath', () => {
+  test('is /media/<key>.jpg on the host of the web', async () => {
+    const { mediaPath } = await loadMediaUrl();
+
+    expect(mediaPath(KEY)).toBe('/media/5eed0000000000000000000000000001.jpg');
+  });
+});
+
 describe('mediaUrl', () => {
   test('is the path of the image on the SITE_URL of the server', async () => {
     const { mediaUrl } = await loadMediaUrl('https://private-car-v1-dev.ao.t2g.io.vn');
