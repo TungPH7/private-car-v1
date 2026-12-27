@@ -43,11 +43,11 @@ const nextConfig: NextConfig = {
   // Next 16.1+ đã TỰ thêm pino vào danh sách này; ta khai TƯỜNG MINH cho rõ ý + chống đổi danh sách ngầm.
   serverExternalPackages: ['pino'],
 
-  // The dev tools indicator of `next dev` stays in the bottom-left corner: the bottom-right one has the floating
-  // contact button of every page (USR-BOOK01.1 of PCAR-152), and a click there would land on the indicator in the E2E
-  // of ai-orchestrator, which runs on `next dev` (root playwright.config.ts). Errors still show as before (docs:
-  // next-config-js/devIndicators).
-  devIndicators: { position: 'bottom-left' },
+  // No dev tools indicator in `next dev`: on a phone every corner has a control of the web, the header at the top, the
+  // contact bar and the floating contact button (USR-BOOK01.1 of PCAR-152) at the bottom, and a click there would land on
+  // the indicator in the E2E of ai-orchestrator, which runs on `next dev` (root playwright.config.ts). Errors still show
+  // as before (docs: next-config-js/devIndicators).
+  devIndicators: false,
 
   // next/image optimizes the images on the host of the web only, /media/** of src/app/media/[file]/route.ts: no remote
   // host, no SVG, WebP only, cached for a year (NFR5, NFR14 of PCAR-52; see src/config/images.ts).
