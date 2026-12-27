@@ -44,6 +44,12 @@ const SAME_AS_ENGLISH = new Set([
   'vi:TripBooking.message.tour',
   'fr:HourlyHire.area.daNang',
   'fr:HourlyHire.area.hoiAn',
+  'fr:InfoPages.about.place.daNang',
+  'fr:InfoPages.about.place.hoiAn',
+  'fr:InfoPages.about.place.quangTri',
+  'fr:InfoPages.about.place.quangBinh',
+  // As the French artboard of USR-INFO04 (Epic PCAR-152) writes it.
+  'fr:InfoPages.name.faq',
 ]);
 
 const allEnglish = leaves(readMessages(defaultLocale));

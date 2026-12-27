@@ -1,9 +1,9 @@
-import { CONTACT_HREF, infoPageHref, type PolicyCode } from '~/lib/info-pages/info-page-schema';
+import { CONTACT_HREF, infoPageHref, type InfoPageName } from '~/lib/info-pages/info-page-schema';
 
 /** A link of the footer to an information page: only a page that exists has one (AC4 of Epic PCAR-152). */
 export interface HelpLink {
   /** The key of its text among the names of the pages, `InfoPages.name` of the messages. */
-  readonly key: PolicyCode | 'contact';
+  readonly key: InfoPageName | 'contact';
   /** The path of its page, without the language prefix. */
   readonly pathname: string;
 }
@@ -13,6 +13,9 @@ export interface HelpLink {
  * policy, Contact; each Story adds the line of its own page.
  */
 export const HELP_LINKS: readonly HelpLink[] = [
+  { key: 'about', pathname: infoPageHref('about') },
+  { key: 'how-booking-works', pathname: infoPageHref('how-booking-works') },
+  { key: 'faq', pathname: infoPageHref('faq') },
   { key: 'cancellation-policy', pathname: infoPageHref('cancellation-policy') },
   { key: 'contact', pathname: CONTACT_HREF },
 ];

@@ -1,4 +1,5 @@
 import {
+  type AboutPage,
   type BreadcrumbList,
   type CollectionPage,
   type ContactPage,
@@ -63,10 +64,10 @@ export interface ProductLdInput {
 export interface WebPageLdInput {
   /**
    * `WebPage` by default; `CollectionPage` for a page that lists other pages, such as the route list (USR-ROUT01);
-   * `ContactPage` for the Contact page (USR-INFO02 of PCAR-152). Only the WebPage of the home page (USR-HOME01 of
-   * PCAR-8) and the ContactPage are `about` the Organization.
+   * `AboutPage` for About us, and `ContactPage` for the Contact page (USR-INFO01, USR-INFO02 of PCAR-152). Only the
+   * WebPage of the home page (USR-HOME01 of PCAR-8), the AboutPage and the ContactPage are `about` the Organization.
    */
-  type?: 'WebPage' | 'CollectionPage' | 'ContactPage';
+  type?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
   /** The breadcrumb of the page, its own step last: a BreadcrumbList in the graph, which the page points at. */
   breadcrumb?: readonly BreadcrumbLdItem[];
   /** The absolute canonical URL of the page, such as `https://…/en`. */
@@ -165,6 +166,8 @@ export function siteGraphLd({
  *    `primaryImageOfPage` when it has a cover;
  *  - or a ContactPage `about` the Organization, with its breadcrumb (USR-INFO02 of PCAR-152);
  *  - or a WebPage with its breadcrumb alone, as a policy (USR-INFO05 of PCAR-152);
+ *  - or an AboutPage `about` the Organization, with its breadcrumb, and its `primaryImageOfPage` when it has a photo
+ *    (USR-INFO01 of PCAR-152);
  *  - the BreadcrumbList `{url}#breadcrumb`, with the positions 1, 2… and the absolute URL of each step.
  */
 function pageLd(
@@ -172,7 +175,15 @@ function pageLd(
   webSiteId: string,
   organizationId: string,
   brandName: string,
-): (WebPage | CollectionPage | ContactPage | BreadcrumbList | PixelImageObject | Product)[] {
+): (
+  | WebPage
+  | CollectionPage
+  | AboutPage
+  | ContactPage
+  | BreadcrumbList
+  | PixelImageObject
+  | Product
+)[] {
   const breadcrumbId = `${webPage.url}#breadcrumb`;
   const productId = `${webPage.url}#product`;
   const imageId = `${webPage.url}#primaryimage`;
@@ -190,8 +201,10 @@ function pageLd(
   };
   const type = webPage.type ?? 'WebPage';
   const isAboutOrganization =
-    type === 'ContactPage' || (type === 'WebPage' && !product && !webPage.breadcrumb);
-  const page: WebPage | CollectionPage | ContactPage = {
+    type === 'AboutPage' ||
+    type === 'ContactPage' ||
+    (type === 'WebPage' && !product && !webPage.breadcrumb);
+  const page: WebPage | CollectionPage | AboutPage | ContactPage = {
     '@type': type,
     ...common,
     ...(isAboutOrganization ? { about: { '@id': organizationId } } : {}),

@@ -124,12 +124,18 @@
   "InfoPages": {
     "breadcrumb": "Breadcrumb",
     "name": {
+      "about": "About us",
+      "how-booking-works": "How booking works",
+      "faq": "FAQ",
       "cancellation-policy": "Cancellation policy",
       "privacy-policy": "Privacy policy",
       "terms": "Terms",
       "contact": "Contact"
     },
     "metaTitle": {
+      "about": "About our local drivers in Central Vietnam",
+      "how-booking-works": "How to book a driver in Central Vietnam",
+      "faq": "Private driver FAQ: booking and prices",
       "cancellation-policy": "Cancellation policy for private car rides",
       "privacy-policy": "Privacy policy for our website and chats",
       "terms": "Terms of service for private car bookings"
@@ -141,6 +147,56 @@
       "question": "Questions about this policy?",
       "questionTerms": "Questions about these terms?",
       "contact": "Contact us"
+    },
+    "about": {
+      "photoAlt": "Our drivers with their cars",
+      "strength": {
+        "cars": {
+          "title": "4- and 7-seat cars",
+          "text": "For couples, families and small groups"
+        },
+        "price": {
+          "title": "Price per car",
+          "text": "Fixed before you go, not per person"
+        },
+        "chat": {
+          "title": "Book by chat",
+          "text": "On the app you already use"
+        },
+        "arrivals": {
+          "title": "Met at arrivals",
+          "text": "Your driver holds a sign with your name"
+        }
+      },
+      "driveTitle": "Where we drive",
+      "driveText": "Airport transfers, town-to-town routes and day trips across five provinces.",
+      "place": {
+        "daNang": "Da Nang",
+        "hoiAn": "Hoi An",
+        "hue": "Hue",
+        "quangTri": "Quang Tri",
+        "quangBinh": "Quang Binh"
+      },
+      "ctaTitle": "Plan your trip with us",
+      "ctaText": "Tell us the date, the pickup and the number of passengers."
+    },
+    "how": {
+      "ctaTitle": "Start with one message",
+      "ctaText": "Pick the app you use. We reply with a price for the car."
+    },
+    "faq": {
+      "metaDescription": "Answers about hiring a private driver in Central Vietnam: how to book, what the price per car covers, airport pickups and changes. Still unsure? Ask us.",
+      "title": "Private driver questions and answers",
+      "lead": "Short answers about booking a private driver in Central Vietnam: prices, airport pickups and the day of your trip.",
+      "groups": "Groups of questions",
+      "group": {
+        "booking": "Booking",
+        "prices": "Prices and payment",
+        "airport": "Airport pickup",
+        "changes": "Cancellation and changes"
+      },
+      "askTitle": "Still have a question?",
+      "askText": "Ask us on the app you use. A person answers, not a bot."
     }
   },
   "RouteContents": {

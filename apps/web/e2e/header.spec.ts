@@ -23,15 +23,7 @@ const API_HEADERS: Record<string, string> =
     : {};
 
 /** The items of pages that do not exist yet (AC6). */
-const PAGES_NOT_MADE = [
-  'Fleet',
-  'Reviews',
-  'Travel guide',
-  'Our drivers',
-  'About us',
-  'How booking works',
-  'FAQ',
-];
+const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide', 'Our drivers'];
 
 test.describe('AC4 Chat with us in the header', () => {
   test.describe.configure({ timeout: 120_000 });

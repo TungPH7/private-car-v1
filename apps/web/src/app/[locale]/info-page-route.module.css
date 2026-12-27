@@ -1,0 +1,18 @@
+/* The information pages (USR-INFO01, 03–05 of docs/specs/PCAR-152/design.md): the breadcrumb 40px under the bar below
+   900px and 64px from 900px, and the footer 48px and 80px under the last block. */
+.page {
+  padding-block: var(--space-10) var(--space-12);
+}
+
+/* The 1200px column, for a page with no band from edge to edge */
+.column {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-block: var(--space-16) var(--space-20);
+  }
+}

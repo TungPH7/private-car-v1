@@ -82,3 +82,19 @@ describe('Icon of PCAR-152', () => {
     expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
   });
 });
+
+// The icons of the new pages of PCAR-154 (design.md, Design System, app admin): the sidebar item "Đội xe" (car), the
+// Edit buttons (pencil), Choose image (upload) and a driver with no photo yet (user).
+describe('Icon of PCAR-154', () => {
+  it.each(['car', 'pencil', 'upload', 'user'] as const)(
+    'draws %s on the same 24px stroke grid',
+    (name) => {
+      const { container } = render(<Icon name={name} />);
+      const svg = container.querySelector('svg');
+
+      expect(svg).toHaveAttribute('viewBox', '0 0 24 24');
+      expect(svg).toHaveAttribute('stroke', 'currentColor');
+      expect(svg?.querySelectorAll('path').length).toBeGreaterThan(1);
+    },
+  );
+});

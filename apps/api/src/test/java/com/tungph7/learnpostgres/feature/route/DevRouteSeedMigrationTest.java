@@ -174,7 +174,8 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
   }
 
   @Test
-  @DisplayName("Với location seed của dev: seed tuyến chạy, sau seed kênh liên hệ, trước seed tour")
+  @DisplayName(
+      "Với location seed của dev: seed tuyến chạy, sau kênh liên hệ và FAQ, trước seed tour")
   void migrate_withTheDevLocation_runsTheRouteSeed() throws SQLException {
     withFreshDatabase(
         database -> {
@@ -187,7 +188,8 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                   result.migrations.stream()
                       .map(migration -> migration.description.toLowerCase(Locale.ROOT))
                       .toList())
-              .containsExactly("seed dev contact channels", "seed dev routes", "seed dev tours");
+              .containsExactly(
+                  "seed dev contact channels", "seed dev faq", "seed dev routes", "seed dev tours");
         });
   }
 
