@@ -1,0 +1,79 @@
+/* The preview of the short Markdown (ADM-INFO02.5): the headings, lists, quotes and links of the web in the type of the
+   admin. It is as tall as the text area it replaces, and never cuts a long word. Colours and sizes come from
+   tokens.css. */
+
+.preview {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 300px;
+  max-width: 72ch;
+  padding: 14px 16px 18px;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.preview > * {
+  margin: 0;
+}
+
+.preview h2 {
+  margin-top: 8px;
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.preview h2:first-child {
+  margin-top: 0;
+}
+
+.preview h3 {
+  margin-top: 4px;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.preview strong {
+  font-weight: 700;
+}
+
+.preview :is(ul, ol) {
+  padding-left: 22px;
+}
+
+.preview ul {
+  list-style: disc;
+}
+
+.preview ol {
+  list-style: decimal;
+}
+
+.preview li + li {
+  margin-top: 4px;
+}
+
+.preview blockquote {
+  padding-left: 14px;
+  border-left: 3px solid var(--line-2);
+  color: var(--ink-2);
+}
+
+.preview a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .preview {
+    min-height: 260px;
+  }
+}

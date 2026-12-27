@@ -4,7 +4,7 @@ import { scanWcag } from './support/axe';
 import { signIn } from './support/sign-in';
 
 // The Hourly car hire page of the admin (Story PCAR-130, ADM-TRIP03 of docs/specs/PCAR-104/design.md; AC19): the item
-// "Thuê theo giờ" that ends the Content group of the sidebar, and the form of every package, on a desktop and on a
+// "Thuê theo giờ" of the Content group of the sidebar, and the form of every package, on a desktop and on a
 // phone, in the light and the dark mode. These tests save nothing: a save is tested through the admin and the web, in
 // e2e/hourly-packages.spec.ts. The admin speaks Vietnamese here, as its owner does.
 
@@ -63,7 +63,7 @@ function countSaves(page: Page): string[] {
   return saves;
 }
 
-test('AC19 opens the page from "Thuê theo giờ", last in the Content group of the sidebar, at 1440 px', async ({
+test('AC19 opens the page from "Thuê theo giờ" in the Content group of the sidebar, at 1440 px', async ({
   page,
   baseURL,
 }) => {
@@ -78,6 +78,7 @@ test('AC19 opens the page from "Thuê theo giờ", last in the Content group of 
     'Địa điểm',
     'Tour trong ngày',
     'Thuê theo giờ',
+    'Trang thông tin',
   ]);
   await navigation.getByRole('link', { name: 'Thuê theo giờ' }).click();
 

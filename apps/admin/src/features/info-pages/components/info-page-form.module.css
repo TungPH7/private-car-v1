@@ -1,0 +1,101 @@
+/* The form of an information page (ADM-INFO02). The cards, the fields, the tabs, the pills, the image, the alerts and the
+   save bar are those of components.css; this module lays the form out. Colours and sizes come from tokens.css. */
+
+/* The summary is outside a card, right over the page: on a solid ground, as .save-bar, its red keeps 4.5:1 there too. */
+.summary {
+  margin-bottom: var(--gap);
+  border-radius: var(--r-sm);
+  background: var(--glass-solid);
+}
+
+/* From 1180px the languages, the date and the image are beside the texts; below, under them. */
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+}
+
+.side {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  /* ADM-INFO02.8: the preview over its buttons, as the card is narrow. */
+  .image :global(.upload) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ADM-INFO02.4: three lines, and as many more as the text takes, as on a phone. */
+.description {
+  field-sizing: content;
+  min-height: calc(3lh + 20px);
+}
+
+.languages {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--info-soft);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.infoIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--info);
+}
+
+.updatedHint {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.updated {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: var(--fs-md);
+}
+
+.updatedDay {
+  font-weight: 600;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

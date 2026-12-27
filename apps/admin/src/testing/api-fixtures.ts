@@ -592,3 +592,109 @@ export function savedHourlyPackages(
     updatedAt,
   };
 }
+
+/** `GET /v1/users/me` of an ADMIN who manages the information pages: info-page:manage, as V25 of the api grants it. */
+export const INFO_PAGE_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'info-page:manage',
+        module: 'info-page',
+        method: 'PUT',
+        path: '/api/v1/admin/info-pages/{page}',
+      },
+    ],
+  },
+};
+
+const ALL_LOCALES = ['en', 'vi', 'ko', 'zh', 'ja', 'fr'];
+
+/**
+ * `GET /api/v1/admin/info-pages` (API Contract "Trang thông tin của admin" of the plan of PCAR-152): the five pages,
+ * the Cancellation policy with no text in Chinese and Japanese, and 9 questions of the FAQ.
+ */
+export const ADMIN_INFO_PAGES = {
+  pages: [
+    { page: 'about', locales: ALL_LOCALES, contentUpdatedAt: '2026-12-24T03:42:00Z' },
+    { page: 'how-booking-works', locales: ALL_LOCALES, contentUpdatedAt: '2026-12-24T03:40:00Z' },
+    {
+      page: 'cancellation-policy',
+      locales: ['en', 'vi', 'ko', 'fr'],
+      contentUpdatedAt: '2026-12-26T02:15:00Z',
+    },
+    { page: 'privacy-policy', locales: ALL_LOCALES, contentUpdatedAt: '2026-12-24T03:31:00Z' },
+    { page: 'terms', locales: ALL_LOCALES, contentUpdatedAt: '2026-12-24T03:31:00Z' },
+  ],
+  faqItemCount: 9,
+};
+
+/** `GET /api/v1/admin/info-pages/cancellation-policy`: a page with no image, and no text in Chinese and Japanese. */
+export const CANCELLATION_PAGE = {
+  page: 'cancellation-policy',
+  image: null,
+  translations: {
+    en: {
+      title: 'Cancellation policy',
+      seoDescription: 'Free cancellation up to 24 hours before pickup.',
+      body: '## Free cancellation\nCancel up to **24 hours** before your pickup.\n\n- Tell us early.\n- [Contact us](/contact).',
+    },
+    vi: {
+      title: 'Chính sách hủy',
+      seoDescription: 'Hủy miễn phí tới 24 giờ trước giờ đón.',
+      body: '## Hủy miễn phí\nHủy tới 24 giờ trước giờ đón.',
+    },
+    ko: {
+      title: '취소 정책',
+      seoDescription: '24시간 전까지 무료 취소.',
+      body: '## 무료 취소\n24시간 전.',
+    },
+    zh: null,
+    ja: null,
+    fr: {
+      title: 'Politique d’annulation',
+      seoDescription: 'Annulation gratuite jusqu’à 24 heures avant.',
+      body: '## Annulation gratuite\nJusqu’à 24 heures avant.',
+    },
+  },
+  contentUpdatedAt: '2026-12-26T02:15:00Z',
+  version: 3,
+};
+
+/** `GET /api/v1/admin/info-pages/about`: the one page with an image. */
+export const ABOUT_PAGE = {
+  page: 'about',
+  image: {
+    id: '0193d5b2-7c00-7000-8000-0000000000aa',
+    key: '5eed0000000000000000000000000009',
+    width: 1280,
+    height: 854,
+  },
+  translations: {
+    en: { title: 'About {brand}', seoDescription: 'Who drives you.', body: 'We are {brand}.' },
+    vi: null,
+    ko: null,
+    zh: null,
+    ja: null,
+    fr: null,
+  },
+  contentUpdatedAt: '2026-12-24T03:42:00Z',
+  version: 0,
+};
+
+/** `PUT /api/v1/admin/info-pages/{page}` on success: the texts and the image sent, and the next version. */
+export function savedInfoPage(
+  page: string,
+  body: { imageId: string | null; translations: object; version: number },
+  contentUpdatedAt = '2026-12-27T03:42:00Z',
+) {
+  return {
+    page,
+    image: body.imageId === null ? null : { ...ABOUT_PAGE.image, id: body.imageId },
+    translations: body.translations,
+    contentUpdatedAt,
+    version: body.version + 1,
+  };
+}

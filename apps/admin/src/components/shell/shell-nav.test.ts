@@ -45,6 +45,18 @@ describe('the navigation of the sidebar', () => {
     ]);
   });
 
+  it('AC18 ends the Content group with Information pages, for an account that manages them', () => {
+    const groups = visibleNavGroups((module) => module === 'hourly-hire' || module === 'info-page');
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/hourly-car-hire', 'nav.hourlyCarHire', 'clock'],
+      ['/pages', 'nav.infoPages', 'fileText'],
+    ]);
+    expect(
+      visibleNavGroups((module) => module === 'info-page')[0]?.items.map((item) => item.to),
+    ).toEqual(['/pages']);
+  });
+
   it('shows Hourly car hire only to an account with a permission of the hourly-hire module', () => {
     const groups = visibleNavGroups((module) => module === 'hourly-hire');
 
@@ -94,6 +106,7 @@ describe('the navigation of the sidebar', () => {
   it('gives a child page the item of its parent, such as the form of a place under Places', () => {
     expect(navItemAt('/places/new')?.labelKey).toBe('nav.places');
     expect(navItemAt('/places/0193c1f4-7b9a-7a3c-8d2e-aa1c98dead10')?.labelKey).toBe('nav.places');
+    expect(navItemAt('/pages/cancellation-policy')?.labelKey).toBe('nav.infoPages');
     expect(navItemAt('/placesx')).toBeUndefined();
   });
 });

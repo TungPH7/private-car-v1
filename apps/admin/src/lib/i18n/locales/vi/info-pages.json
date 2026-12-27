@@ -1,0 +1,120 @@
+{
+  "title": "Trang thông tin",
+  "description": "Các trang giới thiệu, cách đặt xe và chính sách trong footer của web. Sửa xong, web cập nhật sau vài giây.",
+  "tabs": {
+    "label": "Nội dung của web",
+    "pages": "Trang",
+    "faq": "Câu hỏi thường gặp",
+    "faqCount_one": "{{count}} câu hỏi",
+    "faqCount_other": "{{count}} câu hỏi"
+  },
+  "pages": {
+    "about": { "name": "Giới thiệu", "otherName": "About us" },
+    "how-booking-works": { "name": "Cách đặt xe", "otherName": "How booking works" },
+    "cancellation-policy": { "name": "Chính sách hủy", "otherName": "Cancellation policy" },
+    "privacy-policy": { "name": "Chính sách quyền riêng tư", "otherName": "Privacy policy" },
+    "terms": { "name": "Điều khoản", "otherName": "Terms" }
+  },
+  "list": {
+    "title_one": "{{count}} trang",
+    "title_other": "{{count}} trang",
+    "loading": "Đang tải danh sách trang",
+    "columns": {
+      "page": "Trang",
+      "path": "Đường dẫn",
+      "languages": "Nội dung theo ngôn ngữ",
+      "updated": "Sửa lần cuối",
+      "edit": "Sửa"
+    },
+    "languages": "Đã có nội dung: {{complete}}",
+    "missing": "chưa có: {{missing}}",
+    "edit": "Sửa",
+    "editPage": "Sửa trang {{name}}",
+    "contact": "Trang Liên hệ lấy kênh, địa chỉ và giờ từ <channels>Cài đặt → Kênh liên hệ</channels>."
+  },
+  "errors": {
+    "listFailed": "Chưa tải được danh sách trang. Kiểm tra mạng rồi thử lại.",
+    "pageFailed": "Chưa tải được trang này. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "form": {
+    "back": "Trang thông tin",
+    "loading": "Đang tải trang",
+    "shownAt": "Hiện ở <path>{{path}}</path> và trong footer của web.",
+    "viewOnWeb": "Xem trên web",
+    "viewOnWebName": "Xem trên web: {{name}} (mở tab mới)",
+    "content": "Nội dung",
+    "contentDescription": "Mỗi ngôn ngữ một bản. Dấu xanh: đã có nội dung.",
+    "contentByLanguage": "Nội dung theo ngôn ngữ",
+    "tabStatus": {
+      "complete": "Đã có nội dung",
+      "incomplete": "Chưa có nội dung"
+    },
+    "titleLabel": "Tiêu đề trang (H1)",
+    "descriptionLabel": "Mô tả cho Google",
+    "descriptionHint": "Hiện dưới tiêu đề trong kết quả tìm kiếm.",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Quá dài",
+    "counterOver": "{{field}} dài quá {{max, number}} ký tự.",
+    "bodyLabel": "Nội dung",
+    "bodyHint": {
+      "about": "Đoạn trước ## đầu tiên là câu dẫn dưới tiêu đề.",
+      "how-booking-works": "Mục ## đầu tiên thành các bước, mỗi ### một bước. Mỗi mục ## sau là một thẻ, mỗi ### một dòng.",
+      "policy": "## là tiêu đề mục, - là một dòng danh sách. Web tạo mục lục \"On this page\" từ các tiêu đề ##."
+    }
+  },
+  "markdown": {
+    "toolbar": "Định dạng",
+    "heading": "Tiêu đề mục",
+    "subheading": "Tiêu đề nhỏ",
+    "bold": "Đậm",
+    "bullets": "Danh sách",
+    "numbers": "Danh sách số",
+    "link": "Link",
+    "linkText": "chữ",
+    "mode": "Chế độ",
+    "write": "Soạn",
+    "preview": "Xem trước",
+    "previewLabel": "Xem trước nội dung",
+    "previewEmpty": "Chưa có nội dung để xem trước."
+  },
+  "languagesCard": {
+    "title": "Ngôn ngữ",
+    "count": "{{count}} trên {{total}} ngôn ngữ có nội dung.",
+    "complete": "Có nội dung",
+    "missing": "Chưa có",
+    "note": "Ngôn ngữ chưa có nội dung: web hiện bản tiếng Anh và báo Google không lập chỉ mục trang đó."
+  },
+  "updatedCard": {
+    "title": "Ngày cập nhật",
+    "description": "\"Last updated\" trên web tự đổi thành ngày bạn bấm Lưu.",
+    "shown": "Hiện trên web"
+  },
+  "imageCard": {
+    "title": "Ảnh của trang",
+    "label": "Ảnh",
+    "description": "Web cắt 4:5 trên desktop, 4:3 trên mobile.",
+    "empty": "Chưa có ảnh"
+  },
+  "summary": {
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "titleRequired": "Điền tiêu đề tiếng Anh.",
+    "descriptionRequired": "Điền mô tả tiếng Anh.",
+    "bodyRequired": "Điền nội dung tiếng Anh.",
+    "incomplete": "Điền đủ tiêu đề, mô tả và nội dung, hoặc để trống cả ba.",
+    "titleTooLong": "Tiêu đề tối đa {{max, number}} ký tự.",
+    "descriptionTooLong": "Mô tả tối đa {{max, number}} ký tự.",
+    "bodyTooLong": "Nội dung tối đa {{max, number}} ký tự.",
+    "link": "Link chỉ nhận /đường-dẫn, https:// hay mailto:.",
+    "image": "Chọn ảnh khác, hay xóa ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa trang.",
+    "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+  }
+}
