@@ -7,6 +7,7 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { isLocale, type Locale } from '~/config/i18n';
+import { PageChatMessage } from '~/features/chat-chooser/components/page-chat-message';
 import { AirportPickup } from '~/features/routes/components/airport-pickup';
 import { ContactBar } from '~/features/routes/components/contact-bar';
 import { CtaBand } from '~/features/routes/components/cta-band';
@@ -222,6 +223,7 @@ export default async function RoutePage({
       </main>
       {/* USR-ROUT02.21: below 900px, after the main content, as a landmark of its own. */}
       <ContactBar contactLinks={contactBarLinks} location="route_contact_bar" />
+      <PageChatMessage message={message} />
     </>
   );
 }

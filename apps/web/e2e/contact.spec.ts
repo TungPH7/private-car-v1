@@ -11,7 +11,7 @@ import {
 } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
-import { clickChat, leadsOf, openHydrated, stubChats } from './support/chats';
+import { channelButtonsOf, clickChat, leadsOf, openHydrated, stubChats } from './support/chats';
 import { type ContactSettings, linkExample } from './support/contact';
 import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
 import { test } from './support/fixtures';
@@ -343,12 +343,12 @@ test.describe('the Contact page on the seed @local', () => {
     await page.goto('/ko/contact');
     const { href } = linkExample('WhatsApp with the message in ko');
 
-    // The header, the card, the call to action and the footer.
+    // The card, the call to action and the footer: the header opens the app chooser (AC12).
     const links = page.locator('a[href^="https://wa.me/"]');
     expect(
       new Set(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))),
     ).toEqual(new Set([href]));
-    expect(await links.count()).toBeGreaterThanOrEqual(4);
+    expect(await links.count()).toBeGreaterThanOrEqual(3);
   });
 
   test('AC14 the page of a tour in English carries the message and the tour, and no line for the owner', async ({
@@ -384,25 +384,23 @@ test.describe('the Contact page on the seed @local', () => {
       ]);
   });
 
-  test('AC17 WeChat of the footer opens this page in the language of the page, and sends no generate_lead', async ({
+  test('AC17 WeChat of the footer opens the app chooser on the page the guest reads, and sends one generate_lead with footer', async ({
     page,
   }) => {
     await openHydrated(page, '/ko');
-    // The data layer goes with the page: read it before the browser leaves.
-    await page.evaluate(() =>
-      window.addEventListener('pagehide', () => {
-        const { dataLayer } = window as unknown as { dataLayer?: ArrayLike<unknown>[] };
-        const names = Array.from(dataLayer ?? [], (entry) => String(entry[1]));
-        sessionStorage.setItem('events', names.join());
-      }),
-    );
 
-    await page.getByRole('contentinfo').getByRole('link', { name: 'WeChat' }).click();
+    await page.getByRole('contentinfo').getByRole('button', { name: 'WeChat' }).click();
 
-    await expect(page).toHaveURL(/\/ko\/contact$/);
-    expect(await page.evaluate(() => sessionStorage.getItem('events'))).not.toContain(
-      'generate_lead',
+    const chooser = page.getByRole('dialog', { name: '채팅 문의', exact: true });
+    await expect(chooser.getByRole('button', { name: 'WeChat' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+      { timeout: 30_000 },
     );
+    await expect(page).toHaveURL(/\/ko$/);
+    await expect
+      .poll(() => leadsOf(page))
+      .toEqual([{ lead_source: 'wechat', lead_location: 'footer' }]);
   });
 });
 
@@ -528,7 +526,7 @@ for (const engine of Object.keys(ENGINES) as Engine[]) {
         for (const { path, bar, names } of BARS) {
           await page.setViewportSize(PHONE);
           await page.goto(path);
-          await expect(contactBar(page, bar).getByRole('link'), path).toHaveText([...names]);
+          await expect(channelButtonsOf(contactBar(page, bar)), path).toHaveText([...names]);
           const box = await contactBar(page, bar).boundingBox();
           expect(Math.round((box?.y ?? 0) + (box?.height ?? 0)), path).toBe(PHONE.height);
 
@@ -821,7 +819,8 @@ test.describe('the Contact page on chosen settings @local', () => {
     page,
   }) => {
     await stubMaps(page.context());
-    await page.setViewportSize(DESKTOP);
+    // Tall enough for the whole page: with no scroll, the map never takes the place of "Show map" on its own.
+    await page.setViewportSize({ width: DESKTOP.width, height: 3000 });
     await openHydrated(page, `${WEB_URL}/en/contact`);
 
     expect(await keyboardPass(page)).toEqual({ withoutRing: [], unreached: [] });

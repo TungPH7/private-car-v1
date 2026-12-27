@@ -142,6 +142,16 @@ export function validChannelValue(
   return value !== undefined && CHANNEL_RULES[channel].pattern.test(value) ? value : undefined;
 }
 
+/** The channels with a well-formed value, the ones that show: no other value goes to the browser (AC31 of PCAR-8). */
+export function validChannelsOf(channels: ContactChannelValues): ContactChannelValues {
+  return Object.fromEntries(
+    contactChannelOrder.flatMap((channel) => {
+      const value = validChannelValue(channels, channel);
+      return value === undefined ? [] : [[channel, value]];
+    }),
+  );
+}
+
 /** The link of every channel with a well-formed value, in the order asked for. */
 export function buildContactLinks(
   channels: ContactChannelValues,

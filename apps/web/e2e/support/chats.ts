@@ -60,6 +60,21 @@ export async function clickChat(page: Page, link: Locator, opens?: string): Prom
   await popup.close();
 }
 
+/**
+ * The buttons of the channels of a part of the page, in order: a link for each app, and a button for WeChat, which opens
+ * the app chooser (AC15 of PCAR-152). Before the page hydrates, that one is a link too.
+ */
+export const channelButtonsOf = (part: Locator): Locator =>
+  part.getByRole('link').or(part.getByRole('button'));
+
+/** The app chooser that "Chat with us", the floating button and WeChat open (USR-BOOK01, AC12 of PCAR-152). */
+export const chooserOf = (page: Page): Locator =>
+  page.getByRole('dialog', { name: 'Chat with us', exact: true });
+
+/** The link of an app in the chooser: its name, then its line, such as "WhatsApp Suggested for you". */
+export const appInChooser = (page: Page, app: string): Locator =>
+  chooserOf(page).getByRole('link', { name: new RegExp(`^${app}\\b`) });
+
 /** The URLs of the tabs a context opens from now on, once each has loaded. */
 export function openedTabs(context: BrowserContext): string[] {
   const urls: string[] = [];

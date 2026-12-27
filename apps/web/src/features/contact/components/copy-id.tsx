@@ -22,8 +22,8 @@ export interface CopyIdProps {
   /** The WeChat ID of the configuration, its format checked. */
   readonly id: string;
   readonly labels: CopyIdLabels;
-  /** The lead_location of the generate_lead a press sends. */
-  readonly location: LeadLocation;
+  /** The lead_location of the generate_lead a press sends; none in the app chooser, which has sent its own (AC17). */
+  readonly location?: LeadLocation;
 }
 
 /**

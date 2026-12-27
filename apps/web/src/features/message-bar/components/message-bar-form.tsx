@@ -20,6 +20,7 @@ import { useMessageBarForm } from '~/features/message-bar/components/use-message
 import { type SummaryMessages } from '~/features/message-bar/model/build-message';
 import { type MessagePlace } from '~/features/message-bar/model/match-airport';
 import { PASSENGERS_MAX, PASSENGERS_MIN } from '~/features/message-bar/model/passengers';
+import { hideChatFabInView } from '~/lib/chat/hide-chat-fab';
 
 import styles from './message-bar.module.css';
 
@@ -231,7 +232,7 @@ export function MessageBarForm({
       </div>
       {/* USR-HOME01.29: a link to WhatsApp until the page hydrates, then the submit of the form. */}
       {hydrated ? (
-        <button className={buttonClass} type="submit">
+        <button ref={hideChatFabInView} className={buttonClass} type="submit">
           {buttonContent}
         </button>
       ) : (

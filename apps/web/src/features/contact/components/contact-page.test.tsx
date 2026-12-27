@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type Locale } from '~/config/i18n';
 import { siteDefaults } from '~/config/site-defaults';
@@ -42,20 +42,6 @@ const withInfo = (change: Partial<typeof SETTINGS.contactInfo>) => ({
 });
 
 const headings = () => screen.getAllByRole('heading').map((heading) => heading.textContent);
-
-beforeEach(() => {
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('<ContactPage />', () => {
   it('AC10 has one H1, the lead, and the H2s of its blocks in the order of the design', () => {

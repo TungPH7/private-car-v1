@@ -75,11 +75,6 @@ export function channelLinksOf(settings: ContactSettings, locale: string): [stri
   });
 }
 
-/** The link of "Chat with us" in a language, or null while WhatsApp has no value. */
-export function chatWithUsOf(settings: ContactSettings, locale: string): string | null {
-  return channelLinksOf(settings, locale).find(([name]) => name === 'WhatsApp')?.[1] ?? null;
-}
-
 interface LinkExample {
   name: string;
   message?: string;

@@ -364,5 +364,22 @@
   },
   "ContactChannel": {
     "phone": "Call"
+  },
+  "ChatChooser": {
+    "title": "Chat with us",
+    "button": "Chat",
+    "intro": "Pick the app you use. Where the app allows it, your message is ready; change anything before you send it.",
+    "suggested": "Suggested for you",
+    "otherApps": "Other apps",
+    "close": "Close",
+    "opensInNewTab": "(opens in a new tab)",
+    "wechatHint": "WeChat cannot open a ready message from a link. Scan the code in WeChat, or search the ID.",
+    "wechatHintNoQr": "WeChat cannot open a ready message from a link. Search the ID in WeChat.",
+    "scan": "In WeChat: tap +, then Scan",
+    "qrAlt": "WeChat QR code",
+    "copy": "Copy ID",
+    "copied": "Copied",
+    "copiedStatus": "ID copied",
+    "copyFailed": "Copy failed. Press and hold the ID to copy it."
   }
 }

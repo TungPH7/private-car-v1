@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
+import { appInChooser, chooserOf } from './support/chats';
 import { type Channel, channelLinksOf, type ContactSettings } from './support/contact';
 import { collectErrors, ENGINES, newEngineContext } from './support/engines';
 import { test } from './support/fixtures';
@@ -41,7 +42,7 @@ const API_HEADERS: Record<string, string> =
 
 /**
  * The hosts of the links of each channel, to check that a channel left out has no link anywhere on the page. WeChat has
- * none: its button goes to the Contact page of the web, which the footer links in any case.
+ * none: its button opens the app chooser, or the Contact page of the web, which the footer links in any case.
  */
 const LINK_PREFIXES: Record<Exclude<Channel, 'wechat'>, string> = {
   whatsapp: 'https://wa.me/',
@@ -92,11 +93,18 @@ function footerHrefsOf(html: string): string[] {
   );
 }
 
-/** The text and the link of every chat button of the footer, in order. */
+/** "Chat with us" of the header, whether the page has hydrated or not. */
+const chatWithUs = (page: Page) => page.getByRole('banner').locator('.ld-btn--primary:visible');
+
+/**
+ * The text and the link of every chat button of the footer, in order, once the page has hydrated: WeChat is then a
+ * button that opens the app chooser, with no link (AC15 of PCAR-152).
+ */
 async function footerChannels(page: Page): Promise<[string, string | null][]> {
-  const links = page.getByRole('contentinfo').locator('.ld-chat a');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.locator('[aria-pressed="true"]')).toHaveCount(1, { timeout: 30_000 });
   return Promise.all(
-    (await links.all()).map(
+    (await footer.locator('.ld-chat').locator('a, button').all()).map(
       async (link) =>
         [(await link.innerText()).trim(), await link.getAttribute('href')] as [
           string,
@@ -144,7 +152,9 @@ test.describe('AC30 the web shows the brand and the channels of the api', () => 
     const footer = page.getByRole('contentinfo');
     await expect(footer.locator('.ld-wordmark')).toHaveText(settings.brandName);
     await expect(footer.getByText(new RegExp(`^© \\d{4} ${settings.brandName}$`))).toBeVisible();
-    expect(await footerChannels(page)).toEqual(channels);
+    expect(await footerChannels(page)).toEqual(
+      channels.map(([name, href]) => [name, name === 'WeChat' ? null : href]),
+    );
   });
 
   test('AC31 a channel with no value in the api has no link anywhere on /en', async ({
@@ -201,7 +211,9 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     for (const prefix of Object.values(LINK_PREFIXES)) expect(html).not.toContain(prefix);
   });
 
-  test('AC4 the header has no Chat with us when WhatsApp has no value', async ({ page }) => {
+  test('AC4 the header has no Chat with us, and the page no floating button, when no channel has a value', async ({
+    page,
+  }) => {
     await page.goto(`${STUB_WEB_URL}/en`);
 
     const banner = page.getByRole('banner');
@@ -209,8 +221,9 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     await expect(banner.getByRole('link', { name: 'Lantern Drivers' })).toHaveText(
       'Lantern Drivers',
     );
-    await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
-    expect(await banner.innerHTML()).not.toContain('wa.me');
+    await expect(chatWithUs(page)).toHaveCount(0);
+    expect(await banner.innerHTML()).not.toContain('Chat with us');
+    await expect(page.locator('.ld-chatfab')).toHaveCount(0);
   });
 
   test('AC3 at 320 px with no Chat with us, the header fits its glass in every language', async ({
@@ -219,7 +232,7 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     await page.setViewportSize(NARROWEST);
     for (const locale of LOCALES) {
       await page.goto(`${STUB_WEB_URL}/${locale}`);
-      await expect(page.getByRole('banner').locator('a[href*="wa.me"]')).toHaveCount(0);
+      await expect(chatWithUs(page)).toHaveCount(0);
       await expectHeaderInsideGlass(page, `${locale} without Chat with us`);
     }
   });
@@ -263,28 +276,27 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     expect(html).not.toContain('evil.example');
   });
 
-  test('AC4 Chat with us in the header opens the WhatsApp of the api, in a new tab', async ({
+  test('AC4 Chat with us in the header opens the app chooser, with the channels of the api only', async ({
     page,
   }) => {
     await page.goto(`${STUB_WEB_URL}/en`);
-    // The page of WhatsApp is stubbed, so the test does not leave the machine.
-    await page
-      .context()
-      .route('https://wa.me/**', (route) =>
-        route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }),
-      );
-
-    const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+    const chat = page.getByRole('banner').getByRole('button', { name: 'Chat with us' });
     await expect(chat).toHaveText('Chat with us');
-    const [popup] = await Promise.all([page.waitForEvent('popup'), chat.click()]);
-    expect(popup.url()).toBe('https://wa.me/15555550100');
+    await chat.click();
+
+    await expect(chooserOf(page).getByRole('link')).toHaveCount(2);
+    await expect(appInChooser(page, 'WhatsApp')).toHaveAttribute(
+      'href',
+      'https://wa.me/15555550100',
+    );
+    await expect(appInChooser(page, 'Call')).toHaveAttribute('href', 'tel:+15555550102');
   });
 
   test('AC4 Chat with us keeps its icon only at 390 px, with the same name', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${STUB_WEB_URL}/en`);
 
-    const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+    const chat = page.getByRole('banner').getByRole('button', { name: 'Chat with us' });
     await expect(chat).toBeVisible();
     await expect(chat.getByText('Chat with us')).toBeHidden();
     const box = await chat.boundingBox();
@@ -297,10 +309,7 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
     await page.setViewportSize(NARROWEST);
     for (const locale of LOCALES) {
       await page.goto(`${STUB_WEB_URL}/${locale}`);
-      await expect(page.getByRole('banner').getByRole('link').last()).toHaveAttribute(
-        'href',
-        'https://wa.me/15555550100',
-      );
+      await expect(chatWithUs(page)).toHaveCount(1);
       await expectHeaderInsideGlass(page, `${locale} with Chat with us`);
     }
   });
@@ -420,9 +429,11 @@ test.describe('AC22 to AC25, AC27, AC30 and AC31 on a stub api @local', () => {
       ['WhatsApp', 'https://wa.me/15555550199'],
       ['Zalo', 'https://zalo.me/0901234567'],
     ]);
-    await expect(
-      page.getByRole('banner').getByRole('link', { name: 'Chat with us' }),
-    ).toHaveAttribute('href', 'https://wa.me/15555550199');
+    await page.getByRole('banner').getByRole('button', { name: 'Chat with us' }).click();
+    await expect(appInChooser(page, 'WhatsApp')).toHaveAttribute(
+      'href',
+      'https://wa.me/15555550199',
+    );
     expect(html).not.toContain('tel:');
   });
 

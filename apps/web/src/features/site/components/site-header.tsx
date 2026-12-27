@@ -2,20 +2,20 @@ import { useTranslations } from 'next-intl';
 
 import { LanguageSwitcher } from '~/components/language-switcher';
 import { ThemeToggle } from '~/components/theme-toggle';
-import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { ChatIcon } from '~/components/icon';
+import { ChatOpener } from '~/features/site/components/chat-opener';
 import { MainNav } from '~/features/site/components/main-nav';
 import { MobileMenu } from '~/features/site/components/mobile-menu';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
-import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
 import styles from './site-header.module.css';
 
 interface SiteHeaderProps {
   /** The brand name of the configuration (AC30). */
   brandName: string;
-  /** The link of "Chat with us", WhatsApp, when it has a well-formed value (AC4, AC31). */
-  chatLink?: ContactLinkModel | undefined;
+  /** Whether a contact channel shows, so "Chat with us" has an app to offer (AC12 of PCAR-152). */
+  hasChat?: boolean;
   /**
    * The slugs of the routes of the page's language in the other languages, which the language switcher and the mobile
    * menu link to from the page of a route (AC28).
@@ -33,7 +33,7 @@ interface SiteHeaderProps {
  * menu holds the items that have a page, "Routes" (AC15 of PCAR-52) and "Day trips" (AC3 of PCAR-104), and no
  * other (AC6 of PCAR-8).
  */
-export function SiteHeader({ brandName, chatLink, routeSlugs, tourSlugs }: SiteHeaderProps) {
+export function SiteHeader({ brandName, hasChat = false, routeSlugs, tourSlugs }: SiteHeaderProps) {
   const t = useTranslations('Header');
 
   return (
@@ -46,23 +46,22 @@ export function SiteHeader({ brandName, chatLink, routeSlugs, tourSlugs }: SiteH
           {/* USR-HOME01.4: from 900px only; under it, the theme switch of the footer and the mobile menu. */}
           <ThemeToggle className={styles.theme} />
           <LanguageSwitcher routeSlugs={routeSlugs} tourSlugs={tourSlugs} />
-          {/* USR-HOME01.6: no button at all when WhatsApp has no value, so there is never a dead link (AC4, AC31).
-              Under 900px it keeps its icon only, and its aria-label gives it the same name. */}
-          {chatLink ? (
-            <ContactLink
-              link={chatLink}
+          {/* USR-HOME01.6: opens the app chooser; no button at all when no channel shows (AC12 of PCAR-152). Under
+              900px it keeps its icon only, and its aria-label gives it the same name. */}
+          {hasChat ? (
+            <ChatOpener
               location="header"
               className={`ld-btn ld-btn--primary ld-btn--sm ${styles.chat}`}
               ariaLabel={t('chat')}
             >
-              <ContactIcon />
+              <ChatIcon />
               <span className={styles.chatText}>{t('chat')}</span>
-            </ContactLink>
+            </ChatOpener>
           ) : null}
           {/* USR-HOME01.7: under 900px only, at the end of the bar (AC3). */}
           <MobileMenu
             brandName={brandName}
-            chatLink={chatLink}
+            hasChat={hasChat}
             routeSlugs={routeSlugs}
             tourSlugs={tourSlugs}
           />

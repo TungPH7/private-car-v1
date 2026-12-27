@@ -1,16 +1,17 @@
 import { expect } from '@playwright/test';
 
-import { chatWithUsOf, type ContactSettings } from './support/contact';
+import { appInChooser, chooserOf, openHydrated } from './support/chats';
+import { channelLinksOf, type ContactSettings } from './support/contact';
 import { test } from './support/fixtures';
 
 // The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
-// the WhatsApp of the configuration and does not show when WhatsApp has no value (AC4, AC31); every internal link of
+// the app chooser (AC12 of PCAR-152) and does not show when the configuration has no channel (AC4, AC31); every internal link of
 // the header and the footer answers 200, and no item of a page not made yet shows (AC6). Since Epic PCAR-52 (Story
 // PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show, and
 // since Epic PCAR-104 (Story PCAR-116) "Day trips" and "Popular day trips"; their own tests are in main-menu.spec.ts
 // (AC15 of PCAR-52, AC3 of PCAR-104). Since Epic PCAR-152 (Story PCAR-157) the footer has "Help" and the legal links:
 // their tests are in info-pages.spec.ts (AC4 of PCAR-152), and "Contact" since Story PCAR-159. These tests read the api the web reads, so they hold whatever
-// its channels are; the cases with and without WhatsApp on chosen values run on a stub api, in site-settings.spec.ts.
+// its channels are; the cases with and without a channel on chosen values run on a stub api, in site-settings.spec.ts.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
@@ -28,45 +29,36 @@ const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide', 'Our drivers'];
 test.describe('AC4 Chat with us in the header', () => {
   test.describe.configure({ timeout: 120_000 });
 
-  test('AC4 Chat with us follows the WhatsApp value of the api', async ({ page, request }) => {
+  test('AC4 Chat with us follows the channels of the api, and opens the app chooser', async ({
+    page,
+    request,
+  }) => {
     const settings = (await (
       await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
     ).json()) as ContactSettings;
     // With the message written in advance in the language of the page (AC14 of PCAR-152).
-    const chatWithUs = chatWithUsOf(settings, 'en');
+    const channels = channelLinksOf(settings, 'en');
+    const banner = page.getByRole('banner');
+    const chat = banner.getByRole('button', { name: 'Chat with us' });
     // The web may ask before the api is up, and then shows its defaults for 60 seconds at most (NFR6).
     await expect
       .poll(
         async () => {
-          await page.goto('/en');
-          return page
-            .getByRole('banner')
-            .getByRole('link', { name: 'Chat with us' })
-            .getAttribute('href', { timeout: 1_000 })
-            .catch(() => null);
+          await openHydrated(page, '/en', 30_000);
+          return chat.count();
         },
         { timeout: 90_000, intervals: [5_000] },
       )
-      .toBe(chatWithUs);
+      .toBe(channels.length > 0 ? 1 : 0);
+    if (channels.length === 0) return;
 
-    const banner = page.getByRole('banner');
-    if (chatWithUs === null) {
-      await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
-      expect(await banner.innerHTML()).not.toContain('wa.me');
-      return;
+    await chat.click();
+    await expect(chooserOf(page)).toBeVisible({ timeout: 30_000 });
+    for (const [name, href] of channels) {
+      // WeChat opens its ID and its QR code in the chooser, not a link (AC15 of PCAR-152).
+      if (name === 'WeChat') continue;
+      await expect(appInChooser(page, name), name).toHaveAttribute('href', href);
     }
-
-    // WhatsApp opens in a new tab; its page is stubbed, so the test does not leave the machine.
-    await page
-      .context()
-      .route('https://wa.me/**', (route) =>
-        route.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }),
-      );
-    const [popup] = await Promise.all([
-      page.waitForEvent('popup'),
-      banner.getByRole('link', { name: 'Chat with us' }).click(),
-    ]);
-    expect(popup.url()).toBe(new URL(chatWithUs).href);
   });
 });
 

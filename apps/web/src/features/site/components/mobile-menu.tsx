@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 
 import { LanguageList } from '~/components/language-list';
 import { ThemeSwitcher } from '~/components/theme-switcher';
-import { ContactIcon, ContactLink } from '~/features/site/components/contact-link';
+import { ChatIcon } from '~/components/icon';
+import { ChatOpener } from '~/features/site/components/chat-opener';
 import { MainNav } from '~/features/site/components/main-nav';
 import { Wordmark } from '~/features/site/components/wordmark';
 import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
-import { type ContactLink as ContactLinkModel } from '~/lib/site-settings/contact-links';
 
 import styles from './mobile-menu.module.css';
 import { useMobileMenu } from './use-mobile-menu';
@@ -18,8 +18,8 @@ import { useMobileMenu } from './use-mobile-menu';
 interface MobileMenuProps {
   /** The brand name of the configuration (AC30). */
   brandName: string;
-  /** The link of "Chat with us", WhatsApp, when it has a well-formed value (AC4, AC31). */
-  chatLink?: ContactLinkModel | undefined;
+  /** Whether a contact channel shows, so "Chat with us" has an app to offer (AC12 of PCAR-152). */
+  hasChat?: boolean;
   /** The slugs of the routes of the page's language in the other languages, for the rows on a route page (AC28). */
   routeSlugs?: RouteSlugMap | undefined;
   /** The slugs of the tours in the other languages, for the rows on the page of a tour (AC8 of PCAR-104). */
@@ -32,7 +32,7 @@ interface MobileMenuProps {
  * "Chat with us" across the panel (AC3). The main menu holds the items that have a page, "Routes" (AC15 of
  * PCAR-52) and "Day trips" (AC3 of PCAR-104), and no other (AC6 of PCAR-8). The panel is in the HTML of the server, closed, like the language list.
  */
-export function MobileMenu({ brandName, chatLink, routeSlugs, tourSlugs }: MobileMenuProps) {
+export function MobileMenu({ brandName, hasChat = false, routeSlugs, tourSlugs }: MobileMenuProps) {
   const t = useTranslations('Header');
   const tLanguage = useTranslations('LanguageSwitcher');
   const tTheme = useTranslations('Theme');
@@ -46,6 +46,7 @@ export function MobileMenu({ brandName, chatLink, routeSlugs, tourSlugs }: Mobil
     closeRef,
     openMenu,
     closeMenu,
+    leaveMenu,
     onClose,
     onKeyDown,
   } = useMobileMenu();
@@ -100,16 +101,17 @@ export function MobileMenu({ brandName, chatLink, routeSlugs, tourSlugs }: Mobil
         <div className={styles.theme}>
           <ThemeSwitcher />
         </div>
-        {/* No button at all when WhatsApp has no value, so there is never a dead link (AC4, AC31). */}
-        {chatLink ? (
-          <ContactLink
-            link={chatLink}
+        {/* The menu closes first, then the app chooser opens; closed, it gives the focus back to "Open menu" (AC12, AC13
+            of PCAR-152). No button at all when no channel shows. */}
+        {hasChat ? (
+          <ChatOpener
             location="mobile_menu"
             className={`ld-btn ld-btn--primary ld-btn--lg ld-btn--block ${styles.chat}`}
+            onBeforeOpen={leaveMenu}
           >
-            <ContactIcon />
+            <ChatIcon />
             {t('chat')}
-          </ContactLink>
+          </ChatOpener>
         ) : null}
       </dialog>
     </>

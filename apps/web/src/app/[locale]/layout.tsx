@@ -12,13 +12,14 @@ import { WebVitals } from '~/components/web-vitals';
 import { env } from '~/config/env/server';
 import { zalandoSans } from '~/config/fonts';
 import { isLocale, localeSettings, locales } from '~/config/i18n';
+import { ChatFab } from '~/features/chat-chooser/components/chat-fab';
+import { chooserQrOf } from '~/features/chat-chooser/model/chooser-qr';
 import { BrandNameProvider } from '~/features/site/components/brand-name';
 import { SiteFooter } from '~/features/site/components/site-footer';
 import { SiteHeader } from '~/features/site/components/site-header';
 import { getCopyrightYear } from '~/features/site/model/get-copyright-year';
 import { selectPopularDayTrips } from '~/features/site/model/popular-day-trips';
 import { selectPopularRoutes } from '~/features/site/model/popular-routes';
-import { findChatWithUsLink } from '~/features/site/model/site';
 import { layoutClientMessages } from '~/i18n/client-messages';
 import { googleTagIdsOf } from '~/lib/analytics/gtag';
 import { GtagLoader } from '~/lib/analytics/gtag-loader';
@@ -27,7 +28,7 @@ import { buildRouteSlugMap, buildTourSlugMap } from '~/lib/routes/route-slug-map
 import { buildSiteMetadata } from '~/lib/seo/metadata';
 import { getSiteUrl } from '~/lib/seo/site-url';
 import { openingMessage } from '~/lib/chat/opening-message';
-import { buildContactLinks } from '~/lib/site-settings/contact-links';
+import { buildContactLinks, validChannelsOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getTourList } from '~/lib/tours/get-tour-list';
 
@@ -119,9 +120,10 @@ export default async function LocaleLayout({
   const popularRoutes = selectPopularRoutes(routeList);
   const popularDayTrips = selectPopularDayTrips(tourList);
   // Each app that takes one opens with the message of the admin in the language of the page (AC14 of PCAR-152).
-  const contactLinks = buildContactLinks(settings.contactChannels, {
-    message: openingMessage(settings, locale),
-  });
+  const message = openingMessage(settings, locale);
+  const contactLinks = buildContactLinks(settings.contactChannels, { message });
+  // "Chat with us" and the floating button are there while a channel shows (AC12 of PCAR-152).
+  const hasChat = contactLinks.length > 0;
   // The IDs of GA4 and Google Ads of the environment, read at request time and already checked by the env schema: a
   // malformed one counts as missing (NFR15). Empty on Development and Staging, and on Production until the Privacy page.
   const googleTag = { ga4MeasurementId: env.GA4_MEASUREMENT_ID, googleAdsId: env.GOOGLE_ADS_ID };
@@ -157,13 +159,12 @@ export default async function LocaleLayout({
             the header and the footer have both contexts. */}
         <ThemeProvider>
           <NextIntlClientProvider messages={layoutClientMessages(await getMessages())}>
-            {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us to WhatsApp when it has a
-                value (AC4), the main menu with "Routes" (AC15) and "Day trips" (AC3 of PCAR-104), the theme button from
+            {/* USR-HOME01.1: the header, with the brand of the configuration and Chat with us when a channel shows (AC4), the main menu with "Routes" (AC15) and "Day trips" (AC3 of PCAR-104), the theme button from
                 900px (AC19), and the language switcher, which keeps the page of a route (AC28) or of a tour (AC8 of
                 PCAR-104). */}
             <SiteHeader
               brandName={settings.brandName}
-              chatLink={findChatWithUsLink(contactLinks)}
+              hasChat={hasChat}
               routeSlugs={routeSlugs}
               tourSlugs={tourSlugs}
             />
@@ -178,6 +179,14 @@ export default async function LocaleLayout({
               popularDayTrips={popularDayTrips}
               year={copyrightYear}
             />
+            {/* USR-BOOK01: the floating contact button and its app chooser, on every page, the 404 too. */}
+            {hasChat ? (
+              <ChatFab
+                channels={validChannelsOf(settings.contactChannels)}
+                message={message}
+                wechatQr={chooserQrOf(settings.wechatQr)}
+              />
+            ) : null}
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

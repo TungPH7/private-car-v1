@@ -7,6 +7,7 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { isLocale, type Locale } from '~/config/i18n';
+import { PageChatMessage } from '~/features/chat-chooser/components/page-chat-message';
 import { MoreDayTrips } from '~/features/day-trips/components/more-day-trips';
 import { TourHero } from '~/features/day-trips/components/tour-hero';
 import { TourItinerary } from '~/features/day-trips/components/tour-itinerary';
@@ -216,6 +217,7 @@ export default async function DayTripPage({
       </main>
       {/* USR-TRIP02.25: below 900px, after the main content, as a landmark of its own. */}
       <ContactBar contactLinks={contactBarLinks} location="day_trip_contact_bar" />
+      <PageChatMessage message={message} />
     </>
   );
 }

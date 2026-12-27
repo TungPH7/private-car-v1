@@ -26,6 +26,7 @@ const routesCss = readText('./routes.css');
 const tripsCss = readText('./trips.css');
 const infoCss = readText('./info.css');
 const fleetCss = readText('./fleet.css');
+const chooserCss = readText('./chooser.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
 const tokenBlocks = parseCssBlocks(tokensCss);
@@ -258,7 +259,7 @@ describe('fallback font of Zalando Sans', () => {
   });
 });
 
-describe('base.css, components.css, routes.css, trips.css, info.css and fleet.css', () => {
+describe('base.css, components.css, routes.css, trips.css, info.css, fleet.css and chooser.css', () => {
   // fleet.css declares the three text styles of its two pages itself (PCAR-177).
   const declaredTokens = new Set(
     [...tokenBlocks, ...parseCssBlocks(fleetCss)]
@@ -273,6 +274,7 @@ describe('base.css, components.css, routes.css, trips.css, info.css and fleet.cs
     ['trips.css', tripsCss],
     ['info.css', infoCss],
     ['fleet.css', fleetCss],
+    ['chooser.css', chooserCss],
   ])('%s uses only declared tokens', (_file, css) => {
     const used = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name ?? '');
 
@@ -286,6 +288,7 @@ describe('base.css, components.css, routes.css, trips.css, info.css and fleet.cs
     ['trips.css', tripsCss],
     ['info.css', infoCss],
     ['fleet.css', fleetCss],
+    ['chooser.css', chooserCss],
   ])('%s takes every colour from a token, with no raw colour value', (_file, css) => {
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -299,6 +302,7 @@ describe('base.css, components.css, routes.css, trips.css, info.css and fleet.cs
     ['trips.css', tripsCss],
     ['info.css', infoCss],
     ['fleet.css', fleetCss],
+    ['chooser.css', chooserCss],
     ['tokens.css', tokensCss],
   ])('%s puts its rules in the layer order of ADR-0003', (_file, css) => {
     expect(css).toContain('@layer reset, tokens, base, components, utilities;');
@@ -975,11 +979,11 @@ describe('trips.css (PCAR-104)', () => {
   });
 });
 
-// Epic PCAR-152 (PCAR-155): the floating contact button and the app chooser (USR-BOOK01), on every page, and the shared
+// Epic PCAR-152 (PCAR-155): the floating contact button and the app chooser (USR-BOOK01) of every page, and the shared
 // classes of the information pages (USR-INFO01–05), from the items "mới" of the Design System section of
 // docs/specs/PCAR-152/design.md.
 describe('floating button, app chooser and information pages (PCAR-152)', () => {
-  const blocks = [...parseCssBlocks(componentsCss), ...parseCssBlocks(infoCss)];
+  const blocks = [componentsCss, chooserCss, infoCss].flatMap((css) => parseCssBlocks(css));
   const declarationsOf = (selector: string, ...media: string[]) =>
     blocks.find(
       (candidate) =>
@@ -1356,6 +1360,14 @@ describe('CSS of the home page (NFR4 of PCAR-8)', () => {
     ).toEqual([]);
   });
 
+  // The chooser comes after the page has loaded, with its script (NFR1 of PCAR-152).
+  it('does not carry the classes of the app chooser, which chooser.css has for chat-sheet.tsx', () => {
+    expect(componentsCss).not.toMatch(/\.ld-chooser[\w-]* \{/);
+    expect(readText('../features/chat-chooser/components/chat-sheet.tsx')).toContain(
+      "import '~/styles/chooser.css';",
+    );
+  });
+
   it('stays within 30 KB once compressed', () => {
     const css = homeCss.map((file) => readFileSync(file, 'utf8')).join('\n');
 
@@ -1382,6 +1394,7 @@ describe('docs/design-system/web.md', () => {
     ['trips.css', tripsCss],
     ['info.css', infoCss],
     ['fleet.css', fleetCss],
+    ['chooser.css', chooserCss],
   ])('lists every ld-* class of %s', (_file, css) => {
     const classes = [...new Set([...css.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? ''))];
 

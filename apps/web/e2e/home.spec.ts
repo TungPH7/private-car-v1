@@ -66,17 +66,17 @@ const HOME = {
 
 interface Settings {
   brandName: string;
-  contactChannels: { whatsapp?: string };
+  contactChannels: Record<string, string | null | undefined>;
 }
 
-/** Whether the api the web reads has a WhatsApp value, which "Chat with us" needs (AC4). */
-async function hasWhatsApp(page: Page): Promise<boolean> {
+/** Whether the api the web reads has a channel, which "Chat with us" needs (AC12 of PCAR-152). */
+async function hasChannel(page: Page): Promise<boolean> {
   const response = await page.request.get(`${API_URL}/api/v1/site-settings`, {
     headers: API_HEADERS,
   });
   if (!response.ok()) return false;
   const settings = (await response.json()) as Settings;
-  return Boolean(settings.contactChannels.whatsapp);
+  return Object.values(settings.contactChannels).some(Boolean);
 }
 
 /** The `<head>` of an HTML document, as the server sent it. */
@@ -107,12 +107,12 @@ async function openPage(page: Page, path: string, timeout = 30_000) {
 }
 
 /**
- * Opens /en until "Chat with us" of the header follows the WhatsApp value of the api (AC4): the web may have asked
+ * Opens /en until "Chat with us" of the header follows the channels of the api (AC4): the web may have asked
  * before the api was up, and then shows its defaults for 60 seconds at most (NFR6).
  */
 async function openWithChat(page: Page) {
-  const expected = (await hasWhatsApp(page)) ? 1 : 0;
-  const chat = page.getByRole('banner').getByRole('link', { name: 'Chat with us' });
+  const expected = (await hasChannel(page)) ? 1 : 0;
+  const chat = page.getByRole('banner').getByRole('button', { name: 'Chat with us' });
   await expect
     .poll(
       async () => {

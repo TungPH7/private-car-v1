@@ -40,6 +40,7 @@ const ENGLISH_ONLY_PREFIXES = ['MessageBar.summary.', 'TripBooking.summary.'];
  * writes as English does.
  */
 const SAME_AS_ENGLISH = new Set([
+  'vi:ChatChooser.button',
   'vi:Contact.email',
   'vi:TripBooking.message.tour',
   'fr:HourlyHire.area.daNang',

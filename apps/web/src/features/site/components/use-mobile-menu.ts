@@ -2,8 +2,7 @@
 
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
 
-/** What can take the focus inside the menu: its links and its buttons. */
-const FOCUSABLE = 'a[href], button:not([disabled])';
+import { keepTabInside } from '~/lib/dom/keep-tab-inside';
 
 /**
  * The behaviour of the mobile menu (USR-HOME01.7): a native `<dialog>` opened with `showModal()`, so the browser puts
@@ -36,6 +35,12 @@ export function useMobileMenu() {
     dialogRef.current?.close();
   };
 
+  /** Closes the menu for another panel to open, and gives the button that takes the focus back after it. */
+  const leaveMenu = () => {
+    closeMenu();
+    return openerRef.current;
+  };
+
   /** The `close` event of the dialog, whatever closed it. */
   const onClose = () => {
     setOpen(false);
@@ -48,18 +53,7 @@ export function useMobileMenu() {
       closeMenu();
       return;
     }
-    if (event.key !== 'Tab') return;
-    const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const first = focusable.at(0);
-    const last = focusable.at(-1);
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    keepTabInside(event, event.currentTarget);
   };
 
   return {
@@ -71,6 +65,7 @@ export function useMobileMenu() {
     closeRef,
     openMenu,
     closeMenu,
+    leaveMenu,
     onClose,
     onKeyDown,
   };

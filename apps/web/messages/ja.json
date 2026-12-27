@@ -347,5 +347,22 @@
   },
   "ContactChannel": {
     "phone": "電話する"
+  },
+  "ChatChooser": {
+    "title": "チャットで問い合わせ",
+    "button": "チャット",
+    "intro": "お使いのアプリをお選びください。対応しているアプリではメッセージが入力済みです。送信前に自由に変更できます。",
+    "suggested": "おすすめのアプリ",
+    "otherApps": "その他のアプリ",
+    "close": "閉じる",
+    "opensInNewTab": "（新しいタブで開きます）",
+    "wechatHint": "WeChatでは、リンクから入力済みのメッセージを開けません。WeChatでコードをスキャンするか、IDを検索してください。",
+    "wechatHintNoQr": "WeChatでは、リンクから入力済みのメッセージを開けません。WeChatでIDを検索してください。",
+    "scan": "WeChatで「+」をタップして「スキャン」",
+    "qrAlt": "WeChatのQRコード",
+    "copy": "IDをコピー",
+    "copied": "コピーしました",
+    "copiedStatus": "IDをコピーしました",
+    "copyFailed": "コピーできませんでした。IDを長押ししてコピーしてください。"
   }
 }

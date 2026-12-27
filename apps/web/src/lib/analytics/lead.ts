@@ -33,8 +33,12 @@ export type LeadSource = ContactChannel;
  * (`how_booking_cta`, USR-INFO03.5), the box "Still have a question?" of the FAQ (`faq_contact`, USR-INFO04.4), and on
  * the Contact page, the cards of the channels and Copy ID of WeChat (`contact_channels`, USR-INFO02.4, .5), and the chat
  * buttons of the call to action at its end (`contact_cta`, USR-INFO02.8), as the plan of Epic PCAR-152 names them.
+ *
+ * A contact made in the app chooser (USR-BOOK01) has the place of the button that opened it: the floating button
+ * (`floating_button`, USR-BOOK01.1), "Chat with us" of the header or the mobile menu, or a button of WeChat.
  */
 export type LeadLocation =
+  | 'floating_button'
   | 'header'
   | 'mobile_menu'
   | 'footer'

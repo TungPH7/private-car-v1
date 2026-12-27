@@ -43,16 +43,18 @@ describe('<ContactBar />', () => {
   it('AC21 has a button for every channel of the configuration, in the order of the page, even more than three', () => {
     renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
-    const bar = screen.getByRole('navigation', { name: 'Contact' });
+    const row = screen.getByRole('navigation', { name: 'Contact' }).firstElementChild;
     expect(
-      within(bar)
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
+      [...(row?.children ?? [])].map((control) => [
+        control.textContent,
+        control.getAttribute('href'),
+      ]),
     ).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
       ['KakaoTalk', 'https://pf.kakao.com/lantern/chat'],
       ['LINE', 'https://line.me/R/ti/p/%40lantern'],
-      ['WeChat', '/en/contact'],
+      // WeChat opens the app chooser (AC15 of PCAR-152).
+      ['WeChat', null],
       ['Zalo', 'https://zalo.me/15555550101'],
       ['Messenger', 'https://m.me/lantern'],
       ['Call', 'tel:+15555550102'],
