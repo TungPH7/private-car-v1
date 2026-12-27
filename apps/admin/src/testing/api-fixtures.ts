@@ -787,3 +787,58 @@ export function savedBrand(
 ) {
   return { brandName: body.brandName, email: body.email, version: body.version + 1, savedAt };
 }
+
+/**
+ * `GET /api/v1/admin/contact-settings` (API Contract "Kênh liên hệ của admin" of the plan of PCAR-152): every channel on
+ * but the phone, which keeps its number, and a QR code taller than wide.
+ */
+export const CONTACT_SETTINGS = {
+  channels: {
+    whatsapp: { value: '15555550100', isEnabled: true },
+    zalo: { value: '15555550101', isEnabled: true },
+    messenger: { value: 'lanterndrivers.test', isEnabled: true },
+    kakaotalk: { value: '_lantern', isEnabled: true },
+    line: { value: 'lanterndrivers.test', isEnabled: true },
+    wechat: { value: 'lantern-wechat', isEnabled: true },
+    phone: { value: '15555550102', isEnabled: false },
+  },
+  wechatQr: {
+    id: '0193c1f4-7b9a-7a3c-8d2e-aa1c98dead77',
+    key: 'c'.repeat(32),
+    width: 828,
+    height: 1124,
+  },
+  openingMessages: {
+    en: "Hello {brand}, I'd like to book a private car.",
+    vi: 'Xin chào {brand}, tôi muốn đặt xe riêng.',
+    ko: '안녕하세요 {brand}, 전용 차량을 예약하고 싶습니다.',
+    zh: '您好 {brand}，我想预订包车。',
+    ja: 'こんにちは {brand}、専用車を予約したいです。',
+    fr: 'Bonjour {brand}, je souhaite réserver une voiture privée.',
+  },
+  address: 'Hoàng thành Huế, Huế, Việt Nam',
+  mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698',
+  replyHours: { from: '06:00', to: '22:00' },
+  version: 3,
+  savedAt: '2026-12-24T03:42:00Z',
+};
+
+/** The AdminContactSettings the api answers a PUT with: the body it was sent, saved, its texts trimmed. */
+export function savedContactSettings(
+  {
+    wechatQrImageId,
+    ...body
+  }: Omit<typeof CONTACT_SETTINGS, 'wechatQr' | 'savedAt'> & {
+    wechatQrImageId: string | null;
+  },
+  savedAt = '2026-12-27T03:42:00Z',
+) {
+  const image =
+    wechatQrImageId === CONTACT_SETTINGS.wechatQr.id ? CONTACT_SETTINGS.wechatQr : UPLOADED_IMAGE;
+  return {
+    ...body,
+    wechatQr: wechatQrImageId === null ? null : { ...image, id: wechatQrImageId },
+    version: body.version + 1,
+    savedAt,
+  };
+}

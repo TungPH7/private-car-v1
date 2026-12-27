@@ -1,0 +1,109 @@
+{
+  "title": "Kênh liên hệ",
+  "description": "Số và ID các app chat mà nút liên hệ, trang Liên hệ và footer của web dùng. Tắt một kênh thì web ẩn nó ở mọi nơi.",
+  "loading": "Đang tải kênh liên hệ",
+  "errors": {
+    "loadFailed": "Chưa tải được kênh liên hệ. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "channels": {
+    "title": "App chat và điện thoại",
+    "description": "Bấm \"Thử mở\" để kiểm tra trước khi lưu.",
+    "names": {
+      "whatsapp": "WhatsApp",
+      "zalo": "Zalo",
+      "messenger": "Messenger",
+      "kakaotalk": "KakaoTalk",
+      "line": "LINE",
+      "wechat": "WeChat",
+      "phone": "Gọi điện"
+    },
+    "hints": {
+      "whatsapp": "Số có mã nước, như 84 rồi số không có số 0 đầu.",
+      "zalo": "Số điện thoại đăng ký Zalo, có mã nước.",
+      "messenger": "Tên người dùng của trang Facebook.",
+      "kakaotalk": "ID của Kênh KakaoTalk: phần sau pf.kakao.com/, thường bắt đầu bằng _.",
+      "line": "LINE ID, không có @.",
+      "wechat": "WeChat ID. Mã QR ở thẻ bên dưới.",
+      "phone": "Số có mã nước, như 84 rồi số không có số 0 đầu."
+    },
+    "off": {
+      "whatsapp": "Đang tắt: web ẩn nút WhatsApp.",
+      "zalo": "Đang tắt: web ẩn nút Zalo.",
+      "messenger": "Đang tắt: web ẩn nút Messenger.",
+      "kakaotalk": "Đang tắt: web ẩn nút KakaoTalk.",
+      "line": "Đang tắt: web ẩn nút LINE.",
+      "wechat": "Đang tắt: web ẩn nút WeChat.",
+      "phone": "Đang tắt: web ẩn nút gọi."
+    },
+    "withPrefix": "{{name}}, {{prefix}}",
+    "enable": "Bật {{name}}",
+    "try": "Thử mở",
+    "tryName": "Thử mở {{name}} (mở tab mới)"
+  },
+  "qr": {
+    "title": "Mã QR WeChat",
+    "description": "WeChat không mở được tin nhắn soạn sẵn từ link, nên web hiện mã này để khách quét.",
+    "label": "Ảnh mã QR",
+    "purpose": "Web hiện cả ảnh, không cắt.",
+    "empty": "Chưa có mã QR",
+    "hint": "JPEG hoặc PNG, tối đa {{mb, number}} MB. Lấy trong WeChat: Tôi → Mã QR của tôi → Lưu ảnh.",
+    "remove": "Gỡ"
+  },
+  "message": {
+    "title": "Tin nhắn mở đầu",
+    "description": "Điền sẵn khi khách bấm WhatsApp, Messenger hay LINE. Trang tuyến và tour thêm tên tuyến hay tên tour vào sau.",
+    "tabs": "Tin nhắn theo ngôn ngữ",
+    "tabStatus": {
+      "complete": "Đã có tin nhắn",
+      "incomplete": "Chưa có tin nhắn"
+    },
+    "label": "Tin nhắn",
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Quá dài",
+    "counterOver": "Tin nhắn dài quá {{max, number}} ký tự.",
+    "hint": "Gõ {brand} để chèn tên thương hiệu.",
+    "preview": "Khách thấy như sau trong WhatsApp:"
+  },
+  "address": {
+    "title": "Địa chỉ và giờ",
+    "description": "Hiện ở trang Liên hệ.",
+    "address": "Địa chỉ",
+    "map": "Vị trí trên bản đồ",
+    "mapHint": "Dán link nhúng, hoặc cả mã \"Nhúng bản đồ\" của Google Maps; web chỉ giữ link.",
+    "hours": "Giờ trả lời tin nhắn, mỗi ngày",
+    "from": "Từ",
+    "to": "Đến",
+    "noTime": "Không hiện",
+    "hoursHint": "Giờ Việt Nam (GMT+7). Web tự viết theo ngôn ngữ của khách."
+  },
+  "suggested": {
+    "title": "App gợi ý đầu tiên",
+    "note": "Thứ tự này cố định trong MVP. App bị tắt thì app kế tiếp lên đầu."
+  },
+  "summary": {
+    "message": "{{language}}, Tin nhắn: {{message}}",
+    "hours": "Giờ trả lời, {{end}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "numberRequired": "Kênh đang bật cần có số.",
+    "idRequired": "Kênh đang bật cần có ID.",
+    "number": "Chỉ gõ mã nước rồi số, 7 tới 15 chữ số.",
+    "id": "ID chỉ gồm chữ, số, dấu chấm, gạch dưới và gạch nối.",
+    "offWrong": "Kênh đang tắt nhưng ô có giá trị sai. Bật kênh để sửa hay xóa giá trị, rồi tắt lại.",
+    "messageRequired": "Điền tin nhắn.",
+    "messageTooLong": "Tin nhắn tối đa {{max, number}} ký tự.",
+    "addressTooLong": "Địa chỉ tối đa {{max, number}} ký tự.",
+    "map": "Dán link nhúng Google Maps (https://www.google.com/maps/embed…) hoặc mã \"Nhúng bản đồ\".",
+    "hoursIncomplete": "Chọn cả hai giờ, hoặc để trống cả hai.",
+    "hoursOrder": "Giờ kết thúc phải sau giờ bắt đầu.",
+    "image": "Chọn ảnh khác, hay gỡ ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa kênh liên hệ.",
+    "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+  }
+}

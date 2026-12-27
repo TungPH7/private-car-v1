@@ -55,8 +55,8 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
   @DisplayName(
       "404 ở đọc, lưu, xóa địa điểm và đọc, lưu tuyến, tour, trang thông tin, lưu và xóa câu FAQ,"
           + " đọc ảnh chân dung; 409 ở thứ tự tuyến và tour, thêm, lưu tuyến và tour, lưu và xóa"
-          + " địa điểm, lưu tỷ giá, bảng gói thuê theo giờ, trang thông tin và thương hiệu, thêm và"
-          + " lưu câu FAQ, lưu danh sách FAQ; 503 ở tải ảnh và ảnh chân dung lên")
+          + " địa điểm, lưu tỷ giá, bảng gói thuê theo giờ, trang thông tin, thương hiệu và kênh liên"
+          + " hệ, thêm và lưu câu FAQ, lưu danh sách FAQ; 503 ở tải ảnh và ảnh chân dung lên")
   void errorStatusesWhereTheyHappen() {
     Map<String, List<String>> expected =
         Map.of(
@@ -86,6 +86,7 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "delete /places/{placeId}",
                 "put /exchange-rate",
                 "put /hourly-packages",
+                "put /contact-settings",
                 "put /info-pages/{page}",
                 "post /faq-items",
                 "put /faq-items/{itemId}",

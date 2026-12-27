@@ -496,6 +496,41 @@ describe('routes of the admin', () => {
     });
   });
 
+  describe('the Contact channels page (ADM-SET03)', () => {
+    it('AC22 opens at /settings/contact-channels from the Settings group, for an account that manages the settings of the site', async () => {
+      signedIn();
+      server.use(http.get('*/v1/users/me', () => HttpResponse.json(BRAND_ADMIN_PROFILE)));
+
+      renderAt('/settings/contact-channels');
+
+      // The first test to load the chunk of this page: longer than the default second on a busy machine.
+      expect(
+        await screen.findByRole(
+          'heading',
+          { level: 1, name: 'Contact channels' },
+          { timeout: 5_000 },
+        ),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('switch', { name: 'Turn on WhatsApp' })).toBeInTheDocument();
+      const navigation = within(sidebar()).getByRole('navigation');
+      expect(within(navigation).getByRole('link', { name: 'Contact channels' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    });
+
+    it('AC30 sends an account that does not manage them to the No access page', async () => {
+      signedIn();
+
+      const { router } = renderAt('/settings/contact-channels');
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'No access' }),
+      ).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/access-denied');
+    });
+  });
+
   describe('the Places page (ADM-ROUT03) and the form of a place (ADM-ROUT04)', () => {
     function managesPlaces() {
       server.use(http.get('*/v1/users/me', () => HttpResponse.json(PLACE_ADMIN_PROFILE)));

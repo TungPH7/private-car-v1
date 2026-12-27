@@ -550,3 +550,43 @@ describe('components.css (PCAR-154)', () => {
     expect(classes.filter((name) => !adminDoc.includes(name))).toEqual([]);
   });
 });
+
+// What the page of the contact channels adds (ADM-SET03 of PCAR-152, PCAR-174).
+describe('components.css (ADM-SET03 of PCAR-152)', () => {
+  const root = blockOf(tokensCss, ROOT);
+  const colorOf = (name: string) =>
+    parseHex(new RegExp(`${name}:\\s*(#[0-9a-f]+);`).exec(root)?.[1] ?? '').color;
+
+  it('shows a whole image at 132px, as tall as it is, on the white a phone reads a QR code from', () => {
+    expect(blockOf(componentsCss, '.upload--whole .upload__preview')).toMatch(
+      /width:\s*132px;\s*height:\s*auto/,
+    );
+    expect(blockOf(componentsCss, '.upload--whole .upload__image')).toMatch(
+      /height:\s*auto;\s*object-fit:\s*contain/,
+    );
+    expect(colorOf('--qr-ground')).toEqual([255, 255, 255]);
+  });
+
+  it('joins the box of a prefix to its input', () => {
+    expect(blockOf(componentsCss, '.field__prefix')).toMatch(
+      /border-radius:\s*var\(--r-field\) 0 0 var\(--r-field\)/,
+    );
+    expect(blockOf(componentsCss, '.field__prefix + .input')).toMatch(
+      /border-radius:\s*0 var\(--r-field\) var\(--r-field\) 0/,
+    );
+  });
+
+  it('meets WCAG AA in the dots of the channels and in the bubble of WhatsApp', () => {
+    const dots = ['whatsapp', 'zalo', 'messenger', 'line', 'wechat', 'phone'].map((channel) =>
+      contrast(colorOf(`--channel-${channel}`), colorOf('--channel-ink')),
+    );
+    dots.push(contrast(colorOf('--channel-kakaotalk'), colorOf('--channel-kakaotalk-ink')));
+    expect(Math.min(...dots)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colorOf('--bubble'), colorOf('--bubble-ink'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('is in the catalogue docs/design-system/admin.md', () => {
+    const names = ['.upload--whole', '.field__prefix', '--channel-ink', '--bubble', '--qr-ground'];
+    expect(names.filter((name) => !adminDoc.includes(name))).toEqual([]);
+  });
+});

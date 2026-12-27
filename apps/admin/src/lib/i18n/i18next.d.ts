@@ -2,6 +2,7 @@ import 'i18next';
 
 import type brand from './locales/en/brand.json';
 import type common from './locales/en/common.json';
+import type contactSettings from './locales/en/contact-settings.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
 import type faq from './locales/en/faq.json';
 import type hourlyPackages from './locales/en/hourly-packages.json';
@@ -20,6 +21,7 @@ declare module 'i18next' {
     resources: {
       brand: typeof brand;
       common: typeof common;
+      'contact-settings': typeof contactSettings;
       'exchange-rate': typeof exchangeRate;
       faq: typeof faq;
       'hourly-packages': typeof hourlyPackages;

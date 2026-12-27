@@ -1,0 +1,20 @@
+/* The preview of the opening message (ADM-SET03.5): the bubble of WhatsApp, the same in light and dark. */
+
+.preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bubble {
+  justify-self: start;
+  max-width: min(340px, 100%);
+  padding: 10px 14px;
+  border-radius: var(--r-md) var(--r-md) var(--r-md) 4px;
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

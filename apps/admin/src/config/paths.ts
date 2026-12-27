@@ -81,7 +81,7 @@ export const paths = {
     path: '/settings/brand',
     getHref: () => '/settings/brand',
   },
-  /** The contact channels of the web (ADM-SET03): PCAR-163 adds the page. */
+  /** The contact channels of the web (ADM-SET03). */
   contactChannels: {
     path: '/settings/contact-channels',
     getHref: () => '/settings/contact-channels',
