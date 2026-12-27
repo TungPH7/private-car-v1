@@ -86,14 +86,16 @@ describe('the navigation of the sidebar', () => {
     expect(groups[0]?.items[1]).toMatchObject({ labelKey: 'nav.exchangeRate', icon: 'banknote' });
   });
 
-  it('AC22 ends the Settings group with Contact channels, for an account that manages the settings of the site', () => {
-    const groups = visibleNavGroups((module) =>
-      ['exchange-rate', 'site-settings'].includes(module),
+  it('AC22, AC26 end the Settings group with Brand, then Contact channels, for an account that manages the settings of the site', () => {
+    const groups = visibleNavGroups(
+      (module) => module === 'exchange-rate' || module === 'site-settings',
     );
 
+    expect(groups.map((group) => group.id)).toEqual(['settings']);
     expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
       ['/settings/holiday-theme', 'nav.holidayTheme', 'sparkles'],
       ['/settings/exchange-rate', 'nav.exchangeRate', 'banknote'],
+      ['/settings/brand', 'nav.brand', 'palette'],
       ['/settings/contact-channels', 'nav.contactChannels', 'messageCircle'],
     ]);
   });

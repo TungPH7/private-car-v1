@@ -47,6 +47,11 @@ export const API_ENDPOINTS = {
    */
   adminInfoPages: '/v1/admin/info-pages',
   /**
+   * GET, PUT: the brand name and the contact email of the web, with a version of their own. Needs site-settings:manage
+   * (API Contract "Thương hiệu của admin").
+   */
+  adminBrand: '/v1/admin/brand',
+  /**
    * GET: the contact channels, those that are off too, the QR code of WeChat, the opening messages, the address and the
    * hours; PUT: saves the whole form, with the version it read. Needs site-settings:manage (API Contract "Kênh liên hệ
    * của admin").

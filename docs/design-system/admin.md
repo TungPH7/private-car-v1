@@ -95,6 +95,8 @@ Cột "Tối" để trống khi bản tối giữ giá trị của bản sáng.
 | `--theme-preview-sky` | dải 135deg `#0060d8` sang `#00a0f0` | | Nền ảnh xem trước của thẻ theme (ADM-SET01.14, .15), giống nhau ở sáng và tối vì nó vẽ theme, không vẽ admin |
 | `--theme-preview-default`, `--theme-preview-christmas` | `#ff7a1a`, `#e0263a` | | Vạch màu nhấn của web trên ảnh xem trước Mặc định và Giáng sinh |
 | `--theme-preview-snow` | `#fff` | | Chấm tuyết cách nhau 24px trên ảnh xem trước Giáng sinh |
+| `--web-preview-bg`, `--web-preview-ink`, `--web-preview-accent` | `#fff`, `#0e1a2b`, `#0066e6` | | Header của web trong thẻ Xem trước của trang Thương hiệu (ADM-SET04.5): nền trắng, `--ink` và `--blue` của design system web. Giống nhau ở sáng và tối vì nó vẽ web |
+| `--web-preview-result-link`, `--web-preview-result-text` | `#1a0dab`, `#4d5156` | | Kết quả Google trong cùng thẻ: tiêu đề, và dòng nguồn với mô tả |
 | `--channel-whatsapp`, `--channel-zalo`, `--channel-messenger`, `--channel-line`, `--channel-wechat`, `--channel-phone` | `#1f9d55`, `#0068ff`, `#0a7cff`, `#06a74b`, `#07a35a`, `#56657f` | | Chấm 40px của từng kênh ở ADM-SET03.2 (PCAR-174), giống nhau ở sáng và tối; icon màu `--channel-ink` (`#fff`) |
 | `--channel-kakaotalk`, `--channel-kakaotalk-ink` | `#fee500`, `#191919` | | Chấm KakaoTalk và icon của nó: vàng thì icon tối |
 | `--bubble`, `--bubble-ink` | `#dcf8c6`, `#111b21` | | Bong bóng WhatsApp của xem trước tin nhắn (ADM-SET03.5), giống nhau ở sáng và tối |
@@ -210,7 +212,7 @@ PCAR-54 thêm theo các mục "mới" của mục Design System, app admin, tron
 | `.back-link` | `<a class="back-link">` > `svg.back-link__icon` (`arrowLeft`), chữ | Link quay về danh sách, trên H1 (ADM-ROUT02.3, ADM-ROUT04.3): 13.5px 600 `--accent-text`, icon 16px, vùng bấm cao 44px; gạch chân khi rê chuột (PCAR-83) |
 | `.dialog` | `ConfirmDialog`: `<dialog class="dialog" role="alertdialog">` mở bằng `showModal()` > `h2.dialog__title`, `p.dialog__desc`, `.dialog__actions` | Rộng tối đa 420px ở giữa màn hình, nền `--glass-solid` có blur, bo `--r-lg`, bóng `--shadow-lg`; lớp mờ `--scrim` như `.drawer`; hiện ra trong `--dur-base`. Nút xếp bên phải, Hủy trước |
 | `.skeleton` | `<span class="skeleton">` trong khối có `aria-busy="true"`; `.skeleton--row` cho một dòng của `.rows` | Thanh nền `--card-3`, bo `--r-sm`, cao 16px (dòng: 42px); nhấp nháy độ mờ 1.4s; đứng yên khi giảm chuyển động |
-| `.alert-summary` | `<div class="alert alert-summary" role="alert" tabindex="-1">` > `p.alert-summary__title`, `ul.alert-summary__list` > `li` > `a[href="#<id của ô>"]` | `.alert` xếp dọc: dòng đậm "Có 2 lỗi, chưa lưu.", rồi mỗi lỗi một link tới ô sai. Lưu không được thì script đưa focus vào đây; vòng focus 2px `--bad` hiện cả khi bấm chuột (ADM-ROUT02.5) |
+| `.alert-summary` | `<div class="alert alert-summary" role="alert" tabindex="-1">` > `p.alert-summary__title`, `ul.alert-summary__list` > `li` > `a[href="#<id của ô>"]` | `.alert` xếp dọc: dòng đậm "Có 2 lỗi, chưa lưu.", rồi mỗi lỗi một link tới ô sai. Lưu không được thì script đưa focus vào đây; vòng focus 2px `--bad` hiện cả khi bấm chuột (ADM-ROUT02.5). Dưới 761px mỗi link cao 44px (PCAR-176) |
 | `.save-bar` | `SaveBar`: `<div class="save-bar glass">`, con cuối của `form` > `p.save-bar__status[role=status]`, `.btn`, `.btn.btn--primary`; lỗi là `p.alert.save-bar__error` ở hàng đầu | Dính cách đáy 16px (dưới 761px: 14px, cộng vùng an toàn của iPhone), viên `--r-pill` (dưới 761px bo 22px, có lỗi thì `--r-lg`). Nền `--glass-solid`, không phải `--glass`: ảnh của form trôi dưới kính trong sẽ kéo chữ `--muted` xuống dưới 4.5:1. `:root` có `scroll-padding-bottom`, nên ô đang focus dừng trên thanh (PCAR-155). Dưới 761px nút cao 44px (PCAR-170) |
 
 ### Component của các trang đội xe (PCAR-154)
@@ -261,6 +263,14 @@ PCAR-177 thêm theo các mục "mới" của mục Design System, app admin, tro
 - Nút sửa chữ đang chọn, rồi trả focus và vùng chọn về ô. Phép sửa là hàm thuần ở `model/markdown-format.ts`.
 - `mode` do form giữ, để lỗi của ô mở lại chế độ soạn trước khi đưa focus vào.
 - `MarkdownPreview` dựng phần tử React từ `model/parse-markdown.ts`, không dùng HTML thô: thẻ HTML người dùng gõ hiện thành chữ. `{brand}` thành tên thương hiệu; link trỏ tới web theo ngôn ngữ của nội dung.
+
+### BrandPreview
+
+`<BrandPreview brandName />` (`src/features/brand/components/brand-preview.tsx`, ADM-SET04.5, PCAR-176): header của web và một kết quả Google với tên đang gõ.
+
+- Là bản vẽ, không bấm được: `aria-hidden`, và trình đọc màn hình đọc câu "Xem trước với tên: <tên>" thay cho nó.
+- Chữ cuối của tên màu xanh như wordmark của web (`splitWordmark` ở `model/brand-rules.ts`). Tiêu đề ghép như web ghép thật: `<trang> · <tên>`.
+- Tên miền lấy từ `runtime-config.json`; không có thì bỏ phần đó. Chữ mẫu là bản tiếng Anh của web, ở khóa `sample` của `brand.json`.
 
 ### Ngày và giờ
 

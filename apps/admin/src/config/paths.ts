@@ -76,6 +76,11 @@ export const paths = {
     path: '/settings/exchange-rate',
     getHref: () => '/settings/exchange-rate',
   },
+  /** The Brand page (ADM-SET04): the brand name and the contact email of the web. */
+  brand: {
+    path: '/settings/brand',
+    getHref: () => '/settings/brand',
+  },
   /** The contact channels of the web (ADM-SET03). */
   contactChannels: {
     path: '/settings/contact-channels',

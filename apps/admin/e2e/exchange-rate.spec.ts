@@ -57,6 +57,7 @@ test('AC38 adds "Tỷ giá" under "Theme dịp lễ" in the Settings group of th
   await expect(navigation.getByRole('group', { name: 'Cài đặt' }).getByRole('link')).toHaveText([
     'Theme dịp lễ',
     'Tỷ giá',
+    'Thương hiệu',
     'Kênh liên hệ',
   ]);
 
@@ -91,6 +92,7 @@ test('AC38 shows "Tỷ giá" in the Settings group of the drawer on a phone of 3
   await expect(drawer.getByRole('group', { name: 'Cài đặt' }).getByRole('link')).toHaveText([
     'Theme dịp lễ',
     'Tỷ giá',
+    'Thương hiệu',
     'Kênh liên hệ',
   ]);
   await drawer.getByRole('link', { name: 'Tỷ giá' }).click();

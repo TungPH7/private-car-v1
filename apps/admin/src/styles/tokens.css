@@ -78,6 +78,14 @@
     --theme-preview-christmas: #e0263a;
     --theme-preview-snow: #fff;
 
+    /* ---------- The preview of the Brand page (ADM-SET04.5): the header of the web and a result on Google, the same in
+       light and dark, as they draw another site */
+    --web-preview-bg: #fff;
+    --web-preview-ink: #0e1a2b;
+    --web-preview-accent: #0066e6;
+    --web-preview-result-link: #1a0dab;
+    --web-preview-result-text: #4d5156;
+
     /* ---------- The contact channels (ADM-SET03.2, .5): the dot of each app and the bubble of WhatsApp, as the web and the
        app have them, the same in light and dark; the ground of a QR code, white so that a phone reads it ---------- */
     --channel-ink: #fff;

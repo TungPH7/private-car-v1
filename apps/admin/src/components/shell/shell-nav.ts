@@ -87,6 +87,14 @@ export const SHELL_NAV: readonly ShellNavGroup[] = [
         icon: 'banknote',
         module: 'exchange-rate',
       },
+      // AC26 of PCAR-152 (ADM-SET04).
+      {
+        id: 'brand',
+        to: paths.brand.getHref(),
+        labelKey: 'nav.brand',
+        icon: 'palette',
+        module: 'site-settings',
+      },
       // ADM-SET03 (AC22 of PCAR-152).
       {
         id: 'contact-channels',
