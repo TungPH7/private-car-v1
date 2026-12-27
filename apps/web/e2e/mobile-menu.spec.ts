@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
+import { chatWithUsOf, type ContactSettings } from './support/contact';
 import { test } from './support/fixtures';
 import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './support/header-fit';
 
@@ -28,7 +29,6 @@ const PAGES_NOT_MADE = [
   'Our drivers',
   'How booking works',
   'FAQ',
-  'Contact',
   'Cancellation',
   'Privacy',
   'Terms',
@@ -95,8 +95,9 @@ test.describe('AC3 the mobile menu', () => {
     test.setTimeout(120_000);
     const settings = (await (
       await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
-    ).json()) as { contactChannels: { whatsapp?: string } };
-    const whatsapp = settings.contactChannels.whatsapp;
+    ).json()) as ContactSettings;
+    // With the message written in advance in the language of the page (AC14 of PCAR-152).
+    const chatWithUs = chatWithUsOf(settings, 'en');
     // The web may ask before the api is up, and then shows its defaults for 60 seconds at most (NFR6). The closed
     // menu is out of the accessibility tree, so this waits on the icon of "Chat with us" in the bar.
     await expect
@@ -111,15 +112,16 @@ test.describe('AC3 the mobile menu', () => {
         },
         { timeout: 90_000, intervals: [5_000] },
       )
-      .toBe(whatsapp ? `https://wa.me/${whatsapp}` : null);
+      .toBe(chatWithUs);
 
     await openPage(page);
     await openMenu(page);
     const chat = menu(page).getByRole('link', { name: 'Chat with us' });
-    if (!whatsapp) {
+    if (chatWithUs === null) {
       await expect(chat).toHaveCount(0);
       return;
     }
+    await expect(chat).toHaveAttribute('href', chatWithUs);
     await expect(chat).toHaveAttribute('target', '_blank');
     // Across the panel, 56 px high (ld-btn--lg ld-btn--block).
     const [chatBox, menuBox] = await Promise.all([chat.boundingBox(), menu(page).boundingBox()]);

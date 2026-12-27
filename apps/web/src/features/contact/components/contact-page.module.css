@@ -1,0 +1,88 @@
+/* The Contact page (USR-INFO02 of docs/specs/PCAR-152/design.md): the space between its blocks and its two columns. The
+   cards and the map are the ld-* classes of info.css, the call to action those of routes.css. */
+.head {
+  padding-bottom: var(--space-8);
+}
+
+/* USR-INFO02.2: the one H1, in the display-sm style below 900px and the display style from there. A word longer than
+   the line breaks, never cut. */
+.title {
+  max-width: 20ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink);
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--tracking-display-sm);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  max-width: 60ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+/* USR-INFO02.3 */
+.sectionTitle {
+  margin: 0 0 var(--space-5);
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-h3);
+}
+
+/* USR-INFO02.6 and .7: the card, then the map with its link under it. */
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.map > div {
+  width: 100%;
+}
+
+/* USR-INFO02.8 */
+.cta {
+  padding-top: var(--space-12);
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding-bottom: var(--space-12);
+  }
+
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* The channels, then a column of 460px; one column alone when a side has nothing. */
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28.75rem);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .cta {
+    padding-top: var(--space-20);
+  }
+}

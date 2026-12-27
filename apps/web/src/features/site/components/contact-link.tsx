@@ -1,12 +1,15 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { type MouseEvent, type ReactNode } from 'react';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { ChatIcon, PhoneIcon } from '~/components/icon';
 
+import { defaultLocale, isLocale } from '~/config/i18n';
+import { getPathname } from '~/i18n/navigation';
 import { type LeadLocation, trackLead } from '~/lib/analytics/lead';
+import { isComputer } from '~/lib/chat/is-computer';
 import {
   chatAppNames,
   type ContactLink as ContactLinkModel,
@@ -37,6 +40,11 @@ export function ContactIcon({ phone = false }: { phone?: boolean }) {
  * `buildContactLinks()`, which has already dropped a channel with no value or a malformed one (AC31, NFR11). A chat app
  * opens in a new tab; a call stays on the page. By default it is the chat button `ld-chat__btn` of the design system,
  * as in the footer. A client component for its click; its markup is still in the HTML of the server.
+ *
+ * Two channels differ (AC14, AC17 of PCAR-152). LINE takes the message of its link on a phone or a tablet only: on a
+ * computer, the click opens the page of the account in its place, with a QR code to scan. WeChat opens no chat from a
+ * link, so its button goes to the Contact page of the web, with the ID and the QR code; that is no contact yet, so it
+ * sends no event.
  */
 export function ContactLink({
   link,
@@ -48,22 +56,49 @@ export function ContactLink({
   const t = useTranslations('ContactChannel');
   const label = link.channel === 'phone' ? t('phone') : chatAppNames[link.channel];
 
+  const activeLocale = useLocale();
+  const content = children ?? (
+    <>
+      <span className={`ld-chat__dot ld-chat__dot--${link.channel}`}>
+        <ContactIcon phone={link.channel === 'phone'} />
+      </span>
+      {label}
+    </>
+  );
+
+  if (link.channel === 'wechat') {
+    const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
+    return (
+      <a
+        className={className}
+        href={getPathname({ href: link.href, locale })}
+        aria-label={ariaLabel}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  // The browser reads the address of the link after the handlers of the click, so the new one opens at once.
+  const pointToDevice = ({ currentTarget }: MouseEvent<HTMLAnchorElement>) => {
+    if (link.desktopHref !== undefined && isComputer(window.navigator)) {
+      currentTarget.href = link.desktopHref;
+    }
+  };
+
   return (
     <a
       className={className}
       href={link.href}
       aria-label={ariaLabel}
-      onClick={() => trackLead(link.channel, location)}
+      onClick={(event) => {
+        pointToDevice(event);
+        trackLead(link.channel, location);
+      }}
+      onAuxClick={pointToDevice}
       {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
-      {children ?? (
-        <>
-          <span className={`ld-chat__dot ld-chat__dot--${link.channel}`}>
-            <ContactIcon phone={link.channel === 'phone'} />
-          </span>
-          {label}
-        </>
-      )}
+      {content}
     </a>
   );
 }

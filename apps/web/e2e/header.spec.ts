@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 
+import { chatWithUsOf, type ContactSettings } from './support/contact';
 import { test } from './support/fixtures';
 
 // The header of the web (Story PCAR-20 of PCAR-8, USR-HOME01.1 to .6 without the main menu [3]): "Chat with us" opens
@@ -8,7 +9,7 @@ import { test } from './support/fixtures';
 // PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show, and
 // since Epic PCAR-104 (Story PCAR-116) "Day trips" and "Popular day trips"; their own tests are in main-menu.spec.ts
 // (AC15 of PCAR-52, AC3 of PCAR-104). Since Epic PCAR-152 (Story PCAR-157) the footer has "Help" and the legal links:
-// their tests are in info-pages.spec.ts (AC4 of PCAR-152). These tests read the api the web reads, so they hold whatever
+// their tests are in info-pages.spec.ts (AC4 of PCAR-152), and "Contact" since Story PCAR-159. These tests read the api the web reads, so they hold whatever
 // its channels are; the cases with and without WhatsApp on chosen values run on a stub api, in site-settings.spec.ts.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
@@ -22,11 +23,7 @@ const API_HEADERS: Record<string, string> =
     : {};
 
 /** The items of pages that do not exist yet (AC6). */
-const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide', 'Our drivers', 'Contact'];
-
-interface Settings {
-  contactChannels: { whatsapp?: string };
-}
+const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide', 'Our drivers'];
 
 test.describe('AC4 Chat with us in the header', () => {
   test.describe.configure({ timeout: 120_000 });
@@ -34,8 +31,9 @@ test.describe('AC4 Chat with us in the header', () => {
   test('AC4 Chat with us follows the WhatsApp value of the api', async ({ page, request }) => {
     const settings = (await (
       await request.get(`${API_URL}/api/v1/site-settings`, { headers: API_HEADERS })
-    ).json()) as Settings;
-    const whatsapp = settings.contactChannels.whatsapp;
+    ).json()) as ContactSettings;
+    // With the message written in advance in the language of the page (AC14 of PCAR-152).
+    const chatWithUs = chatWithUsOf(settings, 'en');
     // The web may ask before the api is up, and then shows its defaults for 60 seconds at most (NFR6).
     await expect
       .poll(
@@ -49,10 +47,10 @@ test.describe('AC4 Chat with us in the header', () => {
         },
         { timeout: 90_000, intervals: [5_000] },
       )
-      .toBe(whatsapp ? `https://wa.me/${whatsapp}` : null);
+      .toBe(chatWithUs);
 
     const banner = page.getByRole('banner');
-    if (!whatsapp) {
+    if (chatWithUs === null) {
       await expect(banner.getByRole('link', { name: 'Chat with us' })).toHaveCount(0);
       expect(await banner.innerHTML()).not.toContain('wa.me');
       return;
@@ -68,7 +66,7 @@ test.describe('AC4 Chat with us in the header', () => {
       page.waitForEvent('popup'),
       banner.getByRole('link', { name: 'Chat with us' }).click(),
     ]);
-    expect(popup.url()).toBe(`https://wa.me/${whatsapp}`);
+    expect(popup.url()).toBe(new URL(chatWithUs).href);
   });
 });
 

@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useId, useRef } from 'react';
 
 /** The keys of the Tabs pattern of ARIA, and the step each one takes from the tab in focus. */
-const KEY_MOVES = {
+export const KEY_MOVES = {
   ArrowRight: 'next',
   ArrowLeft: 'previous',
   Home: 'first',
@@ -10,7 +10,7 @@ const KEY_MOVES = {
 
 type Move = (typeof KEY_MOVES)[keyof typeof KEY_MOVES];
 
-function isMoveKey(key: string): key is keyof typeof KEY_MOVES {
+export function isMoveKey(key: string): key is keyof typeof KEY_MOVES {
   return Object.hasOwn(KEY_MOVES, key);
 }
 

@@ -1,4 +1,31 @@
 {
+  "Contact": {
+    "metaTitle": "Contacter nos chauffeurs à Da Nang et Hoi An",
+    "metaDescription": "Contactez un chauffeur privé à Da Nang, Hoi An ou Hué. Écrivez sur votre application habituelle : date, lieu de départ, passagers. Prix fixe par voiture.",
+    "title": "Contacter nos chauffeurs privés",
+    "lead": "Écrivez à nos chauffeurs à Da Nang, Hoi An et Hué sur l’application que vous utilisez, ou appelez. Indiquez la date, le lieu de prise en charge et le nombre de passagers : nous répondons avec un prix fixe pour la voiture.",
+    "leadNoPhone": "Écrivez à nos chauffeurs à Da Nang, Hoi An et Hué sur l’application que vous utilisez. Indiquez la date, le lieu de prise en charge et le nombre de passagers : nous répondons avec un prix fixe pour la voiture.",
+    "apps": "Applications de chat et téléphone",
+    "appsNoPhone": "Applications de chat",
+    "callUs": "Appelez-nous",
+    "wechatHint": "Scannez le code dans WeChat (touchez +, puis Scanner) ou cherchez notre ID.",
+    "wechatHintNoQr": "Cherchez notre ID dans WeChat.",
+    "qrAlt": "QR code WeChat",
+    "copy": "Copier l’ID",
+    "copied": "Copié",
+    "copiedStatus": "ID copié",
+    "copyFailed": "Échec de la copie. Appuyez longuement sur l’ID pour le copier.",
+    "details": "Adresse et horaires",
+    "address": "Adresse",
+    "reply": "Nous répondons",
+    "hours": "Tous les jours, {from}–{to} (GMT+7)",
+    "email": "E-mail",
+    "mapTitle": "Plan de notre bureau",
+    "showMap": "Afficher la carte",
+    "openMap": "Ouvrir dans Google Maps",
+    "ctaTitle": "Prêts quand vous l’êtes",
+    "ctaText": "Indiquez-nous la date, le lieu de prise en charge et le nombre de passagers."
+  },
   "DayTrip": {
     "allDayTrips": "Toutes les excursions",
     "hotelPickup": "Prise en charge à l'hôtel à {city}",
@@ -95,7 +122,8 @@
       "faq": "FAQ",
       "cancellation-policy": "Politique d’annulation",
       "privacy-policy": "Politique de confidentialité",
-      "terms": "Conditions de service"
+      "terms": "Conditions de service",
+      "contact": "Nous contacter"
     },
     "metaTitle": {
       "about": "Nos chauffeurs locaux au centre du Vietnam",

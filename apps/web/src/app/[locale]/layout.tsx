@@ -26,6 +26,7 @@ import { getRouteList } from '~/lib/routes/get-route-list';
 import { buildRouteSlugMap, buildTourSlugMap } from '~/lib/routes/route-slug-map';
 import { buildSiteMetadata } from '~/lib/seo/metadata';
 import { getSiteUrl } from '~/lib/seo/site-url';
+import { openingMessage } from '~/lib/chat/opening-message';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 import { getTourList } from '~/lib/tours/get-tour-list';
@@ -117,7 +118,10 @@ export default async function LocaleLayout({
   const tourSlugs = buildTourSlugMap(tourList);
   const popularRoutes = selectPopularRoutes(routeList);
   const popularDayTrips = selectPopularDayTrips(tourList);
-  const contactLinks = buildContactLinks(settings.contactChannels);
+  // Each app that takes one opens with the message of the admin in the language of the page (AC14 of PCAR-152).
+  const contactLinks = buildContactLinks(settings.contactChannels, {
+    message: openingMessage(settings, locale),
+  });
   // The IDs of GA4 and Google Ads of the environment, read at request time and already checked by the env schema: a
   // malformed one counts as missing (NFR15). Empty on Development and Staging, and on Production until the Privacy page.
   const googleTag = { ga4MeasurementId: env.GA4_MEASUREMENT_ID, googleAdsId: env.GOOGLE_ADS_ID };

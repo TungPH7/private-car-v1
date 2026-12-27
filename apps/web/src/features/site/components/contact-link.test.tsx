@@ -10,8 +10,16 @@ import { fireEvent, renderWithProviders, screen } from '~/testing/render';
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
 
 /** The link of a channel with a well-formed value. */
-function linkOf(channel: 'whatsapp' | 'phone') {
-  const links = buildContactLinks({ whatsapp: '15555550100', phone: '15555550102' });
+function linkOf(channel: 'whatsapp' | 'phone' | 'line' | 'wechat') {
+  const links = buildContactLinks(
+    {
+      whatsapp: '15555550100',
+      phone: '15555550102',
+      line: 'lanterndrivers.test',
+      wechat: 'lanterndrivers.test',
+    },
+    channel === 'line' ? { message: 'Hello' } : {},
+  );
   const link = links.find((candidate) => candidate.channel === channel);
   if (link === undefined) throw new Error(`no link for ${channel}`);
   return link;
@@ -19,22 +27,37 @@ function linkOf(channel: 'whatsapp' | 'phone') {
 
 const whatsapp = linkOf('whatsapp');
 const phone = linkOf('phone');
+const line = linkOf('line');
+const wechat = linkOf('wechat');
+
+const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36';
+const PHONE = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0.0.0 Mobile Safari/537.36';
+
+function onDevice(userAgent: string) {
+  vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+}
 
 /** Whether the click on the link was left to open the link, read after React has handled it. */
 let clickWasPrevented: boolean | undefined;
+/** The link the click would open, once React has handled it. */
+let clickedHref: string | undefined;
 function recordClick(event: MouseEvent) {
   clickWasPrevented = event.defaultPrevented;
+  clickedHref = event.target instanceof Element ? event.target.closest('a')?.href : undefined;
   // jsdom cannot open a link: the test stops it here, after the link has had its click.
   event.preventDefault();
 }
 
 beforeEach(() => {
   clickWasPrevented = undefined;
+  clickedHref = undefined;
+  vi.mocked(trackLead).mockClear();
   document.addEventListener('click', recordClick);
 });
 
 afterEach(() => {
   document.removeEventListener('click', recordClick);
+  vi.restoreAllMocks();
 });
 
 describe('<ContactLink />', () => {
@@ -81,5 +104,48 @@ describe('<ContactLink />', () => {
     expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+15555550102');
     expect(screen.getByRole('link', { name: 'Call' })).not.toHaveAttribute('target');
+  });
+
+  it('AC14 opens the page of the LINE account on a computer, where LINE takes no message', () => {
+    onDevice(COMPUTER);
+    renderWithProviders(<ContactLink link={line} location="footer" />);
+    const link = screen.getByRole('link', { name: 'LINE' });
+    expect(link).toHaveAttribute('href', line.href);
+
+    fireEvent.click(link);
+
+    expect(clickedHref).toBe('https://line.me/R/ti/p/%40lanterndrivers.test');
+    expect(clickWasPrevented).toBe(false);
+    expect(trackLead).toHaveBeenCalledExactlyOnceWith('line', 'footer');
+  });
+
+  it('AC14 opens LINE on a computer the same way with the middle button of the mouse', () => {
+    onDevice(COMPUTER);
+    renderWithProviders(<ContactLink link={line} location="footer" />);
+    const link = screen.getByRole('link', { name: 'LINE' });
+
+    fireEvent(link, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+
+    expect(link).toHaveAttribute('href', 'https://line.me/R/ti/p/%40lanterndrivers.test');
+  });
+
+  it('AC14 keeps the message of LINE on a phone', () => {
+    onDevice(PHONE);
+    renderWithProviders(<ContactLink link={line} location="footer" />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'LINE' }));
+
+    expect(clickedHref).toBe('https://line.me/R/oaMessage/%40lanterndrivers.test/?Hello');
+  });
+
+  it('AC17 links WeChat to the Contact page of the language, in the same tab, and sends no lead', () => {
+    renderWithProviders(<ContactLink link={wechat} location="footer" />, { locale: 'ko' });
+    const link = screen.getByRole('link', { name: 'WeChat' });
+
+    fireEvent.click(link);
+
+    expect(link).toHaveAttribute('href', '/ko/contact');
+    expect(link).not.toHaveAttribute('target');
+    expect(trackLead).not.toHaveBeenCalled();
   });
 });

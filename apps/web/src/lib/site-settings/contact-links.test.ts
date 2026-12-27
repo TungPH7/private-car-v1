@@ -1,92 +1,126 @@
 import { describe, expect, test } from 'vitest';
 
-import { buildContactLinks, telephoneOf } from '~/lib/site-settings/contact-links';
+import { locales } from '~/config/i18n';
+import {
+  buildContactLinks,
+  channelOrderOf,
+  chatAppNames,
+  contactPageChannelOrder,
+  telephoneOf,
+  validChannelValue,
+} from '~/lib/site-settings/contact-links';
+import { contactChannels } from '~/lib/site-settings/site-settings-schema';
+import { contactExamples } from '~/testing/contact-examples';
 
-// The links of the contact channels (NFR11 of PCAR-8): each one follows the fixed pattern of its channel, a value of the
-// wrong format drops the channel as if it were empty (AC31), and no URL ever comes whole from the configuration.
+// The links of the contact channels (NFR11 of PCAR-8, NFR9 of PCAR-152): each one follows the fixed pattern of its
+// channel, a value of the wrong format drops the channel as if it were empty (AC31 of PCAR-8), and no URL ever comes
+// whole from the configuration. The patterns are the examples that the three apps share.
+
+const ALL_CHANNELS = {
+  whatsapp: '15555550100',
+  zalo: '15555550101',
+  phone: '15555550102',
+  messenger: 'lanterndrivers.test',
+  kakaotalk: 'lanterndrivers.test',
+  line: 'lanterndrivers.test',
+  wechat: 'lanterndrivers.test',
+};
+
+const channelsOf = (links: { channel: string }[]) => links.map((link) => link.channel);
 
 describe('buildContactLinks', () => {
-  test('builds each channel from its fixed pattern', () => {
-    const links = buildContactLinks({
-      whatsapp: '15555550100',
-      zalo: '15555550101',
-      phone: '15555550102',
-      messenger: 'lanterndrivers.test',
-      kakaotalk: 'lanterndrivers.test',
-      line: 'lanterndrivers.test',
-    });
+  test.each(contactExamples.links)(
+    'AC14 builds the link of the shared examples: $name',
+    ({ channel, value, message, href, desktopHref }) => {
+      expect(buildContactLinks({ [channel]: value }, { message })).toEqual([
+        {
+          channel,
+          href,
+          external: channel !== 'phone',
+          ...(desktopHref === undefined ? {} : { desktopHref }),
+        },
+      ]);
+    },
+  );
 
-    expect(Object.fromEntries(links.map((link) => [link.channel, link.href]))).toEqual({
-      whatsapp: 'https://wa.me/15555550100',
-      zalo: 'https://zalo.me/15555550101',
-      phone: 'tel:+15555550102',
-      messenger: 'https://m.me/lanterndrivers.test',
-      kakaotalk: 'https://pf.kakao.com/lanterndrivers.test',
-      line: 'https://line.me/R/ti/p/@lanterndrivers.test',
-    });
+  test('AC4 links WeChat to the Contact page of the web, with no message, in the same tab', () => {
+    expect(buildContactLinks({ wechat: 'lanterndrivers.test' }, { message: 'Hello' })).toEqual([
+      { channel: 'wechat', href: '/contact', external: false },
+    ]);
   });
 
-  test('lists the channels in the order of the design: WhatsApp, KakaoTalk, LINE, Zalo, Messenger, Call', () => {
-    const links = buildContactLinks({
-      phone: '15555550102',
-      line: 'ld',
-      zalo: '15555550101',
-      messenger: 'ld',
-      whatsapp: '15555550100',
-      kakaotalk: 'ld',
-    });
-
-    expect(links.map((link) => link.channel)).toEqual([
+  test('AC4 lists the channels in the order of the footer: WhatsApp, KakaoTalk, LINE, WeChat, Zalo, Messenger, Call', () => {
+    expect(channelsOf(buildContactLinks(ALL_CHANNELS))).toEqual([
       'whatsapp',
       'kakaotalk',
       'line',
+      'wechat',
       'zalo',
       'messenger',
       'phone',
     ]);
   });
 
-  test('leaves out a channel with no value', () => {
-    const links = buildContactLinks({ whatsapp: '15555550100' });
-
-    expect(links.map((link) => link.channel)).toEqual(['whatsapp']);
-  });
-
-  test('returns no link when no channel has a value', () => {
-    expect(buildContactLinks({})).toEqual([]);
+  test('AC10 lists the channels in the order of the Contact page', () => {
+    expect(channelsOf(buildContactLinks(ALL_CHANNELS, { order: contactPageChannelOrder }))).toEqual(
+      ['whatsapp', 'zalo', 'messenger', 'kakaotalk', 'line', 'phone', 'wechat'],
+    );
   });
 
   test.each([
-    ['a number with a plus sign', { whatsapp: '+15555550100' }],
-    ['a number starting with 0', { zalo: '0905555010' }],
-    ['a number of 6 digits', { phone: '123456' }],
-    ['a number of 16 digits', { phone: '1234567890123456' }],
-    ['a number with spaces', { phone: '1 555 555 0102' }],
-    ['a URL in place of a number', { whatsapp: 'https://evil.example/15555550100' }],
-    ['an ID with a slash', { messenger: 'evil.example/phish' }],
-    ['an ID with a colon', { line: 'javascript:alert(1)' }],
-    ['an ID with a space', { kakaotalk: 'lantern drivers' }],
-    ['an ID of 65 characters', { messenger: 'a'.repeat(65) }],
-    ['an empty ID', { line: '' }],
-  ])('drops a channel whose value is malformed: %s', (_case, channels) => {
-    expect(buildContactLinks(channels)).toEqual([]);
+    ['en', ['whatsapp', 'messenger', 'kakaotalk', 'line', 'wechat', 'zalo', 'phone']],
+    ['fr', ['whatsapp', 'messenger', 'kakaotalk', 'line', 'wechat', 'zalo', 'phone']],
+    ['vi', ['zalo', 'messenger', 'whatsapp', 'kakaotalk', 'line', 'wechat', 'phone']],
+    ['ko', ['kakaotalk', 'whatsapp', 'line', 'messenger', 'wechat', 'zalo', 'phone']],
+    ['ja', ['line', 'whatsapp', 'messenger', 'kakaotalk', 'wechat', 'zalo', 'phone']],
+    ['zh', ['wechat', 'whatsapp', 'line', 'messenger', 'kakaotalk', 'zalo', 'phone']],
+  ] as const)('AC16 lists the channels in the order of the language: %s', (locale, order) => {
+    expect(channelsOf(buildContactLinks(ALL_CHANNELS, { order: channelOrderOf(locale) }))).toEqual(
+      order,
+    );
   });
+
+  test('every order holds every channel once', () => {
+    const every = [...contactChannels].sort();
+    for (const order of [contactPageChannelOrder, ...locales.map(channelOrderOf)]) {
+      expect([...order].sort()).toEqual(every);
+    }
+  });
+
+  test('leaves out a channel with no value, and returns no link when none has one', () => {
+    expect(channelsOf(buildContactLinks({ whatsapp: '15555550100' }))).toEqual(['whatsapp']);
+    expect(buildContactLinks({})).toEqual([]);
+  });
+
+  test.each(contactExamples.channelValues)(
+    'drops a channel whose value is malformed, and keeps a well-formed one: $channel $value',
+    ({ channel, value, accepted }) => {
+      expect(channelsOf(buildContactLinks({ [channel]: value }))).toEqual(
+        accepted ? [channel] : [],
+      );
+    },
+  );
 
   test('keeps the other channels when one is malformed', () => {
-    const links = buildContactLinks({ whatsapp: 'not-a-number', line: 'lanterndrivers.test' });
-
-    expect(links).toEqual([
-      { channel: 'line', href: 'https://line.me/R/ti/p/@lanterndrivers.test', external: true },
-    ]);
+    expect(
+      channelsOf(buildContactLinks({ whatsapp: 'not-a-number', line: 'lanterndrivers.test' })),
+    ).toEqual(['line']);
   });
+});
 
-  test('marks the call link as not external, and the chat apps as external', () => {
-    const links = buildContactLinks({ whatsapp: '15555550100', phone: '15555550102' });
+describe('chatAppNames', () => {
+  test('has the proper name of WeChat', () => {
+    expect(chatAppNames.wechat).toBe('WeChat');
+  });
+});
 
-    expect(links.map(({ channel, external }) => [channel, external])).toEqual([
-      ['whatsapp', true],
-      ['phone', false],
-    ]);
+describe('validChannelValue', () => {
+  test('gives a well-formed value, and nothing for a malformed or a missing one', () => {
+    expect(validChannelValue({ wechat: 'lanterndrivers.test' }, 'wechat')).toBe(
+      'lanterndrivers.test',
+    );
+    expect(validChannelValue({ wechat: 'lantern drivers' }, 'wechat')).toBeUndefined();
+    expect(validChannelValue({}, 'wechat')).toBeUndefined();
   });
 });
 

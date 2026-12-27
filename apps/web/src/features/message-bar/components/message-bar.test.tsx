@@ -2,6 +2,7 @@ import { type Messages } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type Locale } from '~/config/i18n';
+import { siteDefaults } from '~/config/site-defaults';
 import { MessageBar } from '~/features/message-bar/components/message-bar';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import {
@@ -29,8 +30,9 @@ vi.mock('next-intl/server', () => ({
 }));
 
 const settings = (whatsapp?: string): SiteSettings => ({
-  brandName: 'Lantern Drivers',
-  holidayTheme: 'default',
+  ...siteDefaults,
+  // The forms write a message of their own: the opening message never goes into their link (AC14 of PCAR-152).
+  openingMessages: { en: 'Hello {brand}.', vi: 'Xin chào {brand}.' },
   contactChannels: whatsapp === undefined ? { zalo: '84905123456' } : { whatsapp },
 });
 

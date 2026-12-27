@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { DEVICES, PAGES } from './smoothness.mjs';
+import { DEVICES, isGoogleMaps, PAGES } from './smoothness.mjs';
 
 describe('DEVICES', () => {
   it('AC40 keeps the mobile profile: 390 x 844 at DPR 3, CPU 4 times slower, the 4G of DevTools', () => {
@@ -29,12 +29,21 @@ describe('DEVICES', () => {
 });
 
 describe('PAGES', () => {
-  it('scrolls /en, /ja, and the route page (AC32 of PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api', () => {
+  it('scrolls /en, /ja, and the route page (AC32 of PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, and the Contact page (NFR2 of PCAR-152)', () => {
     expect(PAGES).toEqual([
       '/en',
       '/ja',
       '/en/routes/da-nang-airport-to-hoi-an',
       '/en/day-trips/hue-city-tour-3-sites',
+      '/en/contact',
     ]);
+  });
+});
+
+describe('isGoogleMaps', () => {
+  it('NFR2 is the map of the Contact page, which the run answers itself, and no page or file of the web', () => {
+    expect(isGoogleMaps(new URL('https://www.google.com/maps/embed?pb=!1m14'))).toBe(true);
+    expect(isGoogleMaps(new URL('https://maps.googleapis.com/maps/api/js'))).toBe(false);
+    expect(isGoogleMaps(new URL('http://127.0.0.1:3000/en/contact'))).toBe(false);
   });
 });

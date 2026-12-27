@@ -46,6 +46,7 @@ const allChannels = buildContactLinks({
   messenger: 'lanterndrivers.test',
   kakaotalk: 'lanterndrivers.test',
   line: 'lanterndrivers.test',
+  wechat: 'lanterndrivers.test',
 });
 
 describe('<SiteFooter />', () => {
@@ -98,8 +99,9 @@ describe('<SiteFooter />', () => {
     const links = chats().getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
-      ['KakaoTalk', 'https://pf.kakao.com/lanterndrivers.test'],
-      ['LINE', 'https://line.me/R/ti/p/@lanterndrivers.test'],
+      ['KakaoTalk', 'https://pf.kakao.com/lanterndrivers.test/chat'],
+      ['LINE', 'https://line.me/R/ti/p/%40lanterndrivers.test'],
+      ['WeChat', '/en/contact'],
       ['Zalo', 'https://zalo.me/15555550101'],
       ['Messenger', 'https://m.me/lanterndrivers.test'],
       ['Call', 'tel:+15555550102'],
@@ -119,7 +121,7 @@ describe('<SiteFooter />', () => {
     expect(screen.getByRole('link', { name: 'Call' })).not.toHaveAttribute('target');
   });
 
-  it('AC36 a click on each chat button sends generate_lead for its channel from the footer', () => {
+  it('AC36 a click on each chat button but WeChat, a link to the Contact page, sends generate_lead from the footer', () => {
     renderWithProviders(
       <SiteFooter brandName="Lantern Drivers" contactLinks={allChannels} year={2027} />,
     );
@@ -347,32 +349,37 @@ describe('<SiteFooter />', () => {
     [
       'en',
       'Help',
-      ['About us', 'How booking works', 'FAQ', 'Cancellation policy'],
+      ['About us', 'How booking works', 'FAQ', 'Cancellation policy', 'Contact'],
       ['Privacy policy', 'Terms'],
     ],
     [
       'vi',
       'Trợ giúp',
-      ['Giới thiệu', 'Cách đặt xe', 'Câu hỏi thường gặp', 'Chính sách hủy'],
+      ['Giới thiệu', 'Cách đặt xe', 'Câu hỏi thường gặp', 'Chính sách hủy', 'Liên hệ'],
       ['Chính sách quyền riêng tư', 'Điều khoản'],
     ],
     [
       'ko',
       '도움말',
-      ['회사 소개', '예약 방법', '자주 묻는 질문', '취소 정책'],
+      ['회사 소개', '예약 방법', '자주 묻는 질문', '취소 정책', '문의하기'],
       ['개인정보 처리방침', '이용약관'],
     ],
-    ['zh', '帮助', ['关于我们', '预订流程', '常见问题', '取消政策'], ['隐私政策', '服务条款']],
+    [
+      'zh',
+      '帮助',
+      ['关于我们', '预订流程', '常见问题', '取消政策', '联系我们'],
+      ['隐私政策', '服务条款'],
+    ],
     [
       'ja',
       'ヘルプ',
-      ['私たちについて', '予約の流れ', 'よくある質問', 'キャンセルポリシー'],
+      ['私たちについて', '予約の流れ', 'よくある質問', 'キャンセルポリシー', 'お問い合わせ'],
       ['プライバシーポリシー', '利用規約'],
     ],
     [
       'fr',
       'Aide',
-      ['À propos', 'Comment réserver', 'FAQ', 'Politique d’annulation'],
+      ['À propos', 'Comment réserver', 'FAQ', 'Politique d’annulation', 'Nous contacter'],
       ['Politique de confidentialité', 'Conditions de service'],
     ],
   ])(
@@ -394,6 +401,7 @@ describe('<SiteFooter />', () => {
         [pages[1], `/${locale}/how-booking-works`],
         [pages[2], `/${locale}/faq`],
         [pages[3], `/${locale}/cancellation-policy`],
+        [pages[4], `/${locale}/contact`],
       ]);
       const lastRow = screen.getByText('© 2027 Lantern Drivers').parentElement as HTMLElement;
       expect(rowsOf(within(lastRow).getAllByRole('link'))).toEqual([

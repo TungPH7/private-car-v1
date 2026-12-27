@@ -3,7 +3,8 @@
 // - /en, and /ja, whose text uses the fonts of the system (AC16 of PCAR-8): the home page, with the message bar;
 // - the page of the route of the stub api that has every block of NFR8 of PCAR-52 (PCAR-69), in English, the one
 //   language the stub has it in;
-// - the page of the tour of the stub api that has every block of NFR7 of PCAR-104 (AC10 of PCAR-104), in English too.
+// - the page of the tour of the stub api that has every block of NFR7 of PCAR-104 (AC10 of PCAR-104), in English too;
+// - the Contact page with every block, the map of Google Maps among them (NFR2 of PCAR-152).
 // CommonJS, so the Lighthouse CI configs can read it when Lighthouse CI loads them.
 
 /** The slug of the route of the stub api with every block, in English (stub-api.mjs). */
@@ -18,6 +19,7 @@ const MEASURED_PATHS = Object.freeze([
   '/ja',
   `/en/routes/${MEASURED_ROUTE_SLUG}`,
   `/en/day-trips/${MEASURED_TOUR_SLUG}`,
+  '/en/contact',
 ]);
 
 module.exports = { MEASURED_ROUTE_SLUG, MEASURED_TOUR_SLUG, MEASURED_PATHS };

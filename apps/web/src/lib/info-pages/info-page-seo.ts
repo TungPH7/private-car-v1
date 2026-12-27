@@ -1,5 +1,5 @@
 import { type Locale, localeSettings } from '~/config/i18n';
-import { infoPageHref, type InfoPageName } from '~/lib/info-pages/info-page-schema';
+import { CONTACT_HREF, infoPageHref, type InfoPageName } from '~/lib/info-pages/info-page-schema';
 import { mediaUrl } from '~/lib/media/media-url';
 import { type ImageRef } from '~/lib/routes/route-schema';
 import { localizedUrl } from '~/lib/seo/alternates';
@@ -27,9 +27,23 @@ export function infoPageWebPageLd(
   labels: InfoPageSeoLabels,
   image: ImageRef | null = null,
 ): WebPageLdInput {
-  const url = localizedUrl(locale, infoPageHref(page));
   return {
     ...(page === 'about' ? { type: 'AboutPage' } : {}),
+    ...webPageLd(locale, infoPageHref(page), labels),
+    ...(image
+      ? { primaryImage: { url: mediaUrl(image.key), width: image.width, height: image.height } }
+      : {}),
+  };
+}
+
+/** The same of the Contact page (USR-INFO02), a ContactPage. */
+export function contactWebPageLd(locale: Locale, labels: InfoPageSeoLabels): WebPageLdInput {
+  return { type: 'ContactPage', ...webPageLd(locale, CONTACT_HREF, labels) };
+}
+
+function webPageLd(locale: Locale, href: string, labels: InfoPageSeoLabels): WebPageLdInput {
+  const url = localizedUrl(locale, href);
+  return {
     url,
     name: labels.title,
     description: labels.description,
@@ -38,8 +52,5 @@ export function infoPageWebPageLd(
       { name: labels.home, url: localizedUrl(locale, '/') },
       { name: labels.name, url },
     ],
-    ...(image
-      ? { primaryImage: { url: mediaUrl(image.key), width: image.width, height: image.height } }
-      : {}),
   };
 }

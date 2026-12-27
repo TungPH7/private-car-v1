@@ -13,8 +13,8 @@ import { googleTag, type GoogleTag } from './gtag';
 /** The recommended event of GA4 for a lead, which Google Ads takes as a conversion from GA4 (product.md of PCAR-8). */
 export const LEAD_EVENT = 'generate_lead';
 
-/** The channel of a contact: one of the contact channels of the site, or WeChat, which comes with F05. */
-export type LeadSource = ContactChannel | 'wechat';
+/** The channel of a contact: one of the contact channels of the site. */
+export type LeadSource = ContactChannel;
 
 /**
  * Where the visitor clicked: "Chat with us" of the header, the mobile menu, or the chat buttons of the footer; on the
@@ -30,8 +30,9 @@ export type LeadSource = ContactChannel | 'wechat';
  * USR-TRIP03.20), and the chat buttons of the state with no package (`hourly_hire_empty`, USR-TRIP03.13) and of the call
  * to action at its end (`hourly_hire_cta`, USR-TRIP03.22), as the plan of Epic PCAR-104 names them; on the information
  * pages, the chat buttons of the call to action of About us (`about_cta`, USR-INFO01.8) and of How booking works
- * (`how_booking_cta`, USR-INFO03.5), and of the box "Still have a question?" of the FAQ (`faq_contact`, USR-INFO04.4),
- * as the plan of Epic PCAR-152 names them.
+ * (`how_booking_cta`, USR-INFO03.5), the box "Still have a question?" of the FAQ (`faq_contact`, USR-INFO04.4), and on
+ * the Contact page, the cards of the channels and Copy ID of WeChat (`contact_channels`, USR-INFO02.4, .5), and the chat
+ * buttons of the call to action at its end (`contact_cta`, USR-INFO02.8), as the plan of Epic PCAR-152 names them.
  */
 export type LeadLocation =
   | 'header'
@@ -53,7 +54,9 @@ export type LeadLocation =
   | 'hourly_hire_cta'
   | 'about_cta'
   | 'how_booking_cta'
-  | 'faq_contact';
+  | 'faq_contact'
+  | 'contact_channels'
+  | 'contact_cta';
 
 /** Sends the `generate_lead` of a click on a contact channel; nothing when the page has no GA4 or Google Ads ID (AC37). */
 export function trackLead(

@@ -18,6 +18,7 @@ const ALL_CHANNELS = buildContactLinks({
   kakaotalk: 'lantern',
   line: 'lantern',
   zalo: '15555550101',
+  wechat: 'lantern',
   messenger: 'lantern',
   phone: '15555550102',
 });
@@ -39,7 +40,7 @@ describe('<ContactBar />', () => {
     expect(row?.children).toHaveLength(ALL_CHANNELS.length);
   });
 
-  it('AC21 has a button for every channel of the configuration, in the order of the design, even more than three', () => {
+  it('AC21 has a button for every channel of the configuration, in the order of the page, even more than three', () => {
     renderWithProviders(<ContactBar contactLinks={ALL_CHANNELS} location="route_contact_bar" />);
 
     const bar = screen.getByRole('navigation', { name: 'Contact' });
@@ -49,8 +50,9 @@ describe('<ContactBar />', () => {
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
       ['WhatsApp', 'https://wa.me/15555550100'],
-      ['KakaoTalk', 'https://pf.kakao.com/lantern'],
-      ['LINE', 'https://line.me/R/ti/p/@lantern'],
+      ['KakaoTalk', 'https://pf.kakao.com/lantern/chat'],
+      ['LINE', 'https://line.me/R/ti/p/%40lantern'],
+      ['WeChat', '/en/contact'],
       ['Zalo', 'https://zalo.me/15555550101'],
       ['Messenger', 'https://m.me/lantern'],
       ['Call', 'tel:+15555550102'],

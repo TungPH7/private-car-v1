@@ -1,7 +1,8 @@
 // The stub api of the measurement server (plan of PCAR-8, "Measuring speed and smoothness"), read by the web that
 // `perf:lighthouse` (PCAR-32) and `perf:smoothness` (PCAR-33) measure: a small Node server, so the measured pages have
 // every part they have for real and the perf job of CI needs no Postgres. It answers, as the api does:
-// - `GET /api/v1/site-settings` as the API Contract "Cài đặt site" of PCAR-8 says, with all six contact channels;
+// - `GET /api/v1/site-settings` as the API Contract "Cài đặt site" of PCAR-8 says, and "Cài đặt site công
+//   khai, phần thêm" of PCAR-152 say, with all seven contact channels and what the Contact page shows;
 // - `GET /api/v1/routes?locale=` and `GET /api/v1/routes/{slug}?locale=` as the API Contract "Tuyến công khai" of
 //   PCAR-52 says, with the routes of stub-routes.mjs (AC32, NFR8 of PCAR-52): 400 for a language the web does not
 //   have, 404 for a route it does not have in that language;
@@ -21,6 +22,7 @@ import {
   STUB_ROUTE_DETAIL,
   STUB_ROUTE_LIST,
   STUB_ROUTE_LOCALE,
+  STUB_WECHAT_QR,
   stubImage,
 } from './stub-routes.mjs';
 import {
@@ -41,7 +43,8 @@ const LOCALES = new Set(['en', 'vi', 'ko', 'zh', 'ja', 'fr']);
 
 /**
  * The settings the stub answers, one value for each channel in the formats of the API Contract. They are the fictional
- * values of the Development seed (NFR19 of PCAR-8): the 555-01xx numbers kept for fiction, and an ID on the .test domain.
+ * values of the Development seed (NFR19 of PCAR-8): the 555-01xx numbers kept for fiction, an ID and an email on the .test
+ * domain, and the address of a sight.
  */
 export const STUB_SITE_SETTINGS = Object.freeze({
   brandName: 'Lantern Drivers',
@@ -53,6 +56,23 @@ export const STUB_SITE_SETTINGS = Object.freeze({
     messenger: 'lanterndrivers.test',
     kakaotalk: 'lanterndrivers.test',
     line: 'lanterndrivers.test',
+    wechat: 'lanterndrivers.test',
+  }),
+  wechatQr: STUB_WECHAT_QR,
+  openingMessages: Object.freeze({
+    en: "Hello {brand}, I'd like to book a private car.",
+    vi: 'Xin chào {brand}, tôi muốn đặt xe riêng.',
+    ko: '안녕하세요 {brand}, 전용 차량을 예약하고 싶습니다.',
+    zh: '您好 {brand}，我想预订包车。',
+    ja: 'こんにちは {brand}、専用車を予約したいです。',
+    fr: 'Bonjour {brand}, je souhaite réserver une voiture privée.',
+  }),
+  contactInfo: Object.freeze({
+    address: 'Hoàng thành Huế (Đại Nội), đường 23 Tháng 8, Huế, Việt Nam',
+    mapEmbedUrl:
+      'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d3826.3!2d107.5779!3d16.4698!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s',
+    replyHours: Object.freeze({ from: '06:00', to: '22:00' }),
+    email: 'hello@lanterndrivers.test',
   }),
   updatedAt: '2026-12-05T03:42:00Z',
 });

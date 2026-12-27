@@ -1,7 +1,7 @@
 // The Lighthouse CI config of one preset of `perf:lighthouse` (PCAR-32), built from the thresholds of AC39 of PCAR-8 that
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
 // - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja, and the route page (AC32 of
-//   PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, 3 runs of each, none of them warmed up first;
+//   PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, and /en/contact (NFR2 of PCAR-152), 3 runs of each, none of them warmed up first;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);

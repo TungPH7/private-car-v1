@@ -419,6 +419,8 @@ Danh sách `ul` các nút app chat. Mỗi nút `ld-chat__btn` cao `--control-md`
 
 Component `apps/web/src/features/site/components/contact-link.tsx` (PCAR-19) dựng một `ld-chat__btn` từ một link của `buildContactLinks()` (`src/lib/site-settings/contact-links.ts`): link theo mẫu cố định của từng kênh, kênh trống hay sai định dạng đã bị bỏ (AC31, NFR11). App chat mở tab mới (`target="_blank"`, `rel="noopener noreferrer"`), nút gọi điện thì không. Tên app chat là tên riêng, giữ nguyên ở mọi ngôn ngữ; chữ "Call" là chuỗi `ContactChannel.phone` của `messages`. Không có kênh nào thì không có `ul`. `ContactLink` nhận thêm `className`, `ariaLabel` và nội dung riêng, để nút "Chat with us" của header và menu mobile cũng mở kênh qua nó (PCAR-20): một chỗ duy nhất mở kênh, nơi sự kiện liên hệ được gắn sau này.
 
+Từ PCAR-159 link mang tin nhắn mở đầu (WhatsApp, Messenger, LINE) mà trang đưa cho `buildContactLinks()` qua `message`, dựng ở server bằng `src/lib/chat/opening-message.ts`. Hai kênh khác các kênh còn lại: LINE trên máy tính đổi link lúc bấm sang trang tài khoản có mã QR, vì LINE trên máy tính không nhận tin từ link; WeChat không có link mở chat, nên nút của nó là link thường tới trang Liên hệ, cùng tab, và không gửi `generate_lead`. Thứ tự: footer, dải kêu gọi và "Book by chat" theo `contactChannelOrder`; thanh liên hệ theo ngôn ngữ trang, `channelOrderOf(locale)`.
+
 ### Floating contact button: `ld-chatfab`
 
 Nút nổi của mọi trang (USR-BOOK01.1 của PCAR-152; PCAR-155 dựng class, Story 6 của plan gắn vào layout). Nền `--blue`, chữ `--on-blue`, cách mép 16px và cộng `env(safe-area-inset-bottom)`. Dưới 900px là nút tròn `--control-lg`, `ld-chatfab__label` chỉ trình đọc màn hình đọc; từ 900px là viên có chữ, cách mép 24px. `z-index` 20, trên `ld-contactbar`.
@@ -460,6 +462,8 @@ Bảng chọn app (USR-BOOK01.2–.8). Dưới 900px là sheet từ đáy, cao t
 ### WeChat code: `ld-qr`, `ld-copyid`
 
 `ld-qr` là ô trắng (`--on-blue`) ở cả hai chế độ, rộng `--qr-w`, đệm 6px, viền `--line`: mã phải nằm trên nền trắng để quét được. Ảnh giữ tỉ lệ của nó và không bị cắt, vì ảnh lưu từ WeChat cao hơn rộng; ô trống giữ sẵn một ô vuông. `ld-copyid` là ID 15/22 700 và nút "Copy" (`ld-btn ld-btn--secondary ld-btn--sm`), ID dài thì xuống dòng.
+
+Component `CopyId` (`apps/web/src/features/contact/components/copy-id.tsx`, PCAR-159): chép ID vào clipboard, đổi chữ nút thành "Copied" một lúc, báo qua `role="status"` và gửi `generate_lead` của WeChat; clipboard bị chặn thì báo khách tự chép. Chữ do trang server đưa vào. Chưa có JS thì nút giữ chỗ mà không hiện.
 
 ### Header
 
@@ -808,7 +812,7 @@ Thẻ một gói thuê theo giờ (USR-TRIP03.8–.11): `article` nền `--surfa
 
 ## Information pages: `info.css`
 
-Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Giới thiệu và Cách đặt xe (USR-INFO01, 03, PCAR-158) dùng `ld-trust-strip`, `ld-prose`, `ld-steps` và `ld-cta`, nên layout của nhóm `src/app/[locale]/(guides)` import `routes.css` rồi `info.css`; FAQ (USR-INFO04, PCAR-158) dùng `ld-faq` và layout của `src/app/[locale]/faq` chỉ import `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
+Các class của các trang thông tin (USR-INFO01–05) của PCAR-152, theo các mục "mới" của mục Design System trong [docs/specs/PCAR-152/design.md](../specs/PCAR-152/design.md); PCAR-155 dựng chúng. Trang chính sách (USR-INFO05, PCAR-157) dùng `ld-breadcrumb`, `ld-prose`, `ld-docs`, `ld-toc`, `ld-note`; layout của nhóm `src/app/[locale]/(policies)` import `info.css`. Giới thiệu và Cách đặt xe (USR-INFO01, 03, PCAR-158) dùng `ld-trust-strip`, `ld-prose`, `ld-steps` và `ld-cta`, nên layout của nhóm `src/app/[locale]/(guides)` import `routes.css` rồi `info.css`; FAQ (USR-INFO04, PCAR-158) dùng `ld-faq` và layout của `src/app/[locale]/faq` chỉ import `info.css`. Trang Liên hệ (USR-INFO02, PCAR-159) dùng `ld-breadcrumb`, `ld-channels`, `ld-qr`, `ld-copyid`, `ld-map` và `ld-cta`; layout của nó import `routes.css` rồi `info.css`. Chỉ `layout.tsx` của bảy trang thông tin import nó; trang nào vẽ `ld-cta` hay `ld-steps` thì import `routes.css` trước nó. Trang chủ, trang tuyến và trang tour không mang nó (test `info.css (PCAR-152)`).
 
 Phần của từng Story, không có ở đây: cột chữ và khoảng cách giữa các khối của trang (CSS module của trang), cột "Help" của footer, hai mã script và chuỗi cố định của từng khối. Không khối nào cuộn ngang hay cắt chữ (AC27): tên, số hay ID dài thì xuống dòng.
 
@@ -875,9 +879,13 @@ Các kênh của trang Liên hệ (USR-INFO02.4, .5). `ld-channels` một cột,
 </ul>
 ```
 
+Component `ChannelCards` (`apps/web/src/features/contact/components/channel-cards.tsx`, PCAR-159), thứ tự thẻ theo `contactPageChannelOrder`.
+
 ### Map: `ld-map`
 
 Khung 4:3 nền `--bg-alt` (USR-INFO02.7), giữ chỗ nên trang không nhảy khi bản đồ hiện: lúc đầu có `ld-map__pin` và nút "Show map" (`ld-btn ld-btn--secondary`), bấm rồi thay bằng `iframe` phủ hết khung. Link "Open in Google Maps" nằm dưới khung, không đè lên bản đồ.
+
+Component `ContactMap` (`apps/web/src/features/contact/components/contact-map.tsx`, PCAR-159): `iframe` chỉ được tạo khi khách đã cuộn, khung trong tầm nhìn và trang đứng yên 200 ms, hay khi khách bấm "Show map"; bấm thì focus vào khung. CSP `frame-src` chỉ mở đúng `https://www.google.com/maps/embed`.
 
 ### Questions: `ld-faq`
 

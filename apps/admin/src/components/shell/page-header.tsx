@@ -2,7 +2,8 @@ import { type ReactNode } from 'react';
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
+  /** A sentence, or one with a part of its own style, such as the path of a page of the web (ADM-INFO02.1). */
+  description?: ReactNode;
   /** The main action of the page at the right of the title, such as "Thêm địa điểm" (ADM-ROUT03.4); under it below 761px. */
   action?: ReactNode;
 }

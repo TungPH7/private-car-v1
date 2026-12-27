@@ -384,6 +384,44 @@ describe('siteGraphLd', () => {
     expect(graph[2]).not.toHaveProperty('about');
   });
 
+  test('AC28 is a ContactPage about the Organization on the Contact page, with its email and its address there only', () => {
+    const contactPage = {
+      type: 'ContactPage',
+      url: `${ORIGIN}/en/contact`,
+      name: 'Contact our drivers in Da Nang and Hoi An',
+      description: 'Chat on the app you already use.',
+      inLanguage: 'en',
+      breadcrumb: [
+        { name: 'Home', url: `${ORIGIN}/en` },
+        { name: 'Contact', url: `${ORIGIN}/en/contact` },
+      ],
+    } as const;
+    const withDetails = siteGraphLd({
+      brandName: 'Lantern Drivers',
+      email: 'hello@example.com',
+      address: '1 Example Street, Da Nang',
+      webPage: contactPage,
+    });
+
+    expect(nodeOf(withDetails, 'Organization')).toMatchObject({
+      email: 'hello@example.com',
+      address: '1 Example Street, Da Nang',
+    });
+    expect(nodeOf(withDetails, 'ContactPage')).toMatchObject({
+      '@id': `${ORIGIN}/en/contact#webpage`,
+      about: { '@id': `${ORIGIN}/#organization` },
+      breadcrumb: { '@id': `${ORIGIN}/en/contact#breadcrumb` },
+    });
+    expect(nodeOf(withDetails, 'BreadcrumbList')?.itemListElement).toHaveLength(2);
+
+    const without = nodeOf(
+      siteGraphLd({ brandName: 'Lantern Drivers', webPage: contactPage }),
+      'Organization',
+    );
+    expect(without).not.toHaveProperty('email');
+    expect(without).not.toHaveProperty('address');
+  });
+
   test('is not about the Organization on a route page, whose main entity is the Product', () => {
     expect(
       nodeOf(siteGraphLd({ brandName: 'Lantern Drivers', webPage: ROUTE_EN }), 'WebPage'),
