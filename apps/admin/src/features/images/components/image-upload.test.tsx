@@ -83,6 +83,30 @@ function answerUpload(resolver: Parameters<typeof http.post>[1]) {
 }
 
 describe('ImageUpload', () => {
+  // ADM-FLT04.2 and ADM-FLT02.2 of PCAR-154: the portrait of a driver in a circle, the photo of a car in 16:10. The
+  // sizes are those of components.css, which design-system.test.ts reads.
+  it.each([
+    [undefined, 'upload'],
+    ['round', 'upload upload--round'],
+    ['wide', 'upload upload--wide'],
+  ] as const)('frames the preview of frame %s with the classes "%s"', (frame, classes) => {
+    function Framed() {
+      return (
+        <ImageUpload
+          upload={useImageUpload(SAVED)}
+          label="Image"
+          description="Shown on the web."
+          emptyText="No image yet"
+          frame={frame}
+        />
+      );
+    }
+    const { container } = renderWithProviders(<Framed />);
+
+    expect(container.querySelector('.upload')?.className).toBe(classes);
+    expect(container.querySelector('.upload__preview')).toContainElement(preview());
+  });
+
   it('shows its label, what it is for, "No image yet", Choose image and the line of limits', () => {
     renderField();
 

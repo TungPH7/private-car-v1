@@ -25,6 +25,7 @@ const componentsCss = readText('./components.css');
 const routesCss = readText('./routes.css');
 const tripsCss = readText('./trips.css');
 const infoCss = readText('./info.css');
+const fleetCss = readText('./fleet.css');
 const catalogue = readText('../../../../docs/design-system/web.md');
 
 const tokenBlocks = parseCssBlocks(tokensCss);
@@ -257,9 +258,10 @@ describe('fallback font of Zalando Sans', () => {
   });
 });
 
-describe('base.css, components.css, routes.css, trips.css and info.css', () => {
+describe('base.css, components.css, routes.css, trips.css, info.css and fleet.css', () => {
+  // fleet.css declares the three text styles of its two pages itself (PCAR-177).
   const declaredTokens = new Set(
-    tokenBlocks
+    [...tokenBlocks, ...parseCssBlocks(fleetCss)]
       .flatMap((block) => [...block.declarations.keys()])
       .filter((name) => name.startsWith('--')),
   );
@@ -270,7 +272,8 @@ describe('base.css, components.css, routes.css, trips.css and info.css', () => {
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
     ['info.css', infoCss],
-  ])('%s uses only tokens that tokens.css declares', (_file, css) => {
+    ['fleet.css', fleetCss],
+  ])('%s uses only declared tokens', (_file, css) => {
     const used = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name ?? '');
 
     expect(used.filter((name) => !declaredTokens.has(name))).toEqual([]);
@@ -282,6 +285,7 @@ describe('base.css, components.css, routes.css, trips.css and info.css', () => {
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
     ['info.css', infoCss],
+    ['fleet.css', fleetCss],
   ])('%s takes every colour from a token, with no raw colour value', (_file, css) => {
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -294,6 +298,7 @@ describe('base.css, components.css, routes.css, trips.css and info.css', () => {
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
     ['info.css', infoCss],
+    ['fleet.css', fleetCss],
     ['tokens.css', tokensCss],
   ])('%s puts its rules in the layer order of ADR-0003', (_file, css) => {
     expect(css).toContain('@layer reset, tokens, base, components, utilities;');
@@ -1197,6 +1202,104 @@ describe('info.css (PCAR-152)', () => {
   });
 });
 
+// Epic PCAR-154: the three text styles of the page of the cars (USR-FLT01.5, .7) and of the drivers (USR-FLT02.6).
+describe('fleet.css (PCAR-154)', () => {
+  const blocks = parseCssBlocks(fleetCss);
+  const declarationsOf = (...path: string[]) =>
+    blocks.find((candidate) => candidate.path.join(' | ') === path.join(' | '))?.declarations;
+  const DESKTOP = '@media (min-width: 900px)';
+
+  /** The value of a declaration of a class, its token read from fleet.css or tokens.css. */
+  function valueOf(selector: string, property: string, ...media: string[]): string | undefined {
+    const value = declarationsOf('@layer components', ...media, selector)?.get(property);
+    const token = value ? /^var\((--[\w-]+)\)$/.exec(value)?.[1] : undefined;
+    if (!token) return value;
+    return declarationsOf('@layer tokens', ROOT)?.get(token) ?? themeBlock(ROOT).get(token);
+  }
+
+  // The sizes in rem: 20/24 then 24/28, 22/28, 18/27 then 20/30.
+  it.each<[string, string[], string | undefined, string | undefined]>([
+    ['.ld-figure', [], '1.25rem', '1.5rem'],
+    ['.ld-figure', [DESKTOP], '1.5rem', '1.75rem'],
+    ['.ld-from-price', [], '1.375rem', '1.75rem'],
+    ['.ld-quote', [], '1.125rem', '1.6875rem'],
+    ['.ld-quote', [DESKTOP], '1.25rem', '1.875rem'],
+  ])('writes %s %s in %s/%s', (selector, media, size, line) => {
+    expect(valueOf(selector, 'font-size', ...media)).toBe(size);
+    expect(valueOf(selector, 'line-height', ...media)).toBe(line);
+  });
+
+  it.each([
+    ['.ld-figure', '800'],
+    ['.ld-from-price', '800'],
+    ['.ld-quote', '600'],
+  ])('writes %s in weight %s', (selector, weight) => {
+    expect(valueOf(selector, 'font-weight')).toBe(weight);
+  });
+
+  it('gives Korean, Japanese and Chinese no negative letter spacing and a quote taller lines, as every text', () => {
+    const languages = declarationsOf('@layer base', ':where(:lang(ko), :lang(ja), :lang(zh))');
+
+    expect(Object.fromEntries(languages ?? [])).toEqual({
+      '--tracking-figure': '0',
+      '--tracking-from-price': '0',
+      '--tracking-quote': '0',
+      '--leading-quote': '1.75',
+      '--leading-quote-sm': '1.75',
+    });
+  });
+
+  // The number of a stat lies on the --surface of its box, the price and the quote on the page.
+  it.each(COMBINATIONS)('meets WCAG AA in %s mode with the %s holiday theme', (mode, holiday) => {
+    const tokens = tokensOf(mode, holiday);
+    const failing = (
+      [
+        ['.ld-figure', '--surface'],
+        ['.ld-from-price', '--bg'],
+        ['.ld-quote', '--bg'],
+      ] as const
+    )
+      .map(([selector, behind]) => {
+        const color = declarationsOf('@layer components', selector)?.get('color') ?? '';
+        const token = /^var\((--[\w-]+)\)$/.exec(color)?.[1] ?? '';
+        return {
+          selector,
+          ratio: contrast(resolveColor(tokens, token), resolveColor(tokens, behind)),
+        };
+      })
+      .filter(({ ratio }) => ratio < 4.5);
+
+    expect(failing).toEqual([]);
+  });
+
+  it('adds no colour of its own to the design system', () => {
+    const names = blocks.flatMap((block) => [...block.declarations.keys()]);
+
+    expect(
+      names.filter((name) => name.startsWith('--') && !/^--(text|leading|tracking)-/.test(name)),
+    ).toEqual([]);
+  });
+
+  // NFR2 of PCAR-154: the pages that were there first carry none of it.
+  it.each([
+    ['the home page', '(marketing)/page.tsx'],
+    ['the route pages', 'routes/layout.tsx'],
+    ['the day trip pages', 'day-trips/layout.tsx'],
+    ['the hourly car hire page', 'hourly-car-hire/layout.tsx'],
+    ['the policy pages', '(policies)/layout.tsx'],
+  ])('is not loaded by %s', (_page, entry) => {
+    const css = cssReachedFrom(
+      ['layout.tsx', entry].map((file) =>
+        fileURLToPath(new URL(`../app/[locale]/${file}`, import.meta.url)),
+      ),
+      fileURLToPath(new URL('../', import.meta.url)),
+    );
+
+    expect(css.length).toBeGreaterThan(0);
+    expect(css.filter((file) => file.endsWith('fleet.css'))).toEqual([]);
+  });
+});
+
 // The plan of PCAR-104: only the layouts of /{locale}/day-trips and /{locale}/hourly-car-hire import trips.css, after
 // routes.css. With inline CSS (ADR-0007) the route list and the route pages do not carry it.
 describe('CSS of the route pages (PCAR-104)', () => {
@@ -1261,9 +1364,13 @@ describe('CSS of the home page (NFR4 of PCAR-8)', () => {
 });
 
 describe('docs/design-system/web.md', () => {
-  it('lists every token of tokens.css', () => {
+  it('lists every token of tokens.css and fleet.css', () => {
     const tokens = [
-      ...new Set(tokenBlocks.flatMap((block) => [...block.declarations.keys()])),
+      ...new Set(
+        [...tokenBlocks, ...parseCssBlocks(fleetCss)].flatMap((block) => [
+          ...block.declarations.keys(),
+        ]),
+      ),
     ].filter((name) => name.startsWith('--'));
 
     expect(tokens.filter((name) => !catalogue.includes(`\`${name}\``))).toEqual([]);
@@ -1274,6 +1381,7 @@ describe('docs/design-system/web.md', () => {
     ['routes.css', routesCss],
     ['trips.css', tripsCss],
     ['info.css', infoCss],
+    ['fleet.css', fleetCss],
   ])('lists every ld-* class of %s', (_file, css) => {
     const classes = [...new Set([...css.matchAll(/\.(ld-[\w-]+)/g)].map(([, name]) => name ?? ''))];
 
