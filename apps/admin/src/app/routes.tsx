@@ -10,6 +10,7 @@ import { ProtectedRoute } from '@/features/auth/components/protected-route';
 import { RequireModule } from '@/features/auth/components/require-module';
 
 const NOT_FOUND_HANDLE: PageTitleHandle = { titleKey: 'errors.notFound.title' };
+const FAQ_HANDLE: PageTitleHandle = { titleKey: 'nav.faq' };
 const ACCESS_DENIED_HANDLE: PageTitleHandle = { titleKey: 'errors.accessDenied.title' };
 
 // Pure-data route table (React Router v7 data router).
@@ -149,7 +150,17 @@ export const routes: RouteObject[] = [
                         },
                       },
                       {
-                        // The five pages alone; any other id, /pages/faq included until PCAR-162, is Not found.
+                        // A tab of the Information pages, whose name the navigation gives: this one names itself.
+                        path: paths.faq.path,
+                        handle: FAQ_HANDLE,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { FaqRoute } = await import('@/app/routes/info-pages/faq-route');
+                          return { Component: FaqRoute };
+                        },
+                      },
+                      {
+                        // The five pages alone; any other id is Not found.
                         path: paths.infoPage.path,
                         HydrateFallback: RouteLoading,
                         lazy: async () => {

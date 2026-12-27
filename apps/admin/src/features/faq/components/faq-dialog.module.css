@@ -1,0 +1,36 @@
+/* The fields of the dialog of a question (ADM-INFO03.5). The dialog, the fields, the tabs, the switch and the alert are
+   those of components.css; this module lays them out. Colours and sizes come from tokens.css. */
+
+.fields {
+  display: grid;
+  gap: 16px;
+}
+
+/* The group and the switch, side by side from 761px. */
+.pair {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 761px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* As tall as the select beside it. */
+.visible {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* Four lines, and as many more as the answer takes; a long one scrolls in the dialog. */
+.answer {
+  field-sizing: content;
+  min-height: calc(4lh + 20px);
+}

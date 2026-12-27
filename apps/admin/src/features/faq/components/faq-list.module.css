@@ -1,0 +1,111 @@
+/* The list of the FAQ page (ADM-INFO03.2, .3). The chips, the card, the rows, the switch, the buttons, the alert and the
+   skeleton are those of components.css; this module lays them out. Colours and sizes come from tokens.css. */
+
+.filter {
+  margin-bottom: 14px;
+}
+
+/* From 761px one line: Up and Down | the question | its languages | the switch | Edit. The six codes are as wide in
+   every row, so the columns of all rows line up. */
+.rows {
+  --rows-columns: auto minmax(0, 1fr) auto auto auto;
+}
+
+.row {
+  grid-template-areas: 'moves text languages visible edit';
+}
+
+.moves {
+  display: flex;
+  grid-area: moves;
+  gap: 10px;
+}
+
+/* Buttons of 34px with a target of 44px, side by side and never one over the other. */
+.small {
+  position: relative;
+}
+
+.small::after {
+  position: absolute;
+  inset: -5px;
+  content: '';
+}
+
+.small[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.small[aria-disabled='true']:hover {
+  background: var(--glass);
+}
+
+.text {
+  grid-area: text;
+}
+
+.languages {
+  display: flex;
+  grid-area: languages;
+}
+
+.visible {
+  grid-area: visible;
+}
+
+.edit {
+  grid-area: edit;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 8px 0 4px;
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+}
+
+/* The save status line of ADM-SET01.10 is in the top bar from 761px; below, it is here. */
+.status {
+  display: none;
+}
+
+/* Below 761px the languages and the switch go to a line under the question. */
+@media (max-width: 760px) {
+  .rows > .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'moves text edit'
+      'languages languages visible';
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .visible {
+    align-self: center;
+    justify-self: end;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .status:empty {
+    display: none;
+  }
+}

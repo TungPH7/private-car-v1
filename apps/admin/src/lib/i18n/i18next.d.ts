@@ -3,6 +3,7 @@ import 'i18next';
 import type brand from './locales/en/brand.json';
 import type common from './locales/en/common.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
+import type faq from './locales/en/faq.json';
 import type hourlyPackages from './locales/en/hourly-packages.json';
 import type infoPages from './locales/en/info-pages.json';
 import type places from './locales/en/places.json';
@@ -20,6 +21,7 @@ declare module 'i18next' {
       brand: typeof brand;
       common: typeof common;
       'exchange-rate': typeof exchangeRate;
+      faq: typeof faq;
       'hourly-packages': typeof hourlyPackages;
       'info-pages': typeof infoPages;
       places: typeof places;
