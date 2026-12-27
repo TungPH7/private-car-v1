@@ -1,4 +1,4 @@
-import { type MouseEvent, useRef } from 'react';
+import { type MouseEvent, type ReactNode, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +18,8 @@ interface SaveBarProps {
   held?: boolean;
   /** Why the last save failed, in the language of the admin. */
   error?: string | null;
+  /** A button beside the error, when "Lưu" again does not help, such as "Tải lại" for a stale list. */
+  errorAction?: ReactNode;
   /** Puts the saved version back in the form. */
   onDiscard: () => void;
 }
@@ -32,6 +34,7 @@ export function SaveBar({
   saving = false,
   held = false,
   error = null,
+  errorAction = null,
   onDiscard,
 }: SaveBarProps) {
   const { t } = useTranslation();
@@ -66,6 +69,7 @@ export function SaveBar({
           {error}
         </p>
       ) : null}
+      {error ? errorAction : null}
       {/* Always in the page, so a screen reader reads the state the moment it changes. */}
       <p className="save-bar__status" role="status">
         {statusText ? (

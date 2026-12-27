@@ -63,7 +63,7 @@ describe('Icon of PCAR-104', () => {
 
 // The icons of the new pages of PCAR-152 (design.md, Design System, app admin): the sidebar items "Trang thông tin"
 // (fileText), "Kênh liên hệ" (messageCircle) and "Thương hiệu" (palette), the lists and the link of the Markdown
-// toolbar (ADM-INFO02), and "Sửa" (pencil, ADM-INFO01.4).
+// toolbar (ADM-INFO02), "Sửa" (pencil, ADM-INFO01.4) and "Xóa câu hỏi" (trash, ADM-INFO03.5).
 describe('Icon of PCAR-152', () => {
   it.each([
     'fileText',
@@ -73,6 +73,7 @@ describe('Icon of PCAR-152', () => {
     'listOrdered',
     'link',
     'pencil',
+    'trash',
   ] as const)('draws %s on the same 24px stroke grid', (name) => {
     const { container } = render(<Icon name={name} />);
     const svg = container.querySelector('svg');

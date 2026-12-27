@@ -53,35 +53,6 @@
   overflow-wrap: anywhere;
 }
 
-.marks {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-/* 24px and up to three letters, as a .pill, with the code in place of its dot. */
-.mark {
-  display: grid;
-  place-items: center;
-  min-width: 28px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.markComplete {
-  background: var(--good-soft);
-  color: var(--good);
-}
-
-.markMissing {
-  border: 1px dashed var(--muted);
-  color: var(--muted);
-}
-
 .updated {
   color: var(--ink-2);
   font-size: var(--fs-md);

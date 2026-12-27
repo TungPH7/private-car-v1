@@ -771,6 +771,15 @@
     background: var(--on);
   }
 
+  /* On a phone, a target of 44px (NFR17 of PCAR-152). */
+  @media (max-width: 760px) {
+    .switch::after {
+      content: '';
+      position: absolute;
+      inset: -8px 0;
+    }
+  }
+
   .switch[aria-checked='true'] .switch__knob {
     transform: translateX(18px);
   }
@@ -1489,6 +1498,13 @@
     background-size: 5px 5px;
     background-repeat: no-repeat;
     cursor: pointer;
+  }
+
+  /* On a phone, a target of 44px, as .input. */
+  @media (max-width: 760px) {
+    .select {
+      height: 44px;
+    }
   }
 
   .textarea:focus,
@@ -2274,6 +2290,128 @@
     background: linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
     color: var(--muted);
     box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  /* ==========  Components of the page of the FAQ (ADM-INFO03 of PCAR-152). Same tokens as above; no new token. ========== */
+
+  /* ---------- Form dialog .dialog--form (ADM-INFO03.5 of PCAR-152): a .dialog wide enough for a form, with a head, its
+     fields and a foot; one taller than the window scrolls inside ---------- */
+  .dialog--form {
+    width: min(680px, calc(100% - 28px));
+    max-height: calc(100dvh - 28px);
+    padding: 22px 24px 20px;
+    border-radius: var(--r-xl);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .dialog__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* The step that cannot be undone, away from "Lưu". */
+  .dialog__danger {
+    margin-right: auto;
+  }
+
+  /* On a phone, targets of 44px (NFR17 of PCAR-152). */
+  @media (max-width: 760px) {
+    .dialog--form {
+      padding: 18px 16px 16px;
+    }
+
+    :is(.dialog__actions, .dialog__foot) .btn {
+      height: 44px;
+    }
+  }
+
+  /* ---------- Filter chips .chips (ADM-INFO03.2 of PCAR-152): buttons with aria-pressed that filter a list, each with its
+     count. Opaque, as .note: they lie on the backdrop itself, orbs included ---------- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 7px 0 13px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background:
+      linear-gradient(var(--card-2), var(--card-2)),
+      linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg);
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: left;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    color: var(--ink);
+  }
+
+  .chip__count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--card-3);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--accent-grad);
+    color: var(--accent-ink);
+    box-shadow: none;
+  }
+
+  .chip[aria-pressed='true'] .chip__count {
+    background: var(--accent-count-bg);
+  }
+
+  /* A pill of 32px with a target of 44px, which never lies over the one above it. */
+  @media (max-width: 760px) {
+    .chips {
+      row-gap: 12px;
+    }
+
+    .chip::after {
+      content: '';
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
+
+  /* Forced colours drop the ground of the chip in use. */
+  @media (forced-colors: active) {
+    .chip[aria-pressed='true'] {
+      outline: 2px solid;
+    }
   }
 
   /* ---------- Fallbacks, last so they win over the surfaces above ---------- */
