@@ -89,6 +89,7 @@ describe('ImageUpload', () => {
     [undefined, 'upload'],
     ['round', 'upload upload--round'],
     ['wide', 'upload upload--wide'],
+    ['whole', 'upload upload--whole'],
   ] as const)('frames the preview of frame %s with the classes "%s"', (frame, classes) => {
     function Framed() {
       return (
@@ -105,6 +106,26 @@ describe('ImageUpload', () => {
 
     expect(container.querySelector('.upload')?.className).toBe(classes);
     expect(container.querySelector('.upload__preview')).toContainElement(preview());
+  });
+
+  it('takes a line of limits and a name of Remove image of its own, as the QR code of WeChat does (ADM-SET03.3)', () => {
+    function WithWords() {
+      return (
+        <ImageUpload
+          upload={useImageUpload(SAVED)}
+          label="Image"
+          description="Shown on the web."
+          emptyText="No image yet"
+          hint="Take it from WeChat."
+          removeLabel="Remove"
+        />
+      );
+    }
+    renderWithProviders(<WithWords />);
+
+    expect(chooseButton()).toHaveAccessibleDescription('Take it from WeChat.');
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
   });
 
   it('shows its label, what it is for, "No image yet", Choose image and the line of limits', () => {
@@ -403,5 +424,82 @@ describe('ImageUpload', () => {
     choose(JPEG());
 
     expect(await screen.findByText(words)).toBeInTheDocument();
+  });
+});
+
+// The QR code of WeChat (ADM-SET03.3, AC24 of PCAR-152): a refused file leaves the image in use where it is.
+describe('ImageUpload of a form that keeps its image', () => {
+  function KeepingHarness({ saved = SAVED }: { saved?: SavedImage | null }) {
+    const upload = useImageUpload(saved, { keepsImage: true });
+    return (
+      <>
+        <ImageUpload upload={upload} label="Image" description="Shown." emptyText="No image yet" />
+        <p data-testid="image-id">{upload.imageId ?? 'none'}</p>
+        <button type="button" onClick={upload.clearError}>
+          Clear
+        </button>
+        <button type="button" onClick={() => upload.reject('gone')}>
+          Reject
+        </button>
+      </>
+    );
+  }
+  const SAVED_SRC = `http://localhost:3000/v1/media/${SAVED.key}.jpg`;
+
+  it('AC24 says why a file is refused, and keeps the saved image and its id', async () => {
+    const { user } = renderWithProviders(<KeepingHarness />);
+
+    choose(fileOf('image/webp', 'code.webp'));
+
+    expect(await screen.findByText(TYPE_UNSUPPORTED)).toBeInTheDocument();
+    expect(preview()).toHaveAttribute('src', SAVED_SRC);
+    expect(imageId()).toHaveTextContent(SAVED.id);
+    expect(chooseButton()).toHaveTextContent('Change image');
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(screen.queryByText(TYPE_UNSUPPORTED)).not.toBeInTheDocument();
+    expect(preview()).toHaveAttribute('src', SAVED_SRC);
+    expect(imageId()).toHaveTextContent(SAVED.id);
+  });
+
+  it('AC24 goes back to the image uploaded before the one the api refuses', async () => {
+    renderWithProviders(<KeepingHarness />);
+    choose(JPEG());
+    await waitFor(() => expect(imageId()).toHaveTextContent(UPLOADED_IMAGE.id));
+    answerUpload(() => HttpResponse.json({ code: 'IMAGE_UNREADABLE' }, { status: 400 }));
+
+    choose(JPEG());
+
+    expect(await screen.findByText(UNREADABLE)).toBeInTheDocument();
+    expect(preview()).toHaveAttribute(
+      'src',
+      `http://localhost:3000/v1/media/${UPLOADED_IMAGE.key}.jpg`,
+    );
+    expect(imageId()).toHaveTextContent(UPLOADED_IMAGE.id);
+  });
+
+  it('has no image to go back to when there was none, or when it was removed', async () => {
+    const { user } = renderWithProviders(<KeepingHarness />);
+    await user.click(screen.getByRole('button', { name: 'Remove image' }));
+
+    choose(fileOf('image/webp', 'code.webp'));
+
+    expect(await screen.findByText(TYPE_UNSUPPORTED)).toBeInTheDocument();
+    expect(preview()).not.toBeInTheDocument();
+    expect(imageId()).toHaveTextContent('none');
+    // The message stays: the field has nothing to show in its place.
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText(TYPE_UNSUPPORTED)).toBeInTheDocument();
+  });
+
+  it('drops the image the api no longer has', async () => {
+    const { user } = renderWithProviders(<KeepingHarness />);
+
+    await user.click(screen.getByRole('button', { name: 'Reject' }));
+
+    expect(preview()).not.toBeInTheDocument();
+    expect(imageId()).toHaveTextContent('none');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 });

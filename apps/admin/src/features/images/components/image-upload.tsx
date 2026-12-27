@@ -6,13 +6,17 @@ import { Icon } from '@/components/icon/icon';
 import { ACCEPTED_IMAGE_TYPES } from '@/features/images/model/image-file-rules';
 
 import styles from './image-upload.module.css';
-import { type ImageUploadField } from './use-image-upload';
+import { type ImageUploadField, previewSrcOf } from './use-image-upload';
 import { useImageText } from './use-image-text';
 
-/** The preview of a portrait, in a circle, and of a photo in 16:10 (ADM-FLT04.2, ADM-FLT02.2 of PCAR-154). */
+/**
+ * The preview of a portrait, in a circle, of a photo in 16:10 (ADM-FLT04.2, ADM-FLT02.2 of PCAR-154), and of a whole
+ * image, as tall as it is (the QR code of ADM-SET03.3 of PCAR-152).
+ */
 const FRAME_CLASSES = {
   round: 'upload upload--round',
   wide: 'upload upload--wide',
+  whole: 'upload upload--whole',
 } as const;
 
 interface ImageUploadProps {
@@ -27,6 +31,10 @@ interface ImageUploadProps {
   buttonId?: string;
   /** The frame of the preview; 160 × 120 without one. */
   frame?: keyof typeof FRAME_CLASSES | undefined;
+  /** The line of limits, when the one of a photo does not fit. */
+  hint?: string;
+  /** The name of Remove image, such as "Gỡ". */
+  removeLabel?: string;
 }
 
 // An image field of the design system (.upload of docs/design-system/admin.md; ADM-ROUT02.14, ADM-ROUT04.8): the
@@ -41,6 +49,8 @@ export function ImageUpload({
   emptyText,
   buttonId,
   frame,
+  hint,
+  removeLabel,
 }: ImageUploadProps) {
   const { t } = useTranslation();
   const text = useImageText();
@@ -52,10 +62,7 @@ export function ImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
   const { state, error } = upload;
-  const src =
-    state.kind === 'saved' || state.kind === 'uploading' || state.kind === 'uploaded'
-      ? state.src
-      : null;
+  const src = previewSrcOf(state);
   const hasImage = state.kind !== 'empty';
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -109,12 +116,12 @@ export function ImageUpload({
             </button>
             {hasImage ? (
               <button type="button" className="btn btn--flat" onClick={onRemove}>
-                {t('imageUpload.remove')}
+                {removeLabel ?? t('imageUpload.remove')}
               </button>
             ) : null}
           </div>
           <p id={hintId} className="upload__hint">
-            {text.hint}
+            {hint ?? text.hint}
           </p>
           <p className="upload__hint" role="status">
             {state.kind === 'uploading' ? t('imageUpload.uploading') : null}
