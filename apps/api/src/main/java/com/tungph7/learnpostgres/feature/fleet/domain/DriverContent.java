@@ -28,4 +28,10 @@ public record DriverContent(
     languages = List.copyOf(languages);
     translations = Collections.unmodifiableMap(new LinkedHashMap<>(translations));
   }
+
+  /** Cùng nội dung, với chữ của {@code texts}. */
+  public DriverContent withTranslations(Map<String, DriverText> texts) {
+    return new DriverContent(
+        firstName, photoId, drivingSince, homePlace, languages, consentedOn, isVisible, texts);
+  }
 }
