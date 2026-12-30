@@ -1,0 +1,239 @@
+/* The block of one vehicle type on the page of the cars (USR-FLT01.3–.8 of docs/specs/PCAR-154/design.md). Below 900px
+   the photo stands on the text; from 900px side by side, 7 parts and 5 parts, and every second block has its photo on
+   the right. A rule and the same space, 40px or 64px, part one block from the next. The jump buttons of the page lead
+   to the block, which leaves 24px above it. */
+.car {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding-block: var(--space-10);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--space-6);
+}
+
+.car:first-of-type {
+  border-top: 0;
+}
+
+/* USR-FLT01.3: the frame, with a glow at its foot; the photo stands in it, 12% from the top, 6% from the sides. */
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(80% 60% at 50% 100%, var(--blue-tint) 0 55%, transparent 56%),
+    linear-gradient(180deg, var(--surface), var(--bg-alt));
+}
+
+.photo {
+  position: absolute;
+  top: 12%;
+  left: 6%;
+  width: 88%;
+  height: 78%;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.seats {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-5);
+  margin: 0;
+}
+
+/* The numbers go by the width of the text, not of the screen: from 900px the text is narrow again. */
+.body {
+  container-type: inline-size;
+}
+
+/* USR-FLT01.4 */
+.name {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-h2-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-h2-sm);
+  letter-spacing: var(--tracking-h2-sm);
+  overflow-wrap: anywhere;
+}
+
+.model {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* USR-FLT01.5: three equal columns, whatever the admin has filled in, so the passengers alone keep the width of one. */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.spec svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--blue-text);
+}
+
+.specLabel {
+  max-width: 100%;
+  color: var(--ink-muted);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-label);
+  overflow-wrap: anywhere;
+}
+
+/* The text of a screen of 420px and less, and of the first widths of two columns. */
+@container (max-width: 24.25rem) {
+  .specs {
+    gap: var(--space-2);
+  }
+
+  .spec {
+    padding: var(--space-3);
+  }
+}
+
+/* A screen of 320px has no room for "passengers" in a third of it. */
+@container (max-width: 19.99rem) {
+  .specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* USR-FLT01.6 */
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: var(--text-label);
+  line-height: var(--leading-body-sm);
+}
+
+.amenity svg {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--blue-text);
+}
+
+/* USR-FLT01.7 and .8 */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.from {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.from p {
+  margin: 0;
+}
+
+.fromLabel {
+  color: var(--ink-muted);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-caption);
+}
+
+.usd {
+  color: var(--ink-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-label);
+}
+
+.routes {
+  position: relative;
+  border-radius: var(--radius-xs);
+  color: var(--blue-text);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-label);
+  text-underline-offset: 3px;
+}
+
+/* The touch target, over the space around the link. */
+.routes::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: var(--tap-min);
+  translate: 0 -50%;
+}
+
+.ask {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .car {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-16);
+    padding-block: var(--space-16);
+  }
+
+  .car:nth-of-type(even) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .car:nth-of-type(even) .media {
+    order: 2;
+  }
+
+  .name {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  /* On the right of the price, on a line of its own when the two have no room; on the left with no price. */
+  .ask {
+    width: auto;
+  }
+
+  .from + .ask {
+    margin-left: auto;
+  }
+}
