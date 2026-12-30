@@ -30,7 +30,8 @@ interface MobileMenuProps {
  * The menu button of the header and its mobile menu (USR-HOME01.7), under 900px only. The menu is a modal panel of
  * thick glass: the wordmark and "Close menu", the main menu (USR-HOME01.30), the six languages, the theme switch, then
  * "Chat with us" across the panel (AC3). The main menu holds the items that have a page, "Routes" (AC15 of
- * PCAR-52) and "Day trips" (AC3 of PCAR-104), and no other (AC6 of PCAR-8). The panel is in the HTML of the server, closed, like the language list.
+ * PCAR-52), "Day trips" (AC3 of PCAR-104), "Cars" and "Drivers" (AC9 of PCAR-154), and no other (AC6 of PCAR-8). The
+ * panel is in the HTML of the server, closed, like the language list.
  */
 export function MobileMenu({ brandName, hasChat = false, routeSlugs, tourSlugs }: MobileMenuProps) {
   const t = useTranslations('Header');

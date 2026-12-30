@@ -76,13 +76,13 @@ describe('<SiteHeader />', () => {
     );
   });
 
-  it('AC4 shows the text of "Chat with us" next to its icon, for the screens from 900 px', () => {
+  it('AC4 shows the text of "Chat with us" next to its icon, for the screens from 1200 px', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     expect(screen.getByRole('button', { name: 'Chat with us' })).toHaveTextContent('Chat with us');
   });
 
-  it('AC4 names "Chat with us" in the language of the page, for the icon-only button under 900 px', () => {
+  it('AC4 names "Chat with us" in the language of the page, for the icon-only button under 1200 px', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />, { locale: 'vi' });
 
     expect(screen.getByRole('button', { name: 'Chat với chúng tôi' })).toBeInTheDocument();
@@ -126,14 +126,15 @@ describe('<SiteHeader />', () => {
     }
   });
 
-  it('AC6 links only to the route list and the home pages of the six languages in the bar and in the mobile menu', () => {
+  it('AC6 links only to the pages of the main menu and the home pages of the six languages in the bar and in the mobile menu', () => {
     renderWithProviders(<SiteHeader brandName="Lantern Drivers" hasChat />);
 
     const hrefs = within(screen.getByRole('banner'))
       .getAllByRole('link', { hidden: true })
       .map((link) => link.getAttribute('href'));
-    // The bar: the wordmark, "Routes", "Day trips" and the six languages; the closed mobile menu: the same again.
-    const bar = ['/en', '/en/routes', '/en/day-trips', '/en', '/vi', '/ko', '/zh', '/ja', '/fr'];
+    // The bar: the wordmark, the four items of the main menu and the six languages; the closed mobile menu: the same.
+    const items = ['/en/routes', '/en/day-trips', '/en/cars', '/en/drivers'];
+    const bar = ['/en', ...items, '/en', '/vi', '/ko', '/zh', '/ja', '/fr'];
     expect(hrefs.sort()).toEqual([...bar, ...bar].sort());
   });
 

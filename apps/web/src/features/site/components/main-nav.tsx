@@ -19,7 +19,8 @@ interface MainNavProps {
 
 /**
  * The main menu of the web (USR-HOME01.3, USR-HOME01.30): a nav named "Main" in the language of the page, with one link
- * per item that has a page, "Routes" (AC15 of PCAR-52) then "Day trips" (AC3 of PCAR-104). The link of the section the
+ * per item that has a page: "Routes" (AC15 of PCAR-52), "Day trips" (AC3 of PCAR-104), "Cars" and "Drivers" (AC9 of
+ * PCAR-154). The link of the section the
  * visitor is in, such as the route list or the page of a route, has `aria-current="page"` and the blue-text colour. A
  * client component, for `usePathname`, so the current item stays right after a client navigation; the links are in the HTML of the server. Each link is a
  * plain link, as the wordmark and the rows of the languages: the page loads in full, which also closes the mobile menu.

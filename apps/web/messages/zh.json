@@ -388,7 +388,9 @@
     "menu": "菜单",
     "mainMenu": "主菜单",
     "routes": "线路",
-    "dayTrips": "一日游"
+    "dayTrips": "一日游",
+    "cars": "车型",
+    "drivers": "司机"
   },
   "Footer": {
     "description": "岘港、会安、顺化、广治和广平的本地司机包车服务。",

@@ -388,7 +388,9 @@
     "menu": "Menu của trang",
     "mainMenu": "Menu chính",
     "routes": "Tuyến xe",
-    "dayTrips": "Tour trong ngày"
+    "dayTrips": "Tour trong ngày",
+    "cars": "Đội xe",
+    "drivers": "Tài xế"
   },
   "Footer": {
     "description": "Xe riêng cùng tài xế địa phương ở Đà Nẵng, Hội An, Huế, Quảng Trị và Quảng Bình.",

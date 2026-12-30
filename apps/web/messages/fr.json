@@ -388,7 +388,9 @@
     "menu": "Menu du site",
     "mainMenu": "Menu principal",
     "routes": "Trajets",
-    "dayTrips": "Excursions d'une journée"
+    "dayTrips": "Excursions d'une journée",
+    "cars": "Voitures",
+    "drivers": "Chauffeurs"
   },
   "Footer": {
     "description": "Voitures privées avec chauffeurs locaux à Da Nang, Hoi An, Hué, Quang Tri et Quang Binh.",

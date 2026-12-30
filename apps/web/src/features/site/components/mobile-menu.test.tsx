@@ -6,8 +6,8 @@ import { type RouteSlugMap } from '~/lib/routes/route-slug-map';
 import { renderWithProviders, screen, within } from '~/testing/render';
 
 // The mobile menu of the web (USR-HOME01.7 of PCAR-8, AC3, AC6): "Open menu" opens a modal dialog named "Menu" with the
-// wordmark, "Close menu", the main menu with "Routes" and "Day trips" (USR-HOME01.30, AC15 of PCAR-52, AC3 of
-// PCAR-104), the six languages, the theme switch and "Chat with us"; no link of a page not made yet. The close button
+// wordmark, "Close menu", the main menu with "Routes", "Day trips", "Cars" and "Drivers" (USR-HOME01.30, AC15 of
+// PCAR-52, AC3 of PCAR-104, AC9 of PCAR-154), the six languages, the theme switch and "Chat with us"; no link of a page not made yet. The close button
 // and Escape close it and give the focus back to "Open menu"; Tab stays in it.
 //
 // jsdom has <dialog> but neither showModal() nor close(): a fake of the two, faithful to what the page needs (the open
@@ -284,14 +284,13 @@ describe('<MobileMenu />', () => {
     expect(chat).toHaveFocus();
   });
 
-  it('AC3 lets Tab move on between the controls inside the menu: "Close menu", "Routes", "Day trips", then the languages', async () => {
+  it('AC3 lets Tab move on between the controls inside the menu: "Close menu", the four items of the main menu, then the languages', async () => {
     const { user, dialog } = await openMenu();
 
-    await user.tab();
-    expect(within(dialog).getByRole('link', { name: 'Routes' })).toHaveFocus();
-
-    await user.tab();
-    expect(within(dialog).getByRole('link', { name: 'Day trips' })).toHaveFocus();
+    for (const name of ['Routes', 'Day trips', 'Cars', 'Drivers']) {
+      await user.tab();
+      expect(within(dialog).getByRole('link', { name })).toHaveFocus();
+    }
 
     await user.tab();
     expect(within(dialog).getByRole('link', { name: /English/ })).toHaveFocus();
@@ -321,14 +320,15 @@ describe('<MobileMenu />', () => {
     );
   });
 
-  it('AC6 links only to the route list, the list of day trips, and the home pages of the six languages: no page not made yet', async () => {
+  it('AC6 links only to the pages of the main menu and the home pages of the six languages: no page not made yet', async () => {
     const { dialog } = await openMenu();
 
     const hrefs = within(dialog)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
+    const items = ['/en/routes', '/en/day-trips', '/en/cars', '/en/drivers'];
     expect(hrefs.sort()).toEqual(
-      ['/en', '/en/routes', '/en/day-trips', '/en', '/vi', '/ko', '/zh', '/ja', '/fr'].sort(),
+      ['/en', ...items, '/en', '/vi', '/ko', '/zh', '/ja', '/fr'].sort(),
     );
     for (const item of ['Fleet', 'Reviews', 'Travel guide']) {
       expect(dialog).not.toHaveTextContent(item);

@@ -42,6 +42,19 @@
   margin-left: auto;
 }
 
+/* USR-HOME01.6: under 1200px "Chat with us" keeps its icon only, a round button of --control-sm. From 900px to 1199px
+   that leaves the four items of the main menu on one line in every language (AC9 of PCAR-154). */
+@media (max-width: 1199px) {
+  .chat {
+    width: var(--control-sm);
+    padding: 0;
+  }
+
+  .chatText {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) and (max-width: 1199px) {
   .header {
     gap: var(--space-4);
@@ -60,16 +73,6 @@
 
   .header :global(.ld-wordmark) {
     font-size: var(--text-wordmark-sm);
-  }
-
-  /* "Chat with us" keeps its icon only: a round button of --control-sm. */
-  .chat {
-    width: var(--control-sm);
-    padding: 0;
-  }
-
-  .chatText {
-    display: none;
   }
 
   /* The theme button [4] shows from 900px only. */

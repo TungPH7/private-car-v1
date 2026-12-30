@@ -7,7 +7,8 @@ import { renderWithProviders, screen, within } from '~/testing/render';
 // Epics PCAR-52 and PCAR-104. The main menu of the web (USR-HOME01.3 in the bar, USR-HOME01.30 in the mobile menu): a nav named
 // "Main" in the language of the page, with "Routes" linked to the route list of the language, marked as the current
 // page on the route list and on the page of each route (AC15); then "Day trips", linked to the list of day trips and
-// marked on it, on the page of each tour and on the hourly car hire (AC3 of PCAR-104). The locale-aware navigation of
+// marked on it, on the page of each tour and on the hourly car hire (AC3 of PCAR-104); then "Cars" and "Drivers",
+// linked to the pages of Epic PCAR-154 and marked on them (AC9). The locale-aware navigation of
 // next-intl needs the App Router: a faithful stub stands in for it, as in the test of the header.
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('~/i18n/navigation', () => ({
@@ -21,7 +22,7 @@ afterEach(() => {
 });
 
 describe('<MainNav />', () => {
-  it('AC3 is a nav named "Main" with "Routes", then "Day trips", linked to the two lists of the language', () => {
+  it('AC9 is a nav named "Main" with "Routes", "Day trips", "Cars", then "Drivers", linked to the pages of the language', () => {
     renderWithProviders(<MainNav variant="bar" />);
 
     const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -29,6 +30,8 @@ describe('<MainNav />', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Routes', '/en/routes'],
       ['Day trips', '/en/day-trips'],
+      ['Cars', '/en/cars'],
+      ['Drivers', '/en/drivers'],
     ]);
   });
 
@@ -86,6 +89,39 @@ describe('<MainNav />', () => {
     renderWithProviders(<MainNav variant="bar" />, { locale });
 
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/${locale}/day-trips`);
+  });
+
+  it.each<[Locale, string, string]>([
+    ['en', 'Cars', 'Drivers'],
+    ['vi', 'Đội xe', 'Tài xế'],
+    ['ko', '차량', '기사'],
+    ['zh', '车型', '司机'],
+    ['ja', '車両', 'ドライバー'],
+    ['fr', 'Voitures', 'Chauffeurs'],
+  ])(
+    'AC9 in %s, writes "Cars" and "Drivers" with the words of the SEO section of the SPEC',
+    (locale, cars, drivers) => {
+      renderWithProviders(<MainNav variant="menu" />, { locale });
+
+      expect(screen.getByRole('link', { name: cars })).toHaveAttribute('href', `/${locale}/cars`);
+      expect(screen.getByRole('link', { name: drivers })).toHaveAttribute(
+        'href',
+        `/${locale}/drivers`,
+      );
+    },
+  );
+
+  it.each([
+    ['/cars', 'Cars'],
+    ['/drivers', 'Drivers'],
+  ])('AC9 on %s, marks "%s" only as the current page', (pathname, name) => {
+    navigation.pathname = pathname;
+    renderWithProviders(<MainNav variant="bar" />);
+
+    const current = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent)).toEqual([name]);
   });
 
   it.each(['/day-trips', '/day-trips/hue-city-tour-3-sites', '/hourly-car-hire'])(

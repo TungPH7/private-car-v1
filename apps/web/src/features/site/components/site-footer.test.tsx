@@ -15,7 +15,8 @@ import { fireEvent, renderWithProviders, screen, within } from '~/testing/render
 // page with the text of the SEO section of the SPEC, and no column at all when there is none (AC14, AC15). Epic PCAR-104
 // adds the column "Popular day trips" (USR-HOME01.31) in the same way, with the name of each tour (AC2, AC3). Epic
 // PCAR-152 adds the column "Help" (USR-HOME01.18) and the legal links of the last row (USR-HOME01.21), only to pages
-// that exist (AC4).
+// that exist (AC4). Epic PCAR-154 adds the cars and the drivers right after "About us", with the words of the main menu
+// (AC9).
 
 // AC36: the contact links send generate_lead through lead.ts, whose own test reads the data layer.
 vi.mock('~/lib/analytics/lead', () => ({ trackLead: vi.fn() }));
@@ -352,41 +353,65 @@ describe('<SiteFooter />', () => {
     [
       'en',
       'Help',
-      ['About us', 'How booking works', 'FAQ', 'Cancellation policy', 'Contact'],
+      ['About us', 'Cars', 'Drivers', 'How booking works', 'FAQ', 'Cancellation policy', 'Contact'],
       ['Privacy policy', 'Terms'],
     ],
     [
       'vi',
       'Trợ giúp',
-      ['Giới thiệu', 'Cách đặt xe', 'Câu hỏi thường gặp', 'Chính sách hủy', 'Liên hệ'],
+      [
+        'Giới thiệu',
+        'Đội xe',
+        'Tài xế',
+        'Cách đặt xe',
+        'Câu hỏi thường gặp',
+        'Chính sách hủy',
+        'Liên hệ',
+      ],
       ['Chính sách quyền riêng tư', 'Điều khoản'],
     ],
     [
       'ko',
       '도움말',
-      ['회사 소개', '예약 방법', '자주 묻는 질문', '취소 정책', '문의하기'],
+      ['회사 소개', '차량', '기사', '예약 방법', '자주 묻는 질문', '취소 정책', '문의하기'],
       ['개인정보 처리방침', '이용약관'],
     ],
     [
       'zh',
       '帮助',
-      ['关于我们', '预订流程', '常见问题', '取消政策', '联系我们'],
+      ['关于我们', '车型', '司机', '预订流程', '常见问题', '取消政策', '联系我们'],
       ['隐私政策', '服务条款'],
     ],
     [
       'ja',
       'ヘルプ',
-      ['私たちについて', '予約の流れ', 'よくある質問', 'キャンセルポリシー', 'お問い合わせ'],
+      [
+        '私たちについて',
+        '車両',
+        'ドライバー',
+        '予約の流れ',
+        'よくある質問',
+        'キャンセルポリシー',
+        'お問い合わせ',
+      ],
       ['プライバシーポリシー', '利用規約'],
     ],
     [
       'fr',
       'Aide',
-      ['À propos', 'Comment réserver', 'FAQ', 'Politique d’annulation', 'Nous contacter'],
+      [
+        'À propos',
+        'Voitures',
+        'Chauffeurs',
+        'Comment réserver',
+        'FAQ',
+        'Politique d’annulation',
+        'Nous contacter',
+      ],
       ['Politique de confidentialité', 'Conditions de service'],
     ],
   ])(
-    'AC4 in %s, has the column "%s" with the pages that exist, and the legal links in the last row',
+    'AC4 AC9 in %s, has the column "%s" with the pages that exist, and the legal links in the last row',
     (locale, help, pages, legal) => {
       renderWithProviders(
         <SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />,
@@ -401,10 +426,12 @@ describe('<SiteFooter />', () => {
       expect(within(column).getByText(help)).toHaveAttribute('aria-hidden', 'true');
       expect(rowsOf(within(column).getAllByRole('link'))).toEqual([
         [pages[0], `/${locale}/about`],
-        [pages[1], `/${locale}/how-booking-works`],
-        [pages[2], `/${locale}/faq`],
-        [pages[3], `/${locale}/cancellation-policy`],
-        [pages[4], `/${locale}/contact`],
+        [pages[1], `/${locale}/cars`],
+        [pages[2], `/${locale}/drivers`],
+        [pages[3], `/${locale}/how-booking-works`],
+        [pages[4], `/${locale}/faq`],
+        [pages[5], `/${locale}/cancellation-policy`],
+        [pages[6], `/${locale}/contact`],
       ]);
       const lastRow = screen.getByText('© 2027 Lantern Drivers').parentElement as HTMLElement;
       expect(rowsOf(within(lastRow).getAllByRole('link'))).toEqual([
@@ -432,6 +459,17 @@ describe('<SiteFooter />', () => {
         .getByRole('group', { name: 'Theme' })
         .compareDocumentPosition(screen.getByRole('link', { name: 'Terms' })),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('AC9 marks the link of the page of the cars in view, and no other', () => {
+    usePathname.mockReturnValue('/cars');
+    renderWithProviders(<SiteFooter brandName="Lantern Drivers" contactLinks={[]} year={2027} />);
+    usePathname.mockReturnValue('/');
+
+    const current = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent)).toEqual(['Cars']);
   });
 
   it('AC4 marks the link of the page in view, and no other', () => {

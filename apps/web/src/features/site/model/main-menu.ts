@@ -1,13 +1,15 @@
+import { CARS_HREF, DRIVERS_HREF } from '~/lib/fleet/fleet-href';
 import { DAY_TRIPS_HREF, HOURLY_CAR_HIRE_HREF } from '~/lib/tours/tour-href';
 
 /**
  * The main menu of the web (USR-HOME01.3 in the bar from 900px, USR-HOME01.30 in the mobile menu). It shows an item
  * only once its page exists (AC6 of PCAR-8): "Routes", linked to the route list (AC15 of PCAR-52), then "Day trips",
- * linked to the list of day trips (AC3 of PCAR-104). Fleet, Reviews and Travel guide come with their own Epics.
+ * linked to the list of day trips (AC3 of PCAR-104), then "Cars" and "Drivers" (AC9 of PCAR-154). Reviews and Travel
+ * guide come with their own Epics.
  */
 export interface MainMenuItem {
   /** The key of its text in the `Header` messages. */
-  readonly key: 'routes' | 'dayTrips';
+  readonly key: 'routes' | 'dayTrips' | 'cars' | 'drivers';
   /** The path of its page, without the language prefix. */
   readonly pathname: string;
   /** The paths of other pages that belong to the item, without the language prefix. */
@@ -17,6 +19,8 @@ export interface MainMenuItem {
 export const MAIN_MENU_ITEMS: readonly MainMenuItem[] = [
   { key: 'routes', pathname: '/routes' },
   { key: 'dayTrips', pathname: DAY_TRIPS_HREF, relatedPathnames: [HOURLY_CAR_HIRE_HREF] },
+  { key: 'cars', pathname: CARS_HREF },
+  { key: 'drivers', pathname: DRIVERS_HREF },
 ];
 
 /**
