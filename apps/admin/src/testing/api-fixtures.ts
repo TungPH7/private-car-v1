@@ -755,6 +755,84 @@ export function savedFaqItem(id: string, { version = 0, ...input }: { version?: 
   return { id, ...input, version: version + 1 };
 }
 
+/** `GET /v1/users/me` of an ADMIN who manages the cars and the drivers: fleet:manage, as V28 of the api grants it. */
+export const FLEET_ADMIN_PROFILE = {
+  ...ADMIN_PROFILE,
+  role: {
+    name: 'ADMIN',
+    permissions: [
+      ...ADMIN_PROFILE.role.permissions,
+      {
+        name: 'fleet:manage',
+        module: 'fleet',
+        method: 'PUT',
+        path: '/api/v1/admin/drivers/{driverId}',
+      },
+    ],
+  },
+};
+
+/** A car the owner has saved (API Contract "Loại xe của admin" of the plan of PCAR-154), with a model in 3 languages. */
+export const SEAT_4 = {
+  code: 'seat-4',
+  seats: 4,
+  passengers: 3,
+  image: {
+    id: '01970000-0000-7000-8000-000000001201',
+    key: '5eed0000000000000000000000000021',
+    width: 1280,
+    height: 720,
+  },
+  models: {
+    en: 'Toyota Vios or similar',
+    vi: 'Toyota Vios hoặc tương đương',
+    ko: null,
+    zh: null,
+    ja: null,
+    fr: 'Toyota Vios ou similaire',
+  },
+  largeSuitcases: 2,
+  smallBags: 1,
+  amenities: ['air-conditioning', 'wifi'],
+  version: 3,
+  savedAt: '2026-12-26T02:15:00Z',
+};
+
+/** A car nobody has saved yet, as both are on Production at first (AC3). */
+export const SEAT_7 = {
+  code: 'seat-7',
+  seats: 7,
+  passengers: 6,
+  image: null,
+  models: { en: null, vi: null, ko: null, zh: null, ja: null, fr: null },
+  largeSuitcases: null,
+  smallBags: null,
+  amenities: [],
+  version: 0,
+  savedAt: null,
+};
+
+/** `GET /api/v1/admin/vehicle-types`. */
+export const ADMIN_VEHICLE_TYPES = { vehicleTypes: [SEAT_4, SEAT_7] };
+
+/** `PUT /api/v1/admin/vehicle-types/{code}` on success: what was sent, and the next version. */
+export function savedVehicleType(
+  code: string,
+  { imageId, version, ...content }: { imageId: string | null; version: number },
+  savedAt = '2026-12-30T03:42:00Z',
+) {
+  const { seats, passengers } = code === SEAT_7.code ? SEAT_7 : SEAT_4;
+  return {
+    code,
+    seats,
+    passengers,
+    image: imageId === null ? null : { ...SEAT_4.image, id: imageId },
+    ...content,
+    version: version + 1,
+    savedAt,
+  };
+}
+
 /** `GET /v1/users/me` of an ADMIN who manages the brand: site-settings:manage, as V25 of the api grants it. */
 export const BRAND_ADMIN_PROFILE = {
   ...ADMIN_PROFILE,

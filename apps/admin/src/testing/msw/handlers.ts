@@ -7,6 +7,7 @@ import {
   ADMIN_PROFILE,
   ADMIN_ROUTES,
   ADMIN_TOURS,
+  ADMIN_VEHICLE_TYPES,
   AIRPORT_ROUTE,
   AIRPORT_ROUTE_ID,
   CITY_TOUR,
@@ -32,6 +33,9 @@ import {
   savedInfoPage,
   savedPlace,
   savedRoute,
+  savedVehicleType,
+  SEAT_4,
+  SEAT_7,
   SITE_SETTINGS,
   UPLOADED_IMAGE,
 } from '@/testing/api-fixtures';
@@ -114,6 +118,13 @@ export const handlers = [
   }),
   http.delete('*/v1/admin/faq-items/:itemId', () => new HttpResponse(null, { status: 204 })),
   http.put('*/v1/admin/faq-list', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/v1/admin/vehicle-types', () => HttpResponse.json(ADMIN_VEHICLE_TYPES)),
+  http.get('*/v1/admin/vehicle-types/seat-4', () => HttpResponse.json(SEAT_4)),
+  http.get('*/v1/admin/vehicle-types/seat-7', () => HttpResponse.json(SEAT_7)),
+  http.put('*/v1/admin/vehicle-types/:code', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedVehicleType>[1];
+    return HttpResponse.json(savedVehicleType(String(params['code']), body));
+  }),
   http.get('*/v1/admin/brand', () => HttpResponse.json(BRAND)),
   http.put('*/v1/admin/brand', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedBrand>[0];

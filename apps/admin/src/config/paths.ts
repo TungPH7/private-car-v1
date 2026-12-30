@@ -52,6 +52,16 @@ export const paths = {
     path: '/hourly-car-hire',
     getHref: () => '/hourly-car-hire',
   },
+  /** The Fleet page (ADM-FLT01): the two vehicle types of the web, on the first of its tabs. */
+  fleet: {
+    path: '/fleet',
+    getHref: () => '/fleet',
+  },
+  /** The form of one vehicle type (ADM-FLT02), by its code. */
+  fleetCar: {
+    path: '/fleet/cars/:vehicleType',
+    getHref: (code: string) => `/fleet/cars/${encodeURIComponent(code)}`,
+  },
   /** The Information pages page (ADM-INFO01): the five pages of the web the owner writes. */
   infoPages: {
     path: '/pages',
