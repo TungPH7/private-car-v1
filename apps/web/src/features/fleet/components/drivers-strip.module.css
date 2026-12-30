@@ -1,0 +1,60 @@
+/* The band "Meet the drivers" (USR-FLT01.9 of docs/specs/PCAR-154/design.md): the text above the photos and the link,
+   beside them from 900px. */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--bg-alt);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+}
+
+.text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.faces {
+  display: flex;
+}
+
+/* 64px with its ring, which has the colour of the band. */
+.face {
+  box-sizing: border-box;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: 3px solid var(--bg-alt);
+  border-radius: 50%;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.faces > * + * > .face {
+  margin-left: -0.875rem;
+}
+
+@media (min-width: 900px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-8) var(--space-10);
+  }
+}

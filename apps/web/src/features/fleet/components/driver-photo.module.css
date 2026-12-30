@@ -1,0 +1,4 @@
+/* The image alone takes part in the layout around it. */
+.picture {
+  display: contents;
+}
