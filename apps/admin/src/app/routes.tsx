@@ -159,6 +159,25 @@ export const routes: RouteObject[] = [
                           return { Component: VehicleTypeEditRoute };
                         },
                       },
+                      {
+                        path: paths.fleetDrivers.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { DriverListRoute } =
+                            await import('@/app/routes/fleet/driver-list-route');
+                          return { Component: DriverListRoute };
+                        },
+                      },
+                      {
+                        // /fleet/drivers/new is the form of a new driver.
+                        path: paths.fleetDriver.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { DriverEditRoute } =
+                            await import('@/app/routes/fleet/driver-edit-route');
+                          return { Component: DriverEditRoute };
+                        },
+                      },
                     ],
                   },
                   {

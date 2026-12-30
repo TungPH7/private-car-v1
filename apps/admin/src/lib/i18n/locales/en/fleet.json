@@ -5,7 +5,10 @@
     "label": "Fleet",
     "cars": "Cars",
     "carsCount_one": "{{count}} car type",
-    "carsCount_other": "{{count}} car types"
+    "carsCount_other": "{{count}} car types",
+    "drivers": "Drivers",
+    "driversCount_one": "{{count}} driver",
+    "driversCount_other": "{{count}} drivers"
   },
   "list": {
     "title_one": "{{count}} car type",
@@ -100,5 +103,104 @@
     "failed": "Not saved. Check your connection, then press Save again.",
     "forbidden": "This account has no right to edit the fleet.",
     "conflict": "This content was changed somewhere else. Reload the page, then make your changes again."
+  },
+  "driverList": {
+    "add": "Add a driver",
+    "title_one": "{{count}} driver",
+    "title_other": "{{count}} drivers",
+    "description": "The web shows the drivers that are on, in this order.",
+    "loading": "Loading the drivers",
+    "columns": {
+      "driver": "Driver",
+      "speaks": "Speaks",
+      "drivingSince": "Driving since",
+      "introductions": "Introduction by language",
+      "edit": "Edit"
+    },
+    "speaks": "Speaks: {{languages}}",
+    "noLanguages": "No spoken language yet",
+    "drivingSince": "Driving since {{year}}",
+    "noDrivingSince": "No first year of driving yet",
+    "complete": "Has a highlight and an introduction: {{complete}}",
+    "missing": "not complete: {{missing}}",
+    "missingToShow": "Still missing: {{parts}}",
+    "missingParts": {
+      "consent": "consent",
+      "photo": "photo",
+      "drivingSince": "first year of driving",
+      "homePlace": "home place",
+      "languages": "spoken languages",
+      "highlight": "English highlight",
+      "introduction": "English introduction"
+    },
+    "edit": "Edit",
+    "editDriver": "Edit {{name}}",
+    "empty": "No drivers yet."
+  },
+  "driverForm": {
+    "back": "Drivers",
+    "newTitle": "Add a driver",
+    "loading": "Loading the driver",
+    "shown": "Shown on the Drivers page of the web.",
+    "hidden": "Hidden from the web.",
+    "details": "Photo and details",
+    "photo": "Portrait",
+    "photoDescription": "An upright photo with the face in the middle. A real photo, facing the camera, on a light background.",
+    "noPhoto": "No photo yet",
+    "removePhoto": "Remove photo",
+    "firstName": "First name on the web",
+    "firstNameHint": "The first name alone, such as \"Minh\". No private phone number.",
+    "drivingSince": "Driving since",
+    "drivingSinceHint": "The web works out the number of years.",
+    "homePlace": "Lives in",
+    "chooseHomePlace": "Choose a place",
+    "homePlaces": {
+      "da-nang": "Da Nang",
+      "hoi-an": "Hoi An",
+      "hue": "Hue",
+      "quang-tri": "Quang Tri",
+      "quang-binh": "Quang Binh"
+    },
+    "languages": "Speaks",
+    "consent": "The driver agrees to show their photo, first name, spoken languages, years of driving, home place and introduction on the web. Required before \"Show on web\" can be on.",
+    "consentName": "Consent",
+    "consentedOn": "Agreed on {{day}}.",
+    "introduction": "Introduction",
+    "introductionDescription": "A highlight and a few sentences, one version per language.",
+    "introductionByLanguage": "Introduction by language",
+    "tabStatus": {
+      "complete": "Both fields filled in",
+      "incomplete": "Not complete"
+    },
+    "parts": {
+      "highlight": "Highlight",
+      "introduction": "About the driver"
+    },
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Too long",
+    "counterOver": "{{field}} is over {{max, number}} characters.",
+    "visible": "Show on web",
+    "on": "Shown",
+    "off": "Hidden",
+    "visibleNote": "When a driver leaves, turn this off and save rather than delete: the web hides them, and the data stays for later.",
+    "hiddenWithoutConsent": "Switched to hidden, as the driver no longer agrees."
+  },
+  "driverErrors": {
+    "photoRequired": "Add a photo before showing the driver on the web.",
+    "firstNameRequired": "Fill in the first name.",
+    "firstNameTooLong": "The first name can have {{max, number}} characters at most.",
+    "firstNameDigit": "The first name cannot have a digit.",
+    "yearRequired": "Fill in the first year of driving.",
+    "yearOutOfRange": "Fill in a year from {{min}} to {{max}}.",
+    "homePlaceRequired": "Choose where the driver lives.",
+    "languagesRequired": "Choose at least one language.",
+    "consentRequired": "The driver has to agree before being shown on the web.",
+    "highlightRequired": "Fill in the English highlight.",
+    "highlightTooLong": "The highlight can have {{max, number}} characters at most.",
+    "introductionRequired": "Fill in the English introduction.",
+    "introductionTooLong": "The introduction can have {{max, number}} characters at most.",
+    "phoneNumber": "Leave the phone number out.",
+    "image": "Choose another photo, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page and try again."
   }
 }

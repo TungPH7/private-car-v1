@@ -471,10 +471,12 @@ describe('routes of the admin', () => {
     });
   });
 
-  describe('the Fleet pages (ADM-FLT01, ADM-FLT02)', () => {
+  describe('the Fleet pages (ADM-FLT01 to ADM-FLT04)', () => {
     it.each([
       ['/fleet', 'Fleet'],
       ['/fleet/cars/seat-4', '4-seat car'],
+      ['/fleet/drivers', 'Fleet'],
+      ['/fleet/drivers/new', 'Add a driver'],
     ])(
       'AC12 opens %s from the Content group, for an account that manages the fleet',
       async (path, title) => {
@@ -495,7 +497,7 @@ describe('routes of the admin', () => {
       },
     );
 
-    it.each(['/fleet', '/fleet/cars/seat-4'])(
+    it.each(['/fleet', '/fleet/cars/seat-4', '/fleet/drivers', '/fleet/drivers/new'])(
       'AC20 sends an account that does not manage it from %s to the No access page',
       async (path) => {
         signedIn();

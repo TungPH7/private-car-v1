@@ -5,7 +5,10 @@
     "label": "Đội xe",
     "cars": "Loại xe",
     "carsCount_one": "{{count}} loại xe",
-    "carsCount_other": "{{count}} loại xe"
+    "carsCount_other": "{{count}} loại xe",
+    "drivers": "Tài xế",
+    "driversCount_one": "{{count}} tài xế",
+    "driversCount_other": "{{count}} tài xế"
   },
   "list": {
     "title_one": "{{count}} loại xe",
@@ -100,5 +103,104 @@
     "failed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
     "forbidden": "Tài khoản này không có quyền sửa đội xe.",
     "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+  },
+  "driverList": {
+    "add": "Thêm tài xế",
+    "title_one": "{{count}} tài xế",
+    "title_other": "{{count}} tài xế",
+    "description": "Web hiện tài xế đang bật, theo thứ tự này.",
+    "loading": "Đang tải danh sách tài xế",
+    "columns": {
+      "driver": "Tài xế",
+      "speaks": "Nói được",
+      "drivingSince": "Lái từ năm",
+      "introductions": "Giới thiệu theo ngôn ngữ",
+      "edit": "Sửa"
+    },
+    "speaks": "Nói được: {{languages}}",
+    "noLanguages": "Chưa có ngôn ngữ nói được",
+    "drivingSince": "Lái từ {{year}}",
+    "noDrivingSince": "Chưa có năm bắt đầu lái",
+    "complete": "Có đủ câu nổi bật và lời giới thiệu: {{complete}}",
+    "missing": "chưa đủ: {{missing}}",
+    "missingToShow": "Còn thiếu: {{parts}}",
+    "missingParts": {
+      "consent": "đồng ý",
+      "photo": "ảnh",
+      "drivingSince": "năm bắt đầu lái",
+      "homePlace": "nơi sống",
+      "languages": "ngôn ngữ nói được",
+      "highlight": "câu nổi bật tiếng Anh",
+      "introduction": "lời giới thiệu tiếng Anh"
+    },
+    "edit": "Sửa",
+    "editDriver": "Sửa {{name}}",
+    "empty": "Chưa có tài xế nào."
+  },
+  "driverForm": {
+    "back": "Tài xế",
+    "newTitle": "Thêm tài xế",
+    "loading": "Đang tải tài xế",
+    "shown": "Hiện ở trang Tài xế của web.",
+    "hidden": "Đang ẩn trên web.",
+    "details": "Ảnh và thông tin",
+    "photo": "Ảnh chân dung",
+    "photoDescription": "Ảnh đứng, mặt ở giữa. Ảnh thật, nhìn thẳng, nền sáng.",
+    "noPhoto": "Chưa có ảnh",
+    "removePhoto": "Gỡ ảnh",
+    "firstName": "Tên gọi hiện trên web",
+    "firstNameHint": "Chỉ tên gọi, như \"Minh\". Không ghi số điện thoại riêng.",
+    "drivingSince": "Lái xe từ năm",
+    "drivingSinceHint": "Web tự tính số năm.",
+    "homePlace": "Sống ở",
+    "chooseHomePlace": "Chọn nơi sống",
+    "homePlaces": {
+      "da-nang": "Đà Nẵng",
+      "hoi-an": "Hội An",
+      "hue": "Huế",
+      "quang-tri": "Quảng Trị",
+      "quang-binh": "Quảng Bình"
+    },
+    "languages": "Nói được",
+    "consent": "Tài xế đồng ý hiện ảnh, tên gọi, ngôn ngữ nói được, số năm lái, nơi sống và lời giới thiệu trên web. Bắt buộc trước khi bật \"Hiện trên web\".",
+    "consentName": "Ô đồng ý",
+    "consentedOn": "Đã đồng ý ngày {{day}}.",
+    "introduction": "Lời giới thiệu",
+    "introductionDescription": "Một câu nổi bật và vài câu giới thiệu, mỗi ngôn ngữ một bản.",
+    "introductionByLanguage": "Lời giới thiệu theo ngôn ngữ",
+    "tabStatus": {
+      "complete": "Có đủ hai ô",
+      "incomplete": "Chưa đủ hai ô"
+    },
+    "parts": {
+      "highlight": "Câu nổi bật",
+      "introduction": "Giới thiệu"
+    },
+    "counter": "{{count, number}} / {{max, number}}",
+    "tooLong": "Quá dài",
+    "counterOver": "{{field}} dài quá {{max, number}} ký tự.",
+    "visible": "Hiện trên web",
+    "on": "Đang hiện",
+    "off": "Đang ẩn",
+    "visibleNote": "Tài xế nghỉ thì tắt rồi bấm Lưu, không xóa: web ẩn người đó, dữ liệu còn để bật lại.",
+    "hiddenWithoutConsent": "Đã chuyển sang ẩn vì tài xế không còn đồng ý."
+  },
+  "driverErrors": {
+    "photoRequired": "Thêm ảnh trước khi hiện trên web.",
+    "firstNameRequired": "Điền tên gọi.",
+    "firstNameTooLong": "Tên gọi tối đa {{max, number}} ký tự.",
+    "firstNameDigit": "Tên gọi không được có chữ số.",
+    "yearRequired": "Điền năm bắt đầu lái.",
+    "yearOutOfRange": "Điền năm từ {{min}} đến {{max}}.",
+    "homePlaceRequired": "Chọn nơi sống.",
+    "languagesRequired": "Chọn ít nhất một ngôn ngữ.",
+    "consentRequired": "Cần tài xế đồng ý trước khi hiện trên web.",
+    "highlightRequired": "Điền câu nổi bật tiếng Anh.",
+    "highlightTooLong": "Câu nổi bật tối đa {{max, number}} ký tự.",
+    "introductionRequired": "Điền lời giới thiệu tiếng Anh.",
+    "introductionTooLong": "Lời giới thiệu tối đa {{max, number}} ký tự.",
+    "phoneNumber": "Không ghi số điện thoại.",
+    "image": "Chọn ảnh khác, hay gỡ ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
   }
 }

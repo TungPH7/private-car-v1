@@ -62,6 +62,17 @@ export const paths = {
     path: '/fleet/cars/:vehicleType',
     getHref: (code: string) => `/fleet/cars/${encodeURIComponent(code)}`,
   },
+  /** The drivers of the web (ADM-FLT03), the second tab of the Fleet page. */
+  fleetDrivers: {
+    path: '/fleet/drivers',
+    getHref: () => '/fleet/drivers',
+  },
+  /** The form of one driver (ADM-FLT04); `new` as the id is the empty form of a new driver. */
+  fleetDriver: {
+    path: '/fleet/drivers/:driverId',
+    newId: 'new',
+    getHref: (driverId: string) => `/fleet/drivers/${encodeURIComponent(driverId)}`,
+  },
   /** The Information pages page (ADM-INFO01): the five pages of the web the owner writes. */
   infoPages: {
     path: '/pages',

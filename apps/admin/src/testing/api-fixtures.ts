@@ -1000,6 +1000,9 @@ export const DEMO_DUNG = {
 /** `GET /api/v1/admin/drivers`: in the order of the web, hidden ones included. */
 export const ADMIN_DRIVERS = { drivers: [DEMO_AN, DEMO_CHI, DEMO_DUNG] };
 
+/** The id the api gives a new driver. */
+export const NEW_DRIVER_ID = '01970000-0000-7000-8000-000000001399';
+
 /** The day the api writes for a consent it did not have. */
 export const CONSENT_DAY = '2026-12-30';
 

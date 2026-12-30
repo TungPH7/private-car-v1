@@ -33,7 +33,7 @@ export function VehicleTypeList() {
 
   return (
     <>
-      <FleetTabs carCount={vehicleTypes?.length} />
+      <FleetTabs />
       <section className="card" aria-labelledby={titleId}>
         <div className="card__head">
           <div>

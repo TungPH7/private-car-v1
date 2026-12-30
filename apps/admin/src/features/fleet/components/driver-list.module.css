@@ -1,0 +1,189 @@
+/* The list of the drivers (ADM-FLT03.3). The card, the photo with the name, the language codes, the buttons, the alert
+   and the skeleton are those of components.css; this module lays a row out at each width. Colours and sizes come from
+   tokens.css. */
+
+/* Every row, the head one included, is a grid of its own: every column but the driver has a fixed width, for the columns
+   of all rows to line up. */
+.table,
+.table :is(thead, tbody, th, td) {
+  display: block;
+}
+
+.table {
+  text-align: left;
+}
+
+.table tr {
+  display: grid;
+  grid-template-areas: 'driver speaks since introductions edit';
+  grid-template-columns: minmax(0, 1fr) 168px 88px 232px 88px;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 0;
+}
+
+/* What is still missing is a line of its own under the name, across the row: it can name seven things. */
+.table tr:has(.missing) {
+  grid-template-areas:
+    'driver speaks since introductions edit'
+    'missing missing missing missing missing';
+}
+
+.table :is(th, td) {
+  min-width: 0;
+  padding: 0;
+}
+
+.table thead tr {
+  padding-block: 8px;
+}
+
+.table thead th {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.driver {
+  grid-area: driver;
+}
+
+.missing {
+  grid-area: missing;
+}
+
+.speaks {
+  grid-area: speaks;
+}
+
+.drivingSince {
+  grid-area: since;
+}
+
+.introductions {
+  grid-area: introductions;
+}
+
+.edit {
+  grid-area: edit;
+}
+
+.table .edit {
+  text-align: right;
+}
+
+.table tbody .drivingSince {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Under the name: past the photo of 44px and its gap. */
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 56px;
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.warningIcon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+
+.inline {
+  display: none;
+}
+
+.empty,
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* From 761 to 1279px the languages of the texts go to a line under the name, as in the list of the cars. Their codes
+   name themselves, so the head of that column goes. */
+@media (max-width: 1279px) {
+  .table tr {
+    grid-template-areas:
+      'driver speaks since edit'
+      'introductions introductions introductions introductions';
+    grid-template-columns: minmax(0, 1fr) 168px 88px 88px;
+  }
+
+  .table tr:has(.missing) {
+    grid-template-areas:
+      'driver speaks since edit'
+      'missing missing missing missing'
+      'introductions introductions introductions introductions';
+  }
+
+  .table thead tr {
+    grid-template-areas: 'driver speaks since edit';
+  }
+
+  .table thead .introductions {
+    display: none;
+  }
+
+  .table .introductions {
+    padding-left: 56px;
+  }
+}
+
+/* Below 761px each driver is a stacked block: photo, name and Edit; what is missing; the spoken languages and the first
+   year; the languages of the texts. The heads of the columns go, as there is no column left. */
+@media (max-width: 760px) {
+  .table thead,
+  .table .cell {
+    display: none;
+  }
+
+  .table tr {
+    grid-template-areas:
+      'driver driver edit'
+      'speaks since since'
+      'introductions introductions introductions';
+    grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) auto;
+    row-gap: 10px;
+    padding: 14px 0;
+  }
+
+  .table tr:has(.missing) {
+    grid-template-areas:
+      'driver driver edit'
+      'missing missing missing'
+      'speaks since since'
+      'introductions introductions introductions';
+  }
+
+  .warning,
+  .table .introductions {
+    padding-left: 0;
+  }
+
+  .table .inline {
+    display: inline;
+    color: var(--ink-2);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    /* A space is as wide as a digit in tabular figures, too wide between words. */
+    font-variant-numeric: normal;
+  }
+
+  .edit > :global(.btn) {
+    height: 44px;
+  }
+}
