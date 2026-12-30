@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { type APIRequestContext, expect } from '@playwright/test';
+
+import { htmlOf } from './html';
+
 // The links of the contact channels as the plan of Epic PCAR-152 gives them ("Link của từng app"), for the specs that
 // read the configuration of the api. The examples are the contract the tests of the web, the admin and the api share.
 
@@ -91,4 +95,20 @@ export function linkExample(name: string): LinkExample {
   const example = EXAMPLES.links.find((link) => link.name === name);
   if (!example) throw new Error(`no example "${name}" in e2e/contract/contact-examples.json`);
   return example;
+}
+
+/** The WhatsApp number of the seed of the api (R__seed_dev_contact_channels.sql). */
+export const WHATSAPP_NUMBER = '15555550100';
+
+/**
+ * Waits until the web shows the channels of the seed: it may ask before the api is up, and then shows its defaults, with
+ * no channel, for 60 seconds at most (NFR6 of PCAR-8).
+ */
+export async function waitForChannels({ request }: { request: APIRequestContext }): Promise<void> {
+  await expect
+    .poll(async () => (await htmlOf(request, '/en/contact')).html, {
+      timeout: 90_000,
+      intervals: [1_000, 5_000],
+    })
+    .toContain(`https://wa.me/${WHATSAPP_NUMBER}`);
 }

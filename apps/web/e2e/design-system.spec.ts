@@ -21,7 +21,7 @@ test.describe('design system of the web', () => {
     expect(loaded.some((family) => /Zalando/.test(family))).toBe(true);
   });
 
-  test('falls back to Arial sized to the metrics of Zalando Sans until the font arrives', async ({
+  test('falls back to Arial sized to the metrics of Zalando Sans when the font is not there yet', async ({
     page,
   }) => {
     await page.goto('/en');

@@ -4,6 +4,8 @@ import { dirname } from 'node:path';
 import { type APIRequestContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
+import { clickChat, openHydrated, stubChats } from './support/chats';
+import { linkExample, waitForChannels } from './support/contact';
 import { test } from './support/fixtures';
 import {
   graphOf,
@@ -36,6 +38,7 @@ import {
 // - AC8: the groups of the FAQ, its first question open, its chips, its channels, and its questions with no JavaScript.
 // - AC9: a question that is off, or only in English, is not on /fr; with no question in French, /fr shows the English
 //   ones with noindex.
+// - AC14: the message of the page in WhatsApp, Messenger and LINE of the channels at the end of the three pages.
 // - AC27: axe in the light, the dark and the Christmas theme; at 390 px in the six languages, no sideways scroll, no cut
 //   text and touch targets of 44 px.
 // - AC28: the title, meta description, canonical, hreflang, Open Graph, JSON-LD and sitemap of the SEO section.
@@ -322,6 +325,61 @@ test.describe('the FAQ with no JavaScript', () => {
     await expect(answerOf(2)).toBeVisible();
     await page.keyboard.press('Space');
     await expect(answerOf(2)).toBeHidden();
+  });
+});
+
+test.describe('the channels of the pages on the seed @local', () => {
+  test.beforeEach(waitForChannels);
+  // The dev server compiles each page on its first request.
+  test.describe.configure({ timeout: 180_000 });
+
+  /** The channels of the call to action of About us and How booking works, or of "Still have a question?" of the FAQ. */
+  const channelsOf = (page: Page) => page.getByRole('main').locator('.ld-chat');
+
+  for (const locale of LOCALES) {
+    test(`AC14 WhatsApp, Messenger and LINE of the three pages of /${locale} carry the message of the language with the brand`, async ({
+      page,
+    }) => {
+      const { href, message } = linkExample(`WhatsApp with the message in ${locale}`);
+      const text = encodeURIComponent(message ?? '');
+
+      for (const name of PAGES) {
+        await page.goto(`/${locale}/${name}`);
+        const linkOf = (app: string) =>
+          channelsOf(page).getByRole('link', { name: app, exact: true });
+
+        await expect(linkOf('WhatsApp'), name).toHaveAttribute('href', href);
+        await expect(linkOf('Messenger'), name).toHaveAttribute(
+          'href',
+          `https://m.me/lanterndrivers.test?text=${text}`,
+        );
+        await expect(linkOf('LINE'), name).toHaveAttribute(
+          'href',
+          `https://line.me/R/oaMessage/%40lanterndrivers.test/?${text}`,
+        );
+      }
+    });
+  }
+
+  test('AC14 on a computer, WhatsApp and Messenger of the three pages of /ko open with the Korean message, and LINE opens the page of the account', async ({
+    page,
+  }) => {
+    await stubChats(page.context());
+    const whatsApp = linkExample('WhatsApp with the message in ko');
+    const messenger = linkExample('Messenger with the message in ko');
+    const line = linkExample(
+      'LINE with the message in ko, and its page with a QR code for a computer',
+    );
+
+    for (const name of PAGES) {
+      await openHydrated(page, `/ko/${name}`, 30_000);
+      const linkOf = (app: string) =>
+        channelsOf(page).getByRole('link', { name: app, exact: true });
+
+      await clickChat(page, linkOf('WhatsApp'), whatsApp.href);
+      await clickChat(page, linkOf('Messenger'), messenger.href);
+      await clickChat(page, linkOf('LINE'), line.desktopHref);
+    }
   });
 });
 

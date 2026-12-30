@@ -28,8 +28,9 @@ const tokensCss = readFileSync(
 );
 
 describe('fonts of every page', () => {
-  it('preloads only the latin file of Zalando Sans and swaps it in when it arrives', () => {
-    expect(optionsOf(zalandoSans)).toMatchObject({ subsets: ['latin'], display: 'swap' });
+  // PCAR-198: with `swap`, a font that came after the first paint moved the message bar of /en by a line of the title.
+  it('preloads only the latin file of Zalando Sans, and never swaps it in after the first paint', () => {
+    expect(optionsOf(zalandoSans)).toMatchObject({ subsets: ['latin'], display: 'optional' });
     expect(optionsOf(zalandoSans)).not.toHaveProperty('preload', false);
   });
 

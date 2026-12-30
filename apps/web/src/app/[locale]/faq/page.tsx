@@ -8,6 +8,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { defaultLocale, isLocale, type Locale } from '~/config/i18n';
 import { FaqPage } from '~/features/info-pages/components/faq-page';
+import { openingMessage } from '~/lib/chat/opening-message';
 import { type FaqResponse } from '~/lib/info-pages/faq-schema';
 import { getFaq } from '~/lib/info-pages/get-faq';
 import { infoPageHref } from '~/lib/info-pages/info-page-schema';
@@ -66,7 +67,8 @@ export async function generateMetadata(
  * The FAQ, `/{locale}/faq` (USR-INFO04 of docs/specs/PCAR-152/design.md). Its questions come from the cache of the web,
  * or from the last good answer when the api fails. When the web has never read them, the page throws, so `error.tsx`
  * answers 500 with noindex, rather than a page with no question that Google would keep (NFR4). Its JSON-LD is a WebPage
- * and its breadcrumb, only when the page is indexed, and never an FAQPage: Google dropped that rich result.
+ * and its breadcrumb, only when the page is indexed, and never an FAQPage: Google dropped that rich result. The channels
+ * of "Still have a question?" open with the message of the admin in the language of the page (AC14).
  */
 export default async function FaqRoutePage({ params }: { params: Promise<{ locale: string }> }) {
   // Request time before any read of the questions (ADR-0002): with no api, `next build` must not prerender it.
@@ -105,7 +107,9 @@ export default async function FaqRoutePage({ params }: { params: Promise<{ local
         <FaqPage
           content={faq}
           brandName={brandName}
-          contactLinks={buildContactLinks(settings.contactChannels)}
+          contactLinks={buildContactLinks(settings.contactChannels, {
+            message: openingMessage(settings, locale),
+          })}
         />
       </main>
     </>
