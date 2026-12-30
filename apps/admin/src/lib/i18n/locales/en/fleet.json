@@ -1,0 +1,104 @@
+{
+  "title": "Fleet",
+  "description": "The cars and the drivers on the Cars and Drivers pages of the web. Once saved, the web updates in a few seconds.",
+  "tabs": {
+    "label": "Fleet",
+    "cars": "Cars",
+    "carsCount_one": "{{count}} car type",
+    "carsCount_other": "{{count}} car types"
+  },
+  "list": {
+    "title_one": "{{count}} car type",
+    "title_other": "{{count}} car types",
+    "description": "The car types follow the prices of the routes and the tours; adding one comes after the MVP.",
+    "loading": "Loading the fleet",
+    "columns": {
+      "car": "Car type",
+      "model": "Model",
+      "passengers": "Passengers",
+      "bags": "Large / small bags",
+      "languages": "Content by language",
+      "edit": "Edit"
+    },
+    "noModel": "No model yet",
+    "noBags": "No number of bags yet",
+    "noBagsShort": "bags: —",
+    "passengers_one": "{{count}} passenger",
+    "passengers_other": "{{count}} passengers",
+    "largeSuitcases_one": "{{count}} large suitcase",
+    "largeSuitcases_other": "{{count}} large suitcases",
+    "smallBags_one": "{{count}} small bag",
+    "smallBags_other": "{{count}} small bags",
+    "complete": "Has a model: {{complete}}",
+    "missing": "none yet: {{missing}}",
+    "edit": "Edit",
+    "editCar": {
+      "seat-4": "Edit the 4-seat car",
+      "seat-7": "Edit the 7-seat car"
+    }
+  },
+  "errors": {
+    "loadFailed": "The fleet did not load. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "form": {
+    "back": "Fleet",
+    "loading": "Loading the car type",
+    "code": "Code <code>{{code}}</code>. The number of seats follows the prices and is not edited here.",
+    "viewOnWeb": "View on web",
+    "viewOnWebName": "View on web: {{name}} (opens in a new tab)"
+  },
+  "imageCard": {
+    "title": "Photo of the car",
+    "label": "Photo",
+    "description": "A real photo, from the side, on a light ground, the car in the middle.",
+    "empty": "No photo of the car yet",
+    "remove": "Remove photo"
+  },
+  "modelCard": {
+    "title": "Name and model",
+    "description": "One version per language.",
+    "byLanguage": "Model by language",
+    "name": "Name on the web",
+    "nameHint": "Fixed in the MVP.",
+    "model": "Model",
+    "modelHint": "Write \"or similar\": the customer knows the car may be another model.",
+    "tabStatus": {
+      "complete": "Has a model",
+      "incomplete": "No model yet"
+    }
+  },
+  "capacityCard": {
+    "title": "Capacity",
+    "passengers": "Most passengers",
+    "largeSuitcases": "Large suitcases",
+    "smallBags": "Small bags"
+  },
+  "amenitiesCard": {
+    "title": "Amenities",
+    "description": "A fixed list, already translated into the 6 languages.",
+    "amenities": {
+      "air-conditioning": "Air-conditioning",
+      "bottled-water": "Bottled water",
+      "phone-charger": "Phone charger",
+      "wifi": "Wi-Fi",
+      "child-seat": "Child seat on request"
+    }
+  },
+  "summary": {
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "modelRequired": "Enter the English model.",
+    "modelTooLong": "The model takes at most {{max, number}} characters.",
+    "bagsOutOfRange": "Enter a number from {{min}} to {{max}}.",
+    "image": "Choose another photo, or remove this one.",
+    "invalid": "Some data is not valid. Reload the page and try again."
+  },
+  "saveErrors": {
+    "failed": "Not saved. Check your connection, then press Save again.",
+    "forbidden": "This account has no right to edit the fleet.",
+    "conflict": "This content was changed somewhere else. Reload the page, then make your changes again."
+  }
+}

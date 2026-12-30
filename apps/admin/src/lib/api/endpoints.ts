@@ -64,6 +64,8 @@ export const API_ENDPOINTS = {
    * của admin").
    */
   adminContactSettings: '/v1/admin/contact-settings',
+  /** GET: the vehicle types, in the order of the web. Needs fleet:manage (API Contract "Loại xe của admin"). */
+  adminVehicleTypes: '/v1/admin/vehicle-types',
 } as const;
 
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */
@@ -89,6 +91,11 @@ export function adminInfoPagePath(page: string): string {
 /** PUT: saves one question of the FAQ, with the version the dialog read; DELETE: deletes it. Needs info-page:manage. */
 export function adminFaqItemPath(itemId: string): string {
   return `${API_ENDPOINTS.adminFaqItems}/${encodeURIComponent(itemId)}`;
+}
+
+/** GET: one vehicle type, by its code; PUT: saves it, with the version the form read. Needs fleet:manage. */
+export function adminVehicleTypePath(code: string): string {
+  return `${API_ENDPOINTS.adminVehicleTypes}/${encodeURIComponent(code)}`;
 }
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

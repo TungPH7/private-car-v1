@@ -9,6 +9,7 @@ import {
   CITY_TOUR_ID,
   DA_NANG_AIRPORT_ID,
   EXCHANGE_RATE_ADMIN_PROFILE,
+  FLEET_ADMIN_PROFILE,
   INFO_PAGE_ADMIN_PROFILE,
   PLACE_ADMIN_PROFILE,
   ROUTE_ADMIN_PROFILE,
@@ -468,6 +469,45 @@ describe('routes of the admin', () => {
       ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/access-denied');
     });
+  });
+
+  describe('the Fleet pages (ADM-FLT01, ADM-FLT02)', () => {
+    it.each([
+      ['/fleet', 'Fleet'],
+      ['/fleet/cars/seat-4', '4-seat car'],
+    ])(
+      'AC12 opens %s from the Content group, for an account that manages the fleet',
+      async (path, title) => {
+        signedIn();
+        server.use(http.get('*/v1/users/me', () => HttpResponse.json(FLEET_ADMIN_PROFILE)));
+
+        renderAt(path);
+
+        // The first test to load the chunk of this page: longer than the default second on a busy machine.
+        expect(
+          await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 }),
+        ).toBeInTheDocument();
+        expect(within(sidebar()).getByRole('link', { name: 'Fleet' })).toHaveAttribute(
+          'aria-current',
+          path === '/fleet' ? 'page' : 'true',
+        );
+        expect(within(screen.getByRole('banner')).getByText('Fleet')).toBeInTheDocument();
+      },
+    );
+
+    it.each(['/fleet', '/fleet/cars/seat-4'])(
+      'AC20 sends an account that does not manage it from %s to the No access page',
+      async (path) => {
+        signedIn();
+
+        const { router } = renderAt(path);
+
+        expect(
+          await screen.findByRole('heading', { level: 1, name: 'No access' }),
+        ).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/access-denied');
+      },
+    );
   });
 
   describe('the FAQ page (ADM-INFO03)', () => {

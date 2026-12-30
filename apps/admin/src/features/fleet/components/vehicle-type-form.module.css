@@ -1,0 +1,56 @@
+/* The form of a vehicle type (ADM-FLT02). The cards, the fields, the tabs, the photo, the choices, the alerts and the
+   save bar are those of components.css; this module lays the form out. Colours and sizes come from tokens.css. */
+
+/* The summary is outside a card, right over the page: on a solid ground, as .save-bar, its red keeps 4.5:1 there too. */
+.summary {
+  margin-bottom: var(--gap);
+  border-radius: var(--r-sm);
+  background: var(--glass-solid);
+}
+
+/* From 1180px the amenities are beside the other cards; below, under them. */
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+}
+
+.main {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* ADM-FLT02.4: three numbers in a row, two below 761px. */
+.capacity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+@media (min-width: 761px) {
+  .capacity {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.amenities {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

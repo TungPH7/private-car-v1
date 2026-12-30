@@ -1,0 +1,150 @@
+/* The list of the Fleet page (ADM-FLT01.3, .4). The card, the photo with the name, the language codes, the buttons, the
+   alert and the skeleton are those of components.css; this module lays a row out at each width. Colours and sizes come
+   from tokens.css. */
+
+/* Every row, the head one included, is a grid of its own: every column but the model has a fixed width, for the columns
+   of all rows to line up. */
+.table,
+.table :is(thead, tbody, th, td) {
+  display: block;
+}
+
+.table {
+  text-align: left;
+}
+
+.table tr {
+  display: grid;
+  grid-template-areas: 'car model passengers bags languages edit';
+  grid-template-columns: 176px minmax(0, 1fr) 56px 96px 232px 88px;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 0;
+}
+
+.table :is(th, td) {
+  min-width: 0;
+  padding: 0;
+}
+
+.table thead tr {
+  padding-block: 8px;
+}
+
+.table thead th {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.car {
+  grid-area: car;
+}
+
+.model {
+  grid-area: model;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.passengers {
+  grid-area: passengers;
+}
+
+.bags {
+  grid-area: bags;
+}
+
+.languages {
+  grid-area: languages;
+}
+
+.edit {
+  grid-area: edit;
+}
+
+.table :is(.passengers, .bags, .edit) {
+  text-align: right;
+}
+
+.table tbody :is(.passengers, .bags) {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: var(--muted);
+}
+
+.words {
+  display: none;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* From 761 to 1279px the languages go to a line under the model, as in the list of the routes. Their codes name
+   themselves, so the head of that column goes. */
+@media (max-width: 1279px) {
+  .table tr {
+    grid-template-areas:
+      'car model passengers bags edit'
+      '. languages languages languages languages';
+    grid-template-columns: 164px minmax(0, 1fr) 48px 72px 88px;
+  }
+
+  .table thead tr {
+    grid-template-areas: 'car model passengers bags edit';
+  }
+
+  .table thead .languages {
+    display: none;
+  }
+}
+
+/* Below 761px each car is a stacked block: photo, name, code and Edit; the model; the capacity in words; the languages.
+   The heads of the columns go, as there is no column left. */
+@media (max-width: 760px) {
+  .table thead,
+  .table .passengers,
+  .table .numbers {
+    display: none;
+  }
+
+  .table tr {
+    grid-template-areas:
+      'car edit'
+      'model model'
+      'bags bags'
+      'languages languages';
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+    padding: 14px 0;
+  }
+
+  .table .bags {
+    text-align: left;
+  }
+
+  .table .words {
+    display: inline;
+    color: var(--ink-2);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    /* A space is as wide as a digit in tabular figures, too wide between words. */
+    font-variant-numeric: normal;
+  }
+
+  .edit > :global(.btn) {
+    height: 44px;
+  }
+}

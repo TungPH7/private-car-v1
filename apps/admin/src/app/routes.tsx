@@ -138,6 +138,30 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequireModule module="fleet" />,
+                    children: [
+                      {
+                        path: paths.fleet.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { VehicleTypeListRoute } =
+                            await import('@/app/routes/fleet/vehicle-type-list-route');
+                          return { Component: VehicleTypeListRoute };
+                        },
+                      },
+                      {
+                        // The two vehicle types alone; any other code is Not found.
+                        path: paths.fleetCar.path,
+                        HydrateFallback: RouteLoading,
+                        lazy: async () => {
+                          const { VehicleTypeEditRoute } =
+                            await import('@/app/routes/fleet/vehicle-type-edit-route');
+                          return { Component: VehicleTypeEditRoute };
+                        },
+                      },
+                    ],
+                  },
+                  {
                     element: <RequireModule module="info-page" />,
                     children: [
                       {

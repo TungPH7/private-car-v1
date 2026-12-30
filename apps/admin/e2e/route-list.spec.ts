@@ -54,6 +54,7 @@ test('AC38 leads the Content group of the sidebar with "Tuyến xe", above the S
     'Địa điểm',
     'Tour trong ngày',
     'Thuê theo giờ',
+    'Đội xe',
     'Trang thông tin',
   ]);
 
