@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentType, useEffect, useRef, useState } from 'react';
 
-import { imageSrcOf, useUploadImage } from '@/features/images/api/images';
+import { useUploadImage } from '@/features/images/api/images';
 import {
   checkImageFile,
   type ImageErrorCode,
@@ -20,12 +20,27 @@ export interface SavedImage {
 
 export type ImageFieldState =
   | { kind: 'empty' }
-  | { kind: 'saved'; id: string; src: string }
+  /** Stored by the api: drawn by its key. */
+  | { kind: 'saved'; id: string; key: string }
   /** `src` is an object URL of the chosen file, freed once another state replaces it. */
   | { kind: 'uploading'; src: string }
   | { kind: 'uploaded'; id: string; src: string }
   /** `kept` is the image the field still has, only in a form that keeps it. */
   | { kind: 'rejected'; error: ImageErrorCode; kept: SavedImage | null };
+
+/** What draws an image the api stores, in the preview of the field. */
+export interface StoredImageProps {
+  imageKey: string;
+  className: string;
+  alt: string;
+}
+
+/** Where the images of a field live, when that is not with the images of the web, such as the portraits of the drivers. */
+export interface ImageSource {
+  /** The path a chosen file is sent to. It takes and answers what POST /api/v1/admin/images does. */
+  uploadPath: string;
+  StoredImage: ComponentType<StoredImageProps>;
+}
 
 interface UseImageUploadOptions {
   /**
@@ -33,10 +48,11 @@ interface UseImageUploadOptions {
    * it, the field is empty until another image is chosen.
    */
   keepsImage?: boolean;
+  source?: ImageSource;
 }
 
 function stateOf(saved: SavedImage | null): ImageFieldState {
-  return saved ? { kind: 'saved', id: saved.id, src: imageSrcOf(saved.key) } : { kind: 'empty' };
+  return saved ? { kind: 'saved', id: saved.id, key: saved.key } : { kind: 'empty' };
 }
 
 function imageIdOf(state: ImageFieldState): string | null {
@@ -44,18 +60,18 @@ function imageIdOf(state: ImageFieldState): string | null {
   return state.kind === 'rejected' ? (state.kept?.id ?? null) : null;
 }
 
-/** What the preview shows: the image of the field, or the file on its way; null for none. */
-export function previewSrcOf(state: ImageFieldState): string | null {
-  if (state.kind === 'empty') return null;
-  if (state.kind !== 'rejected') return state.src;
-  return state.kept === null ? null : imageSrcOf(state.kept.key);
+/** What the preview shows: the chosen file, on its way or just uploaded, or an image the api stores; null for none. */
+export function previewOf(state: ImageFieldState): { src: string } | { key: string } | null {
+  if (state.kind === 'uploading' || state.kind === 'uploaded') return { src: state.src };
+  if (state.kind === 'saved') return { key: state.key };
+  return state.kind === 'rejected' && state.kept !== null ? { key: state.kept.key } : null;
 }
 
 export function useImageUpload(
   saved: SavedImage | null,
-  { keepsImage = false }: UseImageUploadOptions = {},
+  { keepsImage = false, source }: UseImageUploadOptions = {},
 ) {
-  const upload = useUploadImage();
+  const upload = useUploadImage(source?.uploadPath);
   const [state, setState] = useState<ImageFieldState>(() => stateOf(saved));
   const controller = useRef<AbortController | null>(null);
   /** The last image the api has for this field: the saved one, or one uploaded since. */
@@ -144,6 +160,7 @@ export function useImageUpload(
     reject,
     clearError,
     reset,
+    StoredImage: source?.StoredImage,
   };
 }
 

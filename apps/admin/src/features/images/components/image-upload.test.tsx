@@ -8,7 +8,7 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/testing/rende
 import { testI18n } from '@/testing/test-i18n';
 
 import { ImageUpload } from './image-upload';
-import { type SavedImage, useImageUpload } from './use-image-upload';
+import { type ImageSource, type SavedImage, useImageUpload } from './use-image-upload';
 
 // The image field of a place (ADM-ROUT04.8), as ADM-ROUT02.14 draws it for the cover of a route: the preview, Choose
 // image, Remove image, the line of limits, and what a refused image says (AC35, AC41). In English (the test i18n)
@@ -126,6 +126,61 @@ describe('ImageUpload', () => {
     expect(chooseButton()).toHaveAccessibleDescription('Take it from WeChat.');
     expect(screen.queryByText(HINT)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  });
+
+  // PCAR-194: the portraits of the drivers have a path of their own, and need a token to be read.
+  it('AC16 sends a file where its source says, and draws a stored image as the source does', async () => {
+    server.use(
+      http.post('*/v1/admin/portraits', () => HttpResponse.json(UPLOADED_IMAGE, { status: 201 })),
+    );
+    const source: ImageSource = {
+      uploadPath: '/v1/admin/portraits',
+      StoredImage: ({ imageKey, className, alt }) => (
+        <img className={className} alt={alt} src={`stored:${imageKey}`} />
+      ),
+    };
+    function WithSource() {
+      const upload = useImageUpload(SAVED, { source, keepsImage: true });
+      return (
+        <>
+          <ImageUpload upload={upload} label="Image" description="A face." emptyText="No image" />
+          <p data-testid="image-id">{upload.imageId ?? 'none'}</p>
+        </>
+      );
+    }
+    renderWithProviders(<WithSource />);
+    expect(preview()).toHaveAttribute('src', `stored:${SAVED.key}`);
+
+    choose(JPEG());
+    expect(preview()).toHaveAttribute('src', expect.stringMatching(/^blob:/));
+    await waitFor(() => expect(imageId()).toHaveTextContent(UPLOADED_IMAGE.id));
+
+    // A refused file leaves the image just uploaded, which the source draws from now on.
+    choose(fileOf('image/webp', 'beach.webp'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(TYPE_UNSUPPORTED);
+    expect(preview()).toHaveAttribute('src', `stored:${UPLOADED_IMAGE.key}`);
+  });
+
+  it('AC15 says what the form finds wrong with it, unless a file was refused', async () => {
+    function WithFormError() {
+      return (
+        <ImageUpload
+          upload={useImageUpload(null)}
+          label="Image"
+          description="A face."
+          emptyText="No image"
+          fieldError="Add a photo first."
+        />
+      );
+    }
+    renderWithProviders(<WithFormError />);
+    expect(chooseButton()).toHaveAccessibleDescription(`${HINT} Add a photo first.`);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    choose(fileOf('image/webp', 'beach.webp'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(TYPE_UNSUPPORTED);
+    expect(screen.queryByText('Add a photo first.')).not.toBeInTheDocument();
   });
 
   it('shows its label, what it is for, "No image yet", Choose image and the line of limits', () => {
