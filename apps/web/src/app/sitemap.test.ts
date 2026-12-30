@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import sitemap from '~/app/sitemap';
 import { type Locale, locales } from '~/config/i18n';
+import { type DriverListResponse } from '~/lib/fleet/driver-schema';
 import { type FaqResponse } from '~/lib/info-pages/faq-schema';
 import {
   type InfoPageCode,
@@ -19,6 +20,7 @@ import {
   type TourListResponse,
   type TourSummary,
 } from '~/lib/tours/tour-schema';
+import { DEMO_AN } from '~/testing/drivers';
 
 // next-intl's createNavigation imports next/navigation, which Vitest cannot resolve: a faithful stub of getPathname, as
 // in alternates.test.ts (localePrefix 'always').
@@ -56,6 +58,13 @@ vi.mock('~/lib/info-pages/get-info-page', () => ({ getInfoPage }));
 // The questions of the FAQ, in the same way.
 const getFaq = vi.hoisted(() => vi.fn<(locale: Locale) => Promise<FaqResponse | null>>());
 vi.mock('~/lib/info-pages/get-faq', () => ({ getFaq }));
+
+// The drivers who show, the same in every language (Epic PCAR-154). Every other test runs with none, so with no page of
+// the drivers in the sitemap.
+const getDrivers = vi.hoisted(() =>
+  vi.fn<(locale: Locale) => Promise<DriverListResponse | null>>(),
+);
+vi.mock('~/lib/fleet/get-drivers', () => ({ getDrivers }));
 
 /** The answer of the api for the FAQ with a question that shows in these languages; the sitemap reads no question. */
 function faq(languages: readonly Locale[] = locales): FaqResponse {
@@ -185,6 +194,8 @@ beforeEach(() => {
   getInfoPage.mockImplementation((page) => Promise.resolve(infoPage(page)));
   getFaq.mockReset();
   getFaq.mockResolvedValue(faq());
+  getDrivers.mockReset();
+  getDrivers.mockImplementation((locale) => Promise.resolve({ locale, drivers: [] }));
 });
 
 const ORIGIN = 'https://site.example.test';
@@ -565,6 +576,44 @@ describe('sitemap', () => {
         },
       });
     }
+  });
+
+  test('AC11 of PCAR-154 lists the page of the drivers in the six languages while a driver shows', async () => {
+    getDrivers.mockImplementation((locale) => Promise.resolve({ locale, drivers: [DEMO_AN] }));
+
+    const entries = (await sitemap()).filter((entry) => entry.url.endsWith('/drivers'));
+
+    expect(entries.map((entry) => entry.url)).toEqual(
+      ['en', 'vi', 'ko', 'zh', 'ja', 'fr'].map((locale) => `${ORIGIN}/${locale}/drivers`),
+    );
+    for (const entry of entries) {
+      expect(entry).toEqual({
+        url: entry.url,
+        alternates: {
+          languages: {
+            en: `${ORIGIN}/en/drivers`,
+            vi: `${ORIGIN}/vi/drivers`,
+            ko: `${ORIGIN}/ko/drivers`,
+            'zh-Hans': `${ORIGIN}/zh/drivers`,
+            ja: `${ORIGIN}/ja/drivers`,
+            fr: `${ORIGIN}/fr/drivers`,
+            'x-default': `${ORIGIN}/en/drivers`,
+          },
+        },
+      });
+    }
+  });
+
+  test('AC8 of PCAR-154 has no page of the drivers while none shows', async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls.filter((url) => url.endsWith('/drivers'))).toEqual([]);
+  });
+
+  test('NFR5 of PCAR-154 fails, so that the sitemap answers 500, while the web has never read the drivers', async () => {
+    getDrivers.mockResolvedValue(null);
+
+    await expect(sitemap()).rejects.toThrow(/drivers/);
   });
 
   test('AC5 has no version of a policy in a language with no text, nor in the xhtml:link of the others', async () => {
