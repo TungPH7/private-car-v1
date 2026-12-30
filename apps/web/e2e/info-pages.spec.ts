@@ -43,6 +43,8 @@ import {
 //   text and touch targets of 44 px.
 // - AC28: the title, meta description, canonical, hreflang, Open Graph, JSON-LD and sitemap of the SEO section.
 // - AC31: the drafts of the three pages in the six languages say the business terms of the SPEC.
+// Epic PCAR-154 (Story PCAR-181) adds the last section of the Privacy policy, about the drivers (USR-INFO05.5):
+// - AC10: the section in each language. DriversSectionMigrationTest of the api covers the page saved in the admin.
 // NFR4: 500 with noindex while the web has never read a page, and the last good text when the api then fails.
 //
 // The tests that read the indexing flag, or that need an api with chosen texts, are tagged @local.
@@ -83,6 +85,7 @@ const SEO = {
         'Cookies and visitors in Europe',
         'The map on our Contact page',
         'Chat apps and your messages',
+        'Our drivers',
       ],
     },
     terms: {
@@ -116,6 +119,7 @@ const SEO = {
         'Cookie và khách ở châu Âu',
         'Bản đồ ở trang Liên hệ',
         'App chat và tin nhắn của bạn',
+        'Tài xế của chúng tôi',
       ],
     },
     terms: {
@@ -232,6 +236,19 @@ const PRIVACY: Record<Locale, { europe: RegExp; noAccount: RegExp }> = {
   },
 };
 
+/**
+ * The last section of the Privacy policy (AC10): its heading, and what it says of the driver who agreed. A page saved in
+ * the admin before the section came has it only once the owner pastes it.
+ */
+const DRIVERS_SECTION: Record<Locale, { heading: string; agreed: string }> = {
+  en: { heading: 'Our drivers', agreed: 'only when the driver has agreed' },
+  vi: { heading: 'Tài xế của chúng tôi', agreed: 'khi người đó đã đồng ý' },
+  ko: { heading: '저희 기사', agreed: '기사 본인이 동의한 경우에만' },
+  zh: { heading: '我们的司机', agreed: '只有在司机本人同意后' },
+  ja: { heading: 'ドライバーについて', agreed: '本人が同意した場合にのみ' },
+  fr: { heading: 'Nos chauffeurs', agreed: 'que si celui-ci a donné son accord' },
+};
+
 /** Whether the page scrolls sideways. */
 const scrollsSideways = (page: Page) =>
   page.evaluate(
@@ -338,6 +355,22 @@ test.describe('the pages of the policies on the api the web reads', () => {
       await expect(page.getByRole('article').locator(`a[href="/${locale}/contact"]`)).toHaveCount(
         1,
       );
+    });
+
+    test(`AC10 the Privacy policy of /${locale} ends with the section about the drivers, also in its table of contents`, async ({
+      page,
+    }) => {
+      const { heading, agreed } = DRIVERS_SECTION[locale];
+      await page.setViewportSize(DESKTOP);
+      await page.goto(`/${locale}/privacy-policy`);
+      const article = page.getByRole('article');
+
+      await expect(article.getByRole('heading', { level: 2 }).last()).toHaveText(heading);
+      await expect(article.getByRole('heading', { level: 2, name: heading })).toHaveCount(1);
+      await expect(article.getByRole('heading', { name: heading }).locator('~ *')).toHaveCount(1);
+      await expect(article.getByRole('paragraph').last()).toContainText(agreed);
+      const contents = page.getByRole('navigation', { name: COPY[locale].contents });
+      await expect(contents.getByRole('link').last()).toHaveText(heading);
     });
 
     test(`AC4 the footer of /${locale} has the column "Help" and the legal links in its language, and each link answers 200`, async ({
