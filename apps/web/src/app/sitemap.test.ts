@@ -189,14 +189,17 @@ beforeEach(() => {
 
 const ORIGIN = 'https://site.example.test';
 
-/** The information pages and the Contact page, the last URLs of the sitemap. */
+/** The information pages, the Contact page and the page of the cars, the last URLs of the sitemap. */
 const isInfoPage = (url: string) =>
   [...infoPageCodes, 'faq'].some((page) => url.endsWith(`/${page}`));
 const isContact = (url: string) => url.endsWith('/contact');
+const isCars = (url: string) => url.endsWith('/cars');
 
-/** The URLs of the sitemap but the information pages: the home page, the lists and their pages. */
+/** The URLs of the sitemap but those pages: the home page, the lists and their pages. */
 const urlsOfLists = async () =>
-  (await sitemap()).map((entry) => entry.url).filter((url) => !isInfoPage(url) && !isContact(url));
+  (await sitemap())
+    .map((entry) => entry.url)
+    .filter((url) => !isInfoPage(url) && !isContact(url) && !isCars(url));
 
 /** The `<url>` of the sitemap with this `<loc>`. */
 async function entryOf(path: string) {
@@ -534,6 +537,30 @@ describe('sitemap', () => {
             ja: `${ORIGIN}/ja/contact`,
             fr: `${ORIGIN}/fr/contact`,
             'x-default': `${ORIGIN}/en/contact`,
+          },
+        },
+      });
+    }
+  });
+
+  test('AC11 of PCAR-154 lists the page of the cars in the six languages, each with the six versions and x-default', async () => {
+    const entries = (await sitemap()).filter((entry) => isCars(entry.url));
+
+    expect(entries.map((entry) => entry.url)).toEqual(
+      ['en', 'vi', 'ko', 'zh', 'ja', 'fr'].map((locale) => `${ORIGIN}/${locale}/cars`),
+    );
+    for (const entry of entries) {
+      expect(entry).toEqual({
+        url: entry.url,
+        alternates: {
+          languages: {
+            en: `${ORIGIN}/en/cars`,
+            vi: `${ORIGIN}/vi/cars`,
+            ko: `${ORIGIN}/ko/cars`,
+            'zh-Hans': `${ORIGIN}/zh/cars`,
+            ja: `${ORIGIN}/ja/cars`,
+            fr: `${ORIGIN}/fr/cars`,
+            'x-default': `${ORIGIN}/en/cars`,
           },
         },
       });
