@@ -17,8 +17,6 @@ import { siteGraphLd } from '~/lib/seo/structured-data';
 import { telephoneOf } from '~/lib/site-settings/contact-links';
 import { getSiteSettings } from '~/lib/site-settings/get-site-settings';
 
-import styles from './page.module.css';
-
 // The page blocks with its layout, which reads the env at request time (ADR-0002): no instant-navigation validation.
 export const instant = false;
 
@@ -107,7 +105,7 @@ export default async function DriversRoute({ params }: DriversRouteProps) {
         })}
       />
       {/* No photo behind the header: its bar is solid, as on the page of the cars. */}
-      <main className={styles.page} data-header="solid">
+      <main className="ld-drivers-page" data-header="solid">
         <DriversPage settings={settings} drivers={list.drivers} now={now} />
       </main>
     </>

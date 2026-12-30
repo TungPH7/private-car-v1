@@ -81,7 +81,7 @@ export function CarsPage({ settings, vehicleTypes, routeList, drivers }: CarsPag
       <DriversStrip drivers={drivers} />
       {/* USR-FLT01.10: with no channel, no band and no space for it. */}
       {contactLinks.length > 0 ? (
-        <div className={drivers.length > 0 ? styles.ctaAfterBand : styles.cta}>
+        <div className={styles.cta}>
           <CtaBand
             title={t('ctaTitle')}
             text={t('ctaText')}

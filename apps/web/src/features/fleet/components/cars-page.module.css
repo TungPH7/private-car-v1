@@ -50,11 +50,6 @@
   padding-top: var(--space-2);
 }
 
-/* The same 48px and 80px under the band of the drivers, which brings no space of its own. */
-.ctaAfterBand {
-  padding-top: var(--space-12);
-}
-
 @media (min-width: 900px) {
   .head {
     padding-bottom: var(--space-12);
@@ -62,9 +57,5 @@
 
   .cta {
     padding-top: var(--space-4);
-  }
-
-  .ctaAfterBand {
-    padding-top: var(--space-20);
   }
 }

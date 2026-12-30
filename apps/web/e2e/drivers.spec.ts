@@ -920,6 +920,26 @@ test.describe('the drivers on chosen data @local', () => {
     expect([...drivers].filter((src) => !about.has(src))).toEqual([]);
   });
 
+  test('NFR2 the styles of the drivers are on the two pages of this Epic, and on no other page', async ({
+    request,
+  }) => {
+    const stylesOf = async (path: string) =>
+      [
+        ...(await htmlOf(request, `${WEB_URL}${path}`)).html.matchAll(
+          /<style[^>]*>([^]*?)<\/style>/g,
+        ),
+      ].join('');
+
+    for (const path of ['/en/drivers', '/en/cars']) {
+      expect(await stylesOf(path), path).toContain('.ld-driver');
+    }
+    for (const path of ['/en', '/en/routes', '/en/day-trips', '/en/contact', '/en/about']) {
+      const styles = await stylesOf(path);
+      expect(styles.length, path).toBeGreaterThan(0);
+      expect(styles, path).not.toMatch(/\.ld-(driver|fleet)/);
+    }
+  });
+
   test('AC6 with no channel, there is no call to action, and the profiles stay', async ({
     page,
     request,

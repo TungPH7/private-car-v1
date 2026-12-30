@@ -2,8 +2,6 @@ import { useTranslations } from 'next-intl';
 
 import { Breadcrumb } from '~/components/breadcrumb';
 
-import styles from './fleet-page-head.module.css';
-
 export interface FleetPageHeadProps {
   /** The name of the page in the breadcrumb. */
   readonly current: string;
@@ -24,8 +22,8 @@ export function FleetPageHead({ current, title, lead }: FleetPageHeadProps) {
         parents={[{ name: tSeo('home'), href: '/' }]}
         current={current}
       />
-      <h1 className={styles.title}>{title}</h1>
-      <p className={styles.lead}>{lead}</p>
+      <h1 className="ld-fleet-title">{title}</h1>
+      <p className="ld-fleet-lead">{lead}</p>
     </>
   );
 }

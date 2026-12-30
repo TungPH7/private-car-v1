@@ -11,8 +11,6 @@ import { type Driver } from '~/lib/fleet/driver-schema';
 import { buildContactLinks } from '~/lib/site-settings/contact-links';
 import { type SiteSettings } from '~/lib/site-settings/site-settings-schema';
 
-import styles from './drivers-page.module.css';
-
 export interface DriversPageProps {
   readonly settings: Pick<SiteSettings, 'brandName' | 'openingMessages' | 'contactChannels'>;
   /** The drivers who show, in the order of the admin; none on a site with no driver yet (AC8). */
@@ -50,19 +48,24 @@ export function DriversPage({ settings, drivers, now }: DriversPageProps) {
         <>
           {/* USR-FLT02.2 */}
           <nav aria-label={t('stripLabel')}>
-            <ul className={styles.faces}>
+            <ul className="ld-driver-faces">
               {drivers.map(({ id, firstName, photo }) => (
                 <li key={id}>
-                  <a className={styles.faceLink} href={`#${driverAnchor(id)}`}>
-                    <DriverPhoto photo={photo} size="small" alt="" className={styles.face} />
-                    <span className={styles.faceName}>{firstName}</span>
+                  <a className="ld-driver-faces__link" href={`#${driverAnchor(id)}`}>
+                    <DriverPhoto
+                      photo={photo}
+                      size="small"
+                      alt=""
+                      className="ld-driver-faces__photo"
+                    />
+                    <span className="ld-driver-faces__name">{firstName}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
           {/* USR-FLT02.3–.7 */}
-          <div className={styles.profiles}>
+          <div className="ld-drivers">
             {drivers.map((driver, index) => (
               <DriverProfile key={driver.id} driver={driver} now={now} priority={index === 0} />
             ))}
@@ -71,7 +74,7 @@ export function DriversPage({ settings, drivers, now }: DriversPageProps) {
       ) : null}
       {/* USR-FLT02.8: with no channel, no band and no space for it. */}
       {contactLinks.length > 0 ? (
-        <div className={hasDrivers ? styles.cta : styles.ctaAlone}>
+        <div className={hasDrivers ? 'ld-drivers__cta' : 'ld-drivers__cta ld-drivers__cta--alone'}>
           <CtaBand
             title={t('ctaTitle')}
             text={t('ctaText')}

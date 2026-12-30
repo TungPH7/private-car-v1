@@ -7,8 +7,6 @@ import { DriverPhoto } from '~/features/fleet/components/driver-photo';
 import { Link } from '~/i18n/navigation';
 import { type Driver, DRIVERS_HREF } from '~/lib/fleet/driver-schema';
 
-import styles from './drivers-strip.module.css';
-
 /** The most round photos of the band (AC5). */
 const MAX_FACES = 3;
 
@@ -28,17 +26,23 @@ export function DriversStrip({ drivers }: DriversStripProps) {
   if (drivers.length === 0) return null;
 
   return (
-    <section className={styles.band} aria-labelledby={titleId}>
+    <section className="ld-driver-band" aria-labelledby={titleId}>
       <div>
-        <h2 id={titleId} className={styles.title}>
+        <h2 id={titleId} className="ld-driver-band__title">
           {t('driversTitle')}
         </h2>
-        <p className={styles.text}>{t('driversText')}</p>
+        <p className="ld-driver-band__text">{t('driversText')}</p>
       </div>
-      <div className={styles.end}>
-        <span className={styles.faces} aria-hidden="true">
+      <div className="ld-driver-band__end">
+        <span className="ld-driver-band__faces" aria-hidden="true">
           {drivers.slice(0, MAX_FACES).map(({ id, photo }) => (
-            <DriverPhoto key={id} photo={photo} size="small" alt="" className={styles.face} />
+            <DriverPhoto
+              key={id}
+              photo={photo}
+              size="small"
+              alt=""
+              className="ld-driver-band__face"
+            />
           ))}
         </span>
         <Link className="ld-btn ld-btn--secondary" href={DRIVERS_HREF}>

@@ -6,8 +6,6 @@ import { useDriverProfile } from '~/features/fleet/components/use-driver-profile
 import { driverAnchor } from '~/features/fleet/model/driver-anchor';
 import { type Driver } from '~/lib/fleet/driver-schema';
 
-import styles from './driver-profile.module.css';
-
 export interface DriverProfileProps {
   readonly driver: Driver;
   /** The moment of the request, for the years of driving. */
@@ -27,21 +25,21 @@ export function DriverProfile({ driver, now, priority = false }: DriverProfilePr
   const text = useDriverProfile(driver, now);
 
   return (
-    <section id={driverAnchor(driver.id)} className={styles.profile} aria-labelledby={titleId}>
+    <section id={driverAnchor(driver.id)} className="ld-driver" aria-labelledby={titleId}>
       {/* USR-FLT02.3 */}
       <DriverPhoto
         photo={driver.photo}
         size="large"
         alt={driver.firstName}
-        className={styles.photo}
+        className="ld-driver__photo"
         priority={priority}
       />
-      <div className={styles.body}>
+      <div className="ld-driver__body">
         {/* USR-FLT02.4 */}
-        <h2 id={titleId} className={styles.name}>
+        <h2 id={titleId} className="ld-driver__name">
           {driver.firstName}
         </h2>
-        <ul className={styles.languages} aria-label={text.speaks}>
+        <ul className="ld-driver__languages" aria-label={text.speaks}>
           {text.languages.map(({ code, name, lang }) => (
             <li key={code} className="ld-chip" lang={lang}>
               <GlobeIcon />
@@ -50,22 +48,22 @@ export function DriverProfile({ driver, now, priority = false }: DriverProfilePr
           ))}
         </ul>
         {/* USR-FLT02.5 */}
-        <ul className={styles.facts}>
-          <li className={styles.fact}>
+        <ul className="ld-driver__facts">
+          <li className="ld-driver__fact">
             <SteeringWheelIcon />
             <span>{text.years}</span>
           </li>
-          <li className={styles.fact}>
+          <li className="ld-driver__fact">
             <PinIcon />
             <span>{text.lives}</span>
           </li>
         </ul>
         {/* USR-FLT02.6 */}
-        <blockquote className={`ld-quote ${styles.quote}`} lang={text.highlight.lang}>
+        <blockquote className="ld-quote ld-driver__quote" lang={text.highlight.lang}>
           {text.highlight.text}
         </blockquote>
         {/* USR-FLT02.7 */}
-        <p className={styles.introduction} lang={text.introduction.lang}>
+        <p className="ld-driver__intro" lang={text.introduction.lang}>
           {text.introduction.text}
         </p>
       </div>

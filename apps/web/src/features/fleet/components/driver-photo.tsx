@@ -5,8 +5,6 @@ import {
 } from '~/lib/fleet/driver-photo-url';
 import { type ImageRef } from '~/lib/routes/route-schema';
 
-import styles from './driver-photo.module.css';
-
 export interface DriverPhotoProps {
   readonly photo: ImageRef;
   /** `large` for a profile, `small` for a round photo (NFR3). */
@@ -27,7 +25,7 @@ export function DriverPhoto({ photo, size, alt, className, priority = false }: D
     size === 'small' ? { width: SMALL_PHOTO_PX, height: SMALL_PHOTO_PX } : photo;
 
   return (
-    <picture className={styles.picture}>
+    <picture className="ld-driver-photo">
       <img
         src={driverPhotoPath(photo.key, size)}
         alt={alt}
