@@ -887,7 +887,7 @@ test.describe('the policies on a stub api with the indexing flag on @local', () 
         await page.setViewportSize(PHONE);
         await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
         const menu = page.getByRole('dialog', { name: 'Menu' });
-        await expect(menu.getByRole('link', { name: 'Drivers' })).toBeVisible();
+        await expect(menu.getByRole('link', { name: 'Drivers', exact: true })).toBeVisible();
         await expect(menu).toHaveCSS('opacity', '1');
         expect((await scanWcag(page)).violations, `the open menu, ${mode}`).toEqual([]);
       }
