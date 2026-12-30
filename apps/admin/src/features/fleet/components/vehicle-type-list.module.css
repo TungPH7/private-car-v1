@@ -140,6 +140,8 @@
     color: var(--ink-2);
     font-size: var(--fs-md);
     font-weight: 500;
+    /* A space is as wide as a digit in tabular figures, too wide between words. */
+    font-variant-numeric: normal;
   }
 
   .edit > :global(.btn) {
