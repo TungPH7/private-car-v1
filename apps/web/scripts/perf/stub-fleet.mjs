@@ -2,6 +2,9 @@
 // Contracts "Loại xe công khai" and "Tài xế công khai": the two vehicle types, all filled in, so /en/cars is measured
 // with every block and a photo as heavy as a real one, and three drivers. The numbers are those of the design, the
 // drivers are made up, as those of the Development seed, and no photo is of a real car or person.
+import { readFileSync } from 'node:fs';
+
+import { DRIVER_LARGE, fixturePath } from './make-fixture-images.mjs';
 import { imageRef } from './stub-routes.mjs';
 
 /** The language of the texts, which the api gives for a language with no text of its own. */
@@ -33,10 +36,10 @@ const VEHICLE_TYPES = Object.freeze([
   },
 ]);
 
-const driver = (id, firstName, image, languages, drivingSince, homePlace) => ({
+const driver = (id, firstName, photoKey, languages, drivingSince, homePlace) => ({
   id,
   firstName,
-  photo: imageRef(image),
+  photo: { key: photoKey, ...DRIVER_LARGE },
   languages,
   drivingSince,
   homePlace,
@@ -48,7 +51,7 @@ const DRIVERS = Object.freeze([
   driver(
     '01970000-0000-7000-8000-000000000401',
     'Demo An',
-    'stop-marble-mountains',
+    'cafe0000000000000000000000000401',
     ['en', 'vi'],
     2012,
     'hue',
@@ -56,7 +59,7 @@ const DRIVERS = Object.freeze([
   driver(
     '01970000-0000-7000-8000-000000000402',
     'Demo Bình',
-    'stop-my-khe-beach',
+    'cafe0000000000000000000000000402',
     ['vi', 'ko'],
     2016,
     'da-nang',
@@ -64,7 +67,7 @@ const DRIVERS = Object.freeze([
   driver(
     '01970000-0000-7000-8000-000000000403',
     'Demo Chi',
-    'tour-cover',
+    'cafe0000000000000000000000000403',
     ['vi', 'fr'],
     2019,
     'hoi-an',
@@ -76,3 +79,16 @@ export const vehicleTypeList = (locale) => ({ locale, vehicleTypes: VEHICLE_TYPE
 
 /** The response of `GET /api/v1/drivers?locale=`. */
 export const driverList = (locale) => ({ locale, drivers: DRIVERS });
+
+const DRIVER_PHOTO_PATH = /^\/api\/v1\/driver-photos\/([^/]+)-(small|large)\.jpg$/;
+
+/** The bytes of each size of the photo of a driver, read from its fixture once: the three drivers have the same photo. */
+const photoBytes = new Map();
+
+/** The bytes of `GET /api/v1/driver-photos/{key}-{size}.jpg`, or undefined for a photo no driver has. */
+export function stubDriverPhoto(path) {
+  const [, key, size] = DRIVER_PHOTO_PATH.exec(path) ?? [];
+  if (!DRIVERS.some(({ photo }) => photo.key === key)) return undefined;
+  if (!photoBytes.has(size)) photoBytes.set(size, readFileSync(fixturePath(`driver-${size}`)));
+  return photoBytes.get(size);
+}
