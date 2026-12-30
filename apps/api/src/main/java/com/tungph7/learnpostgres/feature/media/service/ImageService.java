@@ -43,7 +43,7 @@ public class ImageService {
   private static final Logger log = LoggerFactory.getLogger(ImageService.class);
 
   /** Lỗi ở ô ảnh khi ảnh được chọn không gắn được: admin báo chọn lại ảnh. */
-  static final String NOT_ATTACHABLE =
+  public static final String NOT_ATTACHABLE =
       "must be an image just uploaded, or the current image; choose the image again";
 
   private final ImageNormalizer normalizer;
