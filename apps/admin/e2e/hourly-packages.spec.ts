@@ -78,6 +78,7 @@ test('AC19 opens the page from "Thuê theo giờ" in the Content group of the si
     'Địa điểm',
     'Tour trong ngày',
     'Thuê theo giờ',
+    'Đội xe',
     'Trang thông tin',
   ]);
   await navigation.getByRole('link', { name: 'Thuê theo giờ' }).click();
