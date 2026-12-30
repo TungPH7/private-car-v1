@@ -224,10 +224,13 @@ test.describe('AC2 the home page on a desktop', () => {
     await expect(banner.getByRole('button', { name: /Switch to (dark|light) mode/ })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
     await expect(banner.getByRole('button', { name: 'Open menu' })).toBeHidden();
-    // The main menu shows from 900px, with "Routes" (AC15 of PCAR-52) and "Day trips" (AC3 of PCAR-104).
+    // The main menu shows from 900px, with "Routes" (AC15 of PCAR-52), "Day trips" (AC3 of PCAR-104), "Cars" and
+    // "Drivers" (AC9 of PCAR-154).
     await expect(banner.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
       'Routes',
       'Day trips',
+      'Cars',
+      'Drivers',
     ]);
 
     // Edge to edge and one screen tall.

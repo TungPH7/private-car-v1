@@ -7,8 +7,8 @@ import { expectHeaderInsideGlass, LOCALES, NARROWEST, openMenuName } from './sup
 
 // The mobile menu of the web (Story PCAR-22 of PCAR-8, USR-HOME01.7): on a phone, "Open menu" opens a modal menu with
 // the language list, the theme switch and "Chat with us", and no link to a page not made yet (AC3, AC6): since Epic
-// PCAR-52 (Story PCAR-75), its main menu holds "Routes" (AC15 of PCAR-52), and since Epic PCAR-104 "Day trips" (AC3 of
-// PCAR-104), both in main-menu.spec.ts; the close button or Escape
+// PCAR-52 (Story PCAR-75), its main menu holds "Routes" (AC15 of PCAR-52), since Epic PCAR-104 "Day trips" (AC3 of
+// PCAR-104), and since Epic PCAR-154 "Cars" and "Drivers" (AC9 of PCAR-154), all in main-menu.spec.ts; the close button or Escape
 // closes it and gives the focus back to "Open menu"; Tab stays in it. On the real <dialog> of Chrome, at 390 px.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
@@ -26,7 +26,6 @@ const PAGES_NOT_MADE = [
   'Fleet',
   'Reviews',
   'Travel guide',
-  'Our drivers',
   'How booking works',
   'FAQ',
   'Cancellation',
@@ -294,7 +293,9 @@ test.describe('AC6 links of the mobile menu', () => {
 
     expect(internal.sort()).toEqual([
       '/en',
+      '/en/cars',
       '/en/day-trips',
+      '/en/drivers',
       '/en/routes',
       '/fr',
       '/ja',
@@ -316,6 +317,8 @@ test.describe('AC6 links of the mobile menu', () => {
     await expect(dialog.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
       'Routes',
       'Day trips',
+      'Cars',
+      'Drivers',
     ]);
     for (const item of PAGES_NOT_MADE) {
       await expect(dialog.getByRole('link', { name: item, exact: true })).toHaveCount(0);

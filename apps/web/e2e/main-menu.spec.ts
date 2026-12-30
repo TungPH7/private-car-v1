@@ -1,7 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
 import { test } from './support/fixtures';
-import { expectHeaderInsideGlass } from './support/header-fit';
+import { expectHeaderInsideGlass, openMenuName } from './support/header-fit';
+import { cutTexts, smallTargets } from './support/page-checks';
 
 // Epic PCAR-52 (Story PCAR-75). The main menu and the column "Popular routes" of every page (USR-HOME01.3,
 // USR-HOME01.16, USR-HOME01.30): "Routes", in the language of the page, linked to /{locale}/routes, in the header from
@@ -15,6 +16,10 @@ import { expectHeaderInsideGlass } from './support/header-fit';
 // the first five visible tours of the language, by name (AC3 of PCAR-104). The hourly car hire, where "Day trips" is
 // current too, is checked by hourly-car-hire.spec.ts. The footer with no visible tour in the language (AC2 of PCAR-104)
 // is in day-trips-seo.spec.ts.
+//
+// Epic PCAR-154 (Story PCAR-181) adds "Cars" and "Drivers" after "Day trips", and in the column "Help" of the footer right
+// after "About us", linked to /{locale}/cars and /{locale}/drivers. From 900 px the bar holds its four items on one line
+// in every language, with "Chat with us" as an icon only up to 1199 px (USR-HOME01.6; AC9 and AC18 of PCAR-154).
 //
 // The tests are tagged @local: they need an api with the data of the dev profile (PCAR-61), which the apps this machine
 // starts have.
@@ -41,6 +46,8 @@ const COPY = {
     popular: 'Popular routes',
     link: '{from} to {to}',
     dayTrips: 'Day trips',
+    cars: 'Cars',
+    drivers: 'Drivers',
     popularDayTrips: 'Popular day trips',
   },
   vi: {
@@ -49,6 +56,8 @@ const COPY = {
     popular: 'Tuyến phổ biến',
     link: '{from} đi {to}',
     dayTrips: 'Tour trong ngày',
+    cars: 'Đội xe',
+    drivers: 'Tài xế',
     popularDayTrips: 'Tour phổ biến',
   },
   fr: {
@@ -57,6 +66,8 @@ const COPY = {
     popular: 'Trajets populaires',
     link: '{from} à {to}',
     dayTrips: "Excursions d'une journée",
+    cars: 'Voitures',
+    drivers: 'Chauffeurs',
     popularDayTrips: 'Excursions populaires',
   },
   ko: {
@@ -65,6 +76,8 @@ const COPY = {
     popular: '인기 노선',
     link: '{from}에서 {to}',
     dayTrips: '당일 투어',
+    cars: '차량',
+    drivers: '기사',
     popularDayTrips: '인기 당일 투어',
   },
   ja: {
@@ -73,6 +86,8 @@ const COPY = {
     popular: '人気のルート',
     link: '{from}から{to}',
     dayTrips: '日帰りツアー',
+    cars: '車両',
+    drivers: 'ドライバー',
     popularDayTrips: '人気の日帰りツアー',
   },
   zh: {
@@ -81,12 +96,23 @@ const COPY = {
     popular: '热门线路',
     link: '{from}到{to}',
     dayTrips: '一日游',
+    cars: '车型',
+    drivers: '司机',
     popularDayTrips: '热门一日游',
   },
 } as const;
 
 type CopyLocale = keyof typeof COPY;
 const LOCALES = Object.keys(COPY) as CopyLocale[];
+
+/** The pages of the four items of the main menu, in their order, without the prefix of the language. */
+const MENU_PATHS = ['/routes', '/day-trips', '/cars', '/drivers'] as const;
+
+/** The names of the four items of the main menu, in their order. */
+const itemsOf = (locale: CopyLocale) => {
+  const { routes, dayTrips, cars, drivers } = COPY[locale];
+  return [routes, dayTrips, cars, drivers];
+};
 
 function mainMenu(page: Page, locale: CopyLocale = 'en') {
   return page.getByRole('banner').getByRole('navigation', { name: COPY[locale].main });
@@ -157,19 +183,19 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
   test.describe.configure({ timeout: 120_000 });
 
   for (const locale of LOCALES) {
-    test(`AC15 /${locale} from 900 px has "Routes", then "Day trips" (AC3 of PCAR-104), in the main menu of the header, in the language of the page`, async ({
+    test(`AC15 /${locale} from 900 px has "Routes", "Day trips" (AC3 of PCAR-104), "Cars" and "Drivers" (AC9 of PCAR-154) in the main menu of the header, in the language of the page`, async ({
       page,
     }) => {
       await page.setViewportSize(DESKTOP);
       await page.goto(`/${locale}`);
 
       const links = mainMenu(page, locale).getByRole('link');
-      await expect(links).toHaveText([COPY[locale].routes, COPY[locale].dayTrips]);
-      await expect(links.first()).toBeVisible();
-      await expect(links.first()).toHaveAttribute('href', `/${locale}/routes`);
-      await expect(links.last()).toBeVisible();
-      await expect(links.last()).toHaveAttribute('href', `/${locale}/day-trips`);
-      for (const link of await links.all()) await expect(link).not.toHaveAttribute('aria-current');
+      await expect(links).toHaveText(itemsOf(locale));
+      for (const [index, path] of MENU_PATHS.entries()) {
+        await expect(links.nth(index)).toBeVisible();
+        await expect(links.nth(index)).toHaveAttribute('href', `/${locale}${path}`);
+        await expect(links.nth(index)).not.toHaveAttribute('aria-current');
+      }
     });
   }
 
@@ -202,7 +228,7 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     });
   }
 
-  test('AC15 under 900 px the header shows no main menu, and the mobile menu holds "Routes", then "Day trips" (AC3 of PCAR-104), before the languages', async ({
+  test('AC15 under 900 px the header shows no main menu, and the mobile menu holds "Routes", "Day trips" (AC3 of PCAR-104), "Cars" and "Drivers" (AC9 of PCAR-154), before the languages', async ({
     page,
   }) => {
     await page.setViewportSize(PHONE);
@@ -213,10 +239,11 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
     await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
     const dialog = page.getByRole('dialog', { name: 'Menu' });
     const links = dialog.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    await expect(links).toHaveText(['Routes', 'Day trips']);
-    await expect(links.first()).toHaveAttribute('href', '/en/routes');
-    await expect(links.last()).toHaveAttribute('href', '/en/day-trips');
-    // Tab from "Close menu", where the focus is when the menu opens, goes to "Routes", then to "Day trips".
+    await expect(links).toHaveText(itemsOf('en'));
+    for (const [index, path] of MENU_PATHS.entries()) {
+      await expect(links.nth(index)).toHaveAttribute('href', `/en${path}`);
+    }
+    // Tab from "Close menu", where the focus is when the menu opens, goes through the items in their order.
     await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
     for (const link of await links.all()) {
       // A row of --control-lg, a touch target of more than 44 px (NFR25 of PCAR-8), to the pixel: the row of a panel that
@@ -316,7 +343,7 @@ test.describe('AC15 the main menu and Popular routes on the seed @local', () => 
           .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))),
       ];
 
-      expect(hrefs).toHaveLength(12);
+      expect(hrefs).toHaveLength(14);
       for (const href of new Set(hrefs)) {
         const response = await request.get(href, { maxRedirects: 0 });
         expect(response.status(), href).toBe(200);
@@ -373,21 +400,6 @@ test.describe('AC3 "Day trips" of the main menu and Popular day trips on the see
   });
 
   for (const locale of LOCALES) {
-    test(`AC3 at 900 px in ${locale}, the bar holds the brand name in full, the two items and the buttons, each on one line`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 900, height: 800 });
-      await page.goto(`/${locale}`);
-
-      // "Chat with us" shows with the channels of the seed: the bar at its fullest.
-      await expect(page.getByRole('banner').locator('.ld-btn--primary:visible')).toHaveCount(1);
-      await expect(mainMenu(page, locale).getByRole('link')).toHaveCount(2);
-      await expectHeaderInsideGlass(page, locale);
-      const wordmark = page.getByRole('banner').getByRole('link', { name: 'Lantern Drivers' });
-      expect(await wordmark.evaluate((link) => link.scrollWidth > link.clientWidth)).toBe(false);
-      await expectNoOverlap(page);
-    });
-
     test(`AC3 the footer of /${locale} lists the first five tours of the list of day trips, by name, in the order of the admin`, async ({
       page,
     }) => {
@@ -453,4 +465,177 @@ test.describe('AC3 "Day trips" of the main menu and Popular day trips on the see
       }
     });
   }
+});
+
+test.describe('AC9 "Cars" and "Drivers" of PCAR-154 in the main menu and in Help on the seed @local', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  for (const locale of LOCALES) {
+    test(`AC9 /${locale} has "Cars" and "Drivers" in the main menu, in the mobile menu and in the footer, in the HTML of the server`, async ({
+      page,
+      request,
+    }) => {
+      const html = await (await request.get(`/${locale}`)).text();
+      for (const path of ['/cars', '/drivers']) {
+        expect(html.split(`href="/${locale}${path}"`), path).toHaveLength(4);
+      }
+
+      await page.setViewportSize(PHONE);
+      await page.goto(`/${locale}`);
+      await waitForHydration(page);
+      const footer = page.getByRole('contentinfo');
+      for (const [path, name] of [
+        ['/cars', COPY[locale].cars],
+        ['/drivers', COPY[locale].drivers],
+      ] as const) {
+        await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute(
+          'href',
+          `/${locale}${path}`,
+        );
+      }
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: openMenuName(locale) })
+        .click();
+      await expect(
+        page
+          .getByRole('dialog')
+          .getByRole('navigation', { name: COPY[locale].main })
+          .getByRole('link'),
+      ).toHaveText(itemsOf(locale));
+    });
+
+    // 883 px is a window of 900 px whose scrollbar takes 17 px, where French has the least room; 1183 px the same at
+    // 1200 px, where "Chat with us" has its text.
+    for (const { width, scrollbar } of [
+      { width: 900, scrollbar: 17 },
+      { width: 900, scrollbar: 0 },
+      { width: 1199, scrollbar: 0 },
+      { width: 1200, scrollbar: 17 },
+      { width: 1200, scrollbar: 0 },
+    ]) {
+      test(`AC9 at ${width - scrollbar} px in ${locale}, the bar holds the brand name in full, the four items and the buttons on one line, none cut`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/${locale}`);
+        // Before it hydrates, "Chat with us" is a link, which its button then takes the place of.
+        await waitForHydration(page);
+        // Chrome draws no scrollbar when a test runs it: the page gives up its room instead.
+        await page.evaluate((room) => {
+          document.documentElement.style.paddingRight = `${room}px`;
+        }, scrollbar);
+
+        // "Chat with us" shows with the channels of the seed: the bar at its fullest. Its text shows from 1200 px.
+        const chat = page.getByRole('banner').locator('.ld-btn--primary:visible');
+        await expect(chat).toHaveCount(1);
+        await expect(chat).toHaveAttribute('aria-label', /.+/);
+        await expect(chat.locator('span')).toBeVisible({ visible: width >= 1200 });
+        if (width < 1200) {
+          await expect(chat).toHaveCSS('width', '40px');
+          await expect(chat).toHaveCSS('height', '40px');
+        }
+
+        const links = mainMenu(page, locale).getByRole('link');
+        await expect(links).toHaveText(itemsOf(locale));
+        await expectHeaderInsideGlass(page, locale);
+        const boxes = await links.evaluateAll((elements) =>
+          elements.map((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return {
+              top: element.getBoundingClientRect().top,
+              height: element.getBoundingClientRect().height,
+              lines: range.getClientRects().length,
+              cut: element.scrollWidth > element.clientWidth,
+            };
+          }),
+        );
+        for (const box of boxes) {
+          expect(box).toEqual({ top: boxes[0]?.top, height: TAP_MIN, lines: 1, cut: false });
+        }
+        const wordmark = page.getByRole('banner').getByRole('link', { name: 'Lantern Drivers' });
+        expect(await wordmark.evaluate((link) => link.scrollWidth > link.clientWidth)).toBe(false);
+        await expectNoOverlap(page);
+      });
+    }
+
+    test(`AC18 at 390 px in ${locale}, the header, the open mobile menu and the footer do not scroll sideways, cut no text and have touch targets of 44 px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/${locale}/cars`);
+      await waitForHydration(page);
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+      expect(await cutTexts(page, 'header')).toEqual([]);
+      expect(await cutTexts(page, 'footer')).toEqual([]);
+      expect(await smallTargets(page)).toEqual([]);
+
+      // The language list of the header, open, then closed again.
+      await page
+        .getByRole('banner')
+        .locator('button[aria-controls][aria-expanded="false"]')
+        .first()
+        .click();
+      await expect(page.getByRole('banner').locator('.ld-menu:visible')).toHaveCount(1);
+      expect(await smallTargets(page)).toEqual([]);
+      await page.keyboard.press('Escape');
+
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: openMenuName(locale) })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+      expect(await cutTexts(page, 'dialog[open]')).toEqual([]);
+      expect(await smallTargets(page)).toEqual([]);
+    });
+  }
+
+  for (const { path, name } of [
+    { path: '/en/cars', name: 'Cars' },
+    { path: '/en/drivers', name: 'Drivers' },
+  ]) {
+    test(`AC9 on ${path}, "${name}" only has aria-current="page" in the header, in the mobile menu and in the footer`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(DESKTOP);
+      await page.goto(path);
+      const current = mainMenu(page).locator('[aria-current]');
+      await expect(current).toHaveText([name]);
+      await expect(current).toHaveAttribute('aria-current', 'page');
+      const [colour, others] = await Promise.all([
+        current.evaluate((link) => getComputedStyle(link).color),
+        mainMenu(page)
+          .locator('a:not([aria-current])')
+          .evaluateAll((links) => links.map((link) => getComputedStyle(link).color)),
+      ]);
+      expect(others).toHaveLength(3);
+      expect(others).not.toContain(colour);
+      await expect(page.getByRole('contentinfo').locator('[aria-current="page"]')).toHaveText([
+        name,
+      ]);
+
+      await page.setViewportSize(PHONE);
+      await waitForHydration(page);
+      await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
+      await expect(
+        page
+          .getByRole('dialog', { name: 'Menu' })
+          .getByRole('navigation', { name: 'Main' })
+          .locator('[aria-current="page"]'),
+      ).toHaveText([name]);
+    });
+  }
+
+  test('AC9 "Cars" and "Drivers" of the header open the two pages', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/vi');
+
+    await mainMenu(page, 'vi').getByRole('link', { name: 'Đội xe' }).click();
+    await expect(page).toHaveURL(/\/vi\/cars$/);
+    await mainMenu(page, 'vi').getByRole('link', { name: 'Tài xế' }).click();
+    await expect(page).toHaveURL(/\/vi\/drivers$/);
+  });
 });

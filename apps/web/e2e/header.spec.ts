@@ -10,8 +10,9 @@ import { test } from './support/fixtures';
 // PCAR-75), "Routes" of the main menu and the column "Popular routes" of the footer have their page, so they show, and
 // since Epic PCAR-104 (Story PCAR-116) "Day trips" and "Popular day trips"; their own tests are in main-menu.spec.ts
 // (AC15 of PCAR-52, AC3 of PCAR-104). Since Epic PCAR-152 (Story PCAR-157) the footer has "Help" and the legal links:
-// their tests are in info-pages.spec.ts (AC4 of PCAR-152), and "Contact" since Story PCAR-159. These tests read the api the web reads, so they hold whatever
-// its channels are; the cases with and without a channel on chosen values run on a stub api, in site-settings.spec.ts.
+// their tests are in info-pages.spec.ts (AC4 of PCAR-152), and "Contact" since Story PCAR-159.
+// Since Epic PCAR-154 (Story PCAR-181) the main menu and "Help" have "Cars" and "Drivers" (AC9 of PCAR-154, in
+// main-menu.spec.ts). These tests read the api the web reads, so they hold whatever its channels are; the cases with and without a channel on chosen values run on a stub api, in site-settings.spec.ts.
 
 const OFFSET = Number(process.env.AO_PORT_OFFSET ?? 0) || 0;
 const API_URL = process.env.E2E_API_URL ?? `http://localhost:${3001 + OFFSET}`;
@@ -24,7 +25,7 @@ const API_HEADERS: Record<string, string> =
     : {};
 
 /** The items of pages that do not exist yet (AC6). */
-const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide', 'Our drivers'];
+const PAGES_NOT_MADE = ['Fleet', 'Reviews', 'Travel guide'];
 
 test.describe('AC4 Chat with us in the header', () => {
   test.describe.configure({ timeout: 120_000 });
@@ -88,10 +89,10 @@ test.describe('AC6 links of the header and the footer', () => {
   test('AC6 the header and the footer show no item of a page not made yet', async ({ page }) => {
     await page.goto('/en');
 
-    // The main menu holds the two items with a page (AC15 of PCAR-52, AC3 of PCAR-104).
+    // The main menu holds the four items with a page (AC15 of PCAR-52, AC3 of PCAR-104, AC9 of PCAR-154).
     await expect(
       page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
-    ).toHaveText(['Routes', 'Day trips']);
+    ).toHaveText(['Routes', 'Day trips', 'Cars', 'Drivers']);
     for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
       for (const item of PAGES_NOT_MADE) {
         await expect(region.getByRole('link', { name: item, exact: true })).toHaveCount(0);
