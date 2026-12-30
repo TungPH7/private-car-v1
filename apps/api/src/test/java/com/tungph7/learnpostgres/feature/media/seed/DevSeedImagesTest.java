@@ -26,8 +26,11 @@ class DevSeedImagesTest {
   private static final String FIRST_KEY = "5eed0000000000000000000000000001";
   private static final String SECOND_KEY = "5eed0000000000000000000000000002";
 
-  /** 9 ảnh của seed tuyến (PCAR-61), 10 của seed tour (PCAR-110) và mã QR thử (PCAR-156). */
-  private static final int SEED_IMAGES = 20;
+  /**
+   * 9 ảnh của seed tuyến (PCAR-61), 10 của seed tour (PCAR-110), mã QR thử (PCAR-156) và 2 ảnh xe
+   * (PCAR-185).
+   */
+  private static final int SEED_IMAGES = 22;
 
   @TempDir Path dir;
 
