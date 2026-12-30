@@ -9,6 +9,7 @@ import { connection } from 'next/server';
 import { JsonLd } from '~/components/seo/json-ld';
 import { env } from '~/config/env/server';
 import { defaultLocale, isLocale } from '~/config/i18n';
+import { openingMessage } from '~/lib/chat/opening-message';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
 import {
   infoPageHref,
@@ -41,7 +42,7 @@ export interface InfoPageRouteProps {
 export interface InfoPageView {
   readonly content: InfoPageResponse;
   readonly brandName: string;
-  /** The channels that show, in the order of the footer. */
+  /** The channels that show, in the order of the footer, with the message of the language of the page (AC14). */
   readonly contactLinks: ContactLink[];
 }
 
@@ -157,7 +158,9 @@ export async function InfoPageRoute({
         {children({
           content,
           brandName,
-          contactLinks: buildContactLinks(settings.contactChannels),
+          contactLinks: buildContactLinks(settings.contactChannels, {
+            message: openingMessage(settings, locale),
+          }),
         })}
       </main>
     </>

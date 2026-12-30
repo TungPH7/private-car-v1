@@ -12,7 +12,12 @@ import {
 
 import { scanWcag } from './support/axe';
 import { channelButtonsOf, clickChat, leadsOf, openHydrated, stubChats } from './support/chats';
-import { type ContactSettings, linkExample } from './support/contact';
+import {
+  type ContactSettings,
+  linkExample,
+  waitForChannels,
+  WHATSAPP_NUMBER,
+} from './support/contact';
 import { collectErrors, type Engine, ENGINES, newEngineContext } from './support/engines';
 import { test } from './support/fixtures';
 import {
@@ -96,7 +101,6 @@ const SEED = {
   address: 'Hoàng thành Huế (Đại Nội), đường 23 Tháng 8, Huế, Việt Nam',
   email: 'hello@lanterndrivers.test',
 };
-const WHATSAPP_NUMBER = '15555550100';
 
 /** The hours of the seed, in each language, in 24 hours with the clock of Vietnam. */
 const HOURS: Record<Locale, string> = {
@@ -146,19 +150,6 @@ const scrollsSideways = (page: Page) =>
   page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   );
-
-/**
- * Waits until the web shows the channels of the seed: it may ask before the api is up, and then shows its defaults, with
- * no channel, for 60 seconds at most (NFR6 of PCAR-8).
- */
-async function waitForChannels({ request }: { request: APIRequestContext }): Promise<void> {
-  await expect
-    .poll(async () => (await htmlOf(request, '/en/contact')).html, {
-      timeout: 90_000,
-      intervals: [1_000, 5_000],
-    })
-    .toContain(`https://wa.me/${WHATSAPP_NUMBER}`);
-}
 
 test.describe('the Contact page on the seed @local', () => {
   test.beforeEach(waitForChannels);
