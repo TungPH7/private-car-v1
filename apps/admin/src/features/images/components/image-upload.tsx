@@ -3,10 +3,11 @@ import { type ChangeEvent, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/icon/icon';
+import { imageSrcOf } from '@/features/images/api/images';
 import { ACCEPTED_IMAGE_TYPES } from '@/features/images/model/image-file-rules';
 
 import styles from './image-upload.module.css';
-import { type ImageUploadField, previewSrcOf } from './use-image-upload';
+import { type ImageUploadField, previewOf } from './use-image-upload';
 import { useImageText } from './use-image-text';
 
 /**
@@ -35,6 +36,8 @@ interface ImageUploadProps {
   hint?: string;
   /** The name of Remove image, such as "Gỡ". */
   removeLabel?: string;
+  /** What the form finds wrong with the field while no file was refused, such as a photo that is missing. */
+  fieldError?: string | undefined;
 }
 
 // An image field of the design system (.upload of docs/design-system/admin.md; ADM-ROUT02.14, ADM-ROUT04.8): the
@@ -51,6 +54,7 @@ export function ImageUpload({
   frame,
   hint,
   removeLabel,
+  fieldError,
 }: ImageUploadProps) {
   const { t } = useTranslation();
   const text = useImageText();
@@ -62,7 +66,8 @@ export function ImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
   const { state, error } = upload;
-  const src = previewSrcOf(state);
+  const hasPreview = previewOf(state) !== null;
+  const errorText = error === null ? fieldError : text.errorOf(error);
   const hasImage = state.kind !== 'empty';
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
@@ -93,13 +98,13 @@ export function ImageUpload({
       </p>
       <div className={frame === undefined ? 'upload' : FRAME_CLASSES[frame]}>
         <div className="upload__preview">
-          {src === null ? (
+          {hasPreview ? (
+            <PreviewImage upload={upload} />
+          ) : (
             <span className="upload__empty">
               <Icon name="image" className="upload__empty-icon" />
               {emptyText}
             </span>
-          ) : (
-            <img className="upload__image" src={src} alt={t('imageUpload.previewAlt')} />
           )}
         </div>
         <div className="upload__body">
@@ -109,10 +114,10 @@ export function ImageUpload({
               id={buttonId ?? ownButtonId}
               type="button"
               className="btn"
-              aria-describedby={error === null ? hintId : `${hintId} ${errorId}`}
+              aria-describedby={errorText === undefined ? hintId : `${hintId} ${errorId}`}
               onClick={() => inputRef.current?.click()}
             >
-              {t(src === null ? 'imageUpload.choose' : 'imageUpload.change')}
+              {t(hasPreview ? 'imageUpload.change' : 'imageUpload.choose')}
             </button>
             {hasImage ? (
               <button type="button" className="btn btn--flat" onClick={onRemove}>
@@ -126,10 +131,11 @@ export function ImageUpload({
           <p className="upload__hint" role="status">
             {state.kind === 'uploading' ? t('imageUpload.uploading') : null}
           </p>
-          {error === null ? null : (
-            <p id={errorId} className="field__error" role="alert">
+          {errorText === undefined ? null : (
+            // An error of the form is read from its summary, one of a chosen file from here.
+            <p id={errorId} className="field__error" role={error === null ? undefined : 'alert'}>
               <Icon name="alertCircle" className="field__error-icon" />
-              {text.errorOf(error)}
+              {errorText}
             </p>
           )}
         </div>
@@ -147,4 +153,17 @@ export function ImageUpload({
       />
     </div>
   );
+}
+
+/** The image in the frame: the chosen file at once, or the stored one, drawn by the source of the field. */
+function PreviewImage({ upload: { state, StoredImage } }: { upload: ImageUploadField }) {
+  const { t } = useTranslation();
+  const preview = previewOf(state);
+  if (preview === null) return null;
+  const alt = t('imageUpload.previewAlt');
+  if ('key' in preview && StoredImage !== undefined) {
+    return <StoredImage imageKey={preview.key} className="upload__image" alt={alt} />;
+  }
+  const src = 'src' in preview ? preview.src : imageSrcOf(preview.key);
+  return <img className="upload__image" src={src} alt={alt} />;
 }

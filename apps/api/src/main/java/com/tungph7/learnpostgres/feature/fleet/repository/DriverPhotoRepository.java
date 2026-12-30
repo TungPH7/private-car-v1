@@ -85,6 +85,31 @@ public class DriverPhotoRepository {
         .optional();
   }
 
+  // ---- gắn vào tài xế ----------------------------------------------------------------
+
+  /**
+   * Khóa ảnh {@code id} tới hết transaction, để một lần lưu gắn nó vào một tài xế. Việc dọn, hay
+   * lần lưu khác chọn cùng ảnh, phải chờ.
+   *
+   * <p>Hai câu lệnh: câu thứ hai đọc sau khi đã có khóa, nên nó thấy tài xế mà một lần lưu khác vừa
+   * gắn ảnh trong lúc câu đầu chờ.
+   *
+   * @return {@code false} khi không có ảnh đó, hay một tài xế đang dùng nó
+   */
+  public boolean lockUnattached(UUID id) {
+    boolean exists =
+        jdbc.sql("SELECT id FROM app.driver_photos WHERE id = :id FOR UPDATE")
+            .param("id", id)
+            .query(UUID.class)
+            .optional()
+            .isPresent();
+    return exists
+        && jdbc.sql("SELECT NOT EXISTS (SELECT 1 FROM app.drivers WHERE photo_id = :id)")
+            .param("id", id)
+            .query(Boolean.class)
+            .single();
+  }
+
   // ---- dọn (NFR13) -----------------------------------------------------------------
 
   /** Id của tối đa {@code limit} ảnh tải lên trước {@code cutoff} mà không tài xế nào dùng. */

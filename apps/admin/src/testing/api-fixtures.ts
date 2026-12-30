@@ -920,3 +920,113 @@ export function savedContactSettings(
     savedAt,
   };
 }
+
+const NO_DRIVER_TEXT = { highlight: null, introduction: null };
+
+/** A made-up driver on the web (API Contract "Tài xế của admin" of the plan of PCAR-154), with texts in 6 languages. */
+export const DEMO_AN = {
+  id: '01970000-0000-7000-8000-000000001301',
+  firstName: 'Demo An',
+  photo: {
+    id: '01970000-0000-7000-8000-000000001401',
+    key: 'a'.repeat(32),
+    width: 840,
+    height: 1050,
+  },
+  drivingSince: 2012,
+  homePlace: 'hue',
+  languages: ['en', 'vi'],
+  consentedOn: '2026-12-01',
+  isVisible: true,
+  translations: {
+    en: { highlight: 'Ask me where to stop.', introduction: 'I live in Hue.\nA sample profile.' },
+    vi: { highlight: 'Hỏi tôi chỗ dừng.', introduction: 'Tôi sống ở Huế.' },
+    ko: { highlight: '어디서 멈출지 물어보세요.', introduction: '후에에 삽니다.' },
+    zh: { highlight: '问我在哪里停车。', introduction: '我住在顺化。' },
+    ja: { highlight: '眺めの良い場所をご案内します。', introduction: 'フエに住んでいます。' },
+    fr: { highlight: 'Demandez-moi où m’arrêter.', introduction: 'J’habite à Hué.' },
+  },
+  missingToShow: [],
+  version: 3,
+  savedAt: '2026-12-26T02:15:00Z',
+};
+
+/** A made-up driver on the web with a highlight in Korean and no introduction there. */
+export const DEMO_CHI = {
+  ...DEMO_AN,
+  id: '01970000-0000-7000-8000-000000001303',
+  firstName: 'Demo Chi',
+  photo: { ...DEMO_AN.photo, id: '01970000-0000-7000-8000-000000001403', key: 'c'.repeat(32) },
+  drivingSince: 2019,
+  homePlace: 'hoi-an',
+  languages: ['en', 'fr'],
+  translations: {
+    ...DEMO_AN.translations,
+    ko: { highlight: '골목길을 잘 압니다.', introduction: null },
+  },
+};
+
+/** A made-up driver with a name alone, hidden: every condition is missing (AC14). */
+export const DEMO_DUNG = {
+  id: '01970000-0000-7000-8000-000000001304',
+  firstName: 'Demo Dung',
+  photo: null,
+  drivingSince: null,
+  homePlace: null,
+  languages: [],
+  consentedOn: null,
+  isVisible: false,
+  translations: {
+    en: NO_DRIVER_TEXT,
+    vi: NO_DRIVER_TEXT,
+    ko: NO_DRIVER_TEXT,
+    zh: NO_DRIVER_TEXT,
+    ja: NO_DRIVER_TEXT,
+    fr: NO_DRIVER_TEXT,
+  },
+  missingToShow: [
+    'consent',
+    'photo',
+    'drivingSince',
+    'homePlace',
+    'languages',
+    'highlight',
+    'introduction',
+  ],
+  version: 1,
+  savedAt: '2026-12-27T02:15:00Z',
+};
+
+/** `GET /api/v1/admin/drivers`: in the order of the web, hidden ones included. */
+export const ADMIN_DRIVERS = { drivers: [DEMO_AN, DEMO_CHI, DEMO_DUNG] };
+
+/** The id the api gives a new driver. */
+export const NEW_DRIVER_ID = '01970000-0000-7000-8000-000000001399';
+
+/** The day the api writes for a consent it did not have. */
+export const CONSENT_DAY = '2026-12-30';
+
+/**
+ * `POST` or `PUT /api/v1/admin/drivers` on success: what was sent, with the date of the consent the api writes, which
+ * stays when there was one, and the next version. The conditions still missing are the api's to say: none here.
+ */
+export function savedDriver(
+  id: string,
+  {
+    photoId,
+    hasConsent,
+    ...content
+  }: { photoId: string | null; hasConsent: boolean; version?: number },
+  savedAt = '2026-12-30T03:42:00Z',
+) {
+  const known = ADMIN_DRIVERS.drivers.find((driver) => driver.id === id);
+  return {
+    ...content,
+    id,
+    photo: photoId === null ? null : { ...DEMO_AN.photo, id: photoId },
+    consentedOn: hasConsent ? (known?.consentedOn ?? CONSENT_DAY) : null,
+    missingToShow: [],
+    version: (content.version ?? 0) + 1,
+    savedAt,
+  };
+}

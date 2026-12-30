@@ -1,0 +1,105 @@
+/* The form of a driver (ADM-FLT04). The cards, the fields, the tabs, the photo, the choices, the consent, the note, the
+   switch, the alerts and the save bar are those of components.css; this module lays the form out. Colours and sizes come
+   from tokens.css. */
+
+/* The summary is outside a card, right over the page: on a solid ground, as .save-bar, its red keeps 4.5:1 there too. */
+.summary {
+  margin-bottom: var(--gap);
+  border-radius: var(--r-sm);
+  background: var(--glass-solid);
+}
+
+/* From 1180px "Hiện trên web" is beside the other cards; below, under them. */
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+}
+
+.main {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* The first year and the home place, side by side from 761px. */
+.pair {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+
+@media (min-width: 761px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.languages {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.languages > legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.notice {
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* Empty, it takes no gap of its field either. */
+.notice:empty {
+  position: absolute;
+}
+
+/* ADM-FLT04.9, .10: two lines and four, and as many more as the text takes, as on a phone. */
+.highlight {
+  field-sizing: content;
+  min-height: calc(2lh + 20px);
+}
+
+.introduction {
+  field-sizing: content;
+  min-height: calc(4lh + 20px);
+}
+
+.visible {
+  display: grid;
+  gap: 16px;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

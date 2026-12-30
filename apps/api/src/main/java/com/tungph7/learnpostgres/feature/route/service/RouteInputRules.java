@@ -384,6 +384,11 @@ public final class RouteInputRules {
       return !list.isEmpty();
     }
 
+    /** Ô {@code field} đã có lỗi. */
+    public boolean has(String field) {
+      return list.stream().anyMatch(error -> field.equals(error.get("field")));
+    }
+
     public void throwIfAny() {
       if (list.isEmpty()) {
         return;

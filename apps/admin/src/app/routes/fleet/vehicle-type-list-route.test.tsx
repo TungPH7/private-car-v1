@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('the Fleet page, on its tab of the cars', () => {
-  it('AC12 has its title, the tab "Loại xe" with the number of cars, and no tab of the drivers yet', async () => {
+  it('AC12 has its title, the tab "Loại xe" with the number of cars and the tab "Tài xế"', async () => {
     await renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Đội xe' })).toBeInTheDocument();
@@ -53,7 +53,10 @@ describe('the Fleet page, on its tab of the cars', () => {
     const tab = await within(tabs).findByRole('link', { name: 'Loại xe, 2 loại xe' });
     expect(tab).toHaveAttribute('href', '/fleet');
     expect(tab).toHaveAttribute('aria-current', 'page');
-    expect(within(tabs).getAllByRole('link')).toHaveLength(1);
+    expect(await within(tabs).findByRole('link', { name: 'Tài xế, 3 tài xế' })).toHaveAttribute(
+      'href',
+      '/fleet/drivers',
+    );
     expect(screen.getByRole('heading', { level: 2, name: '2 loại xe' })).toBeInTheDocument();
   });
 

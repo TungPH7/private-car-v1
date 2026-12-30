@@ -31,11 +31,16 @@ const uploadedImageSchema = z.object({
 
 export type UploadedImage = z.infer<typeof uploadedImageSchema>;
 
-export function uploadImage(file: File, signal?: AbortSignal): Promise<UploadedImage> {
+/** Uploads an image, to the images of the web unless `path` says where else, such as the portraits of the drivers. */
+export function uploadImage(
+  file: File,
+  signal?: AbortSignal,
+  path: string = API_ENDPOINTS.adminImages,
+): Promise<UploadedImage> {
   const form = new FormData();
   form.append(FILE_PART, file);
   // No Content-Type of our own: the browser writes multipart/form-data with its boundary.
-  return api.post(API_ENDPOINTS.adminImages, form, {
+  return api.post(path, form, {
     schema: uploadedImageSchema,
     timeout: UPLOAD_TIMEOUT_MS,
     ...(signal ? { signal } : {}),
@@ -53,9 +58,9 @@ export interface UploadImageVariables {
 }
 
 /** Uploads an image the moment it is chosen (ADM-ROUT02.14, ADM-ROUT04.8). The field says what a failure was. */
-export function useUploadImage() {
+export function useUploadImage(path?: string) {
   return useMutation({
-    mutationFn: ({ file, signal }: UploadImageVariables) => uploadImage(file, signal),
+    mutationFn: ({ file, signal }: UploadImageVariables) => uploadImage(file, signal, path),
     meta: { skipGlobalError: true },
   });
 }

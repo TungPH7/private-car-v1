@@ -66,6 +66,13 @@ export const API_ENDPOINTS = {
   adminContactSettings: '/v1/admin/contact-settings',
   /** GET: the vehicle types, in the order of the web. Needs fleet:manage (API Contract "Loại xe của admin"). */
   adminVehicleTypes: '/v1/admin/vehicle-types',
+  /**
+   * GET: every driver, hidden ones included, in the order of the web; POST: adds a driver at the end → 201. Needs
+   * fleet:manage (API Contract "Tài xế của admin").
+   */
+  adminDrivers: '/v1/admin/drivers',
+  /** POST: uploads the portrait of a driver as multipart/form-data → 201; needs fleet:manage (API Contract "Ảnh chân dung"). */
+  adminDriverPhotos: '/v1/admin/driver-photos',
 } as const;
 
 /** GET: one route of the admin, its 6 translations included; PUT: saves it, with the version the form read. Needs route:manage. */
@@ -96,6 +103,16 @@ export function adminFaqItemPath(itemId: string): string {
 /** GET: one vehicle type, by its code; PUT: saves it, with the version the form read. Needs fleet:manage. */
 export function adminVehicleTypePath(code: string): string {
   return `${API_ENDPOINTS.adminVehicleTypes}/${encodeURIComponent(code)}`;
+}
+
+/** GET: one driver; PUT: saves it, with the version the form read. Needs fleet:manage. */
+export function adminDriverPath(driverId: string): string {
+  return `${API_ENDPOINTS.adminDrivers}/${encodeURIComponent(driverId)}`;
+}
+
+/** GET: the small portrait of a key, a square JPEG, that of a hidden driver too; never cached. Needs fleet:manage. */
+export function adminDriverPhotoPath(key: string): string {
+  return `${API_ENDPOINTS.adminDriverPhotos}/${encodeURIComponent(key)}-small.jpg`;
 }
 
 /** The `grantType` values of `POST /v1/auth/tokens`. */

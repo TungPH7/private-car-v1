@@ -7,6 +7,7 @@ import {
   ADMIN_PROFILE,
   ADMIN_ROUTES,
   ADMIN_TOURS,
+  ADMIN_DRIVERS,
   ADMIN_VEHICLE_TYPES,
   AIRPORT_ROUTE,
   AIRPORT_ROUTE_ID,
@@ -33,6 +34,8 @@ import {
   savedInfoPage,
   savedPlace,
   savedRoute,
+  NEW_DRIVER_ID,
+  savedDriver,
   savedVehicleType,
   SEAT_4,
   SEAT_7,
@@ -125,6 +128,26 @@ export const handlers = [
     const body = (await request.json()) as Parameters<typeof savedVehicleType>[1];
     return HttpResponse.json(savedVehicleType(String(params['code']), body));
   }),
+  http.get('*/v1/admin/drivers', () => HttpResponse.json(ADMIN_DRIVERS)),
+  http.get('*/v1/admin/drivers/:driverId', ({ params }) => {
+    const driver = ADMIN_DRIVERS.drivers.find(({ id }) => id === params['driverId']);
+    return driver === undefined
+      ? HttpResponse.json({ code: 'RESOURCE_NOT_FOUND', status: 404 }, { status: 404 })
+      : HttpResponse.json(driver);
+  }),
+  http.post('*/v1/admin/drivers', async ({ request }) => {
+    const body = (await request.json()) as Parameters<typeof savedDriver>[1];
+    return HttpResponse.json(savedDriver(NEW_DRIVER_ID, body), { status: 201 });
+  }),
+  http.put('*/v1/admin/drivers/:driverId', async ({ request, params }) => {
+    const body = (await request.json()) as Parameters<typeof savedDriver>[1];
+    return HttpResponse.json(savedDriver(String(params['driverId']), body));
+  }),
+  http.post('*/v1/admin/driver-photos', () => HttpResponse.json(UPLOADED_IMAGE, { status: 201 })),
+  http.get(
+    '*/v1/admin/driver-photos/:file',
+    () => new HttpResponse('jpeg', { headers: { 'Content-Type': 'image/jpeg' } }),
+  ),
   http.get('*/v1/admin/brand', () => HttpResponse.json(BRAND)),
   http.put('*/v1/admin/brand', async ({ request }) => {
     const body = (await request.json()) as Parameters<typeof savedBrand>[0];
