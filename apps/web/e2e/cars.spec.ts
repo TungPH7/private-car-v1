@@ -811,6 +811,13 @@ test.describe('the page of the cars on chosen data @local', () => {
   }) => {
     await page.setViewportSize(DESKTOP);
     await openHydrated(page, `${WEB_URL}/en/cars`);
+    // Each of these is a link until its part of the page hydrates: a pass that starts before loses the focus with it.
+    for (const { code } of SEED_CARS) await expect(askOf(block(page, code))).toBeVisible();
+    await expect(main(page).getByRole('button', { name: 'WeChat' })).toBeVisible();
+    await expect(
+      page.getByRole('contentinfo').getByRole('button', { name: 'WeChat' }),
+    ).toBeVisible();
+    await expect(page.locator('button.ld-chatfab')).toBeVisible();
 
     expect(await keyboardPass(page)).toEqual({ withoutRing: [], unreached: [] });
   });
