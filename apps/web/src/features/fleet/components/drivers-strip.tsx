@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { ArrowRightIcon } from '~/components/icon';
 import { DriverPhoto } from '~/features/fleet/components/driver-photo';
 import { Link } from '~/i18n/navigation';
-import { type Driver, DRIVERS_HREF } from '~/lib/fleet/driver-schema';
+import { type Driver } from '~/lib/fleet/driver-schema';
+import { DRIVERS_HREF } from '~/lib/fleet/fleet-href';
 
 /** The most round photos of the band (AC5). */
 const MAX_FACES = 3;

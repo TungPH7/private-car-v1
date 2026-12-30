@@ -1,6 +1,6 @@
 import { type Locale, localeSettings } from '~/config/i18n';
 import { type CarsSeoLabels } from '~/lib/fleet/cars-seo';
-import { DRIVERS_HREF } from '~/lib/fleet/driver-schema';
+import { DRIVERS_HREF } from '~/lib/fleet/fleet-href';
 import { localizedUrl } from '~/lib/seo/alternates';
 import { type WebPageLdInput } from '~/lib/seo/structured-data';
 

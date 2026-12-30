@@ -21,9 +21,6 @@ export const VEHICLE_TYPES_API_PATH = '/api/v1/vehicle-types';
 /** The tag of the vehicle types and the drivers in the cache of the web; the api sends it in a call of its own. */
 export const FLEET_TAG = 'fleet' as const satisfies RevalidationTag;
 
-/** The logical href of the page of the cars (USR-FLT01), the same in every language (Q2 of the SPEC). */
-export const CARS_HREF = '/cars';
-
 /** The amenities of a car, in the fixed order of the page. */
 export const amenities = [
   'air-conditioning',

@@ -2,9 +2,8 @@ import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { defaultLocale, type Locale, locales } from '~/config/i18n';
-import { DRIVERS_HREF } from '~/lib/fleet/driver-schema';
+import { CARS_HREF, DRIVERS_HREF } from '~/lib/fleet/fleet-href';
 import { getDrivers } from '~/lib/fleet/get-drivers';
-import { CARS_HREF } from '~/lib/fleet/vehicle-type-schema';
 import { getFaq } from '~/lib/info-pages/get-faq';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
 import {

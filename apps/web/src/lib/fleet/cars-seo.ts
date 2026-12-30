@@ -1,5 +1,6 @@
 import { type Locale, localeSettings } from '~/config/i18n';
-import { CARS_HREF, type VehicleTypeDetails } from '~/lib/fleet/vehicle-type-schema';
+import { CARS_HREF } from '~/lib/fleet/fleet-href';
+import { type VehicleTypeDetails } from '~/lib/fleet/vehicle-type-schema';
 import { mediaUrl } from '~/lib/media/media-url';
 import { type ImageRef } from '~/lib/routes/route-schema';
 import { localizedUrl } from '~/lib/seo/alternates';
