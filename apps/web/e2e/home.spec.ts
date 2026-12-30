@@ -466,6 +466,8 @@ test.describe('AC17 every string in the language of the page', () => {
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             const parent = node.parentElement?.tagName;
             if (parent === 'SCRIPT' || parent === 'STYLE') continue;
+            // The brand reads the same in every language, and its last word is also a word of the English pages.
+            if (node.parentElement?.closest('.ld-wordmark')) continue;
             const text = node.textContent?.trim();
             if (text) values.push(text);
           }

@@ -34,7 +34,8 @@ export const plain = (text: string) => text.replace(/<\/?[a-z]+>/g, '');
 
 /**
  * Every text of the page, hidden lists and the closed menu included, and every name, alternative and hint the page
- * sets in an attribute.
+ * sets in an attribute. The wordmark is left out: the brand reads the same in every language, and its last word, on its
+ * own, is also a word of the English pages.
  */
 export function textsOf(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -43,6 +44,7 @@ export function textsOf(page: Page): Promise<string[]> {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement?.tagName;
       if (parent === 'SCRIPT' || parent === 'STYLE') continue;
+      if (node.parentElement?.closest('.ld-wordmark')) continue;
       const text = node.textContent?.trim();
       if (text) values.push(text);
     }
