@@ -166,6 +166,20 @@ describe('<ChatSheet /> the apps', () => {
     );
   });
 
+  it('AC4 of PCAR-154 has the message of the button that opened it, before the one of the page', () => {
+    act(() => setPageMessage('Hello\n• From: Hue'));
+    const { ask } = renderSheet({
+      request: { location: 'cars_ask', message: 'Hello, 4-seat car' },
+    });
+
+    expect(hrefOf(/WhatsApp/)).toBe('https://wa.me/84905550100?text=Hello%2C%204-seat%20car');
+
+    ask({ location: 'floating_button' });
+    expect(hrefOf(/WhatsApp/)).toBe(
+      'https://wa.me/84905550100?text=Hello%0A%E2%80%A2%20From%3A%20Hue',
+    );
+  });
+
   it('AC14 opens an empty chat when the language has no opening message', () => {
     renderSheet({ message: undefined });
 

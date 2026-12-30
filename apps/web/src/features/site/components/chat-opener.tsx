@@ -15,6 +15,8 @@ interface ChatOpenerProps {
   ariaLabel?: string | undefined;
   /** Opens the chooser at its section of WeChat (AC15). */
   wechat?: boolean;
+  /** The message of the button itself, such as the one of a car, in place of the one of the page. */
+  message?: string | undefined;
   /**
    * Runs before the chooser opens, for a button inside a menu: it closes the menu, and returns the button that takes
    * the focus back when the chooser closes (AC13).
@@ -25,7 +27,7 @@ interface ChatOpenerProps {
 
 /**
  * A button that opens the app chooser (USR-BOOK01 of PCAR-152): "Chat with us" of the header and the mobile menu
- * (AC12), and every button of WeChat (AC15). In the HTML of the server it is a link to the Contact page, which has
+ * (AC12), every button of WeChat (AC15), and "Ask for this car" (USR-FLT01.8 of PCAR-154). In the HTML of the server it is a link to the Contact page, which has
  * every channel, so it leads somewhere before the page hydrates and with no script at all (NFR16).
  */
 export function ChatOpener({
@@ -33,6 +35,7 @@ export function ChatOpener({
   className,
   ariaLabel,
   wechat = false,
+  message,
   onBeforeOpen,
   children,
 }: ChatOpenerProps) {
@@ -49,7 +52,7 @@ export function ChatOpener({
 
   const onClick = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     const opener = onBeforeOpen === undefined ? currentTarget : onBeforeOpen();
-    void openChooser({ location, opener, wechat }, contactHref);
+    void openChooser({ location, opener, wechat, message }, contactHref);
   };
 
   return (

@@ -17,6 +17,8 @@ export interface ChooserRequest {
   readonly opener: HTMLElement | null;
   /** Opens at the section of WeChat (AC15). */
   readonly wechat: boolean;
+  /** The message of the button itself, such as the one of a car (AC4 of PCAR-154), in place of the one of the page. */
+  readonly message?: string | undefined;
 }
 
 interface ChooserState {

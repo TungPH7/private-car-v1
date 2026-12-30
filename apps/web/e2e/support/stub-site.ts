@@ -57,6 +57,8 @@ export const STUB_SITE_PORTS = {
   faq: portsFrom(3042),
   contact: portsFrom(3044),
   chatChooser: portsFrom(3046),
+  // Epic PCAR-154: the pairs of its plan, from 3048.
+  cars: portsFrom(3048),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -159,6 +161,38 @@ export function shortFaq(locale: string) {
   };
 }
 
+/**
+ * What the stub api does with `GET /api/v1/vehicle-types?locale=` (Epic PCAR-154): hold the request with no answer,
+ * answer the body of the locale of the request, or fail with 500.
+ */
+export type StubVehicleTypesMode =
+  | { kind: 'hang' }
+  | { kind: 'fail' }
+  | { kind: 'answer'; bodyOf: (locale: string) => unknown };
+
+/** What the api says of a vehicle type whose details no admin has filled in yet (AC3 of PCAR-154). */
+export const NO_CAR_DETAILS = {
+  image: null,
+  model: null,
+  largeSuitcases: null,
+  smallBags: null,
+  amenities: [],
+} as const;
+
+/**
+ * The answer of `GET /api/v1/vehicle-types?locale=` with two vehicle types nobody has filled in, as on a new Production:
+ * what the stub api answers until a test sets their mode. With an upstream api, those of its seed instead.
+ */
+export function bareVehicleTypes(locale: string) {
+  return {
+    locale,
+    vehicleTypes: [
+      { code: 'seat-4', seats: 4, passengers: 3, ...NO_CAR_DETAILS },
+      { code: 'seat-7', seats: 7, passengers: 6, ...NO_CAR_DETAILS },
+    ],
+  };
+}
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -176,6 +210,8 @@ export interface StubApi {
   setInfoPageMode(mode: StubInfoPageMode): void;
   /** The mode of `GET /api/v1/faq?locale=` (Epic PCAR-152: the FAQ). */
   setFaqMode(mode: StubFaqMode): void;
+  /** The mode of `GET /api/v1/vehicle-types?locale=` (Epic PCAR-154: the page of the cars). */
+  setVehicleTypesMode(mode: StubVehicleTypesMode): void;
   close(): Promise<void>;
 }
 
@@ -187,6 +223,7 @@ const TOUR_PATH_PREFIX = `${TOUR_LIST_PATH}/`;
 const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
 const INFO_PAGE_PATH_PREFIX = '/api/v1/info-pages/';
 const FAQ_PATH = '/api/v1/faq';
+const VEHICLE_TYPES_PATH = '/api/v1/vehicle-types';
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -206,7 +243,7 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
  * answer, answers 404 for the route list until a test sets its mode, and no tour, no hourly package, a short text for each
- * information page and one question for the FAQ until a test sets their modes.
+ * information page, one question for the FAQ and two bare vehicle types until a test sets their modes.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -223,6 +260,7 @@ export async function startStubApi(
   let hourlyPackagesMode: StubApiMode | undefined;
   let infoPageMode: StubInfoPageMode | undefined;
   let faqMode: StubFaqMode | undefined;
+  let vehicleTypesMode: StubVehicleTypesMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -308,6 +346,19 @@ export async function startStubApi(
       else answer(response, body);
       return;
     }
+    if (
+      url.pathname === VEHICLE_TYPES_PATH &&
+      (vehicleTypesMode !== undefined || upstream === undefined)
+    ) {
+      const cars: StubVehicleTypesMode = vehicleTypesMode ?? {
+        kind: 'answer',
+        bodyOf: bareVehicleTypes,
+      };
+      if (cars.kind === 'hang') hold(response);
+      else if (cars.kind === 'fail') response.writeHead(500).end();
+      else answer(response, cars.bodyOf(url.searchParams.get('locale') ?? ''));
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -340,6 +391,9 @@ export async function startStubApi(
     },
     setFaqMode(next) {
       faqMode = next;
+    },
+    setVehicleTypesMode(next) {
+      vehicleTypesMode = next;
     },
     close() {
       for (const response of held) response.destroy();

@@ -29,13 +29,14 @@ describe('DEVICES', () => {
 });
 
 describe('PAGES', () => {
-  it('scrolls /en, /ja, and the route page (AC32 of PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, and the Contact page (NFR2 of PCAR-152)', () => {
+  it('scrolls /en, /ja, and the route page (AC32 of PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, the Contact page (NFR2 of PCAR-152) and the page of the cars (AC19 of PCAR-154)', () => {
     expect(PAGES).toEqual([
       '/en',
       '/ja',
       '/en/routes/da-nang-airport-to-hoi-an',
       '/en/day-trips/hue-city-tour-3-sites',
       '/en/contact',
+      '/en/cars',
     ]);
   });
 });

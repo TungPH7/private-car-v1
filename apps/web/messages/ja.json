@@ -1,4 +1,32 @@
 {
+  "Cars": {
+    "metaTitle": "ダナンのドライバー付き4人乗り・7人乗り車",
+    "metaDescription": "ダナン、ホイアン、フエのドライバー付き4人乗り・7人乗り車。車種、乗車人数、スーツケースの数、設備をご覧いただけます。サイズを選び、メッセージでご予約ください。",
+    "title": "ドライバー付き4人乗り・7人乗り車",
+    "lead": "ドライバー付きの4人乗り・7人乗り車は、清潔な専用車です。サイズをお選びください。料金は1名あたりではなく、1台あたりです。",
+    "breadcrumb": "車両紹介",
+    "jumpLabel": "車の種類",
+    "specs": {
+      "passengers": "{count, plural, other {名まで}}",
+      "largeSuitcases": "{count, plural, other {大型スーツケース}}",
+      "smallBags": "{count, plural, other {小さなバッグ}}"
+    },
+    "amenitiesLabel": "設備",
+    "amenities": {
+      "air-conditioning": "エアコン",
+      "bottled-water": "ペットボトルの水",
+      "phone-charger": "携帯充電器",
+      "wifi": "Wi-Fi",
+      "child-seat": "チャイルドシート（要予約）"
+    },
+    "imageAlt": "{car}：{model}",
+    "from": "最安",
+    "routes": "ルートと料金を見る",
+    "ask": "この車について問い合わせる",
+    "askLabel": "この車について問い合わせる：{car}",
+    "ctaTitle": "どの車か迷っていますか？",
+    "ctaText": "人数とスーツケースの数をお知らせください。ぴったりの車をお選びします。"
+  },
   "Contact": {
     "metaTitle": "ダナン・ホイアンの専用車ドライバーに問い合わせる",
     "metaDescription": "ダナン、ホイアン、フエのドライバー付き専用車のお問い合わせ。いつものアプリで日付、お迎え場所、人数をお送りいただければ、1台あたりの固定料金をご案内します。",

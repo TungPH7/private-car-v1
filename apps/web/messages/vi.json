@@ -1,4 +1,32 @@
 {
+  "Cars": {
+    "metaTitle": "Xe 4 chỗ và 7 chỗ có tài xế ở Đà Nẵng",
+    "metaDescription": "Xe 4 chỗ và 7 chỗ có tài xế ở Đà Nẵng, Hội An, Huế: xem mẫu xe, số khách, số vali và tiện nghi. Chọn cỡ xe hợp với đoàn rồi nhắn cho chúng tôi để đặt xe.",
+    "title": "Xe 4 chỗ và 7 chỗ có tài xế",
+    "lead": "Xe 4 chỗ và 7 chỗ có tài xế của chúng tôi là xe riêng và sạch sẽ. Chọn cỡ xe; giá tính theo xe, không theo người.",
+    "breadcrumb": "Đội xe",
+    "jumpLabel": "Loại xe",
+    "specs": {
+      "passengers": "{count, plural, other {khách}}",
+      "largeSuitcases": "{count, plural, other {vali lớn}}",
+      "smallBags": "{count, plural, other {túi nhỏ}}"
+    },
+    "amenitiesLabel": "Tiện nghi",
+    "amenities": {
+      "air-conditioning": "Điều hòa",
+      "bottled-water": "Nước uống",
+      "phone-charger": "Sạc điện thoại",
+      "wifi": "Wi-Fi",
+      "child-seat": "Ghế trẻ em khi đặt trước"
+    },
+    "imageAlt": "{car}: {model}",
+    "from": "Giá từ",
+    "routes": "Xem tuyến và giá",
+    "ask": "Hỏi xe này",
+    "askLabel": "Hỏi xe này: {car}",
+    "ctaTitle": "Chưa biết chọn xe nào?",
+    "ctaText": "Cho chúng tôi biết số người và vali, chúng tôi chọn xe giúp bạn."
+  },
   "Contact": {
     "metaTitle": "Liên hệ đặt xe riêng ở Đà Nẵng, Hội An",
     "metaDescription": "Liên hệ đặt xe riêng có tài xế ở Đà Nẵng, Hội An và Huế. Nhắn trên ứng dụng bạn đang dùng, gửi ngày đi, nơi đón và số khách để nhận giá cố định cho cả xe.",

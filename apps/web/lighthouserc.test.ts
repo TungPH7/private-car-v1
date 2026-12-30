@@ -10,7 +10,7 @@ import desktop from './lighthouserc.desktop.cjs';
 // The route page and the tour page assert every audit and score of AC39, their meta description among them. Their LCP
 // has a threshold of its own, mobile 4 s and desktop 1 s, as Lighthouse counts the JS of Next and React before their
 // cover image paints (decided by the human on 2026-12-17 for the route page, on 2026-12-19 for the tour page, AC10 of
-// PCAR-104); /en, /ja and the Contact page (NFR2 of PCAR-152), whose LCP is a text, keep those of AC39.
+// PCAR-104), and the page of the cars the same, whose LCP is the photo of the first car (NFR1, AC19 of PCAR-154); /en, /ja and the Contact page (NFR2 of PCAR-152), whose LCP is a text, keep those of AC39.
 // The thresholds the human relaxed on 2026-12-23, as the speed of the CI machine varies (PCAR-136), are still compared
 // at their old value, as a warning that fails nothing.
 
@@ -21,9 +21,10 @@ const PESSIMISTIC = 'pessimistic';
 const TEXT_PATHS = ['/en', '/ja', '/en/contact'];
 const ROUTE_PATH = '/en/routes/da-nang-airport-to-hoi-an';
 const TOUR_PATH = '/en/day-trips/hue-city-tour-3-sites';
-/** The pages whose LCP element is a cover image. */
-const COVER_PATHS = [ROUTE_PATH, TOUR_PATH];
-const MEASURED_PATHS = ['/en', '/ja', ROUTE_PATH, TOUR_PATH, '/en/contact'];
+const CARS_PATH = '/en/cars';
+/** The pages whose LCP element is a photo: the cover of the page, or the photo of the first car. */
+const COVER_PATHS = [ROUTE_PATH, TOUR_PATH, CARS_PATH];
+const MEASURED_PATHS = ['/en', '/ja', ROUTE_PATH, TOUR_PATH, '/en/contact', CARS_PATH];
 
 /** The 10 audits of the SEO category besides structured data: Crawling & Indexing and Content best practices. */
 const CRAWL_AND_CONTENT_AUDITS = [
@@ -94,7 +95,7 @@ describe.each([
   { preset: 'mobile', config: mobile, reportDir: '.lighthouseci/mobile' },
   { preset: 'desktop', config: desktop, reportDir: '.lighthouseci/desktop' },
 ])('the $preset config', ({ config, reportDir }) => {
-  test('AC10 measures /en, /ja, the route page, the tour page and the Contact page of the measurement server on the loopback address, 3 runs each', () => {
+  test('AC10 measures /en, /ja, the route page, the tour page, the Contact page and the page of the cars of the measurement server on the loopback address, 3 runs each', () => {
     const urls = config.ci.collect.url.map((url) => new URL(url));
 
     expect(urls.map((url) => url.pathname)).toEqual(MEASURED_PATHS);

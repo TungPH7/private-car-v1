@@ -2,6 +2,7 @@ import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { defaultLocale, type Locale, locales } from '~/config/i18n';
+import { CARS_HREF } from '~/lib/fleet/vehicle-type-schema';
 import { getFaq } from '~/lib/info-pages/get-faq';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
 import {
@@ -177,6 +178,7 @@ function listAndPageEntriesOf(
  *  - Each information page in each language with a text, and the FAQ in each language with a question that shows, with an
  *    `xhtml:link` to those versions only (AC5, AC9, AC28 of PCAR-152).
  *  - The Contact page in each of the six languages, whose words are the web's own (AC28 of PCAR-152).
+ *  - The page of the cars in each of the six languages, whose title and words are the web's own (AC11 of PCAR-154).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -199,5 +201,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(hourlyCarHire ? everyLanguageEntriesOf(HOURLY_CAR_HIRE_HREF) : []),
     ...infoPages,
     ...everyLanguageEntriesOf(CONTACT_HREF),
+    ...everyLanguageEntriesOf(CARS_HREF),
   ];
 }

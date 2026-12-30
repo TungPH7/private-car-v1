@@ -9,6 +9,8 @@
 // - `GET /api/v1/tours?locale=`, `GET /api/v1/tours/{slug}?locale=` and `GET /api/v1/hourly-packages` as the API Contracts
 //   "Tour công khai" and "Gói thuê theo giờ công khai" of PCAR-104 say, with the day trips of stub-tours.mjs and no
 //   hourly package (AC10, NFR7 of PCAR-104);
+// - `GET /api/v1/vehicle-types?locale=` and `GET /api/v1/drivers?locale=` as the API Contracts "Loại xe công khai" and
+//   "Tài xế công khai" of PCAR-154 say, with the fleet of stub-fleet.mjs in every language (NFR1 of PCAR-154);
 // - `GET /api/v1/media/{key}.jpg` with the fixture images of stub-routes.mjs, cached as the api caches them.
 // Any other request gets the 404 problem+json of the api. It listens on the loopback address only.
 //
@@ -17,6 +19,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
 import ports from './perf-ports.cjs';
+import { driverList, vehicleTypeList } from './stub-fleet.mjs';
 import {
   emptyRouteList,
   STUB_ROUTE_DETAIL,
@@ -36,6 +39,11 @@ export const SITE_SETTINGS_PATH = '/api/v1/site-settings';
 const ROUTES_PATH = '/api/v1/routes';
 const TOURS_PATH = '/api/v1/tours';
 const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
+/** The list of each part of the fleet, by its path: the same in every language, its texts in English. */
+const FLEET_LISTS = new Map([
+  ['/api/v1/vehicle-types', vehicleTypeList],
+  ['/api/v1/drivers', driverList],
+]);
 const MEDIA_PATH = /^\/api\/v1\/media\/([^/]+)\.jpg$/;
 
 /** The languages of the web (`app.locales`): the api answers 400 to any other. */
@@ -128,17 +136,22 @@ const COLLECTIONS = [
   },
 ];
 
+/** The 400 of the api to a language the web does not have. */
+function sendUnknownLocale(response, path, locale) {
+  sendProblem(response, {
+    status: 400,
+    title: 'Bad Request',
+    code: 'VALIDATION_FAILED',
+    detail: `The stub api has no language ${locale}`,
+    instance: path,
+  });
+}
+
 /** The list of a collection, or its page of `slug`, in the language of the query. */
 function answerCollection(response, collection, path, locale) {
   const slug = path === collection.path ? undefined : path.slice(collection.path.length + 1);
   if (!LOCALES.has(locale)) {
-    sendProblem(response, {
-      status: 400,
-      title: 'Bad Request',
-      code: 'VALIDATION_FAILED',
-      detail: `The stub api has no language ${locale}`,
-      instance: path,
-    });
+    sendUnknownLocale(response, path, locale);
     return;
   }
   if (slug === undefined) {
@@ -181,6 +194,13 @@ export function handleStubRequest(request, response) {
     }
     if (path === HOURLY_PACKAGES_PATH) {
       send(response, 200, 'application/json', STUB_HOURLY_PACKAGES);
+      return;
+    }
+    const fleetList = FLEET_LISTS.get(path);
+    if (fleetList !== undefined) {
+      const locale = url.searchParams.get('locale') ?? '';
+      if (LOCALES.has(locale)) send(response, 200, 'application/json', fleetList(locale));
+      else sendUnknownLocale(response, path, locale);
       return;
     }
     const image = stubImage(MEDIA_PATH.exec(path)?.[1] ?? '');

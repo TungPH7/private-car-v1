@@ -124,6 +124,17 @@ describe('trackLead', () => {
     },
   );
 
+  it.each(['cars_ask', 'cars_cta'] as const)(
+    'Epic PCAR-154 names %s, a place of the buttons of the page of the cars (USR-FLT01.8, .10)',
+    (location) => {
+      const tag = startedTag();
+
+      trackLead('whatsapp', location, tag);
+
+      expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: location });
+    },
+  );
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

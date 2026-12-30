@@ -1,0 +1,94 @@
+/* The top and the end of the page of the cars (USR-FLT01.1, .2 and .10 of docs/specs/PCAR-154/design.md). The blocks of
+   the cars bring their own space above and under them, so the call to action adds only what is left of its own. */
+.head {
+  padding-bottom: var(--space-8);
+}
+
+/* The one H1, in the display-sm style below 900px and the display style from there. A word longer than the line breaks,
+   never cut. */
+.title {
+  max-width: 20ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink);
+  font-size: var(--text-display-sm);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--tracking-display-sm);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Japanese breaks between phrases, not between "4" and "人乗り", where the browser can. */
+.title:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.lead {
+  max-width: 60ch;
+  margin: var(--space-5) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jumpLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-label);
+  text-decoration: none;
+}
+
+.jumpLink:hover {
+  border-color: var(--blue-text);
+  color: var(--blue-text);
+}
+
+.jumpLink:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.jumpLink svg {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* 48px under the last car, 80px from 900px */
+.cta {
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding-bottom: var(--space-12);
+  }
+
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .cta {
+    padding-top: var(--space-4);
+  }
+}

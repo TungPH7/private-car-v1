@@ -189,7 +189,11 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                       .map(migration -> migration.description.toLowerCase(Locale.ROOT))
                       .toList())
               .containsExactly(
-                  "seed dev contact channels", "seed dev faq", "seed dev routes", "seed dev tours");
+                  "seed dev contact channels",
+                  "seed dev faq",
+                  "seed dev routes",
+                  "seed dev tours",
+                  "seed dev vehicle types");
         });
   }
 
@@ -509,7 +513,7 @@ ORDER BY r.position, s.position
   @Test
   @DisplayName(
       "Ảnh thử: 9 dòng của tuyến đã gắn với key cố định; mỗi dòng có file JPEG ≤ 50 KB đúng cỡ,"
-          + " rộng, cao; không file nào thừa, kể cả ảnh của seed tour")
+          + " rộng, cao; không file nào thừa, kể cả ảnh của seed khác")
   void seed_givesAttachedImagesThatMatchTheirFiles() throws SQLException {
     withSeededDatabase(
         jdbc -> {

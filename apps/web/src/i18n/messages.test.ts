@@ -40,6 +40,12 @@ const ENGLISH_ONLY_PREFIXES = ['MessageBar.summary.', 'TripBooking.summary.'];
  * writes as English does.
  */
 const SAME_AS_ENGLISH = new Set([
+  // Epic PCAR-154: the alt of the photo of a car joins two values, and Wi-Fi is Wi-Fi.
+  'vi:Cars.imageAlt',
+  'ko:Cars.imageAlt',
+  'vi:Cars.amenities.wifi',
+  'ja:Cars.amenities.wifi',
+  'fr:Cars.amenities.wifi',
   'vi:ChatChooser.button',
   'vi:Contact.email',
   'vi:TripBooking.message.tour',
@@ -96,6 +102,8 @@ const SAMPLE_VALUES = {
   km: 50,
   date: '15/12/2026',
   car: '4-seat car',
+  // The photo of a car (Epic PCAR-154): the model the admin writes.
+  model: 'Toyota Vios or similar',
   // The date of a policy (Epic PCAR-152), in its <time>.
   time: (chunks: string) => chunks,
   accent: (chunks: string) => chunks,

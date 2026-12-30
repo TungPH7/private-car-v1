@@ -1,4 +1,32 @@
 {
+  "Cars": {
+    "metaTitle": "岘港带司机的4座与7座车",
+    "metaDescription": "查看我们在岘港、会安和顺化带司机的4座和7座车：车型、可乘人数、可放行李箱的数量以及车内设施，一目了然。选好适合您的车型后，给我们发消息即可轻松预订用车。",
+    "title": "带司机的4座和7座车",
+    "lead": "我们带司机的4座和7座车均为专用包车，干净整洁。请选择车型；价格按车计算，不按人数计算。",
+    "breadcrumb": "我们的车辆",
+    "jumpLabel": "车型",
+    "specs": {
+      "passengers": "{count, plural, other {位乘客}}",
+      "largeSuitcases": "{count, plural, other {个大行李箱}}",
+      "smallBags": "{count, plural, other {个小包}}"
+    },
+    "amenitiesLabel": "车内设施",
+    "amenities": {
+      "air-conditioning": "空调",
+      "bottled-water": "瓶装水",
+      "phone-charger": "手机充电器",
+      "wifi": "无线网络",
+      "child-seat": "儿童座椅（需预约）"
+    },
+    "imageAlt": "{car}：{model}",
+    "from": "起价",
+    "routes": "查看线路和价格",
+    "ask": "咨询这款车",
+    "askLabel": "咨询这款车：{car}",
+    "ctaTitle": "不确定选哪款车？",
+    "ctaText": "告诉我们乘客人数和行李箱数量，我们为您选车。"
+  },
   "Contact": {
     "metaTitle": "联系岘港、会安的包车司机",
     "metaDescription": "在岘港、会安或顺化包车，欢迎直接联系我们的专职司机。用您常用的聊天软件发送出行日期、上车地点和乘客人数，即可获得每辆车的固定价格，按车计价，不按人数。",

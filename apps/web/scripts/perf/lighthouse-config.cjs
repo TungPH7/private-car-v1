@@ -1,7 +1,8 @@
 // The Lighthouse CI config of one preset of `perf:lighthouse` (PCAR-32), built from the thresholds of AC39 of PCAR-8 that
 // lighthouserc.cjs and lighthouserc.desktop.cjs give it, measured as NFR1 says:
 // - the pages of measured-pages.cjs on the perf server (serve.mjs): /en, /ja, and the route page (AC32 of
-//   PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, and /en/contact (NFR2 of PCAR-152), 3 runs of each, none of them warmed up first;
+//   PCAR-52) and the tour page (AC10 of PCAR-104) of the stub api, /en/contact (NFR2 of PCAR-152) and /en/cars (NFR1 of
+//   PCAR-154), 3 runs of each, none of them warmed up first;
 // - simulated throttling, as PageSpeed Insights runs Lighthouse;
 // - each score and metric compared on its own median over the 3 runs, not on one median run: Lighthouse CI picks that
 //   run by FCP and TTI, not by score, so it may pick the worst of the 3 (decided on 2026-12-07);
@@ -135,6 +136,14 @@ const PAGE_THRESHOLDS = [
     // (AC10 and NFR7 of PCAR-104, decided by the human on 2026-12-19). Decided by the human on 2026-12-23 (PCAR-136),
     // for the speed of the CI machine too: mobile 4 s, and a warning above 3.5 s; a slow one gave a median of 3596 ms.
     path: `/en/day-trips/${MEASURED_TOUR_SLUG}`,
+    audit: 'largest-contentful-paint',
+    maxNumericValue: { mobile: 4000, desktop: 1000 },
+    warnAbove: { mobile: 3500 },
+  },
+  {
+    // The photo of the first car is the LCP element of the page of the cars, so it has the threshold of the route page
+    // (NFR1 of PCAR-154).
+    path: '/en/cars',
     audit: 'largest-contentful-paint',
     maxNumericValue: { mobile: 4000, desktop: 1000 },
     warnAbove: { mobile: 3500 },

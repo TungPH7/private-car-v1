@@ -430,7 +430,7 @@ Từ PCAR-159 link mang tin nhắn mở đầu (WhatsApp, Messenger, LINE) mà t
 
 ### Chat opener
 
-`ChatOpener` (`apps/web/src/features/site/components/chat-opener.tsx`, PCAR-160) là mọi nút mở `ld-chooser`: "Chat with us" của header và menu mobile, và nút WeChat ở mọi chỗ. HTML của server là link tới trang Liên hệ, nên nút dùng được khi chưa hydrate hay không có JS (NFR16); hydrate xong là `button` có `aria-haspopup="dialog"`. `location` là `lead_location` của app khách chọn trong bảng.
+`ChatOpener` (`apps/web/src/features/site/components/chat-opener.tsx`, PCAR-160) là mọi nút mở `ld-chooser`: "Chat with us" của header và menu mobile, và nút WeChat ở mọi chỗ. HTML của server là link tới trang Liên hệ, nên nút dùng được khi chưa hydrate hay không có JS (NFR16); hydrate xong là `button` có `aria-haspopup="dialog"`. `location` là `lead_location` của app khách chọn trong bảng. `message` (PCAR-186) là tin nhắn của riêng nút đó, như nút "Ask for this car": nó thay tin của trang cho lần mở này.
 
 ### Floating contact button: `ld-chatfab`
 
@@ -939,6 +939,8 @@ Ba kiểu chữ mới của trang Đội xe (USR-FLT01) và trang Tài xế (USR
 | `ld-quote` | `--text-quote` 20px; dưới 900px `--text-quote-sm` 18px | `--leading-quote` 30px; dưới 900px `--leading-quote-sm` 27px | `--tracking-quote` -0.01em | 600 | Câu nổi bật của tài xế (USR-FLT02.6) |
 
 Cả ba màu `--ink`. Ở tiếng Hàn, Nhật, Trung: cách chữ 0, đậm tối đa 700, dòng của `ld-quote` là 1.75 lần cỡ chữ. Khung quanh chữ (ô số liệu, vạch trên giá, dấu ngoặc kép của câu nổi bật) nằm ở CSS module của trang.
+
+Trang Đội xe (PCAR-186) ở `apps/web/src/features/fleet/components/`: `cars-page.tsx` là cả trang, `car-section.tsx` là khối của một loại xe (chữ ở `use-car-section.ts`), `ask-for-car.tsx` là nút hỏi xe, một `ChatOpener` có tin riêng. Ô số liệu co theo bề rộng khối bằng `@container`: hai cột khi khối hẹp hơn 20rem.
 
 ```html
 <li><svg aria-hidden="true">…</svg><b class="ld-figure">3</b><span>passengers</span></li>
