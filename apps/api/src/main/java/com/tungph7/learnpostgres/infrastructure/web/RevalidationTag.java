@@ -16,7 +16,9 @@ public enum RevalidationTag {
    */
   ROUTES("routes"),
   /** Trang thông tin và FAQ (PCAR-152): nội dung, ảnh, bản dịch, thứ tự và bật tắt của câu hỏi. */
-  INFO_PAGES("info-pages");
+  INFO_PAGES("info-pages"),
+  /** Đội xe (PCAR-154): loại xe và tài xế, ảnh, bản dịch, thứ tự và bật tắt của tài xế. */
+  FLEET("fleet");
 
   private final String value;
 

@@ -41,9 +41,9 @@ import com.tungph7.learnpostgres.common.logging.LoggingProperties;
  *
  * <ul>
  *   <li>Lúc {@link ApplicationReadyEvent}: tag {@code brand} và {@code holiday-theme}, để cấu hình
- *       đổi bằng migration hiện trên web trong 30 giây; rồi tag {@code routes} của PCAR-52 và tag
- *       {@code info-pages} của PCAR-152, mỗi tag trong một request riêng ({@link
- *       #STARTUP_REQUESTS}).
+ *       đổi bằng migration hiện trên web trong 30 giây; rồi tag {@code routes} của PCAR-52, tag
+ *       {@code info-pages} của PCAR-152 và tag {@code fleet} của PCAR-154, mỗi tag trong một
+ *       request riêng ({@link #STARTUP_REQUESTS}).
  *   <li>Story "Theme dịp lễ": gọi {@link #revalidate} với {@link RevalidationTag#HOLIDAY_THEME} sau
  *       khi transaction đổi theme commit.
  * </ul>
@@ -79,15 +79,16 @@ public class WebRevalidationClient {
 
   /**
    * Các request lúc khởi động, gửi lần lượt. Webhook của web trả 400 cho cả request khi có một tag
-   * lạ, nên {@code routes} và {@code info-pages} đi riêng: một bản web cũ, như sau rollback, vẫn
-   * nhận các tag nó biết (mục "Làm mới web: một tag routes" của plan PCAR-52, mục "Làm mới web" của
-   * plan PCAR-152).
+   * lạ, nên {@code routes}, {@code info-pages} và {@code fleet} đi riêng: một bản web cũ, như sau
+   * rollback, vẫn nhận các tag nó biết (mục "Làm mới web: một tag routes" của plan PCAR-52, mục
+   * "Làm mới web" của plan PCAR-152 và plan PCAR-154).
    */
   static final List<List<RevalidationTag>> STARTUP_REQUESTS =
       List.of(
           List.of(RevalidationTag.BRAND, RevalidationTag.HOLIDAY_THEME),
           List.of(RevalidationTag.ROUTES),
-          List.of(RevalidationTag.INFO_PAGES));
+          List.of(RevalidationTag.INFO_PAGES),
+          List.of(RevalidationTag.FLEET));
 
   private static final Logger log = LoggerFactory.getLogger(WebRevalidationClient.class);
 
@@ -132,8 +133,8 @@ public class WebRevalidationClient {
   }
 
   /**
-   * Mỗi lần api khởi động: web lấy lại cấu hình thương hiệu, theme, tuyến và trang thông tin đang
-   * lưu.
+   * Mỗi lần api khởi động: web lấy lại cấu hình thương hiệu, theme, tuyến, trang thông tin và đội
+   * xe đang lưu.
    */
   @EventListener(ApplicationReadyEvent.class)
   public void onApplicationReady() {
