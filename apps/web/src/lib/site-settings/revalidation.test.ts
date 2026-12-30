@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
 
+import { FLEET_TAG } from '~/lib/fleet/vehicle-type-schema';
 import { INFO_PAGES_TAG } from '~/lib/info-pages/info-page-schema';
 import { ROUTES_TAG } from '~/lib/routes/route-cache';
 import { SITE_SETTINGS_TAGS } from '~/lib/site-settings/get-site-settings';
@@ -19,8 +20,8 @@ import {
 const SECRET = 'lantern-drivers-test-secret-0001';
 
 describe('REVALIDATION_TAGS, the allow list', () => {
-  test('holds the brand, the holiday theme, the routes and the information pages', () => {
-    expect(REVALIDATION_TAGS).toEqual(['brand', 'holiday-theme', 'routes', 'info-pages']);
+  test('holds the brand, the holiday theme, the routes, the information pages and the fleet', () => {
+    expect(REVALIDATION_TAGS).toEqual(['brand', 'holiday-theme', 'routes', 'info-pages', 'fleet']);
   });
 
   test('holds the tag of the cached routes, so the webhook can refresh them', () => {
@@ -29,6 +30,10 @@ describe('REVALIDATION_TAGS, the allow list', () => {
 
   test('holds the tag of the cached information pages, so the webhook can refresh them', () => {
     expect(REVALIDATION_TAGS).toContain(INFO_PAGES_TAG);
+  });
+
+  test('holds the tag of the cached vehicle types, so the webhook can refresh them', () => {
+    expect(REVALIDATION_TAGS).toContain(FLEET_TAG);
   });
 
   test('holds every tag of the cached site settings, so the webhook can refresh them', () => {
@@ -54,6 +59,10 @@ describe('parseRevalidationTags', () => {
 
   test('reads the tag of the information pages, which the api sends in a call of its own', () => {
     expect(parseRevalidationTags({ tags: ['info-pages'] })).toEqual(['info-pages']);
+  });
+
+  test('reads the tag of the fleet, which the api sends in a call of its own', () => {
+    expect(parseRevalidationTags({ tags: ['fleet'] })).toEqual(['fleet']);
   });
 
   test('refuses a tag outside the allow list', () => {
