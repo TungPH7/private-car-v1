@@ -9,7 +9,7 @@ import { testI18n } from '@/testing/test-i18n';
 
 // Leaving a page with unsaved changes asks first (ADM-INFO02.1, .9 of PCAR-152): inside the admin with the dialog of
 // the app, and out of it with the question of the browser.
-function EditPage({ unsaved }: { unsaved: boolean }) {
+function EditPage({ unsaved, ownPath }: { unsaved: boolean; ownPath?: string }) {
   const navigate = useNavigate();
   return (
     <>
@@ -19,7 +19,7 @@ function EditPage({ unsaved }: { unsaved: boolean }) {
       <button type="button" onClick={() => void navigate(paths.login.getHref())}>
         Session ended
       </button>
-      <ConfirmDialog {...useUnsavedGuard(unsaved)} />
+      <ConfirmDialog {...useUnsavedGuard(unsaved, ownPath)} />
     </>
   );
 }
@@ -102,6 +102,24 @@ describe('useUnsavedGuard', () => {
     await user.click(screen.getByRole('button', { name: 'Session ended' }));
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('lets a form move to its own page, as one whose item was just added and typed in meanwhile', async () => {
+    const router = createMemoryRouter(
+      [
+        { path: '/list', element: <h1>List</h1> },
+        { path: '/items/:id', element: <EditPage unsaved ownPath="/items/7" /> },
+      ],
+      { initialEntries: ['/items/new'] },
+    );
+    const { user } = renderWithRouter(router);
+
+    await act(() => router.navigate('/items/7', { replace: true }));
+    expect(question()).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/items/7');
+
+    await user.click(screen.getByRole('link', { name: 'Back to the list' }));
+    expect(question()).toBeInTheDocument();
   });
 
   it('has the browser ask before it closes or reloads the page, until the page is left', () => {
