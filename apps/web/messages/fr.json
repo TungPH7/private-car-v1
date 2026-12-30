@@ -1,4 +1,32 @@
 {
+  "Cars": {
+    "metaTitle": "Voitures 4/7 places, chauffeur à Da Nang",
+    "metaDescription": "Voitures de 4 et 7 places avec chauffeur à Da Nang, Hoi An et Hué : modèles, passagers, valises, équipements. Choisissez la taille, puis écrivez-nous.",
+    "title": "Voitures de 4 et 7 places avec chauffeur",
+    "lead": "Nos voitures de 4 et 7 places avec chauffeur sont privées et propres. Choisissez la taille ; le prix est par voiture, pas par personne.",
+    "breadcrumb": "Nos voitures",
+    "jumpLabel": "Types de voiture",
+    "specs": {
+      "passengers": "{count, plural, one {passager} other {passagers}}",
+      "largeSuitcases": "{count, plural, one {grande valise} other {grandes valises}}",
+      "smallBags": "{count, plural, one {petit sac} other {petits sacs}}"
+    },
+    "amenitiesLabel": "Équipements",
+    "amenities": {
+      "air-conditioning": "Climatisation",
+      "bottled-water": "Eau en bouteille",
+      "phone-charger": "Chargeur de téléphone",
+      "wifi": "Wi-Fi",
+      "child-seat": "Siège enfant sur demande"
+    },
+    "imageAlt": "{car} : {model}",
+    "from": "À partir de",
+    "routes": "Voir les trajets et les prix",
+    "ask": "Demander cette voiture",
+    "askLabel": "Demander cette voiture : {car}",
+    "ctaTitle": "Vous hésitez entre les voitures ?",
+    "ctaText": "Dites-nous combien vous êtes et combien de valises vous avez : nous choisissons la voiture pour vous."
+  },
   "Contact": {
     "metaTitle": "Contacter nos chauffeurs à Da Nang et Hoi An",
     "metaDescription": "Contactez un chauffeur privé à Da Nang, Hoi An ou Hué. Écrivez sur votre application habituelle : date, lieu de départ, passagers. Prix fixe par voiture.",

@@ -1,4 +1,32 @@
 {
+  "Cars": {
+    "metaTitle": "4- and 7-seat cars with driver in Da Nang",
+    "metaDescription": "See our 4- and 7-seat cars with driver in Da Nang, Hoi An and Hue: models, passengers, suitcases and amenities. Pick your size, then message us to book.",
+    "title": "4-seat and 7-seat cars with driver",
+    "lead": "Our 4- and 7-seat cars with driver are private and clean. Pick the size; the price is per car, not per person.",
+    "breadcrumb": "Our cars",
+    "jumpLabel": "Car types",
+    "specs": {
+      "passengers": "{count, plural, one {passenger} other {passengers}}",
+      "largeSuitcases": "{count, plural, one {large suitcase} other {large suitcases}}",
+      "smallBags": "{count, plural, one {small bag} other {small bags}}"
+    },
+    "amenitiesLabel": "Amenities",
+    "amenities": {
+      "air-conditioning": "Air-conditioning",
+      "bottled-water": "Bottled water",
+      "phone-charger": "Phone charger",
+      "wifi": "Wi-Fi",
+      "child-seat": "Child seat on request"
+    },
+    "imageAlt": "{car}: {model}",
+    "from": "From",
+    "routes": "See routes and prices",
+    "ask": "Ask for this car",
+    "askLabel": "Ask for this car: {car}",
+    "ctaTitle": "Not sure which car?",
+    "ctaText": "Tell us how many people and suitcases; we pick the car for you."
+  },
   "Contact": {
     "metaTitle": "Contact our drivers in Da Nang and Hoi An",
     "metaDescription": "Contact a private driver in Da Nang, Hoi An or Hue. Chat on the app you already use, send your date, pickup place and group size, and get a fixed price per car.",
