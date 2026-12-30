@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type Locale } from '~/config/i18n';
 import {
+  carOpeningMessage,
   openingMessage,
   routeOpeningMessage,
   tourOpeningMessage,
@@ -16,8 +17,8 @@ import vi from '../../../messages/vi.json';
 import zh from '../../../messages/zh.json';
 
 // The message written in advance for the chat apps (AC14 of PCAR-152): the opening message of the admin in the language
-// of the page, with the name of the brand; on the page of a route or of a tour, its line; and on every page but /en, one
-// line in English for the owner. The strings are the real files of messages, formatted by next-intl as the page does.
+// of the page, with the name of the brand; on the page of a route or of a tour, its line; for the button of a car (AC4 of
+// PCAR-154), the car; and on every page but /en, one line in English for the owner. The strings are the real files of messages, formatted by next-intl as the page does.
 
 const MESSAGES = { en, vi, ko, zh, ja, fr } as const;
 
@@ -158,6 +159,36 @@ describe('tourOpeningMessage', () => {
         { name: 'Tour Huế', nameEn: null },
         tourLine('vi'),
       ),
+    ).toBeUndefined();
+  });
+});
+
+describe('carOpeningMessage', () => {
+  it('AC4 of PCAR-154 writes the example of the SPEC on /vi, word for word', () => {
+    expect(carOpeningMessage(settings, 'vi', 'seat-4', tourLine('vi'))).toBe(
+      'Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Loại xe: Xe 4 chỗ\nPrivate car request: 4-seat car.',
+    );
+  });
+
+  it.each([
+    ['en', ['• Car: 7-seat car']],
+    ['vi', ['• Loại xe: Xe 7 chỗ', 'Private car request: 7-seat car.']],
+    ['ko', ['• 차량: 7인승 차량', 'Private car request: 7-seat car.']],
+    ['zh', ['• 车型：7座车', 'Private car request: 7-seat car.']],
+    ['ja', ['• 車種：7人乗りの車', 'Private car request: 7-seat car.']],
+    ['fr', ['• Véhicule : voiture de 7 places', 'Private car request: 7-seat car.']],
+  ] as const)(
+    'AC4 of PCAR-154 adds the car, then the English line on every page but /en: %s',
+    (locale, lines) => {
+      expect(carOpeningMessage(settings, locale, 'seat-7', tourLine(locale))).toBe(
+        [OPENING[locale], ...lines].join('\n'),
+      );
+    },
+  );
+
+  it('AC4 of PCAR-154 has no message when the language has no opening message', () => {
+    expect(
+      carOpeningMessage({ ...settings, openingMessages: {} }, 'vi', 'seat-4', tourLine('vi')),
     ).toBeUndefined();
   });
 });

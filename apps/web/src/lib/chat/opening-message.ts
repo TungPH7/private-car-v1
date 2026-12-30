@@ -4,7 +4,7 @@ import { createTranslator, type useTranslations } from 'next-intl';
 
 import { type Locale } from '~/config/i18n';
 import { fillBrand } from '~/lib/markdown/fill-brand';
-import { type PlaceRef } from '~/lib/routes/route-schema';
+import { type PlaceRef, type VehicleType } from '~/lib/routes/route-schema';
 import { type SiteSettings } from '~/lib/site-settings/site-settings-schema';
 
 import enMessages from '../../../messages/en.json';
@@ -12,8 +12,8 @@ import enMessages from '../../../messages/en.json';
 /**
  * The message written in advance for the chat buttons of a page ("Tin nhắn" of the plan of PCAR-152, AC14 of its SPEC):
  * the opening message of the admin in the language of the page, with the name of the brand in it. The page of a route
- * adds the two places, and the page of a tour the tour; then, on every page but /en, one line in English tells the owner
- * the same. The WhatsApp forms keep a message of their own, with what the guest filled in. On the server only: the
+ * adds the two places, the page of a tour the tour, and "Ask for this car" the car (AC4 of PCAR-154); then, on every
+ * page but /en, one line in English tells the owner the same. The WhatsApp forms keep a message of their own, with what the guest filled in. On the server only: the
  * client gets finished links. A language with no opening message, as with an older api, has no message at all, and the
  * buttons open an empty chat.
  */
@@ -89,6 +89,23 @@ export function tourOpeningMessage(
   const lines = [message, line('tour', { tour: name })];
   if (locale !== SUMMARY_LOCALE && nameEn !== null) {
     lines.push(english('TripBooking.summary.tourRequest', { details: nameEn }));
+  }
+  return lines.join(LINE_BREAK);
+}
+
+/** The message of the button "Ask for this car" (USR-FLT01.8): the car it stands beside. */
+export function carOpeningMessage(
+  settings: MessageSettings,
+  locale: Locale,
+  car: VehicleType,
+  line: TourLines,
+): string | undefined {
+  const message = openingMessage(settings, locale);
+  if (message === undefined) return undefined;
+  const lines = [message, line('car', { car: line(`carName.${car}`) })];
+  if (locale !== SUMMARY_LOCALE) {
+    const details = english(`TripBooking.message.carName.${car}`);
+    lines.push(english('MessageBar.summary.request', { details }));
   }
   return lines.join(LINE_BREAK);
 }

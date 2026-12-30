@@ -70,6 +70,21 @@ describe('<ChatOpener />', () => {
     expect(requestOf()).toMatchObject({ location: 'footer', wechat: true });
   });
 
+  it('AC4 of PCAR-154 opens the chooser with the message of the button, such as the one of a car', async () => {
+    const { user } = renderWithProviders(
+      <ChatOpener location="cars_ask" className="ld-btn" message={'Hello\n• Car: 4-seat car'}>
+        Ask for this car
+      </ChatOpener>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ask for this car' }));
+
+    expect(requestOf()).toMatchObject({
+      location: 'cars_ask',
+      message: 'Hello\n• Car: 4-seat car',
+    });
+  });
+
   it('AC13 gives the focus back to another button when the menu that holds it closes', async () => {
     const openMenu = document.createElement('button');
     const { user } = renderWithProviders(

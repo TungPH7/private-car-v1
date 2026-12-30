@@ -66,7 +66,7 @@ export function ChatSheet({ request, channels, message, wechatQr }: ChatSheetPro
     useChatSheet(request, () => trackLead('wechat', location));
 
   const [suggested, ...others] = buildContactLinks(channels, {
-    message: pageMessage ?? message,
+    message: request.message ?? pageMessage ?? message,
     order: channelOrderOf(isLocale(activeLocale) ? activeLocale : defaultLocale),
   });
 
