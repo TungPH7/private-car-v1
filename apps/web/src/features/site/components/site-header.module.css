@@ -11,6 +11,7 @@
 
   position: relative;
   z-index: 1;
+  container-type: inline-size;
   padding: var(--space-4) max(var(--space-4), calc(var(--column-x) - var(--space-6))) 0;
 }
 
@@ -52,6 +53,27 @@
 
   .chatText {
     display: none;
+  }
+}
+
+/* Text the visitor makes larger, up to 200% (NFR11 of PCAR-140): the four items no longer fit beside the rest, so the bar
+   grows with the lines of the menu (main-nav.module.css) rather than make the page scroll sideways. From 900px the bar is
+   narrower than 50rem only when a rem is larger than 16px. */
+@media (min-width: 900px) {
+  @container (max-width: 50rem) {
+    .header {
+      height: auto;
+      min-height: var(--header-h);
+    }
+
+    .chat {
+      width: var(--control-sm);
+      padding: 0;
+    }
+
+    .chatText {
+      display: none;
+    }
   }
 }
 
