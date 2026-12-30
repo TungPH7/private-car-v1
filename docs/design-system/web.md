@@ -942,6 +942,18 @@ Cả ba màu `--ink`. Ở tiếng Hàn, Nhật, Trung: cách chữ 0, đậm t�
 
 Trang Đội xe (PCAR-186) ở `apps/web/src/features/fleet/components/`: `cars-page.tsx` là cả trang, `car-section.tsx` là khối của một loại xe (chữ ở `use-car-section.ts`), `ask-for-car.tsx` là nút hỏi xe, một `ChatOpener` có tin riêng. Ô số liệu co theo bề rộng khối bằng `@container`: hai cột khi khối hẹp hơn 20rem.
 
+Trang Tài xế và dải tài xế của trang Đội xe (PCAR-188) ở cùng thư mục, không component nào có script của trình duyệt:
+
+| Component | Chỗ dùng | Ghi chú |
+|---|---|---|
+| `FleetPageHead` | USR-FLT01.1, USR-FLT02.1 | Breadcrumb, H1 và câu dẫn của cả hai trang; khoảng trống dưới nó là của từng trang |
+| `DriverPhoto` | USR-FLT01.9, USR-FLT02.2, .3 | `<img>` thường, `src` từ `driverPhotoPath()` với `size` là `small` (216 × 216) hay `large`. Mặc định `lazy`; `priority` chỉ cho ảnh của hồ sơ đầu. **Không dùng `next/image` cho ảnh tài xế:** cache của nó còn phục vụ ảnh khi tài xế đã ẩn (NFR9) |
+| `DriversStrip` | USR-FLT01.9 | Dải "Meet the drivers": nền `--bg-alt`, `--radius-xl`, tối đa ba ảnh tròn `--space-16` chồng nhau 14px, link `ld-btn--secondary`. Không có tài xế thì không vẽ gì |
+| `DriversPage` | USR-FLT02 | Cả trang. Hàng ảnh tròn 72px xuống dòng, không cuộn ngang; không có tài xế thì chỉ còn đầu trang và `ld-cta` |
+| `DriverProfile` | USR-FLT02.3–.7 | Ảnh vuông dưới 900px, 4:5 rộng tối đa 420px từ 900px, đổi bên xen kẽ; ngôn ngữ là `ld-chip` có `lang` riêng, câu nổi bật là `ld-quote` trong `blockquote` |
+
+Mọi ô ảnh có tỉ lệ cố định và nền `--bg-alt`, nên trang không nhảy khi ảnh tải chậm hay mất.
+
 ```html
 <li><svg aria-hidden="true">…</svg><b class="ld-figure">3</b><span>passengers</span></li>
 <b class="ld-from-price">900,000 VND</b>
