@@ -27,6 +27,8 @@ const IMAGE_KEYS = Object.freeze({
   'stop-my-khe-beach': 'cafe0000000000000000000000000003',
   'tour-cover': 'cafe0000000000000000000000000004',
   'wechat-qr': 'cafe0000000000000000000000000005',
+  'car-seat-4': 'cafe0000000000000000000000000006',
+  'car-seat-7': 'cafe0000000000000000000000000007',
 });
 
 /** The image of a fixture, as the api names an image. */

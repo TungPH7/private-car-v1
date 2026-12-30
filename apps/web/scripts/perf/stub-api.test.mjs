@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { findMoreRoutes, findReturnTrip } from '../../src/lib/routes/route-links';
+import { vehicleTypeListResponseSchema } from '../../src/lib/fleet/vehicle-type-schema';
 import {
   routeDetailResponseSchema,
   routeListResponseSchema,
@@ -303,4 +304,48 @@ describe('the images of the stub api (NFR8)', () => {
     expect(answer.status).toBe(404);
     expect(answer.headers['Content-Type']).toBe('application/problem+json');
   });
+});
+
+describe('the fleet of the stub api (NFR1 of PCAR-154)', () => {
+  it('gives two vehicle types all filled in, each with a photo of its own served as a JPEG', () => {
+    const answer = call('GET', '/api/v1/vehicle-types?locale=en');
+
+    expect(answer.status).toBe(200);
+    expect(answer.headers['Cache-Control']).toBe('no-cache');
+    const { vehicleTypes } = vehicleTypeListResponseSchema.parse(json(answer));
+    expect(vehicleTypes.map((car) => car.code)).toEqual(['seat-4', 'seat-7']);
+    for (const car of vehicleTypes) {
+      expect(Object.values(car)).not.toContain(null);
+      expect(car.amenities).toHaveLength(5);
+      const photo = call('GET', `/api/v1/media/${car.image?.key}.jpg`);
+      expect([...photo.body.subarray(0, 2)]).toEqual(JPEG_START);
+    }
+    expect(new Set(vehicleTypes.map((car) => car.image?.key)).size).toBe(2);
+  });
+
+  it('gives the vehicle types in every language, their models in English, as the api does with no other text', () => {
+    const { locale, vehicleTypes } = vehicleTypeListResponseSchema.parse(
+      json(call('GET', '/api/v1/vehicle-types?locale=ja')),
+    );
+
+    expect(locale).toBe('ja');
+    expect(vehicleTypes.map((car) => car.model?.locale)).toEqual(['en', 'en']);
+  });
+
+  it('gives three made-up drivers', () => {
+    const { locale, drivers } = json(call('GET', '/api/v1/drivers?locale=en'));
+
+    expect(locale).toBe('en');
+    expect(drivers.map((driver) => driver.firstName)).toEqual(['Demo An', 'Demo Bình', 'Demo Chi']);
+  });
+
+  it.each(['/api/v1/vehicle-types?locale=xx', '/api/v1/vehicle-types', '/api/v1/drivers'])(
+    'answers 400 VALIDATION_FAILED to %s, with no language of the web',
+    (url) => {
+      const answer = call('GET', url);
+
+      expect(answer.status).toBe(400);
+      expect(json(answer)).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    },
+  );
 });

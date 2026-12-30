@@ -19,7 +19,8 @@ const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
 /**
  * The images, each with its seed and its colours: the cover of the measured route, a coast road at dusk, the images of
- * its two stops, and the cover of the measured tour, a river below green hills in the morning (NFR7 of PCAR-104).
+ * its two stops, the cover of the measured tour, a river below green hills in the morning (NFR7 of PCAR-104), and the
+ * photos of the two cars, a car park by the sea and a hill road, with no car in them (NFR1 of PCAR-154).
  */
 export const FIXTURE_IMAGES = Object.freeze([
   {
@@ -68,6 +69,30 @@ export const FIXTURE_IMAGES = Object.freeze([
       ridges: ['#8fa79a', '#5f7f68', '#36543f'],
       ground: ['#4f8a86', '#20484a'],
       shapes: ['#8f2f26', '#c58b3a', '#2f4a2c', '#e3d6b5'],
+    },
+  },
+  {
+    name: 'car-seat-4',
+    seed: 154179,
+    palette: {
+      skyTop: '#7fb2dc',
+      skyBottom: '#eaf3f8',
+      sun: '#fffdf0',
+      ridges: ['#a9bfc9', '#83a0a6', '#5c7d78'],
+      ground: ['#9a9d9f', '#4e5358'],
+      shapes: ['#f1f3f4', '#30363d', '#b5322b', '#7d8a4f'],
+    },
+  },
+  {
+    name: 'car-seat-7',
+    seed: 154186,
+    palette: {
+      skyTop: '#4f7fae',
+      skyBottom: '#f3e3cc',
+      sun: '#fff4d6',
+      ridges: ['#94a98f', '#66805f', '#3f5a40'],
+      ground: ['#8b8378', '#46423d'],
+      shapes: ['#dfe3e6', '#26323b', '#c9a24a', '#54713f'],
     },
   },
 ]);
