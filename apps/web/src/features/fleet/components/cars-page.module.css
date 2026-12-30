@@ -18,6 +18,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Japanese breaks between phrases, not between "4" and "人乗り", where the browser can. */
+.title:lang(ja) {
+  word-break: auto-phrase;
+}
+
 .lead {
   max-width: 60ch;
   margin: var(--space-5) 0 0;

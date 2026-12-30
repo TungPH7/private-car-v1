@@ -115,6 +115,13 @@
   }
 }
 
+/* A screen of 360px, and the text at 900px: "passengers" stays whole. */
+@container (max-width: 21rem) {
+  .spec {
+    padding-inline: var(--space-2);
+  }
+}
+
 /* A screen of 320px has no room for "passengers" in a third of it. */
 @container (max-width: 19.99rem) {
   .specs {
