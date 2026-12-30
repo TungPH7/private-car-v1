@@ -46,7 +46,7 @@ import {
 // - AC2: the "From" price, the lowest of the visible routes, and the new one after a change of the admin.
 // - AC3: what the admin has not filled in is not there.
 // - AC4: "Ask for this car" and its message, with one generate_lead of its own.
-// - AC5: the call to action. The band "Meet the drivers" is Story PCAR-180.
+// - AC5: the call to action. The band "Meet the drivers" (Story PCAR-180) is in drivers.spec.ts.
 // - AC11: the title, meta description, canonical, hreflang, Open Graph, JSON-LD and sitemap of the SEO section.
 // - AC18: axe in the light, the dark and the Christmas theme; at 390 px in the six languages.
 // - AC21: the two vehicle types of the seed of Development.
@@ -80,7 +80,7 @@ const SEO = {
       'See our 4- and 7-seat cars with driver in Da Nang, Hoi An and Hue: models, passengers, suitcases and amenities. Pick your size, then message us to book.',
     h1: '4-seat and 7-seat cars with driver',
     lead: 'Our 4- and 7-seat cars with driver are private and clean. Pick the size; the price is per car, not per person.',
-    h2: ['4-seat car', '7-seat car', 'Not sure which car?'],
+    h2: ['4-seat car', '7-seat car', 'Meet the drivers', 'Not sure which car?'],
     home: 'Home',
     name: 'Our cars',
     alt: '4-seat car: Toyota Vios, Hyundai Accent or similar',
@@ -91,7 +91,7 @@ const SEO = {
       'Xe 4 chỗ và 7 chỗ có tài xế ở Đà Nẵng, Hội An, Huế: xem mẫu xe, số khách, số vali và tiện nghi. Chọn cỡ xe hợp với đoàn rồi nhắn cho chúng tôi để đặt xe.',
     h1: 'Xe 4 chỗ và 7 chỗ có tài xế',
     lead: 'Xe 4 chỗ và 7 chỗ có tài xế của chúng tôi là xe riêng và sạch sẽ. Chọn cỡ xe; giá tính theo xe, không theo người.',
-    h2: ['Xe 4 chỗ', 'Xe 7 chỗ', 'Chưa biết chọn xe nào?'],
+    h2: ['Xe 4 chỗ', 'Xe 7 chỗ', 'Làm quen với tài xế', 'Chưa biết chọn xe nào?'],
     home: 'Trang chủ',
     name: 'Đội xe',
     alt: 'Xe 4 chỗ: Toyota Vios, Hyundai Accent hoặc tương đương',
@@ -152,7 +152,7 @@ const scrollsSideways = (page: Page) =>
 
 /** Whether every photo of the cars has loaded: the browser has its pixels. */
 async function expectPhotosLoaded(page: Page, count: number): Promise<void> {
-  const photos = main(page).locator('section img');
+  const photos = main(page).locator('section[id^="seat-"] img');
   await expect(photos).toHaveCount(count);
   for (const photo of await photos.all()) {
     await photo.scrollIntoViewIfNeeded();
@@ -822,7 +822,7 @@ test.describe('the page of the cars on chosen data @local', () => {
     expect(await keyboardPass(page)).toEqual({ withoutRing: [], unreached: [] });
   });
 
-  test('AC4 AC5 with no channel, there is neither "Ask for this car" nor the call to action, and the blocks stay', async ({
+  test('AC4 AC5 with no channel, there is neither "Ask for this car" nor the call to action, and the rest stays', async ({
     page,
     request,
   }) => {
@@ -834,6 +834,7 @@ test.describe('the page of the cars on chosen data @local', () => {
     await expect(main(page).getByRole('heading', { level: 2 })).toHaveText([
       '4-seat car',
       '7-seat car',
+      'Meet the drivers',
     ]);
     await expect(main(page).getByText('Ask for this car')).toHaveCount(0);
   });

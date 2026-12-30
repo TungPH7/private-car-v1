@@ -9,6 +9,7 @@ import { env } from '~/config/env/server';
 import { isLocale } from '~/config/i18n';
 import { CarsPage } from '~/features/fleet/components/cars-page';
 import { carsWebPageLd, firstCarWithImage } from '~/lib/fleet/cars-seo';
+import { getDrivers } from '~/lib/fleet/get-drivers';
 import { getVehicleTypes } from '~/lib/fleet/get-vehicle-types';
 import { CARS_HREF } from '~/lib/fleet/vehicle-type-schema';
 import { getRouteList } from '~/lib/routes/get-route-list';
@@ -76,7 +77,7 @@ export async function generateMetadata(
  * The page of the cars `/{locale}/cars` (USR-FLT01 of docs/specs/PCAR-154/design.md; AC1–AC5, AC11). The vehicle types
  * come from the cache of the web, or from the last good answer when the api fails; when the web has never read them, the
  * page throws, so `error.tsx` answers 500 with noindex (NFR5). The "From" prices come from the list of routes the other
- * pages read: with no list yet, the page still answers, with no price.
+ * pages read: with no list yet, the page still answers, with no price; and with no drivers yet, with no band of the drivers.
  */
 export default async function CarsRoute({ params }: CarsRouteProps) {
   // Request time before any read of the vehicle types (ADR-0002): with no api, `next build` must not prerender the page.
@@ -85,9 +86,10 @@ export default async function CarsRoute({ params }: CarsRouteProps) {
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
-  const [list, routeList, settings, t, tSeo] = await Promise.all([
+  const [list, routeList, driverList, settings, t, tSeo] = await Promise.all([
     getVehicleTypes(locale),
     getRouteList(locale),
+    getDrivers(locale),
     getSiteSettings(),
     getTranslations({ locale, namespace: 'Cars' }),
     getTranslations({ locale, namespace: 'Seo' }),
@@ -116,7 +118,12 @@ export default async function CarsRoute({ params }: CarsRouteProps) {
       />
       {/* No photo behind the header: its bar is solid, as on the Contact page. */}
       <main className={styles.page} data-header="solid">
-        <CarsPage settings={settings} vehicleTypes={list.vehicleTypes} routeList={routeList} />
+        <CarsPage
+          settings={settings}
+          vehicleTypes={list.vehicleTypes}
+          routeList={routeList}
+          drivers={driverList?.drivers ?? []}
+        />
       </main>
     </>
   );

@@ -24,6 +24,9 @@
     "routes": "Xem tuyến và giá",
     "ask": "Hỏi xe này",
     "askLabel": "Hỏi xe này: {car}",
+    "driversTitle": "Làm quen với tài xế",
+    "driversText": "Tài xế người địa phương, thuộc đường, và các ngôn ngữ họ nói được.",
+    "driversLink": "Xem tài xế",
     "ctaTitle": "Chưa biết chọn xe nào?",
     "ctaText": "Cho chúng tôi biết số người và vali, chúng tôi chọn xe giúp bạn."
   },
@@ -79,6 +82,27 @@
     "ctaText": "Nhắn cho chúng tôi nơi bạn muốn đến.",
     "hourlyHireLabel": "Thuê xe theo giờ",
     "hourlyHireText": "Thuê xe có tài xế và tự chọn nơi muốn đi"
+  },
+  "Drivers": {
+    "metaTitle": "Làm quen tài xế xe riêng ở Đà Nẵng, Huế",
+    "metaDescription": "Làm quen tài xế xe riêng ở Đà Nẵng, Hội An, Huế: xem ảnh, ngôn ngữ nói được, số năm lái xe và nơi sống. Nhắn cho chúng tôi để hỏi người bạn muốn đi cùng.",
+    "title": "Làm quen tài xế xe riêng của bạn",
+    "lead": "Tài xế xe riêng của chúng tôi đều sống ở miền Trung. Xem ai nói được tiếng của bạn và báo khi đặt xe; người đó rảnh ngày bạn đi thì chúng tôi cử tới.",
+    "leadEmpty": "Hồ sơ tài xế sẽ sớm có. Khi đặt xe, hãy cho biết bạn cần tài xế nói tiếng gì.",
+    "breadcrumb": "Tài xế",
+    "stripLabel": "Tài xế",
+    "speaks": "Nói được",
+    "years": "{count, plural, other {Lái xe # năm}}",
+    "lives": "Sống ở {place}",
+    "places": {
+      "da-nang": "Đà Nẵng",
+      "hoi-an": "Hội An",
+      "hue": "Huế",
+      "quang-tri": "Quảng Trị",
+      "quang-binh": "Quảng Bình"
+    },
+    "ctaTitle": "Muốn tài xế nói được tiếng của bạn?",
+    "ctaText": "Hãy ghi trong tin nhắn. Người đó rảnh ngày bạn đi thì chúng tôi cử tới."
   },
   "Home": {
     "metaTitle": "Thuê xe riêng có tài xế ở miền Trung",

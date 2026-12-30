@@ -62,6 +62,11 @@ export interface VehicleTypeListResponse {
 }
 
 const localeSchema = z.enum(locales);
+/** A text of the admin, in every list of the fleet. */
+export const textInLocaleSchema: z.ZodType<TextInLocale, unknown> = z.object({
+  text: z.string(),
+  locale: localeSchema,
+});
 const positiveInteger = z.number().int().positive();
 const luggageCount = z.number().int().nonnegative().nullable();
 
@@ -74,7 +79,7 @@ export const vehicleTypeListResponseSchema: z.ZodType<VehicleTypeListResponse, u
       seats: positiveInteger,
       passengers: positiveInteger,
       image: imageRefSchema.nullable(),
-      model: z.object({ text: z.string(), locale: localeSchema }).nullable(),
+      model: textInLocaleSchema.nullable(),
       largeSuitcases: luggageCount,
       smallBags: luggageCount,
       amenities: z.array(z.enum(amenities)),

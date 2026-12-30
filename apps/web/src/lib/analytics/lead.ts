@@ -34,7 +34,8 @@ export type LeadSource = ContactChannel;
  * the Contact page, the cards of the channels and Copy ID of WeChat (`contact_channels`, USR-INFO02.4, .5), and the chat
  * buttons of the call to action at its end (`contact_cta`, USR-INFO02.8), as the plan of Epic PCAR-152 names them; on
  * the page of the cars, "Ask for this car" (`cars_ask`, USR-FLT01.8) and the chat buttons of the call to action at its
- * end (`cars_cta`, USR-FLT01.10), as the plan of Epic PCAR-154 names them.
+ * end (`cars_cta`, USR-FLT01.10), and on the page of the drivers, those of the call to action at its end (`drivers_cta`,
+ * USR-FLT02.8), as the plan of Epic PCAR-154 names them.
  *
  * A contact made in the app chooser (USR-BOOK01) has the place of the button that opened it: the floating button
  * (`floating_button`, USR-BOOK01.1), "Chat with us" of the header or the mobile menu, or a button of WeChat.
@@ -64,7 +65,8 @@ export type LeadLocation =
   | 'contact_channels'
   | 'contact_cta'
   | 'cars_ask'
-  | 'cars_cta';
+  | 'cars_cta'
+  | 'drivers_cta';
 
 /** Sends the `generate_lead` of a click on a contact channel; nothing when the page has no GA4 or Google Ads ID (AC37). */
 export function trackLead(

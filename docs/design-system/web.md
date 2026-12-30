@@ -930,7 +930,7 @@ Trang FAQ (USR-INFO04.2, .3), chạy không cần script. `ld-faq__nav` là các
 
 ## Fleet pages: `fleet.css`
 
-Ba kiểu chữ mới của trang Đội xe (USR-FLT01) và trang Tài xế (USR-FLT02) của PCAR-154, theo mục Design System của [docs/specs/PCAR-154/design.md](../specs/PCAR-154/design.md); PCAR-177 dựng chúng. `layout.tsx` của hai trang import file này sau ba file của layout chung; trang nào vẽ `ld-cta` hay `ld-vnd` thì import cả `routes.css`, trang nào vẽ `ld-breadcrumb` thì import cả `info.css`. Không trang nào khác mang nó (NFR2, test `fleet.css (PCAR-154)`), nên token của ba kiểu chữ khai ngay trong file này, không ở `tokens.css`.
+Ba kiểu chữ mới, và các phần của tài xế, của trang Đội xe (USR-FLT01) và trang Tài xế (USR-FLT02) của PCAR-154, theo mục Design System của [docs/specs/PCAR-154/design.md](../specs/PCAR-154/design.md); PCAR-177 dựng chúng. `layout.tsx` của hai trang import file này sau ba file của layout chung; trang nào vẽ `ld-cta` hay `ld-vnd` thì import cả `routes.css`, trang nào vẽ `ld-breadcrumb` thì import cả `info.css`. Không trang nào khác mang nó (NFR2, test `fleet.css (PCAR-154)`), nên token của ba kiểu chữ khai ngay trong file này, không ở `tokens.css`.
 
 | Class | Cỡ | Dòng | Cách chữ | Đậm | Dùng cho |
 |---|---|---|---|---|---|
@@ -938,9 +938,21 @@ Ba kiểu chữ mới của trang Đội xe (USR-FLT01) và trang Tài xế (USR
 | `ld-from-price` | `--text-from-price` 22px | `--leading-from-price` 28px | `--tracking-from-price` -0.015em | 800 | Giá "from" của loại xe (USR-FLT01.7) |
 | `ld-quote` | `--text-quote` 20px; dưới 900px `--text-quote-sm` 18px | `--leading-quote` 30px; dưới 900px `--leading-quote-sm` 27px | `--tracking-quote` -0.01em | 600 | Câu nổi bật của tài xế (USR-FLT02.6) |
 
-Cả ba màu `--ink`. Ở tiếng Hàn, Nhật, Trung: cách chữ 0, đậm tối đa 700, dòng của `ld-quote` là 1.75 lần cỡ chữ. Khung quanh chữ (ô số liệu, vạch trên giá, dấu ngoặc kép của câu nổi bật) nằm ở CSS module của trang.
+Cả ba màu `--ink`. Ở tiếng Hàn, Nhật, Trung: cách chữ 0, đậm tối đa 700, dòng của `ld-quote` là 1.75 lần cỡ chữ. Khung của ô số liệu và vạch trên giá nằm ở CSS module của trang Đội xe.
 
 Trang Đội xe (PCAR-186) ở `apps/web/src/features/fleet/components/`: `cars-page.tsx` là cả trang, `car-section.tsx` là khối của một loại xe (chữ ở `use-car-section.ts`), `ask-for-car.tsx` là nút hỏi xe, một `ChatOpener` có tin riêng. Ô số liệu co theo bề rộng khối bằng `@container`: hai cột khi khối hẹp hơn 20rem.
+
+Trang Tài xế và dải tài xế của trang Đội xe (PCAR-188) ở cùng thư mục, không component nào có script của trình duyệt. CSS của chúng ở `fleet.css`, không ở CSS module: Next gộp các CSS module nhỏ vào một file mà trang tuyến, tour và Liên hệ cũng mang (NFR2).
+
+| Component | Chỗ dùng | Class và ghi chú |
+|---|---|---|
+| `FleetPageHead` | USR-FLT01.1, USR-FLT02.1 | Breadcrumb, H1 `ld-fleet-title` (`display-sm`, từ 900px `display`) và câu dẫn `ld-fleet-lead` của cả hai trang; khoảng trống dưới nó là của từng trang |
+| `DriverPhoto` | USR-FLT01.9, USR-FLT02.2, .3 | `<picture>` có class `ld-driver-photo` (`display: contents`) bọc `<img>` thường, `src` từ `driverPhotoPath()` với `size` là `small` (216 × 216) hay `large`. Mặc định `lazy`; `priority` chỉ cho ảnh của hồ sơ đầu. **Không dùng `next/image` cho ảnh tài xế:** cache của nó còn phục vụ ảnh khi tài xế đã ẩn (NFR9) |
+| `DriversStrip` | USR-FLT01.9 | `ld-driver-band`: nền `--bg-alt`, `--radius-xl`; bên trái `ld-driver-band__title` (kiểu H3) và `ld-driver-band__text`, bên phải `ld-driver-band__end` có `ld-driver-band__faces` (tối đa ba `ld-driver-band__face` cỡ `--space-16`, chồng nhau 14px) và link `ld-btn--secondary`. Dưới 900px xếp một cột. Không có tài xế thì không vẽ gì |
+| `DriversPage` | USR-FLT02 | Trong `<main>` có class `ld-drivers-page`. Hàng ảnh tròn `ld-driver-faces`: `ld-driver-faces__link` rộng 108px, `ld-driver-faces__photo` 72px, `ld-driver-faces__name`; xuống dòng, không cuộn ngang. `ld-drivers` bọc các hồ sơ, `ld-drivers__cta` cách trên `ld-cta`. Không có tài xế thì chỉ còn đầu trang và `ld-drivers__cta--alone` |
+| `DriverProfile` | USR-FLT02.3–.7 | `ld-driver`: `ld-driver__photo` vuông dưới 900px, 4:5 rộng tối đa 420px từ 900px, đổi bên xen kẽ; `ld-driver__body` có `ld-driver__name` (H2), `ld-driver__languages` (các `ld-chip` có `lang` riêng), `ld-driver__facts` với các `ld-driver__fact`, `ld-quote` kèm `ld-driver__quote` có dấu ngoặc kép `--accent`, và `ld-driver__intro` giữ dấu xuống dòng của admin |
+
+Mọi ô ảnh có tỉ lệ cố định và nền `--bg-alt`, nên trang không nhảy khi ảnh tải chậm hay mất.
 
 ```html
 <li><svg aria-hidden="true">…</svg><b class="ld-figure">3</b><span>passengers</span></li>

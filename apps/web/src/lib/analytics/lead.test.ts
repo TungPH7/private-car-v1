@@ -135,6 +135,14 @@ describe('trackLead', () => {
     },
   );
 
+  it('Epic PCAR-154 names drivers_cta, the chat buttons at the end of the page of the drivers (USR-FLT02.8)', () => {
+    const tag = startedTag();
+
+    trackLead('whatsapp', 'drivers_cta', tag);
+
+    expect(lastCommand()?.[2]).toEqual({ lead_source: 'whatsapp', lead_location: 'drivers_cta' });
+  });
+
   it('AC37 sends nothing on a page whose tag never started, as with no ID', () => {
     trackLead('zalo', 'footer', createGoogleTag());
 

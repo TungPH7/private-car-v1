@@ -24,6 +24,9 @@
     "routes": "Voir les trajets et les prix",
     "ask": "Demander cette voiture",
     "askLabel": "Demander cette voiture : {car}",
+    "driversTitle": "Rencontrez les chauffeurs",
+    "driversText": "Des chauffeurs d’ici qui connaissent les routes, et les langues qu’ils parlent.",
+    "driversLink": "Voir les chauffeurs",
     "ctaTitle": "Vous hésitez entre les voitures ?",
     "ctaText": "Dites-nous combien vous êtes et combien de valises vous avez : nous choisissons la voiture pour vous."
   },
@@ -79,6 +82,27 @@
     "ctaText": "Écrivez-nous où vous voulez aller.",
     "hourlyHireLabel": "Voiture à l'heure",
     "hourlyHireText": "Louez une voiture avec chauffeur et choisissez où aller"
+  },
+  "Drivers": {
+    "metaTitle": "Votre chauffeur privé à Da Nang et Hué",
+    "metaDescription": "Rencontrez votre chauffeur privé avant le voyage à Da Nang, Hoi An et Hué : photos, langues parlées, années de conduite. Écrivez-nous pour demander le vôtre.",
+    "title": "Rencontrez votre chauffeur privé",
+    "lead": "Nos chauffeurs privés vivent tous dans le centre du Vietnam. Voyez qui parle votre langue et dites-le-nous en réservant ; nous vous l’envoyons s’il est libre à votre date.",
+    "leadEmpty": "Les profils des chauffeurs arrivent bientôt. En réservant, dites-nous quelle langue il vous faut.",
+    "breadcrumb": "Nos chauffeurs",
+    "stripLabel": "Chauffeurs",
+    "speaks": "Langues parlées",
+    "years": "{count, plural, one {# an de conduite} other {# ans de conduite}}",
+    "lives": "Habite à {place}",
+    "places": {
+      "da-nang": "Da Nang",
+      "hoi-an": "Hoi An",
+      "hue": "Hué",
+      "quang-tri": "Quang Tri",
+      "quang-binh": "Quang Binh"
+    },
+    "ctaTitle": "Un chauffeur qui parle votre langue ?",
+    "ctaText": "Dites-le dans votre message. Nous vous l’envoyons s’il est libre à votre date."
   },
   "Home": {
     "metaTitle": "Voiture avec chauffeur, centre du Vietnam",

@@ -1,9 +1,10 @@
-/* The three text styles that only the page of the cars (USR-FLT01) and the page of the drivers (USR-FLT02) of Epic
-   PCAR-154 use, from the items "mới" of the Design System section of docs/specs/PCAR-154/design.md. Only the layouts of
-   these two pages import this file, after the three files of the [locale] layout: with inline CSS (ADR-0007) no other
-   page carries it (NFR2). So it declares the tokens of these styles itself, not tokens.css. Colours and weights come
-   from tokens.css; the catalogue is docs/design-system/web.md. The frame around each text is in the CSS module of its
-   page. */
+/* What only the page of the cars (USR-FLT01) and the page of the drivers (USR-FLT02) of Epic PCAR-154 use: three text
+   styles, from the items "mới" of the Design System section of docs/specs/PCAR-154/design.md, the head of the two pages,
+   and the parts of the drivers. Only the layouts of these two pages import this file, after the three files of the
+   [locale] layout: with inline CSS (ADR-0007) no other page carries it (NFR2). So it declares the tokens of these styles
+   itself, not tokens.css, and the parts of the drivers are here, not in CSS modules: Next merges small CSS modules into a
+   file that the route, tour and Contact pages carry too. Colours and weights come from tokens.css; the catalogue is
+   docs/design-system/web.md. */
 
 @layer reset, tokens, base, components, utilities;
 
@@ -74,6 +75,341 @@
     .ld-quote {
       font-size: var(--text-quote);
       line-height: var(--leading-quote);
+    }
+  }
+
+  /* The image alone takes part in the layout around it. */
+  .ld-driver-photo {
+    display: contents;
+  }
+
+  /* The one H1, in the display-sm style below 900px and the display style from there. A word longer than the line breaks,
+     never cut. */
+  .ld-fleet-title {
+    max-width: 20ch;
+    margin: var(--space-5) 0 0;
+    color: var(--ink);
+    font-size: var(--text-display-sm);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-display-sm);
+    letter-spacing: var(--tracking-display-sm);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  /* Japanese breaks between phrases, not between "4" and "人乗り", where the browser can. */
+  .ld-fleet-title:lang(ja) {
+    word-break: auto-phrase;
+  }
+
+  .ld-fleet-lead {
+    max-width: 60ch;
+    margin: var(--space-5) 0 0;
+    color: var(--ink-muted);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
+
+  @media (min-width: 900px) {
+    .ld-fleet-title {
+      font-size: var(--text-display);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+    }
+  }
+
+  /* The band "Meet the drivers" (USR-FLT01.9 of docs/specs/PCAR-154/design.md): the text above the photos and the link,
+     beside them from 900px. */
+  .ld-driver-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--bg-alt);
+  }
+
+  /* A car brings its space under it; the band leaves the rest of the 48px, or 80px, above the call to action. */
+  .ld-driver-band + * {
+    margin-top: var(--space-10);
+  }
+
+  .ld-driver-band__title {
+    margin: 0 0 var(--space-2);
+    color: var(--ink);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+
+  .ld-driver-band__text {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .ld-driver-band__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .ld-driver-band__faces {
+    display: flex;
+  }
+
+  /* 64px with its ring, which has the colour of the band. */
+  .ld-driver-band__face {
+    box-sizing: border-box;
+    width: var(--space-16);
+    height: var(--space-16);
+    border: 3px solid var(--bg-alt);
+    border-radius: 50%;
+    background: var(--surface);
+    object-fit: cover;
+  }
+
+  .ld-driver-band__faces > * + * > .ld-driver-band__face {
+    margin-left: -0.875rem;
+  }
+
+  @media (min-width: 900px) {
+    .ld-driver-band {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: var(--space-8) var(--space-10);
+    }
+
+    .ld-driver-band + * {
+      margin-top: var(--space-16);
+    }
+  }
+
+  /* The strip of the round photos and the end of the page of the drivers (USR-FLT02.2 and .8 of
+     docs/specs/PCAR-154/design.md). The strip wraps on as many lines as it takes, and never scrolls sideways (AC18). */
+  .ld-driver-faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-driver-faces__link {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 6.75rem;
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-caption);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .ld-driver-faces__link:hover {
+    background: var(--bg-alt);
+  }
+
+  .ld-driver-faces__link:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
+
+  .ld-driver-faces__photo {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--bg-alt);
+    object-fit: cover;
+  }
+
+  .ld-driver-faces__name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* The space of the design between the strip and the first profile: 24px over the 40px the profile brings. */
+  .ld-drivers {
+    margin-top: var(--space-6);
+  }
+
+  /* 48px under the last profile, 80px from 900px: the profile brings the rest. */
+  .ld-drivers__cta {
+    padding-top: var(--space-2);
+  }
+
+  .ld-drivers__cta--alone {
+    padding-top: var(--space-12);
+  }
+
+  @media (min-width: 900px) {
+    .ld-drivers__cta {
+      padding-top: var(--space-4);
+    }
+
+    .ld-drivers__cta--alone {
+      padding-top: var(--space-20);
+    }
+  }
+
+  /* The profile of one driver on the page of the drivers (USR-FLT02.3–.7 of docs/specs/PCAR-154/design.md). Below 900px
+     the photo stands on the text; from 900px side by side, the photo 420px wide, and every second profile has it on the
+     right. A rule and the same space, 40px or 64px, part one profile from the next. The round photos of the page lead to
+     the profile, which leaves 24px above it. */
+  .ld-driver {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+    padding-block: var(--space-10);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: var(--space-6);
+  }
+
+  .ld-driver:first-of-type {
+    border-top: 0;
+  }
+
+  /* A square below 900px, 4:5 from there, cut from the middle of the same photo: the box keeps its size with no photo. */
+  .ld-driver__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-xl);
+    background: var(--bg-alt);
+    object-fit: cover;
+  }
+
+  .ld-driver__body {
+    min-width: 0;
+  }
+
+  .ld-driver__name {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-h2-sm);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-h2-sm);
+    letter-spacing: var(--tracking-h2-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-driver__languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ld-driver__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-body-sm);
+    list-style: none;
+  }
+
+  .ld-driver__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ld-driver__fact svg {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--blue-text);
+  }
+
+  /* The mark is a decoration, which a screen reader does not read. */
+  .ld-driver__quote {
+    position: relative;
+    margin: var(--space-6) 0 0;
+    padding-left: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+
+  .ld-driver__quote::before {
+    position: absolute;
+    top: -0.625rem;
+    left: -0.25rem;
+    color: var(--accent);
+    font-size: 2.75rem;
+    font-weight: var(--weight-extrabold);
+    line-height: 1;
+    content: '“';
+    content: '“' / '';
+  }
+
+  .ld-driver__intro {
+    max-width: 60ch;
+    margin: var(--space-4) 0 0;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 900px) {
+    .ld-driver {
+      grid-template-columns: minmax(0, 26.25rem) minmax(0, 1fr);
+      gap: var(--space-16);
+      padding-block: var(--space-16);
+    }
+
+    .ld-driver:first-of-type {
+      padding-top: var(--space-10);
+    }
+
+    .ld-driver:nth-of-type(even) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26.25rem);
+    }
+
+    .ld-driver:nth-of-type(even) .ld-driver__photo {
+      order: 2;
+    }
+
+    .ld-driver__photo {
+      aspect-ratio: 4 / 5;
+    }
+
+    .ld-driver__name {
+      font-size: var(--text-h2);
+      line-height: var(--leading-h2);
+      letter-spacing: var(--tracking-h2);
+    }
+  }
+
+  /* The page of the drivers: the 1200px column; the breadcrumb 40px under the bar below 900px and 64px from 900px, and
+     the footer 48px and 80px under the call to action, as on the page of the cars. */
+  .ld-drivers-page {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-10) var(--gutter) var(--space-12);
+  }
+
+  @media (min-width: 900px) {
+    .ld-drivers-page {
+      padding-top: var(--space-16);
+      padding-bottom: var(--space-20);
     }
   }
 }

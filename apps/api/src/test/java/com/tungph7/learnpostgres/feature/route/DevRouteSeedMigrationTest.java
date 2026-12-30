@@ -190,6 +190,7 @@ class DevRouteSeedMigrationTest extends AbstractContainerBaseTest {
                       .toList())
               .containsExactly(
                   "seed dev contact channels",
+                  "seed dev drivers",
                   "seed dev faq",
                   "seed dev routes",
                   "seed dev tours",

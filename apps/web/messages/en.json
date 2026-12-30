@@ -24,6 +24,9 @@
     "routes": "See routes and prices",
     "ask": "Ask for this car",
     "askLabel": "Ask for this car: {car}",
+    "driversTitle": "Meet the drivers",
+    "driversText": "Local drivers who know the roads, and the languages they speak.",
+    "driversLink": "See the drivers",
     "ctaTitle": "Not sure which car?",
     "ctaText": "Tell us how many people and suitcases; we pick the car for you."
   },
@@ -79,6 +82,27 @@
     "ctaText": "Message us with where you want to go.",
     "hourlyHireLabel": "Hourly car hire",
     "hourlyHireText": "Hire a car with a driver and choose where to go"
+  },
+  "Drivers": {
+    "metaTitle": "Meet your private driver in Da Nang, Hue",
+    "metaDescription": "Meet your private driver before your trip in Da Nang, Hoi An and Hue: see photos, languages spoken and years behind the wheel. Message us to ask for one.",
+    "title": "Meet your private driver",
+    "lead": "Our private drivers all live in Central Vietnam. See who speaks your language and tell us when you book; we send them if they are free on your date.",
+    "leadEmpty": "Driver profiles are coming soon. Tell us which language you need when you book.",
+    "breadcrumb": "Our drivers",
+    "stripLabel": "Drivers",
+    "speaks": "Speaks",
+    "years": "{count, plural, one {# year driving} other {# years driving}}",
+    "lives": "Lives in {place}",
+    "places": {
+      "da-nang": "Da Nang",
+      "hoi-an": "Hoi An",
+      "hue": "Hue",
+      "quang-tri": "Quang Tri",
+      "quang-binh": "Quang Binh"
+    },
+    "ctaTitle": "Want a driver who speaks your language?",
+    "ctaText": "Say so in your message. We send them if they are free on your date."
   },
   "Home": {
     "metaTitle": "Private car with driver in Central Vietnam",

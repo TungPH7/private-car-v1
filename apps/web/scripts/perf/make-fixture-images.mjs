@@ -5,7 +5,10 @@
 // as a JPEG of 2048 × 1365, the largest size the api keeps, at quality 0.82. The files are committed in fixtures/; the
 // stub api serves them and CI never draws them.
 //
-// Draw them again, after a change of this file: node scripts/perf/make-fixture-images.mjs
+// The photos of a driver (NFR3 of PCAR-154) are drawn in the same way, a landscape too, so that no face is in them, in
+// the two sizes and about the weight the api keeps them in.
+//
+// Draw them again, after a change of this file: node scripts/perf/make-fixture-images.mjs [name...], every image by default
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,12 +18,27 @@ export const FIXTURE_WIDTH = 2048;
 export const FIXTURE_HEIGHT = 1365;
 export const FIXTURE_QUALITY = 0.82;
 
+/** The two sizes of the photo of a driver (API Contract "Ảnh tài xế" of PCAR-154). */
+export const DRIVER_LARGE = Object.freeze({ width: 840, height: 1050 });
+export const DRIVER_SMALL = Object.freeze({ width: 216, height: 216 });
+
 const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
+
+/** A lagoon at noon, behind the photo of a driver. */
+const DRIVER_PALETTE = {
+  skyTop: '#6aa5cf',
+  skyBottom: '#f0eadb',
+  sun: '#fffbea',
+  ridges: ['#a3b8ad', '#7b9a86', '#4d6e58'],
+  ground: ['#5f9aa0', '#2b5257'],
+  shapes: ['#b8452f', '#d8b26a', '#35513b', '#ebe2cd'],
+};
 
 /**
  * The images, each with its seed and its colours: the cover of the measured route, a coast road at dusk, the images of
  * its two stops, the cover of the measured tour, a river below green hills in the morning (NFR7 of PCAR-104), and the
- * photos of the two cars, a car park by the sea and a hill road, with no car in them (NFR1 of PCAR-154).
+ * photos of the two cars, a car park by the sea and a hill road, with no car in them (NFR1 of PCAR-154), and the photo of
+ * a driver in its two sizes. An image has the size and the quality of a camera photo unless it says its own.
  */
 export const FIXTURE_IMAGES = Object.freeze([
   {
@@ -94,6 +112,20 @@ export const FIXTURE_IMAGES = Object.freeze([
       ground: ['#8b8378', '#46423d'],
       shapes: ['#dfe3e6', '#26323b', '#c9a24a', '#54713f'],
     },
+  },
+  {
+    name: 'driver-large',
+    seed: 188840,
+    ...DRIVER_LARGE,
+    quality: 0.76,
+    palette: DRIVER_PALETTE,
+  },
+  {
+    name: 'driver-small',
+    seed: 188216,
+    ...DRIVER_SMALL,
+    quality: 0.88,
+    palette: DRIVER_PALETTE,
   },
 ]);
 
@@ -295,19 +327,20 @@ function drawInPage(makeRandom, { seed, palette, width, height, quality }) {
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-/** Draws every fixture image in the Chromium of Playwright and writes it to fixtures/. */
-export async function makeFixtureImages({ log = console.log } = {}) {
+/** Draws the fixture images of these names, or every one, in the Chromium of Playwright and writes them to fixtures/. */
+export async function makeFixtureImages({ names = [], log = console.log } = {}) {
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     for (const fixture of FIXTURE_IMAGES) {
+      if (names.length > 0 && !names.includes(fixture.name)) continue;
       const options = {
         seed: fixture.seed,
         palette: fixture.palette,
-        width: FIXTURE_WIDTH,
-        height: FIXTURE_HEIGHT,
-        quality: FIXTURE_QUALITY,
+        width: fixture.width ?? FIXTURE_WIDTH,
+        height: fixture.height ?? FIXTURE_HEIGHT,
+        quality: fixture.quality ?? FIXTURE_QUALITY,
       };
       const dataUrl = await page.evaluate(
         `(${drawInPage.toString()})(${seededRandom.toString()}, ${JSON.stringify(options)})`,
@@ -322,5 +355,5 @@ export async function makeFixtureImages({ log = console.log } = {}) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  await makeFixtureImages();
+  await makeFixtureImages({ names: process.argv.slice(2) });
 }

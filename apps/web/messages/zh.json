@@ -24,6 +24,9 @@
     "routes": "查看线路和价格",
     "ask": "咨询这款车",
     "askLabel": "咨询这款车：{car}",
+    "driversTitle": "认识我们的司机",
+    "driversText": "熟悉道路的本地司机，以及他们会说的语言。",
+    "driversLink": "查看司机",
     "ctaTitle": "不确定选哪款车？",
     "ctaText": "告诉我们乘客人数和行李箱数量，我们为您选车。"
   },
@@ -79,6 +82,27 @@
     "ctaText": "给我们留言，告诉我们您想去哪里。",
     "hourlyHireLabel": "按小时包车",
     "hourlyHireText": "包一辆含司机的车，想去哪里由您决定"
+  },
+  "Drivers": {
+    "metaTitle": "认识您在岘港、顺化的包车司机",
+    "metaDescription": "出发前先认识您在岘港、会安和顺化的包车司机：查看照片、会说的语言、驾龄和居住地，看看谁会说您的语言。想要哪位司机，给我们发消息告诉我们即可。",
+    "title": "认识您的包车司机",
+    "lead": "我们的包车司机都住在越南中部。看看谁会说您的语言，预订时告诉我们；司机在您出行当天有空，我们就安排他来接您。",
+    "leadEmpty": "司机资料即将上线。预订时，请告诉我们您需要会说哪种语言的司机。",
+    "breadcrumb": "我们的司机",
+    "stripLabel": "司机",
+    "speaks": "会说的语言",
+    "years": "{count, plural, other {驾龄 # 年}}",
+    "lives": "住在{place}",
+    "places": {
+      "da-nang": "岘港",
+      "hoi-an": "会安",
+      "hue": "顺化",
+      "quang-tri": "广治",
+      "quang-binh": "广平"
+    },
+    "ctaTitle": "想要会说您的语言的司机？",
+    "ctaText": "请在消息中告诉我们。司机在您出行当天有空，我们就安排他来接您。"
   },
   "Home": {
     "metaTitle": "越南中部包车，专职司机",

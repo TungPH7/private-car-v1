@@ -4,33 +4,6 @@
   padding-bottom: var(--space-8);
 }
 
-/* The one H1, in the display-sm style below 900px and the display style from there. A word longer than the line breaks,
-   never cut. */
-.title {
-  max-width: 20ch;
-  margin: var(--space-5) 0 0;
-  color: var(--ink);
-  font-size: var(--text-display-sm);
-  font-weight: var(--weight-extrabold);
-  line-height: var(--leading-display-sm);
-  letter-spacing: var(--tracking-display-sm);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-/* Japanese breaks between phrases, not between "4" and "人乗り", where the browser can. */
-.title:lang(ja) {
-  word-break: auto-phrase;
-}
-
-.lead {
-  max-width: 60ch;
-  margin: var(--space-5) 0 0;
-  color: var(--ink-muted);
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
-}
-
 .jump {
   display: flex;
   flex-wrap: wrap;
@@ -80,12 +53,6 @@
 @media (min-width: 900px) {
   .head {
     padding-bottom: var(--space-12);
-  }
-
-  .title {
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
   }
 
   .cta {

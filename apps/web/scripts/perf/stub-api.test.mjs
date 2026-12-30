@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { findMoreRoutes, findReturnTrip } from '../../src/lib/routes/route-links';
+import { driverListResponseSchema } from '../../src/lib/fleet/driver-schema';
 import { vehicleTypeListResponseSchema } from '../../src/lib/fleet/vehicle-type-schema';
 import {
   routeDetailResponseSchema,
@@ -332,11 +333,43 @@ describe('the fleet of the stub api (NFR1 of PCAR-154)', () => {
     expect(vehicleTypes.map((car) => car.model?.locale)).toEqual(['en', 'en']);
   });
 
-  it('gives three made-up drivers', () => {
-    const { locale, drivers } = json(call('GET', '/api/v1/drivers?locale=en'));
+  it('gives three made-up drivers, as the web reads them', () => {
+    const { locale, drivers } = driverListResponseSchema.parse(
+      json(call('GET', '/api/v1/drivers?locale=en')),
+    );
 
     expect(locale).toBe('en');
     expect(drivers.map((driver) => driver.firstName)).toEqual(['Demo An', 'Demo Bình', 'Demo Chi']);
+    expect(drivers.map((driver) => driver.photo)).toEqual(
+      drivers.map(({ photo }) => ({ key: photo.key, width: 840, height: 1050 })),
+    );
+    expect(new Set(drivers.map((driver) => driver.photo.key)).size).toBe(3);
+  });
+
+  it('gives the photo of each driver in its two sizes, the small one far lighter (NFR3)', () => {
+    const { drivers } = driverListResponseSchema.parse(
+      json(call('GET', '/api/v1/drivers?locale=en')),
+    );
+
+    for (const { photo } of drivers) {
+      const small = call('GET', `/api/v1/driver-photos/${photo.key}-small.jpg`);
+      const large = call('GET', `/api/v1/driver-photos/${photo.key}-large.jpg`);
+      for (const answer of [small, large]) {
+        expect(answer.status).toBe(200);
+        expect(answer.headers['Content-Type']).toBe('image/jpeg');
+        expect(answer.headers['Cache-Control']).toBe('private, max-age=3600');
+        expect([...answer.body.subarray(0, 2)]).toEqual(JPEG_START);
+      }
+      expect(small.body.length).toBeLessThan(large.body.length / 4);
+    }
+  });
+
+  it.each([
+    `${'0'.repeat(32)}-small.jpg`,
+    'cafe0000000000000000000000000401-medium.jpg',
+    'cafe0000000000000000000000000401.jpg',
+  ])('answers 404 to the photo %s, which no driver has', (file) => {
+    expect(call('GET', `/api/v1/driver-photos/${file}`).status).toBe(404);
   });
 
   it.each(['/api/v1/vehicle-types?locale=xx', '/api/v1/vehicle-types', '/api/v1/drivers'])(

@@ -4,6 +4,7 @@ import { type Locale } from '~/config/i18n';
 import { CarsPage, type CarsPageProps } from '~/features/fleet/components/cars-page';
 import { openChooser } from '~/lib/chat/chooser';
 import { type RouteListResponse, type RouteSummary } from '~/lib/routes/route-schema';
+import { DEMO_AN, DEMO_BINH } from '~/testing/drivers';
 import { renderWithProviders, screen, within } from '~/testing/render';
 import { carOf, COMPLETE_CAR, EMPTY_CAR } from '~/testing/vehicle-types';
 
@@ -62,6 +63,7 @@ const PROPS: CarsPageProps = {
   },
   vehicleTypes: [COMPLETE_CAR, carOf({ code: 'seat-7', passengers: 6 })],
   routeList: ROUTES,
+  drivers: [DEMO_AN, DEMO_BINH],
 };
 
 const renderPage = (changes: Partial<CarsPageProps> = {}, locale: Locale = 'en') =>
@@ -105,7 +107,7 @@ describe('<CarsPage />', () => {
 
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['7-seat car', '4-seat car', 'Not sure which car?']);
+    ).toEqual(['7-seat car', '4-seat car', 'Meet the drivers', 'Not sure which car?']);
     expect(screen.getAllByRole('img').map((image) => image.getAttribute('loading'))).toEqual([
       'eager',
       'lazy',
@@ -135,6 +137,17 @@ describe('<CarsPage />', () => {
       message:
         'Xin chào Lantern Drivers, tôi muốn đặt xe riêng.\n• Loại xe: Xe 4 chỗ\nPrivate car request: 4-seat car.',
     });
+  });
+
+  it('AC5 has the band of the drivers before the call to action, and none when no driver shows', () => {
+    const { unmount } = renderPage();
+    expect(
+      within(screen.getByRole('region', { name: 'Meet the drivers' })).getByRole('link'),
+    ).toHaveAttribute('href', '/en/drivers');
+    unmount();
+
+    renderPage({ drivers: [] });
+    expect(screen.queryByText('Meet the drivers')).not.toBeInTheDocument();
   });
 
   it('AC5 ends with the call to action, its channels opening with the message of the site alone', () => {

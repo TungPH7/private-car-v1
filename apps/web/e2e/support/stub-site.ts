@@ -59,6 +59,7 @@ export const STUB_SITE_PORTS = {
   chatChooser: portsFrom(3046),
   // Epic PCAR-154: the pairs of its plan, from 3048.
   cars: portsFrom(3048),
+  drivers: portsFrom(3050),
 } as const satisfies Readonly<Record<string, StubPorts>>;
 
 const DEFAULT_PORTS: StubPorts = STUB_SITE_PORTS.siteSettings;
@@ -193,6 +194,17 @@ export function bareVehicleTypes(locale: string) {
   };
 }
 
+/** What the stub api does with `GET /api/v1/drivers?locale=` (Epic PCAR-154): as with the vehicle types. */
+export type StubDriversMode = StubVehicleTypesMode;
+
+/**
+ * The answer of `GET /api/v1/drivers?locale=` with no driver, as on a new Production: what the stub api answers until a
+ * test sets their mode, for the sitemap, as `noTours`. With an upstream api, the drivers of its seed instead.
+ */
+export function noDrivers(locale: string) {
+  return { locale, drivers: [] };
+}
+
 export interface StubApi {
   /** The mode of `GET /api/v1/site-settings`. */
   setMode(mode: StubApiMode): void;
@@ -212,6 +224,11 @@ export interface StubApi {
   setFaqMode(mode: StubFaqMode): void;
   /** The mode of `GET /api/v1/vehicle-types?locale=` (Epic PCAR-154: the page of the cars). */
   setVehicleTypesMode(mode: StubVehicleTypesMode): void;
+  /**
+   * The mode of `GET /api/v1/drivers?locale=` (Epic PCAR-154: the page of the drivers). While it answers, a photo of
+   * `GET /api/v1/driver-photos/{file}` that no driver of the answer has is a 404, as in the api (NFR9).
+   */
+  setDriversMode(mode: StubDriversMode): void;
   close(): Promise<void>;
 }
 
@@ -224,6 +241,8 @@ const HOURLY_PACKAGES_PATH = '/api/v1/hourly-packages';
 const INFO_PAGE_PATH_PREFIX = '/api/v1/info-pages/';
 const FAQ_PATH = '/api/v1/faq';
 const VEHICLE_TYPES_PATH = '/api/v1/vehicle-types';
+const DRIVERS_PATH = '/api/v1/drivers';
+const DRIVER_PHOTO_PATH = /^\/api\/v1\/driver-photos\/([0-9a-f]{32})-/;
 
 /**
  * Passes a GET on to the api at `upstream`, path and query alike, and answers with its status, content type and body.
@@ -243,7 +262,7 @@ async function forward(upstream: string, path: string, response: ServerResponse)
 /**
  * Starts the stub api on its port. It holds every request for the site settings until a test gives it a body to
  * answer, answers 404 for the route list until a test sets its mode, and no tour, no hourly package, a short text for each
- * information page, one question for the FAQ and two bare vehicle types until a test sets their modes.
+ * information page, one question for the FAQ, two bare vehicle types and no driver until a test sets their modes.
  *
  * With `upstream`, the URL of a real api, every GET the stub does not answer itself goes on to that api: the routes,
  * places and images of its seed, while the test keeps the site settings, and so the holiday theme (PCAR-95, AC34).
@@ -261,6 +280,7 @@ export async function startStubApi(
   let infoPageMode: StubInfoPageMode | undefined;
   let faqMode: StubFaqMode | undefined;
   let vehicleTypesMode: StubVehicleTypesMode | undefined;
+  let driversMode: StubDriversMode | undefined;
   const held = new Set<ServerResponse>();
 
   const hold = (response: ServerResponse) => {
@@ -359,6 +379,22 @@ export async function startStubApi(
       else answer(response, cars.bodyOf(url.searchParams.get('locale') ?? ''));
       return;
     }
+    if (url.pathname === DRIVERS_PATH && (driversMode !== undefined || upstream === undefined)) {
+      const drivers: StubDriversMode = driversMode ?? { kind: 'answer', bodyOf: noDrivers };
+      if (drivers.kind === 'hang') hold(response);
+      else if (drivers.kind === 'fail') response.writeHead(500).end();
+      else answer(response, drivers.bodyOf(url.searchParams.get('locale') ?? ''));
+      return;
+    }
+    const photoKey = DRIVER_PHOTO_PATH.exec(url.pathname)?.[1];
+    if (
+      photoKey !== undefined &&
+      driversMode?.kind === 'answer' &&
+      !JSON.stringify(driversMode.bodyOf('en')).includes(photoKey)
+    ) {
+      response.writeHead(404).end();
+      return;
+    }
     if (upstream !== undefined && request.method === 'GET') {
       void forward(upstream, `${url.pathname}${url.search}`, response);
       return;
@@ -394,6 +430,9 @@ export async function startStubApi(
     },
     setVehicleTypesMode(next) {
       vehicleTypesMode = next;
+    },
+    setDriversMode(next) {
+      driversMode = next;
     },
     close() {
       for (const response of held) response.destroy();

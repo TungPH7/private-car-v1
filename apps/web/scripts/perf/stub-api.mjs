@@ -11,6 +11,7 @@
 //   hourly package (AC10, NFR7 of PCAR-104);
 // - `GET /api/v1/vehicle-types?locale=` and `GET /api/v1/drivers?locale=` as the API Contracts "Loại xe công khai" and
 //   "Tài xế công khai" of PCAR-154 say, with the fleet of stub-fleet.mjs in every language (NFR1 of PCAR-154);
+// - `GET /api/v1/driver-photos/{key}-{small|large}.jpg` with the photo of the drivers, cached as the api caches it;
 // - `GET /api/v1/media/{key}.jpg` with the fixture images of stub-routes.mjs, cached as the api caches them.
 // Any other request gets the 404 problem+json of the api. It listens on the loopback address only.
 //
@@ -19,7 +20,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
 import ports from './perf-ports.cjs';
-import { driverList, vehicleTypeList } from './stub-fleet.mjs';
+import { driverList, stubDriverPhoto, vehicleTypeList } from './stub-fleet.mjs';
 import {
   emptyRouteList,
   STUB_ROUTE_DETAIL,
@@ -102,11 +103,15 @@ function sendProblem(response, { status, title, code, detail, instance }) {
   });
 }
 
-/** An image, with the headers of `GET /api/v1/media/{key}.jpg` of the api. */
-function sendImage(response, bytes) {
+/** How long the api lets a browser keep a photo of a place, and a photo of a driver (NFR9 of PCAR-154). */
+const MEDIA_CACHE = 'public, max-age=31536000, immutable';
+const DRIVER_PHOTO_CACHE = 'private, max-age=3600';
+
+/** An image, with the headers the api gives one. */
+function sendImage(response, bytes, cacheControl) {
   response.writeHead(200, {
     'Content-Type': 'image/jpeg',
-    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cache-Control': cacheControl,
     'X-Content-Type-Options': 'nosniff',
     'Content-Length': String(bytes.length),
   });
@@ -205,7 +210,12 @@ export function handleStubRequest(request, response) {
     }
     const image = stubImage(MEDIA_PATH.exec(path)?.[1] ?? '');
     if (image !== undefined) {
-      sendImage(response, image);
+      sendImage(response, image, MEDIA_CACHE);
+      return;
+    }
+    const driverPhoto = stubDriverPhoto(path);
+    if (driverPhoto !== undefined) {
+      sendImage(response, driverPhoto, DRIVER_PHOTO_CACHE);
       return;
     }
   }

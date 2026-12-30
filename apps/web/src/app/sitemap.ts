@@ -2,6 +2,8 @@ import { type MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { defaultLocale, type Locale, locales } from '~/config/i18n';
+import { DRIVERS_HREF } from '~/lib/fleet/driver-schema';
+import { getDrivers } from '~/lib/fleet/get-drivers';
 import { CARS_HREF } from '~/lib/fleet/vehicle-type-schema';
 import { getFaq } from '~/lib/info-pages/get-faq';
 import { getInfoPage } from '~/lib/info-pages/get-info-page';
@@ -99,6 +101,16 @@ async function hasHourlyPackages(): Promise<boolean> {
 }
 
 /**
+ * Whether a driver shows, so that the page of the drivers is indexed (AC8 of Epic PCAR-154), or an error while the web
+ * has never read the drivers (NFR5), as for the routes. The same drivers show in every language, so one read is enough.
+ */
+async function hasDrivers(): Promise<boolean> {
+  const response = await getDrivers(defaultLocale);
+  if (!response) throw new Error('Sitemap: the web has never read the drivers');
+  return response.drivers.length > 0;
+}
+
+/**
  * The information pages in each language the admin has a text in, and the FAQ in each language with a question that shows
  * (AC5, AC9, AC28 of Epic PCAR-152), one `<url>` per version, or an error while the web has never read one of them
  * (NFR4), as for the routes. The answer of the api lists the languages of the page whatever the language asked for, so
@@ -179,6 +191,7 @@ function listAndPageEntriesOf(
  *    `xhtml:link` to those versions only (AC5, AC9, AC28 of PCAR-152).
  *  - The Contact page in each of the six languages, whose words are the web's own (AC28 of PCAR-152).
  *  - The page of the cars in each of the six languages, whose title and words are the web's own (AC11 of PCAR-154).
+ *  - The page of the drivers in each of the six languages, while a driver shows (AC8, AC11 of PCAR-154).
  *  - No `lastmod` until a page has a real date of its last content change; no `changefreq` or `priority`, which Google
  *    does not use.
  *  - The URLs are absolute, from the SITE_URL of the running server read at request time after `connection()`, so each
@@ -188,11 +201,12 @@ function listAndPageEntriesOf(
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const [routeLists, tourLists, hourlyCarHire, infoPages] = await Promise.all([
+  const [routeLists, tourLists, hourlyCarHire, infoPages, drivers] = await Promise.all([
     routeListsOf(),
     tourListsOf(),
     hasHourlyPackages(),
     infoPageEntries(),
+    hasDrivers(),
   ]);
   return [
     ...everyLanguageEntriesOf(HOME_HREF),
@@ -202,5 +216,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...infoPages,
     ...everyLanguageEntriesOf(CONTACT_HREF),
     ...everyLanguageEntriesOf(CARS_HREF),
+    ...(drivers ? everyLanguageEntriesOf(DRIVERS_HREF) : []),
   ];
 }
