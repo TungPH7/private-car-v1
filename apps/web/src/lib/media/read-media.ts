@@ -56,20 +56,29 @@ function failed(key: string, status: number | null, error?: unknown): MediaRead 
 
 /**
  * Reads the bytes of one image from `GET /api/v1/media/{key}.jpg` of the api (NFR9, NFR14). The key must have the
- * format `mediaKeyOf()` checks; the request carries nothing of the visitor's request, no header, query or path of it.
+ * format `mediaKeyOf()` checks.
+ */
+export function readMedia(key: string, timeoutMs: number = MEDIA_TIMEOUT_MS): Promise<MediaRead> {
+  return readApiJpeg(`${API_MEDIA_PATH}${key}${MEDIA_EXTENSION}`, key, timeoutMs);
+}
+
+/**
+ * Reads the bytes of one JPEG of the api at `path`, made only of parts whose format the caller has checked: the request
+ * carries nothing of the visitor's request, no header, query or path of it. `key` names the image in the log.
  *
  * - 200 with `image/jpeg`: `found`, with the whole body, so a body cut short is never served as a complete image.
  * - 404: `not-found`.
  * - Any other answer, a 200 of another type, a redirect, which the web does not follow, a network error, or no whole
  *   answer within `timeoutMs`: `failed`, logged as a warning with the key and the status, never with bytes.
  */
-export async function readMedia(
+export async function readApiJpeg(
+  path: string,
   key: string,
   timeoutMs: number = MEDIA_TIMEOUT_MS,
 ): Promise<MediaRead> {
   let response: Response;
   try {
-    response = await fetch(`${env.API_URL}${API_MEDIA_PATH}${key}${MEDIA_EXTENSION}`, {
+    response = await fetch(`${env.API_URL}${path}`, {
       redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     });
