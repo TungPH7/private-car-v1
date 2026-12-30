@@ -229,7 +229,7 @@ describe('tokens.css', () => {
   });
 
   it.each(['--font-sans', '--font-sans-ko', '--font-sans-ja', '--font-sans-zh'])(
-    'puts the fallback of Zalando Sans right after it in %s, so the swap moves no text',
+    'puts the fallback of Zalando Sans right after it in %s, for a first paint without the font',
     (name) => {
       const stack = (themeBlock(ROOT).get(name) ?? '').replace(/\s+/g, ' ');
 

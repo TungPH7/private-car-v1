@@ -94,8 +94,8 @@
     --chat-dot-ink: #ffffff;
 
     /* Fonts. next/font sets --font-zalando-sans (src/config/fonts.ts). 'Zalando Sans Fallback' (base.css) is Arial
-       resized to the metrics of Zalando Sans, drawn until Zalando Sans arrives. Zalando Sans draws the Latin text and
-       digits of every stack; the web loads no font of Korean, Japanese or Chinese (AC16, NFR4), so their stacks name
+       resized to the metrics of Zalando Sans, for a page whose first paint comes before Zalando Sans. Zalando Sans draws
+       the Latin text and digits of every stack; the web loads no font of Korean, Japanese or Chinese (AC16, NFR4), so their stacks name
        the fonts of the device: iOS and macOS, then Windows, then Android (Noto Sans CJK). */
     --font-sans:
       var(--font-zalando-sans, 'Zalando Sans'), 'Zalando Sans Fallback', system-ui, -apple-system,

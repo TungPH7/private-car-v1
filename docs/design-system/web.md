@@ -55,8 +55,8 @@ Icon mặt trời, mặt trăng và màn hình ở `theme-icons.tsx`.
 
 | Font | Cách tải | Dùng ở |
 |---|---|---|
-| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'swap'`, `adjustFontFallback: false`, `fallback: []`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
-| Zalando Sans Fallback | `base.css`: `@font-face` trên `local('Arial')`, chỉnh theo số đo của Zalando Sans | Mọi chồng font, ngay sau Zalando Sans, tới khi Zalando Sans tải xong |
+| Zalando Sans variable (SIL OFL 1.1) | `fonts.ts`: `next/font/google`, `subsets: ['latin']`, `display: 'optional'`, `adjustFontFallback: false`, `fallback: []`. Chỉ file latin được preload (qua header `Link` của response); latin-ext và vietnamese tải theo `unicode-range` | Mọi trang; biến `--font-zalando-sans` |
+| Zalando Sans Fallback | `base.css`: `@font-face` trên `local('Arial')`, chỉnh theo số đo của Zalando Sans | Mọi chồng font, ngay sau Zalando Sans; vẽ cả trang khi Zalando Sans chưa có lúc trang vẽ lần đầu |
 
 Next tải file font lúc build và phục vụ từ chính origin của web, nên trình duyệt không gọi Google và CSP giữ `font-src 'self'`. Khi biến của một font chưa có, chồng font rơi về tên font rồi font của máy, như tên tiếng Hàn trong danh sách ngôn ngữ của trang `/en`.
 
@@ -64,7 +64,7 @@ Web không tải font tiếng Hàn, Nhật, Trung nào (AC16, NFR4; chủ dịch
 
 ### Font dự phòng của Zalando Sans
 
-Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên không tự sinh được font dự phòng (build từng báo `Failed to find font override values for font Zalando Sans`). Vì vậy `fonts.ts` tắt `adjustFontFallback`, và `base.css` khai tay face `'Zalando Sans Fallback'`: Arial được chỉnh để chiếm đúng chỗ của Zalando Sans, nên lúc `swap` chữ không xê dịch (CLS 0 của NFR4). Quyết định của sa, comment trên PCAR-9. `fonts.ts` còn đặt `fallback: []`: Turbopack vẫn tra bảng số đo của Next khi `adjustFontFallback` tắt, và báo cảnh báo trên; với danh sách rỗng, nó bỏ bước tra, và biến `--font-zalando-sans` chỉ còn `'Zalando Sans'`.
+Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên không tự sinh được font dự phòng (build từng báo `Failed to find font override values for font Zalando Sans`). Vì vậy `fonts.ts` tắt `adjustFontFallback`, và `base.css` khai tay face `'Zalando Sans Fallback'`: Arial được chỉnh để chiếm gần đúng chỗ của Zalando Sans, nên trang vẽ bằng font dự phòng trông gần giống trang thật. Quyết định của sa, comment trên PCAR-9. `fonts.ts` còn đặt `fallback: []`: Turbopack vẫn tra bảng số đo của Next khi `adjustFontFallback` tắt, và báo cảnh báo trên; với danh sách rỗng, nó bỏ bước tra, và biến `--font-zalando-sans` chỉ còn `'Zalando Sans'`.
 
 | Thuộc tính | Giá trị |
 |---|---|
@@ -78,7 +78,12 @@ Next 16.4.6 không có số đo của Zalando Sans trong bảng của nó, nên 
 
 **Khi nào tính lại.** Khi Google Fonts đổi bản của Zalando Sans, khi đổi font thương hiệu, hay khi đổi Arial sang font nền khác: tính lại cả bốn giá trị và sửa `base.css` cùng bảng trên. `design-system.test.ts` giữ bốn giá trị này, nên sửa test cùng lúc.
 
-**Giới hạn.** Android và runner Linux không có Arial: ở đó face này bị bỏ qua và font kế tiếp của chồng hiện ra với số đo gốc. Nếu Lighthouse ở checkpoint Phase 2, hay check perf của Phase 3, thấy CLS lớn hơn 0 vì đổi font, thì đổi sang `display: 'optional'` trong `fonts.ts` theo ghi chú của sa.
+**Giới hạn.** Số đo chỉ khớp trung bình: từng chữ vẫn rộng hẹp khác nhau, nên một dòng có thể xuống dòng ở chỗ khác. Android và runner Linux không có Arial: ở đó face này bị bỏ qua và font kế tiếp của chồng hiện ra với số đo gốc.
+
+**Vì sao `display: 'optional'` (PCAR-198).** Với `swap`, font tới sau lần vẽ đầu làm H1 của `/en` ở 412px từ 2 thành 3 dòng, đẩy thanh đặt xe xuống 40px (CLS 0,074). Vì vậy `fonts.ts` dùng `optional`, theo ghi chú của sa: file font chưa có lúc trang vẽ lần đầu thì trang đó giữ font dự phòng tới hết, còn file vào cache cho trang sau. Chữ không xê dịch dù font tới lúc nào. `e2e/font-swap.spec.ts` giữ font lại rồi so bố cục ở 6 ngôn ngữ. Đổi lại:
+
+- khách mạng chậm có thể xem trang đầu bằng font dự phòng;
+- chỉ file latin được preload, nên ở lần xem đầu `/vi` có thể vẽ chữ có dấu, như "ế", bằng font dự phòng cạnh chữ latin của Zalando Sans. Trang sau, hay khi tải lại, cả hai file đã ở cache.
 
 `base.css` chọn chồng font theo `lang`: `:lang(ko)` dùng `--font-sans-ko`, `:lang(ja)` dùng `--font-sans-ja`, `:lang(zh)` dùng `--font-sans-zh`, cho cả trang lẫn một phần tử mang `lang` khác trang. Ở ba ngôn ngữ đó, `base.css` đặt lại token: letter-spacing của tiêu đề về 0, `--weight-extrabold` thành 700, dòng nội dung cao 1.75, eyebrow cách chữ .02em.
 
