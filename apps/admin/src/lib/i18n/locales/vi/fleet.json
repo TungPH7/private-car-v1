@@ -1,0 +1,104 @@
+{
+  "title": "Đội xe",
+  "description": "Loại xe và tài xế hiện ở trang Đội xe và trang Tài xế của web. Sửa xong, web cập nhật sau vài giây.",
+  "tabs": {
+    "label": "Đội xe",
+    "cars": "Loại xe",
+    "carsCount_one": "{{count}} loại xe",
+    "carsCount_other": "{{count}} loại xe"
+  },
+  "list": {
+    "title_one": "{{count}} loại xe",
+    "title_other": "{{count}} loại xe",
+    "description": "Loại xe đi theo giá của tuyến và tour; thêm loại mới làm sau MVP.",
+    "loading": "Đang tải đội xe",
+    "columns": {
+      "car": "Loại xe",
+      "model": "Mẫu xe",
+      "passengers": "Khách",
+      "bags": "Vali lớn / nhỏ",
+      "languages": "Nội dung theo ngôn ngữ",
+      "edit": "Sửa"
+    },
+    "noModel": "Chưa có mẫu xe",
+    "noBags": "Chưa có số vali",
+    "noBagsShort": "vali: —",
+    "passengers_one": "{{count}} khách",
+    "passengers_other": "{{count}} khách",
+    "largeSuitcases_one": "{{count}} vali lớn",
+    "largeSuitcases_other": "{{count}} vali lớn",
+    "smallBags_one": "{{count}} túi nhỏ",
+    "smallBags_other": "{{count}} túi nhỏ",
+    "complete": "Đã có mẫu xe: {{complete}}",
+    "missing": "chưa có: {{missing}}",
+    "edit": "Sửa",
+    "editCar": {
+      "seat-4": "Sửa xe 4 chỗ",
+      "seat-7": "Sửa xe 7 chỗ"
+    }
+  },
+  "errors": {
+    "loadFailed": "Chưa tải được đội xe. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "form": {
+    "back": "Đội xe",
+    "loading": "Đang tải loại xe",
+    "code": "Mã <code>{{code}}</code>. Số chỗ đi theo giá, không sửa ở đây.",
+    "viewOnWeb": "Xem trên web",
+    "viewOnWebName": "Xem trên web: {{name}} (mở tab mới)"
+  },
+  "imageCard": {
+    "title": "Ảnh xe",
+    "label": "Ảnh",
+    "description": "Ảnh thật, nhìn ngang, nền sáng, xe ở giữa.",
+    "empty": "Chưa có ảnh xe",
+    "remove": "Gỡ ảnh"
+  },
+  "modelCard": {
+    "title": "Tên và mẫu xe",
+    "description": "Mỗi ngôn ngữ một bản.",
+    "byLanguage": "Mẫu xe theo ngôn ngữ",
+    "name": "Tên hiện trên web",
+    "nameHint": "Cố định trong MVP.",
+    "model": "Mẫu xe",
+    "modelHint": "Ghi \"or similar\": khách biết xe có thể khác mẫu.",
+    "tabStatus": {
+      "complete": "Đã có mẫu xe",
+      "incomplete": "Chưa có mẫu xe"
+    }
+  },
+  "capacityCard": {
+    "title": "Sức chứa",
+    "passengers": "Khách tối đa",
+    "largeSuitcases": "Vali lớn",
+    "smallBags": "Túi nhỏ"
+  },
+  "amenitiesCard": {
+    "title": "Tiện nghi",
+    "description": "Danh sách cố định, chữ đã dịch sẵn 6 ngôn ngữ.",
+    "amenities": {
+      "air-conditioning": "Điều hòa",
+      "bottled-water": "Nước uống",
+      "phone-charger": "Sạc điện thoại",
+      "wifi": "Wi-Fi",
+      "child-seat": "Ghế trẻ em khi đặt trước"
+    }
+  },
+  "summary": {
+    "item": "{{language}}, {{field}}: {{message}}",
+    "field": "{{field}}: {{message}}"
+  },
+  "fieldErrors": {
+    "modelRequired": "Điền mẫu xe tiếng Anh.",
+    "modelTooLong": "Mẫu xe tối đa {{max, number}} ký tự.",
+    "bagsOutOfRange": "Điền số từ {{min}} đến {{max}}.",
+    "image": "Chọn ảnh khác, hay gỡ ảnh này.",
+    "invalid": "Có dữ liệu chưa hợp lệ. Tải lại trang rồi thử lại."
+  },
+  "saveErrors": {
+    "failed": "Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.",
+    "forbidden": "Tài khoản này không có quyền sửa đội xe.",
+    "conflict": "Nội dung này đã được sửa ở nơi khác. Tải lại trang rồi sửa lại."
+  }
+}

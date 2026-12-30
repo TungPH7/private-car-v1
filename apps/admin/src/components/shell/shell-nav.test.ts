@@ -45,6 +45,22 @@ describe('the navigation of the sidebar', () => {
     ]);
   });
 
+  it('AC12 of PCAR-154 puts Fleet between Hourly car hire and Information pages, for an account that manages it', () => {
+    const groups = visibleNavGroups((module) =>
+      ['hourly-hire', 'fleet', 'info-page'].includes(module),
+    );
+
+    expect(groups[0]?.items.map((item) => [item.to, item.labelKey, item.icon])).toEqual([
+      ['/hourly-car-hire', 'nav.hourlyCarHire', 'clock'],
+      ['/fleet', 'nav.fleet', 'car'],
+      ['/pages', 'nav.infoPages', 'fileText'],
+    ]);
+    expect(
+      visibleNavGroups((module) => module === 'info-page')[0]?.items.map((item) => item.to),
+    ).toEqual(['/pages']);
+    expect(navItemAt('/fleet/cars/seat-4')?.labelKey).toBe('nav.fleet');
+  });
+
   it('AC18 ends the Content group with Information pages, for an account that manages them', () => {
     const groups = visibleNavGroups((module) => module === 'hourly-hire' || module === 'info-page');
 

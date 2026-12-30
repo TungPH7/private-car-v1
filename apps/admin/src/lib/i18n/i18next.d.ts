@@ -5,6 +5,7 @@ import type common from './locales/en/common.json';
 import type contactSettings from './locales/en/contact-settings.json';
 import type exchangeRate from './locales/en/exchange-rate.json';
 import type faq from './locales/en/faq.json';
+import type fleet from './locales/en/fleet.json';
 import type hourlyPackages from './locales/en/hourly-packages.json';
 import type infoPages from './locales/en/info-pages.json';
 import type places from './locales/en/places.json';
@@ -24,6 +25,7 @@ declare module 'i18next' {
       'contact-settings': typeof contactSettings;
       'exchange-rate': typeof exchangeRate;
       faq: typeof faq;
+      fleet: typeof fleet;
       'hourly-packages': typeof hourlyPackages;
       'info-pages': typeof infoPages;
       places: typeof places;

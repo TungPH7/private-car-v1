@@ -127,7 +127,6 @@ describe('the field errors of a 400 of the api', () => {
     const errorOf = (field: string, rejectedValue: unknown) => ({
       field,
       rejectedValue,
-      message: 'wrong',
     });
 
     expect(
@@ -152,7 +151,7 @@ describe('the field errors of a 400 of the api', () => {
   it.each(['version', 'amenities', 'models', 'models.xx', 'models.toString'])(
     'are of no field for %s, which the form cannot send wrong',
     (field) => {
-      expect(vehicleTypeFieldErrorsOf([{ field, rejectedValue: null, message: 'wrong' }])).toEqual([
+      expect(vehicleTypeFieldErrorsOf([{ field, rejectedValue: null }])).toEqual([
         { field: null, locale: null, error: 'invalid' },
       ]);
     },
