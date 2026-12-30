@@ -76,7 +76,9 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "delete /faq-items/{itemId}",
                 "get /driver-photos/{file}",
                 "get /vehicle-types/{code}",
-                "put /vehicle-types/{code}"),
+                "put /vehicle-types/{code}",
+                "get /drivers/{driverId}",
+                "put /drivers/{driverId}"),
             "409",
             List.of(
                 "put /route-order",
@@ -95,7 +97,8 @@ class AdminOpenApiIntegrationTest extends AbstractContainerBaseTest {
                 "put /faq-items/{itemId}",
                 "put /faq-list",
                 "put /brand",
-                "put /vehicle-types/{code}"),
+                "put /vehicle-types/{code}",
+                "put /drivers/{driverId}"),
             "503",
             List.of("post /images", "post /driver-photos"));
 
