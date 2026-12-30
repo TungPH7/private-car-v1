@@ -21,6 +21,7 @@ import {
   type DriverTextPart,
   hasFullIntroduction,
 } from '../model/driver-rules';
+import styles from './driver-form.module.css';
 import { type DriverFormModel } from './use-driver-form';
 
 const NS = 'fleet';
@@ -123,7 +124,7 @@ function DriverTextField({ form, locale, part, id, error }: DriverTextFieldProps
       </div>
       <textarea
         id={id}
-        className="textarea"
+        className={`textarea ${styles[part] ?? ''}`}
         rows={ROWS[part]}
         value={value}
         aria-invalid={error !== undefined || undefined}

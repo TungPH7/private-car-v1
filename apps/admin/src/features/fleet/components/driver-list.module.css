@@ -77,9 +77,9 @@
 }
 
 .table tbody .drivingSince {
+  color: var(--ink-2);
   font-size: var(--fs-base);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 /* Under the name: past the photo of 44px and its gap. */
@@ -151,22 +151,38 @@
     display: none;
   }
 
+  /* A line that wraps, as six spoken languages leave no room for the year beside them. */
   .table tr {
-    grid-template-areas:
-      'driver driver edit'
-      'speaks since since'
-      'introductions introductions introductions';
-    grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) auto;
-    row-gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
     padding: 14px 0;
   }
 
-  .table tr:has(.missing) {
-    grid-template-areas:
-      'driver driver edit'
-      'missing missing missing'
-      'speaks since since'
-      'introductions introductions introductions';
+  .driver {
+    flex: 1 1 60%;
+  }
+
+  .edit {
+    flex: none;
+  }
+
+  .missing,
+  .introductions {
+    flex: 0 0 100%;
+  }
+
+  .missing {
+    order: 1;
+  }
+
+  .speaks,
+  .drivingSince {
+    order: 2;
+  }
+
+  .introductions {
+    order: 3;
   }
 
   .warning,
@@ -179,8 +195,6 @@
     color: var(--ink-2);
     font-size: var(--fs-md);
     font-weight: 500;
-    /* A space is as wide as a digit in tabular figures, too wide between words. */
-    font-variant-numeric: normal;
   }
 
   .edit > :global(.btn) {

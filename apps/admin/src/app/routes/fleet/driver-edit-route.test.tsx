@@ -16,6 +16,7 @@ import {
 } from '@/testing/api-fixtures';
 import { server } from '@/testing/msw/server';
 import {
+  act,
   fireEvent,
   renderWithRouter,
   type RenderResultWithStore,
@@ -503,6 +504,19 @@ describe('the save of a driver', { timeout: FORM_TIMEOUT_MS }, () => {
 
     expect(await screen.findByText('Đang ẩn trên web.')).toBeInTheDocument();
     expect(updated[0]).toMatchObject({ hasConsent: false, isVisible: false });
+  });
+
+  it('keeps every change of two that come before the form draws again, as an autofill sends them', async () => {
+    await renderForm();
+    act(() => {
+      shown().click();
+      fill(NAME, 'Demo Ann');
+      fill(YEAR, '2011');
+    });
+
+    expect(shown()).not.toBeChecked();
+    expect(field(NAME)).toHaveValue('Demo Ann');
+    expect(field(YEAR)).toHaveValue('2011');
   });
 
   it('AC22 empties the photo and the texts of a hidden driver', async () => {

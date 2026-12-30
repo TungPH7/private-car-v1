@@ -123,30 +123,27 @@ export function useDriverForm(initial: AdminDriver | null, onCreated: (driverId:
 
   const errors = checking ? [...check(), ...refusals] : [];
 
-  function change(next: Partial<DriverFormValues>) {
-    setValues({ ...values, ...next });
+  /** Changes some values, from those the form has by then: two events can come before it draws again. */
+  function change(next: (current: DriverFormValues) => Partial<DriverFormValues>) {
+    setValues((current) => ({ ...current, ...next(current) }));
     setRefusals([]);
   }
 
   function setText(locale: ContentLocale, part: DriverTextPart, text: string) {
     const clean = part === 'highlight' ? oneLine(text) : textOnly(text);
-    change({
-      translations: {
-        ...values.translations,
-        [locale]: { ...values.translations[locale], [part]: clean },
-      },
-    });
+    change(({ translations }) => ({
+      translations: { ...translations, [locale]: { ...translations[locale], [part]: clean } },
+    }));
   }
 
   /** ADM-FLT04.7: the web cannot show a driver who no longer agrees, so the switch goes off with the consent. */
   function setConsent(hasConsent: boolean) {
-    const hides = !hasConsent && values.isVisible;
-    change({ hasConsent, isVisible: values.isVisible && hasConsent });
-    setHiddenWithoutConsent(hides);
+    change(({ isVisible }) => ({ hasConsent, isVisible: isVisible && hasConsent }));
+    setHiddenWithoutConsent(!hasConsent && values.isVisible);
   }
 
   function setVisible(isVisible: boolean) {
-    change({ isVisible });
+    change(() => ({ isVisible }));
     setHiddenWithoutConsent(false);
   }
 
@@ -223,11 +220,11 @@ export function useDriverForm(initial: AdminDriver | null, onCreated: (driverId:
   return {
     saved,
     values,
-    setFirstName: (text: string) => change({ firstName: oneLine(text) }),
-    setDrivingSince: (text: string) => change({ drivingSince: text }),
-    setHomePlace: (homePlace: DriverFormValues['homePlace']) => change({ homePlace }),
+    setFirstName: (text: string) => change(() => ({ firstName: oneLine(text) })),
+    setDrivingSince: (text: string) => change(() => ({ drivingSince: text })),
+    setHomePlace: (homePlace: DriverFormValues['homePlace']) => change(() => ({ homePlace })),
     setLanguage: (locale: ContentLocale, isOn: boolean) =>
-      change({ languages: withLanguage(values.languages, locale, isOn) }),
+      change(({ languages }) => ({ languages: withLanguage(languages, locale, isOn) })),
     setConsent,
     setVisible,
     setText,

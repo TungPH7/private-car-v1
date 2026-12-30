@@ -72,6 +72,17 @@
   position: absolute;
 }
 
+/* ADM-FLT04.9, .10: two lines and four, and as many more as the text takes, as on a phone. */
+.highlight {
+  field-sizing: content;
+  min-height: calc(2lh + 20px);
+}
+
+.introduction {
+  field-sizing: content;
+  min-height: calc(4lh + 20px);
+}
+
 .visible {
   display: grid;
   gap: 16px;
