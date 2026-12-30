@@ -106,7 +106,7 @@ function VisibleCard({ form }: { form: DriverFormModel }) {
         </div>
         <p id={noteId} className="note">
           <Icon name="info" className="note__icon" />
-          {t('driverForm.visibleNote')}
+          <span>{t('driverForm.visibleNote')}</span>
         </p>
       </div>
     </SettingsCard>

@@ -154,7 +154,7 @@ function ConsentField({ form, id, error }: FieldPartProps) {
           )}
           onChange={(event) => form.setConsent(event.target.checked)}
         />
-        {t('driverForm.consent')}
+        <span>{t('driverForm.consent')}</span>
       </label>
       {day === null ? null : (
         <p id={`${id}-day`} className="field__hint">
