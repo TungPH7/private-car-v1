@@ -387,10 +387,10 @@ test.describe('AC14, AC22, AC24 and AC25 on a stub api @local', () => {
     // The column "Help" is the only one left (AC4 of PCAR-152).
     await expect(footer.getByRole('navigation')).toHaveCount(1);
     await expect(footer.getByText('Popular routes')).toHaveCount(0);
-    // The main menu stays: the route list and the list of day trips answer 200 (AC15, AC3 of PCAR-104).
+    // The main menu stays: each of its pages answers 200 (AC15, AC3 of PCAR-104, AC9 of PCAR-154).
     await expect(
       page.getByRole('banner').getByRole('navigation', { name: 'Main' }).getByRole('link'),
-    ).toHaveText(['Routes', 'Day trips']);
+    ).toHaveText(['Routes', 'Day trips', 'Cars', 'Drivers']);
   });
 
   test('AC15 with two visible routes, the footer of every page lists both in a column "Popular routes"', async ({

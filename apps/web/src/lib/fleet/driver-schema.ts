@@ -13,9 +13,6 @@ import { type ImageRef, imageRefSchema } from '~/lib/routes/route-schema';
 /** The endpoint of the drivers: `GET DRIVERS_API_PATH?locale=`. */
 export const DRIVERS_API_PATH = '/api/v1/drivers';
 
-/** The logical href of the page of the drivers (USR-FLT02), the same in every language (Q2 of the SPEC). */
-export const DRIVERS_HREF = '/drivers';
-
 /** Where a driver may live: the places whose name the web has in every language. */
 export const homePlaces = ['da-nang', 'hoi-an', 'hue', 'quang-tri', 'quang-binh'] as const;
 export type HomePlace = (typeof homePlaces)[number];

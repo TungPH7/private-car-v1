@@ -11,6 +11,7 @@
 
   position: relative;
   z-index: 1;
+  container-type: inline-size;
   padding: var(--space-4) max(var(--space-4), calc(var(--column-x) - var(--space-6))) 0;
 }
 
@@ -42,6 +43,40 @@
   margin-left: auto;
 }
 
+/* USR-HOME01.6: under 1200px "Chat with us" keeps its icon only, a round button of --control-sm. From 900px to 1199px
+   that leaves the four items of the main menu on one line in every language (AC9 of PCAR-154). */
+@media (max-width: 1199px) {
+  .chat {
+    width: var(--control-sm);
+    padding: 0;
+  }
+
+  .chatText {
+    display: none;
+  }
+}
+
+/* Text the visitor makes larger, up to 200% (NFR11 of PCAR-140): the four items no longer fit beside the rest, so the bar
+   grows with the lines of the menu (main-nav.module.css) rather than make the page scroll sideways. From 900px the bar is
+   narrower than 50rem only when a rem is larger than 16px. */
+@media (min-width: 900px) {
+  @container (max-width: 50rem) {
+    .header {
+      height: auto;
+      min-height: var(--header-h);
+    }
+
+    .chat {
+      width: var(--control-sm);
+      padding: 0;
+    }
+
+    .chatText {
+      display: none;
+    }
+  }
+}
+
 @media (min-width: 900px) and (max-width: 1199px) {
   .header {
     gap: var(--space-4);
@@ -60,16 +95,6 @@
 
   .header :global(.ld-wordmark) {
     font-size: var(--text-wordmark-sm);
-  }
-
-  /* "Chat with us" keeps its icon only: a round button of --control-sm. */
-  .chat {
-    width: var(--control-sm);
-    padding: 0;
-  }
-
-  .chatText {
-    display: none;
   }
 
   /* The theme button [4] shows from 900px only. */

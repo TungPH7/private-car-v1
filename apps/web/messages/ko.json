@@ -388,7 +388,9 @@
     "menu": "메뉴",
     "mainMenu": "주 메뉴",
     "routes": "노선",
-    "dayTrips": "당일 투어"
+    "dayTrips": "당일 투어",
+    "cars": "차량",
+    "drivers": "기사"
   },
   "Footer": {
     "description": "다낭, 호이안, 후에, 꽝찌, 꽝빈에서 현지 기사와 함께하는 단독 차량.",

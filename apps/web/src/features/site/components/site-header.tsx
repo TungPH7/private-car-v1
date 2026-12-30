@@ -30,8 +30,8 @@ interface SiteHeaderProps {
  * language switcher [5], "Chat with us" [6] and, under 900px, the menu button [7] with its mobile menu, on a pill of glass at the top of the page that
  * does not stick when the page scrolls (NFR7). A server component, so the bar is in the HTML of the server (NFR4); the
  * theme button, the language switcher, "Chat with us", the main menu and the mobile menu are its client islands. The main
- * menu holds the items that have a page, "Routes" (AC15 of PCAR-52) and "Day trips" (AC3 of PCAR-104), and no
- * other (AC6 of PCAR-8).
+ * menu holds the items that have a page, "Routes" (AC15 of PCAR-52), "Day trips" (AC3 of PCAR-104), "Cars" and
+ * "Drivers" (AC9 of PCAR-154), and no other (AC6 of PCAR-8).
  */
 export function SiteHeader({ brandName, hasChat = false, routeSlugs, tourSlugs }: SiteHeaderProps) {
   const t = useTranslations('Header');
@@ -47,7 +47,8 @@ export function SiteHeader({ brandName, hasChat = false, routeSlugs, tourSlugs }
           <ThemeToggle className={styles.theme} />
           <LanguageSwitcher routeSlugs={routeSlugs} tourSlugs={tourSlugs} />
           {/* USR-HOME01.6: opens the app chooser; no button at all when no channel shows (AC12 of PCAR-152). Under
-              900px it keeps its icon only, and its aria-label gives it the same name. */}
+              1200px it keeps its icon only, so the four items of the main menu fit on one line (AC9 of PCAR-154), and its
+              aria-label gives it the same name. */}
           {hasChat ? (
             <ChatOpener
               location="header"

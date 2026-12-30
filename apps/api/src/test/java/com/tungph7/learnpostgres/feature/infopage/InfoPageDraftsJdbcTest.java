@@ -24,7 +24,8 @@ import com.tungph7.learnpostgres.AbstractContainerBaseTest;
 
 /**
  * Bản nháp 5 trang thông tin mà V26 nạp ở mọi môi trường (PCAR-165; AC3, AC31 của SPEC PCAR-152,
- * mục "Bản nháp nội dung" của plan), đọc từ Postgres sau migration.
+ * mục "Bản nháp nội dung" của plan), cùng mục về tài xế mà V29 thêm vào trang Privacy (PCAR-189),
+ * đọc từ Postgres sau migration.
  *
  * <p>Mỗi điều kiện của bảng "Điều kiện kinh doanh" của SPEC có một cụm chữ ở mỗi ngôn ngữ ({@link
  * #CONDITIONS}). Trang nào nhắc tới điều kiện nào nằm ở {@link #conditionsOfEachPage}: một bản dịch
@@ -188,8 +189,8 @@ how-booking-works   | vi | Cách đặt xe riêng có tài xế ở miền Trung
 how-booking-works   | en | How to book a driver in Central Vietnam: send one message with your date, pickup place and number of passengers, and we reply with a price for the car. You pay the driver after the trip, with no deposit. | Three steps to book your driver · What to send us · Good to know
 cancellation-policy | vi | Theo chính sách hủy chuyến xe riêng của chúng tôi, bạn đổi hoặc hủy miễn phí tới 24 giờ trước giờ đón. | Hủy miễn phí · Hủy muộn hơn · Đổi chuyến · Khi khách không đến
 cancellation-policy | en | Under our cancellation policy for private car rides, you can change or cancel free up to 24 hours before pickup. | Free cancellation · Late cancellation · Changing a booking · No-show
-privacy-policy      | vi | Chính sách quyền riêng tư này nói rõ trang web đo gì, và tin nhắn của bạn nằm ở đâu. | Chúng tôi đo những gì · Cookie và khách ở châu Âu · Bản đồ ở trang Liên hệ · App chat và tin nhắn của bạn
-privacy-policy      | en | This privacy policy explains what this website measures and where your chat messages stay. | What we measure · Cookies and visitors in Europe · The map on our Contact page · Chat apps and your messages
+privacy-policy      | vi | Chính sách quyền riêng tư này nói rõ trang web đo gì, và tin nhắn của bạn nằm ở đâu. | Chúng tôi đo những gì · Cookie và khách ở châu Âu · Bản đồ ở trang Liên hệ · App chat và tin nhắn của bạn · Tài xế của chúng tôi
+privacy-policy      | en | This privacy policy explains what this website measures and where your chat messages stay. | What we measure · Cookies and visitors in Europe · The map on our Contact page · Chat apps and your messages · Our drivers
 terms               | vi | Đây là điều khoản đặt xe riêng có tài xế của {brand}. | Đặt xe · Giá và thanh toán · Đổi và hủy chuyến · Ngày đi
 terms               | en | These are the terms of service for private car bookings with {brand}. | Booking a car · Price and payment · Changes and cancellation · On the day of your trip
 """)
@@ -292,8 +293,8 @@ terms               | en | These are the terms of service for private car bookin
     int language = LOCALES.indexOf(locale);
     String[] sections = draft("privacy-policy", locale).body().split("\n## ");
 
-    // sections[0] là câu dẫn.
-    assertThat(sections).hasSize(5);
+    // sections[0] là câu dẫn, sections[5] là mục về tài xế (V29, AC10 của PCAR-154).
+    assertThat(sections).hasSize(6);
     assertThat(sections[1]).contains("Google Analytics", "Google Ads");
     String cookie = "ko".equals(locale) ? "쿠키" : "cookie";
     assertThat(sections[2])

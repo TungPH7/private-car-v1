@@ -37,9 +37,9 @@ interface SiteFooterProps {
 /**
  * The footer of the web (USR-HOME01): the brand block [14], the chat buttons [15], the column "Popular routes" [16]
  * when a route shows in the language of the page (Epic PCAR-52, AC14, AC15), the column "Popular day trips" [31] when a
- * tour does (Epic PCAR-104, AC2, AC3), the column "Help" [18] (Epic PCAR-152, AC4), and a bottom row with the copyright
- * line [19], the theme switch [20] and the legal links [21] (AC4). Each column has a place of its own in the grid, empty
- * without it, so no column ever moves when another one comes or goes. A server component with no state: every value
+ * tour does (Epic PCAR-104, AC2, AC3), the column "Help" [18] (Epic PCAR-152, AC4; with the cars and the drivers of
+ * Epic PCAR-154, AC9), and a bottom row with the copyright line [19], the theme switch [20] and the legal links [21]
+ * (AC4). Each column has a place of its own in the grid, empty without it, so no column ever moves when another one comes or goes. A server component with no state: every value
  * comes from the layout, which reads the site settings, the routes and the tours; the theme switch, the chat buttons,
  * which send the event of a contact (AC36), and the links that mark the page in view are its client islands.
  */
@@ -52,6 +52,7 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const t = useTranslations('Footer');
   const tPages = useTranslations('InfoPages.name');
+  const tMenu = useTranslations('Header');
   const activeLocale = useLocale();
   const locale = isLocale(activeLocale) ? activeLocale : defaultLocale;
 
@@ -92,13 +93,13 @@ export function SiteFooter({
             text: dayTrip.name,
           }))}
         />
-        {/* USR-HOME01.18: only the pages that exist. */}
+        {/* USR-HOME01.18: only the pages that exist; the cars and the drivers have the words of the main menu. */}
         <LinkColumn
           className={styles.help}
           label={t('help')}
           links={HELP_LINKS.map(({ key, pathname }) => ({
             pathname,
-            text: tPages(key),
+            text: key === 'cars' || key === 'drivers' ? tMenu(key) : tPages(key),
           }))}
         />
       </div>

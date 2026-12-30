@@ -9,7 +9,7 @@ import { env } from '~/config/env/server';
 import { isLocale } from '~/config/i18n';
 import { DriversPage } from '~/features/fleet/components/drivers-page';
 import { requestTime } from '~/lib/date/request-time';
-import { DRIVERS_HREF } from '~/lib/fleet/driver-schema';
+import { DRIVERS_HREF } from '~/lib/fleet/fleet-href';
 import { driversWebPageLd } from '~/lib/fleet/drivers-seo';
 import { getDrivers } from '~/lib/fleet/get-drivers';
 import { buildPageMetadata } from '~/lib/seo/metadata';

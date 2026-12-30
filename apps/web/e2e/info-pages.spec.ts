@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { type APIRequestContext, expect, type Page } from '@playwright/test';
 
 import { scanWcag } from './support/axe';
+import { openHydrated } from './support/chats';
 import { test } from './support/fixtures';
 import {
   graphOf,
@@ -43,6 +44,10 @@ import {
 //   text and touch targets of 44 px.
 // - AC28: the title, meta description, canonical, hreflang, Open Graph, JSON-LD and sitemap of the SEO section.
 // - AC31: the drafts of the three pages in the six languages say the business terms of the SPEC.
+// Epic PCAR-154 (Story PCAR-181) adds the last section of the Privacy policy, about the drivers (USR-INFO05.5):
+// - AC10: the section in each language. DriversSectionMigrationTest of the api covers the page saved in the admin.
+// - AC18: axe on the header, the mobile menu, the footer and the Privacy policy, in the light, dark and Christmas theme.
+// - AC9: the cars and the drivers in the column "Help"; the main menu is in main-menu.spec.ts.
 // NFR4: 500 with noindex while the web has never read a page, and the last good text when the api then fails.
 //
 // The tests that read the indexing flag, or that need an api with chosen texts, are tagged @local.
@@ -54,8 +59,26 @@ const LOCALES = ['en', 'vi', 'ko', 'zh', 'ja', 'fr'] as const;
 type Locale = (typeof LOCALES)[number];
 const POLICIES = ['cancellation-policy', 'privacy-policy', 'terms'] as const;
 type Policy = (typeof POLICIES)[number];
-/** The links of the column "Help", in its order; Contact comes with its own Story of the Epic. */
-const HELP_PAGES = ['about', 'how-booking-works', 'faq', 'cancellation-policy'] as const;
+/** The links of the column "Help", in its order. */
+const HELP_PAGES = [
+  'about',
+  'cars',
+  'drivers',
+  'how-booking-works',
+  'faq',
+  'cancellation-policy',
+  'contact',
+] as const;
+
+/** The names of the pages of the cars and the drivers in the main menu and in "Help" (AC9 of PCAR-154). */
+const FLEET_NAMES: Readonly<Record<Locale, readonly [cars: string, drivers: string]>> = {
+  en: ['Cars', 'Drivers'],
+  vi: ['Đội xe', 'Tài xế'],
+  fr: ['Voitures', 'Chauffeurs'],
+  ko: ['차량', '기사'],
+  ja: ['車両', 'ドライバー'],
+  zh: ['车型', '司机'],
+};
 
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -83,6 +106,7 @@ const SEO = {
         'Cookies and visitors in Europe',
         'The map on our Contact page',
         'Chat apps and your messages',
+        'Our drivers',
       ],
     },
     terms: {
@@ -116,6 +140,7 @@ const SEO = {
         'Cookie và khách ở châu Âu',
         'Bản đồ ở trang Liên hệ',
         'App chat và tin nhắn của bạn',
+        'Tài xế của chúng tôi',
       ],
     },
     terms: {
@@ -232,6 +257,19 @@ const PRIVACY: Record<Locale, { europe: RegExp; noAccount: RegExp }> = {
   },
 };
 
+/**
+ * The last section of the Privacy policy (AC10): its heading, and what it says of the driver who agreed. A page saved in
+ * the admin before the section came has it only once the owner pastes it.
+ */
+const DRIVERS_SECTION: Record<Locale, { heading: string; agreed: string }> = {
+  en: { heading: 'Our drivers', agreed: 'only when the driver has agreed' },
+  vi: { heading: 'Tài xế của chúng tôi', agreed: 'khi người đó đã đồng ý' },
+  ko: { heading: '저희 기사', agreed: '기사 본인이 동의한 경우에만' },
+  zh: { heading: '我们的司机', agreed: '只有在司机本人同意后' },
+  ja: { heading: 'ドライバーについて', agreed: '本人が同意した場合にのみ' },
+  fr: { heading: 'Nos chauffeurs', agreed: 'que si celui-ci a donné son accord' },
+};
+
 /** Whether the page scrolls sideways. */
 const scrollsSideways = (page: Page) =>
   page.evaluate(
@@ -340,21 +378,41 @@ test.describe('the pages of the policies on the api the web reads', () => {
       );
     });
 
+    test(`AC10 the Privacy policy of /${locale} ends with the section about the drivers, also in its table of contents`, async ({
+      page,
+    }) => {
+      const { heading, agreed } = DRIVERS_SECTION[locale];
+      await page.setViewportSize(DESKTOP);
+      await page.goto(`/${locale}/privacy-policy`);
+      const article = page.getByRole('article');
+
+      await expect(article.getByRole('heading', { level: 2 }).last()).toHaveText(heading);
+      await expect(article.getByRole('heading', { level: 2, name: heading })).toHaveCount(1);
+      await expect(article.getByRole('heading', { name: heading }).locator('~ *')).toHaveCount(1);
+      await expect(article.getByRole('paragraph').last()).toContainText(agreed);
+      const contents = page.getByRole('navigation', { name: COPY[locale].contents });
+      await expect(contents.getByRole('link').last()).toHaveText(heading);
+    });
+
     test(`AC4 the footer of /${locale} has the column "Help" and the legal links in its language, and each link answers 200`, async ({
       page,
       request,
     }) => {
       const { help, guides, names } = COPY[locale];
+      const [about, ...otherGuides] = guides;
       await page.goto(`/${locale}`);
       const footer = page.getByRole('contentinfo');
 
       const links = footer.getByRole('navigation', { name: help, exact: true }).getByRole('link');
       await expect(links).toHaveText([
-        ...guides,
+        about,
+        // The cars and the drivers (AC9 of PCAR-154).
+        ...FLEET_NAMES[locale],
+        ...otherGuides,
         names['cancellation-policy'],
         CONTACT_NAMES[locale],
       ]);
-      for (const [index, page] of [...HELP_PAGES, 'contact'].entries()) {
+      for (const [index, page] of HELP_PAGES.entries()) {
         await expect(links.nth(index)).toHaveAttribute('href', `/${locale}/${page}`);
       }
       for (const policy of ['privacy-policy', 'terms'] as const) {
@@ -362,7 +420,7 @@ test.describe('the pages of the policies on the api the web reads', () => {
           footer.getByRole('link', { name: names[policy], exact: true }),
         ).toHaveAttribute('href', `/${locale}/${policy}`);
       }
-      for (const linked of [...HELP_PAGES, 'contact', 'privacy-policy', 'terms']) {
+      for (const linked of [...HELP_PAGES, 'privacy-policy', 'terms']) {
         const response = await request.get(`/${locale}/${linked}`, { maxRedirects: 0 });
         expect(response.status(), linked).toBe(200);
       }
@@ -798,6 +856,40 @@ test.describe('the policies on a stub api with the indexing flag on @local', () 
             `${policy} at ${viewport.width} px`,
           ).toEqual([]);
         }
+      }
+    });
+  }
+
+  for (const holiday of ['default', 'christmas'] as const) {
+    test(`AC18 axe finds no violation in the header, the footer, the Privacy policy and the open mobile menu, ${holiday} theme, light and dark`, async ({
+      page,
+      request,
+    }) => {
+      api?.setMode({ kind: 'answer', body: settingsWith(holiday) });
+      await revalidate(request, 'holiday-theme');
+      await expect
+        .poll(async () => (await htmlOf(request, `${WEB_URL}/en/privacy-policy`)).html, {
+          timeout: 30_000,
+          intervals: [1_000],
+        })
+        .toMatch(new RegExp(`<html[^>]*\\sdata-holiday="${holiday}"`));
+
+      for (const mode of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: mode });
+        // 1000 px: the bar with the four items and "Chat with us" as an icon only.
+        for (const viewport of [PHONE, { width: 1000, height: 800 }, DESKTOP]) {
+          await page.setViewportSize(viewport);
+          await openHydrated(page, `${WEB_URL}/en/privacy-policy`);
+          await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+          expect((await scanWcag(page)).violations, `${mode} at ${viewport.width} px`).toEqual([]);
+        }
+
+        await page.setViewportSize(PHONE);
+        await page.getByRole('banner').getByRole('button', { name: 'Open menu' }).click();
+        const menu = page.getByRole('dialog', { name: 'Menu' });
+        await expect(menu.getByRole('link', { name: 'Drivers', exact: true })).toBeVisible();
+        await expect(menu).toHaveCSS('opacity', '1');
+        expect((await scanWcag(page)).violations, `the open menu, ${mode}`).toEqual([]);
       }
     });
   }

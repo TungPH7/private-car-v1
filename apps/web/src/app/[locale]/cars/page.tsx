@@ -11,7 +11,7 @@ import { CarsPage } from '~/features/fleet/components/cars-page';
 import { carsWebPageLd, firstCarWithImage } from '~/lib/fleet/cars-seo';
 import { getDrivers } from '~/lib/fleet/get-drivers';
 import { getVehicleTypes } from '~/lib/fleet/get-vehicle-types';
-import { CARS_HREF } from '~/lib/fleet/vehicle-type-schema';
+import { CARS_HREF } from '~/lib/fleet/fleet-href';
 import { getRouteList } from '~/lib/routes/get-route-list';
 import { buildPageMetadata } from '~/lib/seo/metadata';
 import { routeShareImage } from '~/lib/seo/share-image';

@@ -388,7 +388,9 @@
     "menu": "メニュー",
     "mainMenu": "メインメニュー",
     "routes": "ルート",
-    "dayTrips": "日帰りツアー"
+    "dayTrips": "日帰りツアー",
+    "cars": "車両",
+    "drivers": "ドライバー"
   },
   "Footer": {
     "description": "ダナン、ホイアン、フエ、クアンチ、クアンビンの地元運転手付き専用車。",

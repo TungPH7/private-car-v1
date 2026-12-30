@@ -54,6 +54,20 @@
   }
 }
 
+/* Text the visitor makes larger: the items take more than one line (site-header.module.css), before the wordmark gives
+   way. */
+@container (max-width: 50rem) {
+  .bar {
+    flex-shrink: 9999;
+  }
+
+  .bar .list {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+  }
+}
+
 @media (max-width: 899px) {
   .bar {
     display: none;
